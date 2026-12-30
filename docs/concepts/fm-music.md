@@ -20,7 +20,7 @@ Until `CALL MUSIC` has been given, every other statement on this page is a `Synt
 | `CALL VOICE COPY(from,to)` | copies a voice's data to an array, or from an array to voice 63 |
 | `CALL PITCH(n)` | the A of octave 4 in hertz, 410 to 459; it starts at 440 |
 | `CALL TRANSPOSE(n)` | raises everything by n hundredths of a semitone, -12799 to 12799 |
-| `CALL TEMPER(n)` | the tuning, 0 to 21; it starts at 9 (equal temperament) |
+| `CALL TEMPER(n)` | the tuning, 0 to 21; it starts at 9 (equal temperament). How far each note is from that, in cents: `fm_tunings` in [fmbasic.asm](../../cbios/src/fmbasic.asm) |
 | `CALL BGM(n)` | 1: the program goes on while the music plays (as at the start); 0: `PLAY` waits until it is over |
 | `CALL PLAY(n,variable)` | is string n still playing? -1 for yes, 0 for no; n = 0 asks for any string |
 | `CALL STOPM` | stops the music and puts every string's settings back |
@@ -38,7 +38,7 @@ it first in a program. A second `CALL MUSIC` starts over with new settings and t
 
 The numbers `n1`, `n2`… say how many channels each FM string gets; a string with two channels plays its notes on both, which is louder, or richer
 when `CALL VOICE` gives them different voices. Together they may not be more than the 9 or 6 there are. Plain `CALL MUSIC` is
-`CALL MUSIC(1,0,1,1,1)`: three FM strings and drums.
+`CALL MUSIC(1,0,1,1,1)`: three FM strings and drums. With a mode but without numbers there is no string for notes: `CALL MUSIC(1,0)` leaves the drums and the PSG.
 
 | Statement | Its strings, in order |
 |---|---|
@@ -70,7 +70,7 @@ length); `Q`, `@`, `@V` and `Y` are read and do nothing there. `{` is refused. A
 | `X`name`;` | plays the string in that variable | |
 
 A number may also be `=name;`, a variable's value. Anything else is an `Illegal function call`, and that puts the settings of every string (`T`, `L`,
-`O`, `V`…) back to what they were after `CALL MUSIC`.
+`O`, `V`…) back to what they were after `CALL MUSIC`: `T120 O4 L4 Q8 V8`, and voice 0.
 
 ## Drums
 
@@ -89,7 +89,7 @@ to 15). `T`, `V`, `@V`, `R`, `Y` and `X` work as above.
 
 ## Voices
 
-There are 64 voices. The chip itself has fifteen of them, and those can sound together freely: 0, 2, 3, 4, 5, 6, 9, 10, 12, 14, 16, 23, 24, 33 and 48. The others share the
+There are 64 voices; their names are in the list at `voices` in [fmbios.asm](../../cbios/src/fmbios.asm). The chip itself has fifteen of them, and those can sound together freely: 0, 2, 3, 4, 5, 6, 9, 10, 12, 14, 16, 23, 24, 33 and 48. The others share the
 chip's one free place, so two different ones cannot sound at the same time: the last one chosen is what all of them play. The fifteen cannot be copied
 with `CALL VOICE COPY`.
 

@@ -22,7 +22,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Each is a word, except ARG and LOGOP. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, 1 in SCREEN 8. The call writes the width and height in the parameters, at `$F56A` and `$F56C`, and overwrites the address of the name at `$F562` and the word at `$F571`. So fill in the name again before the next call. Y counts through all pages: page 1 starts at 256.
 
-The carry means that the width or height is 0, or larger than the screen (212 lines); nothing is drawn then. Dots past the right edge are not drawn.
+The carry means that the width or height is 0, or larger than the screen (256 or 512 dots, 212 lines); nothing is drawn then. Dots past the right edge are not drawn.
 
 The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E: 13 when the quotes are missing, 53 when there is no such file, 55 when it is empty, 56 for a wrong name, 62 for a drive that isn't there. A program without BASIC has to set that hook. In the hook interrupts are off, and pages 0 and 1 have the slots they had at the call. Give the stack pointer its old value there and go on; a `RET` goes into BASIC's error routine.
 It needs a disk drive whose disk ROM has started. While the cartridges are started that is not so yet.
@@ -34,11 +34,11 @@ This is a call in the sub-ROM: put its address, `$019D`, in IX and call [EXTROM]
 
 - **In SCREEN 6 the original MSX2 draws the first dot in the colour of the third.** That is a mistake in its ROM, which the MSX2+ doesn't have. C-BIOS draws it right.
 
-None in the data and the errors, except that interrupts are on in the hook `H.ERRO`. C-BIOS leaves the address of the name in the parameters. The other registers return other values. Without a disk ROM, C-BIOS gives error 5; that was not measured on an original machine.
+Otherwise none in the data and the errors, except that interrupts are on in the hook `H.ERRO`. C-BIOS leaves the address of the name in the parameters. The other registers return other values. Without a disk ROM, C-BIOS gives error 5; that was not measured on an original machine.
 
 ## On the turbo R
 
-On the FS-A1GT and FS-A1ST: A, F, the block and the files are the FS-A1WSX's, on both models; what differs is IX's low byte after the call (ROM-internal: it differs between every machine, the A1GT and A1ST included), VDP S#2 (read at a random moment) and case 16's unwritten window (power-on RAM) ([AE_trall/xsubbltd.out](../../../evidence/AE_trall/xsubbltd.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+On the FS-A1GT and FS-A1ST: A, F, the block and the files are the FS-A1WSX's, on both models; what differs is VDP S#2 (read at a random moment) and case 16's unwritten window (power-on RAM) ([AE_trall/xsubbltd.out](../../../evidence/AE_trall/xsubbltd.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Related pages
 
@@ -112,12 +112,13 @@ VRAM, ACPAGE / DPPAGE, R#46 or the time taken.
   nonzero code must have run: it is not captured once the command has ended, so which command and code the call
   issued is not read [A] (VD-16).
 - **An empty file** calls H.ERRO with E = 55 (Input past end); the block is left as given and $F571-$F572 := $8003 [M XD 39].
-- **NX = 0 in the file:** nothing is drawn and the call returns with carry set [M XD 40].
+- **NX = 0 in the file:** nothing is drawn and the call returns with carry set [M XD 40]. The same for NY = 0, for 257 dots in SCREEN 5 and for 213 lines; 212 lines are drawn ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)).
+- **SCREEN 6:** four dots in a byte. On the three MSX2s the first dot of the array gets the colour of its third; only that one, the next rows are right. The FS-A1WSX draws it right ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)).
 - **The name** [M XD 41-48]: spaces before the opening quote are skipped and the closing quote may be missing; without a dot the
   characters after the eighth are the extension (`"LONGNAMEPIC"` is LONGNAME.PIC); after a full extension the rest is dropped
   (`"ARR.PIC.X"` is ARR.PIC). A second dot after a shorter extension (`"ARR.P.X"`) and more than eight characters before the dot give
   error 56 (Bad file name), a drive the machine does not have (`"C:"`, `"1:"`) error 62 (Bad drive name).
-- The three references agree in every case [M].
+- The three references agree in every other case [M].
 
 ### Open (not measured)
 
@@ -126,13 +127,12 @@ VRAM, ACPAGE / DPPAGE, R#46 or the time taken.
 | VD-02 | the data saved by BSAVE ... ,S | — | the other file layouts |
 | VD-03 | name `"A:X.PIC"`, a string expression | — | the name syntax (unquoted: error 13, XD 32; BLTDV takes `"A:"`, XD 30) |
 | VD-05 | a file shorter than its header claims | — | carry ("error in the parameters") vs error vs partial draw |
-| VD-05b | a file with NY = 0 in its header (NX = 0: XD 40) | — | nothing drawn vs a 0 taken as 1024 by the VDP; NX / NY written |
 | VD-06 | LOGOP 1, 2, 4, 8-15, $13 | — | each operation, the T forms, the no-op codes, masking of bits 4-7 (0 and 3 measured, XD 24, 25) |
 | VD-07 | DY ≥ 256 (page 1+); DY 1000 / DY 500 (SCREEN 7 / 8) + NY 50; DX 600 | — | page crossing; range check vs the VDP's masking; the VRAM end (the right edge: dropped, XD 23) |
 | VD-08 | ARG DIY, bit 5 (MXD), bits 0, 1, 6, 7 | file data asymmetric in X and Y | the order of the rows; expansion RAM (DIX measured, XD 26) |
 | VD-09 | FNPTR pointing inside the block / BUF | — | the name read before the block is reused vs after |
 | VD-10 | HL ≠ $F562, a block at HL differing in every byte | — | HL read vs fixed (BLTDM reads HL) |
-| VD-11 | — | SCREEN 1, 4; SCREEN 6, 7; FS-A1WSX SCREEN 10-12 | refused vs run; bytes per dot |
+| VD-11 | — | SCREEN 1, 4, 7; FS-A1WSX SCREEN 10-12 | refused vs run; bytes per dot |
 | VD-12 | — | a command running at entry (CE = 1) | waits vs overrides |
 | VD-13 | — | a diskless MSX2 reference | error, carry, or crash |
 | VD-14 | — | called from MSX-DOS with H.ERRO hooked | the error path outside BASIC |

@@ -60,6 +60,7 @@ CASES = [
     ("tape: MERGE typed", ['MERGE"CAS:BB"', "LIST"]),
     ("LIST, a single without a point", ["10 A=40000:B=1E3:C=1.5:D=1E10", "LIST"]),
     ("RENUM, numbers near ERL", ["10 IF ERL=60 OR A=5 THEN 60", "20 IF 60=ERL THEN RETURN 60", "60 RESUME 60", "RENUM", "LIST"]),
+    ("RENUM, a reference behind every word", ["1 LIST 5-7", "2 LLIST 6", "3 DELETE 6-7", "4 AUTO 6", "5 RENUM 6,7", "6 ON KEY GOSUB 5,,7", "7 ON X GOSUB 5,6:ON INTERVAL=6 GOSUB 7", "8 ON STOP GOSUB 6:RUN 7", "RENUM 100", "LIST"]),
     ("TRON, then RUN of a file", ["10 PRINT 1", 'SAVE"P"', "TRON", 'RUN"P"', 'LOAD"P"', "RUN", "TROFF"]),
     ("CONT after a program's own NEW", ["10 NEW", "RUN", "CONT"]),
     ("CONT after LOAD", ["10 STOP", 'SAVE"P"', "RUN", 'LOAD"P"', "CONT"]),

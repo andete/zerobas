@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CONT` — continue a stopped program
 
-> **Compared with the real machines:** no difference known.
+> **Compared with the real machines:** one small difference, after a program that loaded another; see below.
 
 ## Summary
 
@@ -73,7 +73,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_cont.out)
 
 ## Differences from the reference
 
-None known.
+After a program has loaded a tokenised program with [`LOAD`](LOAD.md), the originals go on in the new program at the address where the old one stopped, which gives `Syntax error`. zerobas says `Can't CONTINUE`.
 
 ## On MSX2, MSX2+ and turbo R
 
@@ -89,7 +89,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 ## In zerobas
 
 `ex_cont` in [basic/program.asm](../../basic/program.asm). Every way a run
-stops records its resume point through `cont_record` ([basic/fat.asm](../../basic/fat.asm)) (same file), called from
+stops records its resume point through `cont_record` ([basic/fat.asm](../../basic/fat.asm)), called from
 `do_break` (`STOP`, Ctrl-STOP), `ex_end` and the error and end-of-program
 exits in [basic/interp.asm](../../basic/interp.asm).
 

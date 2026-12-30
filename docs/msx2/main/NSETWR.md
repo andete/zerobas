@@ -38,7 +38,7 @@ The FS-A1GT and FS-A1ST do as the FS-A1WSX ([AE_trall/xva14.out](../../../eviden
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 The shared VRAM address matrix: measured on the HB-F900, NMS 8250 and FS-A1WSX
 (identical on all three) -- the address rule, the R#14 / $FFED writes and the SCREEN 0-4 ACPAGE quirk are in

@@ -67,10 +67,10 @@ keeps, and count again after a reset.
 | `SET SCROLL x,y,mask,pages` | MSX2+ and turbo R: moves the picture `x` dots to the left (0 to 511) and `y` up (0 to 255). `mask` 1 hides the first 8 dots, `pages` 1 scrolls over two pages; each may be left out and then stays |
 | `SET PAGE shown,active` | the page on the screen and the page drawn in, from `SCREEN 5` on; one of the two may be left out. A `SCREEN` with a mode sets both back to 0 ([measured](../../probes/basic/answers/screens5.msx2.bas)) |
 | `SET SCREEN` | keeps the mode (0 or 1), the width, the colours and `SCREEN`'s other settings |
-| `SET TITLE t$,colour` | six characters for the start-up screen, colour 1 to 4 |
+| `SET TITLE t$[,colour]` | six characters for the start-up screen, colour 1 to 4. `SET TITLE ,2` sets only the colour |
 | `SET PROMPT p$` | six characters instead of `Ok` |
 | `SET PASSWORD p$` | a password; only a check number of it is kept (CRC-16, polynomial `$8005`) |
-| `SET VIDEO mode,...` | up to seven numbers for superimposing; each works as soon as it is read |
+| `SET VIDEO mode,...` | up to seven numbers for superimposing; [see below](#set-video) |
 
 - `SET TITLE`, `SET PROMPT` and `SET PASSWORD` share one place, so only the last one counts.
 - A date is checked for a month up to 12 and a day up to 31, not for the length of the month, and 0 passes.
@@ -81,7 +81,26 @@ keeps, and count again after a reset.
   ([`yjkstmt2_probe.out`](../../evidence/yjkstmt2_probe.out), three machines; `make yjkstmt2-acceptance`).
 - `SET PROMPT` works at once. Without one, the prompt is `Ok`.
 
-At the next start the machine uses what was kept ([`bootset_probe.out`](../../evidence/bootset_probe.out), three machines;
+### `SET VIDEO`
+
+For a machine that can mix its picture with another one. Each number may be left out, and works as soon as it is read. What it does to the hardware was measured
+([results](../../evidence/setstmt2_probe.out)); the names are those of the MSX2 Technical Handbook, and no machine that mixes pictures was tried.
+
+| number | name | values | what changes |
+|---|---|---|---|
+| 1 | mode | 0 computer, 1 computer with outside sync, 2 mixed, 3 television only | port `&HF7` bits 7 and 6, VDP register 9 bits 5 and 4, register 8 bit 5 |
+| 2 | Ym | 1: the other picture at half brightness | port `&HF7` bit 5 |
+| 3 | CB | 1: the VDP's colour bus is an input | VDP register 8 bit 4 |
+| 4 | sync | 0 or 1 | port `&HF7` bit 3 |
+| 5 | voice | 0 or 1 | port `&HF7` bit 0, the other way round |
+| 6 | video input | 0 the RGB connector, 1 the other one | port `&HF7` bit 2 |
+| 7 | AV control | 0 or 1 | port `&HF7` bit 4 |
+
+Another value is error 5, an eighth number error 2.
+
+### At the next start
+
+The machine then uses what was kept ([`bootset_probe.out`](../../evidence/bootset_probe.out), three machines;
 `make bootset-acceptance`):
 
 - the title is shown on the logo screen, in the colour chosen: 1 blue, 2 green, 3 red, 4 orange. The colour also counts without a title.

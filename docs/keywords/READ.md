@@ -47,7 +47,7 @@ type suffix (`%`, `!`, `#`, `$`), or an array element such as `A(I)` or
 |---|---|
 | no items left (`READ A` with no `DATA`) | 4 `Out of DATA` |
 | a text item read into a number | 2 `Syntax error` |
-| a number too large for the target (`READ A%` of 70000) | 6 `Overflow` |
+| a number too large for the target (`READ A%` of 70000) | 6 `Overflow`, in the line of the `READ`; the variable stays as it was ([measured](../../probes/basic/answers/dataquote.bas)) |
 
 ## Example
 

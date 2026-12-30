@@ -166,6 +166,7 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_open.out)
 ## Differences from the reference
 
 - **`GRP:` draws the letters of zerobas's own BIOS font**, as the text screen does.
+- **A `,` or `TAB` in `PRINT #`** to a file on disk or `CRT:`: on a real machine with a disk drive the column to count from is left over from something else; in zerobas it is always 0.
 
 ## Related concepts
 

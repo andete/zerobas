@@ -39,7 +39,7 @@ The same cases on the FS-A1GT and FS-A1ST; overview: [turbor/remeasured.md](../.
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Observable effects: measured on the HB-F900, NMS 8250 and FS-A1WSX -- the three
 DISAGREE, and on two of them the call does not come back as a subroutine

@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **In** | BC: the JIS code; A: 0 for the whole character, 1 for the even rows, 2 for the odd ones |
 | **Out** | nothing. Interrupts are on, and the drawing is finished |
 | **Changed** | F |
-| **Kept** | A, BC, DE, HL |
+| **Kept** | A, BC, DE, HL, IX, IY |
 | **Uses** | `GRPACX` (`$FCB7`) and `GRPACY` (`$FCB9`): where; `ATRBYT` (`$F3F2`) and `BAKCLR` (`$F3EA`): the colours; `LOGOPR` (`$FB02`): the logical operation; `ACPAGE` (`$FAF6`): the page |
 
 A character is 16 by 16 dots, or 16 by 8 with only the even or odd rows. The position then moves 16 dots to the right, also past the edge: it doesn't go to a new line by itself, so set `GRPACX` and `GRPACY` for each row of text.
@@ -70,7 +70,7 @@ and $7F of every row $20-$7F. The recording lists each case's inputs.
 **Interface.**
 - Called through EXTROM / SUBROM with IX = $01BD [P A1].
 - In: BC = the JIS kanji code; A = the display mode [P A1]. Out: nothing listed [P A1].
-- Registers on return [M KJ 0-16], all three references: A, BC, DE, HL kept; F = $00. Interrupts on (entered with DI).
+- Registers on return [M KJ 0-16], all three references: A, BC, DE, HL kept; F = $00. IX and IY kept too ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)). Interrupts on (entered with DI).
 - **The command engine is idle on return:** S#2's CE bit read at once after the call is 0 in every case on all
   three references [M KJ 0-16] -- the call has finished drawing (whatever it draws with) before it returns.
 - Interrupts are on afterwards for a caller that had them on, too [M K2 71].

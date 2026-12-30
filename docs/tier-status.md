@@ -108,15 +108,15 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $4029 | `(jp mtoff_all)` | no BDOS function named | disk/init.asm `k_4025` |
 | $402D | `(jp k402d_body)` | no BDOS function named | disk/init.asm `k_4025` |
 | $41EF | `k_41EF` | BDOS $0C CPMVER: exercised | disk/pageenv.asm `k_41EF` |
-| $41FD | `(ret )` | no BDOS function named | disk/pageenv.asm `hkn_up` |
+| $41FD | `(ret )` | no BDOS function named | disk/pageenv.asm `drv_one` |
 | $436C | `k_436C` | BDOS $13 FDEL: exercised | disk/driver.asm `k_436C` |
 | $4392 | `k_4392` | BDOS $17 FREN: exercised | disk/driver.asm `k_4392` |
-| $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm `st_de` |
+| $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm `udb_sng` |
 | $4558 | `(ret )` | no BDOS function named | disk/driver.asm `din_fill` |
 | $456F | `k_456F` | BDOS $10 FCLOSE: exercised | disk/driver.asm `k_456F` |
 | $461D | `k_461D` | BDOS $16 FMAKE: exercised | disk/driver.asm `k_461D` |
 | $46BA | `k_46BA` | BDOS $2F RDABS: exercised | disk/fat.asm `k_46BA` |
-| $46C8 | `(ret )` | no BDOS function named | disk/fat.asm `ldir_11` |
+| $46C8 | `(ret )` | no BDOS function named | disk/fat.asm `hke_cp` |
 | $4720 | `k_4720` | BDOS $30 WRABS: exercised | disk/fat.asm `k_4720` |
 | $4775 | `k_4775` | BDOS $14 RDSEQ: exercised | disk/fat.asm `k_4775` |
 | $477D | `k_477D` | BDOS $15 WRSEQ: exercised | disk/fat.asm `k_477D` |
@@ -126,7 +126,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $47BE | `k_47BE` | BDOS $26 WRBLK: exercised | disk/fat.asm `k_47BE` |
 | $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm `k_47D1` |
 | $4E4B | `(ret )` | no BDOS function named | disk/kernel.asm `msc_held` |
-| $4EDE | `(ret )` | no BDOS function named | disk/kernel.asm `dke_file` |
+| $4EDE | `(ret )` | no BDOS function named | disk/kernel.asm `dbt_clr` |
 | $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm `sfirst` |
 | $5006 | `snext` | BDOS $12 SNEXT (by its label): exercised | disk/kernel.asm `snext` |
 | $501E | `k_501E` | BDOS $23 FSIZE: exercised | disk/kernel.asm `k_501E` |
@@ -151,14 +151,14 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5474 | `k_5474` | BDOS $04 AUXOUT: exercised | disk/kernel-console.asm `k_5474` |
 | $553C | `gdate_handler` | BDOS $2A GDATE (by its label): exercised | disk/kernel-date.asm `gdate_handler` |
 | $5552 | `k_5552` | BDOS $2B SDATE: exercised | disk/kernel-date.asm `k_5552` |
-| $5597 | `(ld a,(FACTYP))` | no BDOS function named | disk/kernel-date.asm `rnd_rec` |
+| $5597 | `(ld a,(FACTYP))` | no BDOS function named | disk/kernel-date.asm `ent_first` |
 | $55DB | `k_55DB` | BDOS $2C GTIME: exercised | disk/kernel-date.asm `k_55DB` |
 | $55E6 | `k_55E6` | BDOS $2C GTIME: exercised | disk/kernel-date.asm `k_55E6` |
 | $55FF | `k_55FF` | BDOS $2E VERIFY: exercised | disk/kernel-date.asm `k_55FF` |
 | $5C11 | `k_5C11` | no BDOS function named | disk/kernel-chanrand.asm `k_5C11` |
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
-| $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `hke_cp` |
-| $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `fcb_drv` |
+| $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `dp_err` |
+| $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `inval_wr` |
 | $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `dskchg_body` |
 | $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `rnp_flt` |
 | $782B | `k_782B` | no BDOS function named | disk/kernel-errtext.asm `k_782B` |
@@ -301,8 +301,6 @@ The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios/)
 | ⚫ N/A | not a statement of its own — a syntax particle, a composite-only word, or one both references refuse | 13 | `ATTR$` `CALL` `DEF` `ELSE` `GET` `MAX` `OFF` `ON` `PUT` `STEP` `THEN` `TO` `USING` |
 
 ### What has been PROVEN, per rung
-
-Knife connectedness was measured on an earlier build (cbios-handover-2-324-g0d9f8e92c-dirty); the knife's scope (the rows, the cut rules, the keyword set, the dispatch tables) has not changed since.
 
 | rung | what a tick requires | keywords proving it |
 |---|---|---|

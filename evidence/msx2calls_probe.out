@@ -284,6 +284,25 @@ KNJPRT $7E7E: GRPACX 0010
 CHGMOD 5 with the line interrupt on, DI, no H.KEYI: never came back
 CHGMOD 5 with the line interrupt on, EI, an own H.KEYI: 1 = came back 01
 CHGMOD 5 with the line interrupt on, DI, an own H.KEYI: 1 = came back 01
+CHGMOD 4 with the name table's cell at $3800: NAMBAS 3800
+   RG2SAV 0E
+KNJPRT $3021: IY, was $9696 9696
+   IX, was the entry, $01BD 01BD
+[Philips_NMS_8250] BLTVM SCREEN 6, 4 by 3, each row 1B: row 1 9B
+[Sony_HB-F700P] BLTVM SCREEN 6, 4 by 3, each row 1B: row 1 9B
+[Sony_HB-F900] BLTVM SCREEN 6, 4 by 3, each row 1B: row 1 9B
+[Panasonic_FS-A1WSX] BLTVM SCREEN 6, 4 by 3, each row 1B: row 1 1B
+BLTVM SCREEN 6, 4 by 3, each row 1B: row 2 1B
+BLTVM SCREEN 6, 4 by 3, each row 1B: row 3 1B
+CHGMOD $0D from SCREEN 5: SCRMOD 05
+   RG0SAV 06
+   a byte in video memory 77
+CHGMOD $7F from SCREEN 5: SCRMOD 05
+   RG0SAV 06
+   a byte in video memory 77
+CHGMOD $80 from SCREEN 5: SCRMOD 05
+   RG0SAV 06
+   a byte in video memory 77
 BLTVD of a picture of 257 by 1: carry 01
    the first byte on the screen, 11 before 11
    the file name's address in the block is still there ($CF00) 8003
@@ -294,9 +313,17 @@ BLTVD of a picture of 4 by 212: carry 00
    the first byte on the screen, 11 before 77
    the file name's address in the block is still there ($CF00) 8003
 BLTDV of 16 by 2 from 250,8: carry 00
+[Philips_NMS_8250] BLTVD SCREEN 6, 4 by 2, each row 1B: row 1 9B
+[Sony_HB-F700P] BLTVD SCREEN 6, 4 by 2, each row 1B: row 1 9B
+[Sony_HB-F900] BLTVD SCREEN 6, 4 by 2, each row 1B: row 1 9B
+[Panasonic_FS-A1WSX] BLTVD SCREEN 6, 4 by 2, each row 1B: row 1 1B
+BLTVD SCREEN 6, 4 by 2, each row 1B: row 2 1B
+BLTVD of a picture of 4 by 0: carry 01
+   the first byte on the screen, 11 before 11
 H.ERRO after BLTMD of a missing file: interrupts (4 = on) 00
    E 35
    1 = page 0's slot as before the call 01
    1 = page 1's slot as before the call 01
    1 = $FFFF as before the call 00
    the file OUT.PIC: 10 00 02 00 12 34 56 78 9A BC CC CC CC CC CC CC CC CC CC CC
+   the file SIX.PIC: 04 00 02 00 1B E4

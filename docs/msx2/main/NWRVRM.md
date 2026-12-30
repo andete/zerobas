@@ -34,7 +34,7 @@ The FS-A1GT and FS-A1ST do as the FS-A1WSX ([AE_trall/xva14.out](../../../eviden
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 The shared VRAM address matrix: measured on the HB-F900, NMS 8250 and FS-A1WSX
 (identical on all three) -- the address rule, the R#14 / $FFED writes and the SCREEN 0-4 ACPAGE quirk are in
@@ -83,7 +83,7 @@ Also open: the display off (write timing).
 | WV-2 | HL $1234, A $C7 | S-BASE, interrupts on, then off | the interrupt state | on, entered on or off [M] | on, either way [M] | on, either way [M] |
 | WV-3 | HL $1234, A $C7 | as NSETRD's SR-3 | no other VDP register or save cell written | four port $99 writes, one $98 write; no save cell changed [M] | the same [M] | the same [M] |
 
-None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_shared.asm) address every case of the
+C-BIOS: no difference measured. Its MSX2 / MSX2+ builds (the subject, cbios/src/video_shared.asm) address every case of the
 [shared matrix](README.md#the-shared-vram-address-matrix) as the references do, ACPAGE above 3, SCREEN 0-4 with ACPAGE not 0
 and SCRMOD 10 included, with the same registers and port writes. What still differs in the probes is the content of VRAM: each
 machine has its own font. Gated by `make msx2stage-acceptance`.

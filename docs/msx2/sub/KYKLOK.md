@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Changed** | AF, B, HL |
 | **Uses** | `KANAST` (`$FCAC`): 0 is off, `$FF` on; `MODE` (`$FAFC`) bit 0 |
 
-Bit 0 of `MODE` is set while Latin letters type kana ([PUTCHR](PUTCHR.md)). The call then only clears that bit and turns the lamp off. It doesn't look at the keyboard itself. The handbook doesn't list this entry.
+Bit 0 of `MODE` is set while Latin letters type kana ([PUTCHR](PUTCHR.md)). The call then only clears that bit and sets bit 7 of the sound chip's register 15, which should turn the lamp off (that can't be seen in an emulator). It doesn't look at the keyboard itself. The handbook doesn't list this entry.
 
 This is a call in the sub-ROM: put its address, `$0135`, in IX and call [EXTROM](../main/EXTROM.md).
 
@@ -71,7 +71,7 @@ MODE differs as booted, $04 / $44; the result does not depend on bit 6).
   DE $D1E1 / $5678 / $FFFF) [M KY1 0-11, KY2 0-9, KY3 0-4, KY4 0-9].
 - **Interrupts:** entered off, returned **on** (IFF = 1; one timer interrupt ran inside the call:
   JIFFY +1, INTCNT −1, SCNCNT −1; twice in KY4 5 on the HB-F900, so the count is timing, not a rule)
-  [M KY1, KY2, KY3, KY4, every case]. Entry with interrupts on: [A].
+  [M KY1, KY2, KY3, KY4, every case]. Entered on, they are on afterwards too (the last round, below).
 
 #### Behaviour (HB-F900, FS-A1WSX)
 

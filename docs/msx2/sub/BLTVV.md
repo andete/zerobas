@@ -41,7 +41,7 @@ On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, 
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubblt.asm](../../../probes/bios/spec/xsubblt.asm), [evidence/AE_xsubblt_msx2.out](../../../evidence/AE_xsubblt_msx2.out), decoded by [xsubblt_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubblt_decode.py)). `[B n]` = that run's case n (cases 6-13 added by; every case records S#2 as the debugger reads it right after the call returns, before the probe's own wait for the engine). Every reading below is the same on all three references.
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubblt.asm](../../../probes/bios/spec/xsubblt.asm), [evidence/AE_xsubblt_msx2.out](../../../evidence/AE_xsubblt_msx2.out), decoded by [xsubblt_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubblt_decode.py)). `[B n]` = that run's case n (every case records S#2 as the debugger reads it right after the call returns, before the probe's own wait for the engine). Every reading below is the same on all three references.
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 
@@ -70,8 +70,7 @@ The parameter block, coordinates, ARG, LOGOP and how every case is recorded:
   an odd SX, an odd DX and an odd NX together: (9, 8) NX 5 -> (41, 8) over $BC gives $B2 $34 $56 $BC, the dots
   left of DX and right of DX + NX - 1 kept [M B 6] (and from an odd SX to an even DX: pixels 2 3 4 5 land as $23 $45
   [M B 5]).
-- LOGOP is applied: 3 (EOR) over $FF turns $10 into $EF [M B 1, SCREEN 8]. That is the one operation measured; the
-  others are BV-03 / BV-04.
+- LOGOP is applied: 3 (EOR) over $FF turns $10 into $EF [M B 1, SCREEN 8]. Six operations were run in SCREEN 8, 10 and 12 ([block-transfer.md](../concepts/block-transfer.md#screen-10-12)); the rest are BV-03 / BV-04.
 - **ARG's DIX (bit 2) and DIY (bit 3) run the source and the destination leftwards / upwards from SX / DX, SY / DY,
   as the VDP's command does** [M B 2, 7 (DIX); B 8 (DIY)], and an overlapping copy is then a correct move: SX 15 -> DX 19 (NX 8, DIX)
   and SY 11 -> DY 13 (NY 4, DIY) leave the destination equal to the original source [M B 7, 8]. Copying the same
@@ -106,7 +105,7 @@ separates them there, only the time, which the probe does not record.
 | BV-12 | ARG bit 4, bit 5, bits 0 / 1 / 6 / 7 | — | expansion RAM selected; the other bits ignored vs passed to R#45 |
 | BV-13a | NX 0, NY 0 (separately) | — | nothing copied vs a full-width / full-height transfer |
 | BV-14 | — | SCREEN 1, 4 | refused (carry?) vs run anyway |
-| BV-14b | — | FS-A1WSX: SCREEN 1 with commands enabled by its extra register; SCREEN 10-12 | the MSX2+ VDP's extras honoured |
+| BV-14b | — | FS-A1WSX: SCREEN 1 with commands enabled by its extra register | the MSX2+ VDP's extras honoured |
 | BV-15 | — | a command running at entry (CE = 1) | waits vs overrides |
 | BV-16 | — | entry F carry set; registers garbage; interrupts on; a call path that is not the main ROM's (CALSLT to the sub-ROM) | carry reset; the call's own interrupt state vs the path's (on after EXTROM and SUBROM, B 12) |
 | BV-17 | — | SCREEN 7, 8 | 512-wide / byte-per-dot coordinates |

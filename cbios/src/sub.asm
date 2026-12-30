@@ -4405,13 +4405,18 @@ chgmdp_plt:
 ;            GRPACX, GRPACY for the position
 ;            ATRBYT, BAKCLR for the colours
 ;            LOGOPR for logical operator
-; Registers: F, IX
+; Registers: F
 ; Remark:    Drawn as GRPPRT draws its cells: the right half goes to the next
 ;            line if it starts at the right edge. Without a kanji ROM the
 ;            character is a solid block. Interrupts are on afterwards.
 KNJ_BUF:        equ     SX + 15                 ; in BUF
 
 knjprt:
+                push    ix
+                call    knj_print
+                pop     ix
+                ret
+knj_print:
                 push    hl
                 push    de
                 push    bc

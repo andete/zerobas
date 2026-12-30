@@ -15,11 +15,11 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | IY and the other register set |
 
 It sets the VDP, the work area and the cursor (at the top left), and makes page 0 both the active and the displayed page. The colours come from `FORCLR`, `BAKCLR` and `BDRCLR`, the
-width of SCREEN 0 and 1 from `LINL40` and `LINL32`. In SCREEN 0 to 3 the tables get the places in the cells from `TXTNAM` (`$F3B3`) on; the other modes have fixed places. In SCREEN 0 and 1 the function keys are drawn when `CNSDFG` isn't 0.
+width of SCREEN 0 and 1 from `LINL40` and `LINL32`. In SCREEN 0 to 4 the tables get the places in the cells from `TXTNAM` (`$F3B3`) on; SCREEN 4 uses those of SCREEN 2 for the names. The 80-column mode has its font at `$1000` whatever `TXTCGP` holds, and SCREEN 0 sets `TXTCOL` to `$0800`. The other modes have fixed places. In SCREEN 0 and 1 the function keys are drawn when `CNSDFG` isn't 0.
 
 The VDP's palette stays as it is, but the new mode's palette table in video memory isn't filled in: [GETPLT](GETPLT.md) and [RSTPLT](RSTPLT.md) then find what happens to be there. [CHGMDP](CHGMDP.md) sets both.
 
-A mode of 9 or more does nothing but switch interrupts on, also on an MSX2+. SCREEN 10 to 12 are SCREEN 8 with other bits in VDP register 25: see [screen modes](../concepts/screen-modes.md).
+A mode of 9 or more does nothing but switch interrupts on, also on an MSX2+ (tried: 9 to 13, `$7F`, `$80` and `$FF`). SCREEN 10 to 12 are SCREEN 8 with other bits in VDP register 25: see [screen modes](../concepts/screen-modes.md).
 
 Before the call, switch the line interrupt (bit 4 of `RG0SAV`) off, or have a routine on `H.KEYI` that reads VDP status register 1. Otherwise the call never comes back, also with interrupts off.
 
@@ -72,12 +72,12 @@ FS-A1WSX) and $FFF7-$FFFC.
 **Behaviour** (A 0-8). The registers are rebuilt from the copies, not from the VDP: in every case below the VDP
 held other values than the copies on entry.
 - **R#0** := RG0SAV AND $F1 OR the mode bits M3-M5 (RG0SAV := the same) [M xmode2 0, 1, 2, 4: copies $00, $8F;
-  xmode 0-8: $A5]. Bits 7, 5 and 0 of the copy are kept; bits 6 and 4 were never set (open).
+  xmode 0-8: $A5]. Bits 7, 5, 4 and 0 of the copy are kept (bit 4, the line interrupt: round 3); bit 6 was never set (open).
 - **R#1** := RG1SAV AND $07 OR $60 OR M1 / M2 (RG1SAV := the same): screen on, frame interrupt on, bit 7 cleared
   [M xmode2 0, 1, 3, 4: copies $00 / $FF give $60 / $67 in SCREEN 5, $70 / $77 in SCREEN 0].
 - **R#2-R#6**, per A ("copy": written from RG*n*SAV, with the VDP holding another value -- the copies $00, $FF and
   $A5 each came back for A 0, 5 and 8 [M xmode2 0, 1, 3, 4, 5; xmode 0-8]; for A 3 only $A5 [M xmode 3], and INIMLT
-  gave $00 from $00 [M xmode2 22]). The places are those of the start-up values of the cells from `TXTNAM` on; SCREEN 0 to 3 follow the cells ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)):
+  gave $00 from $00 [M xmode2 22]). The places are those of the start-up values of the cells from `TXTNAM` on; SCREEN 0 to 3 follow the cells, and SCREEN 4's name table follows `GRPNAM` ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)):
 
 | A | R#2 | R#3 | R#4 | R#5 | R#6 | R#7 | NAMBAS CGPBAS PATBAS ATRBAS |
 |---|---|---|---|---|---|---|---|
@@ -98,7 +98,7 @@ held other values than the copies on entry.
   choose (LINL40 37, LINLEN 80: TEXT 1) [M xmode2 3, 4, 33]. The threshold: 41, below.
 - **R#9**: bit 7 (212 lines) := 1 for A 5-8, := 0 for A 0-4; the other bits from RG9SAV, not from the VDP -- RG9SAV
   $00 with the VDP at $02 gives $80, clearing the NMS 8250's PAL bit; RG9SAV $08 gives $88 [M xmode2 0, 1, 3, 5].
-  R#8 is not changed [M xmode2 0-8] (its bits were not walked).
+  R#8 := its copy, RG8SAV (round 3).
 - **R#11**: := 0 by A 4 after SCREEN 7 [M xmode2 7]; A 0 leaves R#11 and RG11SAV ($01 after SCREEN 8) [M xmode2 3;
   xmode 11]. A 1-3 after SCREEN 8: := 0, below.
 - **Cells**: SCRMOD := A. OLDSCR := A for A 0 and 1; left as found by A 2-8 (OLDSCR 6 with SCRMOD 0 stays 6)
@@ -115,7 +115,7 @@ held other values than the copies on entry.
   Y **209** (A 1, 2); A 2 writes the name table 0..255 three times and fills the colour table with BAKCLR (its last byte $05 /
   $0C); A 1: name table, patterns, colour table := FORCLR·16 + BAKCLR ($A5), 2944 bytes. A 0: 960 name + 2048
   pattern bytes (1920 + 2048 in TEXT 2). Nothing above $3FFF for A 0-4.
-- **A 9 and above** (9, $FF; 10, 11, 12 on all three, the MSX2+ included): nothing changes -- VDP registers, VRAM,
+- **A 9 and above** (9, $FF; 10, 11, 12 on all three, the MSX2+ included; $0D, $7F and $80 in [msx2calls_probe.out](../../../evidence/msx2calls_probe.out)): nothing changes -- VDP registers, VRAM,
   palette, cells, SCRMOD; BC, DE, HL and A kept; F $4A (A 9), $8A ($FF), $0A (10-12); interrupts ON on return
   after a DI entry [M xmode 9, 10, 23-25; xmode2 6].
 
@@ -147,18 +147,15 @@ name / pattern tables get), and a whole work-area diff $F380-$FFFF.
 |---|---|---|---|---|---|---|
 | IE | A 5 | entered once with DI, once with EI | interrupt state on return | as entered [M xmode2 0, 1] | as entered | as entered |
 | CM-0..3 | A = 0, 1, 2, 3 | from SCREEN 0 | "= INITXT / INIT32 / INIGRP / INIMLT" | equal in one state except R#11 (left $01 by the INITXT record, which ran after SCREEN 8) [M xmode 0-3, 11-14]; from other states and with VRAM: open | same | same |
-| CM-4 | A = 4 | GRP\* cells moved, ≠ App. 5 defaults | SCREEN 4 tables from the GRP\* cells vs constants ($1E00 / $1C00) | ? | ? | ? |
+| CM-4 | A = 4 | GRPCGP, GRPCOL, GRPATR, GRPPAT moved (GRPNAM is measured) | the other SCREEN 4 tables from the GRP\* cells vs constants ($1E00 / $1C00) | ? | ? | ? |
 | CM-5..8 | A = 5, 6 with DPPAGE 2; A = 7, 8 with DPPAGE 1 | ACPAGE ≠ DPPAGE | R#2 := page 0 vs DPPAGE; DPPAGE / ACPAGE reset or kept | both 0 ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)) | same | same |
-| CM-R9 | every A | RG9SAV bits 1, 2, 4, 5 each walked alone; copy ≠ VDP | which R#9 bits come from the copy (bits 1, 3 measured: from the copy) | ? | ? | ? |
-| CM-R8 | every A | R#8 bits 1, 3, 5, 6, 7 each walked alone; copy ≠ VDP | which R#8 bits kept vs rewritten | ? | ? | ? |
-| CM-R01 | A = 0, 5 | RG0SAV bits 4 and 6 set (line interrupt, digitize: needs an H.KEYI guard) | R#0 bits 4 / 6 kept from the copy like bits 7, 5, 0 | ? | ? | ? |
-| CM-RX | A = 0..8 | R#15-R#19, R#23 and their copies garbage (copy ≠ VDP); on the FS-A1WSX also R#26 and R#27 garbage | each kept vs reset (R#25: AND $E4, above) | ? | ? | ? |
+| CM-R01 | A = 0, 5 | RG0SAV bit 6 set (digitize) | R#0 bit 6 kept from the copy like bits 7, 5, 4, 0 | ? | ? | ? |
+| CM-RX | A = 0..8 | R#15-R#17 and their copies garbage (copy ≠ VDP) | each kept vs reset (the others: round 3) | ? | ? | ? |
 | CM-BUSY | A = 0, 5 | a long VDP command running (S#2 CE = 1) at entry | waits for it vs aborts vs writes over it | ? | ? | ? |
 | CM-PAL | A = 0, 2, 4, 5, 8 | 16 non-default entries | palette untouched vs reset | untouched [M xmode2 0-8] | untouched | untouched |
 | CM-BYTE | A = 0..4 | VRAM $5A, read byte for byte | the value of every cleared name / pattern / colour byte (counts only measured) | ? | ? | ? |
 | CM-PREV | A = 2, 5 | entered from SCREEN 1; OLDSCR 6 with SCRMOD 0 | OLDSCR := previous SCRMOD vs previous text mode vs unchanged | unchanged by A 2-8 [M xmode2 1, 2, 30] | same | same |
 | CM-SPR | A = 4..8 | R#1 bit 1 (16 × 16) set / clear in RG1SAV | pattern numbers step 1 vs 4 in the parked sprites | 1 / 4 by RG1SAV bit 1 [M xmode2 0, 1, 7] | same | same |
-| CM-OOR | A = 13, $7F, $80 | any | out-of-range rule (MSX1: A − 1 as a signed byte); 9, 10-12, $FF measured: no change | ? | ? | ? |
 | CM-YJK | A = 10, 11, 12 on the MSX2+ | R#25-R#27 garbage | measured: no change at all [M xmode 23-25]; which entry, if any, sets SCREEN 10-12 is open | ? | ? | ? |
 | CM-MAIN | main-ROM $005F with each A, EXBRSA normal and altered to a slot with no sub-ROM | same set-up | the *3 claim by a breakpoint on the sub-ROM entry and on EXTROM ($015F) as a call trace (equal outputs alone cannot show it); EXBRSA read on the way or not | ? | ? | ? |
 | CM-IX | each A, through SUBROM (IX pushed) | IX, IY, alternates distinct | IX on return by SUBROM; through EXTROM: IX not kept, IY / alternates kept [M xmode2 0-8] | ? | ? | ? |

@@ -249,8 +249,7 @@ pointer's 14 bits), not from marked VRAM.
   32 KB-page rule** -- $09234, and ACPAGE 1 / 3 + $C123 = $04123 / $14123, ACPAGE 2 + $1234 = $11234 -- with R#25 $18,
   $08 or 0 alike. Main CHGMOD does not enter SCREEN 10-12 (A = 12 left the previous case's SCRMOD 8 and R#25 0; the
   sub-ROM's [CHGMOD](../sub/CHGMOD.md): 10-12 change nothing), so the probe sets R#25 (and $FFFA) and SCRMOD by hand
-  after CHGMOD 8. Which SCRMOD BASIC's SCREEN 10 / 11 / 12 leave is NOT measured here [A]: if SCREEN 10 leaves 10,
-  these calls address it in 32 KB pages although its VDP layout is SCREEN 8's.
+  after CHGMOD 8. BASIC's SCREEN 10, 11 and 12 leave SCRMOD at 8 ([screen modes](../concepts/screen-modes.md)), so a BASIC program gets SCREEN 8's pages.
 - **64 KB of VRAM (VA-13; [xva13.asm](../../../probes/bios/spec/xva13.asm), run by [xva13_run.py](../../../evidence/xva13_run.py),
   [evidence/AE_xva13_msx2.out](../../../evidence/AE_xva13_msx2.out)).** DIFFERENT MACHINES: each reference's
   openMSX config (and C-BIOS's) with the VDP's `<vram>` set to 64 -- none of the three was sold so; the variants
@@ -297,8 +296,7 @@ pointer's 14 bits), not from marked VRAM.
 **VDP-model rows (not BIOS rules).** Where the counter goes after HL $FFFF (SCREEN 5) or $3FFF
 (SCREEN 1) is decided by the VDP's auto-increment, which carries into R#14 as the BIOS would; the
 two cannot be told apart from outside. These rows (VC-1 HL $FFFF, S-BASE; VC-2 HL $3FFF, SCREEN 1,
-R14 $00) check the emulator's VDP and that the call leaves the counter at its address + 1, nothing
-more. Both ran in xva3 ("Measured" above).
+R14 $00) check the emulator's VDP and that the call leaves the counter at its address + 1 (NSETWR + 0, NRDVRM + 2), nothing more. Both ran in xva3 ("Measured" above).
 
 **Open** [A]: NRDVRM's port $98 read before or after its interrupts come back on (VA-16 logs OUTs only; a handler
 that reads VRAM would show it); the stack depth and time of each call (methods below).

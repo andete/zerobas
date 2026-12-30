@@ -318,10 +318,36 @@ def linehook(state, hook):
     return run
 
 
-KNOWN = {"CHGMOD 5 with the line interrupt on, DI, no H.KEYI": "came back", "H.ERRO after BLTMD": "on",
+def mode_beyond(m):
+    def run(c):
+        c.mode(5).vw(0x100, 0x77)(f"3E{m:02X} CD5F00 F3")
+        c.cell(f"CHGMOD ${m:02X} from SCREEN 5: SCRMOD", SCRMOD)
+        c.cell("   RG0SAV", 0xF3DF)
+        c.vr("   a byte in video memory", 0x100)
+    return run
+
+
+def more(c):
+    c.pokew(0xF3C7, 0x3800).mode(4)
+    c.cellw("CHGMOD 4 with the name table's cell at $3800: NAMBAS", NAMBAS)
+    c.cell("   RG2SAV", RG2SAV)
+    c.pokew(0xF3C7, 0x1800)
+    c.poke(0xF3EA, 4).mode(5).pokew(GRPACX, 16).pokew(GRPACY, 16).poke(ATRBYT, 15).poke(0xF3EA, 1).poke(LOGOPR, 0)("FD21", 0x9696)("01", 0x3021)("AF").sub(0x1BD)
+    c("F3 FDE5 E1 22", c.out("KNJPRT $3021: IY, was $9696", 2))("DDE5 E1 22", c.out("   IX, was the entry, $01BD", 2))
+    c.poke(0xF3EA, 0).mode(6)
+    for i, x in enumerate(w(4) + w(3) + bytes([0x1B, 0x1B, 0x1B])):         # each row the dots 0, 1, 2, 3
+        c.poke(0xCF00 + i, x)
+    for i, v in ((0, 0xCF00), (2, 0), (3, 8), (6, 0), (7, 0)):
+        c.pokew(0xF562 + 2 * i, v)
+    c("21", 0xF562).sub(0x195)("F3")
+    for y in (8, 9, 10):
+        c.vr(f"BLTVM SCREEN 6, 4 by 3, each row 1B: row {y - 7}", y * 128)
+
+
+KNOWN = {"BLTVM SCREEN 6, 4 by 3": "the dots of the array", "BLTVD SCREEN 6, 4 by 2": "the dots of the array", "CHGMOD 5 with the line interrupt on, DI, no H.KEYI": "came back", "H.ERRO after BLTMD": "on",
          "   the file name's address in the block": "kept"}       # ours differs, on purpose or because it is our own memory
 RUNS = {"bigfil": bigfil, "timer": timer, "eol": eol, "grpprt": grpprt, "scan": scan, "keep": keep, "keep2": keep2, "step": step, "putchr": putchr, "pages": pages, "tables": tables,
-        "keyline": keyline, "adpage": adpage, "kanji": kanji, "line2": linehook("F3", 0), "line3": linehook("FB", 1), "line4": linehook("F3", 1), "disk": None}
+        "keyline": keyline, "adpage": adpage, "kanji": kanji, "line2": linehook("F3", 0), "line3": linehook("FB", 1), "line4": linehook("F3", 1), "more": more, "mode0D": mode_beyond(0x0D), "mode7F": mode_beyond(0x7F), "mode80": mode_beyond(0x80), "disk": None}
 
 
 def cart(body):
@@ -337,7 +363,8 @@ def cart(body):
     return rom.ljust(0x8000, b"\xff"), c
 
 
-PICTURES = {"A.PIC": w(257) + w(1) + b"\x77" * 129, "B.PIC": w(4) + w(213) + b"\x77" * 426, "C.PIC": w(4) + w(212) + b"\x77" * 424}
+PICTURES = {"A.PIC": w(257) + w(1) + b"\x77" * 129, "B.PIC": w(4) + w(213) + b"\x77" * 426, "C.PIC": w(4) + w(212) + b"\x77" * 424, "D.PIC": w(4) + w(0) + b"\x77" * 4,
+            "E.PIC": w(4) + w(2) + b"\x1B" * 2}
 NAME = 0xCF00
 
 
@@ -366,6 +393,16 @@ def disk(c):
             c.vw(y * 128 + i, 0x10 * (y - 7) + i)
     go(0x1A1, "OUT.PIC", 250, 8, NAME, None, 16, 2, 0, 0)
     c.a("BLTDV of 16 by 2 from 250,8: carry")
+    c.poke(0xF3EA, 0).mode(6)
+    go(0x19D, "E.PIC", NAME, None, 0, 8, None, None, 0, 0)
+    for y in (8, 9):
+        c.vr(f"BLTVD SCREEN 6, 4 by 2, each row 1B: row {y - 7}", y * 128)
+    c.vw(2 * 128, 0x1B).vw(3 * 128, 0xE4)
+    go(0x1A1, "SIX.PIC", 0, 2, NAME, None, 4, 2, 0, 0)
+    c.mode(5).vw(0, 0x11)
+    go(0x19D, "D.PIC", NAME, None, 0, 0, None, None, 0, 0)
+    c.a("BLTVD of a picture of 4 by 0: carry")
+    c.vr("   the first byte on the screen, 11 before", 0)
     # after an error the program goes on in our hook
     c("3EC3 32B1FF ED73", 0xCFFC)("DBA8 32", 0xCEF0)("3AFFFF 32", 0xCEF1)("21", 0)
     at = len(c.b) - 2
@@ -412,8 +449,10 @@ def with_disk(machine):
     for what, k in c.names:
         out.append(show(what, b[:k]))
         b = b[k:]
-    f = saved(s.disks["a"], "OUT     PIC")
-    return out + ["   the file OUT.PIC: " + (f.hex(" ").upper() if f is not None else "none")]
+    for name in ("OUT", "SIX"):
+        f = saved(s.disks["a"], name.ljust(8) + "PIC")
+        out.append(f"   the file {name}.PIC: " + (f.hex(" ").upper() if f is not None else "none"))
+    return out
 
 
 REGS = ("HL'", "DE'", "BC'", "AF'", "IY", "IX", "HL", "DE", "BC", "AF")          # as `store` pushes them, the last one first

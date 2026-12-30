@@ -37,8 +37,7 @@ In: C = $06, E = the byte (any value but $FF; $FF is DIRIO's INPUT, a separate s
   returns 0 after a TAB.
 - Open:
   - **[A]** The other registers and the flags.
-  - **[A]** Whether DIRIO-out skips the console checks (Ctrl-S / Ctrl-C / Ctrl-P / STOP) that
-    CONOUT may make (CONOUT §3).
+  - **[A]** Whether DIRIO-out skips the console checks (Ctrl-S / Ctrl-C / Ctrl-P / STOP) that CONOUT makes (CONOUT §3). zerobas skips them.
 
 zerobas (part of D-CONCOL) -- ✅ all three FIXED 2026-11-26 (`conout_dirio_out`, disk/runtime.asm: E straight to CHPUT,
 the count left, A = E; BDOSXL SAME). As they were:

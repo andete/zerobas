@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DATA` — values stored in the program for `READ`
 
-> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
+> **Compared with the real machines:** one rare difference, `DATA -32768%`; see below.
 
 ## Summary
 
@@ -33,7 +33,8 @@ at the end of the line or at a `:` outside quotes.
 - **A number may be written as in a program**: `10 ` with blanks behind it, `1E2`, `1%`, `1!`, `&HFF`, `&B101` ([measured](../../probes/basic/answers/thirdreader.bas)).
 - **Quotes protect commas and colons**: `DATA "A,B"` is one item, `A,B`, and
   `DATA "A:B":C=7` is one item and then runs `C=7`. The quotes are not part of
-  the item, and inside them spaces at both ends are kept.
+  the item, and inside them spaces at both ends are kept. Only a quote at the start of an item does this: in `DATA AB"C,D",E` it is a character
+  like any other, so the items are `AB"C`, `D"` and `E`, and a `:` behind it ends the item for `READ`. For the statement itself every quote counts: when the program runs through `DATA AB"C:C=2:DATA D"`, the `C=2` isn't done ([measured](../../probes/basic/answers/dataquote.bas)).
 - **An unterminated quote runs to the end of the line**, so in
   `DATA "A:B:C=7` the `C=7` is part of the item and never runs.
 - **An empty item** (`DATA 1,,3`) reads as 0 into a number and as an empty string into a string. A `DATA` with nothing behind it is one empty item.
@@ -64,7 +65,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_data.out)
 
 ## Differences from the reference
 
-None known.
+`DATA -32768%` reads as -32768 on the real machine and is `Overflow` in zerobas.
 
 ## On MSX2, MSX2+ and turbo R
 

@@ -97,7 +97,7 @@ leaves that voice alone, so `PLAY "","","C"` plays on the third voice only.
   too, and only then goes on to what was queued after it — even when the next
   `PLAY` names that voice alone. While it waits, `PLAY(n)` for it is 0.
 - **`RUN` leaves it all alone**: the music plays on, and tempo, octave, length and volume stay.
-- **An error in one string** ([measured](../../probes/basic/answers/trap_music_edges.bas)) ends the reading of all three, and nothing starts; music that is playing plays on. The notes read before it stay in the queue: they sound with the next `PLAY` ([measured](../../probes/basic/answers/play_errors.bas)).
+- **An error in one string** ([measured](../../probes/basic/answers/trap_music_edges.bas)) ends the reading of all three, and nothing starts; music that is playing plays on. The notes read before it stay in the queue: they sound with the next `PLAY` ([measured](../../probes/basic/answers/play_errors.bas)); after an error in the second or third string the originals do something else, see below.
 - **`BEEP` starts `PLAY` afresh**: the queues are emptied and tempo, octave,
   length, volume and envelope go back to their defaults (T120 O4 L4 V8).
 
@@ -165,6 +165,8 @@ The string itself is read as [`DRAW`](DRAW.md#how-the-string-is-read) reads its 
 VG-8020 and the CF-3300: the music lasts longer than the notes given (43 ticks instead of 22 in the shortest case,
 715 instead of 125 in the longest). One computed string, or strings held in variables, play correctly there.
 zerobas plays all of them as written ([times](../../evidence/playtemp.out)).
+
+**After an error in the second or third string** the next `PLAY` fails once more on a real machine, or plays only voice A. zerobas plays what it says.
 
 **`PLAY` returns sooner.** Both machines read the whole string before the first note, as far as it fits in the
 queue. zerobas reads 24 notes in 45 ms, the VG-8020 in 126, so the music starts and ends that much earlier; the

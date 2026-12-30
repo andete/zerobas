@@ -35,7 +35,7 @@ On the FS-A1GT and FS-A1ST: xsubgc gives the same bytes as on the FS-A1WSX, on b
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubgc.asm](../../../probes/bios/spec/xsubgc.asm), [evidence/AE_xsubgc_msx2.out](../../../evidence/AE_xsubgc_msx2.out), decoded by `evidence/xsubgc_decode.py@75c35e018`; the separating cases [xsubgc2.asm](../../../probes/bios/spec/xsubgc2.asm), [evidence/AE_xsubgc2_msx2.out](../../../evidence/AE_xsubgc2_msx2.out), decoded by [evidence/xsubgc2_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubgc2_decode.py) into [evidence/AE_xsubgc2_msx2_decoded.out](../../../evidence/AE_xsubgc2_msx2_decoded.out)). `[G1]` = the first run, `[G2 Ann]` = the second run's SETATR records.
 
@@ -76,9 +76,6 @@ Every case runs on all three references; each machine's result is recorded on it
 | SA-01 | A 1, 2, 3, 4, 15, 16 | SCREEN 6, ATRBYT 5 and FORCLR 7 planted | the SCREEN 6 range: 4 vs 16 | [M] neither: no test, (A AND 3) x 5, carry clear [G2 A01-A05, A15-A17] | [M] same | [M] same |
 | SA-02 | A 15, 16, $FF | SCREEN 5, 7, ATRBYT 5 planted | the 4-bit range | [M] 0-15; 16 / $FF kept 5, carry set [G2 A06-A09] | [M] same | [M] same (F $89 for $FF) |
 | SA-03 | A 16, $80, $FF | SCREEN 8, ATRBYT 5 planted | all 256 accepted vs the 4-bit test applied anyway: **the case that shows whether the range depends on the mode** | [M] all accepted, carry clear [G2 A10-A12] | [M] same | [M] same |
-| SA-04 | A 4, 16 | SCRMOD 2, 3, 4 | the MSX1 range through the sub-ROM in the MSX1-shaped modes (SA-04 alone does not show mode dependence: under a fixed 0-15 test every mode agrees; SA-01 / SA-03 do) | [M] SCREEN 2: 15 stored, 16 refused [G2 A13, A14]; 3 / 4 — | [M] same | [M] same |
-| SA-05 | A 7, entry F $00 / $FF, garbage in all registers | each mode | F beyond the carry (MSX1: CP $10 then CCF); registers kept | — | — | — |
-| SA-06 | A 5 | ATRBYT $77, the byte at $F3F3 $66 | which cell is written (the handbook's $F3F3 / $F3F2 conflict) | — | — | — |
 | SA-07 | A 16, $FF | SCRMOD 10-12 (FS-A1WSX) | the range in the YJK modes | n/a | n/a | SCREEN 11, 12: as SCREEN 8; SCREEN 10: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10) [M xsc10] |
 | SA-08 | A 5; A 16 | SCREEN 5; [SN] | only ATRBYT changes in RAM; no VDP access | — | — | — |
 | SA-09 | A 16, $80 | SCREEN 6, 8, called at the main-ROM SETATR ($011A) | the main entry forwards in SCREEN 5-8 vs the MSX1 0-15 test | — | — | — |

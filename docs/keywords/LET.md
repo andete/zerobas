@@ -63,7 +63,7 @@ The variable may be a plain name (`A`, `NAME$`), a typed name (`A%`, `A!`,
 | `A=` | error 24, `Missing operand` |
 | `A(3)=1` after `DIM A(2)` | error 9, `Subscript out of range` |
 
-The errors of `LET` are 2, 6 (the value doesn't fit an integer variable), 9, 13 and 24.
+The errors of `LET` itself are 2, 5 (a subscript below 0), 6 (the value doesn't fit), 7 (no memory for a new variable), 9, 13, 14 (no room for the text) and 24. The expression can give its own.
 
 ## Example
 

@@ -50,7 +50,7 @@ The same cases on the FS-A1GT and FS-A1ST; overview: [turbor/remeasured.md](../.
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX with nothing, and with openMSX's (still) mouse / track ball, in the joystick ports ([xsubpad_body.inc](../../../probes/bios/spec/xsubpad_body.inc); runs [AE_xsubpad](../../../evidence/AE_xsubpad_msx2.out), [AE_xsubpadm](../../../evidence/AE_xsubpadm_msx2.out), [AE_xsubpadb](../../../evidence/AE_xsubpadb_msx2.out), [AE_xsubpadx](../../../evidence/AE_xsubpadx_msx2.out), [AE_xsubpads](../../../evidence/AE_xsubpads_msx2.out), [AE_xsubpadg](../../../evidence/AE_xsubpadg_msx2.out); decoded by [xsubpad_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubpad_decode.py)). No movement and no light pen could be measured (below).
 

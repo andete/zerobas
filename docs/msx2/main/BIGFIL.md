@@ -37,7 +37,7 @@ The FS-A1GT and FS-A1ST do as the FS-A1WSX ([AE_trall/xbf.out](../../../evidence
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 BF-1 - BF-6 and five VA states: measured on the HB-F900, NMS 8250 and FS-A1WSX
 (identical on all three; [xbf.asm](../../../probes/bios/spec/xbf.asm), [evidence/AE_xbf_msx2.out](../../../evidence/AE_xbf_msx2.out), decoded by [xbf_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xbf_decode.py));

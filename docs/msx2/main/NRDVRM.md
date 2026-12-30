@@ -16,7 +16,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 In SCREEN 5 and up HL counts from the start of the active page (`ACPAGE`, set by `SET PAGE`). In SCREEN 0 to 4 it is the whole address, as long as
 `ACPAGE` is 0; with another `ACPAGE` HL is not used at all. [The exact rule](README.md#the-shared-vram-address-matrix) is the same for the five calls that
-take a long address. A VDP interrupt can't come between the writes that set the address, but it can come between the address and the byte. So a timer routine that uses video memory has to put the VDP's address back.
+take a long address. A VDP interrupt can't come between the writes that set the address, but whether it can come between the address and the byte was not measured. So a timer routine that uses video memory has to put the VDP's address back.
 
 For many bytes in a row [NSETRD](NSETRD.md) once and then the data port is faster.
 
@@ -86,7 +86,7 @@ Also open: the display off.
 | RV-2 | HL $1234 | S-BASE, interrupts on, then off | the interrupt state: kept / always on / off | on, entered on or off [M] | on, either way [M] | on, either way [M] |
 | RV-3 | HL $1234 | as NSETRD's SR-3 | no other VDP register or save cell written | four port $99 writes only; no save cell changed [M] | the same [M] | the same [M] |
 
-None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_shared.asm) address every case of the
+C-BIOS: no difference measured. Its MSX2 / MSX2+ builds (the subject, cbios/src/video_shared.asm) address every case of the
 [shared matrix](README.md#the-shared-vram-address-matrix) as the references do, ACPAGE above 3, SCREEN 0-4 with ACPAGE not 0
 and SCRMOD 10 included, with the same registers and port writes. What still differs in the probes is the content of VRAM: each
 machine has its own font. Gated by `make msx2stage-acceptance`.

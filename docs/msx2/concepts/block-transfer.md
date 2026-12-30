@@ -115,7 +115,7 @@ CDUMMY are "not required to be set". Whether a call ever WRITES a field (BLTVM /
   Fig 4.91]; HMMM is started by writing $D0 [P 4§6.5.3]). Which a call issues is [A].
 - VDP commands are guaranteed only in GRAPHIC 4-7 (SCREEN 5-8) [P 4§6.2]. What a BLT call does in
   SCREEN 0-4 is [A]. The FS-A1WSX (MSX2+) has a later VDP with further modes (SCREEN 10-12) and
-  registers the MSX2 handbook does not cover; how the calls behave there is [A].
+  registers the MSX2 handbook does not cover; how the calls behave there is measured [below](#screen-10-12).
 - A command sets S#2's CE bit while it runs [P 4§6.2]; at its end the VDP leaves SY / DY advanced
   by the lines done (back for DIY = 1) and NY reduced when it met the screen edge, the other
   command registers unchanged [P 4§6.7, Table 4.7]. Whether a call returns before the command

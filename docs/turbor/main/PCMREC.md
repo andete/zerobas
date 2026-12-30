@@ -85,7 +85,7 @@ $FE).
   stored [M]; which one (the first or the last) needs a real input [A] — the stored bytes are all $80 either way.
 - **Stored**: n bytes of $80 from HL; the byte after the area keeps its $5A [XR 0-7, 12]. VRAM (A bit 7 = 1, HL =
   $4000, E = 0): VRAM $04000-$0400F := $80, $04010 on keeps its $5A [XR 8]. D = E = $FE in RAM records the same 16
-  bytes [XR2 11]; D and E with VRAM were not run.
+  bytes [XR2 11]; D and E with VRAM were not run in this probe; a recording of 65600 bytes with D = 1 is below.
 - **Return**: A = 0, F = $44 (Z, P/V; carry clear) plus **bits 5 and 3 of the entry F**: entry F $00, $44 → $44,
   $28, $FF → $6C [XR 0-8, XR2 6-8, 12]; HL = HL + BC (VRAM: $4010), BC = 0; **D = 0, E kept** (D = E = $FE in RAM
   returns DE = $00FE [XR2 11]; with D = E = 0 that read as DE = 0 [XR 0-8]);
@@ -134,6 +134,9 @@ memory (HL = $4000, D = 1, E = 0): A = 2, carry set, HL and E's bit 0 the next a
 while the call waits for a threshold: A = 2, carry set, HL, BC, D and E as on entry
 ([turbor_calls_probe.out](../../../evidence/turbor_calls_probe.out)).
 
+Compression in memory (A bit 2): a run of silence is stored as 0 and its length, 0 for 256; into an area of 1 byte one sample of silence goes as $80, and into 3 bytes
+a run and one $80 ([turbor_calls_probe.out](../../../evidence/turbor_calls_probe.out)).
+
 ### With a known input (openMSX `wavinput`)
 
 **Set-up** [M]: biosl_run's `@wavin PATH` plugs openMSX's `wavinput` into the turbo R's `pcminput` connector with
@@ -177,7 +180,7 @@ marks. Both models give the same bytes in every case (up to where in the input a
 A real input is now fed through `@wavin` (above). Still open with it: which comparator results keep a bit of the
 approximation (the port log was not armed in the xpcmwav runs), which of the n + 1 storing conversions is not
 stored (the input's timing against the call's start is not known to the sample), the rounding of inputs that are not
-multiples of 256, compression into VRAM, a run longer than the area, and STOP during a run of silence. Also not run: length 0, the work-area cells (not compared in this probe), real-hardware timing, and the MSX
+multiples of 256, compression into VRAM, and STOP during a run of silence. Also not run: length 0, the work-area cells (not compared in this probe), real-hardware timing, and the MSX
 Turbo-R Technical Handbook's text (not read; the interface line is MAP's).
 
 ### The two models, and C-BIOS

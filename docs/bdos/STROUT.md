@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 ## Summary
 
 `STROUT` writes the string at DE, up to its first `$`, as if each character went through
-`CONOUT`. zerobas differs exactly where CONOUT does.
+`CONOUT`. zerobas does the same.
 
 ## The specification
 
@@ -45,5 +45,4 @@ In: C = $09, DE = the string, ending at the first `$` ($24).
     wrapping past $FFFF. The probe's strings were in page 0's TPA ($01xx).
   - **[A]** The console checks during the string (Ctrl-S / Ctrl-C / Ctrl-P / STOP): see CONOUT §3.
 
-zerobas: the count differs as CONOUT §4.4 says, for the same bytes; A on return matches
-[XM 512–767].
+zerobas: the count and A on return match for every byte [XM 512–767].

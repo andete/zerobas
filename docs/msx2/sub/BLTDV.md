@@ -20,7 +20,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F56A`, `$F56C` | NX, NY | the width and height |
 | `$F56F` | ARG | the direction, as VDP register 45: bit 2 left, bit 3 up, 0 for right and down. All other bits 0 |
 
-Each is a word, except ARG. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 and 7, 4 in SCREEN 6, 1 in SCREEN 8. The handbook doesn't mention ARG for this call, but it is used. The call overwrites the address of the name at `$F566` and the word at `$F571`, so fill in the name again before the next call. Y counts through all pages: page 1 starts at 256.
+Each is a word, except ARG. An array starts with the width and the height, a word each. The dots follow without gaps, also between the rows: 2 in a byte in SCREEN 5 (and 7, which was not tried here), 4 in SCREEN 6, 1 in SCREEN 8. The handbook doesn't mention ARG for this call, but it is used. The call overwrites the address of the name at `$F566` and the word at `$F571`, so fill in the name again before the next call. Y counts through all pages: page 1 starts at 256.
 
 A rectangle over the right edge isn't refused: the dots that are on the screen are stored without gaps, and the last one is repeated for those that are missing. A width or height of 0 was not tried.
 
@@ -109,12 +109,14 @@ not the whole VRAM, ACPAGE / DPPAGE, R#46 or the time taken.
 - The round trip is exact: [BLTVD](BLTVD.md) of DV1.PIC / DV5.PIC drew the rectangle back [M XD 10, 14].
 - The three references agree in every case [M].
 
+The right edge (16 by 2 from (250, 8)) and SCREEN 6 (four dots in a byte): [msx2calls_probe.out](../../../evidence/msx2calls_probe.out).
+
 ### Open (not measured)
 
 | case | inputs | state | what it separates |
 |---|---|---|---|
 | DV-02b | SX odd (SCREEN 5), SX mod 4 = 1, 3 (SCREEN 6) | — | a row starting mid-byte |
-| DV-02c | — | SCREEN 6, 7 | bytes per dot there (SCREEN 5 and 8 measured) |
+| DV-02c | — | SCREEN 7 | bytes per dot there (SCREEN 5, 6 and 8 measured) |
 | DV-04b | ARG DIY alone; bits 0, 1, 7 | — | the order of the rows; the other bits ignored |
 | DV-05 | a write-protected / full disk, then a valid call | — | the error; the directory left |
 | DV-05b | — | no disk in drive A / a drive that does not exist (`"C:X.PIC"`) | the error number |

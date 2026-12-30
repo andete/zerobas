@@ -34,7 +34,7 @@ its sound from block 2); [EXTROM](../main/EXTROM.md); [the inventory](../index.m
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xclk.asm](../../../probes/bios/spec/xclk.asm), [evidence/AE_xclk_msx2.out](../../../evidence/AE_xclk_msx2.out), decoded by [xclk_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xclk_decode.py)). `[W1]` = that run's first WRTCLK set (block 2 registers 1 / 5, block 3 registers 1 / 12; A = 5, $A, 3, 9; MODE already on the block, TE = 1, AE = 0); `[W2]` = its second (the same registers, MODE on ANOTHER block with each TE / AE pair once -- $03, $04, $09, $0E --, A = $F5, $07, $3E, $C1: bits 7-4 set, odd and even parity). Each case's register and the preselected block's same register are read through the ports before and after; the probe restores them afterwards (the blocks are battery-backed). Every reading below is the same on all three references.
 
@@ -87,7 +87,7 @@ WC-6 (TE / AE kept) is measured above (W2: each pair once, each on a different b
 | WC-3 | C = $0D-$3D, A = each value 0-$F | per row, MODE preset so A's bits 1-0, MM and the preset bank are three different blocks where possible | a MODE write: A's bank, MM, or the call's restore wins — counted only on rows where the three differ |
 | WC-4a | C = $0F (RESET), A = each bit alone; TE = 0 | alarm registers and the sub-second stage preset non-zero | RESET bit 0 clears the alarm; bit 1 the sub-second stage |
 | WC-4b | C = $0E (TEST), A = each bit alone, then A = 0; TE = 0, then 1 for one second of emulated time | TEST cleared (A = 0) before the next row | TEST reaches the chip. If openMSX does not model TEST, this row pins nothing (noted on the result) |
-| WC-7 | the WC-1 set | register frame | the registers actually kept, C included (A is changed, W2; the handbook's example saves BC and HL, so it shows nothing) |
+| WC-7 | the WC-1 set | register frame | whether IX, IY and the other set are kept (A is changed; B, C, DE and HL are kept, above) |
 | WC-8 | block 0, TE = 0: seconds / minutes / hours / day / month / year units = $A-$F; month = 00; day = 00; hours tens = 3 (24-hour) | 12- / 24-hour bit both ways | values within the field width but invalid as BCD / as a date: does the call refuse, correct, or store them as written (then what the chip keeps) |
 | WC-9 | — | — | moved: what BASIC's SET statements store and what the boot code makes of it are CK-1 / CK-2 on the [concept page](../concepts/clock-and-misc.md#open-not-measured--this-pages-own-as) — they pin the boot code, not WRTCLK |
 | WC-10 | the WC-1 set | entered with DI, then with EI | the interrupt state on return |

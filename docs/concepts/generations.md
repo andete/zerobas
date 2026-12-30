@@ -83,6 +83,7 @@ USING`, the colours, 50 or 60 Hz, the first screen, its width and its text.
 | `SET` with something it does not know | `Illegal function call` | `Syntax error` | `Syntax error` |
 | `VPEEK`, `VPOKE` from 16384 to 32767 (above that `Overflow` on an MSX1), `WIDTH` above 40, `SCREEN` above 3, `BASE` above 19, `VDP(-1)` | `Illegal function call` | work | work |
 | `COPY 5 TO "B"` | `Type mismatch` | `Syntax error` | `Syntax error` |
+| `COLOR ,` and `COLOR 7,` | work | `Missing operand` | `Missing operand` |
 | The tape: `CSAVE`, `CLOAD`, `MOTOR`, `CAS:` | yes | yes | MSX2+ yes, turbo R no |
 | The [RAM disk](ram-disk.md): `CALL MEMINI`, `MEM:` | no | yes | yes |
 | Disk BASIC, from the disk ROM | 1 | 1 | MSX2+ 1, turbo R 2 |
@@ -97,7 +98,7 @@ follows 2.0 there. That and a little less room for the stack in 2.1 are the only
 The disk ROM has a version of its own. Disk BASIC 2 comes with MSX-DOS 2, which the
 turbo R has built in: `CALL RAMDISK` makes a drive `H:` in the memory mapper, and
 `CALL MKDIR`, `CHDIR`, `RMDIR` and `CHDRV` work with directories and drives
-([measured](../../evidence/diskbasic2_probe.out)). zerobas's turbo R machines have it too
+([measured](../../evidence/diskbasic2_probe.out)). A turbo R that starts from an ordinary, older disk uses MSX-DOS 1, and its BASIC is then Disk BASIC 1 ([which it takes](turbor-statements.md#which-processor-basic-runs-on)). zerobas's turbo R machines have it too
 ([its pages](../../disk2/docs/disk-basic.md)). On the others these words are a `Syntax error`. This RAM disk is
 not the one of [`CALL MEMINI`](ram-disk.md).
 

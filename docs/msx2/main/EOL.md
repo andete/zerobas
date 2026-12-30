@@ -15,7 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | BC, IX, IY |
 | **Uses** | `LINLEN` (`$F3B0`): the width, and in SCREEN 0 above 40 for rows of 80 characters; `NAMBAS` (`$F922`): the text screen's place in video memory; `LINTTB` (`$FBB2`): the entry of the row becomes `$AF`, so the line doesn't go on in the next row |
 
-The cursor stays where it is. Only one row is cleared, also when the line goes on in the next. The column is counted from the left margin, which is half of what the row is longer than `LINLEN`, rounded up. A column past the end of the line still clears one character, which may be in the next row; a column of 0 or 255 clears 41 or 42 characters about 255 places further on. The row and column are not checked:
+The cursor stays where it is. Only one row is cleared, also when the line goes on in the next. The column is counted from the left margin, which is half of what the row is longer than `LINLEN`, rounded up. A column past the end of the line still clears one character, which may be in the next row; a column of 0 or 255 clears `LINLEN` + 1 or + 2 characters (41 or 42 at width 40), about 255 places further on. The row and column are not checked:
 25 clears the row below the screen, and rows 0 and 25 also change the byte before or after `LINTTB`. The page `ACPAGE` doesn't count: it is always the first one.
 
 ## Differences from the reference

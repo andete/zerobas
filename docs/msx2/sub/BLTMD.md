@@ -19,7 +19,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F566` | SPTR | the first address |
 | `$F568` | EPTR | the last address |
 
-Each is a word. It stops at the end of the file, or when the last address is filled. With a last address below the first it loads the whole file. The call also uses the word at `$F571`. The bytes come in memory as they are in the file: the header of a `BSAVE` file is loaded too.
+Each is a word. It stops at the end of the file, or when the last address is filled. With a last address one below the first it loads nothing, and with one further below the whole file. The call also uses the word at `$F571`. The bytes come in memory as they are in the file: the header of a `BSAVE` file is loaded too.
 
 The name is written as in BASIC, with quotes and a 0 at the end: `"A:PICTURE.PIC"`, 0. After an error the call does not return: BASIC's error routine takes over, through the hook `H.ERRO` (`$FFB1`) with the error in E: 13 when the quotes are missing, 53 when there is no such file, 55 when it is empty. A program without BASIC has to set that hook. In the hook interrupts are off, and pages 0 and 1 have the slots they had at the call. Give the stack pointer its old value there and go on; a `RET` goes into BASIC's error routine.
 It needs a disk drive whose disk ROM has started. While the cartridges are started that is not so yet.
@@ -33,7 +33,7 @@ None in the data and the errors, except that interrupts are on in the hook `H.ER
 
 ## On the turbo R
 
-On the FS-A1GT and FS-A1ST: A, F, the block and the files are the FS-A1WSX's, on both models; what differs is IX's low byte after the call (ROM-internal: it differs between every machine, the A1GT and A1ST included), VDP S#2 (read at a random moment) and case 16's unwritten window (power-on RAM) ([AE_trall/xsubbltd.out](../../../evidence/AE_trall/xsubbltd.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+On the FS-A1GT and FS-A1ST: A, F, the block and the files are the FS-A1WSX's, on both models; what differs is VDP S#2 (read at a random moment) and case 16's unwritten window (power-on RAM) ([AE_trall/xsubbltd.out](../../../evidence/AE_trall/xsubbltd.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Related pages
 

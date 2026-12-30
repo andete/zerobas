@@ -69,7 +69,7 @@ $99 / $9B logged in xsubbox2):
   xsubbox2 cases 0, 1], and (12, 11)-(19, 14) in both orders [M xsubbox2 cases 2, 3].
 - **The commands.** Four LINEs, the corners sorted first (identical command bytes for every corner order): the
   bottom edge from (max X, max Y) leftwards (ARG $04), the top edge from (max X, min Y) leftwards, then the right and
-  the left side from (x, min Y + 1) downwards (ARG $01) with NX = height - 2, so each side stops short of the corners
+  the left side from (x, min Y + 1) downwards (ARG $01) with NX = (max Y - min Y) - 2, so each side goes from min Y + 1 to max Y - 1 and stops short of the corners
   and **every pixel is drawn once** [M xsubbox2 cases 0-6, the $9B log]. With LOGOPR 3 (XOR) over $0C every outline
   pixel, the corners too, reads $09 = $0C XOR ATRBYT $05 -- not $F3F3's $0A [M xsubbox2 case 4].
 - **The colour is ATRBYT at $F3F2**, not the handbook's $F3F3: with $F3F2 $05 and $F3F3 $0A every drawn pixel is $05
@@ -86,10 +86,10 @@ $99 / $9B logged in xsubbox2):
 `B n` = [xsubbox3.asm](../../../probes/bios/spec/xsubbox3.asm) case n, the commands sent, the same on all three references
 ([evidence/AE_xsubbox3_msx2_decoded.out](../../../evidence/AE_xsubbox3_msx2_decoded.out)):
 - **Clipping.** (-5, 10)-(300, 250) draws (0, 10)-(255, 211) in SCREEN 5, and (-5, 10)-(600, 250) goes to X 511 in
-  SCREEN 6; Y -5 becomes 0 [M B 11-13, 15]. A box wholly outside becomes the one pixel (255, 211) [M B 14].
+  SCREEN 6; Y -5 becomes 0 [M B 11-13, 15]. A box wholly beyond the right and the bottom edge becomes the one pixel (255, 211) [M B 14].
 - **One pixel wide or high: a single LINE** [M B 3-6, 8, 14]; the point is a LINE with NX 0. GXPOS then holds the larger
   X, and GYPOS keeps its (clipped) value [M B 3-6].
-- **Two high:** the sides, from min Y + 1 to max Y - 1, run over both rows again, so the four corner pixels are drawn
+- **Two high:** the sides, from min Y + 1 to max Y - 1, run over both rows again (upwards, NX 1), so the four corner pixels are drawn
   twice, which an XOR shows [M B 0, 9]. Three high: each side is one pixel (NX 0) [M B 1].
 - **The colour** goes to the VDP as the whole byte in every mode: $07 in SCREEN 6, $1B in SCREEN 7, $C3 in SCREEN 8
   [M B 20-22].

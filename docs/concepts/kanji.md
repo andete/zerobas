@@ -48,7 +48,7 @@ graphics screen the prompt is back in kanji.
 - **`CALL CLS`** clears the screen; so does `PRINT CHR$(12)`. The statement `CLS` is an `Illegal function call` in the kanji mode.
 - **`CALL PALETTE(colour,red,green,blue)`** changes a colour, each part from 0 to 7, and `CALL PALETTE` gives the standard colours. They work in every mode.
   `COLOR=(…)`, `COLOR=NEW`, `COLOR=RESTORE` and `COLOR` alone are an `Illegal function call` in the kanji mode. `COLOR 15,4` works, for what is printed after it.
-- **The length of the line** at the start is as many dots as `WIDTH` had: `WIDTH 40` gives 32 letters of 8 dots or 40 of 6. After it `WIDTH` takes 26 up to the longest
+- **The length of the line** at the start is as many dots as the letters of `WIDTH` have, 6 each in `SCREEN 0` and 8 in `SCREEN 1`: from `SCREEN 0`, `WIDTH 40` gives 40 letters of 6 dots, and for letters of 8 dots four fifths of it, rounded down: 32, or 31 from `WIDTH 39`. It is never below 26. After it `WIDTH` takes 26 up to the longest
   line. Above 32 or 40 letters the picture is `SCREEN 7`. A shorter line stands in the middle.
 - **`CALL KANJI` clears the variables**, as `CLEAR` does, and the first one takes some memory, which `CALL ANK` does not give back.
 - **A first half without its second.** Any character from 32 on behind a first half counts as the second one; if together they are no kanji, two places stay empty. A

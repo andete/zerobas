@@ -93,8 +93,7 @@ console output: a PENDING key is examined before a character goes out.
 - **Ctrl-P** (printer echo on, set at the line input) sends the output to the printer too (dosctl's `dirp` row).
 
 zerobas does the same since D-CTLOUTPUT (disk/kernel.asm `co_ctl`): the check runs for output from OUTSIDE the disk
-ROM under MSX-DOS -- not for the line input's own echo, where Ctrl-S is stored and shown as `^S` (D-BUFINCTL) -- and
-not on DIRIO's raw output. A key typed while zerobas reads the disk (before TYPE prints) can still be lost: its reads
+ROM under MSX-DOS -- not for the line input's own echo, where Ctrl-S is stored and shown as `^S` (D-BUFINCTL) -- and not on DIRIO's raw output, which was not measured on an original. A key typed while zerobas reads the disk (before TYPE prints) can still be lost: its reads
 mask interrupts (D-FDCDI), where the CF-3300 keeps it.
 
 **[A]** The STOP key / Ctrl-STOP during output; whether STROUT ($09) checks per character (STROUT.md); a Ctrl-S

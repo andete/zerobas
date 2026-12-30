@@ -51,7 +51,7 @@ Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbox.asm](../../../probes/bi
   registers [P TH A1 MAIN-ROM: EXTROM].
 - The fill: one LMMV (per pixel, logical operation in R#46's low nibble) [M xsubbox2 cases 7-9, 13, the port log;
   the command P TH 4 §6.5.8], with DIX / DIY from the corner order -- the corners are NOT sorted (see Measured).
-- The modes, the page, clipping and the cells left: measured below; SCREEN 10-12 are open.
+- The modes, the page, clipping and the cells left: measured below; SCREEN 10 has [its own rule](../concepts/screen-modes.md#the-pixels-of-screen-10), and SCREEN 11 and 12 take a byte as SCREEN 8 does.
 
 **Measured** [M] (the same pixels on all three references; SCREEN 8 and SCREEN 5; every OUT to $99 / $9B logged in
 xsubbox2):
@@ -77,8 +77,7 @@ xsubbox2):
 ([evidence/AE_xsubfill_msx2_decoded.out](../../../evidence/AE_xsubfill_msx2_decoded.out)):
 - **Every corner order** starts at (BC, DE), with DIX / DIY towards the other corner: ARG $00, $0C, $04, $08 [M F 0-3].
   A box one pixel wide or high has NX or NY 1; equal coordinates give direction 0 [M F 4-8].
-- **Clipping.** (-5, 10)-(300, 250) fills (0, 10)-(255, 211) in SCREEN 5, to X 511 in SCREEN 6; a box wholly outside
-  becomes the one pixel (255, 211) [M F 9-13]. GXPOS / GYPOS hold the clipped corner afterwards.
+- **Clipping.** (-5, 10)-(300, 250) fills (0, 10)-(255, 211) in SCREEN 5, to X 511 in SCREEN 6; a box wholly beyond the right and the bottom edge becomes the one pixel (255, 211) [M F 9-13]. GXPOS / GYPOS hold the clipped corner afterwards.
 - **The page:** ACPAGE x 256 is added to DY [M F 15-17]. **The colour** goes to the VDP as the whole byte in every mode
   [M F 18-20]. **LOGOPR's** low nibble is passed on, undefined codes too ($1B as $B) [M F 21-23].
 - **SCREEN 2-4:** the corners are scaled to the multicolour grid (a quarter), and the LMMV is sent all the same:
@@ -98,7 +97,7 @@ Every case runs on all three references; each machine's result is recorded on it
 | case | inputs | state | what it separates | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|---|---|---|
 | BF-09 | the same | a command running at entry; R#45 garbage | waits for CE; ARG rewritten | — | — | — |
-| BF-10 | the same | [SN] | S#2 on return (returns before the fill ends, a large box); the command residue and count (measured S8: LMMV + SRCH on the MSX2s, LMMV alone on the FS-A1WSX); S#2 / S#8-S#9 after the SRCH | count only | count only | count only |
+| BF-10 | the same | [SN] | the command residue and count (measured S8: LMMV + SRCH on the MSX2s, LMMV alone on the FS-A1WSX); S#2 / S#8-S#9 after the SRCH | count only | count only | count only |
 | BF-14 | (10, 10)-(40, 30) | SCREEN 2 / 4 with R#25 CMD set and clear | filled boxes outside 5-8 on the V9958 -- per machine (on the V9938 there is no R#25: the MSX2 rows are the baseline) | — | — | — |
 
 The runs of C-BIOS: [AE_xsubfill_msx2.out](../../../evidence/AE_xsubfill_msx2.out).

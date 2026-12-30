@@ -45,7 +45,7 @@ On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, 
 
 > **Spec:** DRAFT 1
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubblt.asm](../../../probes/bios/spec/xsubblt.asm), [evidence/AE_xsubblt_msx2.out](../../../evidence/AE_xsubblt_msx2.out), decoded by [xsubblt_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubblt_decode.py)). `[B n]` = that run's case n (cases 6-13 added by; every case records S#2 as the debugger reads it right after the call returns, before the probe's own wait for the engine). Every reading below is the same on all three references.
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubblt.asm](../../../probes/bios/spec/xsubblt.asm), [evidence/AE_xsubblt_msx2.out](../../../evidence/AE_xsubblt_msx2.out), decoded by [xsubblt_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubblt_decode.py)). `[B n]` = that run's case n (every case records S#2 as the debugger reads it right after the call returns, before the probe's own wait for the engine). Every reading below is the same on all three references.
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 
@@ -62,10 +62,8 @@ The parameter block, the array format and the recording:
 
 #### Behaviour
 
-- The array is written to DPTR [P A3 §2]; that it begins with the 4-byte header is the array
-  format [P A3 §2], and that BLTMV writes that header itself is [A].
-- VRAM left unchanged, the bytes written past the array's end, ARG's direction, the edge, and what
-  a value at $F570 does are [A].
+- The array is written to DPTR [P A3 §2]; that it begins with the 4-byte header is the array format [P A3 §2]; BLTMV writes that header itself (below).
+- What happens past the array's end, ARG's direction, the edges and $F570: measured below.
 
 **Measured** [M] (SCREEN 8): the array at DPTR is NX (2 bytes), NY (2 bytes), then the NX x NY dots row by row
 ((8, 8) 8 x 4 -> $0008 $0004 + 32 bytes) [M B 3, 10, 13]; **nothing written in the 60 bytes past it** ($EE preset
@@ -95,17 +93,15 @@ MV-08 (SCREEN 8: a byte per dot) is measured (B 3, 10).
 
 | case | inputs | state | what it separates |
 |---|---|---|---|
-| MV-03 | $F570 = $13, $40 | — | ignored (as listed) vs applied |
-| MV-04b | ARG bit 4 (MXS), bits 0 / 1 / 6 / 7 | — | source in expansion RAM; other bits ignored |
+| MV-04b | ARG bit 4 (MXS), bit 7 | — | source in expansion RAM; bit 7 ignored like 0, 1 and 6 |
 | MV-05 | SY 200 + NY 100; SY 1000 + NY 50; SY 500 + NY 50 in SCREEN 7 / 8 | ACPAGE 1, DPPAGE 2 | source page crossing (absolute vs page-relative); the VRAM end |
 | MV-05b | SX 600, SY 1100 | SCREEN 5 | range check vs the VDP's masking |
 | MV-06 | NX 0, NY 0 (separately) | — | carry; header written |
 | MV-09 | then BLTVM of the result | — | the round trip is exact |
-| MV-10 | — | the block $F55E-$F572 preset to garbage | which fields the call writes back |
 | MV-11 | HL ≠ $F562, a block at HL differing in every byte | — | HL read vs fixed |
-| MV-12 | — | SCREEN 1, 4; FS-A1WSX SCREEN 10-12 | refused vs run |
+| MV-12 | — | SCREEN 1, 4 | refused vs run |
 | MV-13 | — | a command running at entry (CE = 1) | waits vs overrides |
-| MV-14 | — | entry F carry set; interrupts on / off; the control call | carry reset; the call's interrupt state vs the path's |
+| MV-14 | — | interrupts on / off; the control call | the call's interrupt state vs the path's |
 
 The runs of C-BIOS: [AE_xsubbmv_msx2.out](../../../evidence/AE_xsubbmv_msx2.out).
 

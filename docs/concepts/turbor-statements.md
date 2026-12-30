@@ -6,7 +6,7 @@ A turbo R has three statements no other MSX has. They are in its music ROM, not 
 | Statement | What it does |
 |---|---|
 | `CALL PAUSE(ms)` | waits that many milliseconds, 0 to 65535 |
-| `CALL PCMPLAY(source,rate)` | plays a sound sample |
+| `CALL PCMPLAY(source,rate[,S])` | plays a sound sample |
 | `CALL PCMREC(source,rate[,[level][,[compress][,S]]])` | records one from the microphone |
 
 ```basic
@@ -57,8 +57,8 @@ A turbo R has a Z80, as every MSX, and an R800 that is several times as fast. BA
 
 | At the start | BASIC runs on |
 |---|---|
-| no disk in the drive, or one that is not formatted | the R800 |
-| a disk made for MSX-DOS 2 | the R800 |
+| no disk in the drive, or one that is not formatted | the R800, in its fastest mode (DRAM) |
+| a disk made for MSX-DOS 2 | the R800, in the same mode |
 | any other disk | the Z80, so that older programs keep their speed |
 | a cartridge with a BASIC program, or one that [starts through `H.STKE`](disk-rom-host.md) | the Z80; without a disk ROM the R800 |
 

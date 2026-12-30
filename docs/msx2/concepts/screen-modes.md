@@ -162,8 +162,7 @@ Mode bits: M3 = R#0 bit 1, M4 = R#0 bit 2, M5 = R#0 bit 3, M1 = R#1 bit 4, M2 = 
   [A], on [INITXT](../sub/INITXT.md)'s page.
 - `SCREEN 9` does not exist on the handbook's machines (Table 4.4 lists none) [P Ch. 4 §3]. The sub-ROM CHGMOD
   returns at once for A = 9, 10, 11, 12 and $FF -- on the FS-A1WSX too -- changing nothing (no register, cell, VRAM or
-  palette) [M xmode 9, 10, 23-25; xmode2 6]: SCREEN 10-12 are not reached through CHGMOD. Values from 13 to $FE are
-  [A].
+  palette) [M xmode 9, 10, 23-25; xmode2 6]: SCREEN 10-12 are not reached through CHGMOD. $0D, $7F and $80 do nothing either ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)); the other values up to $FE are [A].
 
 ### The VDP registers in the modes
 

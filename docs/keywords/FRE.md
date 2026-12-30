@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `FRE` — how much memory is free
 
-> **Compared with the real machines:** no difference known.
+> **Compared with the real machines:** 2 bytes in a few places; see below.
 
 ## Summary
 
@@ -37,7 +37,7 @@ Only the *type* of the argument matters.
 - **A string costs its characters to the string pool and only its variable
   entry to the other one.** `A$=STRING$(100,"A")` takes 100 from `FRE("")`.
 - **What things cost, as `FRE(0)` sees it**:
-  an integer 5 bytes, a single 7, a double 11, a string 6 and its text; `DIM A(n)` 8 bytes per element plus 8 (2 for `A%`, 4 for `A!`, 3 for `A$`).
+  an integer 5 bytes, a single 7, a double 11, a string 6 (its text comes out of `FRE("")`); `DIM A(n)` 8 bytes per element plus 8 (2 for `A%`, 4 for `A!`, 3 for `A$`).
 - **Read both values at the same point.** `FRE(0)` counts down to the stack,
   so `FRE(0)-FRE(0)` is not 0: what the expression still has open when `FRE`
   runs costs memory — 6 bytes for each open parenthesis, 10 for an enclosing
@@ -73,8 +73,6 @@ Error 2
 The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_fre.out)).
 
 ## Differences from the reference
-
-None known.
 
 **A freshly started machine** has as much free memory as the original: `FRE(0)` is 28815 without a disk drive and 23430 with one
 ([measured](../../evidence/freemem_probe.out)). MSX2 machines with a drive differ a little among themselves (NMS 8250 23432, FS-A1WSX 23414); zerobas has 23430.

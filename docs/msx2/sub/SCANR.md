@@ -39,7 +39,7 @@ On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, 
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscan.asm](../../../probes/bios/spec/xsubscan.asm), [evidence/AE_xsubscan_msx2.out](../../../evidence/AE_xsubscan_msx2.out); [xsubscan2.asm](../../../probes/bios/spec/xsubscan2.asm), [evidence/AE_xsubscan2_msx2.out](../../../evidence/AE_xsubscan2_msx2.out), decoded by [xsubscan2_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubscan2_decode.py) into [AE_xsubscan2_msx2_decoded.out](../../../evidence/AE_xsubscan2_msx2_decoded.out)).
 
@@ -54,7 +54,7 @@ Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscan.asm](../../../probes/b
   DE the counted-down skip, CLOC / CMASK the stopping pixel, CSAVEA ($F942) the run's start X and $F944 (CSAVEM) its Y
   [M]; [P TH A4] calls CSAVEA / CSAVEM a reservation area.
 - The scan: SRCH [M, the port log; the command P TH 4 §6.5.10]. The paint: HMMV [M; the command P TH 4 §6.5.4],
-  which takes no logical operation, so LOGOPR plays no part in SCREEN 8 [the command's definition, P; SR-06 open].
+  which takes no logical operation, so LOGOPR plays no part in SCREEN 8 [the command's definition, P; measured below].
 - The right edge: X 255 (SCREEN 5 / 8) or 511 (6 / 7) [M]; interrupts on after [M].
 
 **Measured** [M] (the same on all three references; SCREEN 8, line 50 $00 with the border $0F at X 30 and 100

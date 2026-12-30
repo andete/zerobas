@@ -138,7 +138,7 @@ is the type of `A`.
 | typing a program line | cleared | reset to double | kept | kept |
 | `ERASE A` | only the array `A` | kept | kept | kept |
 
-`RUN`, `NEW` and `CLEAR` also switch off `ON ERROR`; `RUN` and `CLEAR` reset the `DATA` pointer and close open files.
+`RUN`, `NEW` and `CLEAR` also switch off `ON ERROR`; `RUN` and `CLEAR` reset the `DATA` pointer. All three close open files.
 
 ## Example
 

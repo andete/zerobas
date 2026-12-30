@@ -6,13 +6,13 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `BSAVE` — save a block of memory to a file
 
-> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
+> **Compared with the real machines:** no difference in the files; see below.
 
 ## Summary
 
 `BSAVE "file",start,end` writes the bytes from `start` to `end` (both
 included) to a file, with a header that lets [`BLOAD`](BLOAD.md) put them back
-in the same place. An optional fourth address says where `BLOAD ...,R` should
+in the same place. An optional third address says where `BLOAD ...,R` should
 start running them. It works on disk and on cassette.
 
 ## Syntax
@@ -38,7 +38,7 @@ as `&HC800` is the usual way to write them.
 - **The letter `S` is the flag in the third place only.** `BSAVE "F",S,E` saves from the variable `S` to the variable `E`.
   An exec address and `,S` together are `Syntax error`, and no file is made ([32 forms on five machines](../../evidence/binform_probe.out)).
 - **`,S` saves video memory — on disk only.** On a disk `,S` is the VRAM flag,
-  and `,SX` is `Syntax error`. On cassette there is no flag: in
+  and `,SX` is `Syntax error`. On an MSX2 and up the addresses run to 65535, in the page that is drawn in ([measured](../../probes/basic/answers/bsavevram.msx2.bas)). On cassette there is no flag: in
   `BSAVE "CAS:X",&HC000,&HC010,S` the `S` is a variable used as the exec
   address.
 - **The exec is checked like an address**: `70000` is `Overflow` (6) and
@@ -89,9 +89,7 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_bsave.out
 
 ## Differences from the reference
 
-None known.
-
-While a long disk write runs, the CF-3300 loses some of the keys you type; zerobas nearly none.
+None in the files. While a long disk write runs, the CF-3300 loses some of the keys you type; zerobas nearly none.
 
 ## Related concepts
 

@@ -89,7 +89,7 @@ C-BIOS against the FS-A1GT and FS-A1ST:
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the Panasonic FS-A1GT and FS-A1ST (identical in every output but
 timing jitter; [xchgcpu.asm](../../../probes/bios/spec/xchgcpu.asm),
