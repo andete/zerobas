@@ -71,6 +71,8 @@ TYPEKEYS = "\n".join([
     "    after time 0.5 {keymatrixup 6 2}",
     "  } elseif {[string index $s 0] eq \"~\"} {",
     "    type [string range $s 1 end]",
+    "  } elseif {$s eq \"Y\"} {",             # Enter so close behind it gets lost at some moments, on the CF-3300 too
+    "    type Y; after time 0.5 {type \"\\r\"}",
     "  } else { type \"$s\\r\" } }", ""])
 
 
