@@ -97,7 +97,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $4010 | DSKIO | exercised | yes | `dskfmt-acceptance`, `fardrive-acceptance`, `p1multi-acceptance`, `zerobas-dos-acceptance` |
 | $4013 | DSKCHG | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `fardrive-acceptance`, `zerobas-dos-acceptance` |
 | $4016 | GETDPB | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `fardrive-acceptance`, `zerobas-dos-acceptance` |
-| $4019 | CHOICE | exercised | yes | `command111-acceptance`, `diskbasic-acceptance`, `diskbasic-dos-acceptance`, `dskfmt-acceptance`, `fardrive-acceptance`, `fmtdos-acceptance`, `graphics-acceptance`, `hrun-acceptance`, `pad-acceptance`, `play-acceptance`, `pusing-acceptance`, `zerobas-dos-acceptance` |
+| $4019 | CHOICE | exercised | yes | `command111-acceptance`, `diskbasic-acceptance`, `diskbasic-dos-acceptance`, `dskfmt-acceptance`, `fardrive-acceptance`, `fmtdos-acceptance`, `graphics-acceptance`, `hrun-acceptance`, `pad-acceptance`, `play-acceptance`, `pusing-acceptance`, `random-acceptance`, `zerobas-dos-acceptance` |
 | $401C | DSKFMT | exercised | yes | `dskfmt-acceptance`, `fardrive-acceptance`, `zerobas-dos-acceptance` |
 | $401F | MTOFF | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `zerobas-dos-acceptance` |
 
@@ -301,8 +301,6 @@ The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios/)
 | ⚫ N/A | not a statement of its own — a syntax particle, a composite-only word, or one both references refuse | 13 | `ATTR$` `CALL` `DEF` `ELSE` `GET` `MAX` `OFF` `ON` `PUT` `STEP` `THEN` `TO` `USING` |
 
 ### What has been PROVEN, per rung
-
-Knife connectedness was measured on an earlier build (cbios-handover-2-279-gd14c2413a-dirty); the knife's scope (the rows, the cut rules, the keyword set, the dispatch tables) has not changed since.
 
 | rung | what a tick requires | keywords proving it |
 |---|---|---|

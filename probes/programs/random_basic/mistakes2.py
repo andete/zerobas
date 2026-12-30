@@ -31,7 +31,7 @@ def allowed(s):
     t = s.replace(" ", "")
     if re.search(r"VDP\((?!10\)|24\)|8\))[^=]*\)?=|PROMPT|PASS|VDP\([^)]*-|VPEEK(?!\(40000\))|SCREEN0|SCREEN$|SCREEN[1-3,]|SCREEN[^5-8]", t) and not re.match(r"(SET|SCREEN0:WIDTH80$)", t):
         return False
-    if re.search(r"(XOR|AND|OR|PSET|PRESET) *[0-9.&]|TO *\([^)]*\) *,[^,]*, *T?(XOR|PSET)[^:]", s):       # a surplus number, see mistakes.py; an error stops a COPY that has begun, how far it is differs
+    if re.search(r"(XOR|AND|OR|PSET|PRESET) *[0-9.&]|TO *\([^)]*\) *,[^,:]*, *(T?(XOR|OR|AND|PSET|PRESET))? *[^ :A-Z]|TO *\([^)]*\) *,[^,:]*, *T?(XOR|OR|AND|PSET|PRESET) *[^ :]", s):       # a surplus number, see mistakes.py; an error stops a COPY that has begun, how far it is differs
         return False
     return mistakes.allowed(s) and not s[0].isdigit() and not mistakes.surplus(s.replace("SET SCREEN", "SET").replace("PAGE", ";").replace("BEEP", ";").replace("VIDEO", ";").replace("SCROLL", ";").replace("SET TIT", ";").replace("SET TIM", ";"))
 
