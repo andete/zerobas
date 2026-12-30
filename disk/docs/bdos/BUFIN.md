@@ -103,9 +103,9 @@ Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor
 - "HI" + Return: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon1.asm)
 - Started at another column: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xbcon3.asm)
 - [Each editing key on the CF-3300](https://github.com/andete/zerobas/blob/a89a93d15194/scratchpad/AE_bufinctl_keys.out): `AB`, the key, `CD`, and the line read after.
-- Graphic characters, the editing keys and small buffers on six original machines: [conkeys_probe.out](https://github.com/andete/zerobas/blob/4190a6cdc801/evidence/conkeys_probe.out) ·
-  [probe](https://github.com/andete/zerobas/blob/4190a6cdc801/evidence/conkeys_probe.py)
-- [The keys that wait, at each console call](https://github.com/andete/zerobas/blob/4190a6cdc801/evidence/conkeys_probe.out), six original machines alike · [probe](https://github.com/andete/zerobas/blob/4190a6cdc801/evidence/conkeys_probe.py)
+- Graphic characters, the editing keys and small buffers on six original machines: [conkeys_probe.out](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.out) ·
+  [probe](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.py)
+- [The keys that wait, at each console call](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.out), six original machines alike · [probe](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.py)
 - [Each key on both machines](https://github.com/andete/zerobas/blob/4c723b2d7ba6/scratchpad/AE_bufctl_probe1.out).
 - The template keys, CF-3300 against ours, one row per key sequence: [AE_buftmpl.out](https://github.com/andete/zerobas/blob/2b9f57e0f599/evidence/AE_buftmpl.out),
   [AE_buftmpl_qrqs.out](https://github.com/andete/zerobas/blob/d1857e722561/evidence/AE_buftmpl_qrqs.out) (SELECT / CLS over a repeated character, BS, UP) ·

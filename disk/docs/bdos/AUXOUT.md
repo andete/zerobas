@@ -37,7 +37,7 @@ None.
 
 Measured on the CF-3300 and on ours; gated: `make bdos-acceptance` (BDOSX9).
 
-[The keys that wait, at each console call](https://github.com/andete/zerobas/blob/4190a6cdc801/evidence/conkeys_probe.out), six original machines alike · [probe](https://github.com/andete/zerobas/blob/4190a6cdc801/evidence/conkeys_probe.py)
+[The keys that wait, at each console call](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.out), six original machines alike · [probe](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.py)
 
 ## Not yet measured
 
