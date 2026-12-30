@@ -109,65 +109,57 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-evnf_not:
-; NOT where an operand of another operator begins: `2*NOT 0`, `2+NOT 0=0`, `-NOT 0=1`. The VG-8020
-; takes NOT there as at an expression's start (over a whole comparison-level expression) and its
-; result is the operand: -2, 2, 1.
-; Evidence: evidence/KOP_run1.out.
-                inc     hl                  ; past NOT
-                call    evnf_rel            ; DE / FAC = the comparison-level operand
-                call    get_int16_checked   ; -> int16 (else Overflow), FACTYP 2
-                call    neg_de              ; NOT x = -x - 1
-                dec     de
-                ret
+; --- run_prog: execute the stored program (RUN) ------------------------------
+; RUN closes the files, clears the variables and the control stacks, then runs lines from the one in HL on.
+;
+; Where a run is, is two cells, as in MS-BASIC (evidence/runcells_probe.out): CURLIN, the number of the line,
+; $FFFF for a typed one, and the place in the text. A place is always a separator: the `:` before a
+; statement, or the end byte of the line before, behind which the next line's link and number follow.
+; The loop goes from line to line by the text alone, not by the links, as MS-BASIC does.
+;
+; There is one place where a program goes on: go_line for GOTO, GOSUB, a trap and an error handler, go_stmt
+; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at: the stack is taken
+; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (END, a Break,
+; an error) goes to the prompt the same way (repl, basic/repl.asm).
+run_prog:
+                call    ms_runc             ; HL = the end byte before the first line; (RUN <lineno> does not call H.RUNC)
+                inc     hl
+; go_line: HL = the line to go on with (its link field).
+go_line:
+                dec     hl                  ; the end byte before it
+; go_stmt: HL = the place to go on at, a `:` or a line's end byte; CURLIN = the line it is in. A statement that moved
+; SAVSTK ends here too (FOR, the end of a NEXT loop).
+go_stmt:
+                ld      sp,(SAVSTK)
+; STOP, CTRL-STOP and the traps are looked at by exec_stmt, on every separator.
+                jp      exec_stmt
 
-ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
-                call    ms_get
-                ld      (PTRFIL),hl
+; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
+; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
+; are Syntax errors (measured) because the cursor is left on the argument and
+; exec_stmt's no-entry path rejects it.
+ex_tron:
+                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
+                jr      tr_set
+ex_troff:
+                xor     a
+tr_set:
+                ld      (TRACEFLAG),a
                 ret
-
-; --- sgc_vars: the strings of the variables from HL up to (ARYTA2). --- sgc_run: of the descriptors from HL up to there.
-sgcv_other:
-                add     a,l
-                ld      l,a
-                jr      nc,sgc_vars
-                inc     h
-sgc_vars:
-                ld      a,(ARYTA2)
-                cp      l
-                jr      nz,sgcv_one
-                ld      a,(ARYTA2+1)
-                cp      h
-                ret     z
-sgcv_one:
-                ld      a,(hl)              ; the type, which is the value's size
-                inc     hl
-                inc     hl
-                inc     hl
-                cp      3
-                jr      nz,sgcv_other
-                call    sgc_see
-                jr      sgc_vars
-sgc_run:
-                ld      a,(ARYTA2)
-                cp      l
-                jr      nz,sgcr_one
-                ld      a,(ARYTA2+1)
-                cp      h
-                ret     z
-sgcr_one:
-                call    sgc_see
-                jr      sgc_run
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    23
+MCL_PART        defl    47
                 include "basic/mcl.asm"
+SCREEN_PART     defl    3
+                include "basic/screenmsx1.asm"
     ELSE
-CIRCLE_PART     defl    3
+CIRCLE_PART     defl    2
                 include "basic/circle.asm"
-CIRCLE_PART     defl    1
-                include "basic/circle.asm"
+MCL_PART        defl    3
+                include "basic/mcl.asm"
+MCL_PART        defl    12
+                include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies

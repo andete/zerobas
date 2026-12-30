@@ -27,151 +27,144 @@ EW_AL           equ     16
 EW_LE           equ     17
 EW_ILLEGAL      equ     18
 
-; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
-; exception for channel 0.
-fch_check:
-                ld      a,e
-                or      a
-                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
-                                            ; merely not open
-; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
-; of channel 0 themselves. Falls in from fch_check above.
-fch_check_nz:
-                ld      b,a
-                ld      a,(MAXF)
-                cp      b                   ; CF set iff ch > MAXF
-                jp      c,oo_fail_bfn       ; -> ERR 52
-                ld      a,b
+; --- auto_num: the number of the next line, for AUTO --------------------------
+; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
+; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
+; `*`. Clobbers all.
+auto_num:
+                ld      de,(AUTLIN)
+                push    de
+                call    list_num
+                pop     bc
+                call    find_line_bc        ; CF set = that line exists
+                ld      a,' '
+                jr      nc,an_mark
+                ld      a,'*'
+an_mark:
+                ld      (AUTFLG),a
+                rst     $18
                 ret
 
-; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
-ex_open:
-                call    file_name
-                ld      a,(hl)
-                ld      e,4                 ; D stays the device
-                cp      FOR_TOKEN
-                jr      nz,opn_as
-                rst     $10
-                ld      e,1
-                cp      INPUT_TOKEN
-                jr      z,opn_mode
-                inc     e
-                cp      OUT_TOKEN
-                jr      z,opn_out
-                ld      e,8
-                ld      bc,opn_app
-opn_char:
-                ld      a,(bc)
-                or      a
-                jr      z,opn_as
-                cp      (hl)
-                jr      nz,opn_wrong
-                inc     bc
-                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
-                jr      opn_char
-opn_out:                                    ; OUTPUT is OUT and PUT
-                rst     $10
-                cp      PUT_TOKEN
-                jr      nz,opn_wrong
-opn_mode:
+; --- str_gc: FRETOP as high as it can be. Clobbers everything but IY. Runs with interrupts on, in page 0.
+; BC = the lowest string that has been moved, where it was; DE = the highest one found below that, IX = its descriptor's end.
+str_gc:
+                ld      hl,(MEMSIZ)
+                ld      (FRETOP),hl
                 inc     hl
-opn_as:
-                push    de                  ; [D = the device, E = the mode]
-                dec     hl
-                rst     $10
-                call    upcase
-                cp      'A'
-                jr      nz,opn_wrong
-                rst     $10
-                call    upcase
-                cp      'S'
-opn_wrong:
-                jp      nz,err_syntax
-                rst     $10
-                call    file_num
-                jp      z,err_badfnum_raise ; file 0 is BASIC's own
-                pop     bc                  ; C = the mode
-                push    de
-                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
-                call    H_NOFO
-                ei
-                call    stmt_must_end
-                pop     de                  ; D = the device, E = the mode
-                pop     bc                  ; C = the file number
-                ld      a,c
-                call    file_open
-                jp      exp_done
-
-; BC, DE := the last point + (BC,DE), for STEP, DRAW and CIRCLE. Clobbers HL, F.
-gr_from_last:
-                ld      hl,(GRPACX)
-                add     hl,bc
+sgc_next:
                 ld      b,h
                 ld      c,l
-                ld      hl,(GRPACY)
-                add     hl,de
-                ex      de,hl
-                ret
-
-; prg_next: a comma, then as prg_num.
-prg_next:
-                cp      ','
-                ret     nz
-                rst     $10
-; prg_num: A = the character at HL. A line number, or `.` for the last line listed, stored or refused: CF set, DE = it, HL and A
-; behind it. Else CF clear and nothing changed.
-prg_num:
-                cp      '.'
-                jr      nz,prn_token
-                ld      de,(DOT)
-                jr      prn_yes
-prn_token:
-                cp      LINENO_TOKEN
-                jr      z,prn_num
-                or      a
-                ret
-prn_num:
+                ld      hl,(TEMPPT)
+                ld      (ARYTA2),hl
+                ld      hl,TEMPPOOL
+                ld      de,(STKTOP)
+                call    sgc_run
+                ld      hl,(ARYTAB)
+                ld      (ARYTA2),hl
+                ld      hl,(VARTAB)
+                call    sgc_vars
+                ; the arguments of the FN calls that run
+                ld      hl,PRMSTK
+sgc_fn:                                     ; HL = a call's block: [the next one:2][its length:2][the formals]
+                ld      (TEMP9),hl
+                inc     hl
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                inc     hl
+                push    hl
+                add     a,l
+                ld      l,a
+                jr      nc,sgc_fnend
+                inc     h
+sgc_fnend:
+                ld      (ARYTA2),hl
+                pop     hl
+                call    sgc_vars
+                ld      hl,(TEMP9)
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                or      h
+                jr      nz,sgc_fn
+                ld      hl,(ARYTAB)
+sgc_array:
+                push    de
+                ld      de,(STREND)
+                rst     $20
+                jr      nc,sgc_move
+                ld      a,(hl)
+                inc     hl
+                inc     hl
                 inc     hl
                 ld      e,(hl)
                 inc     hl
                 ld      d,(hl)
-prn_yes:
-                rst     $10
-                scf
+                inc     hl
+                push    hl
+                add     hl,de
+                ld      (ARYTA2),hl          ; the next array
+                pop     hl
+                ld      e,(hl)              ; the number of dimensions, 2 bytes each
+                ld      d,0
+                inc     hl
+                add     hl,de
+                add     hl,de
+                pop     de
+                cp      3
+                call    z,sgc_run
+                ld      hl,(ARYTA2)
+                jr      sgc_array
+sgc_move:
+                pop     de
+                ld      hl,(STKTOP)
+                rst     $20
+                ret     z                   ; none was found: done
+                push    de                  ; [the string]
+                ld      c,(ix-2)
+                ld      b,0
+                ex      de,hl
+                add     hl,bc
+                dec     hl
+                ld      de,(FRETOP)
+                lddr
+                ld      (FRETOP),de
+                inc     de
+                ld      (ix-1),e
+                ld      (ix+0),d
+                pop     hl
+                jp      sgc_next
+
+; --- ev_f_con: the number CHRGTR ($4666) has read, for an evaluator that starts at $46E6; the text goes on at CONTXT.
+ev_f_con:
+                ld      hl,CONTYP
+                ld      a,(hl)
+                inc     hl
+                call    vlf_value
+                ld      hl,(CONTXT)
                 ret
 
-; --- print_in_line: " in <HL>", or nothing if HL is $FFFF, a typed line; the prompt opens the new line ---
-; in: HL = CURLIN (a break) or ERRLIN (an error). Clobbers A, BC, DE, HL.
-print_in_line:
-                ld      a,h
-                and     l
-                inc     a
+; ms_posint -- MS-BASIC's $4756, the number at HL as 0..32767: DE = it, HL past it. A disk ROM's OPEN ,LEN= calls it.
+; Negative: Illegal function call.
+ms_posint:
+                call    eval_int16_checked
+de_posint:                                  ; DE negative: Illegal function call
+                bit     7,d
                 ret     z
-pil_say:
-                push    hl
-                ld      hl,in_msg
-                call    print_string        ; " in "
-                pop     hl
-                jp      ln_div_entry
-print_in_hl:                                ; " in <HL>" + CRLF: RENUM's report
-                call    pil_say
-                jp      print_crlf
+                jp      err_illegal
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    7
-                include "basic/circle.asm"
 MCL_PART        defl    46
                 include "basic/mcl.asm"
-MCL_PART        defl    50
-                include "basic/mcl.asm"
-    ELSE
-CIRCLE_PART     defl    8
+CIRCLE_PART     defl    4
                 include "basic/circle.asm"
-MCL_PART        defl    10
+    ELSE
+MCL_PART        defl    46
                 include "basic/mcl.asm"
-MCL_PART        defl    44
+MCL_PART        defl    7
                 include "basic/mcl.asm"
-MCL_PART        defl    26
+MCL_PART        defl    24
                 include "basic/mcl.asm"
     ENDIF

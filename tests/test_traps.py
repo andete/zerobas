@@ -86,15 +86,17 @@ def t_set_state(fails):
         m.poke(e, bytes([old]))
         m.call("set_state", hl=e, a=new)
         fails = check(fails, f"set_state {label}", m.peek(e)[0], want)
-    # ON with an event kept wakes the dispatcher one statement on (TRAPPEND 2)
-    reset_traps(m)
-    m.poke(e, bytes([3 | ZTS_PENDING]))
-    m.call("set_state", hl=e, a=ZTS_ON)
-    fails = check(fails, "set_state ON with an event: TRAPPEND 2", m.peek(m.addr("TRAPPEND"))[0], 2)
-    reset_traps(m)
-    m.poke(e, bytes([ZTS_STOP]))
-    m.call("set_state", hl=e, a=ZTS_ON)
-    fails = check(fails, "set_state ON with no event: TRAPPEND 0", m.peek(m.addr("TRAPPEND"))[0], 0)
+    # TRAPPEND counts the events that wait for a trap that is ON (probes/basic/answers/trap_count.out).
+    for label, old, new, before, want in (
+        ("ON, an event kept across STOP", 3 | ZTS_PENDING, ZTS_ON, 1, 2), ("ON, no event", ZTS_STOP, ZTS_ON, 1, 1), ("ON again", ZTS_ON | ZTS_PENDING, ZTS_ON, 1, 1),
+        ("STOP, an event waits", ZTS_ON | ZTS_PENDING, ZTS_STOP, 2, 1), ("STOP again", 3 | ZTS_PENDING, ZTS_STOP, 1, 1), ("OFF, an event waits", ZTS_ON | ZTS_PENDING, ZTS_OFF, 2, 1),
+        ("OFF, the count is 0", ZTS_ON | ZTS_PENDING, ZTS_OFF, 0, 0), ("OFF after STOP", 3 | ZTS_PENDING, ZTS_OFF, 1, 1),
+    ):
+        reset_traps(m)
+        m.poke(e, bytes([old]))
+        m.poke(m.addr("TRAPPEND"), bytes([before]))
+        m.call("set_state", hl=e, a=new)
+        fails = check(fails, f"set_state {label}: TRAPPEND", m.peek(m.addr("TRAPPEND"))[0], want)
     return fails
 
 
@@ -133,6 +135,7 @@ def t_check_traps_fire(fails):
     fails = check(fails, "check_traps went to the handler's line, the stack under the frame", gone, [(HANDLER, POOL_TOP - size)])
     fails = check(fails, "SAVSTK is the frame", m.peek(m.addr("SAVSTK"), 2), (POOL_TOP - size).to_bytes(2, "little"))
     fails = check(fails, "STOP now SERVICING, the event taken", m.peek(e)[0], ZTS_SERVICING)
+    fails = check(fails, "one event fewer waits", m.peek(m.addr("TRAPPEND"))[0], 0)
     want = bytes([m.addr("GOSUB_TOKEN")]) + b"".join(w.to_bytes(2, "little") for w in (e, 20, STMT))
     fails = check(fails, "the frame: token, the entry, CURLIN, STMT", m.peek(POOL_TOP - size, size), want)
     return fails
@@ -156,7 +159,7 @@ def t_check_traps_nofire(fails):
         r = m.call("check_traps", hl=0x9C40)
         fails = check(fails, f"check_traps NO fire ({label}) CF=0", carry(r), False)
         fails = check(fails, f"check_traps NO fire ({label}) entry unchanged", m.peek(e)[0], before)
-        fails = check(fails, f"check_traps NO fire ({label}) TRAPPEND cleared", m.peek(m.addr("TRAPPEND"))[0], 0)
+        fails = check(fails, f"check_traps NO fire ({label}) TRAPPEND stays", m.peek(m.addr("TRAPPEND"))[0], 1)
     return fails
 
 

@@ -291,7 +291,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FBB2` |  | `basic` | `LINTTB` | per-row continuation table, one byte per row: 0 = the row |  |
 | `$FBCD` | 1 B | `basic` | `FNKSWI` | function-key set shown: 1 = F1..F5 (1) |  |
 | `$FBCE` | 10 B | `basic` | `FNKFLG` | 10 B, published: FNKFLG(n) = 1 while KEY(n) is ON, else 0 (OFF and |  |
-| `$FBD8` | 1 B | `basic` | `TRAPPEND` | 1 B = ONGSBF, the published "a trap is pending" cell: 1 = an event came in on an entry that |  |
+| `$FBD8` | 1 B | `basic` | `TRAPPEND` | 1 B = ONGSBF, the published count of the events that wait for a trap that is ON (the BIOS adds |  |
 | `$FBDA` | 11 B | `basic` | `OLDKEY` | the key matrix as of the last scan, 11 B, active low (1) |  |
 | `$FBE5` | 11 B | `basic` | `NEWKEY` | key matrix snapshot, 11 B (row 6 bit 0 = SHIFT) |  |
 | `$FC4A` | 2 B | `basic` | `HIMEM` | highest RAM address BASIC may use (2 bytes) |  |

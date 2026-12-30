@@ -716,9 +716,8 @@ ZTS_STOP        equ     2       ; STOP: bit 1, added to the state (from ON: 3, t
 ZTS_SERVICING   equ     3       ; auto-suspended while its handler runs
 ZTS_STATE_MASK  equ     3       ; bits 1-0
 ZTS_PENDING     equ     $04     ; bit 2 = an event occurred, awaiting dispatch
-TRAPPEND        equ     $FBD8   ; 1 B = ONGSBF, the published "a trap is pending" cell: 1 = an event came in on an entry that
-                                ; is ON (the BIOS sets it, or BASIC for STOP and at ON / RETURN). Gates the run-loop check_traps;
-                                ; cleared once nothing is firable.
+TRAPPEND        equ     $FBD8   ; 1 B = ONGSBF, the published count of the events that wait for a trap that is ON (the BIOS adds
+                                ; them, or BASIC for STOP and at ON / RETURN). Not 0: the run loop calls check_traps.
 ; --- TRON/TROFF (docs/spec-basic-missing-class.md §3.4) ---------------------
 ; Nonzero = decorate each stored line with `[<lineno>]` before it runs. RUN does not reset it, END does not clear it,
 ; a line carrying TROFF is itself traced, and a TRON typed at the prompt does trace a subsequent RUN. Only NEW

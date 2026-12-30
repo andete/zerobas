@@ -40,7 +40,7 @@ separate statement (`KEY(n) ON`, `STRIG(n) ON`, `SPRITE ON`, `STOP ON`,
 `INTERVAL ON`) **enables** it, and `… OFF` disables it; the handler ends with
 `RETURN`. An `ON … GOSUB` with no line number disarms the trap. `… STOP` after
 `… ON` remembers one event and calls the handler after the next `… ON`; without `… ON` before it, nothing is
-remembered ([interrupts and traps](../concepts/interrupts-and-traps.md)).
+remembered. An event that comes after `… ON` but before the trap has a line waits for `ON … GOSUB` ([interrupts and traps](../concepts/interrupts-and-traps.md)).
 
 ## `ON INTERVAL=n GOSUB` — a timer
 

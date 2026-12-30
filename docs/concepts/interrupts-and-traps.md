@@ -100,12 +100,16 @@ The keyboard scan in the BIOS decides whether a function key is typed. It looks 
 - **`TRPTBL`** (`&HFC4C`, three bytes per trap: a status byte and the
   handler's line). `KEY` 1–10 are entries 0–9. Status 1 is on, 2 stopped, 3 on
   while its handler runs; bit 2 means "the event happened".
-- **`ONGSBF`** (`&HFBD8`): set to 1 when a trap is waiting to be served.
+- **`ONGSBF`** (`&HFBD8`): how many traps have an event that waits to be served. BASIC looks at the table only when it is not 0.
+  - An event of a trap that is on adds one, but only its first: more events before the handler has run change nothing.
+  - The handler's start takes one off, and so do `OFF` and `STOP` for a trap whose event waits. After `STOP`, the next `ON` adds it again.
+  - An event without a handler stays in the count. When `ON ... GOSUB` gives the trap a line, the handler runs at once.
+  - Measured on six original machines; zerobas gives the same ([program](../../probes/basic/answers/trap_count.bas), [answers](../../probes/basic/answers/trap_count.out)).
 
 When function key n is pressed while `FNKFLG(n)` is not 0 and a program is
 running (`CURLIN` is not `&HFFFF`), its text is not typed. If the key's entry
 is on, the scan sets bit 2; if its handler is not running as well, it also
-sets `ONGSBF`. A press during the handler is thus remembered without waking
+adds one to `ONGSBF`. A press during the handler is thus remembered without waking
 BASIC, and BASIC serves it after the handler's `RETURN`. With `FNKFLG(n)` 0, or
 at the `Ok` prompt, the key is typed as usual, even when `KEY(n) ON` was
 used and the cell cleared afterwards by `POKE`. A program can also set
@@ -174,7 +178,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_interrupt
 ## In zerobas
 
 The interrupt is C-BIOS's. Its routine at `&H0038` calls the hook `H.TIMI` (`&HFD9F`), which BASIC leaves free for extensions. Then it looks at sprite collisions and the
-`INTERVAL` count, plays one frame of music, scans the keyboard and looks at the triggers. For each event it sets a bit in that trap's entry in `TRPTBL`, and `ONGSBF` when the trap may run
+`INTERVAL` count, plays one frame of music, scans the keyboard and looks at the triggers. For each event it sets a bit in that trap's entry in `TRPTBL`, and counts it in `ONGSBF` when the trap may run
 ([cbios/src](../../cbios/src)).
 
 BASIC looks at `INTFLG` (Ctrl-STOP) and `ONGSBF` before every statement, in `exec_stmt` in [basic/interp.asm](../../basic/interp.asm). `check_traps` in

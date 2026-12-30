@@ -2732,21 +2732,25 @@ SCODE_LETTERS:  equ     48              ; their tables have all 48 keys
         ENDIF
         ENDIF
 
-; The trap at HL (a TRPTBL entry), when on, had its event: when it is not
-; stopped or in its handler either, BASIC runs the handler (ONGSBF := 1).
-; Changes: AF
+; The trap at HL (a TRPTBL entry), when on, had its event. One that waits
+; already changes nothing. When the trap is not stopped or in its handler
+; either, it counts in ONGSBF: the events that BASIC can serve.
+; Changes: AF; A is 0 or 4 when the trap is on
 trap_event:
                 ld      a,(hl)
-                rrca
-                ret     nc
+                and     5
+                dec     a
+                ret     nz
                 set     2,(hl)
-                rrca
-                ret     c
+                bit     1,(hl)
+                ret     nz
 ; trap_pend: an event waits: BASIC's run loop looks at the traps. BASIC calls it too; it has to be in page 0, as the
-; interrupt comes while another slot is in page 1. Clobbers A (1); F stays.
+; interrupt comes while another slot is in page 1. Changes: F
 trap_pend:
-                ld      a,1
-                ld      (ONGSBF),a
+                push    hl
+                ld      hl,ONGSBF
+                inc     (hl)
+                pop     hl
                 ret
 
 ; TRGFLG's bits of STRIG 0-4, in TRPTBL's order.

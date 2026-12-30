@@ -75,10 +75,11 @@ ex_stop:
 trap_state_done:
                 push    de
                 call    set_state
-tsd_next:                                   ; [the cursor][the statement's return]: the line goes on, without H.NEWS, as on the references
+tsd_next:                                   ; [the cursor][the statement's return]: the line goes on, without H.NEWS and the look at the traps, as on the references
+                ei
                 pop     hl
                 pop     bc
-                jp      es_typed
+                jp      es_next
 ; --- find_line_bc: locate a stored line by number ----------------------------
 ; in: BC = line number. out: CF set + HL = the line's link-field address if
 ; found; CF clear otherwise. Clobbers A, DE, HL. A line with a higher number ends the search, as on the VG-8020.
