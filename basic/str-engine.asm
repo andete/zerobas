@@ -472,29 +472,14 @@ flt_neg:
 ; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for
 ; VALTYP 2 or 3 and DAC for 4 or 8. Measured on the reference: out HL and DE past the bytes, B = 0,
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
-; exec_stmt's: a STOP or CTRL-STOP was pressed
-es_bl:
-                call    skipsp_test         ; CONT goes on at the separator, past the blanks before it
-                call    iscntc
-                jp      es_next             ; no trap test at this boundary
-
-; --- sub_first ---------------------------------------------------------------
-; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
-; Evidence: probes/bios/biosl/b5sound.asm.
-sub_first:
-                ld      a,1                 ; key scan on from here
-                ld      (SCNCNT),a
-                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
-                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
-                                            ; boot has scanned by then; ours scans from
-                                            ; here; docs/bios/INITIO.md case XI 1)
-                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
-                out     ($A0),a             ; cartridge starts; its GICINI does not write
-                out     ($A1),a             ; R11, so it is set once, at boot. Register
-                                            ; and value are both 11. No PSG writer runs
-                                            ; from the interrupt yet.
-                ret
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    4
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+    ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
 ; cartridge in page 1 can read it.
 STR_EMPTY:      db      0
@@ -548,16 +533,16 @@ mvm_dac:
                 inc     hl
                 inc     hl                  ; an integer or a descriptor: DAC+2
                 ret
-lg_imp:         cpl
-                or      e                   ; IMP = (NOT a) OR b
-                ret
+msc0_back:                                  ; where ms_close_a's work ends, for a disk's file and a cartridge's
+                ei
+                jp      out_nofile          ; no file is current after a close, as in the references: PTRFIL := 0, A = 0
 
                 ds      $2F08 - $, $00
 ms_movfm:                                   ; $2F08: (HL) to "DAC"
                 ex      de,hl
                 call    mvm_dac
                 jr      mvm_count
-lg_or:          or      e
+lg_and:         and     e
                 ret
 
                 ds      $2F10 - $, $00
@@ -614,14 +599,27 @@ ms_strini:
                 call    sst_put
                 pop     hl
                 ret
+; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
+; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
+; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
+; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
+; Clobbers A, BC, DE, IX.
+zb_frmevl:
+                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
+                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
+                rst     $28
+                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
+zf_int:                                     ; DAC := the integer DE; keeps A and HL
+                push    hl
+                ld      hl,0
+                ld      (DAC),hl
+                pop     hl
+                ld      (DAC+2),de
+                ret
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    50
-                include "basic/mcl.asm"
-MCL_PART        defl    37
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    4
+MCL_PART        defl    34
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2F5C - $, $00
@@ -632,62 +630,51 @@ MCL_PART        defl    4
                 ret     c
                 dec     a
                 ret
-; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
-; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
-; expr.asm, right after var_name_key; ev_f reaches that only for a plain
-; letter, never a function token, so a '(' after a plain name is a subscript).
-; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
-; FACTYP and FAC or DE like var_load_fac's value-field read.
-; An error in a subscript or in the resolve raises and does not return here.
-ev_f_arr:
-                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
-                push    hl
-                ex      de,hl               ; HL = elem addr = the value field (DE dead)
-                ld      a,(FACTYP)
-                call    vlf_value           ; var_load_fac's value-field read:
-                pop     hl                  ; FACTYP, then DE = int16 or FAC
-                ret
-
-; =============================================================================
-; String arrays (docs/spec-basic-arrays-slice3-strings.md).
-; A string element is a 3-byte descriptor, stored like a string variable's. What is
-; here is the glue at the two dispatch sites, reached from page-1 call sites through a
-; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
-; ev_f_svar), both built on ary_op0_vt.
-; =============================================================================
-
-; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
-; exception for channel 0.
-fch_check:
-                ld      a,e
+; HL = a descriptor: if its bytes lie between DE and BC it is the best so far. HL ends behind it.
+sgc_see:
+                ld      a,(hl)
+                inc     hl
                 or      a
-                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
-                                            ; merely not open
-; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
-; of channel 0 themselves. Falls in from fch_check above.
-fch_check_nz:
-                ld      b,a
-                ld      a,(MAXF)
-                cp      b                   ; CF set iff ch > MAXF
-                jp      c,oo_fail_bfn       ; -> ERR 52
-                ld      a,b
+                ld      a,(hl)
+                inc     hl
+                jr      z,sgcs_next          ; an empty one has no bytes
+                push    hl
+                ld      h,(hl)
+                ld      l,a
+                rst     $20
+                jr      c,sgcs_no
+                push    hl
+                or      a
+                sbc     hl,bc
+                pop     hl
+                jr      nc,sgcs_no
+                ex      de,hl
+                pop     ix
+                push    ix
+sgcs_no:
+                pop     hl
+sgcs_next:
+                inc     hl
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    51
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    23
-                include "basic/mcl.asm"
-    ENDIF
+; out_of_memory: every Out of memory a statement or an expression runs into, as on the
+; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
+; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
+; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
+out_of_memory:
+                call    ctl_reset
+                ld      a,ERRNO_OOM
+                jp      raise_error
+
                 ds      $2F8A - $, $00
                 jp      ms_frcint           ; $2F8A: FRCINT (basic/pubent-math.inc)
 ; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
 RND_A:          db      $40,$21,$13,$24,$86,$54,$05,$19
-fmk_back:
-                ei                          ; a CALLF returns DI
-                jp      usr_value
+; --- eval_any: eval for a caller that takes either type ---------------------
+; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
+eval_any:
+                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
+                ret
 
                 ds      $2F99 - $, $00
 makint:                                     ; $2F99
@@ -801,51 +788,72 @@ ems_end:
 
 ; $3042, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC to a double.
 ; The body is basic/pubent-math.inc's; 
-; out_scr without its hook
-scr_plain:
-                xor     a
-                ld      (PRTFLG),a
-; out_scr's end: PRINT goes to no file
-out_nofile:
-                xor     a
-                ld      (PTRFIL),a
-                ld      (PTRFIL+1),a
-                ret
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    6
+MCL_PART        defl    27
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    8
+MCL_PART        defl    32
+                include "basic/mcl.asm"
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ENDIF
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042
                 jp      ms_todbl
 
-; --- op_rel2: FACTYP := 2; DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C, else 0.
-; Clobbers A, B. A comparison's op_int, op_dbl or str_cmp_bits returns here.
-op_rel2:
-                ld      b,a
-                call    set_factyp2
-                ld      a,b
-                ld      de,0
-                and     c
-                ret     z
-                dec     de
+; =============================================================================
+; + - * / ^ and the comparisons
+; =============================================================================
+; --- op_int: HL = the left operand, DE = the right one, both integers; FACTYP 2. C = the operator's id (3..7 + - * / ^,
+; or $10 | the relation bits asked for). Out: the result in DE under FACTYP 2, or in DAC under 4 or 8.
+; Clobbers A, B, C, DE, HL.
+; Evidence: evidence/loopprof_host.out, evidence/loopprof_host.py@75c35e018.
+op_int:
+                ld      a,c
+                sub     PLUS_TOKEN-GT_TOKEN
+                jr      nz,opi_sub
+                adc     hl,de               ; CF = 0
+                jp      pe,opi_undo
+opi_ok:
+                ex      de,hl
                 ret
+opi_undo:                                   ; past the integers: HL = the left operand again
+                or      a
+                sbc     hl,de
+                jp      opi_dbl
+opi_sub:
+                dec     a
+                jr      nz,opi_mul
+                sbc     hl,de               ; CF = 0
+                jp      po,opi_ok
+                ; -32768 on the right: the reference's result wraps (`0-cint(-32768)` is -32768,
+                ; `32767-cint(-32768)` is -1), and is a double. With `+` it does not wrap.
+                ; Evidence: docs/fixpoint8000-msx1-sweep.md §5.4.
+                ld      a,d
+                xor     $80
+                or      e
+                ex      de,hl
+                jp      z,fac_to_dbl
+                ex      de,hl
+                add     hl,de               ; the left operand again
+                jp      opi_dbl
+opi_mul:
+                dec     a
+                jp      z,opi_times         ; (page 0, for IMULT)
+                bit     4,c
+                jp      z,opi_dbl           ; `/` and `^` work on doubles
+                jp      cmp16_bits
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    32
-                include "basic/mcl.asm"
-MCL_PART        defl    49
-                include "basic/mcl.asm"
-    ELSE
-CIRCLE_PART     defl    6
-                include "basic/circle.asm"
-    ENDIF
+; ms_posint -- MS-BASIC's $4756, the number at HL as 0..32767: DE = it, HL past it. A disk ROM's OPEN ,LEN= calls it.
+; Negative: Illegal function call.
+ms_posint:
+                call    eval_int16_checked
+de_posint:                                  ; DE negative: Illegal function call
+                bit     7,d
+                ret     z
+                jp      err_illegal
+
 ; radix_text: HL in base C+1 (C = 1, 7 or 15) -> DE = its digits, which end at FOUTBUF+16 with a 0 behind them.
 ; Clobbers A, B, HL.
 radix_text:
@@ -966,16 +974,30 @@ ev_byte:
                 call    ev_arg
                 jp      get_byte_arg
 
-; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
-; caller's return address, THEN the sentinel, then the loop, which returns at it)
-evnf_rel:
-                ld      b,CL_REL-1          ; a relational and tighter join
-                push    bc                  ; [sentinel]
-                jp      cl_opnd
-
-tap_wordout:                                ; the two bytes of HL
-                ld      a,l
-                call    tap_out
-                ld      a,h
-                jp      tap_out
+; mid_own: a READ string is in the DATA text, below the variables. MID$ does not write there, as on the VG-8020: a second READ
+; gives the old text, and LIST shows it. So such a string gets a copy in the string space first (no room: Out of string space).
+; DE = the string. Keeps HL.
+mid_own:
+                push    hl
+                push    de
+                ex      de,hl
+                call    desc_in_text
+                pop     de
+                ld      h,d
+                ld      l,e
+                call    z,str_store
+                pop     hl
+                ret
+; ===========================================================================
+; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
+; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per
+; docs/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above; Group B/C
+; are single-byte reserved-word tokens. All are reached through ev_optab.
+;
+; Clean-room: original code. Verb semantics (unsigned-16 HEX$/OCT$ text, STRING$
+; numeric-code-vs-string-first-byte dual form, INSTR 1-based search) are from the
+; public MSX-BASIC language reference, checked black-box on the Philips VG-8020.
+; The STRMAX clamp / negative-length error are zerobas's own design. No
+; disassembly.
+; ===========================================================================
 

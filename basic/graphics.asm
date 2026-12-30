@@ -70,28 +70,32 @@ gfx_bitmap_sub:
                 jp      exc_sub
     ENDIF
 
-; et_put: the packed text at HL, written out at DE. A byte below a space is a word of et_words, a keyword's token the keyword.
-et_put:
-                ld      a,(hl)
-                inc     hl
-                or      a
-                ret     z
-                jp      m,et_kw
-                cp      ' '
-                jr      c,et_word
-                ld      (de),a
-                inc     de
-                jr      et_put
-et_kw:
-                call    kw_text
-                jr      et_put
-et_word:
-                push    hl
-                ld      hl,et_words
-                call    et_find
-                call    et_put
-                pop     hl
-                jr      et_put
+; --- gfx_mode_gate: a drawing statement needs SCREEN 2 or 3 -----------------
+; (docs/spec-basic-lineerr.md.) The ordering rule:
+;
+;   a graphics statement moves the work area to the point its mandatory
+;   arguments resolve to, and refuses a wrong SCREEN mode immediately after
+;   that -- after every fault the mandatory arguments can raise, and before the
+;   first optional argument is looked at.
+;
+; Measured on the VG-8020 and the CF-3300 at all five verbs that have a precheck:
+; in SCREEN 0 `PSET((Q$<5),21)` is ERR 13 and `PSET(20,21),0*(1/0)` is ERR 5, so
+; the gate lies strictly between the coordinate and the colour; the second also
+; leaves GRPACX/GRPACY and GXPOS/GYPOS on (20,21), so the work-area write lies
+; before the gate. The same holds for LINE, for CIRCLE across its two mandatory
+; arguments (a bad radius is ERR 13, a bad colour ERR 5) and for PAINT.
+;
+; parse_coord and coord_first (basic/pubent-coord.inc) move the work area; the gate is called behind them, and for
+; CIRCLE behind the radius. That site gates on every int request, not just the first: gating twice is the same as
+; gating once (the second test can only pass).
+;
+; BC, DE and HL are all preserved --
+; every caller still holds the cursor in HL, and PSET's caller still needs the
+; point in BC/DE for its own range test. Clobbers A only.
+gfx_mode_gate:
+                call    text_mode               ; carry: SCREEN 0/1
+                ret     nc
+                jp      err_illegal            ; SCREEN 0/1 -> Illegal function call
 
 ; --- dispatch_line: decide what to do with the freshly read LINEBUF ----------
 ; Called by the REPL after read_line. Leading digit -> store/replace/delete a
@@ -168,42 +172,102 @@ dl_next:
 dl_put:
                 jp      store_line          ; (basic/linestore.asm)
 
-; --- ex_restore: RESTORE [<line>] --------------------------------------------
-; Set the DATA position to the program start, or to a given line. The optional
-; line arrives as the $0E line-number reference (branch_lineno tokenises it).
-ex_restore:
-                jr      z,ers_bare
-                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
-                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
-                call    z,lref_bc           ; BC = the line
-                push    hl                  ; keep the exec cursor
-                call    goto_find
-                jr      restore_done
-ers_bare:
-                push    hl
-                ld      hl,(TXTTAB)          ; HL = the program start
-restore_done:
-                dec     hl                  ; the zero in front of the line: READ searches from there
-                ld      (DATPTR),hl
-                pop     hl
+; --- num_base: the digits behind `&H`, `&O` or `&B`, HL on the `&`. out: as val_read, always an integer.
+num_base:
+                inc     hl
+                call    nr_char             ; blanks may stand before the letter
+                inc     hl
+                ld      bc,$0410            ; B = the bits of a digit, C = the base
+                cp      'H'
+                jr      z,nb_go
+                ld      bc,$0308
+                cp      'O'
+                jr      z,nb_go
+                ld      bc,$0102
+                cp      'B'
+                jr      z,nb_go
+                ld      a,2
+                scf
                 ret
+nb_go:
+                ld      de,0
+nb_digit:
+                ld      a,(hl)
+                call    upcase
+                sub     '0'
+                jr      c,nb_end
+                cp      10
+                jr      c,nb_value
+                sub     'A'-'0'-10
+                cp      10
+                jr      c,nb_end
+nb_value:
+                cp      c
+                jr      nc,nb_end
+                push    bc
+                ex      de,hl
+nb_shift:
+                add     hl,hl
+                jr      c,nb_over
+                djnz    nb_shift
+                or      l
+                ld      l,a
+                ex      de,hl
+                pop     bc
+                inc     hl
+                jr      nb_digit
+nb_over:
+                pop     bc
+                ld      a,6
+                ret                         ; CF set
+nb_end:
+                ld      a,2
+                ld      (FACTYP),a
+                or      a
+                ret
+
+; --- num_read: a number without a sign at HL. out: as val_read. Blanks between its characters are passed over, those
+; behind it are not. DE = where the point stands: the value is 0.<digits> times 10^DE; B = how many digits, from the
+; first that is not 0; C = what was seen:
+NRF_POINT       equ     0                   ; a `.`
+NRF_INTEGER     equ     1                   ; `%`: bits 1 to 3 are the type's own number, 2, 4 or 8
+NRF_SINGLE      equ     2                   ; `!`
+NRF_DOUBLE      equ     3                   ; `#` or a D exponent
+NRF_EXP         equ     4                   ; an exponent
+NRF_MINUS       equ     7                   ; the exponent's sign
+
+; --- gosub_push: a GOSUB frame, for GOSUB and for a trap -----------------------
+; As on the references (docs/control-stack.md): [GOSUB token][trap entry:2][CURLIN:2][where to go on:2], 7 bytes right
+; under the frame before it, on the machine stack.
+;   IN:  HL = where to go on, a `:` or an end byte; CURLIN = the line; DE = the entry of the trap, 0 for GOSUB.
+;   OUT: CF set = no room, nothing done. CF clear = pushed, and the stack starts anew under the frame.
+;        BC kept. Clobbers A, DE, HL, IX.
+gosub_push:
+                push    hl
+                push    de
+                ld      de,GOSUB_ROOM
+                call    frame_room
+                pop     de
+                pop     hl
+                ret     c
+                pop     ix                  ; the way back
+                ld      sp,(SAVSTK)
+                push    hl
+                ld      hl,(CURLIN)
+                push    hl
+                push    de
+                ld      a,GOSUB_TOKEN
+                push    af
+                inc     sp
+                ld      (SAVSTK),sp         ; (CF is still clear)
+                jp      (ix)
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    2
-                include "basic/circle.asm"
-MCL_PART        defl    11
-                include "basic/mcl.asm"
-MCL_PART        defl    53
-                include "basic/mcl.asm"
+SCREEN_PART     defl    2
+                include "basic/screenmsx1.asm"
     ELSE
-MCL_PART        defl    14
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-MCL_PART        defl    5
-                include "basic/mcl.asm"
-MCL_PART        defl    22
+MCL_PART        defl    30
                 include "basic/mcl.asm"
     ENDIF
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
@@ -239,17 +303,20 @@ paint_border:
 ; err_illegal is an alias of interp.asm's err_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
+fpw_half:                                   ; y := y / 2, CF = its lowest bit
+                ld      hl,MATH_N+1
+                srl     (hl)
+                dec     hl
+                rr      (hl)
+                ret
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    34
-                include "basic/mcl.asm"
-MCL_PART        defl    25
+MCL_PART        defl    31
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    21
-                include "basic/mcl.asm"
-MCL_PART        defl    35
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
     ENDIF
 ; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the

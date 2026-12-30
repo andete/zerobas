@@ -6,96 +6,52 @@
 ; stores ERR), brk_release (waits for Ctrl-STOP to be released), scr_mode (the
 ; MSX1's SCREEN and WIDTH).
 
-; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. go_stmt sets the stack.
-inp_redo:
-                ld      hl,msg_redo
-                call    print_string        ; "?Redo from start"
-                ld      hl,(SAVTXT)
-                jp      go_stmt
+; Evidence: evidence/uplus_probe.py@75c35e018.
+ev_f_neg:
+                inc     hl
+                call    ev_pw               ; DE = operand (`^` binds tighter
+                                            ; than unary minus: -2^2=-4 and
+                                            ; 2^-3^2=2^-(3^2) fall out)
+                push    hl
+                ld      bc,fn_back
+                push    bc                  ; HL comes back there
+                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
+                                            ; the int16 operand $8000, which is its
+                                            ; own negation: 0-(-32768) = +32768 is
+                                            ; out of range
+                push    af                  ; carry P/V across the FACTYP read --
+                                            ; `cp 2` overwrites it with parity
+                ex      de,hl
+                rst     $28
+                jp      z,err_type
+                jp      p,evfn_flt
+                pop     af
+                ret     po                  ; int, no overflow -> DE is the answer
+                jp      sng_32768           ; int $8000: the true value is +32768,
+                                            ; which fits no int16: a single
+                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
 
-; --- num_base: the digits behind `&H`, `&O` or `&B`, HL on the `&`. out: as val_read, always an integer.
-num_base:
-                inc     hl
-                call    nr_char             ; blanks may stand before the letter
-                inc     hl
-                ld      bc,$0410            ; B = the bits of a digit, C = the base
-                cp      'H'
-                jr      z,nb_go
-                ld      bc,$0308
-                cp      'O'
-                jr      z,nb_go
-                ld      bc,$0102
-                cp      'B'
-                jr      z,nb_go
-                ld      a,2
-                scf
-                ret
-nb_go:
-                ld      de,0
-nb_digit:
+                include "basic/screen.asm"
+; --- ev_f_con: the number CHRGTR ($4666) has read, for an evaluator that starts at $46E6; the text goes on at CONTXT.
+ev_f_con:
+                ld      hl,CONTYP
                 ld      a,(hl)
-                call    upcase
-                sub     '0'
-                jr      c,nb_end
-                cp      10
-                jr      c,nb_value
-                sub     'A'-'0'-10
-                cp      10
-                jr      c,nb_end
-nb_value:
-                cp      c
-                jr      nc,nb_end
-                push    bc
-                ex      de,hl
-nb_shift:
-                add     hl,hl
-                jr      c,nb_over
-                djnz    nb_shift
-                or      l
-                ld      l,a
-                ex      de,hl
-                pop     bc
                 inc     hl
-                jr      nb_digit
-nb_over:
-                pop     bc
-                ld      a,6
-                ret                         ; CF set
-nb_end:
-                ld      a,2
-                ld      (FACTYP),a
-                or      a
+                call    vlf_value
+                ld      hl,(CONTXT)
                 ret
-
-; --- num_read: a number without a sign at HL. out: as val_read. Blanks between its characters are passed over, those
-; behind it are not. DE = where the point stands: the value is 0.<digits> times 10^DE; B = how many digits, from the
-; first that is not 0; C = what was seen:
-NRF_POINT       equ     0                   ; a `.`
-NRF_INTEGER     equ     1                   ; `%`: bits 1 to 3 are the type's own number, 2, 4 or 8
-NRF_SINGLE      equ     2                   ; `!`
-NRF_DOUBLE      equ     3                   ; `#` or a D exponent
-NRF_EXP         equ     4                   ; an exponent
-NRF_MINUS       equ     7                   ; the exponent's sign
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    11
+CIRCLE_PART     defl    3
                 include "basic/circle.asm"
-MCL_PART        defl    16
-                include "basic/mcl.asm"
-MCL_PART        defl    2
+MCL_PART        defl    29
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    10
+CIRCLE_PART     defl    8
                 include "basic/circle.asm"
-MCL_PART        defl    9
-                include "basic/mcl.asm"
-MCL_PART        defl    36
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    3
+                include "basic/circle.asm"
     ENDIF
 ; brk_release -- return once Ctrl-STOP is up, the whole hold consumed: BREAKX marks the
 ; press seen, and a key auto-repeat that latched INTFLG while the key was held is

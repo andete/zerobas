@@ -9,8 +9,8 @@
     python3 probes/programs/random_keys.py --record FIRST-LAST    run the originals and write probes/programs/random_basic/typed/keys.json
 
 A case is a screen mode and four bursts of keys: text, cursor keys, INS, DEL, BS, TAB, the CTRL keys of the editor, Enter. After each burst the text screen is kept, with the
-cursor's row and column, whether insert mode is on, and which rows go on in the next one. The cases 0 to -10 are chosen ones: a graphic character in insert mode, inserted text
-that runs over the right edge, the end of a line of several rows, words. Text of 80 columns runs on MSX2 and up only (case numbers that end in 9)."""
+cursor's row and column, whether insert mode is on, and which rows go on in the next one. The cases 0 to -12 are chosen ones: a graphic character in insert mode, inserted text
+that runs over the right edge, the end of a line of several rows, words, keys behind a CTRL+C in an INPUT. Case numbers that end in 7 or 8 type into an INPUT or a LINE INPUT, those that end in 9 use 80 columns (MSX2 and up)."""
 import json
 import os
 import random
@@ -36,7 +36,10 @@ CHOSEN = {0: (W37, ["abcdefg\x1d\x1d\x1d", "\x12\x01A", "x\x01By", "\x01"]),    
           -7: (W37, ["\x0babc" + " " * 35, " " * 30 + "de  \x0b\x0e", " " * 38 + "\x0b\x0e", "\x1b\x1e\x1e\x0e"]),  # the end of a line of several rows
           -8: (W37, ["\x0b" + "x" * 37, "x" * 37 + "\x0b\x0e", "y\x0b\x0e", "\x1f\x1f\x0e"]),
           -9: (W37, ["\x0b\x05 ab cd\x02", "\x02", "\x02", "\x06"]),                                    # from word to word at the top of the screen
-          -10: (W37, ["\x0b\x05\x1fword\x0b ab\x02\x02", "\x06", "\x06", "\x02"])}
+          -10: (W37, ["\x0b\x05\x1fword\x0b ab\x02\x02", "\x06", "\x06", "\x02"]),
+          -11: (W37, ["\x0b" + "\x1f" * 4 + " ab cd.ef", "\x0b" + "\x1f" * 4 + "\x06", "\x0b" + "\x1f" * 4 + "\x1c" * 3 + "\x06", "\x02\x02"]),
+          -12: (W37 + "|" + '1 INPUT"q";A$', ["ab\x03xyz", "\x15LIST\r", "RUN\r", "\x03\x03LIST\r"])}    # keys behind a CTRL+C
+ASKS = ['1 INPUT"%s";A$:PRINT"["A$"]":GOTO1', '1 LINEINPUT"%s";A$:PRINT"["A$"]":GOTO1', '1 PRINT"%s";:INPUTA$,B$:PRINTA$"/"B$:GOTO1', '1 PRINT"%s";:LINEINPUTA$:PRINTLEN(A$):GOTO1']
 NAMES = {"\r": "CR", "\x02": "^B", "\x03": "^C", "\x05": "^E", "\x06": "^F", "\x08": "BS", "\t": "TAB", "\n": "LF", "\x0b": "HOME", "\x0c": "CLS", "\x0e": "^N", "\x12": "INS", "\x15": "^U",
          "\x1c": "RIGHT", "\x1d": "LEFT", "\x1e": "UP", "\x1f": "DOWN", "\x7f": "DEL", "\x01": "GRAPH", "\x1b": "ESC"}
 
@@ -68,7 +71,10 @@ def case(seed):
         while len(s) < n:
             s += text() if r.random() < .4 else key()
         bursts.append(s[:38])
-    return mode + r.choice([":KEYOFF", ":KEYON"]), bursts
+    mode += r.choice([":KEYOFF", ":KEYON"])
+    if seed % 10 in (7, 8):
+        mode += "|" + r.choice(ASKS) % ("x" * r.choice([0, 0, 1, 4, 20, 45]))
+    return mode, bursts
 
 
 STATE = ("!lappend ::rk [debug read memory 0xF3DC],[debug read memory 0xF3DD],[debug read memory 0xFCA8],[string map {00 + af . AF .} [binary encode hex [debug read_block memory 0xFBB2 24]]]")
@@ -79,7 +85,8 @@ def one(job):
     lines, at = [""], []
     for s in seeds:
         mode, bursts = case(s)
-        lines += ["~\x03\x15", mode, "NEW", "CLS"]
+        mode, _, program = mode.partition("|")
+        lines += ["~\x03\x15", mode, "NEW", *([program, "CLS", "RUN"] if program else ["CLS"])]
         for b in bursts:
             lines += ["~" + b, STATE]
             at.append(len(lines) - 1)

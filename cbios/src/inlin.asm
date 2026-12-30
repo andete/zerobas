@@ -300,21 +300,27 @@ inlin_clreol_lp:
         ENDIF
 
 ; CTRL+F: to the start of the next word, over the whole screen. Words are
-; runs of letters and digits. It steps before it looks: from the cell in
-; front of a word it goes past that word.
+; runs of letters and digits. From row 1, column 1 a word that starts on
+; column 2 is passed over, as the originals do.
 inlin_wordr:
                 call    text_bottom
                 ld      e,a             ; the screen's last row
+                ld      hl,(CSRY)
+                dec     h
+                dec     l
+                ld      a,h
+                or      l
+                call    z,inlin_next
 inlin_wordr_in:
-                call    inlin_next
-                jr      z,inlin_wordr_end
-                call    inlin_wordc
-                jr      nc,inlin_wordr_in
-inlin_wordr_out:
-                call    inlin_next
-                jr      z,inlin_wordr_end
                 call    inlin_wordc
                 jr      c,inlin_wordr_out
+                call    inlin_next
+                jr      nz,inlin_wordr_in
+inlin_wordr_out:
+                call    inlin_wordc
+                jr      nc,inlin_wordr_end
+                call    inlin_next
+                jr      nz,inlin_wordr_out
 inlin_wordr_end:
                 jp      inlin_cursor
 

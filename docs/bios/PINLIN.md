@@ -34,7 +34,7 @@ A line can be longer than a row; these keys work on the whole of it.
 | CTRL+U | clears the line, from the column where it starts |
 | CTRL+E | clears from the cursor to the end of the line |
 | CTRL+N | goes behind the last character on the line's last row; to column 1 of that row when it is blank |
-| CTRL+F, CTRL+B | go to the next or the previous word, over the whole screen. CTRL+F skips a word that starts in the very next cell |
+| CTRL+F, CTRL+B | go to the next or the previous word, over the whole screen. A word that starts on column 2 of row 1 is missed: CTRL+F from row 1, column 1 goes past it, CTRL+B goes on to column 1 |
 | CTRL+STOP, CTRL+C | stop: `BUF` starts with a 0, the text stays on the screen and the cursor goes to the row below it |
 
 Enter on the last row scrolls the screen.

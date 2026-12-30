@@ -78,11 +78,6 @@ gty_dbl:
                 ret
 ; $0B98, which programs made from BASIC call: HL = the place in video memory of row L, column H, counted from 1.
 ; Evidence: evidence/cartentry_probe.py.
-; DRAW and PLAY's parts here
-    IF DEFINED MSX2_BASIC
-MCL_PART        defl    16
-                include "basic/mcl.asm"
-    ENDIF
                 ds      $0B98 - $, $00
                 jp      curs2hl_at
     ENDIF

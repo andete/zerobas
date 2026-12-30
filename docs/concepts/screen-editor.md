@@ -96,12 +96,16 @@ The details that make these keys work as a unit:
   blank, the cursor goes to its first column, even if there is text on the rows
   above it.
 - **A word** for CTRL+B and CTRL+F is a run of letters and digits. These two
-  keys move over the whole screen, not only the current line. CTRL+F steps one
-  cell before it looks, so from the blank just before a word it goes past that
-  word. Without a next word it goes to the last cell of the text screen; without
-  a previous one CTRL+B goes to the top left.
+  keys move over the whole screen, not only the current line. Without a
+  next word CTRL+F goes to the last cell of the text screen; without a previous
+  one CTRL+B goes to the top left. A word that starts on column 2 of the top row
+  is missed by both: CTRL+F from the top left goes past it, and CTRL+B goes on to
+  the top left.
 - **CTRL+U inside `INPUT`** erases only back to where the answer began; the
   `? ` stays.
+- **CTRL+C inside `INPUT` and `LINE INPUT`** ends the program with `Break in` and
+  the line number. Keys typed after it, before `Ok` is there, are kept and
+  arrive at the prompt.
 - **The function keys type their text** as if it had been typed: F1 types
   `color `, F5 types `run` and RETURN, and SHIFT+F1 to SHIFT+F5 give F6 to
   F10, and while SHIFT is held at the prompt the bottom row shows F6 to F10

@@ -163,7 +163,8 @@ nf_up:
 
 ; IDIV, the math pack's published entry: HL := DE divided by HL, two integers, FACTYP 2; DE = twice the remainder, without a sign.
 ; -32768 divided by -1 is a single in DAC. HL = 0 is Division by zero. Page 0 alone, as IMULT. Evidence: evidence/idiv_probe.py.
-lg_and:         and     e
+lg_imp:         cpl
+                or      e                   ; IMP = (NOT a) OR b
                 ret
 
                 ds      $31E6 - $, $00
