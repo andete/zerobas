@@ -4274,7 +4274,7 @@ evidence/ramshift_apply.out	0e48e6d3bcd8				unknown
 evidence/ramshift_disk.out	0e48e6d3bcd8				unknown	
 evidence/ramshift_ramfree.out	0e48e6d3bcd8	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/ramshift_txtceil.out	0e48e6d3bcd8	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
-evidence/ramslots_ref.out		probes/disk/sharedslot_probe.py	--refs		stated	file
+evidence/ramslots_ref.out	5750a7980560	probes/disk/sharedslot_probe.py	--refs		stated	file
 evidence/rawnum_probe.out	7158346b8ce6	evidence/rawnum_probe.py			stated	file
 evidence/rawnum_probe.py	7158346b8ce6				n/a	
 evidence/rawval_f22.out	a6b1f5602456	evidence/rawval_probe.py			inferred	cite:docs/spec-basic-df2-2-intarg-coercion.md
