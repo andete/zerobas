@@ -140,7 +140,7 @@ class Model(kmem_model.Model):
         if x == "INPUT$":
             return "".join(self.char(self.files[int(b)]) for _ in range(int(a)))
         if x == "MID$":
-            return a[int(b) - 1:int(b + n) - 1]
+            return a[int(b) - 1:int(b + n) - 1 if n is not None else None]
         return {"CHR$": lambda: chr(int(a)), "STR$": lambda: f" {a:g}", "LEFT$": lambda: a[:int(b)], "LEN": lambda: len(a), "FRE": lambda: 0}[x]()
 
     def cell(self, name):

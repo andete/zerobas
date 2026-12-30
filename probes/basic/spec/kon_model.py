@@ -68,7 +68,7 @@ class Model(kwrd_model.Model):
 
     def go(self):
         while self.t:
-            super().go_one()
+            self.go_one()
             if self.running and self.trap():
                 self.stack.append((self.at, self.t, True))
                 raise Jump(self.target, None)

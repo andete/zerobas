@@ -125,14 +125,9 @@ spec-method §2:
 | differences from the reference | yes | kept; each difference names the failing rule and its TODO item, which the index reads |
 | **on later generations** | — | NEW (spec-method §2.6) |
 | **open (not measured)** | — | NEW: every `[A]` |
-| what we found, and how | yes | **question for Joost** (below) |
 | where it lives, related, tests | yes | kept |
 
-**"What we found, and how" is history**, and spec-method §2 rules a spec page describes behaviour, not history
-(Joost, 2026-11-18). The proposal: keep the section while the page is a DRAFT (it names the past failures a reviewer
-should probe), and delete it when the page goes FINAL; the history stays in git, `docs/TODO-done.md` and the
-`docs/spec-basic-*.md` documents the section links to. [about.md](about.md) lists the section as required; it
-changes with this ruling.
+A spec page describes behaviour, not history: how something was found is in git.
 
 ## 5. The index
 
@@ -730,6 +725,7 @@ CMD, IPL, SET, ATTR$, CALL, DEF and INKEY$ with [kwrd.py](../../probes/basic/spe
 ON, with ON INTERVAL, with [kon.py](../../probes/basic/spec/kon.py), programs that count frames: 99 cases, 7 rules.
 CSAVE and CLOAD with [ktap.py](../../probes/basic/spec/ktap.py), which reads the tape back: 115 cases, 8 rules.
 PLAY with [kply.py](../../probes/basic/spec/kply.py), which reads the queues of the three voices: 371 cases, 15 rules.
+INPUT, with LINE INPUT and INPUT$, with [kinp.py](../../probes/basic/spec/kinp.py), which types the answers: 226 cases, 15 rules.
 
 ### Goldfish pass 1 over the program region (2026-11-25)
 

@@ -1,0 +1,2777 @@
+# command: python3 probes/basic/spec/kinp.py
+{
+ "INPUT": {
+  "ref": [
+   {
+    "shown": [
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "N? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "N?? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "N? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "N? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "x? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "x",
+     "N? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "xN? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "1",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "a prompt that is longer than one row of",
+     "the screen? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 3,4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 3",
+     "?? 4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 1",
+     "?? 2",
+     "?? 3",
+     "1  2  3"
+    ]
+   },
+   {
+    "shown": [
+     "? 1",
+     "?? 2,3",
+     "1  2  3"
+    ]
+   },
+   {
+    "shown": [
+     "? 3,4,5",
+     "?Extra ignored",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 3,4,",
+     "?Extra ignored",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 3,4",
+     "?Extra ignored",
+     "3"
+    ]
+   },
+   {
+    "shown": [
+     "? x,4",
+     "x 4"
+    ]
+   },
+   {
+    "shown": [
+     "? x",
+     "?? y,z",
+     "?Extra ignored",
+     "xy"
+    ]
+   },
+   {
+    "shown": [
+     "N? 3",
+     "?? 4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 3,",
+     "3  0"
+    ]
+   },
+   {
+    "shown": [
+     "? ,4",
+     "0  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 1,,3",
+     "1  0  3"
+    ]
+   },
+   {
+    "shown": [
+     "? ,",
+     "<>"
+    ]
+   },
+   {
+    "shown": [
+     "? 2,7",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "? 2,7",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "? 7",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "? 1",
+     "??",
+     "1  8"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "7  8"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "? ,",
+     "0  0"
+    ]
+   },
+   {
+    "shown": [
+     "? -5",
+     "-5"
+    ]
+   },
+   {
+    "shown": [
+     "? +5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1.5",
+     "1.5"
+    ]
+   },
+   {
+    "shown": [
+     "? .5",
+     ".5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5.",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E3",
+     "1000"
+    ]
+   },
+   {
+    "shown": [
+     "? 1e3",
+     "1000"
+    ]
+   },
+   {
+    "shown": [
+     "? 1D2",
+     "100"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E+",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E-2",
+     ".01"
+    ]
+   },
+   {
+    "shown": [
+     "? &H10",
+     "16"
+    ]
+   },
+   {
+    "shown": [
+     "? &hff",
+     "255"
+    ]
+   },
+   {
+    "shown": [
+     "? &HFFFF",
+     "-1"
+    ]
+   },
+   {
+    "shown": [
+     "? &O17",
+     "15"
+    ]
+   },
+   {
+    "shown": [
+     "? &B101",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? &H",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 1 2",
+     "12"
+    ]
+   },
+   {
+    "shown": [
+     "?  5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? - 5",
+     "-5"
+    ]
+   },
+   {
+    "shown": [
+     "? --5",
+     "?Redo from start",
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "? 0",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 40000",
+     "40000"
+    ]
+   },
+   {
+    "shown": [
+     "? 123456789012345",
+     "1.2345678901235E+14"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E62",
+     "1E+62"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E-64",
+     "1E-64"
+    ]
+   },
+   {
+    "shown": [
+     "? 5%",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5!",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5#",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? &H1.5",
+     "?Redo from start",
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1.9",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "? -1.9",
+     "-1"
+    ]
+   },
+   {
+    "shown": [
+     "? 32767",
+     "32767"
+    ]
+   },
+   {
+    "shown": [
+     "? &HFFFF",
+     "-1"
+    ]
+   },
+   {
+    "shown": [
+     "? 1.2345678",
+     "1.23457"
+    ]
+   },
+   {
+    "shown": [
+     "? 1.2345678901234567",
+     "1.2345678901235"
+    ]
+   },
+   {
+    "shown": [
+     "? 32768",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? -32769",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E63",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E99",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? &H10000",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E63",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? ABC",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5X",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5-",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1-2",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1/3",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5 X",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? \"5\"",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? &HG",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5.5.5",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5;6",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? =5",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? (5)",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? $",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? --",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "N? x",
+     "?Redo from start",
+     "N? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1,x",
+     "?Redo from start",
+     "? 3,4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 1",
+     "?? x",
+     "?Redo from start",
+     "? 3",
+     "?? 4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? x",
+     "?Redo from start",
+     "? y",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? x,1",
+     "?Redo from start",
+     "? 3",
+     "?? 4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 1,x",
+     "?Redo from start",
+     "?",
+     "1  0"
+    ]
+   },
+   {
+    "shown": [
+     "? 5x,6",
+     "?Redo from start",
+     "? 7",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "? \"a\"b,5",
+     "?Redo from start",
+     "? c,6",
+     "c 6"
+    ]
+   },
+   {
+    "shown": [
+     "? AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "? ab",
+     "<ab>"
+    ]
+   },
+   {
+    "shown": [
+     "?  AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "? AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "? A B",
+     "<A B>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"A,B\"",
+     "<A,B>"
+    ]
+   },
+   {
+    "shown": [
+     "? \" A \"",
+     "< A >"
+    ]
+   },
+   {
+    "shown": [
+     "?  \"A\"",
+     "<A>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"A\"",
+     "<A>"
+    ]
+   },
+   {
+    "shown": [
+     "? A\"B",
+     "<A\"B>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"\"",
+     "<>"
+    ]
+   },
+   {
+    "shown": [
+     "? A,B",
+     "?Extra ignored",
+     "<A>"
+    ]
+   },
+   {
+    "shown": [
+     "? A:B",
+     "<A:B>"
+    ]
+   },
+   {
+    "shown": [
+     "? A;B",
+     "<A;B>"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "<5>"
+    ]
+   },
+   {
+    "shown": [
+     "? 'x",
+     "<'x>"
+    ]
+   },
+   {
+    "shown": [
+     "? REM",
+     "<REM>"
+    ]
+   },
+   {
+    "shown": [
+     "? A\"B,C\"",
+     "?Extra ignored",
+     "<A\"B>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"A,B",
+     "<A,B>"
+    ]
+   },
+   {
+    "shown": [
+     "? ?",
+     "<?>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"A\"B",
+     "?Redo from start",
+     "? C",
+     "<C>"
+    ]
+   },
+   {
+    "shown": [
+     "? AB , C",
+     "<AB >C"
+    ]
+   },
+   {
+    "shown": [
+     "? \"AB \" ,C",
+     "<AB >C"
+    ]
+   },
+   {
+    "shown": [
+     "? 13",
+     "13"
+    ]
+   },
+   {
+    "shown": [
+     "? AC",
+     "<AC>"
+    ]
+   },
+   {
+    "shown": [
+     "? ACB",
+     "<ACB>"
+    ]
+   },
+   {
+    "shown": [
+     "? B",
+     "<B>"
+    ]
+   },
+   {
+    "shown": [
+     "? CD",
+     "<CD>"
+    ]
+   },
+   {
+    "shown": [
+     "? abcdefghijabcdefghijabcdefghijabcdefgh",
+     "ijabcdefghij",
+     "<abcdefghijabcdefghijabcdefghijabcdefghi",
+     "jabcdefghij>"
+    ]
+   },
+   {
+    "shown": [
+     "NX AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "N?"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "2  10",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "2  10",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5,6",
+     "2  10",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5,6",
+     "9  10",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5,6",
+     "2  10",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? x",
+     "?Redo from start",
+     "? 5",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "? 3",
+     "2  10",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "N?"
+    ]
+   },
+   {
+    "shown": []
+   },
+   {
+    "shown": [
+     "Syntax error"
+    ]
+   },
+   {
+    "shown": [
+     "1",
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "Nx",
+     "x"
+    ]
+   },
+   {
+    "shown": [
+     "AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "A,B C",
+     "< A,B C>"
+    ]
+   },
+   {
+    "shown": [
+     "\"A\"",
+     "<\"A\">"
+    ]
+   },
+   {
+    "shown": [
+     "<>"
+    ]
+   },
+   {
+    "shown": [
+     "<>"
+    ]
+   },
+   {
+    "shown": [
+     "a:b",
+     "<a:b>"
+    ]
+   },
+   {
+    "shown": [
+     "5",
+     "<5>"
+    ]
+   },
+   {
+    "shown": [
+     "Nx",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "x",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "<>"
+    ]
+   },
+   {
+    "shown": [
+     "xNy",
+     "<y>"
+    ]
+   },
+   {
+    "shown": [
+     "y",
+     "y"
+    ]
+   },
+   {
+    "shown": [
+     "y",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "AC",
+     "<AC>"
+    ]
+   },
+   {
+    "shown": [
+     "abcdefghijabcdefghijabcdefghijabcdefghij",
+     "abcdefghij",
+     "<abcdefghijabcdefghijabcdefghijabcdefghi",
+     "jabcdefghij>"
+    ]
+   },
+   {
+    "shown": [
+     "x",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Type mismatch in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "N",
+     "Type mismatch in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Subscript out of range in 10"
+    ]
+   },
+   {
+    "shown": [
+     "x",
+     "2  10",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "x",
+     "2  10",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "N 2  10"
+    ]
+   },
+   {
+    "shown": [
+     "x"
+    ]
+   },
+   {
+    "shown": [
+     "xyz"
+    ]
+   },
+   {
+    "shown": [
+     "13  27  8"
+    ]
+   },
+   {
+    "shown": [
+     "abc"
+    ]
+   },
+   {
+    "shown": [
+     "2",
+     "Ok",
+     "c"
+    ]
+   },
+   {
+    "shown": [
+     "ab",
+     "Ok",
+     "c"
+    ]
+   },
+   {
+    "shown": [
+     "xa"
+    ]
+   },
+   {
+    "shown": [
+     "44"
+    ]
+   },
+   {
+    "shown": [
+     "130"
+    ]
+   },
+   {
+    "shown": [
+     "a"
+    ]
+   },
+   {
+    "shown": [
+     "Illegal function call in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Illegal function call in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Illegal function call in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Illegal function call in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Overflow in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Type mismatch in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Division by zero in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "File not OPEN in 10"
+    ]
+   },
+   {
+    "shown": [
+     "File not OPEN in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Bad file number in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Illegal function call in 10"
+    ]
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "N? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "N?? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "N? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "N? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "x? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "x",
+     "N? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "xN? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "1",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "a prompt that is longer than one row of",
+     "the screen? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 3,4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 3",
+     "?? 4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 1",
+     "?? 2",
+     "?? 3",
+     "1  2  3"
+    ]
+   },
+   {
+    "shown": [
+     "? 1",
+     "?? 2,3",
+     "1  2  3"
+    ]
+   },
+   {
+    "shown": [
+     "? 3,4,5",
+     "?Extra ignored",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 3,4,",
+     "?Extra ignored",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 3,4",
+     "?Extra ignored",
+     "3"
+    ]
+   },
+   {
+    "shown": [
+     "? x,4",
+     "x 4"
+    ]
+   },
+   {
+    "shown": [
+     "? x",
+     "?? y,z",
+     "?Extra ignored",
+     "xy"
+    ]
+   },
+   {
+    "shown": [
+     "N? 3",
+     "?? 4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 3,",
+     "3  0"
+    ]
+   },
+   {
+    "shown": [
+     "? ,4",
+     "0  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 1,,3",
+     "1  0  3"
+    ]
+   },
+   {
+    "shown": [
+     "? ,",
+     "<>"
+    ]
+   },
+   {
+    "shown": [
+     "? 2,7",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "? 2,7",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "? 7",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "? 1",
+     "??",
+     "1  8"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "7  8"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "? ,",
+     "0  0"
+    ]
+   },
+   {
+    "shown": [
+     "? -5",
+     "-5"
+    ]
+   },
+   {
+    "shown": [
+     "? +5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1.5",
+     "1.5"
+    ]
+   },
+   {
+    "shown": [
+     "? .5",
+     ".5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5.",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E3",
+     "1000"
+    ]
+   },
+   {
+    "shown": [
+     "? 1e3",
+     "1000"
+    ]
+   },
+   {
+    "shown": [
+     "? 1D2",
+     "100"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E+",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E-2",
+     ".01"
+    ]
+   },
+   {
+    "shown": [
+     "? &H10",
+     "16"
+    ]
+   },
+   {
+    "shown": [
+     "? &hff",
+     "255"
+    ]
+   },
+   {
+    "shown": [
+     "? &HFFFF",
+     "-1"
+    ]
+   },
+   {
+    "shown": [
+     "? &O17",
+     "15"
+    ]
+   },
+   {
+    "shown": [
+     "? &B101",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? &H",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 1 2",
+     "12"
+    ]
+   },
+   {
+    "shown": [
+     "?  5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? - 5",
+     "-5"
+    ]
+   },
+   {
+    "shown": [
+     "? --5",
+     "?Redo from start",
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "? 0",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 40000",
+     "40000"
+    ]
+   },
+   {
+    "shown": [
+     "? 123456789012345",
+     "1.2345678901235E+14"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E62",
+     "1E+62"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E-64",
+     "1E-64"
+    ]
+   },
+   {
+    "shown": [
+     "? 5%",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5!",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5#",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? &H1.5",
+     "?Redo from start",
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1.9",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "? -1.9",
+     "-1"
+    ]
+   },
+   {
+    "shown": [
+     "? 32767",
+     "32767"
+    ]
+   },
+   {
+    "shown": [
+     "? &HFFFF",
+     "-1"
+    ]
+   },
+   {
+    "shown": [
+     "? 1.2345678",
+     "1.23457"
+    ]
+   },
+   {
+    "shown": [
+     "? 1.2345678901234567",
+     "1.2345678901235"
+    ]
+   },
+   {
+    "shown": [
+     "? 32768",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? -32769",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E63",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E99",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? &H10000",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 1E63",
+     "6  10",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? ABC",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5X",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5-",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1-2",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1/3",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5 X",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? \"5\"",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? &HG",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5.5.5",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5;6",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? =5",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? (5)",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? $",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? --",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "N? x",
+     "?Redo from start",
+     "N? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 1,x",
+     "?Redo from start",
+     "? 3,4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 1",
+     "?? x",
+     "?Redo from start",
+     "? 3",
+     "?? 4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? x",
+     "?Redo from start",
+     "? y",
+     "?Redo from start",
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? x,1",
+     "?Redo from start",
+     "? 3",
+     "?? 4",
+     "3  4"
+    ]
+   },
+   {
+    "shown": [
+     "? 1,x",
+     "?Redo from start",
+     "?",
+     "1  0"
+    ]
+   },
+   {
+    "shown": [
+     "? 5x,6",
+     "?Redo from start",
+     "? 7",
+     "7"
+    ]
+   },
+   {
+    "shown": [
+     "? \"a\"b,5",
+     "?Redo from start",
+     "? c,6",
+     "c 6"
+    ]
+   },
+   {
+    "shown": [
+     "? AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "? ab",
+     "<ab>"
+    ]
+   },
+   {
+    "shown": [
+     "?  AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "? AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "? A B",
+     "<A B>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"A,B\"",
+     "<A,B>"
+    ]
+   },
+   {
+    "shown": [
+     "? \" A \"",
+     "< A >"
+    ]
+   },
+   {
+    "shown": [
+     "?  \"A\"",
+     "<A>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"A\"",
+     "<A>"
+    ]
+   },
+   {
+    "shown": [
+     "? A\"B",
+     "<A\"B>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"\"",
+     "<>"
+    ]
+   },
+   {
+    "shown": [
+     "? A,B",
+     "?Extra ignored",
+     "<A>"
+    ]
+   },
+   {
+    "shown": [
+     "? A:B",
+     "<A:B>"
+    ]
+   },
+   {
+    "shown": [
+     "? A;B",
+     "<A;B>"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "<5>"
+    ]
+   },
+   {
+    "shown": [
+     "? 'x",
+     "<'x>"
+    ]
+   },
+   {
+    "shown": [
+     "? REM",
+     "<REM>"
+    ]
+   },
+   {
+    "shown": [
+     "? A\"B,C\"",
+     "?Extra ignored",
+     "<A\"B>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"A,B",
+     "<A,B>"
+    ]
+   },
+   {
+    "shown": [
+     "? ?",
+     "<?>"
+    ]
+   },
+   {
+    "shown": [
+     "? \"A\"B",
+     "?Redo from start",
+     "? C",
+     "<C>"
+    ]
+   },
+   {
+    "shown": [
+     "? AB , C",
+     "<AB >C"
+    ]
+   },
+   {
+    "shown": [
+     "? \"AB \" ,C",
+     "<AB >C"
+    ]
+   },
+   {
+    "shown": [
+     "? 13",
+     "13"
+    ]
+   },
+   {
+    "shown": [
+     "? AC",
+     "<AC>"
+    ]
+   },
+   {
+    "shown": [
+     "? ACB",
+     "<ACB>"
+    ]
+   },
+   {
+    "shown": [
+     "? B",
+     "<B>"
+    ]
+   },
+   {
+    "shown": [
+     "? CD",
+     "<CD>"
+    ]
+   },
+   {
+    "shown": [
+     "? abcdefghijabcdefghijabcdefghijabcdefgh",
+     "ijabcdefghij",
+     "<abcdefghijabcdefghijabcdefghijabcdefghi",
+     "jabcdefghij>"
+    ]
+   },
+   {
+    "shown": [
+     "NX AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "N?"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "2  10",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "2  10",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5,6",
+     "2  10",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5,6",
+     "9  10",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? 5,6",
+     "2  10",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "? x",
+     "?Redo from start",
+     "? 5",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "? 3",
+     "2  10",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "?",
+     "1"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "N?"
+    ]
+   },
+   {
+    "shown": []
+   },
+   {
+    "shown": [
+     "Syntax error"
+    ]
+   },
+   {
+    "shown": [
+     "1",
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "? 5",
+     "5"
+    ]
+   },
+   {
+    "shown": [
+     "Nx",
+     "x"
+    ]
+   },
+   {
+    "shown": [
+     "AB",
+     "<AB>"
+    ]
+   },
+   {
+    "shown": [
+     "A,B C",
+     "< A,B C>"
+    ]
+   },
+   {
+    "shown": [
+     "\"A\"",
+     "<\"A\">"
+    ]
+   },
+   {
+    "shown": [
+     "<>"
+    ]
+   },
+   {
+    "shown": [
+     "<>"
+    ]
+   },
+   {
+    "shown": [
+     "a:b",
+     "<a:b>"
+    ]
+   },
+   {
+    "shown": [
+     "5",
+     "<5>"
+    ]
+   },
+   {
+    "shown": [
+     "Nx",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "x",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "<>"
+    ]
+   },
+   {
+    "shown": [
+     "xNy",
+     "<y>"
+    ]
+   },
+   {
+    "shown": [
+     "y",
+     "y"
+    ]
+   },
+   {
+    "shown": [
+     "y",
+     "0"
+    ]
+   },
+   {
+    "shown": [
+     "AC",
+     "<AC>"
+    ]
+   },
+   {
+    "shown": [
+     "abcdefghijabcdefghijabcdefghijabcdefghij",
+     "abcdefghij",
+     "<abcdefghijabcdefghijabcdefghijabcdefghi",
+     "jabcdefghij>"
+    ]
+   },
+   {
+    "shown": [
+     "x",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Type mismatch in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "N",
+     "Type mismatch in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Subscript out of range in 10"
+    ]
+   },
+   {
+    "shown": [
+     "x",
+     "2  10",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "x",
+     "2  10",
+     "<x>"
+    ]
+   },
+   {
+    "shown": [
+     "N 2  10"
+    ]
+   },
+   {
+    "shown": [
+     "x"
+    ]
+   },
+   {
+    "shown": [
+     "xyz"
+    ]
+   },
+   {
+    "shown": [
+     "13  27  8"
+    ]
+   },
+   {
+    "shown": [
+     "abc"
+    ]
+   },
+   {
+    "shown": [
+     "2",
+     "Ok",
+     "c"
+    ]
+   },
+   {
+    "shown": [
+     "ab",
+     "Ok",
+     "c"
+    ]
+   },
+   {
+    "shown": [
+     "xa"
+    ]
+   },
+   {
+    "shown": [
+     "44"
+    ]
+   },
+   {
+    "shown": [
+     "130"
+    ]
+   },
+   {
+    "shown": [
+     "a"
+    ]
+   },
+   {
+    "shown": [
+     "Illegal function call in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Illegal function call in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Illegal function call in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Illegal function call in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Overflow in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Type mismatch in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Division by zero in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "File not OPEN in 10"
+    ]
+   },
+   {
+    "shown": [
+     "File not OPEN in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Bad file number in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "?"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Syntax error in 10"
+    ]
+   },
+   {
+    "shown": [
+     "Illegal function call in 10"
+    ]
+   }
+  ]
+ }
+}

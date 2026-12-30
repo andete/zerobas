@@ -79,8 +79,6 @@ sid_filef:
                 dec     hl
                 rst     $10
                 call    file_num
-                rst     $08
-                db      ')'
                 call    fch_check              ; 5 / 59 / 52 for a bad channel
                 push    hl                  ; guard the eval cursor
                 ; Mode 1 reads, a disk's file or a tape's; RANDOM is ERR 61; every other mode is ERR 55.
@@ -97,12 +95,13 @@ sid_ok:
                 ; PTRFIL names this file while it is read and what it named before after that: the INPUT$ of a
                 ; PRINT#1,INPUT$(1,#2) leaves the PRINT# in file 1.
                 ; Evidence: evidence/filecells_probe.out.
-                pop     hl                  ; the PTRFIL before
-                pop     de                  ; the cursor
-                pop     bc                  ; B = n
-                push    hl                  ; [the PTRFIL before]
-                push    de                  ; [the cursor]
-                ld      a,b
+                pop     de                  ; the PTRFIL before
+                pop     hl                  ; the cursor
+                rst     $08                 ; what stands behind the file is looked at after the file
+                db      ')'
+                pop     af                  ; n
+                push    de                  ; [the PTRFIL before]
+                push    hl                  ; [the cursor]
 sid_read:                                   ; A = n; [PTRFIL] [the cursor]
                 ; A count of 0 is ERR 5 on the CF-3300 and VG-8020 (`INPUT$(0)`, and
                 ; `INPUT$(0,#1)` on an open channel). Raised here, at the read,
