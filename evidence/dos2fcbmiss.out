@@ -1,0 +1,62 @@
+# command: python3 probes/lib/basrun.py --limit 200 evidence/dos2fcbmiss.bas MACHINE, for each machine below
+# The first is an NMS 8250 with the MSX-DOS 2.20 cartridge, the second ours with our MSX-DOS 2 ROM; the last three run Disk BASIC 1.
+== Philips_NMS_8250+msxdos2
+printer:
+  no file made before: 255 =
+  ONE made just before: 0 =NEW     
+  ONE made and closed: 0 =NEW     
+  ONE made, a search between: 255 =ONE     
+  ONE, TWO made, the new name is ONE: 255 =ONE     MISSING 
+  ONE, TWO made, then two renames: 0  255 =ONE     NEW     
+  search of a missing name, then next: 255  255 =ONE     TWO     
+  delete of a missing name: 255 =ONE     
+  open of a missing name: 255 =ONE     
+SAME on all
+== zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
+printer:
+  no file made before: 255 =
+  ONE made just before: 255 =ONE     
+  ONE made and closed: 255 =ONE     
+  ONE made, a search between: 255 =ONE     
+  ONE, TWO made, the new name is ONE: 255 =ONE     TWO     
+  ONE, TWO made, then two renames: 255  255 =ONE     TWO     
+  search of a missing name, then next: 255  255 =ONE     TWO     
+  delete of a missing name: 255 =ONE     
+  open of a missing name: 255 =ONE     
+SAME on all
+== Philips_NMS_8250
+printer:
+  no file made before: 255 =
+  ONE made just before: 255 =ONE     
+  ONE made and closed: 255 =ONE     
+  ONE made, a search between: 255 =ONE     
+  ONE, TWO made, the new name is ONE: 255 =ONE     TWO     
+  ONE, TWO made, then two renames: 255  255 =ONE     TWO     
+  search of a missing name, then next: 255  255 =ONE     TWO     
+  delete of a missing name: 255 =ONE     
+  open of a missing name: 255 =ONE     
+SAME on all
+== Panasonic_FS-A1GT
+printer:
+  no file made before: 255 =
+  ONE made just before: 255 =ONE     
+  ONE made and closed: 255 =ONE     
+  ONE made, a search between: 255 =ONE     
+  ONE, TWO made, the new name is ONE: 255 =ONE     TWO     
+  ONE, TWO made, then two renames: 255  255 =ONE     TWO     
+  search of a missing name, then next: 255  255 =ONE     TWO     
+  delete of a missing name: 255 =ONE     
+  open of a missing name: 255 =ONE     
+SAME on all
+== zerobas_MSX2_EU_DISK
+printer:
+  no file made before: 255 =
+  ONE made just before: 255 =ONE     
+  ONE made and closed: 255 =ONE     
+  ONE made, a search between: 255 =ONE     
+  ONE, TWO made, the new name is ONE: 255 =ONE     TWO     
+  ONE, TWO made, then two renames: 255  255 =ONE     TWO     
+  search of a missing name, then next: 255  255 =ONE     TWO     
+  delete of a missing name: 255 =ONE     
+  open of a missing name: 255 =ONE     
+SAME on all

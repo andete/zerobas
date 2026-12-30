@@ -2857,6 +2857,8 @@ evidence/donothing_probe.py	fd1d826f0e07				n/a
 evidence/donothing_run.out	fd1d826f0e07				unknown	
 evidence/door_probe.asm	9d6fb2206523				n/a	
 evidence/door_probe.py	9d6fb2206523				n/a	
+evidence/dos2fcbmiss.bas					n/a	
+evidence/dos2fcbmiss.out		probes/lib/basrun.py	--limit 200 evidence/dos2fcbmiss.bas MACHINE, for each machine below		stated	file
 evidence/dos2k_basic_220.out	52e8aa6a466b	probes/dos2/dos2basic.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_boot_probe.out	e72f8ca17d20	evidence/dos2k_boot_probe.py			stated	file
 evidence/dos2k_boot_probe.py	e72f8ca17d20				n/a	
