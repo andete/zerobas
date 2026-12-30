@@ -80,7 +80,7 @@ The tests are `make unit-test kwsweep statesweep-acceptance`.
 
 ## Not measured
 
-- NEW with open files; NEW inside a GOSUB or an error handler.
+- `NEW` inside an error handler.
 
 ## How it was measured
 

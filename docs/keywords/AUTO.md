@@ -49,7 +49,7 @@ AUTO [<start>][,<increment>]
 - **A mistake does not end `AUTO`**: a line it cannot store, such as `A=1E99`
   (`Overflow`), gives the error and `Ok`, and the same number comes again.
 - **After 65529 it stops by itself**, without `Ok`.
-- **`AUTO .`** starts at the last line `LIST` showed.
+- **`AUTO .`** starts at the line that `.` means: the last one that was typed in, or that `LIST` showed.
 - **`AUTO` keeps the variables**; the first line you store clears them, as any program line does.
 
 | you type | you get |
@@ -75,9 +75,8 @@ LIST
 10 REM SECOND
 ```
 
-This example is not run by the example checker, because `AUTO` waits for
-typed lines and only CTRL+STOP ends it. Every rule it shows — the start and
-step, the `*` on an existing line, the replaced line, CTRL+STOP — is measured and on zerobas by `make editverb-acceptance` (the
+`AUTO` waits for typed lines, and only CTRL+STOP ends it. Every rule it shows — the start and
+step, the `*` on an existing line, the replaced line, CTRL+STOP — is measured, on zerobas too, by `make editverb-acceptance` (the
 `aut-` rows), and the three forms by `make kwsweep`. The exact screen around
 the break is compared, step by step, by a typed session
 (`make sessions-acceptance`, [S1_editor](../../probes/sessions/S1_editor.ses)),

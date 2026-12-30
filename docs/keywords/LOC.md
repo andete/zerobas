@@ -12,8 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 `LOC(n)` reports the position of open file channel `n`. On a random-access
 file it is the number of the record last read with `GET` or written with
-`PUT`; on a file being read sequentially it is simply the file's size, and does
-not move as the file is read. It is a function of Disk BASIC. Its companion is [`LOF`](LOF.md), the file's length.
+`PUT`; on a file being read sequentially it is the number of bytes taken from the disk so far. It is a function of Disk BASIC. Its companion is [`LOF`](LOF.md), the file's length.
 
 ## Syntax
 

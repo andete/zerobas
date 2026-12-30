@@ -61,7 +61,7 @@ CSAVE "HI"
 
 The screen shows nothing but the next prompt; rewound, the tape can be read
 back with `CLOAD "HI"`. This example
-needs a cassette, so it is not run by the example checker; `make kwsweep`
+needs a cassette; `make kwsweep`
 covers `CSAVE` by recording onto a blank tape on the VG-8020 and on zerobas
 and comparing the decoded recordings byte for byte.
 

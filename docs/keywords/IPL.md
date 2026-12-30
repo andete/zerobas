@@ -62,7 +62,7 @@ The tests are `make cartentry-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 
-- With an extension that takes the hook: `make cartentry-acceptance` has that.
+- With the disk ROM of another maker that takes the hook.
 
 ## How it was measured
 

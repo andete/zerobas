@@ -42,7 +42,7 @@ The `#` may be left out. The file must have been opened for random access:
   `GET #1,9` is `Input past end` and `LOC(1)` is 8. When the number itself is refused (0, a string, too large) `LOC` stays as it was ([measured](../../probes/basic/answers/file_records2.out)).
 - **Without a record number** `GET` reads the record after the last one read
   or written on that channel (`LOC` + 1): the first bare `GET` after `OPEN`
-  reads record 1. After a refused `GET` it asks for that same record again.
+  reads record 1. After a `GET` past the end it asks for that same record again.
 
 ### Errors
 

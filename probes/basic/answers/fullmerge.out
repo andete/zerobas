@@ -1,0 +1,14 @@
+fill: 0
+free 1: 0
+PRINT # stops at 10 LOF 1024 LOC 1024: 66
+once more: 0
+CLOSE: 66
+CLOSE again: 0
+the file has 1024: 0
+free 0: 0
+OPEN on a full disk: 0
+PRINT # there: 0
+CLOSE: 66
+Y has 0: 54
+KILL BIG, free 706: 0
+end

@@ -103,8 +103,8 @@ For each file it meets, the reader takes the header and decides:
 
 So on a tape holding a tokenised `X` and then an ASCII `X`, `LOAD "CAS:X"`
 prints only `Found:X` and loads the second one, while `CLOAD "X"` loads the
-first. Every verb that reads prints these rows,
-`OPEN "CAS:" FOR INPUT` and `MERGE` included; nothing prints while writing.
+first. Every statement that reads prints these rows when it is typed, `OPEN "CAS:" FOR INPUT` and `MERGE` included. In a running
+program none of them does ([measured](../../evidence/typededit_probe.out)). Nothing prints while writing.
 
 **Ctrl-STOP during the search** is `Device I/O error` (19), which an
 `ON ERROR` handler can trap, for `LOAD`, `CLOAD`, `RUN`, `MERGE`, `BLOAD` and

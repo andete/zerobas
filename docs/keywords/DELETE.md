@@ -40,8 +40,7 @@ last touched).
 - **A missing number counts as 0**, which is why `DELETE -30` deletes from the
   start up to 30, while `DELETE 20-` and a bare `DELETE` are error 5.
 - **A comma is not a separator**: `DELETE 10,30` is `Syntax error` (error 2).
-- **A successful `DELETE` is a program edit**: it clears all variables, and a
-  following `CONT` is `Can't CONTINUE`.
+- **A successful `DELETE` is a program edit**: it clears all variables, closes every open file, and a following `CONT` is `Can't CONTINUE`.
 - **`DELETE` ends the line and the program.** `DELETE 20:B=9` deletes line 20
   and never runs `B=9` (no error); inside a running program, `DELETE` deletes
   and the program stops.
@@ -80,7 +79,7 @@ None known.
 
 ## On MSX2, MSX2+ and turbo R
 
-The same: 9 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
+The same, but for the place of the `Ok` above: 9 short programs give the VG-8020's answers on the NMS 8250, FS-A1WSX and FS-A1GT too ([results](../../evidence/genlist_probe.out)).
 The longer lists of cases on this page were measured on MSX1 only.
 
 ## Related concepts

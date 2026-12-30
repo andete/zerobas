@@ -28,7 +28,7 @@ number.
 - **`RENUM`** makes the lines 10, 20, 30, …; **`RENUM 100`** makes them 100,
   110, 120, ….
 - **`RENUM 100,30`** renumbers only from the old line 30 onwards; lines below
-  30 keep their numbers. **`RENUM 100,,5`** sets the increment.
+  30 keep their numbers. A line 30 need not exist: then it starts at the next one ([measured](../../evidence/typededit_probe.out)). **`RENUM 100,,5`** sets the increment.
 - **An absent new start is 10**, also in the comma forms: `RENUM ,,5` starts at
   10. (`AUTO ,7` starts at 0 — the sibling verb answers the same question the
   other way; see [`AUTO`](AUTO.md).)
@@ -107,7 +107,7 @@ The tests are `make editverb-acceptance kwsweep statesweep-acceptance`.
 
 ## Not measured
 
-- RENUM of references after THEN / ELSE / RUN, RENUM past 65529.
+- `RENUM` of a program so full that the new numbers do not fit in memory.
 
 ## How it was measured
 

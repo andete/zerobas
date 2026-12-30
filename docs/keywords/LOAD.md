@@ -44,7 +44,7 @@ The file name is a string expression (`LOAD A$` works) and may carry a device:
 - **A line in a file has at most 255 characters**, one more than a typed line. The 256th begins the next line, so a
   longer line usually ends in `Direct statement in file`. A line number past 65529 is cut before the digit that
   would pass it: `65530 PRINT` is line 6553 with `0 PRINT` in it. A line with a number in it
-  that is too big (`1E99`, `&H10000`) stops the load with `Overflow`.
+  that is too big (`1E99`, `&H10000`) stops the load with `Overflow`; the lines before it stay, and no `ON ERROR` sees it ([measured](../../evidence/typededit_probe.out)).
 - **On cassette**, the tape is searched by name; a bare `LOAD "CAS:"` takes the
   next program. Only ASCII programs count: a tokenised program or a binary
   file of the same name is stepped over without a message. The search prints

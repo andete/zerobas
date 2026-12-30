@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLOAD` — load a BASIC program from cassette
 
-> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference). The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -67,7 +67,7 @@ LIST
 10 PRINT"[Z8]"
 ```
 
-This example needs a cassette, so it is not run by the example checker. The
+This example needs a cassette. The
 same search — `CLOAD"ZR"` reading `Skip :ZQ` and `Found:ZR`, and bare `CLOAD`
 reading `Found:ZQ` — is a row of `make kwsweep`, run against the VG-8020 with
 that two-program tape.
@@ -100,7 +100,7 @@ The tests are `make unit-test tapeload-acceptance kwsweep castail-acceptance cas
 
 ## Not measured
 
-- Ctrl-STOP during the search and a damaged tape: above.
+- A damaged tape.
 - The tape that has no such program: the search does not end.
 
 ## How it was measured

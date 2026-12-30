@@ -31,7 +31,7 @@ LLIST -<to>
 - **Each line goes to the printer as its number, a space, the text, then
   carriage return and line feed.**
 - **Nothing of the listing appears on the screen.**
-- **A long line is not broken**: the printer gets it in one piece. The text behind the number is cut at 255 characters, as in [`LIST`](LIST.md).
+- **A long line is not broken**: the printer gets it in one piece. The text behind the number is cut at 255 characters, as [`LIST`](LIST.md) does too.
 - **With the printer in the middle of a line**, after `LPRINT "AB";`, the listing starts on a new line.
 - **Without a printer `LLIST` waits**; CTRL+STOP ends the wait with `Device I/O error`.
 - **`LLIST` keeps the variables**, and `CONT` still works after it. The last line printed is the one `LIST .` shows next.
@@ -57,9 +57,7 @@ The screen shows nothing more than the typed lines. The printer receives:
 30 REM R
 ```
 
-This example is not run by the example checker, because what matters is what
-reaches the printer. The same shapes are measured
-and on zerobas by `make editverb-acceptance` (the `llt-` rows), which plugs a
+What matters is what reaches the printer. The same shapes are measured, on zerobas too, by `make editverb-acceptance` (the `llt-` rows), which plugs a
 printer into the emulator and compares the exact bytes it received.
 
 ## Differences from the reference

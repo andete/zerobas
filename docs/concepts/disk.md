@@ -74,12 +74,15 @@ size in bytes (28–31). A deleted entry starts with `&HE5`. A date is packed as
   full extension (`A.TXT.BAK` is `A.TXT`);
 - an empty name, `"."`, `".."` or `"A.B.C"` is `Bad file name` (56) for
   every statement that needs a name, and so is a name containing a control
-  character, `+ , / : ; = [ \ ]` or `&HFF`;
+  character, `+ , / : ; = [ \ ]` or a quote;
 - `?` and `*` are wildcards for `FILES`, `KILL` and `COPY`; `OPEN` refuses
   them (56).
 
 **Dates.** A machine with a clock chip (MSX2 and up) stamps a file with its date and time. Without one the date is 1984-01-01 and the time 0, until you
-type a date at the start or in MSX-DOS. `COPY` keeps the date of the file it copies.
+type a date at the start or in MSX-DOS. `COPY` keeps the date of the file it copies; only the copy of an empty file gets the date of the moment.
+
+**Hidden, system and read-only files.** Every statement passes a hidden or a system file by, as if it weren't there; `OPEN FOR OUTPUT` then makes a second file of that name.
+Only `NAME` finds the new name taken. A read-only file is like any other: BASIC writes over it ([measured](../../evidence/typededit_probe.out)).
 
 ### Starting
 
@@ -103,8 +106,7 @@ The MSX2 machines here have two drives, `A:` and `B:`; the others have one.
 
 On a machine with one drive, `B:` is a **second disk in the same drive**. Naming the other letter prints `Insert diskette for
 drive B: and strike a key when ready` and waits for a key, so you can swap the disks. Naming `A:` again asks the same way, and naming the
-same drive twice does not. `DSKF` and `DSKI$` take a number: 0 or 1 is `A:`, 2 is `B:`. A name without a letter means
-`A:`. A letter without a drive is `Bad drive name` (62).
+same drive twice does not. `DSKF` and `DSKI$` take a number: 0 or 1 is `A:`, 2 is `B:`. A name without a letter means the drive in use, which is `A:` unless BASIC was started from another drive in MSX-DOS. A letter without a drive is `Bad drive name` (62).
 
 With **CTRL** held at power-on there is no `B:`, and programs have 1558 bytes more memory. With **SHIFT** held there is no Disk BASIC at all.
 

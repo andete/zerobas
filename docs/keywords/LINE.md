@@ -39,7 +39,7 @@ the `B` is a variable: a line in colour B.
 - **Direction does not matter.** `LINE(20,7)-(0,0)` draws exactly the pixels
   `LINE(0,0)-(20,7)` draws. Only where dots of another colour stand in the same group of eight can the order count: a sloped line is
   drawn from its upper end, a level one from the second point back ([measured](../../probes/basic/answers/drawing_order.out)).
-- **After `LINE`, the last point is the second point**, for boxes too. `CLS` and `SCREEN` leave it where it is.
+- **After `LINE`, the last point is the second point**, for boxes too, and after a refused colour (`LINE(10,10)-(20,20),16`) ([measured](../../probes/basic/answers/drawedges.bas)). `CLS` and `SCREEN` leave it where it is.
 - **Off-screen ends are moved onto the screen edge, not cut off.** Each end
   point is first pulled to the nearest edge (x to 0–255, y to 0–191) and the
   line is drawn between the results, so a steep line running off the top

@@ -34,8 +34,7 @@ The `#` may be left out. The file must have been opened for random access:
 - **Records are numbered from 1.** The record length is the `LEN=` of the
   `OPEN` (1 to 256; 256 when `LEN=` is left out).
 - **Writing past the end makes the file longer**: on a new file at `LEN=16`,
-  `PUT #1,3` makes `LOF(1)` 48. What the skipped records contain is not
-  measured.
+  `PUT #1,3` makes `LOF(1)` 48. The skipped records hold whatever the disk had there.
 - **`LOF(1)` follows at once**: it is the larger of the old size and record ×
   length. Writing record 1 into a longer file leaves the size alone.
 - **The directory entry is written at `CLOSE`**, not at each `PUT` — so
@@ -45,10 +44,10 @@ The `#` may be left out. The file must have been opened for random access:
   record 1. The number is first rounded to six digits, so 1.9999999 is
   record 2 and 32767.9 is record 32767. Above 32767 a fraction goes up instead: 40000.1 is record 40001 ([measured](../../probes/basic/answers/file_fractions.out)).
 - **A negative whole number (an integer) counts back from 65536**: `PUT #1,-1`
-  writes record 65535, `-2` record 65534, `-32767` record 32769. Any other
+  means record 65535, `-2` record 65534, `-32767` record 32769. Any other
   number below 0, such as `-1.5`, `-1!` or a variable that is not an integer, is `Overflow`.
 - **`LOC(1)` is the record number of the last `GET` or `PUT`**, and 0 straight
-  after `OPEN`. It is never negative: after `PUT #1,-1` it is 65535.
+  after `OPEN`. It is never negative: after a `PUT #1,-1` that fits (with `LEN=1`) it is 65535.
 - **A record that does not fit on the disk** is `Disk full` (error 66). The file keeps its length, and `LOC` is one below the record asked for.
 - **Without a record number** `PUT` writes the record after the last one read
   or written on that channel (`LOC` + 1), so `PUT #1` in a loop writes records

@@ -301,7 +301,7 @@ def load(kw):
 
 NAMES = "A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second, and the rest is left out. A dot behind the first or second character of the second part is error 56, as in A.B.C and in ABCDEFGHI.T, where the I stands there already; A..B is A.B. An empty name, one with nothing in front of the dot, with a blank in front of a character of the same part or with one of `\" + , / ; = [ ] \\` is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch)."
 UNSEEN_FILES = "Hidden and system files are not seen."
-FORM = "Nothing behind the word is error 24 (Missing operand), other wrong forms are error 2 (Syntax error)."
+FORM = "Nothing where a name must come (behind the word, AS or TO) is error 24 (Missing operand), other wrong forms are error 2 (Syntax error)."
 MANY = "A ? stands for any character, or for none behind the end of the name, and * for all that is left of its part of the name, whatever is written behind it."
 OPEN = "is error 64 (File still open), and nothing changes. The name is compared as it was typed at OPEN, so a.txt is not A.TXT here."
 LISTS = {

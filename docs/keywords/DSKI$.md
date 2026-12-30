@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DSKI$` — read a raw disk sector
 
-> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 

@@ -2862,6 +2862,7 @@ freshline-acceptance: machines
 tapeload-acceptance: machines
 	python3 -u evidence/tapeload_probe.py --check zerobas_MSX1_EU
 	python3 -u evidence/tapesilence_probe.py --check
+	python3 -u evidence/typededit_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 # --- errtext-acceptance: the text of each error code, what a handler at H.ERRP or H.ERRF may change, and when the text screen comes back
 errtext-acceptance: machines
 	python3 -u evidence/errtext_probe.py --check zerobas_MSX1_EU

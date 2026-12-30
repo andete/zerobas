@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SPRITE` — sprite shapes, and the collision switch
 
-> **Compared with the real machines:** no difference known.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 

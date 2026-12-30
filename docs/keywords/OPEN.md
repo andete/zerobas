@@ -35,8 +35,7 @@ the channel number may be left out.
   exception: when the size is an exact multiple of 256, it goes **over the last 256 bytes, from their start**. The file
   never gets shorter. A 256-byte file of that kind with `"X"` appended starts with `X`, CR, LF and the end-of-file mark. An empty file simply starts.
 - **No `FOR` at all is random access** on a disk, for [`FIELD`](FIELD.md), `GET` and
-  `PUT`; `LEN=` (1 to 256) is the record length, 256 when it is left out. With a `FOR` it is a
-  `Syntax error`. A device that is opened without `FOR` is for output: `OPEN "GRP:" AS #1` is enough for `PRINT #1`.
+  `PUT`; `LEN=` (1 to 256) is the record length, 256 when it is left out. With a `FOR` it is a `Syntax error`, and so it is for a device that is no drive (`OPEN "CRT:" AS #1 LEN=8`) ([measured](../../probes/basic/answers/filesedges.bas)). A device that is opened without `FOR` is for output: `OPEN "GRP:" AS #1` is enough for `PRINT #1`.
 
 ### Channels and `MAXFILES`
 
@@ -54,8 +53,7 @@ the channel number may be left out.
 
 - **`"CRT:"`** (the screen) and **`"LPT:"`** (the printer) take output.
 - **`"CAS:name"`** is the cassette. `FOR INPUT` searches the tape for that
-  name, exactly matching upper and lower case, printing `Skip :` and `Found:`
-  rows; a bare `"CAS:"` takes the next ASCII file. `FOR OUTPUT` writes the
+  name, exactly matching upper and lower case, printing `Skip :` and `Found:` rows when it is typed; a bare `"CAS:"` takes the next ASCII file. `FOR OUTPUT` writes the
   name into the tape header. `FOR APPEND` and random access are `Bad file name` (56).
 - **`"NAME:"`** can also be a cartridge's own device
   ([details](../concepts/files-and-devices.md#devices)).
@@ -63,7 +61,7 @@ the channel number may be left out.
 - **What a disk file name may hold.** At most 8 characters, a dot and 3 more; what does not fit in the name goes
   into the extension (`"TOOLONGNAME.TXT"` is `TOOLONGN.AME`) and the rest is dropped. When that leaves room in the extension, the dot that
   follows is a second one: `"ABCDEFGHI.TXT"` is `Bad file name`. A blank may only end a part:
-  `"A .TXT"` is A.TXT, `"A B"` is `Bad file name`. So are control characters, `+ , / : ; = [ ] \`, and a second
+  `"A .TXT"` is A.TXT, `"A B"` is `Bad file name`. So are control characters, `+ , / : ; = [ ] \`, a quote (`CHR$(34)`), and a second
   dot, except right after the first (`"A..B"` is A.B) and behind three characters, where it is dropped (`"A.TXT.BAK"` is A.TXT) ([measured](../../probes/basic/answers/file_channels.bas)). The same rules hold for `SAVE`, `LOAD`, `KILL`, `NAME`,
   `COPY` and `FILES`.
 - **On a machine without a disk ROM** a name with no device is the cassette, and a
@@ -104,6 +102,12 @@ the channel number may be left out.
   one open for output or append, is `Bad file number` (52); either on a
   random channel is `Bad file mode` (61). A channel that is not open is
   `File not OPEN` (59).
+
+- **The form** is `INPUT #n,` or `LINE INPUT #n,` and variables, the comma always. Without it, without a variable, or with something behind the
+  last one it is `Syntax error`; in the last case the variables have their new values. A number variable in `LINE INPUT #` is `Type mismatch`, and
+  the line is still to be read ([measured](../../probes/basic/answers/filesedges.bas)).
+- **A disk that fills up**: the `PRINT #` that needs one more sector is `Disk full` (66), and so is the `CLOSE` after it, which leaves the channel open; a second `CLOSE`
+  frees it. The file then has what did fit. `OPEN FOR OUTPUT` itself works on a full disk: the file is empty ([measured](../../probes/basic/answers/fullmerge.bas)).
 
 ### The channel header, through `VARPTR(#n)`
 
@@ -187,6 +191,7 @@ The tests are `make nodev-acceptance kwsweep opengrp-acceptance closefail-accept
 ## Not measured
 
 - The rules for files on a tape and for a cartridge's own device: [the cassette](../concepts/cassette.md) and [files and devices](../concepts/files-and-devices.md) say what is known.
+- What happens when the disk is taken out while a file is open for output, and an `OPEN` when the directory is full.
 - The column that `,` and `TAB` count from in `PRINT #`: the originals differ ([the known differences](../known-differences.md)).
 
 ## How it was measured

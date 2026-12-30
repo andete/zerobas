@@ -104,10 +104,11 @@ The full rules are on the [`RESUME`](../keywords/RESUME.md) page.
 ### Which errors can be trapped
 
 In every case measured, an error raised by a running program goes to an armed
-handler — syntax, file and disk errors included. There are four exceptions: an
+handler — syntax, file and disk errors included. There are some exceptions: an
 error inside the handler, before its `RESUME`, stops the program with that
 second message; `ON ERROR GOTO A` (no line number) is a `Syntax error` the current handler does not catch; nor does it get the `RESUME without error` of a `RESUME`
-outside a handler, or the `Undefined line number` of a `RUN` to a line that is not there, which has reset everything by then. A handler armed by a program also catches an error typed at the prompt after the program
+outside a handler, or the `Undefined line number` of a `RUN` to a line that is not there, which has reset everything by then.
+A `LOAD` or `MERGE` that has begun with the program's text doesn't report to a handler either: `Direct statement in file`, a wrong number in the text, or the tape stopped behind `Found:`. A handler armed by a program also catches an error typed at the prompt after the program
 stopped; `ERL` is then 65535.
 
 ### Errors at the prompt

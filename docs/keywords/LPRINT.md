@@ -73,8 +73,7 @@ Error 13
 ```
 
 The screen shows the head column after `ABC` and after the completed line;
-the paper shows `ABCDEF`. The example needs a printer, so it is not run by the
-example checker; the behaviour it shows is covered by
+the paper shows `ABCDEF`. The example needs a printer, and the behaviour it shows is covered by
 `make lptverb-acceptance` (the head column, the line endings) and by
 `make kwsweep` (the type error).
 

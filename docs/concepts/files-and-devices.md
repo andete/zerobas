@@ -48,7 +48,7 @@ reserves a block of memory at once, which `VARPTR(#n)` finds.
 | `"CAS:name"` | the cassette | `INPUT`, `OUTPUT` |
 | `"CRT:"` | the screen | output only |
 | `"LPT:"` | the printer | output only |
-| `"GRP:"` | text on the graphics screen | output only, one channel at a time |
+| `"GRP:"` | text on the graphics screen | output only |
 | `"MEM:name"` | the [RAM disk](ram-disk.md) of an MSX2 and up | `INPUT`, `OUTPUT`, `APPEND` |
 | `"NAME:"` | a cartridge with a `DEVICE` word in its header | the cartridge decides |
 
@@ -74,8 +74,7 @@ reserves a block of memory at once, which `VARPTR(#n)` finds.
 - **Any other name with a `:`** is asked of the cartridges that have a
   `DEVICE` word in their header, in slot order; when none answers it is
   `Bad file name` (56). With a disk ROM a single letter is always a drive.
-  How a cartridge is called for `OPEN`, `PRINT #`, `INPUT #`, `CLOSE`, `EOF`,
-  `LOAD` and `SAVE` is at the top of [`extdev.asm`](../../basic/extdev.asm).
+  [Below](#how-a-cartridges-device-is-called) is how it is called.
 - The cassette is [cassette.md](cassette.md).
 
 ### Sequential and random access
@@ -97,10 +96,28 @@ into it. Records are numbered from 1.
 |---|---|---|---|
 | `EOF(n)` | −1 when the next byte is the end or Ctrl-Z | error 61 | error 61 |
 | `LOF(n)` | the file's size | moves in whole 256-byte records | the size, including records just `PUT` |
-| `LOC(n)` | the file's size, unmoving | moves in whole 256-byte records | the record of the last `GET` or `PUT` |
+| `LOC(n)` | the bytes taken from the disk so far, in whole sectors | moves in whole 256-byte records | the record of the last `GET` or `PUT` |
 
 `LOF` is the full size (76800 after `PUT #1,300` at `LEN=256`). A random
 file's directory entry is written at `CLOSE`, not at each `PUT`.
+
+### How a cartridge's device is called
+
+The word at `$4006` or `$8006` in the ROM's header is the address of its handler. BASIC calls it in the ROM's slot.
+
+- **Is the name yours?** A = `$FF`, and the name stands at `PROCNM` (`$FD89`) in capitals, with a 0 behind it and without the colon. The handler
+  answers with the carry flag set for no, or clear for yes, with the number of the device, 0 to 3, in A.
+- **Every other call** has the number of the device in `DEVICE` (`$FD99`), HL = the file's block and in A what is asked:
+
+| A | asked | |
+|---|---|---|
+| 0 | `OPEN` | E = 1 for `INPUT`, 2 `OUTPUT`, 8 `APPEND`, 4 without `FOR`. The handler puts the block's address in `PTRFIL` (`$F864`) and E in the block's first byte |
+| 2 | `CLOSE` | |
+| 4 | `GET` or `PUT` | B = 0 for `GET`, `$80` for `PUT`; DE = the text behind the file number. HL = the text behind what it has read |
+| 6 | write a byte | in C |
+| 8 | read a byte | in A; the carry flag means the end |
+| 10, 12, 14, 16 | `LOC`, `LOF`, `EOF`, `FPOS` | the value in `DAC` (`$F7F6`), its type in `VALTYP` (`$F663`) |
+| 18 | take back a byte | in C: the next read gives it again |
 
 ### What each device refuses
 
@@ -110,7 +127,7 @@ file's directory entry is written at `CLOSE`, not at each `PUT`.
 | `INPUT #`, `LINE INPUT #` | from an output channel: 52; random: 61 | — | from an output channel: 52 |
 | `GET #`, `PUT #` | a sequential disk file: 61 | `LPT:`: 58 `Sequential I/O only` | 58 |
 | `FIELD` | a sequential disk file: 61 | `LPT:`: 5 | 5 |
-| `INPUT$(n,#f)` | — | `LPT:`: 55 | output channel: 55; input channel reads |
+| `INPUT$(n,#f)` | from an output channel: 55; random: 61 | `LPT:`: 55 | output channel: 55; input channel reads |
 | `EOF`, `LOF` | see the table above | `CRT:`: 5 | `EOF` works on an input channel |
 | `OPEN` with `APPEND` or random | — | `LEN=` is `Syntax error` (2); `FOR APPEND` is `Bad file name` (56) | 56 `Bad file name` |
 

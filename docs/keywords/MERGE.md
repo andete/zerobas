@@ -33,9 +33,9 @@ device (`"A:X.BAS"`, `"CAS:X"`).
   statements, those do not run either.
 - **The file must be text.** A tokenised program file (a plain `SAVE`) on
   disk is refused with `Bad file mode` (error 61) and nothing is merged.
-- **The merged lines land exactly as typed lines would**: they go through the same tokeniser. The first one closes every open file, as a typed line does.
-- **A line without a line number** stops it with `Direct statement in file` (57), which no `ON ERROR` sees; the lines before it stay.
-- **A number alone whose line does not exist** stops it with `Undefined line number` (8), and the lines behind it are not read.
+- **The merged lines land as typed lines would**: they go through the same tokeniser, with the exceptions of [`LOAD`](LOAD.md). The first one closes every open file, as a typed line does.
+- **A line without a line number** stops it with `Direct statement in file` (57), which no `ON ERROR` sees; the lines before it stay. So does a number that is too big (`20 A=1E99`, `Overflow`).
+- **A number alone whose line does not exist** stops it with `Undefined line number` (8), and the lines behind it are not read. No `ON ERROR` sees that either ([measured](../../evidence/typededit_probe.out)).
 - **On cassette** the tape is searched by name, and only ASCII files count; a
   tokenised or binary file of the same name is stepped over silently. The
   search prints `Skip :` and `Found:` rows, as `LOAD "CAS:"` does. Ctrl-STOP

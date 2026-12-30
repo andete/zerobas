@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `COPY` — copy a file on the disk
 
-> **Compared with the real machines:** no difference known.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -30,7 +30,7 @@ the wildcards `?` and `*`; so may the destination.
 - **A drive without a name** keeps the name: `COPY "A.TXT" TO "B:"`. As the source it means every file, so `COPY "A:" TO "B:"` copies the disk. With one
   drive the machine asks for each disk in turn ([drives](../concepts/disk.md)).
 - **The copy keeps the source's date and time**; it is not stamped with the
-  current date.
+  current date. Only the copy of an empty file gets the date of the moment.
 - **A `?` in the destination is filled from the source's name**, even when the
   source has no wildcard: `COPY "HI.TXT" TO "X?.TXT"` makes `XI.TXT`.
 - **A wildcard source copies every file it matches**, one after another in
@@ -43,10 +43,9 @@ the wildcards `?` and `*`; so may the destination.
   `COPY "*.BAS" TO "Z.TXT"` it holds the last file copied.
 - **The directory is read as it changes.** A copy that the pattern also
   matches is met again later, and copying it onto itself is
-  `Illegal function call` (error 5) — after the copies before it are made. When `Z.DAT` is itself the first match, `COPY "*.DAT" TO "Z.DAT"` stops before it has copied anything:
-  `COPY "*.BAS" TO "Z.BAS"` copies three files into `Z.BAS` and then stops
+  `Illegal function call` (error 5) — after the copies before it are made. So `COPY "*.BAS" TO "Z.BAS"` copies three files into `Z.BAS` and then stops
   with error 5. If the copy lands in an earlier free place in the directory
-  (after a `KILL`), it is not met again and there is no error.
+  (after a `KILL`), it is not met again and there is no error. When `Z.DAT` is itself the first match, `COPY "*.DAT" TO "Z.DAT"` stops before it has copied anything.
 - **The rest of the line runs** after `COPY`: `COPY "A" TO "B":PRINT "done"`.
 - **On a machine without a disk ROM** `COPY` is
   `Illegal function call` (error 5).
@@ -142,7 +141,7 @@ a file to a file back to the disk ROM. The rest of this page is about that form,
 | a wildcard copy meets a file it has just made, whose name the source matches | 5 `Illegal function call`, after the other copies |
 | the source is open (`OPEN`), under the same spelling, also with no `TO` part or a bad destination name (`COPY "A" TO ".X"`) | 64 `File still open` |
 | the destination is open | 64 `File still open` |
-| a number instead of a name (`COPY 5 TO "B"`) | 13 `Type mismatch` |
+| a number instead of a name (`COPY 5 TO "B"`) | 13 `Type mismatch`; on MSX2 and up 2 `Syntax error` |
 | no disk in the drive | 70 `Disk offline` |
 | a device name (`CRT:`, `LPT:`, `GRP:`) or a drive that does not exist | 62 `Bad drive name` |
 
@@ -194,7 +193,7 @@ first column of results is the National CF-3300, the second zerobas.
 | **R-COPY-SMALL** With a small letter in the name behind TO there is no error 5, and the file is written over itself. A small file is as before then. | 4 | ✓ | ✗ 4: KDR COPY 26, KDR COPY 27, KDR COPY 28, KDR COPY 29 |
 | **R-COPY-OPEN** A name that fits an open file, on either side, is error 64 (File still open), and nothing changes. The name is compared as it was typed at OPEN, so a.txt is not A.TXT here. | 8 | ✓ | ✓ |
 | **R-COPY-NAME** A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second, and the rest is left out. A dot behind the first or second character of the second part is error 56, as in A.B.C and in ABCDEFGHI.T, where the I stands there already; A..B is A.B. An empty name, one with nothing in front of the dot, with a blank in front of a character of the same part or with one of `" + , / ; = [ ] \` is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch). This holds for both names. When no file fits the first it is error 53 (File not found). | 25 | ✓ | ✓ |
-| **R-COPY-FORM** Nothing behind the word is error 24 (Missing operand), other wrong forms are error 2 (Syntax error). | 10 | ✓ | ✓ |
+| **R-COPY-FORM** Nothing where a name must come (behind the word, AS or TO) is error 24 (Missing operand), other wrong forms are error 2 (Syntax error). | 10 | ✓ | ✓ |
 | **R-COPY-ORDER** First the names are checked, each with whether it is open, then the rest of the statement, then whether a file fits, and last whether it is the same file. | 8 | ✓ | ✓ |
 
 <!-- RULES END -->

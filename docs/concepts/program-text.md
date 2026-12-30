@@ -47,7 +47,7 @@ Every store, replacement or deletion is a **program edit**: all variables are
 cleared, any `FOR` loops and `GOSUB`s still open are forgotten (a `NEXT` or
 `RETURN` typed afterwards is `NEXT without FOR` / `RETURN without GOSUB`), `ON
 ERROR` is switched off, `CONT` can no longer continue, and `.` (the "current
-line" used by `LIST .`, `DELETE .` and others) becomes the number just typed.
+line" used by `LIST .`, `DELETE .` and others) becomes the number just typed. Every open file is closed too; `RENUM` leaves them open ([measured](../../evidence/typededit_probe.out)).
 
 ### Crunching
 
@@ -152,7 +152,8 @@ form), `:` + `REM` + `$E6` comes back
 as `'` and `:` + `$A1` as `ELSE`. Everything stored as text — names, strings,
 comments, the blanks you typed — comes back as stored. `LLIST` and an ASCII
 `SAVE "…",A` produce the same text. A line read from an ASCII file by `LOAD`
-or `MERGE` goes through the same crunch and store as a typed one.
+or `MERGE` goes through the same crunch and store as a typed one, but it may be one character longer, and a number past 65529 at its start is cut
+([`LOAD`](../keywords/LOAD.md)).
 
 ### AUTO, RENUM, DELETE
 

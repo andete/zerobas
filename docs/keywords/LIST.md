@@ -112,8 +112,7 @@ The tests are `make lnblank-say-acceptance kwsweep listflt-acceptance statesweep
 
 ## Not measured
 
-- LIST of a line longer than the screen; LIST stopped by CTRL+STOP (a held key); `40000` and other
-  integer-looking constants past 32767 in the listing; LLIST (a printer) -- its own page.
+- `LIST` stopped by CTRL+STOP with a held key.
 
 ## How it was measured
 

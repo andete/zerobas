@@ -33,7 +33,7 @@ The file name is a string expression (`BLOAD A$` works) and may carry a device:
   returns, the rest of the line runs, so `BLOAD "CAS:",R:BLOAD "CAS:",R` loads
   and runs two parts in turn, as tape loaders often do.
 - **`,S` loads into video memory**: the header's addresses are taken as VRAM
-  addresses (`&HC800` wraps to 2048 in the 16 KB VRAM), and `VPEEK` reads the
+  addresses (on an MSX1 `&HC800` wraps to 2048, as there are 16 KB), and `VPEEK` reads the
   bytes back.
 - **One letter at most.** What follows `,R` or `,S` is the offset, so in `BLOAD "F",R,S` the `S` is a variable, and a letter after the
   offset is `Syntax error` ([32 forms on five machines](../../evidence/binform_probe.out)).

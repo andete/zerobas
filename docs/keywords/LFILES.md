@@ -67,8 +67,7 @@ PROG2   .BAS
 PROG3   .BAS
 ```
 
-(each with a trailing space before the line end). This example needs a printer,
-so the example checker does not run it; `make lptverb-acceptance` measures the
+(each with a trailing space before the line end). This example needs a printer; `make lptverb-acceptance` measures the
 same behaviour — the printer's log, byte for byte — on zerobas and the
 CF-3300.
 

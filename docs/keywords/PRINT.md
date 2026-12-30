@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PRINT` — write text and numbers to the screen
 
-> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference). The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -75,7 +75,8 @@ same statement for the printer.
   | `**###` with -42 | `**-42` | `$$###` with -42 | ` -$42` |
 
   In a `^^^^` field one column before the point is kept for the sign (unless the format has a `+` or `-`), and the
-  other columns are digits. With no column left the mantissa is `0`, and rounding up only raises the exponent.
+  other columns are digits. With no column left the first digit comes behind the point (`#.##^^^^`), and without a column before the point there is a 0 in front of it (`.##^^^^`).
+  With no column at all (`#^^^^`) the mantissa is `0`, and rounding up only raises the exponent.
 
 ### Errors
 

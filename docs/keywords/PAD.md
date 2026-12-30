@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PAD` — read a touch pad
 
-> **Compared with the real machines:** no difference known.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
