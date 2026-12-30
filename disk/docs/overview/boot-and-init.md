@@ -170,6 +170,5 @@ HIMEM $DE77, is claimed only now.
 ## Not yet measured
 
 - Whether the order in the date question (`M-D-Y` on all our machines, as on the VG-8020; the year first on a Japanese one) should follow the machine's country.
-- H.RUNC on LOAD.
 
 **See also:** [H.RUNC](../hooks/H.RUNC.md) · [MSX-DOS](msx-dos.md) · [The work area](work-area.md) · [$4030](../fixed/4030.md)

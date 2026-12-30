@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Gives the disk ROM the screen once BASIC's cold start is done, so it can print its banner and run AUTOEXEC.BAS.
 
-**Called by:** MS-BASIC, once in the cold start after the cartridge scan, and again on NEW, RUN, DELETE and every typed line.
+**Called by:** MS-BASIC, once in the cold start after the cartridge scan, and again whenever a program changes or starts.
 
 ## Behaviour
 
@@ -23,6 +23,19 @@ the disk's boot sector, does not ask for the date and returns: BASIC runs that p
 
 The run of AUTOEXEC.BAS needs the whole LOAD chain of [file channels](../overview/file-channels.md).
 
+The handler does this once and then puts the hook back to `ret`, so that the later calls do nothing. BASIC makes those at:
+
+| Statement | Calls |
+|---|---|
+| a typed program line, DELETE, NEW, RUN | one |
+| RUN "file" and LOAD "file",R of a tokenised program | one, after the file is closed |
+| LOAD "file" of a tokenised program; RUN with a line number; CLEAR; MAXFILES | none |
+| LOAD "file" of an ASCII program | one after the open, one for each line stored |
+| RUN "file" of an ASCII program | the same, and one after the file is closed |
+| MERGE | one for each line stored |
+
+Six machines agree on each: [drivehook_probe.py](../../../evidence/drivehook_probe.py).
+
 ## Errors
 
 None.
@@ -35,8 +48,5 @@ None.
 
 Measured on the VG-8020, the CF-2000 and the NMS 8250: [the banner](https://github.com/andete/zerobas/blob/52b007d2e17e/scratchpad/AE_banner_target2_ref.out), [the hand-back state](https://github.com/andete/zerobas/blob/52b007d2e17e/scratchpad/AE_banner_handback_ref.out).
 
-## Not yet measured
-
-- Which calls after the cold start the handler must ignore.
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

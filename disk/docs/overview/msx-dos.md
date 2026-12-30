@@ -48,6 +48,10 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
   returns: the range the CF-3300 and the VG-8020 + HBD-F1 write there while MSX-DOS runs ([RAM atlas](https://github.com/andete/zerobas/blob/ed5b3f907d64/docs/ram-atlas.md)). A program may keep its stack in page 0 or 1,
   which the handler pages away: the main BIOS into page 0 for KEYINT, the disk ROM into page 1 for H.TIMI (the bdos suite's LOWSTK row). zerobas-dos's MSXDOS.SYS
   installs its own handler.
+- **Drive B: on a machine with one drive.** The first access with the other letter asks `Insert diskette for drive B:` /
+  `and strike a key when ready`; further accesses with that letter do not ask, and going back to A: asks for A:'s disk. COMMAND.COM looks
+  for a program on the current drive, so a command it does not know can bring the question too (six machines:
+  [diskphys_probe.py](../../../evidence/diskphys_probe.py)).
 - **A sector for page 1.** A read whose destination is in page 1 lands in the RAM there, not in the ROM
   ([the driver](hardware-and-driver.md#a-destination-in-page-1)).
 
@@ -72,8 +76,5 @@ ran). After a data-disk boot it is Illegal function call. Anything after the nam
 - The boot, the BDOS and the way back: the `bdos-acceptance` and `dosboot` gates; [$F346](https://github.com/andete/zerobas/blob/e9a472a91345/scratchpad/f346_run.out);
   [HIMEM when MSX-DOS starts](https://github.com/andete/zerobas/blob/0f5e72f1ff87/scratchpad/AE_c_dosstart.out).
 
-## Not yet measured
-
-- MSX-DOS addressing drive B: on the one mechanism.
 
 **See also:** [Boot and INIT](boot-and-init.md) · [The FCB](fcb.md) · [The work area](work-area.md) · [Index by address](../index-by-address.md)

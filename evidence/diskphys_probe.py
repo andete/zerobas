@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Facts of the disk ROM's calls: what CALL FORMAT leaves on a disk that held files, what the FORMAT dialogue ($4025) says and answers after an error, the sector DSKI$ reads for a number
 the disk does not have, DSKIO with its buffer in every page and
-across page boundaries, LSTOUT without a printer, the key CONST holds after CTRL+STOP, and the calls RDABS, WRABS and ALLOC from BASIC when the disk
-cannot do it.
+across page boundaries, LSTOUT without a printer, the key CONST holds after CTRL+STOP, the calls RDABS, WRABS and ALLOC from BASIC when the disk
+cannot do it, and MSX-DOS's drive B: on a machine with one drive.
 
 CLEAN-ROOM: typed commands and the disk image after them; our own MSX-DOS programs (evidence/diskbuf.asm, evidence/fmterr.asm) and our own BASIC program,
 which call published functions with our own data.
@@ -67,6 +67,8 @@ WANT = {
     "DSKIO": [f"{a} 00000 0200 s 00000 0200 s" for a in ADDRESSES] + ["END"],
     "DSKI$": [f"DSKI$(0,{n}): sector {w}" for n, w in WRAPS.items()],
     "LSTOUT": ["no printer: waits; a printer again: b'A', it returns"],
+    "drive B:": ["A>TYPE B:ONE.TXT", "Insert diskette for drive B:", "and strike a key when ready", "second disk", "A>TYPE B:ONE.TXT", "second disk",
+                 "A>TYPE A:ONE.TXT", "Insert diskette for drive A:", "and strike a key when ready", "first disk", "A>TYPE A:ONE.TXT", "first disk"],
     "sectors": [f"{d}: {CALLS[c]} {n}: {w}" for d, c, n, w in SECTORS],
 }
 
@@ -176,7 +178,23 @@ def hold(machine):
     return [" ".join(s.printer.decode("latin-1").split())], ""
 
 
-KINDS = {"hold": hold, "format": fmt, "format errors": fmterrors, "DSKIO": dskio, "DSKI$": wraps, "LSTOUT": lstout, "sectors": sectors}
+def driveb(machine):
+    """TYPE of a file on B: and on A:, each twice, the other disk put in at each question; a machine with two drives has nothing to ask"""
+    work = tempfile.mkdtemp()
+    for name in ("first", "second"):
+        with open(f"{work}/{name}.dsk", "wb") as f:
+            f.write(msxrun.disk({"ONE.TXT": f"{name} disk\r\n"}, base=DOS))
+    lines = ["", "", "!mr_note [llength [info commands diskb]]"]
+    for drive, name in (("B", "second"), ("A", "first")):
+        lines += [f"TYPE {drive}:ONE.TXT", f"!diska {{{work}/{name}.dsk}}", " ", f"TYPE {drive}:ONE.TXT"]
+    s = msxrun.session(machine, lines, disks={"a": f"{work}/first.dsk"}, limit=200, silent=8)
+    if "".join(s.notes).strip() != "0":
+        return WANT["drive B:"], "two drives, not asked"
+    text = [x.strip() for x in s.screens[-1] if x.strip() not in ("", "A>")]
+    return text[next((i for i, x in enumerate(text) if "TYPE" in x), 0):], ""
+
+
+KINDS = {"drive B:": driveb, "hold": hold, "format": fmt, "format errors": fmterrors, "DSKIO": dskio, "DSKI$": wraps, "LSTOUT": lstout, "sectors": sectors}
 
 
 def main(argv):
