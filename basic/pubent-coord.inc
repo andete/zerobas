@@ -104,13 +104,7 @@ pc_open:
                 ret     nz                  ; absolute -> done
                 ; --- STEP: add the last-referenced point (HL is the cursor, kept) ---
                 push    hl
-                ld      hl,(GRPACX)
-                add     hl,bc
-                ld      b,h
-                ld      c,l                 ; BC = x + GRPACX
-                ld      hl,(GRPACY)
-                add     hl,de
-                ex      de,hl               ; DE = y + GRPACY
+                call    gr_from_last
                 pop     hl
                 ret
 ; (A raise resets SP, so what is pushed here goes with it.)

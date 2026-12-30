@@ -43,6 +43,18 @@ two ports; `GICINI` writes `$B8` there.
 There is a fourth queue, for RS-232. With some disk interfaces its buffer (`$FAF5`–`$FB34`) is used by the interface: on a VG-8020 with a Philips NMS 1200, writing there stops the
 machine.
 
+## The key click
+
+The timer interrupt gives a click when a key puts a character in the key buffer: the 1-bit output goes up for 62 microseconds. STOP and the accent key put nothing there but click
+too. A repeated key clicks each time.
+
+- No click: SHIFT, CTRL, GRAPH, CODE and CAPS, a key that types nothing (CTRL+1 on a European machine), a function key with an empty text or with an `ON KEY` trap.
+- One click for all: a function key's text, or two keys pressed at the same moment. `CLIKFL` (`$FBD9`) sees to that: it is `$0F` from the click to the end of the interrupt.
+- `CLIKSW` (`$F3DB`) switches it: 0 is off, anything else is on. [`SCREEN ,,n`](../keywords/SCREEN.md) sets it.
+- When the key buffer is full, an MSX1 and an MSX2 do not click for a lost key. An MSX2+ and a turbo R do.
+
+[Measured](../../evidence/keyclick_probe.out) on six originals with every key of the keyboard; zerobas does the same.
+
 ## Differences from the reference
 
 None known in what these calls are documented to do. [The list of calls](../bios/index.md) names any that are found.

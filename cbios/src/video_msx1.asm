@@ -322,21 +322,26 @@ clrspr_attr_8:
 ; Registers: All
 initxt:
                 ld      a,(LINL40)
-                ld      (LINLEN),a
                 ld      hl,(TXTNAM)     ; name table
-                ld      (NAMBAS),hl
-                ld      hl,(TXTCGP)     ; pattern table
-                ld      (CGPBAS),hl     ; ATRBAS and PATBAS stay as they were
-                xor     a
-                ld      (OLDSCR),a
-                call    init_mode
+                ld      de,(TXTCGP)     ; pattern table; ATRBAS and PATBAS stay as they were
+                ld      c,0             ; SCREEN 0
+                call    init_text_mode
                 call    settxt
                 call    cls             ; the cursor home, and the function key line
                 call    init_font       ; stays whole if tables overlap
                 jr      init_done
 
-; INITXT, INIT32, INIGRP and INIMLT start here: the screen off, A = the new
-; mode, and its colours.
+; INITXT and INIT32 start here: A = the width, HL = the name table, DE = the
+; pattern table, C = the mode.
+init_text_mode:
+                ld      (LINLEN),a
+                ld      (NAMBAS),hl
+                ld      (CGPBAS),de
+                ld      a,c
+                ld      (OLDSCR),a
+
+; INIGRP and INIMLT start here: the screen off, A = the new mode, and its
+; colours.
 init_mode:
                 ld      (SCRMOD),a
                 call    disscr
@@ -350,14 +355,10 @@ init_mode:
 ; Registers: All
 init32:
                 ld      a,(LINL32)
-                ld      (LINLEN),a
                 ld      hl,(T32NAM)
-                ld      (NAMBAS),hl
-                ld      hl,(T32CGP)
-                ld      (CGPBAS),hl
-                ld      a,1             ; SCREEN1
-                ld      (OLDSCR),a
-                call    init_mode
+                ld      de,(T32CGP)
+                ld      c,1             ; SCREEN 1
+                call    init_text_mode
                 ld      hl,(T32ATR)
                 ld      de,(T32PAT)
                 call    init_sprites

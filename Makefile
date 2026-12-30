@@ -2771,6 +2771,7 @@ keytrap-acceptance: machines
 	python3 -u evidence/kanakey_probe.py --check
 	python3 -u evidence/romaji_probe.py --check
 	python3 -u evidence/cursorfont_probe.py --check
+	python3 -u evidence/keyclick_probe.py --check
 	python3 -u evidence/chips_probe.py --check
 dskibuf-acceptance: machines
 	python3 -u evidence/dskibuf_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK

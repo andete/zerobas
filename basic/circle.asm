@@ -253,13 +253,7 @@ gr_c_place:                                 ; A = 1: a line from the centre
 gr_c_flat:
                 call    gr_c_scale
 gr_c_offset:
-                ld      hl,(GRPACX)
-                add     hl,bc
-                ld      b,h
-                ld      c,l
-                ld      hl,(GRPACY)
-                add     hl,de
-                ex      de,hl
+                call    gr_from_last
                 pop     af
                 jr      nz,gr_c_line
                 call    GR_SCALXY

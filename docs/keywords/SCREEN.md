@@ -31,7 +31,7 @@ least one must be present.
   copy `RG1SAV` (`&HF3E0`), and the rest of that register is left alone. **It clears all the sprites** (`CLRSPR`): the patterns are 0,
   every sprite is off the screen in the text's colour, and only its x stays.
 - **Key click**, 0 to 255, stored as given in `CLIKSW` (`&HF3DB`):
-  `SCREEN ,,2` stores 2, not 1.
+  `SCREEN ,,2` stores 2, not 1. With 0 a key makes no sound, with anything else [it clicks](../concepts/sound-calls.md#the-key-click).
 - **Baud**, 1 or 2 (the cassette speed): 0 and 3 are refused. **Printer**, 0 to 255: 0 for an MSX printer, anything else for one without the graphic characters.
 - **The mode is applied before the later arguments are read.** In
   `SCREEN 2,"A"` the mode changes to 2 and then the `Type mismatch` is raised.
@@ -81,9 +81,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_screen.ou
 
 ## Differences from the reference
 
-The key click switch is kept, but there is no click: a key makes no sound on zerobas yet ([D-KEYCLICK](../../todo/open/D-KEYCLICK.md)).
-
-It takes as much memory as on the original machine.
+None known. It takes as much memory as on the original machine.
 
 ## On MSX2 and up
 

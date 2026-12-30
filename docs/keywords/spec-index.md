@@ -115,7 +115,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `POS` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](POS.md) | — | — |
 | `LPOS` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](LPOS.md) | — | — |
 | `WIDTH` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](WIDTH.md) | — | — |
-| `SCREEN` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](SCREEN.md) | — | D-KEYCLICK |
+| `SCREEN` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](SCREEN.md) | — | — |
 | `COLOR` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](COLOR.md) | — | — |
 | `KEY` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](KEY.md) | — | — |
 | `PSET` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](PSET.md) | — | — |

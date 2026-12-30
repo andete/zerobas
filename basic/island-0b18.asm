@@ -10,15 +10,17 @@
     ENDIF
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    2
+CIRCLE_PART     defl    8
                 include "basic/circle.asm"
-MCL_PART        defl    22
+MCL_PART        defl    4
                 include "basic/mcl.asm"
+CIRCLE_PART     defl    9
+                include "basic/circle.asm"
     ELSE
-MCL_PART        defl    14
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    10
+CIRCLE_PART     defl    8
                 include "basic/circle.asm"
+MCL_PART        defl    6
+                include "basic/mcl.asm"
     ENDIF
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    24
@@ -75,7 +77,7 @@ str_get_key:
                 include "basic/varfind.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    19
+MCL_PART        defl    37
                 include "basic/mcl.asm"
     ENDIF
                 ds      $0C00 - $           ; a page of its own
@@ -86,8 +88,5 @@ MCL_PART        defl    19
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    32
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    39
                 include "basic/mcl.asm"
     ENDIF

@@ -1,0 +1,146 @@
+# command: python3 evidence/keyclick_probe.py 
+# a key is ROW.BIT of the keyboard matrix
+
+== Philips_VG_8020
+alone: types and clicks 78; clicks only 2 2.5 7.4; types without a click 0; neither 3 9.0 9.1 9.2
+SHIFT: types and clicks 78; clicks only 2 2.5 7.4; types without a click 0; neither 3 9.0 9.1 9.2
+CTRL: types and clicks 62; clicks only 1 2.5; types without a click 0; neither 20 0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 1.0 1.1 1.2 1.3 1.7 2.0 2.2 2.3 2.4 9.0 9.1 9.2
+GRAPH: types and clicks 78; clicks only 2 2.5 7.4; types without a click 0; neither 3 9.0 9.1 9.2
+CODE: types and clicks 77; clicks only 2 2.5 7.4; types without a click 0; neither 4 1.4 9.0 9.1 9.2
+SHIFT+GRAPH: types and clicks 71; clicks only 2 2.5 7.4; types without a click 0; neither 10 0.1 0.4 0.5 0.7 1.0 2.7 5.1 9.0 9.1 9.2
+SHIFT+CODE: types and clicks 56; clicks only 2 2.5 7.4; types without a click 0; neither 25 0.6 0.7 1.2 1.3 1.4 2.3 2.7 3.0 3.1 3.2 3.6 4.2 4.4 4.6 4.7 5.0 5.1 5.3 5.4 5.5 5.6 5.7 9.0 9.1 9.2
+a key: 1
+two keys at once: 1
+a key held, not read: 1
+the switch 0: 0
+the switch 2: 1
+the switch 128: 1
+the buffer full: 0
+the buffer full, F1: 0
+the buffer full, STOP: 1
+the buffer full, CTRL+STOP: 0
+CTRL+STOP: 1
+CAPS: 0
+F1 with an empty text: 0
+F1 with a trap: 0
+the output is up for 60 microseconds
+
+== National_CF-3300
+alone: types and clicks 81; clicks only 1 7.4; types without a click 0; neither 1 2.5
+SHIFT: types and clicks 81; clicks only 1 7.4; types without a click 0; neither 1 0.0
+CTRL: types and clicks 82; clicks only 0; types without a click 0; neither 1 2.5
+GRAPH: types and clicks 71; clicks only 1 7.4; types without a click 0; neither 11 1.3 1.5 2.6 3.7 4.0 4.3 4.4 4.6 5.2 5.4 5.7
+CODE: types and clicks 81; clicks only 1 7.4; types without a click 0; neither 1 2.5
+SHIFT+GRAPH: types and clicks 73; clicks only 1 7.4; types without a click 0; neither 9 1.3 1.5 2.6 3.7 4.3 4.4 4.6 5.4 5.7
+SHIFT+CODE: types and clicks 83; clicks only 0; types without a click 0; neither 0
+a key: 1
+two keys at once: 1
+a key held, not read: 1
+the switch 0: 0
+the switch 2: 1
+the switch 128: 1
+the buffer full: 0
+the buffer full, F1: 0
+the buffer full, STOP: 1
+the buffer full, CTRL+STOP: 0
+CTRL+STOP: 1
+CAPS: 0
+F1 with an empty text: 0
+F1 with a trap: 0
+the output is up for 60 microseconds
+
+== Philips_NMS_8250
+alone: types and clicks 81; clicks only 2 2.5 7.4; types without a click 0; neither 0
+SHIFT: types and clicks 81; clicks only 2 2.5 7.4; types without a click 0; neither 0
+CTRL: types and clicks 65; clicks only 1 2.5; types without a click 0; neither 17 0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 1.0 1.1 1.2 1.3 1.7 2.0 2.2 2.3 2.4
+GRAPH: types and clicks 81; clicks only 2 2.5 7.4; types without a click 0; neither 0
+CODE: types and clicks 80; clicks only 2 2.5 7.4; types without a click 0; neither 1 1.4
+SHIFT+GRAPH: types and clicks 74; clicks only 2 2.5 7.4; types without a click 0; neither 7 0.1 0.4 0.5 0.7 1.0 2.7 5.1
+SHIFT+CODE: types and clicks 59; clicks only 2 2.5 7.4; types without a click 0; neither 22 0.6 0.7 1.2 1.3 1.4 2.3 2.7 3.0 3.1 3.2 3.6 4.2 4.4 4.6 4.7 5.0 5.1 5.3 5.4 5.5 5.6 5.7
+a key: 1
+two keys at once: 1
+a key held, not read: 1
+the switch 0: 0
+the switch 2: 1
+the switch 128: 1
+the buffer full: 0
+the buffer full, F1: 0
+the buffer full, STOP: 1
+the buffer full, CTRL+STOP: 0
+CTRL+STOP: 1
+CAPS: 0
+F1 with an empty text: 0
+F1 with a trap: 0
+the output is up for 60 microseconds
+
+== Sony_HB-F700P
+alone: types and clicks 81; clicks only 2 2.5 7.4; types without a click 0; neither 0
+SHIFT: types and clicks 81; clicks only 2 2.5 7.4; types without a click 0; neither 0
+CTRL: types and clicks 64; clicks only 1 2.5; types without a click 0; neither 18 0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 1.0 1.1 1.2 1.3 1.7 2.0 2.1 2.2 2.3 2.4
+GRAPH: types and clicks 81; clicks only 2 2.5 7.4; types without a click 0; neither 0
+CODE: types and clicks 81; clicks only 2 2.5 7.4; types without a click 0; neither 0
+SHIFT+GRAPH: types and clicks 74; clicks only 2 2.5 7.4; types without a click 0; neither 7 0.1 0.4 0.5 0.7 1.0 2.7 5.1
+SHIFT+CODE: types and clicks 59; clicks only 2 2.5 7.4; types without a click 0; neither 22 0.6 0.7 1.2 1.3 1.4 2.3 2.7 3.0 3.1 3.2 3.6 4.2 4.4 4.6 4.7 5.0 5.1 5.3 5.4 5.5 5.6 5.7
+a key: 1
+two keys at once: 1
+a key held, not read: 1
+the switch 0: 0
+the switch 2: 1
+the switch 128: 1
+the buffer full: 0
+the buffer full, F1: 0
+the buffer full, STOP: 1
+the buffer full, CTRL+STOP: 0
+CTRL+STOP: 1
+CAPS: 0
+F1 with an empty text: 0
+F1 with a trap: 0
+the output is up for 60 microseconds
+
+== Panasonic_FS-A1WSX
+alone: types and clicks 81; clicks only 1 7.4; types without a click 0; neither 1 2.5
+SHIFT: types and clicks 81; clicks only 1 7.4; types without a click 0; neither 1 0.0
+CTRL: types and clicks 82; clicks only 0; types without a click 0; neither 1 2.5
+GRAPH: types and clicks 71; clicks only 1 7.4; types without a click 0; neither 11 1.3 1.5 2.6 3.7 4.0 4.3 4.4 4.6 5.2 5.4 5.7
+CODE: types and clicks 81; clicks only 1 7.4; types without a click 0; neither 1 2.5
+SHIFT+GRAPH: types and clicks 73; clicks only 1 7.4; types without a click 0; neither 9 1.3 1.5 2.6 3.7 4.3 4.4 4.6 5.4 5.7
+SHIFT+CODE: types and clicks 64; clicks only 19 2.7 3.0 3.1 3.3 3.4 3.5 3.7 4.1 4.2 4.3 4.5 4.6 4.7 5.0 5.1 5.3 5.4 5.6 5.7; types without a click 0; neither 0
+a key: 1
+two keys at once: 1
+a key held, not read: 1
+the switch 0: 0
+the switch 2: 1
+the switch 128: 1
+the buffer full: 1
+the buffer full, F1: 1
+the buffer full, STOP: 1
+the buffer full, CTRL+STOP: 1
+CTRL+STOP: 1
+CAPS: 0
+F1 with an empty text: 0
+F1 with a trap: 0
+the output is up for 60 microseconds
+
+== Panasonic_FS-A1GT
+alone: types and clicks 81; clicks only 1 7.4; types without a click 0; neither 1 2.5
+SHIFT: types and clicks 81; clicks only 1 7.4; types without a click 0; neither 1 0.0
+CTRL: types and clicks 82; clicks only 0; types without a click 0; neither 1 2.5
+GRAPH: types and clicks 71; clicks only 1 7.4; types without a click 0; neither 11 1.3 1.5 2.6 3.7 4.0 4.3 4.4 4.6 5.2 5.4 5.7
+CODE: types and clicks 81; clicks only 1 7.4; types without a click 0; neither 1 2.5
+SHIFT+GRAPH: types and clicks 73; clicks only 1 7.4; types without a click 0; neither 9 1.3 1.5 2.6 3.7 4.3 4.4 4.6 5.4 5.7
+SHIFT+CODE: types and clicks 64; clicks only 19 2.7 3.0 3.1 3.3 3.4 3.5 3.7 4.1 4.2 4.3 4.5 4.6 4.7 5.0 5.1 5.3 5.4 5.6 5.7; types without a click 0; neither 0
+a key: 1
+two keys at once: 1
+a key held, not read: 1
+the switch 0: 0
+the switch 2: 1
+the switch 128: 1
+the buffer full: 1
+the buffer full, F1: 1
+the buffer full, STOP: 1
+the buffer full, CTRL+STOP: 1
+CTRL+STOP: 1
+CAPS: 0
+F1 with an empty text: 0
+F1 with a trap: 0
+the output is up for 10 microseconds

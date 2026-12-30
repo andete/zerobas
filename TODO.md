@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (78)
+## Open (77)
 
 ### TIER 1 (6)
 
@@ -22,9 +22,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
-### TIER 3 (2)
+### TIER 3 (1)
 
-- [ ] **D-KEYCLICK — A key makes no click sound** -> [D-KEYCLICK](todo/open/D-KEYCLICK.md) <!-- item:open/D-KEYCLICK -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
 ### TIER 4 (4)
@@ -113,8 +112,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (496)
+## Done (497)
 
+- [x] **D-KEYCLICK — A key makes no click sound** -> [D-KEYCLICK](todo/done/D-KEYCLICK.md) <!-- item:done/D-KEYCLICK -->
 - [x] **D-KNIFESCOPE — The table of the BASIC words' state cannot be made again: its measurement is too old** -> [D-KNIFESCOPE](todo/done/D-KNIFESCOPE.md) <!-- item:done/D-KNIFESCOPE -->
 - [x] **D-PLAYWAITHANG — playwait_probe.py sometimes never ends on GitHub** -> [D-PLAYWAITHANG](todo/done/D-PLAYWAITHANG.md) <!-- item:done/D-PLAYWAITHANG -->
 - [x] **D-BUFINGRAPH — A graphic character typed in MSX-DOS's line input loses its first byte** -> [D-BUFINGRAPH](todo/done/D-BUFINGRAPH.md) <!-- item:done/D-BUFINGRAPH -->

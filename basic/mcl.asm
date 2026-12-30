@@ -383,13 +383,9 @@ dr_turn:
                 call    neg_de
 dr_turned:
                 djnz    dr_turn
-                ld      bc,(GRPACX)
-                add     hl,bc
                 ld      b,h
                 ld      c,l
-                ld      hl,(GRPACY)
-                add     hl,de
-                ex      de,hl
+                call    gr_from_last
                 jp      dr_to
     ENDIF
 

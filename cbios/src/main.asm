@@ -1748,8 +1748,8 @@ chget:
                 ld      (hl),a          ; 4, the STOP pause: 0
 chget_wait:
                 ld      hl,(GETPNT)
-                ld      de,(PUTPNT)
-                rst     $20
+                ld      a,(PUTPNT)
+                cp      l
                 jr      nz,chget_char
                 ; Waiting: with CSRSW = 0 the cursor shows, with 1 CHPUT's does.
                 push    bc
@@ -1768,18 +1768,9 @@ chget_halt:
                 jr      chget_wait
 chget_char:
                 ld      d,(hl)          ; HL = (GETPNT); the code waits in D
-                inc     hl
-                ; See comment in keyint (below label key_store).
-                ld      a,l
-                ; Currently, tniASM doesn't support "&" and SjASM doesn't
-                ; support "AND", so we have to hardcode the result.
-;                cp      $00FF & (KEYBUF + 40)
-                cp      $18
-                jr      nz,chget_nowrap
-                ld      hl,KEYBUF
-chget_nowrap:
+                call    key_next        ; F stays that of its cp $18
                 ld      (GETPNT),hl
-                ld      a,d             ; F stays that of the cp $18
+                ld      a,d
                 pop     de
                 pop     hl
                 ei
@@ -2152,8 +2143,7 @@ erafnk_row:
 ; Registers: AF, BC, DE, HL
 fnk_span:
                 ld      (CNSDFG),a
-                ld      a,(SCRMOD)
-                cp      2
+                call    text_mode
                 jr      c,fnk_span_text
                 inc     sp              ; SCREEN 2 and up: done, HL kept
                 inc     sp
@@ -2902,13 +2892,10 @@ int_strig:
                 inc     hl
                 djnz    int_strig
 
-                call    key_in
-                ; Check whether KEYBUF is empty and if so, decrement REPCNT to
+                ; Scan the keys. When KEYBUF is empty then, decrement REPCNT to
                 ; see if auto-repeating should be started.  The user program
                 ; needs to continuously read characters to allow repetition.
-                ld      hl,(PUTPNT)
-                ld      de,(GETPNT)
-                rst     $20
+                call    kscan
                 jp      nz,int_end
                 ld      hl,REPCNT
                 dec     (hl)
@@ -3071,14 +3058,16 @@ kb_stop:
                 ; STOP is $03. CTRL+STOP queues ^C and sets INTFLG to 3,
                 ; STOP alone queues nothing and sets INTFLG to 4.
                 cp      $03
-                jr      nz,kb_put
+                jp      nz,kb_put
                 bit     1,b
                 jr      z,kb_intflg
                 inc     a
 kb_intflg:
                 ld      (INTFLG),a      ; (keeps the flags)
-                jr      nz,kb_done
-                jr      kb_put
+                jr      z,kb_put
+kb_click:
+                call    click           ; nothing typed, but heard
+                jr      kb_done
 
 kb_row6:
                 cp      51 - 58         ; CAPS; the others here only change what a key types
@@ -3121,7 +3110,7 @@ kb_char:
 kb_accent:
                 inc     a
                 ld      (KANAST),a
-                jr      kb_done
+                jr      kb_click
 kb_no_accent:
                 ; GRAPH or CODE, which count without CTRL only: the character with this key
                 ; stands in a table by character. GRAPH goes before CODE.
@@ -3383,12 +3372,51 @@ key_put_typed:
                 ld      ix,$0139
                 call    extrom
                 di
-                ret
+                jr      click
         ENDIF
         ENDIF
 key_put_into_buf:
                 ld      hl,(PUTPNT)
                 ld      (hl),a
+                call    key_next
+        IF KEY_ACCENTS
+                xor     a               ; whatever was typed, no accent waits now
+                ld      (KANAST),a
+        ENDIF
+                ; Check whether the buffer is full.
+                ld      a,(GETPNT)
+                cp      l
+        IF MODEL_MSX >= MODEL_MSX2P
+                jr      z,click         ; MSX2+ and up click for a lost key too
+        ELSE
+                ret     z
+        ENDIF
+                ld      (PUTPNT),hl
+                ; Click for the key.
+
+; The key click: once per scan (CLIKFL), when CLIKSW is not 0. The 1-bit sound output goes up for 62 microseconds.
+; Changes: AF, B, HL
+click:
+                ld      a,(CLIKSW)
+                or      a
+                ret     z
+                ld      hl,CLIKFL
+                ld      a,(hl)
+                or      a
+                ret     nz
+                ld      a,$0F           ; bit 7 of port C: set
+                ld      (hl),a
+                out     (PPI_REGS),a
+                ld      b,14
+click_up:
+                djnz    click_up
+                dec     a               ; reset
+                out     (PPI_REGS),a
+                ret
+
+; HL, a place in the key buffer, goes on to the next one.
+; Changes: AF
+key_next:
                 ; Note: Ashguine 2 has a bug: it puts KEYBUF at FDF0 iso FBF0
                 ;       in the name input routine. This writes keys in memory
                 ;       reserved for hooks, but since those hooks are only used
@@ -3396,20 +3424,9 @@ key_put_into_buf:
                 ;       FE18, it wraps back to FBF0.
                 inc     hl
                 ld      a,l
-;                cp      $00FF & (KEYBUF + 40)
-                cp      $18
-                jr      nz,key_store_nowrap
+                cp      (KEYBUF + 40) % 256
+                ret     nz
                 ld      hl,KEYBUF
-key_store_nowrap:
-        IF KEY_ACCENTS
-                xor     a               ; whatever was typed, no accent waits now
-                ld      (KANAST),a
-        ENDIF
-                ; Check whether the buffer is full.
-                ld      de,(GETPNT)
-                rst     $20
-                ret     z
-                ld      (PUTPNT),hl
                 ret
 
 ; The keys with signs. On MSX2 and up they stand further on, to fill the space before the slot routines.
