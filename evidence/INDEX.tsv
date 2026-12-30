@@ -4481,8 +4481,8 @@ evidence/slicED_scrbaud_knives.out	ab27657c00c8				unknown
 evidence/sliceB_edit.py	2706c280c77e				n/a	
 evidence/sliceE_editverb.out	539f1a10d8de	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/sliceoom_run.out	d8b1365e1b59				unknown	
-evidence/slot0calls_probe.out		evidence/slot0calls_probe.py	--refs		stated	file
-evidence/slot0calls_probe.py					n/a	
+evidence/slot0calls_probe.out	a73b0abc1cf3	evidence/slot0calls_probe.py	--refs		stated	file
+evidence/slot0calls_probe.py	a73b0abc1cf3				n/a	
 evidence/slotcalls_nowaste.out	f067c19c4b61				unknown	
 evidence/slotcalls_probe.py	f067c19c4b61				n/a	
 evidence/slotregs_run2.out	74cff8533603				unknown	

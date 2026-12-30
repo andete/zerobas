@@ -19,3 +19,10 @@ register 6 written while the R800 runs: goes on behind the OUT; GETCPU 1; $FCB1 
 200 calls of WRTVDP: mode 1 faster than the Z80; mode 2 as mode 1
 200 calls of GETCPU: mode 1 faster than the Z80; mode 2 slower than mode 1
 a cartridge with only an INIT: GETCPU at the prompt 2; port $F4 A0
+a second switch by register 6: the first frame reached, GETCPU 1; the Z80 behind its OUT reached, GETCPU 0; the R800 behind its OUT reached, GETCPU 1; the second frame not reached; the Z80 behind its second OUT reached, GETCPU 0
+STOP while PCMREC waits for a threshold: interrupts on, carry 1, A=2, BC=0040, HL=8000, DE=5678
+STOP in PCMREC of 65600 bytes of video memory: interrupts on, carry 1, A=2; D and BC what was left, E and HL the next address
+STOP in PCMPLY of 65600 bytes of video memory: interrupts on, carry 1, A=2; D and BC what was left, E and HL the next address
+PCMREC of 15360 bytes, interrupts on: JIFFY moved 0 or 1
+H.MDTM on the FS-A1GT, 5 ms, a handler that destroys the registers and writes port $EA: a call every 5 ms; H.KEYI as often; the program's registers kept
+H.MDTM on the FS-A1GT, 5 ms, a handler that destroys the registers and leaves port $EA alone: 200 calls in 60 ms; H.KEYI as often; the program's registers kept

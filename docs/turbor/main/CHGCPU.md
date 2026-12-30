@@ -51,9 +51,18 @@ A program can also write the S1990 chip's register 6 through ports `$E4` and `$E
         out  ($E5),a
 ```
 
-Interrupts are on when the other processor comes out, whatever the frame holds. The first processor waits behind its own `OUT`, and goes on there when it is picked again, also by a later call of `CHGCPU`:
-so that call does not return to its own caller. Lay a frame each time, or put code behind the `OUT` that expects this. When the R800 runs already, the `OUT` wakes nobody and the program goes on behind it.
-`CHGCPU` also keeps `$FCB1` and port `$A7`, for the lamp; this listing leaves them alone. Measured on both turbo R machines: [chgcpuframe_probe.out](../../../evidence/chgcpuframe_probe.out).
+Interrupts are on when the other processor comes out, whatever the frame holds.
+
+The frame is for a processor that stopped inside `CHGCPU`. One that stopped at its own `OUT` goes on behind that `OUT` when it is picked again, whoever picks it, and no frame is used, also when one was laid:
+
+- The program above stops the Z80 at the `OUT`. When the R800 later goes back, by `CHGCPU` or by an `OUT` of its own, the Z80 goes on behind the listing.
+- If the R800 went back by its own `OUT`, the next switch to the R800 goes on behind that `OUT`, and a frame laid for it is left on the stack. That holds for `CHGCPU` as well: it does not return to its caller then.
+  `PCMPLY` and `PCMREC`, called on the Z80, switch in the same way.
+- So let the R800 go back with `CHGCPU` before anything else uses these calls.
+
+When the R800 runs already, the `OUT` wakes nobody and the program goes on behind it.
+
+`CHGCPU` also keeps `$FCB1` and port `$A7`, for the lamp; this listing leaves them alone. Measured on both turbo R machines: [chgcpuframe_probe.out](../../../evidence/chgcpuframe_probe.out), [turbor_calls_probe.out](../../../evidence/turbor_calls_probe.out).
 
 ## Differences from the reference
 

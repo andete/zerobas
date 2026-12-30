@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The turbo R beside the MSX2+
 
-All measuring programs for the BIOS and disk ROM of the MSX1, MSX2 and MSX2+, 206 of them, also ran on the two turbo R models, the FS-A1GT and the FS-A1ST. Nearly everything is as on the MSX2+. This page lists what isn't. What a
+All measuring programs for the BIOS and disk ROM of the MSX1, MSX2 and MSX2+, 206 of them, also ran on the two turbo R models, the FS-A1GT and the FS-A1ST (on the Z80, where a cartridge starts, but for the programs about the processors themselves). Nearly everything is as on the MSX2+. This page lists what isn't. What a
 program notices of it is on [the turbo R's page](index.md), and each call's own page has the details.
 
 The two models give the same results in all but two cases: [CHKSLZ](../msx2/main/CHKSLZ.md), and one call of the disk ROM (number 9 below).
