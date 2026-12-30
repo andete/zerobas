@@ -244,12 +244,13 @@ calslt_prim:
                 rlca
                 rlca
                 and     $03             ; A = page
-                ; Shift B and C page*2 positions to the left.
+                ; Shift B and C page*2 positions to the left. B last: no 1 comes out of it, so the caller finds the
+                ; carry of AF' clear, as after the references' CALSLT (loaders subtract with it).
                 add     a,a
                 jr      z,calslt_sh2
 calslt_sh1:
-                rlc     b
                 rlc     c
+                rlc     b
                 dec     a
                 jr      nz,calslt_sh1
 calslt_sh2:
