@@ -16,6 +16,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 With a mode of 9 or more the screen stays as it is, but the palette is still reset.
 
+It changes the mode as [CHGMOD](CHGMOD.md) does, so it does not come back either while the line interrupt is on; that page says what to do.
+
 This is a call in the sub-ROM: put its address, `$01B5`, in IX and call [EXTROM](../main/EXTROM.md).
 
 ## Differences from the reference

@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | A: the function |
 | **Out** | A: the result. Interrupts are on |
-| **Changed** | all registers |
+| **Changed** | AF, BC, DE, HL and IX |
 
 | function | result |
 |---|---|
@@ -25,6 +25,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Fetch first, then read. The reads give what was fetched last, from either port: 13 after 16 gives the X of port 2. With nothing connected X and Y are 1, so
 255 from function 12 doesn't mean that there is a mouse.
+
+On an MSX2 and MSX2+ every other number reads as well, by its low two bits: 0 and 1 give X, 2 gives Y, 3 gives 0. So the functions 0 to 7 are not the touch pad here; for that call [GTPAD](../../bios/GTPAD.md).
 
 A turbo R has no light pen: 0 to 11 always give 0 there.
 

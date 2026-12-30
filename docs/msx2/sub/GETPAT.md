@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | A: the character |
 | **Out** | `PATWRK` (`$FC40`): the 8 bytes |
-| **Changed** | all registers |
+| **Changed** | AF, BC, DE, HL and IX |
 | **Uses** | `CGPNT` (`$F91F`): the slot and the address of the font |
 
 The font is that of the ROM, unless a program changed `CGPNT`. What is in video memory doesn't count.

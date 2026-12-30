@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | HL: `$F562`, where the parameters are |
 | **Out** | carry: clear. Interrupts are on |
-| **Changed** | all registers |
+| **Changed** | AF, BC, DE, HL and IX |
 
 | address | name | |
 |---|---|---|
@@ -29,7 +29,7 @@ This is a call in the sub-ROM: put its address, `$01A5`, in IX and call [EXTROM]
 
 ## Differences from the reference
 
-None in the data and the errors, except that interrupts are on in the hook `H.ERRO`. C-BIOS leaves the address of the name in the parameters. The other registers return other values. Without a disk ROM, C-BIOS gives error 5; that was not measured on an original machine. After the error for an empty file, C-BIOS leaves `$F571` as it was.
+None in the data and the errors, except that interrupts are on in the hook `H.ERRO`. The other registers return other values. Without a disk ROM, C-BIOS gives error 5; that was not measured on an original machine. After the error for an empty file, C-BIOS leaves `$F571` as it was.
 
 ## On the turbo R
 

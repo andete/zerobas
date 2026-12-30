@@ -37,7 +37,7 @@ On the FS-A1GT and FS-A1ST: every case writes the same PSG sequence as on the FS
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbeep.asm](../../../probes/bios/spec/xsubbeep.asm), [evidence/AE_xsubbeep_msx2.out](../../../evidence/AE_xsubbeep_msx2.out), decoded by [xsubbeep_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubbeep_decode.py)).
 

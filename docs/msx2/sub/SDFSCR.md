@@ -34,7 +34,7 @@ On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, 
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubscr.asm](../../../probes/bios/spec/xsubscr.asm), [evidence/AE_xsubscr_msx2.out](../../../evidence/AE_xsubscr_msx2.out), decoded by `evidence/xsubscr_decode.py@75c35e018`; run with `tools/agent_wt.py --fresh`).
 

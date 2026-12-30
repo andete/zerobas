@@ -25,18 +25,13 @@ C-BIOS returns at once, with the sub-ROM's slot in A and in `EXBRSA`. The origin
 The same cases on the FS-A1GT and FS-A1ST; overview: [turbor/remeasured.md](../../turbor/remeasured.md).
 
 - **The two turbo R models disagree** ([AE_trall/xchkslz0.out](../../../evidence/AE_trall/xchkslz0.out), [AE_trall/xchkslzd.out](../../../evidence/AE_trall/xchkslzd.out); reproduced in [rerun/xchkslz0.out](../../../evidence/AE_trall/rerun/xchkslz0.out) and [rerun/xchkslz0_tr4.out](../../../evidence/AE_trall/rerun/xchkslz0_tr4.out)):
-  - **FS-A1GT:** never returns within the 30 s run and never re-enters our INIT: the VRAM log holds 'B' (before the call) only. With EXBRSA $00 the CPU at the dump is the R800 and the work area reads sane (JIFFY $007D; the S1990's register 6 reads $00 from 6.1 s); with $A5 the work area is overwritten at the dump (JIFFY $E5D5, NEWKEY, H.KEYI / H.TIMI garbage).
-  - **FS-A1ST:** as the FS-A1WSX -- the VRAM log cleared and our INIT entered twice (the 'I' record, stack $F08E, port $A8 $F4, at $3F20); register 6 reads $00 from 17.9 s.
+  - **FS-A1GT:** never returns within the 30 s run and doesn't start our cartridge again: the VRAM log holds 'B' (before the call) only. With EXBRSA $00 the CPU at the dump is the R800 and the work area reads sane (JIFFY $007D; the S1990's register 6 reads $00 from 6.1 s); with $A5 the work area is overwritten at the dump (JIFFY $E5D5, NEWKEY, H.KEYI / H.TIMI garbage).
+  - **FS-A1ST:** as the FS-A1WSX -- the VRAM log cleared and our cartridge started twice (the 'I' record, stack $F08E, port $A8 $F4, at $3F20); register 6 reads $00 from 17.9 s.
   - The only model-dependent call behaviour found when every earlier generation's probe was re-run on the turbo R.
 
 ## Not measured
 
-- What the routine is for; it reads as part of the start-up sequence. Its behaviour with the VDP interrupt DISABLED was
-  tried during development (the NMS 8250 did not return) but that run is not on file.
-- The DRAFT 0 matrix CZ-1 .. CZ-11 (EXBRSA presets, a planted "CD" header, EXPTBL, configured machines): retired --
-  every case needs the call to return, which it does not on two of the three references. A first full-matrix probe
-  (stack in page 3, then in page 2, our INIT returning at once on re-entry) gave no reading on any reference within
-  400 s and was dropped.
+- What the routine is for; it seems to be a part of the start-up. On two of the three machines it doesn't come back, so nothing after the call could be looked at.
 
 ## Related pages
 

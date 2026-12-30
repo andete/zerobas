@@ -16,7 +16,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Uses** | `GRPACX` (`$FCB7`) and `GRPACY` (`$FCB9`): where; `ATRBYT` (`$F3F2`) and `BAKCLR` (`$F3EA`): the colours; `LOGOPR` (`$FB02`): the logical operation; `ACPAGE` (`$FAF6`): the page |
 
 A character is 16 by 16 dots, or 16 by 8 with only the even or odd rows. The position then moves 16 dots to the right, also past the edge: it doesn't go to a new line by itself, so set `GRPACX` and `GRPACY` for each row of text.
-A character that doesn't fit isn't cut off neatly; past the edge nothing is drawn.
+It is drawn in halves of 8 dots. A half that starts at or past the right edge appears at the left, 8 lines lower; one that the edge cuts is garbled. With `GRPACX` itself past the edge nothing is drawn, and lines below 211 aren't either.
 
 It needs a kanji ROM. Without one, as in the NMS 8250, you get a solid block. A code that isn't in the character table draws nothing, and the position stays. Rows `$50` to `$74` are in
 a second kanji ROM; of the three original machines only the FS-A1WSX draws them. In SCREEN 0 to 4 only the position moves.

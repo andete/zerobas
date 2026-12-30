@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | BC and DE: X and Y of one corner; `GXPOS` and `GYPOS` (`$FCB3`, `$FCB5`): the opposite corner |
 | **Out** | nothing. Interrupts are on, and the VDP may still be drawing the last line |
-| **Changed** | all registers, `GXPOS` and `GYPOS` |
+| **Changed** | AF, BC, DE, HL and IX, `GXPOS` and `GYPOS` |
 | **Uses** | `ATRBYT` (`$F3F2`): the colour; `LOGOPR` (`$FB02`): the logical operation; `ACPAGE` (`$FAF6`): the page |
 
 It is for SCREEN 5 to 8. The corners can be given in any order. A point off the screen is brought back to the edge. No dot is drawn twice, so XOR works, except in a box that is two

@@ -12,6 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **In** | H: the column, L: the row, both counted from 1 |
 | **Out** | nothing. Interrupts are on |
 | **Changed** | AF, DE, HL |
+| **Kept** | BC, IX, IY |
 | **Uses** | `LINLEN` (`$F3B0`): the width, and in SCREEN 0 above 40 for rows of 80 characters; `LINTTB` (`$FBB2`): the entry of the row becomes `$AF`, so the line doesn't go on in the next row |
 
 The cursor stays where it is. Only one row is cleared, also when the line goes on in the next. A column past the end of the line still clears one character. The row and column are not checked:
@@ -27,7 +28,7 @@ On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on b
 
 ## Not measured
 
-- EL-13: the cursor shown (CSRSW) at the cleared position.
+- What happens when the cursor is shown at the cleared place.
 - Stack depth and time.
 
 ## Related pages

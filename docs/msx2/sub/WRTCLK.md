@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | **In** | C: the block (0-3) times 16, plus the register (0-15); A: the value, 0 to 15 |
-| **Out** | A: the value, without its high four bits |
+| **Out** | A: the value, without its high four bits. Interrupts are on |
 | **Changed** | F |
 | **Kept** | BC, DE, HL |
 

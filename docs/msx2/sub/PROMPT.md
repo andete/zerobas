@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | nothing |
 | **Out** | nothing. Interrupts are on |
-| **Changed** | all registers |
+| **Changed** | AF, BC, DE, HL and IX |
 | **Uses** | block 3 of the [clock chip](../concepts/clock-and-misc.md): the text, when the block holds a prompt |
 
 It prints with [CHPUT](../../bios/CHPUT.md), from the cursor's place; it doesn't start a new line first. In a graphics mode nothing appears. The clock chip is left with block 3 selected.

@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | BC and DE: X and Y of one corner; `GXPOS` and `GYPOS` (`$FCB3`, `$FCB5`): the opposite corner |
 | **Out** | nothing. The box is finished, and interrupts are on |
-| **Changed** | all registers |
+| **Changed** | AF, BC, DE, HL and IX. When the corner in `GXPOS` and `GYPOS` was off the screen, they get the place at the edge |
 | **Uses** | `ATRBYT` (`$F3F2`): the colour; `LOGOPR` (`$FB02`): the logical operation; `ACPAGE` (`$FAF6`): the page |
 
 It is for SCREEN 5 to 8. The corners can be given in any order. A point off the screen is brought back to the edge.
@@ -67,7 +67,7 @@ xsubbox2):
   SY = NX: (6, 11) for the 11 x 6 box), R#44 := the LMMV's command byte ($80 OR LOGOPR), R#45 := $04, R#46 := $60 -- a
   SRCH [M xsubbox2 cases 7-9, 13, the $99 log]. It writes no VRAM in the windows read; what it leaves in S#2 / S#8-S#9
   is unmeasured. The FS-A1WSX issues the LMMV alone [M the same cases].
-- **After.** GRPACX / GRPACY kept (markers 77 / 33) and GXPOS / GYPOS kept [M xsubbox2 cases 7-9, 13; xsubbox cases 2,
+- **After.** GRPACX / GRPACY kept (markers 77 / 33) and GXPOS / GYPOS kept (the corner was on the screen) [M xsubbox2 cases 7-9, 13; xsubbox cases 2,
   3, 6]. The residue R#44 / R#45 is the last command's: $80 (or $83) / $04 on the MSX2s (the SRCH), $05 / $00 forward
   and $05 / $0C reversed on the FS-A1WSX (the LMMV); on all three R#36 = BC and R#38 = the row past the last one
   filled (16 forward, 9 reversed) [M xsubbox cases 2, 3, 6]. A /

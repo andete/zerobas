@@ -50,7 +50,7 @@ The same cases on the FS-A1GT and FS-A1ST; overview: [turbor/remeasured.md](../.
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the FS-A1WSX (the only reference with the entry), the port also on the
 HB-F900 and NMS 8250 ([xrdres.asm](../../../probes/bios/spec/xrdres.asm) on the FS-A1WSX row only,

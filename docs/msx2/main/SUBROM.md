@@ -33,7 +33,7 @@ On the FS-A1GT and FS-A1ST: every byte a case writes is as on the FS-A1WSX, on b
 
 ## Not measured
 
-- SB-2: SUBROM entered without the pushed word (a CALL SUBROM, or JP with nothing pushed) -- documents misuse only.
+- SUBROM entered without the pushed word (a CALL SUBROM, or JP with nothing pushed).
 - The time it takes (the harness has no T-state counter).
 
 ## Related pages

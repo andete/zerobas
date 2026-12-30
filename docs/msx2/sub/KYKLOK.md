@@ -24,7 +24,7 @@ None. C-BIOS has one sub-ROM for all countries, so it looks at the character set
 
 ## On the turbo R
 
-On the FS-A1GT and FS-A1ST: KANAST, CAPST, port $AA and the PSG writes are the FS-A1WSX's, on both models; what differs is timing and one ROM-internal value: JIFFY / INTCNT in the work-area change list, STATFL changed by an interrupt in case 0, the PSG log's timestamps, and IY's low byte after case 1 ($37, the A1WSX $33) ([AE_trall/xsubkyk.out](../../../evidence/AE_trall/xsubkyk.out), [AE_trall/xsubkyk2.out](../../../evidence/AE_trall/xsubkyk2.out), [AE_trall/xsubkyk3.out](../../../evidence/AE_trall/xsubkyk3.out), [AE_trall/xsubkyk4.out](../../../evidence/AE_trall/xsubkyk4.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+On the FS-A1GT and FS-A1ST: KANAST, CAPST, port $AA and the PSG writes are the FS-A1WSX's, on both models; what differs is timing: JIFFY / INTCNT in the work-area change list, STATFL changed by an interrupt in case 0, the PSG log's timestamps ([AE_trall/xsubkyk.out](../../../evidence/AE_trall/xsubkyk.out), [AE_trall/xsubkyk2.out](../../../evidence/AE_trall/xsubkyk2.out), [AE_trall/xsubkyk3.out](../../../evidence/AE_trall/xsubkyk3.out), [AE_trall/xsubkyk4.out](../../../evidence/AE_trall/xsubkyk4.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Not measured
 

@@ -35,7 +35,7 @@ On the FS-A1GT and FS-A1ST: every case gives the same bytes as on the FS-A1WSX, 
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbox.asm](../../../probes/bios/spec/xsubbox.asm), [evidence/AE_xsubbox_msx2.out](../../../evidence/AE_xsubbox_msx2.out), decoded by [xsubbox_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubbox_decode.py); [xsubbox2.asm](../../../probes/bios/spec/xsubbox2.asm), [evidence/AE_xsubbox2_msx2.out](../../../evidence/AE_xsubbox2_msx2.out), decoded by [xsubbox2_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xsubbox2_decode.py) into [AE_xsubbox2_msx2_decoded.out](../../../evidence/AE_xsubbox2_msx2_decoded.out)).
 

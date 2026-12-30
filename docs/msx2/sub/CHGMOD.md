@@ -148,7 +148,7 @@ name / pattern tables get), and a whole work-area diff $F380-$FFFF.
 | IE | A 5 | entered once with DI, once with EI | interrupt state on return | as entered [M xmode2 0, 1] | as entered | as entered |
 | CM-0..3 | A = 0, 1, 2, 3 | from SCREEN 0 | "= INITXT / INIT32 / INIGRP / INIMLT" | equal in one state except R#11 (left $01 by the INITXT record, which ran after SCREEN 8) [M xmode 0-3, 11-14]; from other states and with VRAM: open | same | same |
 | CM-4 | A = 4 | GRP\* cells moved, ≠ App. 5 defaults | SCREEN 4 tables from the GRP\* cells vs constants ($1E00 / $1C00) | ? | ? | ? |
-| CM-5..8 | A = 5, 6 with DPPAGE 2; A = 7, 8 with DPPAGE 1 | ACPAGE ≠ DPPAGE | R#2 := page 0 vs DPPAGE; DPPAGE / ACPAGE reset or kept (only DPPAGE 0 measured) | ? | ? | ? |
+| CM-5..8 | A = 5, 6 with DPPAGE 2; A = 7, 8 with DPPAGE 1 | ACPAGE ≠ DPPAGE | R#2 := page 0 vs DPPAGE; DPPAGE / ACPAGE reset or kept | both 0 ([msx2calls_probe.out](../../../evidence/msx2calls_probe.out)) | same | same |
 | CM-R9 | every A | RG9SAV bits 1, 2, 4, 5 each walked alone; copy ≠ VDP | which R#9 bits come from the copy (bits 1, 3 measured: from the copy) | ? | ? | ? |
 | CM-R8 | every A | R#8 bits 1, 3, 5, 6, 7 each walked alone; copy ≠ VDP | which R#8 bits kept vs rewritten | ? | ? | ? |
 | CM-R01 | A = 0, 5 | RG0SAV bits 4 and 6 set (line interrupt, digitize: needs an H.KEYI guard) | R#0 bits 4 / 6 kept from the copy like bits 7, 5, 0 | ? | ? | ? |

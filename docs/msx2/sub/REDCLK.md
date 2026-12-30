@@ -34,7 +34,7 @@ On the FS-A1GT and FS-A1ST: the MODE register, every block 1-3 register and WRTC
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xclk.asm](../../../probes/bios/spec/xclk.asm), [evidence/AE_xclk_msx2.out](../../../evidence/AE_xclk_msx2.out), decoded by [xclk_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xclk_decode.py)). `[R1]` = that run's first sweep (64 reads, MODE's bank set to the block after the case's, TE = 1, AE = 0, blocks as found); `[R2]` = its second (52 reads, blocks 2 / 3 preset so every address's named register differs from the preselected block's, MODE's bank = the case's block XOR 2, TE / AE = each of the four pairs, A $5C on entry). Every reading below is the same on all three references.
 

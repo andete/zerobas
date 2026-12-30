@@ -71,7 +71,7 @@ reader side).
 
 ## How it was measured
 
-> **Spec:** DRAFT 1
+> **Spec:** FINAL (2026-12-30)
 
 Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpch.asm](../../../probes/bios/spec/xsubpch.asm), [xsubpch2.asm](../../../probes/bios/spec/xsubpch2.asm); [evidence/AE_xsubpch_msx2.out](../../../evidence/AE_xsubpch_msx2.out), [evidence/AE_xsubpch2_msx2.out](../../../evidence/AE_xsubpch2_msx2.out); round 3 [xsubpch3.asm](../../../probes/bios/spec/xsubpch3.asm), [evidence/AE_xsubpch3_msx2.out](../../../evidence/AE_xsubpch3_msx2.out); decoded by [evidence/xsubpch_decode.py](../../../evidence/xsubpch_decode.py)). **The references disagree:** the NMS 8250 does nothing.
 

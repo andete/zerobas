@@ -15,7 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Kept** | BC, HL, IX, IY |
 | **Uses** | `NAMBAS` (`$F922`): the text screen's place in video memory; `LINLEN` (`$F3B0`): the width |
 
-The byte goes to the active page (`ACPAGE`, `$FAF6`). `LINLEN` counts in every mode: above 40 the call takes rows of 80 characters.
+The byte goes to the active page (`ACPAGE`, `$FAF6`). The length of a row is 32 in every mode but SCREEN 0; there it is 80 when `LINLEN` is above 40, and 40 otherwise. `LINLEN` also gives the left margin, in every mode: half of what the row is longer than `LINLEN`.
 
 The place is not checked, so a row or column off the screen writes somewhere else in video memory. In SCREEN 5 and up it writes a byte in the picture. The handbook doesn't list this entry.
 

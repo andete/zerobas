@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 |---|---|
 | **In** | HL: `$F562`, where the parameters are |
 | **Out** | carry: clear. Interrupts are on |
-| **Changed** | all registers |
+| **Changed** | AF, BC, DE, HL and IX |
 
 | address | name | |
 |---|---|---|

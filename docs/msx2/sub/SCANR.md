@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **In** | the current position; DE: how far it may look for a start: 1 when the first dot has to be free, one more for each dot of the border colour that it may skip |
 | **Out** | HL: the number of dots; C: 0 when all of them had the colour of `ATRBYT` already. DE: what is left of the count. Interrupts are on |
 | **Changed** | AF, B, `CLOC` and `CMASK` |
-| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it; `BRDATR` (`$FCB2`): the border colour; `ATRBYT` (`$F3F2`): the colour to fill with |
+| **Uses** | `CLOC` (`$F92A`) and `CMASK` (`$F92C`): the position, as [MAPXYC](MAPXYC.md) sets it; `BRDATR` (`$FCB2`): the border colour; `ATRBYT` (`$F3F2`): the colour to fill with; `ACPAGE` (`$FAF6`): the page |
 
 It first skips dots of the border colour. If that uses up the count in DE, HL is 0 and in SCREEN 5 to 8 nothing changes. X plus DE must stay below 65536: a DE of `$FFFF` finds nothing at all.
 

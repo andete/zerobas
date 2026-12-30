@@ -26,7 +26,7 @@ An MSX2 has SCREEN 0 to 8, and an MSX2+ also SCREEN 10 to 12. SCREEN 0 to 3 are 
 
 Sprite mode 1 shows four sprites on a line, with one colour each. [Mode 2](vdp-and-palette.md#sprites) shows eight, with a colour for each line.
 
-[CHGMOD](../sub/CHGMOD.md) switches to a mode and [CHGMDP](../sub/CHGMDP.md) also resets the palette. They take 0 to 8 and do nothing for other numbers. [SETPAG](../sub/SETPAG.md) shows another page.
+[CHGMOD](../sub/CHGMOD.md) switches to a mode and [CHGMDP](../sub/CHGMDP.md) also resets the palette. They take 0 to 8. With another number the screen stays as it is, but interrupts are switched on, and CHGMDP still resets the palette. [SETPAG](../sub/SETPAG.md) shows another page.
 
 ## SCREEN 10-12
 
@@ -66,7 +66,7 @@ RG25SAV and bit 5 of MODE clear; with bit 5 set (SCREEN 11) they treat the byte 
 - These calls return A = LOGOPR and F as after `and a`; GRPPRT keeps A. GRPPRT draws the 0 pixels in BAKCLR by the same rule.
 - **READC** returns the high nibble of a palette pixel, and **$FF for a YJK pixel**.
 - **SETATR** takes 0-15 and refuses 16 and up with the C-flag set. The main ROM's SETATR takes every value.
-- **SCANR, SCANL**: a pixel has the border colour when it is a palette pixel in BDRATR's low nibble; a YJK pixel never is the
+- **SCANR, SCANL**: a pixel has the border colour when it is a palette pixel in BRDATR's low nibble; a YJK pixel never is the
   border. The run is painted as with LOGOPR 0, whatever LOGOPR holds.
 - **CLS** fills with BAKCLR × 16 + 8.
 - The main ROM's READC, SETC, SCANR, SCANL, GRPPRT and CLS give the same; its SETC does not look at LOGOPR.

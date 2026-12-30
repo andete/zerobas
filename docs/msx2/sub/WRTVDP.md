@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **In** | C: the register, B: the value |
 | **Out** | nothing. Interrupts are on |
 | **Changed** | AF |
-| **Kept** | BC |
+| **Kept** | BC, DE, HL |
 | **Uses** | the copies: registers 0-7 at `$F3DF`, 8-23 at `$FFE7`, and on an MSX2+ 25-27 at `$FFFA` |
 
 The other registers have no copy. Writing register 0 with another bit 0 than before also changes register 9 and the video switch at port `$F7`: that is the bit for digitizing.
@@ -25,7 +25,7 @@ None: C-BIOS gives the same results in every measured case.
 
 ## On the turbo R
 
-On the FS-A1GT and FS-A1ST: WRTVDP's results are the FS-A1WSX's, on both models. What differs is the machine and the timing: $FFF8 = $FF, $FFFD-$FFFE = $F054 (CHGCPU's stack cell), VDP R#16 = $0F as the boot leaves it (so phase 3's case C $10 computes B = $00 and changes $FFEF), JIFFY / INTCNT / SCNCNT and power-on cells ([AE_trall/xwv.out](../../../evidence/AE_trall/xwv.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
+On the FS-A1GT and FS-A1ST: WRTVDP's results are the FS-A1WSX's, on both models. What differs is the machine and the timing: $FFF8 = $FF, $FFFD-$FFFE = $F054 (CHGCPU's stack cell), VDP R#16 = $0F as the boot leaves it, JIFFY / INTCNT / SCNCNT and power-on cells ([AE_trall/xwv.out](../../../evidence/AE_trall/xwv.out); overview: [turbor/remeasured.md](../../turbor/remeasured.md)).
 
 ## Related pages
 

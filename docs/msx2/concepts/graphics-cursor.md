@@ -34,7 +34,6 @@ In SCREEN 2 to 4 all these calls treat the screen as SCREEN 3. For SCREEN 2 and 
 
 ## The bitmap modes' pixel layout
 
-From and the VDP command coordinate system:
 
 | SCREEN | VDP mode | pixels | bits / pixel | byte address of (X, Y) in a page | pixel within the byte | pages (size) |
 |---|---|---|---|---|---|---|
@@ -45,10 +44,10 @@ From and the VDP command coordinate system:
 
 - The VDP commands address VRAM as one coordinate space: X 0-255 or 0-511, **Y 0-1023** across the
   pages (page n starts at Y = 256 n). A screen Y and a page combine into
-  one command Y; whether the BIOS calls add ACPAGE x 256 is unpublished [A].
+  one command Y; the BIOS calls that draw add `ACPAGE` x 256.
 - In SCREEN 5-8, BASIC's VPEEK / VPOKE address is an offset from the active page's start.
 - SCREEN 7 and 8 need 128 KB VRAM.
-- **SCREEN 10-12 (MSX2+) are not in this handbook.** They are SCREEN 8 with bits set in R#25, measured on the FS-A1WSX:
+- **SCREEN 10-12 (MSX2+) are drawn on like SCREEN 8.** They are SCREEN 8 with bits set in R#25, measured on the FS-A1WSX:
   [screen-modes.md](screen-modes.md#screen-10-12).
 
 ## Related pages

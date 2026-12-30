@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **In** | nothing |
 | **Out** | nothing |
 | **Changed** | AF, BC, DE, HL, IX |
-| **Uses** | `NAMBAS` (`$F922`): the text screen's place in video memory; `CNSDFG` (`$F3DE`): function keys on or off |
+| **Uses** | `NAMBAS` (`$F922`): the text screen's place in video memory; `CNSDFG` (`$F3DE`): function keys on or off; `ACPAGE` (`$FAF6`): the page |
 
 It always clears 24 rows, whatever the number of rows on the screen, and does so in a graphics mode too, where the first rows of the picture then get the code of a space. [CLS](CLS.md) is the
 call that clears a screen in any mode.

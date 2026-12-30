@@ -31,9 +31,9 @@ The same cases on the FS-A1GT and FS-A1ST; overview: [turbor/remeasured.md](../.
 
 ## Not measured
 
-- WR-3 / WR-4: which value of bit 7 (if any) skips the start-up screen -- the reset chain (port set by hand, the same
+- Which value of bit 7 (if any) skips the start-up screen -- the reset chain (port set by hand, the same
   bit WRRES sets) showed no difference in the time to reach the cartridge, and the start-up resets bit 7 to 0.
-- WR-8: the power-on value; stack depth and time.
+- The power-on value; stack depth and time.
 - What a HARDWARE reset (the reset button) and a power cycle leave in bit 7 -- the events a reset-status register
   exists to tell apart. Only a soft reset (JP $0000) was measured; the harness has no reset-button or power-cycle
   step inside one run.

@@ -21,7 +21,7 @@ This is a call in the sub-ROM: put its address, `$0189`, in IX and call [EXTROM]
 ## Differences from the reference
 
 - The text on the top line is `C-BIOS` and its version.
-- The function keys are drawn before that text, and the work area at `$FC18`-`$FC3E` is not used.
+- The work area at `$FC18`-`$FC3E` is not used.
 - The registers return other values.
 
 ## On the turbo R
