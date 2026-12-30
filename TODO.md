@@ -33,7 +33,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 ### TIER 5 (4)
 
 - [ ] **D-SLOT0MSX1 — MSX1: RDSLT and WRSLT into page 0 of another subslot of slot 0 hang** -> [D-SLOT0MSX1](todo/open/D-SLOT0MSX1.md) <!-- item:open/D-SLOT0MSX1 -->
-- [ ] **D-BUFINCTLBS — BS over a control key wipes only one of its two places on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
+- [ ] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 

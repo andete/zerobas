@@ -130,9 +130,6 @@ hke_cp:
                 jr      hke_cp
                 ds      $46C8 - $, $00      ; pad up to the $46C8 entry
                 ret                         ; $46C8: a COMMAND.COM-load kernel entry, no body: returns at once
-rnp_ovf:
-                ld      a, 6
-                jp      hdg_raise
 ; k47b2_init -- the transfer loop's cells: HL = the records asked for, the DTA from DOS_DTAPTR, none delivered yet.
 ; Clobbers HL.
 k47b2_init:
@@ -151,11 +148,6 @@ bb_dskrst:
                 ld      (CURDRV_CELL), a    ; drive A
                 ld      hl, DTA_DEFAULT
                 jp      dta_set             ; keeps A = 0 and the `xor a`'s flags
-; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
-hl_plus_dbuf:
-                ld      de,FAT_DBUF
-                add     hl,de
-                ret
 ; fcb_next -- the FCB's record + 1: CR counts modulo 128, its carry goes into EX, +12 and +14 (a device's counts on past any
 ; disk's size: evidence/seqpos_probe.out, NUL). IX = the FCB. Clobbers A.
 fcb_next:
@@ -167,6 +159,14 @@ fcb_next:
                 inc     (ix+12)
                 ret     nz
                 inc     (ix+14)
+                ret
+rnp_ovf:
+                ld      a, 6
+                jp      hdg_raise
+; con_echo -- CONIN's echo of E. A = the character, also for a TAB, after which CONOUT itself answers 0.
+con_echo:
+                call    conout_body
+                ld      a, e
                 ret
 wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 ; IX = this FCB: the body positions itself from it on every call.
@@ -242,16 +242,6 @@ rec_cnt:
 hkd_frestr:
                 ld      ix, $67D0
                 jp      hkd_calbas
-; mls_bl -- B blanks at DE (DE advances; B := 0).
-mls_bl:
-                inc     b
-mbl_lp:
-                dec     b
-                ret     z
-                ld      a,' '
-                ld      (de),a
-                inc     de
-                jr      mbl_lp
 drc_max:
                 ld      a, 128
                 ret
@@ -264,6 +254,15 @@ hkf_prt:
 dac_adr:
                 ld      ix,$5432
                 jp      hkd_calbas
+; drv_1 -- drv_ff's twin (disk/kernel-console.asm) for the calls that read or write a record (fcb_ix): A = 1.
+drv_1:
+                call    drv_chk
+                ret     nc
+                pop     hl
+drv_one:
+                pop     hl
+                ld      a, 1
+                ret
 
 ; --- FAT12 layer (disk/PROVENANCE.md §FAT12 layer) -------------------------
 ; FAT12 on top of the DSKIO sector reader (Microsoft FAT specification, BPB/FAT/directory;
@@ -274,12 +273,12 @@ FAR_PART        defl    4
                 include "far.asm"
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured)
-; $4775 is an entry MSX-DOS calls; the pad before it runs as NOPs into k_477D, so it stays empty.
-; con_echo -- CONIN's echo of E. A = the character, also for a TAB, after which CONOUT itself answers 0.
-con_echo:
-                call    conout_body
-                ld      a, e
+; derr -- A = the pending disk error's code (DISKOP_ERR), Z: none.
+derr:
+                ld      a, (DISKOP_ERR)
+                or      a
                 ret
+; $4775 is an entry MSX-DOS calls; the pad before it runs as NOPs into k_477D, so it stays empty.
                 ds      $477D - $, $00      ; pad up to the $477D entry
 k_477D:
                 jr      wrseq_body          ; $477D: BDOS $15 WRSEQ canonical entry
@@ -301,22 +300,34 @@ bin_cls:
                 jp      hkd_calbas
                 ds      $4793 - $, $00      ; pad up to the $4793 entry
 k_4793:         jp      wrrnd_body          ; $4793: BDOS $22 WRRND canonical entry
-; kr_avail -- k47b2_run's (disk/kernel.asm) first two limits: B := min(B, what the file has left, 512 - RDBLK_BUFPOS).
-kr_avail:
-                call    fcb_left
-                call    z, kr_clip          ; under 64 KB left: n <= it
-                ld      hl, 512
-                ld      de, (RDBLK_BUFPOS)
-                jp      kr_clip_sub
+; key_fresh -- the key of FORMAT's questions and of the swap prompt -> A, no echo: a key the console already holds
+; (MSX-DOS: any output takes a waiting key into the hold), else the keyboard buffer is emptied (KILBUF) and the next
+; key typed is it, as on both references: an earlier key does not say "the diskette is in".
+; Keeps BC, DE, HL. Evidence: evidence/phydrv.out, evidence/AE_fmtkeys.out.
+key_fresh:
+                call    hold_get
+                ret     z
+                call    bios_in
+                call    $0156               ; KILBUF
+; innoe_hold (below) jumps in here.
+dirio_chget:
+                call    $009F               ; CHGET: A := char (no echo, DIRIO contract)
+; the shared exit of the console bodies: page the BIOS back out, keep A.
+dirioin_done:
+; page 0 back from bios_in's frame, the caller's HL under it. AF, BC, DE kept.
+; Evidence: evidence/hole477_probe.py.
+                pop     hl                  ; H = the caller's $A8
+                push    af
+                ld      a, h
+                call    br_p0out_tmpl
+                pop     af
+                ei
+                pop     hl
+                ret
 ; ldi2 -- two LDIs (Cy kept).
 ldi2:
                 ldi
                 ldi
-                ret
-; set_hl_first -- the FCB's +26 (IX), the file's first cluster, := HL.
-set_hl_first:
-                ld      (ix+DOUT_FIRST), l
-                ld      (ix+DOUT_FIRST+1), h
                 ret
                 ds      $47B2 - $, $00      ; pad up to the $47B2 entry
 k_47B2:         jp      k47b2_body          ; $47B2: COMMAND.COM-load kernel veneer
@@ -338,14 +349,16 @@ fcb_first:
                 ld      l, (ix+26)
                 ld      h, (ix+27)
                 ret
-; yr_len -- DE := the days in year 1980 + C (365, 366 when C mod 4 = 0); CF = 0, A = C and 3.
-yr_len:
-                ld      de, 365
-                ld      a, c
-                and     3
-                ret     nz
+; mls_bl -- B blanks at DE (DE advances; B := 0).
+mls_bl:
+                inc     b
+mbl_lp:
+                dec     b
+                ret     z
+                ld      a,' '
+                ld      (de),a
                 inc     de
-                ret
+                jr      mbl_lp
 
                 ds      $47D1 - $, $00      ; pad up to the $47D1 entry
 k_47D1:                                      ; $47D1: BDOS $28 WRZER canonical entry (a veneer: MSX-DOS calls it)
@@ -434,6 +447,16 @@ fx_end:
                 jr      z, fx_errs
                 xor     a                   ; A = 0: write protected
                 jr      fwn_e               ; Cy = 1
+; ed_msg -- prints the string after the call, up to its '$' (as STROUT, the printer echo too), and returns past it. Keeps BC, DE, HL; Cy = 0.
+ed_msg:
+                ex      (sp), hl
+                push    de
+                ex      de, hl
+                call    rp_rom              ; (disk/driver.asm)
+                ex      de, hl              ; past the '$'
+                pop     de
+                ex      (sp), hl
+                ret
 fx_errs:
                 and     ST_NOTRDY + ST_RNF + ST_CRC + ST_LOST
                 jr      z, fx_out           ; A = 0, Cy = 0
@@ -1238,17 +1261,6 @@ fw_refuse:
 fren_refuse:
                 call     clr_f306
                 jp      frm_ff
-abs_ign:
-                ; After Ignore the CF-3300 returns A = $FF, B = 1, C = the code the handler
-                ; was given (bdos_dskio's B / C), DE = the sector, H = 1, L = $FF.
-                ; Evidence: evidence/XE2_ign_stock.out.
-                pop     hl                  ; (the count)
-                pop     de                  ; the sector
-                ld      hl, $01FF
-                ld      ($F306), a          ; dispatcher-flag rule (A = 0 here: the `inc a`
-                                            ; above gave Z); clr_f306 inlined
-                dec     a                   ; A = $FF
-                ret
 ; --- conin_body - the $5445 CONIN canonical entry --------------------------
 ; Contract: disk/docs/bdos/CONIN.md. innoe_body's CHGET, then the echo via conout_body (E = the char, its
 ; ABI); the caller's E is popped back. BC / DE / HL kept.

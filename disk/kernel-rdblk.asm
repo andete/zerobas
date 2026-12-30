@@ -65,6 +65,15 @@ k47b2_xfer:
                 pop     hl
                 ld      (WRBLK_REC), hl
                 ret
+; fdc_read_phys / fdc_write_phys -- one physical sector to / from the buffer HL; fdc_phys the same with the
+; WD2793 command in B (CMD_READ / CMD_WRITE, single record), whose bit 0 is the mark of the second attempt.
+;   in:  D = track, E = side (0/1), C = sector (1..9), IY = the register base (dskio_route), IX = the frame
+;   out: Cy = 0 ok; Cy = 1 error, A = DSKIO error code. HL kept
+; Selects drive A + side + motor, seeks and moves the sector, retrying once via a restore if the first attempt fails
+; (a stale Track register). A drive that is not ready ends a write at once; a read finds out from its own command.
+fdc_write_phys:
+                ld      b, CMD_WRITE
+                jp      fdc_phys
 k47b2_loop:
                 push    de                  ; [the record size] until the loop ends
                 ; A partial record (>= 1 byte already copied) is recovered by comparing RDBLK_CNT (bytes still owed) against
@@ -104,6 +113,11 @@ k47b2_xfer_file:
                 ld      hl, 0
                 ld      (RDBLK_BUFPOS), hl
                 jr      k47b2_xfer_byteloop
+bb_version:
+                ld      hl, $0022           ; MSX-DOS 1 answers version 2.2
+                ld      b, h
+                ld      a, l
+                ret
 k47b2_xfer_eofcheck:
                 ; EOF or chain end, treated alike. A partial record (CNT < RECSIZE: a byte already copied) is zero-padded and counted
                 ; as any record; a clean boundary (CNT == RECSIZE, no bytes copied) is EOF, uncounted.
@@ -141,6 +155,31 @@ dsk_aged:
 k47b2_ok:
                 pop     de
                 xor     a                   ; A = $00: all requested records delivered
+                ret
+; mnt_keep -- fat_mount's first act, the CF-3300's "unchanged" mount. The drive select comes
+; first (DK_FCB_DRV -> dsel_bdos: the swap prompt, which invalidates the image). Then, when
+; IMG_ST bit 0 says the image is loaded and valid (every change of DSK_CURDRV after INIT is a
+; swap prompt that flushes and clears it first; drive B's too) and the last sector command is
+; under 2 s old (dsk_aged, DSKCHG's own rule), no read: the layout is in the current drive's
+; DPB (dpb_w) and Cy = 0. The CF-3300's mount within the window reads
+; nothing; past it, the media sector, then the whole image. Otherwise the image is invalidated
+; (IMG_ST bit 0 := 0) and Cy = 1: fat_mount's full mount, which sets bit 0 again only when it
+; succeeds. A skipped mount issues no sector command, so DSK_STAMP -- and the window -- does
+; not move.
+; The invalidation clears bit 0 only: a dirty image (bit 7) survives into the full mount, which
+; reads the media sector and the geometry and then keeps the image (img_load). The CF-3300's
+; DSKF 10 s after PRINT# read the media sector only, and its CLOSE then wrote the image it had
+; kept; a reload over the dirty image would lose the allocations.
+;   out  Cy = 0 kept (A trashed), Cy = 1 mount in full. Trashes AF, BC, DE, HL.
+mnt_keep:
+                call    dsel_img
+                jr      nc, mk_full
+                call    drv_aged
+                ret     nc                  ; within the window (dsk_aged: 60 interrupts): kept
+mk_full:
+                ld      hl, IMG_ST          ; bit 0 only: a dirty image (bit 7) is
+                res     0, (hl)             ; kept across the full mount (the CF-3300 reads the media
+                scf                         ; sector and keeps it); img_load skips its read then
                 ret
 dke_disk:       db      "Disk ", 0          ; hk_errp's prefix for 66 / 68..70, and fmt_etxt's
 ; k47b2_run: the transfer loop's run copy. A byte at a time would cost ~750 T a byte, ~110 ms of CPU a sector, so every next
@@ -376,7 +415,13 @@ u32_dbl:
                 call    udb_sng             ; DAC := the low word
                 call    $3042
                 jp      $269A               ; DAC += ARG
-
+fw_io:
+                pop     hl
+                pop     hl                  ; [idx][cnt]
+fren_ioerr:
+                call    fren_miss           ; clr_f306, Cy = 1 (A $FF, overwritten)
+                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
+                ret
 ; mk_sng -- DAC as a single. For an integer FRCSNG goes on in page 1, where this ROM is, so that one goes there itself.
 mk_sng:
                 call    num_chk
@@ -391,6 +436,7 @@ mk_sng:
                 ld      hl,FAC
                 set     7,(hl)              ; the sign
                 ret
+
 ; ms_mks / ms_mkd -- H.MKS / H.MKD: the argument as a single through the Math-Pack's FRCSNG ($2FB2), then the
 ; string of its packed bytes. A double is the single with four zero mantissa bytes appended, exact in this BCD
 ; form, so MKD$ widens here instead of calling FRCDBL, whose published address does not hold on every MSX1.
@@ -430,6 +476,27 @@ ms_mkstr:
                 call    $2EF3               ; DSCTMP to it; HL past it
                 ld      (TEMPPT),hl
                 jp      hk_fn_exit
+; ram_room -- the free RAM from the arrays' end (STREND) to the STACK, less 256 B for the caller's own calls: HL = its
+; size (0: none), DE = STREND. Not FRETOP: the stack lies between the arrays and the strings, so FRETOP - 64 would
+; reach over the live stack on a full machine. FORMAT's work area and BLOAD ,S's buffer.
+ram_room:
+                ld      hl,-256
+                add     hl,sp
+                ld      de,(STREND)
+                sbc     hl,de               ; the add's CF (always set: SP > 256) takes one byte more -- harmless
+                ret     nc
+                jp      hl_zero
+; mfl_rec -- FIELD (disk/kernel-console.asm): HL = a block -> HL = its record.
+mfl_rec:
+                ld      de,4
+                add     hl,de
+                ld      a,(hl)
+                cp      9                   ; a drive is 0 to 8
+                ccf
+                jr      c,fc_if_cy          ; a device's file has no record: Illegal function call
+                inc     de                  ; 9 - 4
+                add     hl,de
+                ret
 
 ; --- hk_field: FIELD's body, run in the disk ROM -----------------------------
 ; disk/docs/hooks/H.DSKF.md for the hook.
@@ -449,17 +516,6 @@ ms_mkstr:
 ; No FIELD layout is known here: the layout is the variable descriptor's, which is main's, so nothing is
 ; hand-mirrored in this ROM.
 
-; mfl_rec -- FIELD (disk/kernel-console.asm): HL = a block -> HL = its record.
-mfl_rec:
-                ld      de,4
-                add     hl,de
-                ld      a,(hl)
-                cp      9                   ; a drive is 0 to 8
-                ccf
-                jr      c,fc_if_cy          ; a device's file has no record: Illegal function call
-                inc     de                  ; 9 - 4
-                add     hl,de
-                ret
 
 ; ms_cvi / ms_cvs / ms_cvd -- H.CVI / H.CVS / H.CVD. Contract: disk/docs/hooks/H.CVI.md, H.CVS.md, H.CVD.md.
 ; As the NMS 1200's, $2F08 moves the bytes into DAC by VALTYP (an integer to DAC+2).
@@ -618,6 +674,35 @@ dsb_nl:
                 ld      hl, dsl_text_nl
                 call    fmt_pr
                 scf
+                ret
+; $5454 is the canonical BDOS $06 DIRIO entry (BDOS $02 CONOUT comes in at $53A7). Output through it is raw: the
+; console column ($F237) is left alone whatever C and $F306 hold, for the DOS's DIRIO calls and for direct callers
+; such as the early sign-on alike (evidence/C54_run.out). Output through conout_body gets the console checks, the
+; printer echo, TAB expansion and the column count.
+; The caller's AF is pushed first, before anything touches flags: callers rely on their entry
+; flags surviving the call (the kernel path tests them for line-wrap bookkeeping).
+; dirio54 -- the $5454 entry: E = $FF reads a key (or 0) without waiting, echo or a ^C check, for every
+; caller and whatever C holds, as on the references; any other E is written raw (conout_dirio_out).
+; BDOS $02 at $53A7 still prints $FF.
+; Evidence: evidence/DIRIO54_run.out.
+c54_in:
+                pop     af
+; DIRIO's input. Non-blocking read: CHSNS ($009C); if a key is queued, CHGET ($009F) it (no echo, per the
+; published DIRIO contract) and return A=char; else A=$00. B/C/D/E survive (§5.3); HL is
+; overwritten by the kernel's own exit mirror regardless (§5.2).
+; CLEAN-ROOM: published DIRIO contract (map.grauw.nl) + CHSNS ($009C, the same
+; documented MSX BIOS class as CHGET/CHPUT already used here); no oracle bytes.
+                call    const_body          ; a waiting key into an empty hold; A = 0, Z: none held
+                ret     z
+                                            ; the held key, the hold emptied
+; hold_get -- the console's held key (const_body, disk/runtime.asm): Z: A = the key, the hold emptied; NZ: none
+; held (A clobbered). Other registers kept.
+hold_get:
+                ld      a, (HOLD_F)
+                inc     a                   ; $FF -> 0
+                ret     nz
+                ld      (HOLD_F), a
+                ld      a, (HOLD_K)
                 ret
 
 ; The conversion and verb hooks, those the CF-3300's disk ROM claims (black box),

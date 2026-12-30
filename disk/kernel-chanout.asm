@@ -459,7 +459,14 @@ msi_z:
 msi_out:
                 ld      iy,8
                 jr      ch_dropall
-
+; fmt_tail: the fill after the ninth sector, to the index and past it (768 x $4E).
+fmt_tail:
+                db      0, $4E, 0, $4E, 0, $4E
+; g_adr -- HL = our RAM: the copy of the driver's cells. Clobbers AF, BC.
+g_adr:
+                call    k402d_body          ; A = our slot
+                call    sw_adr
+                jp      hl_at
 ; ms_baku -- H.BAKU, a byte given back. Contract: disk/docs/hooks/H.BAKU.md (held at +3; the return to
 ; $6E41 is written over the hook's return address). BC, DE kept; HL = the held byte's cell.
 ms_baku:
@@ -472,6 +479,7 @@ ms_baku:
                 ld      (ix+0),$41
                 ld      (ix+1),$6E          ; $6E41
                 ret
+
 
 ; ms_ntfl -- H.NTFL, a close. Contract: disk/docs/hooks/H.NTFL.md.
 ms_ntfl:

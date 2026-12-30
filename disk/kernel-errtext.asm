@@ -4,54 +4,7 @@
 ; The disk error texts, H.RUNC, the RANDOM chain walk and the kernel stub entries.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
-; ms_pard -- H.PARD, a name's device prefix. Contract: disk/docs/hooks/H.PARD.md. A drive prefix drops BASIC's
-; return word, so its own device parse and H.NODE are skipped; out A = the drive (1, 2), E two less. Any other
-; name returns plainly, A = its second character with the flags of a compare with ':'. A disk name in BSAVE or
-; BLOAD also sends the statement back to bsv_go after the name (mpd_div).
-ms_pard:
-                ld      a,e
-                cp      2
-                jp      c,mpd_ret
-                call    drv_pfx
-                jp      nz,mpd_ret
-                push    af
-                call    mpd_div
-                pop     af
-                dec     e
-                dec     e
-                jp      ms_iy2
 
-; --- hk_errp: the disk error texts 60..71, on any BASIC (oracle: evidence/AE_errtexts_vg.out) ---
-; Contract and texts: disk/docs/hooks/H.ERRP.md. The text goes into the end of BASIC's line buffer, where the
-; originals have it, and BASIC prints it: E = 1, HL at the 0 in front of it (BASIC skips E strings first).
-; The prefix is chosen by range, the suffix is the (code - 60)-th 0-terminated string of dke_txt.
-; Evidence: disk/docs/hooks/H.ERRP.md.
-hk_errp:
-                ld      a, e
-                sub     60
-                cp      12
-                ret     nc                  ; not 60..71: BASIC prints its own
-                inc     a
-                ld      b, a                ; 1..12
-                ld      de, BUF + $A6
-                xor     a
-                ld      (de), a
-                inc     de
-                ld      a, b
-                ld      hl, dke_bad
-                cp      5
-                jr      c, hke_pre          ; 60..63 "Bad "
-                ld      hl, dke_file
-                cp      7
-                jr      c, hke_pre          ; 64..65 "File "
-                ld      hl, dke_disk
-                and     3
-                jr      z, hke_txt          ; 67 / 71: the text alone
-hke_pre:
-                call    hke_cp              ; the prefix (66 / 68..70: "Disk ")
-hke_txt:
-                ld      hl, dke_txt
-                jr      hke_skip
 hke_skp1:
                 ld      a, (hl)
                 inc     hl
@@ -230,8 +183,18 @@ hkd_drvb:                                   ; E is a byte
                 cp      e                   ; (2 is B:, the swap prompt; 1 drive with CTRL held at power-on)
                 ld      a, 62               ; Bad drive name
                 jr      c, hkd_raise
+hdb_set:
                 ld      a, e
                 ld      (DK_FCB_DRV), a
+                ret
+; hl_neg -- HL := -HL; A = H, the flags of the last borrow.
+hl_neg:
+                xor     a
+                sub     l
+                ld      l, a
+                sbc     a, a
+                sub     h
+                ld      h, a
                 ret
 ; hkd_dse -- hkd_ds, and the statement has to end behind it: DSKO$ writes nothing otherwise.
 hkd_dse:
@@ -242,13 +205,6 @@ hkd_end:
                 call    at_end
                 ret     z
                 jr      hkd_syn
-; at_end -- Z: the statement ends at HL (blanks skipped), A = 0 or `:`. Keeps BC and DE.
-at_end:
-                call    skip_sp
-                or      a
-                ret     z
-                cp      ':'
-                ret
 ; hkd_xfr -- after DSKI$'s or DSKO$'s transfer, CF = failed: no error by itself, whatever went wrong (no such
 ; sector, a wrong checksum, a protected disk), as on the original machines. Only a disk that cannot be read at
 ; all is one: the FAT's first sector is tried, into the data buffer, as the program's own is not to change.
@@ -264,16 +220,6 @@ hkd_syn:
                 ld      a, 2                ; Syntax error
 hkd_raise:
                 jp      hk_err_exit
-; ms_getp -- H.GETP. Contract: disk/docs/hooks/H.GETP.md.
-ms_getp:
-                dec     hl
-                dec     hl
-                dec     hl
-                dec     hl
-                ld      a,(hl)
-                and     a                   ; Z = not open, CF clear: the flags the reference leaves
-                ld      iy,4
-                jp      ch_drop
 ; ms_mki -- H.MKI. Contract: disk/docs/hooks/H.MKI.md. BASIC hands the argument unconverted (DAC / VALTYP). A single or
 ; a double is cut toward zero by BASIC's address conversion, which takes -32768 to 65535: the number goes in negative,
 ; and as a single, whose digits are not rounded.
@@ -295,6 +241,25 @@ ms_mki:
                 jp      p,hkmi_store
                 ld      a,6                 ; 32768: Overflow
                 jr      hkd_raise
+; kr_avail -- k47b2_run's (disk/kernel.asm) first two limits: B := min(B, what the file has left, 512 - RDBLK_BUFPOS).
+kr_avail:
+                call    fcb_left
+                call    z, kr_clip          ; under 64 KB left: n <= it
+                ld      hl, 512
+                ld      de, (RDBLK_BUFPOS)
+                jp      kr_clip_sub
+; login_body -- BDOS $18 LOGIN: the online-drive bitmap, a 1 for each of DRVCNT drives; B = 0 is part of the answer.
+login_body:
+                ld      a, (DRVCNT)
+                ld      b, a
+                xor     a
+lgn_lp:
+                scf
+                rla
+                djnz    lgn_lp
+                ld      h, b
+                ld      l, a
+                ret
 hkmi_store:
                 ld      (FAC+2),hl          ; low byte first: MKI$'s packed form, at DAC+2 as an integer
                 ld      c,2
@@ -398,6 +363,15 @@ dw_out:                                     ; BC = the bytes to send, HL = the a
                 pop     hl
 dw_done:
                 jp      clr_f306            ; A 0, $F306 0
+; ed_at -- HL := ED_LINE + B.
+ed_at:
+                ld      a, b
+                add     a, low ED_LINE
+                ld      l, a
+                adc     a, high ED_LINE
+                sub     l
+                ld      h, a
+                ret
 ; dw_chk -- IX := DE. A file: on to fcb_drv, back to the body. A device: the body's return is dropped and
 ; the entry's own step runs next, its caller's caller waiting.
 dw_chk:
@@ -475,39 +449,6 @@ dsel_keep:
                 push    bc
                 call    dsel_bdos
                 jp      dbf_out             ; pop bc / de / hl, ret
-; (BSAVE and BLOAD's H.PARD divert, disk/kernel-binio.asm.)
-; mpd_div -- A = the drive. When BASIC's slot 3 is the word BSAVE's or BLOAD's name parse returns to (the call,
-; not the statement: a THEN clause or a nested call is told apart as on the reference), it := BSV_STUB, a CALLF
-; to bsv_go. Called from ms_pard with one word pushed (so the handler's entry SP is 8 above this routine's
-; after its two pushes). HL, DE kept.
-; Evidence: evidence/AE_pardret_ref.out, evidence/AE_pardcaller_ref.out.
-mpd_div:
-                push    hl
-                push    de
-                ld      (BSV_DRV),a         ; the drive, for bin_open
-                ld      l,2+8+6+1           ; the handler's entry SP, the inter-slot frame, slots 0..2, high byte
-                call    cf_at
-                cp      HO_BSAVE_RET >> 8   ; BLOAD's word has the same high byte
-                jr      nz,mdv_out
-                dec     hl
-                ld      a,(hl)
-                sub     HO_BLOAD_RET & $FF  ; BLOAD: 0
-                jr      z,mdv_ok
-                cp      (HO_BSAVE_RET - HO_BLOAD_RET) & $FF
-                jr      nz,mdv_out          ; BSAVE: $CC, bit 7 set and bits 0, 1 (,R ,S) clear
-mdv_ok:
-                ld      (BSV_VERB),a
-                ld      de,BSV_STUB
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                ex      de,hl
-                ld      de,bsv_go
-                call    install_hook        ; RST 30h / this ROM's slot / bsv_go / RET
-mdv_out:
-                pop     de
-                pop     hl
-                ret
 ; mtoff_all -- $4029: MTOFF ($401F) in the slot of each of the four interfaces in DRVTBL ($FB21: two bytes each, the
 ; number of drives and the slot), as on every reference. Out: A = 0, HL = $FB29. Evidence: disk/docs/fixed/4029.md.
 mtoff_all:
@@ -528,6 +469,7 @@ mta_lp:
                 sub     $29
                 jr      nz, mta_lp
                 ret
+; (BSAVE and BLOAD's H.PARD divert, disk/kernel-binio.asm.)
 
 FAR_PART        defl    8
                 include "far.asm"
@@ -570,19 +512,22 @@ ef_none:        xor     a
                 pop     hl
                 pop     bc
                 ret
-; cc_chk -- INNOE ($08) and CONIN ($01) take a Ctrl-C as BUFIN does, on the CF-3300 under MSX-DOS and through
-; $F37D from BASIC alike: `^C` and the warm boot, or BASIC's prompt without an echo (cc_break's two arms below).
-; Any other key goes back to the caller. DIRIN ($07) returns a Ctrl-C as a key.
-; Evidence: evidence/AE_dosctlc_fns.out, evidence/AE_basctlc_fns.out.
-cc_chk:
-                call    con_sw
-                jp      z, innoe_body       ; Ctrl-P / Ctrl-N: the echo switched, the next key
-                                            ; (disk/kernel-console.asm)
-; cc_chk's end (disk/runtime.asm): a Ctrl-C breaks, any other key goes back.
-cc_brk:
-                cp      $03
-                ret     nz
-                jp      cc_break
+; ms_pard -- H.PARD, a name's device prefix. Contract: disk/docs/hooks/H.PARD.md. A drive prefix drops BASIC's
+; return word, so its own device parse and H.NODE are skipped; out A = the drive (1, 2), E two less. Any other
+; name returns plainly, A = its second character with the flags of a compare with ':'. A disk name in BSAVE or
+; BLOAD also sends the statement back to bsv_go after the name (mpd_div).
+ms_pard:
+                ld      a,e
+                cp      2
+                jr      c,mpd_ret
+                call    drv_pfx
+                jr      nz,mpd_ret
+                push    af
+                call    mpd_div
+                pop     af
+                dec     e
+                dec     e
+                jp      ms_iy2
 ; BUFIN's line editor's helpers (conin_line_body, disk/kernel-dirsearch.asm).
 ; ed_erase1 -- the line's last character un-echoed and dropped, both bytes of a graphic one. Cy = 1: the line is empty.
 ; Keeps C, DE, HL.
@@ -591,10 +536,17 @@ ed_erase1:
                 or      a
                 scf
                 ret     z
-                dec     b
-                jr      z, ee_wipe
                 push    hl
                 call    ed_at
+                dec     hl
+                ld      a, (hl)
+                cp      9                   ; a TAB: one place only (the originals go back to the column before it)
+                jr      z, ee_char
+                cp      32
+                call    c, ee_wipe          ; a control key: the `^` has a place too
+ee_char:
+                dec     b
+                jr      z, ee_one
                 dec     hl
                 ld      a, (hl)
                 dec     a
@@ -605,19 +557,6 @@ ee_one:
 ee_wipe:
                 call    ed_msg
                 db      8, " ", 8, "$"
-                ret
-; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
-; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
-; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
-dout_slot0:
-                ld      hl, (DRVTBL + 1)
-                ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
-                ld      a, (DRVCNT)
-                dec     a
-                jr      nz, dso_add
-                ld      de, CTRL_HIMEM - CTRL_TOP + 62 - 37
-dso_add:
-                add     hl, de
                 ret
 ; dos_env_off -- BASIC starts: $F368 / $F36B a RET, the address kept, as the CF-3300 leaves them (their bodies lie in RAM BASIC may
 ; take with CLEAR); install_dos_env makes them JPs for MSX-DOS. BASIC also writes over the part of the page-0 routines that calls
@@ -699,6 +638,20 @@ dskchg_body:
 ; dskchg_body's answer.
                 jp      c, dc_unk           ; "unknown": the DPB refreshed, B = 0
                 ld      a, (DSK_CURDRV)     ; A = the drive, as both references; Cy = 0
+                ret
+; wzp_seed -- the end of every WRBLK with HL = 0 (wrblk_zero_path, disk/kernel.asm), grow, hold or shrink:
+; the FCB's cluster cache +28/+29 := its first
+; cluster, +30/+31 := 0, as the VG-8020 + NMS 1200 and the CF-3300 both leave it (measured). WRBLK_CURSEC := $FFFF, so
+; wrblk_fcb_keep keeps its hands off +28..+31 (a grow's positioning set it). IX = the FCB. Clobbers A, HL.
+wzp_seed:
+                ld      hl, $FFFF
+                ld      (WRBLK_CURSEC), hl
+                call    fcb_first
+wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 -- fopen's too)
+                call    set_c28
+                xor     a
+                ld      (ix+30), a
+                ld      (ix+31), a
                 ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
@@ -914,6 +867,13 @@ k47b2_at:
                 call    set_c28
                 ex      de, hl
                 jr      set_c30
+; at_end -- Z: the statement ends at HL (blanks skipped), A = 0 or `:`. Keeps BC and DE.
+at_end:
+                call    skip_sp
+                or      a
+                ret     z
+                cp      ':'
+                ret
 ; fcb_clear_tail -- FMAKE's FCB +14..31 := 0, the record size too (as both references; FILES.md R-BF-MAKE2).
 ; WRBLK positions from +28/+30 (wrblk_seek), so an FCB reused for a new file would otherwise walk the old
 ; file's clusters.
@@ -1027,14 +987,6 @@ rd_chk:
                 ret     z
 msn_fail_x:
                 jp      msn_fail
-; WRBLK's exits (disk/kernel-wrblk.asm): an I/O error answers A = 2; every exit returns HL = the requested count.
-wrblk_ioerr:
-wrblk_ioerr2:
-                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
-wrblk_fin_req:
-                ld      hl, (WRBLK_REQ)     ; (= 0 on the zero path)
-wrblk_finish:                              ; shared tail: dispatcher-flag rule, A / HL preserved
-                jp      rrnd_finish         ; clr_f306 touches only A / F / $F306, so HL needs no push / pop
 ; dnb_line -- CON's next line into FAT_MBUF, as BUFIN reads it (conin_line_body: echo, BS, ^U, ^C), at most 125
 ; keys, then an LF stored after the CR (dnb echoes it when it is delivered): +1 = keys + 2. Out: E = 0,
 ; HL = WRBLK_REC, its low byte 0 (the index in the line).
@@ -1124,20 +1076,6 @@ rnp_flt:
 ; --- the RANDOM record engine's chain walk (own code) ---
 ; IX = the channel's row.
 
-rsm_rd:
-                ld      (DIR_TAG), a
-                ld      a, (DSK_CURDRV)
-                ld      (DIR_TAG + 1), a    ; its drive
-                ld      hl, FAT_MBUF
-                call    read_sector
-                ret     nc
-; dtag_clr -- FAT_MBUF holds no disk sector any more (DIR_TAG := $FF). Keeps every register and flag.
-dtag_clr:
-                push    hl
-                ld      hl, DIR_TAG
-                ld      (hl), $FF
-                pop     hl
-                ret
 ; dskio_phy -- the $4010 DSKIO entry, and H.PHYD's through it: dskio_ext, then the registers the CF-3300's DSKIO
 ; leaves (the VG-8020's NMS 1200 the same but C $32 on a good transfer). DE = the entry A / F; a good transfer A 0,
 ; F $42, B 0, C $3C; a failure C 0, B the sectors not transferred, and F (and for a write past the disk B) by the
@@ -1175,11 +1113,6 @@ dp_hl:
                 ld      h, a
                 pop     af
                 ret
-bb_version:
-                ld      hl, $0022           ; MSX-DOS 1 answers version 2.2
-                ld      b, h
-                ld      a, l
-                ret
 ; rnd_parse -- the record number of PUT and GET, as the references take it. An integer is a word without a sign (-1 is
 ; 65535). A single or a double may not be negative; its multiple of 65536 and the rest are taken apart, and the rest
 ; becomes a whole number as an address does: 1.9 is 1, 1.9999999 is 2 (six digits), 32768.5 is 32769 and 65535.1 is 0.
@@ -1193,6 +1126,41 @@ rnd_parse:
                 jr      nc, rnp_flt
                 ld      hl, (FAC+2)
                 ld      de, 0
+                ret
+; stamp_now -- the moment a write is stamped with: DE := the FAT date word, HL := the time word (hour << 11 |
+; minute << 5 | second / 2; 0 without a clock). Trashes AF, BC.
+stamp_now:
+                call    gtime_body          ; H = hour, L = minute, D = second
+                ld      a, l
+                add     a, a
+                add     a, a
+                ld      l, a                ; hour << 8 | minute << 2
+                add     hl, hl
+                add     hl, hl
+                add     hl, hl
+                srl     d
+                ld      a, l
+                or      d
+                ld      l, a
+                push    hl
+                call    date_fat_word
+                pop     hl
+                ret
+; rnd_rec -- HL = the channel's RECORD, its block's +9 (FCH_HDRSZ): where the CF-3300
+; keeps it and where FIELD points a variable's descriptor. IX = the row (dout_blk
+; finds the block through FILTAB). Clobbers nothing else.
+rnd_rec:
+                call    dout_pos            ; HL = block+6
+                jp      hl_3                ; block+9
+; sw_put -- our SLTWRK page-1 entry := DE (A = our slot byte, F000SSPP). The decline at N > NMAX
+; writes it too, as the CF-3300 does.
+sw_put:
+                call    sw_adr
+; st_de -- (HL) := DE, HL += 1 (at D). sw_put's tail; other callers share it.
+st_de:
+                ld      (hl), e
+                inc     hl
+                ld      (hl), d
                 ret
 ; skip_sp -- HL past the blanks at it; A = the first other character (NAME's `AS`, COPY's
 ; `TO`, FILES).
@@ -1210,21 +1178,18 @@ di_get:
 dig_x:
                 di
                 ret
-; init_dev -- INIT: our drives counted (drv_find), DRVTBL and DRVINT emptied behind our entry, and DEVICE = 1, as the
-; references: a later disk ROM adds its drives, puts the H.TIMI it finds at DRVINT + 3 * DEVICE and counts DEVICE up.
-; Each one takes bytes below HIMEM, 50 on the references (8 of its own and a DPB per drive) and 62 for this ROM as the
-; later one (guest.asm): $F119-$F194 has room for two.
-; Evidence: evidence/fardrive_calls.out. Out: HL = 0.
-init_dev:
-                call    drv_find
-                ld      hl, DRVTBL_S + 2
-                xor     a
-                ld      bc, 17
-                call    fill
-                inc     a
-                ld      (DEVICE), a
-hl_zero:
-                ld      hl, 0
+; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
+; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
+; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
+dout_slot0:
+                ld      hl, (DRVTBL + 1)
+                ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
+                ld      a, (DRVCNT)
+                dec     a
+                jr      nz, dso_add
+                ld      de, CTRL_HIMEM - CTRL_TOP + 62 - 37
+dso_add:
+                add     hl, de
                 ret
                 ds      $782B - $, $00
 ; --- contract bodies (stubs; filled in milestone 4; added as each veneer lands) ---

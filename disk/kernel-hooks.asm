@@ -59,16 +59,6 @@ lr_abs:
                 dec     hl
                 ld      (SAVSTK), hl
                 ret
-; ed_msg -- prints the string after the call, up to its '$' (as STROUT, the printer echo too), and returns past it. Keeps BC, DE, HL; Cy = 0.
-ed_msg:
-                ex      (sp), hl
-                push    de
-                ex      de, hl
-                call    rp_rom              ; (disk/driver.asm)
-                ex      de, hl              ; past the '$'
-                pop     de
-                ex      (sp), hl
-                ret
 ; --- sltwrk_pub: our SLTWRK entry, then INIT ---
 ; CLEAN-ROOM: SLTWRK ($FD09, MSX2 TH work area: 2 B per primary x secondary slot x page) and the value
 ; the references keep in their own page-1 entry, read as RAM cells only (evidence/AE_wasize_ref.out,
@@ -244,22 +234,6 @@ drv_sw:
                 ld      (de), a
                 inc     l                   ; NZ
                 ret
-; sw_adr -- HL = SLTWRK's word for page 1 of slot A. Clobbers AF.
-sw_adr:
-                ld      l, a
-                and     $03
-                rrca
-                rrca
-                rrca                        ; PP * 32
-                ld      h, a
-                ld      a, l
-                and     $0C
-                add     a, a                ; SS * 8
-                or      h
-                add     a, low (SLTWRK + 2) ; + page 1's word
-                ld      l, a
-                ld      h, high SLTWRK
-                ret
 
 ; The FAT12 engine, assembled here and nowhere else. disk/fat.asm keeps only the BDOS-specific
 ; half and the trampolines, which resolve to these labels by name.
@@ -381,16 +355,6 @@ rd_blk:
                 call    k47b2_body
                 pop     ix
                 ret
-; ram_room -- the free RAM from the arrays' end (STREND) to the STACK, less 256 B for the caller's own calls: HL = its
-; size (0: none), DE = STREND. Not FRETOP: the stack lies between the arrays and the strings, so FRETOP - 64 would
-; reach over the live stack on a full machine. FORMAT's work area and BLOAD ,S's buffer.
-ram_room:
-                ld      hl,-256
-                add     hl,sp
-                ld      de,(STREND)
-                sbc     hl,de               ; the add's CF (always set: SP > 256) takes one byte more -- harmless
-                ret     nc
-                jp      hl_zero
 ; --- hk_kill: KILL's body, run in the disk ROM (disk/docs/hooks/H.KILL.md) ---
 ; Main's ex_kill hands the cursor over and decodes the status; the body is here.
 ;
@@ -417,6 +381,109 @@ hk_kill:
                 call    fdel_body           ; every match: A = 0 deleted, $FF none, 2 an I/O error
                 inc     a                   ; -> 1 / 0 / 3
                 jr      hkn_fcb
+rsm_rd:
+                ld      (DIR_TAG), a
+                ld      a, (DSK_CURDRV)
+                ld      (DIR_TAG + 1), a    ; its drive
+                ld      hl, FAT_MBUF
+                call    read_sector
+                ret     nc
+; dtag_clr -- FAT_MBUF holds no disk sector any more (DIR_TAG := $FF). Keeps every register and flag.
+dtag_clr:
+                push    hl
+                ld      hl, DIR_TAG
+                ld      (hl), $FF
+                pop     hl
+                ret
+; --- hk_name: NAME's body, run in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.NAME.md) ---
+;
+;   in   TEMP2 = the statement cursor, just past the NAME token
+;   out  A = the disposition, decoded by hkn_done; CF = 1 (claimed)
+;
+; NAME's outcomes are KILL's three (0 not found, 1 done, 2 mount / I-O), decoded by hkn_done;
+; the missing `AS` is Syntax error.
+;
+; `AS` is read straight from the program text (RAM, always mapped), so no call-back.
+hk_name:
+                call    fb_fname            ; the old name; HL past it
+                call    hkn_closed          ; an open old file is 64, before `AS` and the new name are read
+                push    hl                  ; hkn_done's slot (the new name's start goes in at AS)
+                call    skip_as             ; `AS`, blanks before it skipped
+                jr      nz,hkn_noas
+                ex      (sp),hl             ; the new name's text starts here: into the slot
+                call    fat_mount
+                jr      c,hkn_io            ; no disk / bad BPB
+                call    ff_name             ; locate the old file
+                jp      c,hkn_nf
+                ; The rename is the kernel's FREN, as the CF-3300's NAME enters SFIRST and then FREN
+                ; (evidence/AE_basdup.out). Its FCB is the name's block, as there: the old name, and the new one 16
+                ; bytes on, in upper case as the entries are (evidence/diskbasic_cells_ref.out).
+                pop     hl                  ; the new name's text
+                ld      de,NAM_NEW
+                call    nm_swap
+                call    fb_fname            ; -> DISK_FCB_NAME (may raise); HL past it
+                push    hl                  ; hkn_done's slot
+                ld      de,NAM_NEW
+                call    nm_swap             ; the old name back, the new one at NAM_NEW
+                ld      hl,NAM_NEW+1
+                ld      d,h
+                ld      e,l
+                call    cpy_up11
+                ld      hl,DISK_FCB_NAME-1
+                ld      a,(NAM_NEW)         ; the new name's drive: none typed (0), or the old one's
+                or      a
+                jr      z,hkn_same
+                ld      c,(hl)
+                call    same_drv
+                ld      a,71                ; Rename across disk
+                jp      nz,hnd_raise
+hkn_same:
+                ex      de,hl               ; DE = the FCB
+                call    fren_wild           ; A 0 renamed; $FF Cy none, $FF NC the new name exists; 2 I/O
+                ld      b,a
+                sbc     a,a
+                ld      c,a                 ; C = $FF: Cy
+                inc     b
+                ld      a,b                 ; 1 renamed, 3 an I/O error, 0 $FF
+                jr      nz,hkn_fcb
+                ; A new name that already exists is 65 `File already exists` (CF-3300).
+                ; Evidence: evidence/t6enum_b8_zb.out.
+                inc     c
+                jr      nz,hkn_exists
+                                            ; A = 0: none renamed (a hidden file FREN skips): File not found
+hkn_fcb:                                    ; A = FDEL's / FREN's answer + 1
+                cp      3
+                jr      nz,hkn_done
+hkn_io:
+                ld      a,2                 ; mount / I-O -> the mapped disk code
+                jr      hkn_done
+; fmt_etxt -- what the dialogue says about DSKFMT's error A: HL = the text. A drive's error in Disk BASIC's words (hk_errp).
+; Clobbers AF, BC, DE. Evidence: evidence/diskphys_probe.py.
+fmt_etxt:
+                cp      12
+                ld      hl,fmt_t_parm
+                ret     z
+                ld      hl,fmt_t_mem
+                ret     nc                  ; 14
+                call    dc_fail             ; C = 68..70
+                ld      e,c
+                call    hk_errp             ; HL = the 0 in front of the text
+                inc     hl
+                ret
+; hkn_closed -- KILL's, NAME's and COPY's look at the file they start from, right behind its name: 64 when an open file has the name,
+; or matches it, in any mode. No disk is read for it, so it comes before 70 as well, as on the original machines. HL kept.
+; Evidence: evidence/openfile_probe.out.
+hkn_closed:
+                push    hl
+                call    hkk_open_check
+                pop     hl
+                ret     nc
+hkn_open:
+                ld      a,64                ; `File still open`
+                db      $01                 ; ld bc,nn: skips the next load (BC is dead to hk_err_exit)
+hkn_exists:
+                ld      a,65                ; `File already exists`
+                jr      hnd_raise           ; not through DISKOP_ERR: that cell holds a disk's own failure
 
 
 

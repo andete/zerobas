@@ -6,82 +6,6 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 
-; --- hk_name: NAME's body, run in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.NAME.md) ---
-;
-;   in   TEMP2 = the statement cursor, just past the NAME token
-;   out  A = the disposition, decoded by hkn_done; CF = 1 (claimed)
-;
-; NAME's outcomes are KILL's three (0 not found, 1 done, 2 mount / I-O), decoded by hkn_done;
-; the missing `AS` is Syntax error.
-;
-; `AS` is read straight from the program text (RAM, always mapped), so no call-back.
-hk_name:
-                call    fb_fname            ; the old name; HL past it
-                call    hkn_closed          ; an open old file is 64, before `AS` and the new name are read
-                push    hl                  ; hkn_done's slot (the new name's start goes in at AS)
-                call    skip_as             ; `AS`, blanks before it skipped
-                jr      nz,hkn_noas
-                ex      (sp),hl             ; the new name's text starts here: into the slot
-                call    fat_mount
-                jr      c,hkn_io            ; no disk / bad BPB
-                call    ff_name             ; locate the old file
-                jp      c,hkn_nf
-                ; The rename is the kernel's FREN, as the CF-3300's NAME enters SFIRST and then FREN
-                ; (evidence/AE_basdup.out). Its FCB is the name's block, as there: the old name, and the new one 16
-                ; bytes on, in upper case as the entries are (evidence/diskbasic_cells_ref.out).
-                pop     hl                  ; the new name's text
-                ld      de,NAM_NEW
-                call    nm_swap
-                call    fb_fname            ; -> DISK_FCB_NAME (may raise); HL past it
-                push    hl                  ; hkn_done's slot
-                ld      de,NAM_NEW
-                call    nm_swap             ; the old name back, the new one at NAM_NEW
-                ld      hl,NAM_NEW+1
-                ld      d,h
-                ld      e,l
-                call    cpy_up11
-                ld      hl,DISK_FCB_NAME-1
-                ld      a,(NAM_NEW)         ; the new name's drive: none typed (0), or the old one's
-                or      a
-                jr      z,hkn_same
-                ld      c,(hl)
-                call    same_drv
-                ld      a,71                ; Rename across disk
-                jp      nz,hnd_raise
-hkn_same:
-                ex      de,hl               ; DE = the FCB
-                call    fren_wild           ; A 0 renamed; $FF Cy none, $FF NC the new name exists; 2 I/O
-                ld      b,a
-                sbc     a,a
-                ld      c,a                 ; C = $FF: Cy
-                inc     b
-                ld      a,b                 ; 1 renamed, 3 an I/O error, 0 $FF
-                jr      nz,hkn_fcb
-                ; A new name that already exists is 65 `File already exists` (CF-3300).
-                ; Evidence: evidence/t6enum_b8_zb.out.
-                inc     c
-                jr      nz,hkn_exists
-                                            ; A = 0: none renamed (a hidden file FREN skips): File not found
-hkn_fcb:                                    ; A = FDEL's / FREN's answer + 1
-                cp      3
-                jr      nz,hkn_done
-hkn_io:
-                ld      a,2                 ; mount / I-O -> the mapped disk code
-                jr      hkn_done
-; hkn_closed -- KILL's, NAME's and COPY's look at the file they start from, right behind its name: 64 when an open file has the name,
-; or matches it, in any mode. No disk is read for it, so it comes before 70 as well, as on the original machines. HL kept.
-; Evidence: evidence/openfile_probe.out.
-hkn_closed:
-                push    hl
-                call    hkk_open_check
-                pop     hl
-                ret     nc
-hkn_open:
-                ld      a,64                ; `File still open`
-                db      $01                 ; ld bc,nn: skips the next load (BC is dead to hk_err_exit)
-hkn_exists:
-                ld      a,65                ; `File already exists`
-                jr      hnd_raise           ; not through DISKOP_ERR: that cell holds a disk's own failure
 hkn_noas:
                 ; With no `AS` the CF-3300 looks the old name up first: missing is 53, present is 2.
 ; hk_srcfind is that lookup, shared with COPY's no-TO path.
@@ -127,11 +51,6 @@ hkc_to:
                 push    hl
                 call    hkc_body            ; A = 0/1/2/3
                 jr      hkc_done
-; derr -- A = the pending disk error's code (DISKOP_ERR), Z: none.
-derr:
-                ld      a, (DISKOP_ERR)
-                or      a
-                ret
 hkc_noto:
                 ; With no `TO` and the statement ended (`:`, the line's end, a `'` comment) the CF-3300 refuses
                 ; with 5, but only if the source exists: a missing one is 53. Anything else after the source is
@@ -190,26 +109,6 @@ nms_lp:
                 djnz    nms_lp
                 pop     hl
                 ret
-
-; auto_find -- is there an AUTOEXEC.BAS? CF = 1: no disk, a bad BPB, or not found;
-; CF = 0: found. Shared with boot_date (fat.asm), which asks
-; no date when the file is there, whatever its size.
-auto_find:
-                ld      hl,af_name          ; (not through DISK_FCB_NAME: the hand-over's line is there)
-; hk_srcfind -- mount, then look the 8.3 name at HL up. NAME's no-AS and COPY's no-TO paths need it:
-; the CF-3300 looks the source up before refusing the missing connective.
-;   out: CF=0 found; CF=1 with A = 2 (mount failed -> I/O) or 0 (missing -> 53)
-hk_srcfind:
-                ei                          ; as hk_ochk (disk/driver.asm): the mount's reads are
-                                            ; masked otherwise
-                push    hl
-                call    fat_mount
-                pop     hl
-                ld      a,2                 ; (flags kept) mount failure -> I/O
-                ret     c
-                call    fat_find
-                ld      a,0                 ; (flags kept) 0 = not found -> 53
-                ret
 af_name:        db      "AUTOEXECBAS"
 
 
@@ -235,6 +134,7 @@ hk_files:
                 jr      z,hkf_all           ; `FILES:...` -> ditto
                 call    hk_patarg           ; HL = the text past the pattern
                 jr      hkf_run
+
 hkf_all:
                 call    fcb_all
                 call    fb_keep
@@ -426,6 +326,110 @@ clk_find:
                 sbc     a, a
                 ld      (CLK_FOUND), a
                 jr      clk_run
+; dskio_bump -- the frame moved on by one sector: its buffer, its number, the count left.
+dskio_bump:
+                inc     (ix+DF_DEST+1)
+                inc     (ix+DF_DEST+1)      ; + 512
+                inc     (ix+DF_LSEC)
+                jr      nz, dbp_cnt
+                inc     (ix+DF_LSEC+1)
+dbp_cnt:
+                dec     (ix+DF_CNT)
+                ret
+; g_prm -- the prompt for drive A, in a routine of its own: a kernel of MSX-DOS 2 has its prompt at $F24F, drops one return
+; address and goes back to g_sel. The RET that MSX-DOS 1 has there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
+g_prm:
+                add     a, 'A'
+                call    $F24F
+                jp      dsl_ask
+; bsv_chk -- BSAVE's range check, before the file is made: an end below the start, or a RAM save that starts
+; below $8000 (a ,S save of VRAM may start anywhere), is Illegal function call, as the CF-3300 and the NMS 1200
+; answer (evidence/AE_namescout.out). Returns when the range is good.
+bsv_chk:
+                ld      a,c
+                call    bin_len
+                jr      c,bsc_x             ; end < start
+                jr      nz,bsc_x            ; ,S (Cy = 0)
+                ld      a,d
+                cp      $80
+bsc_x:
+                ret     nc
+                jp      fc_if_cy            ; Illegal function call
+dskfmt_body:
+                dec     a
+                cp      4
+                ld      e, a
+                ld      a, 12
+                ccf
+                ret     c                   ; not a choice: bad parameter
+                push    hl
+                ld      hl, -FMT_NEED
+                add     hl, bc              ; Cy: BC >= FMT_NEED
+                pop     ix                  ; IX = the work area
+                ld      a, 14
+                ccf
+                ret     c                   ; not enough memory
+                ld      (ix+0), e
+                call    fmt_trks
+                ret     c
+                ; the system area: zeroed, the boot sector, both FATs' first bytes
+                call    fmt_buf
+                push    hl
+                ld      a, b                ; B = 0
+                ld      bc, FMT_SYS - 1
+                call    fill
+                pop     de
+                push    de                  ; DE = the sector (fmt_buf's HL = IX + FMT_BUF)
+                ld      hl, fmt_boot
+                ld      bc, FMT_BOOTLEN
+                ldir                        ; sector 0: the template
+                pop     hl
+                ld      a, (ix+0)
+                ld      c, a
+                add     a, '1'
+                ld      (ix+FMT_BUF+8), a   ; "MSX_0N", N = the choice (fmt_boot + 8)
+                ld      a, c
+                and     1
+                inc     a
+                ld      (ix+FMT_BUF+26), a  ; heads: 1, 2, 1, 2
+                ld      a, c
+                sub     2
+                jr      nc, fs_med
+                add     a, 6                ; the media's index: 4 $FC, 5 $FD, 0 $F8, 1 $F9
+fs_med:
+                push    hl
+                ld      de, 11
+                add     hl, de
+                call    fmd_idx             ; +11 .. +23, the format's BPB
+                pop     hl
+                inc     h
+                inc     h                   ; sector 1: FAT 1
+                ld      b, 2
+fs_fat:
+                ld      a, (ix+FMT_BUF+21)
+                ld      (hl), a             ; the media ID
+                inc     hl
+                ld      (hl), $FF
+                inc     hl
+                ld      (hl), $FF
+                dec     hl
+                dec     hl
+                ld      a, (ix+FMT_BUF+22)
+                add     a, a
+                add     a, h
+                ld      h, a                ; + the FAT's size: FAT 2
+                djnz    fs_fat
+                call    fmt_buf
+                ld      b, FMT_SYS / 512    ; 14 sectors on every choice, as the CF-3300 zeroes logical 0..13
+                                            ; (the largest system area) even where data starts at 9 or 12
+                                            ; (measured, all four choices)
+                                            ; Evidence: evidence/fmtfill_ref.out.
+                ld      c, (ix+FMT_BUF+21)  ; the media ID: DSKIO seats the sectors by it
+                xor     a
+                ld      d, a
+                ld      e, a                ; DE = 0
+                scf
+                jp      dskio               ; A = B = 0, Cy = 0 once written
 ; Evidence: probes/disk/dskchg.asm, probes/disk/rndfcb.asm, evidence/bisect_A_inpquote.out,
 ;   evidence/diskngram.py@75c35e018, evidence/dskchg_stock2.out, evidence/rndfcb_stock.out.
 

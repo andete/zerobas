@@ -27,7 +27,7 @@ The file keeps its place in the directory, so it keeps its place in the FILES li
 
 ## Our implementation
 
-`hk_name` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm). It looks the old name up, then renames through the
+`hk_name` in [disk/kernel-hooks.asm](../../kernel-hooks.asm). It looks the old name up, then renames through the
 kernel's [FREN](../bdos/FREN.md), as the CF-3300's NAME enters SFIRST and then FREN. FREN's FCB is in BASIC's
 line buffer, as on the references (the old name's block at $F568, the new name's at $F578), so a `?` follows FREN's rule: the file keeps its own
 character there. FREN's two $FF answers tell a new name that exists (65) from no file renamed (53).

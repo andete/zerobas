@@ -51,7 +51,7 @@ The NMS 1200 offers other choices: it refuses 3 and formats $F8 for 1, $F9 for 2
 
 ## Our implementation
 
-`dskfmt_body` in [disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm).
+`dskfmt_body` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm).
 
 ## Differences from the reference
 

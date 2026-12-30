@@ -91,7 +91,6 @@ pu_deref_body    POINTER  returns HL = the string's body, from its descriptor; t
 eval_byte_arg    CLOBBER  returns A = E, the evaluated byte
 dout_pos         POINTER  returns HL = the channel block's +6 (disk/kernel.asm, S10.B); the load reads the record position (2026-10-06)
 din_held         POINTER  returns HL = the channel block's +3, the read-ahead byte (disk/fat.asm, D-COPYSLOW step 1a slice 4); din_peek's load reads it (2026-11-28)
-fat_entaddr      POINTER  returns HL = the FAT entry's low byte in the image (FAT_IMG + cluster * 3/2; basic/fat-prim-body.inc, D-COPYSLOW step 3 S1), A = the cluster's low byte rotated right (rra), not the entry; fat_next_cluster's load reads the entry (2026-12-01, found red at S1 by step 3 S2)
 H_PARD           POINTER  a hook: HL = the name in and out; A is its length, never the byte the load reads (2026-12-25)
 ptr_named          CLOBBER  returns DE = the variable's or element's address and A = its type, never (HL): the load reads the text behind the name (basic/deffn.asm, 2026-12-25)
 set_factyp2      CLOBBER  writes FACTYP and leaves A = 2: the load reads the text behind the value (basic/fat.asm, 2026-12-25)

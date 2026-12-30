@@ -108,11 +108,11 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $4029 | `(jp mtoff_all)` | no BDOS function named | disk/init.asm `k_4025` |
 | $402D | `(jp k402d_body)` | no BDOS function named | disk/init.asm `k_4025` |
 | $41EF | `k_41EF` | BDOS $0C CPMVER: exercised | disk/pageenv.asm `k_41EF` |
-| $41FD | `(ret )` | no BDOS function named | disk/pageenv.asm `drv_one` |
+| $41FD | `(ret )` | no BDOS function named | disk/pageenv.asm `fmt_key` |
 | $436C | `k_436C` | BDOS $13 FDEL: exercised | disk/driver.asm `k_436C` |
 | $4392 | `k_4392` | BDOS $17 FREN: exercised | disk/driver.asm `k_4392` |
 | $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm `udb_sng` |
-| $4558 | `(ret )` | no BDOS function named | disk/driver.asm `din_fill` |
+| $4558 | `(ret )` | no BDOS function named | disk/driver.asm `fre_mbuf` |
 | $456F | `k_456F` | BDOS $10 FCLOSE: exercised | disk/driver.asm `k_456F` |
 | $461D | `k_461D` | BDOS $16 FMAKE: exercised | disk/driver.asm `k_461D` |
 | $46BA | `k_46BA` | BDOS $2F RDABS: exercised | disk/fat.asm `k_46BA` |
@@ -151,7 +151,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5474 | `k_5474` | BDOS $04 AUXOUT: exercised | disk/kernel-console.asm `k_5474` |
 | $553C | `gdate_handler` | BDOS $2A GDATE (by its label): exercised | disk/kernel-date.asm `gdate_handler` |
 | $5552 | `k_5552` | BDOS $2B SDATE: exercised | disk/kernel-date.asm `k_5552` |
-| $5597 | `(ld a,(FACTYP))` | no BDOS function named | disk/kernel-date.asm `ent_first` |
+| $5597 | `(ld a,(FACTYP))` | no BDOS function named | disk/kernel-date.asm `tk_copy` |
 | $55DB | `k_55DB` | BDOS $2C GTIME: exercised | disk/kernel-date.asm `k_55DB` |
 | $55E6 | `k_55E6` | BDOS $2C GTIME: exercised | disk/kernel-date.asm `k_55E6` |
 | $55FF | `k_55FF` | BDOS $2E VERIFY: exercised | disk/kernel-date.asm `k_55FF` |
@@ -159,7 +159,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
 | $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `dp_err` |
 | $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `inval_wr` |
-| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `dskchg_body` |
+| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `wzp_c28` |
 | $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `rnp_flt` |
 | $782B | `k_782B` | no BDOS function named | disk/kernel-errtext.asm `k_782B` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
@@ -301,6 +301,8 @@ The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios/)
 | ⚫ N/A | not a statement of its own — a syntax particle, a composite-only word, or one both references refuse | 13 | `ATTR$` `CALL` `DEF` `ELSE` `GET` `MAX` `OFF` `ON` `PUT` `STEP` `THEN` `TO` `USING` |
 
 ### What has been PROVEN, per rung
+
+Knife connectedness was measured on an earlier build (cbios-handover-2-359-ge1d3e948b-dirty); the knife's scope (the rows, the cut rules, the keyword set, the dispatch tables) has not changed since.
 
 | rung | what a tick requires | keywords proving it |
 |---|---|---|
@@ -537,7 +539,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 4 | 🤖 | an investigation for later (Joost 2026-12-29). | T-93BBE9 |
 | — | TIER 4 | 🔭 | a 360 KB image formatted as 720 KB (choice 2 or 4); no real drive measured. | T-BA451D |
 | — | TIER 5 | 🤖 | only a machine with the BIOS and RAM in one slot, and a program that reads RAM under the BIOS by a slot call. | T-0D0EA6 |
-| — | TIER 5 | 🤖 | Ctrl-E and the like show as `^E` in the line input; after BS the `^` stays, and everything typed behind it stands one place too far. | T-A2D054 |
+| — | TIER 5 | 🤖 | in the MSX-DOS line input everything typed after BS over a TAB stands too far to the right; the line itself is right. | T-9D45D9 |
 | — | TIER 5 | 🤖 | no program is known to depend on them; a program that reads a register the call may change would. | T-B6A827 |
 | — | TIER 5 | ⛔ | our recording already sounds right; this decides whether it also matches the machine. | T-69F350 |
 | `CALL` | TIER 6 | 🤖 | `CALL SYSTEM` after the system file is deleted | T-0C361A |

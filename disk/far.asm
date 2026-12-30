@@ -28,6 +28,34 @@ drv_aged:
                 ret     z
                 scf
                 ret
+; wrseq_rd -- page-1 worker entry $4775: BDOS $14 SEQREAD. SEQWRITE's is $477D; each entry is
+; its own branch (no register at entry tells the direction; callwatch, black-box). Reached
+; from the RAM kernel with DE = IY = $DA40, and from bdos_entry ($F37D) with the caller's FCB.
+; IX = the FCB (DE at entry, kept across the body). SEQREAD positions itself from the FCB on
+; every call: srd_pos (kernel.asm) walks to record R = EX * 128 + CR and loads its sector
+; unless DBUF_TAG says SECTOR_BUF holds it, so no iterator survives between calls and a call
+; in between (FSIZE, SFIRST, another file's read) cannot leave a stale buffer. The size-0
+; test is srd_pos's "R x 128 >= size". On a delivered record the write-back is CR / EX :=
+; R + 1 (fcb_next) and A = $00; B = 0, as the kernel mirrors H := B,
+; L := A. On end of file A = $01 and the FCB is untouched. $F306 is left untouched.
+; Evidence: probes/disk/dosl/d3copy.asm, evidence/bdosfcb_run3.out.
+wrseq_rd:                                   ; $4775: BDOS $14 SEQREAD
+                call    fcb_ix              ; IX = the FCB, its drive
+                push    de
+                call    srd_pos             ; Cy: end of file (or unreadable): nothing changes
+                call    nc, bsr_have        ; the record to the DTA; A = 0, Cy = 0
+                pop     ix                  ; IX = the FCB (POP keeps the flags)
+                ld      a, 1
+                ret     c
+                call    fcb_next            ; CR / EX := R + 1
+                xor     a                   ; A = $00 delivered
+                ld      b, a
+                ret
+mpd_ret:
+                push    af
+                call    mpd_scan
+                pop     af
+                ret
 ; far_call -- the entry IX of the disk ROM the selected drive belongs to: A = the unit there, interrupts off, Cy, BC, DE, HL
 ; as they are (DSKFMT: D = the unit, A = the choice given in E); out as it answers, interrupts as they were. IY kept.
 far_call:
@@ -112,24 +140,6 @@ phd_far:
     IF FAR_PART = 2
     ENDIF
     IF FAR_PART = 3
-; dpb_ptr -- HL = the selected drive's DPB, by DPBLIST: A: $F195, B: 21 bytes above, a later disk ROM's where that one put
-; them. The drive is DSK_CURDRV, set by dsel_bdos from the operation's drive; not DK_FCB_DRV, whose numbering is 0 =
-; default / 1 A: / 2 B:. Out: A = the drive. Trashes F, DE.
-dpb_ptr:
-                ld      a, (DSK_CURDRV)
-                ld      e, a
-                ld      d, 0
-                ld      hl, DPBLIST
-                add     hl, de
-; dpb_at -- HL := the word at HL + DE; DE := that address + 1. hl_word: the word at HL.
-dpb_at:
-                add     hl, de
-hl_word:
-                ld      e, (hl)
-                inc     hl
-                ld      d, (hl)
-                ex      de, hl
-                ret
     ENDIF
     IF FAR_PART = 4
     ENDIF
@@ -205,8 +215,7 @@ fmd_ent:
     IF FAR_PART = 16
 ; fmk_full -- fmk_dir found no slot: Cy = 1, and 67 (Too many files) pending unless reading the directory failed.
 fmk_full:
-                call    derr
-                scf
+                call    din_err
                 ret     nz
                 ld      a,67
                 ld      (DISKOP_ERR),a

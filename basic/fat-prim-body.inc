@@ -325,10 +325,7 @@ fat_advance:
 ; reads the next byte.
 fat_next_cluster:
                 call    fat_entaddr         ; HL = the entry's low byte in the image, Cy = odd cluster
-                ld      a, (hl)
-                inc     hl
-                ld      h, (hl)
-                ld      l, a                ; HL = the entry's two bytes (`ld` / 16-bit `inc` keep Cy)
+                call    hl_at               ; HL = the entry's two bytes (Cy kept)
                 jr      nc, fnc_even
                 ld      a, 4
 fnc_odd:

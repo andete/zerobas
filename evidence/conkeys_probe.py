@@ -73,6 +73,8 @@ RUNS["BUFIN 3"] = b"".join(row(f"BUFIN max {m} count {c} {t!r}", ks, bufin(m, c,
     (5, 2, b"he" + CR, (0x1F, 13)), (9, 3, b"XYZ" + CR, (97, 0x1E, 0x1F, 13)), (9, 3, b"XYZ" + CR, (1, 0x1F, 13)), (6, 0, b"", (97, 13, N, X)),
     (6, 0, b"", (97, 13, S, X, Y))))
 RUNS["BUFIN 4"] = b"".join(keys(P, *k, 13) + bufin(9, 3, b"XYZ" + CR) for k in ((97, 10, 98), (97, 11, 99), (97, 98, 8, 100), (0x1F, 0x1B, 101), (9, 102))) + REST
+RUNS["wipe"] = b"".join(keys(P, *k, 13) + bufin(9, 3, b"XYZ" + CR) for k in (                    # a control key stands in two places
+    (97, 5, 98, 8, 8, 99), (5, 8, 99), (97, 5, 1, 66, 8, 8, 99), (97, 5, 5, 27, 99), (97, 5, 98, 21, 99), (18, 5, 8, 99))) + REST
 G, INS, DEL, SEL, CLS = (1, 66), 0x12, 0x7F, 0x18, 0x0C                   # G: a graphic character, two bytes
 T, U = b"X\1BY" + CR, b"X\1bY" + CR
 RUNS["graphic 1"] = b"".join(row(f"BUFIN max {m}", k + (13,), bufin(m, 0)) for m, k in (

@@ -57,6 +57,22 @@ lpe_loop:
                 inc     de
                 call    ldi2            ; the target
                 jr      lpe_loop
+; sw_adr -- HL = SLTWRK's word for page 1 of slot A. Clobbers AF.
+sw_adr:
+                ld      l, a
+                and     $03
+                rrca
+                rrca
+                rrca                        ; PP * 32
+                ld      h, a
+                ld      a, l
+                and     $0C
+                add     a, a                ; SS * 8
+                or      h
+                add     a, low (SLTWRK + 2) ; + page 1's word
+                ld      l, a
+                ld      h, high SLTWRK
+                ret
 ; brk_go: a Ctrl-C break under MSX-DOS (cc_break, disk/runtime.asm): BREAKV's handler, entered as the CF-3300
 ; enters it: every page RAM, interrupts off, nothing printed yet. The handler echoes `^C` through $535D (ctl_echo,
 ; disk/kernel-console.asm) and ends the program itself: the warm start, or in a batch "Terminate batch file (Y/N)?"
@@ -208,41 +224,10 @@ cs_mul:
 choice:
                 ld      hl, choice_txt
                 ret
-; fmt_err: the motor off, A / F kept (FORMAT's error exit).
-fmt_err:
-                push    af
-                call    mtoff
-                pop     af
-                ret
-; $5454 is the canonical BDOS $06 DIRIO entry (BDOS $02 CONOUT comes in at $53A7). Output through it is raw: the
-; console column ($F237) is left alone whatever C and $F306 hold, for the DOS's DIRIO calls and for direct callers
-; such as the early sign-on alike (evidence/C54_run.out). Output through conout_body gets the console checks, the
-; printer echo, TAB expansion and the column count.
-; The caller's AF is pushed first, before anything touches flags: callers rely on their entry
-; flags surviving the call (the kernel path tests them for line-wrap bookkeeping).
-; dirio54 -- the $5454 entry: E = $FF reads a key (or 0) without waiting, echo or a ^C check, for every
-; caller and whatever C holds, as on the references; any other E is written raw (conout_dirio_out).
-; BDOS $02 at $53A7 still prints $FF.
-; Evidence: evidence/DIRIO54_run.out.
-c54_in:
-                pop     af
-; DIRIO's input. Non-blocking read: CHSNS ($009C); if a key is queued, CHGET ($009F) it (no echo, per the
-; published DIRIO contract) and return A=char; else A=$00. B/C/D/E survive (§5.3); HL is
-; overwritten by the kernel's own exit mirror regardless (§5.2).
-; CLEAN-ROOM: published DIRIO contract (map.grauw.nl) + CHSNS ($009C, the same
-; documented MSX BIOS class as CHGET/CHPUT already used here); no oracle bytes.
-                call    const_body          ; a waiting key into an empty hold; A = 0, Z: none held
-                ret     z
-                                            ; the held key, the hold emptied
-; hold_get -- the console's held key (const_body, disk/runtime.asm): Z: A = the key, the hold emptied; NZ: none
-; held (A clobbered). Other registers kept.
-hold_get:
-                ld      a, (HOLD_F)
-                inc     a                   ; $FF -> 0
-                ret     nz
-                ld      (HOLD_F), a
-                ld      a, (HOLD_K)
-                ret
+; g_io -- DSKIO: registers as dio_drv's.
+g_io:
+                call    g_sel
+                jr      dskio
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.
@@ -250,14 +235,12 @@ cpmver_body:
                 ld      a, $22
                 ld      b, 0
                 ret
-; drv_1 -- drv_ff's twin (disk/kernel-console.asm) for the calls that read or write a record (fcb_ix): A = 1.
-drv_1:
-                call    drv_chk
-                ret     nc
-                pop     hl
-drv_one:
-                pop     hl
-                ld      a, 1
+; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
+fmt_ask:
+                call    fmt_pr
+fmt_key:
+                call    key_fresh
+                cp      3
                 ret
                 ds      $41FD - $, $00      ; anchor the canonical address
                 ret                         ; $41FD: a COMMAND.COM-load kernel entry, no body: returns at once
@@ -340,6 +323,22 @@ dos_handoff_keep:
                 ld      ($F30E), a          ; the date format
                 scf                         ; Cy = 1 -> step-7 "load the system" entry
                 jp      boot_callc          ; a DOS disk JPs into MSXDOS.SYS (no return), a data disk returns to our caller
+; init_dev -- INIT: our drives counted (drv_find), DRVTBL and DRVINT emptied behind our entry, and DEVICE = 1, as the
+; references: a later disk ROM adds its drives, puts the H.TIMI it finds at DRVINT + 3 * DEVICE and counts DEVICE up.
+; Each one takes bytes below HIMEM, 50 on the references (8 of its own and a DPB per drive) and 62 for this ROM as the
+; later one (guest.asm): $F119-$F194 has room for two.
+; Evidence: evidence/fardrive_calls.out. Out: HL = 0.
+init_dev:
+                call    drv_find
+                ld      hl, DRVTBL_S + 2
+                xor     a
+                ld      bc, 17
+                call    fill
+                inc     a
+                ld      (DEVICE), a
+hl_zero:
+                ld      hl, 0
+                ret
 ; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
 ; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
 ;   out: DE = absolute logical sector number; trashes AF, BC, HL

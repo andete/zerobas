@@ -568,6 +568,13 @@ fmd_idx:                                    ; A = the index, HL = the BPB's +11 
                 call    fmd_copy            ; +22 sectors per FAT
                 ld      (hl), 0             ; +23
                 ret                         ; CF = 0: nothing after the `sub $F8` sets it
+; bsv_blk -- BSAVE's block: wr_blk, but a full disk's file ends in a Ctrl-Z, from the record (dwr_fail).
+bsv_blk:
+                call    wr_blk0
+                ret     z
+                ld      a,$1A
+                call    dout_put
+                jp      dwr_fail
 hkc_done2:
                 call    derr
                 jp      nz,hkc_fail
@@ -587,17 +594,6 @@ dout_part:
                 ld      l,a
                 ld      h,0
                 jp      dout_write
-; imf_clean -- the disk system's reset write-back, for DSKRST ($509F into $50A9), the warm start's $50A9 and
-; bb_dskrst: img_flush (the held WRSEQ sector, then a dirty FAT image, marked clean before its write). A failed
-; write is DISKVE's under MSX-DOS; an Abort there comes back through $50A9 at the warm start with nothing left to
-; write, so it is asked once, as on the CF-3300 (evidence/AE_wpabort.out). Out: A = $FF (w50a9_stub's $F346
-; value). BC kept; trashes F, DE, HL.
-imf_clean:
-                push    bc
-                call    img_flush
-                pop     bc
-                ld      a, $FF
-                ret
 fmd_02c:
                 ld      (hl), 0
                 inc     hl
@@ -674,18 +670,6 @@ cch_key:
                 or      a
                 ret     nz
                 jr      cch_look            ; it was the key after a Ctrl-S
-; login_body -- BDOS $18 LOGIN: the online-drive bitmap, a 1 for each of DRVCNT drives; B = 0 is part of the answer.
-login_body:
-                ld      a, (DRVCNT)
-                ld      b, a
-                xor     a
-lgn_lp:
-                scf
-                rla
-                djnz    lgn_lp
-                ld      h, b
-                ld      l, a
-                ret
 cch_gone:
                 ld      (HOLD_F), a         ; A = 0 ($FF from const_take)
                 ret
@@ -699,6 +683,17 @@ hl_isdata:                                  ; HL kept, DE clobbered
                 ld      de, -$0FF7
                 add     hl, de
                 pop     hl
+                ret
+; imf_clean -- the disk system's reset write-back, for DSKRST ($509F into $50A9), the warm start's $50A9 and
+; bb_dskrst: img_flush (the held WRSEQ sector, then a dirty FAT image, marked clean before its write). A failed
+; write is DISKVE's under MSX-DOS; an Abort there comes back through $50A9 at the warm start with nothing left to
+; write, so it is asked once, as on the CF-3300 (evidence/AE_wpabort.out). Out: A = $FF (w50a9_stub's $F346
+; value). BC kept; trashes F, DE, HL.
+imf_clean:
+                push    bc
+                call    img_flush
+                pop     bc
+                ld      a, $FF
                 ret
 ; clk_mode -- the clock chip's mode register := A: its register block, bit 3 = the clock runs. All registers kept
 ; but A = A.
@@ -828,7 +823,7 @@ clk_rd2:
                 call    clk_rd1
                 add     a, b
                 ret
-dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-errtext.asm)
+dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-dskfmt.asm)
 ; bde_ret -- the end of a call through $F37D, its answer kept. A disk error: bde_err.
 bde_ret:
                 push    af
@@ -841,14 +836,10 @@ bde_ret:
 k_504E:
                                         ; $504E: BDOS $18 LOGIN canonical entry
                 jp      login_body          ; (disk/far.asm)
-; hl_neg -- HL := -HL; A = H, the flags of the last borrow.
-hl_neg:
-                xor     a
-                sub     l
-                ld      l, a
-                sbc     a, a
-                sub     h
-                ld      h, a
+; set_hl_first -- the FCB's +26 (IX), the file's first cluster, := HL.
+set_hl_first:
+                ld      (ix+DOUT_FIRST), l
+                ld      (ix+DOUT_FIRST+1), h
                 ret
                 ds      $5058 - $, $00  ; pinned: SETDTA-cache entry
 setdta_cache:
@@ -903,8 +894,7 @@ getalloc_body:
                 and     3
                 jr      z, ga_mnt
                 ; Evidence: evidence/AE_getalloc_b_scr.out.
-                ld      a, e
-                ld      (DK_FCB_DRV), a
+                call    hdb_set
 ga_mnt:
                 call    fat_mount               ; geometry -> FAT_* scratch, the FAT -> its image
                 jp      c, ga_fail
@@ -923,15 +913,15 @@ ga_mnt:
                 call    spc_a         ; A := sectors/cluster (final)
                 pop     ix                       ; IX := the drive's DPB
                 jp      ga_bc
-fw_io:
-                pop     hl
-                pop     hl                  ; [idx][cnt]
-fren_ioerr:
-                call    fren_miss           ; clr_f306, Cy = 1 (A $FF, overwritten)
-                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
-                ret
-bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
-                ld      a, $FF
+; fcb_rs -- DE := the record size of the FCB at IX (+14..15), 0 taken as 128 (MSX-DOS block I/O); A clobbered.
+; WRBLK's, RDBLK's and a device WRBLK's.
+fcb_rs:
+                ld      e, (ix+14)
+                ld      d, (ix+15)
+                ld      a, d
+                or      e
+                ret     nz
+                ld      e, RECSIZE
                 ret
 ; --- MSX-DOS-1 kernel DSKRST entry: $509F (disk/docs/bdos/DSKRST.md, Kernel entry) ---
 ; The relocated kernel CALLs this page-1 entry while processing BDOS DSKRST ($0D), to flush/reset the
@@ -1010,14 +1000,14 @@ ff_slot:
                 ds      $50D5 - $, $00  ; pinned: SELDSK entry
 seldsk_drv:
                 jp      seldsk_set      ; A = ($F347) drive count
-; dck_wr -- dbuf_chk's held sector written before a read into its buffer: when that fails, so does the read (Cy = 1).
-dck_wr:
-                pop     hl
-                call    dbuf_flush          ; keeps HL, DE
-                ret     nc
-                inc     sp                  ; the read's own return
-                inc     sp
-                ret
+; WRBLK's exits (disk/kernel-wrblk.asm): an I/O error answers A = 2; every exit returns HL = the requested count.
+wrblk_ioerr:
+wrblk_ioerr2:
+                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
+wrblk_fin_req:
+                ld      hl, (WRBLK_REQ)     ; (= 0 on the zero path)
+wrblk_finish:                              ; shared tail: dispatcher-flag rule, A / HL preserved
+                jp      rrnd_finish         ; clr_f306 touches only A / F / $F306, so HL needs no push / pop
                 ds      $50E0 - $, $00  ; pinned: CONIN line-routine entry
 conin:
                 jp      conin_line_body ; buffered-line CHGET loop
@@ -1067,6 +1057,15 @@ innoe_hold:
                 ret     z
                 call    bios_in
                 jp      dirio_chget
+; bsv_arg -- Z: a `,` was there, HL on the argument's first character, in A. NZ: no `,`. BC, DE kept.
+bsv_arg:
+                call    skip_sp
+                cp      ','
+                ret     nz
+                inc     hl
+                call    skip_sp
+                cp      a
+                ret
 ; ms_eof -- H.EOF. Contract: disk/docs/hooks/H.EOF.md. The integer goes through MAKINT ($2F99), as the NMS 1200's.
 ; ms_loc / ms_lof -- H.LOC / H.LOF. Contract: disk/docs/hooks/H.LOC.md, H.LOF.md. LOF reads the FCB's size
 ; (+16..19), LOC its random record (+33..35).

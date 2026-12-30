@@ -208,6 +208,20 @@ wpe_fresh:
 wpe_seek:
                 call    wrblk_seek          ; BC = the wrblk_read_or_extend_sector steps left
                 jr      wpe_walk
+; put_block -- the bytes behind the call to RAM: `call put_block`, a word (their count), a word (their place), the
+; bytes; returns behind them. Out BC = 0, DE = past the copy; A and F's carry kept; clobbers HL.
+put_block:
+                pop     hl
+                ld      c, (hl)
+                inc     hl
+                ld      b, (hl)
+                inc     hl
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)
+                inc     hl
+                ldir
+                jp      (hl)
 wpe_head:
                 inc     bc                  ; BC = walk-loop count (>=1; sector 0 needs 1 step)
 wpe_walk:

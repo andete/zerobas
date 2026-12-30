@@ -73,25 +73,6 @@ wf_count:
                 or      a                   ; growing WRBLK, evidence/AE_blkseccache_grow.out); a disk taken out
                 sbc     hl, bc              ; fails at the first sector read instead. CF iff free < needed
                 ret
-
-; toupper_cmp -- flags of upper(A) against upper((HL)). Names keep the typed case, and
-; `COPY "a.txt" TO "A.TXT"` is a self-copy: compared byte-wise it would delete the source and copy
-; from its freed chain.
-toupper_cmp:
-                call    toupper
-                ld      c,a
-                ld      a,(hl)
-                call    toupper
-                cp      c
-                ret
-; (The record writes' failure, disk/kernel-chanout.asm.)
-; wr_sp -- SAVE's marker, BSAVE's marker and header: DE bytes out in one WRBLK, from the stack, the marker in the high byte of the
-; caller's last word.
-wr_sp:
-                ld      hl,3
-                add     hl,sp
-                ex      de,hl
-                jp      wr_blk
 ; dnb -- CON's next typed byte for the transfer loop (dev_seek), a new line read when the held one is used up.
 ; IX = the FCB, kept. Out: A = the byte, Cy = 0.
 dnb:
@@ -114,6 +95,8 @@ dnb:
 dnb_ok:
                 or      a                   ; Cy = 0
                 ret
+
+; (The record writes' failure, disk/kernel-chanout.asm.)
 ; dsel_img -- the drive this operation named, selected (the swap prompt when it is the other one, MSX-DOS too);
 ; Cy = the FAT image is loaded and valid (IMG_ST bit 0).
 dsel_img:

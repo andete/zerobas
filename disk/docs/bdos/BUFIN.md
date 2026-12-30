@@ -49,7 +49,7 @@ Under MSX-DOS the editing keys are:
 | SELECT, Ctrl-X, then a key | copies up to that key's next place in the template, not including it (from the character after the current one); not there: nothing |
 | CLS, Ctrl-L, then a key | skips up to it, the same way |
 | HOME, Ctrl-K | echoes `@` and a new line; the line typed so far becomes the template |
-| BS (Ctrl-H), LEFT | erases the last character (BS, space, BS on the screen) and backs the template up one, unless insert is on |
+| BS (Ctrl-H), LEFT | erases the last character (BS, space, BS on the screen; twice for a control key, shown as `^E`) and backs the template up one, unless insert is on |
 | Ctrl-U, ESC, UP | start the line over, at the template's start |
 | Ctrl-J | a new screen line (CR LF); nothing stored, the template position unchanged |
 | GRAPH and a key, for a graphic character of two bytes ($01, then $40 to $5F) | both bytes are stored and the character is shown; see below |
@@ -77,7 +77,7 @@ None.
 
 ## Differences
 
-- BS over a control key shown as `^E`, or over a TAB, wipes one place on the screen; the originals wipe all the places it took.
+- BS, ESC and Ctrl-U over a TAB wipe one place on the screen; the originals wipe all the places it took.
   The line itself is right.
 - SELECT with room for one more character, where that is the first half of a graphic character: ours stores the $01 alone, the
   originals store nothing.

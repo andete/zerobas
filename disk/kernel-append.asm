@@ -18,15 +18,6 @@ spc_a:
                 inc     a
                 pop     de
                 ret
-; bsv_arg -- Z: a `,` was there, HL on the argument's first character, in A. NZ: no `,`. BC, DE kept.
-bsv_arg:
-                call    skip_sp
-                cp      ','
-                ret     nz
-                inc     hl
-                call    skip_sp
-                cp      a
-                ret
 ; root_pos_ix -- where the entry of the FCB at IX is, from its root index (+25); root_pos: where entry A is.
 ; Out: DE = its sector, HL = its offset in it, NC. BC kept.
 root_pos_ix:

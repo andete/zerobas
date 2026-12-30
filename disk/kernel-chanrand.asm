@@ -112,19 +112,6 @@ ms_row:
                 jp      z,a0_ix
                 call    dout_row            ; A = the file number: HL = its row
                 jp      hl_ix
-; bsv_chk -- BSAVE's range check, before the file is made: an end below the start, or a RAM save that starts
-; below $8000 (a ,S save of VRAM may start anywhere), is Illegal function call, as the CF-3300 and the NMS 1200
-; answer (evidence/AE_namescout.out). Returns when the range is good.
-bsv_chk:
-                ld      a,c
-                call    bin_len
-                jr      c,bsc_x             ; end < start
-                jr      nz,bsc_x            ; ,S (Cy = 0)
-                ld      a,d
-                cp      $80
-bsc_x:
-                ret     nc
-                jp      fc_if_cy            ; Illegal function call
 ; dnb_z -- a ^Z from CON (dnb, disk/runtime.asm): first on its line it is the last byte delivered, the line's
 ; LF echoed (not delivered), and +24 := $BF; after other keys it is an ordinary key. E = its index.
 dnb_z:
@@ -437,13 +424,22 @@ ch_drop:
                 pop     af
                 exx
                 ret
-; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
-fmt_ask:
-                call    fmt_pr
-fmt_key:
-                call    key_fresh
-                cp      3
+; dck_wr -- dbuf_chk's held sector written before a read into its buffer: when that fails, so does the read (Cy = 1).
+dck_wr:
+                pop     hl
+                call    dbuf_flush          ; keeps HL, DE
+                ret     nc
+                inc     sp                  ; the read's own return
+                inc     sp
                 ret
+; ho_stack -- the hand-over's stack, BASIC's own from its top (hrunc_tail), and the layout written again: the stack of before may
+; have been where file 0's block and the table are since the last claim, and $7D31 leaves both alone. Clobbers F, BC, DE, HL.
+ho_stack:
+                pop     hl
+                ld      sp, (STKTOP)
+                push    hl
+                ld      hl, (HIMEM)
+                jp      lr_abs
 ; ms_chn -- A = the file number of the block at HL, Z for file 0. Clobbers BC, DE, HL.
 ms_chn:
                 ex      de,hl
@@ -538,13 +534,6 @@ gdate_body:
                 ld      a, b                ; A = day of week, flags untouched
                 pop     bc
                 ret
-; bsv_blk -- BSAVE's block: wr_blk, but a full disk's file ends in a Ctrl-Z, from the record (dwr_fail).
-bsv_blk:
-                call    wr_blk0
-                ret     z
-                ld      a,$1A
-                call    dout_put
-                jp      dwr_fail
 ; gdate_core -- today as a date: DATE_DAYS, brought up to the clock chip's date first. A chip that holds no date,
 ; and no chip (clk_get's zeros: month 0), leave DATE_DAYS as it is. $F306 stays as the dispatcher set it (the
 ; stamps call this mid-BDOS).
@@ -584,7 +573,27 @@ gc_yr:
                 jr      c, gc_yrd           ; inside this year
                 inc     c
                 jr      gc_yr
-
+; toupper_cmp -- flags of upper(A) against upper((HL)). Names keep the typed case, and
+; `COPY "a.txt" TO "A.TXT"` is a self-copy: compared byte-wise it would delete the source and copy
+; from its freed chain.
+toupper_cmp:
+                call    toupper
+                ld      c,a
+                ld      a,(hl)
+                call    toupper
+                cp      c
+                ret
+abs_ign:
+                ; After Ignore the CF-3300 returns A = $FF, B = 1, C = the code the handler
+                ; was given (bdos_dskio's B / C), DE = the sector, H = 1, L = $FF.
+                ; Evidence: evidence/XE2_ign_stock.out.
+                pop     hl                  ; (the count)
+                pop     de                  ; the sector
+                ld      hl, $01FF
+                ld      ($F306), a          ; dispatcher-flag rule (A = 0 here: the `inc a`
+                                            ; above gave Z); clr_f306 inlined
+                dec     a                   ; A = $FF
+                ret
 gc_yrd:
                 add     hl, de              ; HL = the day of the year, from 0
                 ld      b, 0                ; B = month - 1
@@ -597,6 +606,7 @@ gc_mon:
                 jr      c, gc_mond          ; inside this month
                 inc     b
                 jr      gc_mon
+
 ; hkn_up: upcase A. Six bytes of our own rather than a call-back for one
 ; character -- own-design.
 hkn_up:

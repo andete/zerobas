@@ -206,20 +206,6 @@ f83_char:
                 call    is_blank            ; Cy = C is a blank
                 ld      a, (hl)
                 ret
-; wzp_seed -- the end of every WRBLK with HL = 0 (wrblk_zero_path, disk/kernel.asm), grow, hold or shrink:
-; the FCB's cluster cache +28/+29 := its first
-; cluster, +30/+31 := 0, as the VG-8020 + NMS 1200 and the CF-3300 both leave it (measured). WRBLK_CURSEC := $FFFF, so
-; wrblk_fcb_keep keeps its hands off +28..+31 (a grow's positioning set it). IX = the FCB. Clobbers A, HL.
-wzp_seed:
-                ld      hl, $FFFF
-                ld      (WRBLK_CURSEC), hl
-                call    fcb_first
-wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 -- fopen's too)
-                call    set_c28
-                xor     a
-                ld      (ix+30), a
-                ld      (ix+31), a
-                ret
 mls_end:
                 call    mls_bl              ; LSET: the blanks after the bytes
                 pop     hl                  ; the text past the statement
@@ -246,32 +232,6 @@ ska_ch:
                 ret     nz
                 inc     hl
                 ret
-
-; --- MSX-DOS-1 kernel console entries: $543C/$5445/$544E ---------------
-; The relocated kernel calls these page-1 entries for BDOS CONST ($0B) / CONIN ($01) / INNOE ($08)
-; (tier2-m22-cpmver-spec.md §4.5). Bodies: const_body / conin_body / innoe_body, over the same
-; CHSNS/CHGET inter-slot primitives as conin_line_body / conout_body.
-; Clean-room: published CONST/CONIN/INNOE contracts (map.grauw.nl) + our own pg0_mainrom_in/out
-; inter-slot path; no stock routine internals decoded.
-; stamp_now -- the moment a write is stamped with: DE := the FAT date word, HL := the time word (hour << 11 |
-; minute << 5 | second / 2; 0 without a clock). Trashes AF, BC.
-stamp_now:
-                call    gtime_body          ; H = hour, L = minute, D = second
-                ld      a, l
-                add     a, a
-                add     a, a
-                ld      l, a                ; hour << 8 | minute << 2
-                add     hl, hl
-                add     hl, hl
-                add     hl, hl
-                srl     d
-                ld      a, l
-                or      d
-                ld      l, a
-                push    hl
-                call    date_fat_word
-                pop     hl
-                ret
 ; same_drv -- Z: the drive codes A and C name the same drive (0, the default, is A: under Disk BASIC). Clobbers A, B.
 same_drv:
                 cp      1
@@ -282,6 +242,13 @@ same_drv:
                 adc     a, 0
                 cp      b
                 ret
+
+; --- MSX-DOS-1 kernel console entries: $543C/$5445/$544E ---------------
+; The relocated kernel calls these page-1 entries for BDOS CONST ($0B) / CONIN ($01) / INNOE ($08)
+; (tier2-m22-cpmver-spec.md §4.5). Bodies: const_body / conin_body / innoe_body, over the same
+; CHSNS/CHGET inter-slot primitives as conin_line_body / conout_body.
+; Clean-room: published CONST/CONIN/INNOE contracts (map.grauw.nl) + our own pg0_mainrom_in/out
+; inter-slot path; no stock routine internals decoded.
 FAR_PART        defl    2
                 include "far.asm"
 FAR_PART        defl    16
@@ -323,7 +290,38 @@ mps_no:
                 pop     hl
                 ret     z                   ; a `:`: A = it, Z
                 xor     a                   ; the default drive
-                jp      mpd_div
+; mpd_div -- A = the drive. When BASIC's slot 3 is the word BSAVE's or BLOAD's name parse returns to (the call,
+; not the statement: a THEN clause or a nested call is told apart as on the reference), it := BSV_STUB, a CALLF
+; to bsv_go. Called from ms_pard with one word pushed (so the handler's entry SP is 8 above this routine's
+; after its two pushes). HL, DE kept.
+; Evidence: evidence/AE_pardret_ref.out, evidence/AE_pardcaller_ref.out.
+mpd_div:
+                push    hl
+                push    de
+                ld      (BSV_DRV),a         ; the drive, for bin_open
+                ld      l,2+8+6+1           ; the handler's entry SP, the inter-slot frame, slots 0..2, high byte
+                call    cf_at
+                cp      HO_BSAVE_RET >> 8   ; BLOAD's word has the same high byte
+                jr      nz,mdv_out
+                dec     hl
+                ld      a,(hl)
+                sub     HO_BLOAD_RET & $FF  ; BLOAD: 0
+                jr      z,mdv_ok
+                cp      (HO_BSAVE_RET - HO_BLOAD_RET) & $FF
+                jr      nz,mdv_out          ; BSAVE: $CC, bit 7 set and bits 0, 1 (,R ,S) clear
+mdv_ok:
+                ld      (BSV_VERB),a
+                ld      de,BSV_STUB
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                ex      de,hl
+                ld      de,bsv_go
+                call    install_hook        ; RST 30h / this ROM's slot / bsv_go / RET
+mdv_out:
+                pop     de
+                pop     hl
+                ret
                 ds      $535D - $, $00  ; entry at $535D
 k_535D:
 ; ctl_echo -- $535D: MSX-DOS's break handler echoes its `^C` here (A = 03): the control character A printed as caret
@@ -337,10 +335,11 @@ ctl_echo:
                 ld      a, e
                 pop     de
                 ret
-; g_io -- DSKIO: registers as dio_drv's.
-g_io:
-                call    g_sel
-                jp      dskio
+; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
+hl_plus_dbuf:
+                ld      de,FAT_DBUF
+                add     hl,de
+                ret
 ; fmt_rle -- C runs (count, byte; a count of 0 is 256) from HL to DE.
 fmt_rle:
                 ld      b, (hl)
@@ -353,6 +352,39 @@ fr_put:
                 djnz    fr_put
                 dec     c
                 jr      nz, fmt_rle
+                ret
+; conout_tab ($09): emit spaces to the next 8-column stop (at least one). conout_emit_e does
+; col++ per space and returns A = the new column, so the loop re-tests A & 7. The stop is the
+; LOGICAL column ($F237), not the screen cursor (§5.3). Exits A=$00 as stock does (§8.1).
+; do{ emit ' '; col++ }while(col&7).
+conout_tab:
+                push    de                  ; preserve caller DE (loop clobbers E with $20)
+conout_tab_loop:
+                ld      e, $20              ; a space
+                call    conout_emit_e       ; CHPUT ' ' + col++ ; returns A = the new column
+                and     $07                 ; stop at an 8-column boundary
+                jr      nz, conout_tab_loop
+                pop     de                  ; restore caller DE
+                pop     af                  ; restore caller AF/flags (pushed at conout_body entry)
+                ld      a, 0                ; exit A := $00 (stock's post-TAB value, §8.1)
+                ret
+; dpb_ptr -- HL = the selected drive's DPB, by DPBLIST: A: $F195, B: 21 bytes above, a later disk ROM's where that one put
+; them. The drive is DSK_CURDRV, set by dsel_bdos from the operation's drive; not DK_FCB_DRV, whose numbering is 0 =
+; default / 1 A: / 2 B:. Out: A = the drive. Trashes F, DE.
+dpb_ptr:
+                ld      a, (DSK_CURDRV)
+                ld      e, a
+                ld      d, 0
+                ld      hl, DPBLIST
+                add     hl, de
+; dpb_at -- HL := the word at HL + DE; DE := that address + 1. hl_word: the word at HL.
+dpb_at:
+                add     hl, de
+hl_word:
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)
+                ex      de, hl
                 ret
 ; --- MSX-DOS-1 kernel CONOUT entry: $5454 ($4000 + $1454; a3 §8.38) ---------
 ; The relocated kernel calls $5454 to emit its sign-on banner one character at a time. It is the disk
@@ -370,19 +402,6 @@ FAR_PART        defl    3
 ms_cvs:
                 ld      c,4
                 jp      ms_cv
-; fmt_tail: the fill after the ninth sector, to the index and past it (768 x $4E).
-fmt_tail:
-                db      0, $4E, 0, $4E, 0, $4E
-; g_adr -- HL = our RAM: the copy of the driver's cells. Clobbers AF, BC.
-g_adr:
-                call    k402d_body          ; A = our slot
-                call    sw_adr
-                jp      hl_at
-; k56_sp -- k5604_body's answer for a name that starts with a space: B = C = 0, Cy, Z.
-k56_sp:
-                ld      bc, 0
-                scf                         ; Z from the compare, Cy
-                ret
 ; dta_init -- INIT: the transfer address, DOS_DTAPTR, starts at $0000, as both references' $F23D before any
 ; SETDTA. Every transfer takes its running address, BDOS_DTA, from it. DSKRST sets $0080
 ; (k_509F, bb_dskrst), as the CF-3300.
@@ -391,6 +410,12 @@ dta_init:
                 ld      hl, 0
 dta_set:
                 ld      (DOS_DTAPTR), hl
+                ret
+; dhl_2 -- DE:HL := 2 x DE:HL, Cy the bit out.
+dhl_2:
+                add     hl, hl
+                rl      e
+                rl      d
                 ret
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
@@ -407,10 +432,15 @@ conout_not_dispatch:
                 call    z, lstout_body      ; the RAM fill $FF. lstout_body keeps BC/DE/HL.
                 ld      a, e                ; char arrives in E ($5454 CONOUT contract)
                 cp      $09                 ; TAB? -> expand to the next 8-column stop
-                jp      z, conout_tab
+                jr      z, conout_tab
                 call    conout_emit_e       ; CHPUT the char + $F237 column bookkeeping
                 pop     af                  ; restore caller AF/flags (pushed at entry)
                 ld      a, e                ; return A := E (the emitted char, §5.1)
+                ret
+; msr_have -- A = B, Z when it is 0: a tail of disk/kernel-chanrand.asm's record read.
+msr_have:
+                ld      a,b
+                or      a
                 ret
 ; --- console / info functions at $F37D (oracle; MSX2 TH BDOS) ---
 ; Both references answer these from a BASIC program. Most bodies serve the same functions under
@@ -483,10 +513,7 @@ BDOS_TAB_N      equ     (bdos_more2 - bdos_tab) / 2
                 adc     a, h
                 sub     l
                 ld      h, a                ; HL = the function's word
-                ld      a, (hl)
-                inc     hl
-                ld      h, (hl)
-                ld      l, a
+                call    hl_at
                 ld      a, b
                 cp      b                   ; Z: the flags an equal compare leaves
                 ex      (sp), hl            ; restores HL, leaves the handler's address
@@ -510,12 +537,10 @@ hr_rdmain:
                 ds      $5445 - $, $00  ; entry at $5445
 k_5445:
                 jp      conin_body      ; $5445: BDOS $01 CONIN canonical entry
-; dcu_fail -- DSKCHG's read failed: that does not start its clock, so the next call reads again, as on the references. A, the
-; flags, BC and DE kept.
-dcu_fail:
-                ld      hl, DSKCHG_CNT
-                ld      (hl), 0
-                ret
+; ent_first -- HL = a directory entry -> HL = its first cluster (+26). Clobbers DE.
+ent_first:
+                ld      de, 26
+                jp      dpb_at
                 ds      $544E - $, $00  ; entry at $544E
 k_544E:
                                         ; $544E: BDOS $08 INNOE canonical entry

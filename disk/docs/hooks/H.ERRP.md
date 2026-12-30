@@ -39,7 +39,7 @@ None.
 
 ## Our implementation
 
-`hk_errp` in [disk/kernel-errtext.asm](../../kernel-errtext.asm).
+`hk_errp` in [disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm).
 
 ## Differences from the reference
 

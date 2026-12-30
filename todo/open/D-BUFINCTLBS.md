@@ -1,3 +1,3 @@
-- [ ] **D-BUFINCTLBS — BS over a control key wipes only one of its two places on the screen**
-      🎚️ TIER 5 — reason: Ctrl-E and the like show as `^E` in the line input; after BS the `^` stays, and everything typed behind it stands one place too far.
-      🤖 **AUTONOMOUS** — The six originals wipe both, and after a TAB they go back to the column before it; ESC and Ctrl-U wipe the same way. They work the columns out again from the line's start. Costs about 11 bytes for the control keys and 55 more for TAB; the disk ROM has none left where the line input stands.
+- [ ] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen**
+      🎚️ TIER 5 — reason: in the MSX-DOS line input everything typed after BS over a TAB stands too far to the right; the line itself is right.
+      🤖 **AUTONOMOUS** — The six originals go back to the column before the TAB; ESC and Ctrl-U too. They work the columns out again from the line's start. Costs about 55 bytes in the disk ROM, which has none left. A control key, shown as `^E`, is wiped as on the originals ([conkeys_probe.out](../../evidence/conkeys_probe.out)).

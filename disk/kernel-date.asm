@@ -112,12 +112,6 @@ ed_lf:
 ; Documented default + black-box return contract; no stock bytes. See disk/docs/bdos/GDATE.md.
 gdate_handler:
                 jp      gdate_body          ; the stored date
-; g_prm -- the prompt for drive A, in a routine of its own: a kernel of MSX-DOS 2 has its prompt at $F24F, drops one return
-; address and goes back to g_sel. The RET that MSX-DOS 1 has there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
-g_prm:
-                add     a, 'A'
-                call    $F24F
-                jp      dsl_ask
 ; f365_iord_tmpl -- body for the fixed disk-work-area slot-read stub at $F365. Reads the PPI primary-slot-select
 ; register (port $A8) and returns; the disk-ROM work area's own per-char output loop CALLs this fixed address
 ; (observed black-box: reader PC = $F365 itself, an executed 2-instruction stub; docs/tier2-m15-spec.md §7.2).
@@ -139,6 +133,13 @@ f365_iord_tmpl:
                 ret
 f365_iord_end:
                 ret
+; wr_sp -- SAVE's marker, BSAVE's marker and header: DE bytes out in one WRBLK, from the stack, the marker in the high byte of the
+; caller's last word.
+wr_sp:
+                ld      hl,3
+                add     hl,sp
+                ex      de,hl
+                jp      wr_blk
 ; --- MSX-DOS-1 kernel _SDATE entry: $5552 ---
 ; Measured (oracle) on our own ROM: the first page-1 PC during SDATE is $5552. The entry must hold the jump: zero padding
 ; would NOP-slide into the pinned `jp gtime_body`
@@ -179,6 +180,12 @@ clk_put:
                 ld      a, d
                 call    clk_wr2
                 jp      clk_run
+; fmt_err: the motor off, A / F kept (FORMAT's error exit).
+fmt_err:
+                push    af
+                call    mtoff
+                pop     af
+                ret
 ; timi_keep -- DRVINT := the slot and the address H.TIMI calls; three zeroes when it holds no `rst $30`, as the
 ; references (evidence/twodrives_ref.out). Zeroes too for a jump, which stops the references. timi_to: the same to DE. Out: interrupts off.
 timi_keep:
@@ -195,10 +202,6 @@ timi_to:
 tk_copy:
                 ldir
                 ret
-; ent_first -- HL = a directory entry -> HL = its first cluster (+26). Clobbers DE.
-ent_first:
-                ld      de, 26
-                jp      dpb_at
 
                 ds      $5597 - $, $00
 ; $5597, MS-BASIC's test of a value's type, which RST $28 gets to: A and the flags by VALTYP, an integer S, a string Z, a single
@@ -234,20 +237,21 @@ dsk_phyd:
                 ld      hl, (DSKBUF_PTR)
                 call    HPHYD
                 jp      hkd_xfr
-; msr_have -- A = B, Z when it is 0: a tail of disk/kernel-chanrand.asm's record read.
-msr_have:
-                ld      a,b
-                or      a
-                ret
-; fcb_rs -- DE := the record size of the FCB at IX (+14..15), 0 taken as 128 (MSX-DOS block I/O); A clobbered.
-; WRBLK's, RDBLK's and a device WRBLK's.
-fcb_rs:
-                ld      e, (ix+14)
-                ld      d, (ix+15)
-                ld      a, d
-                or      e
+; cc_chk -- INNOE ($08) and CONIN ($01) take a Ctrl-C as BUFIN does, on the CF-3300 under MSX-DOS and through
+; $F37D from BASIC alike: `^C` and the warm boot, or BASIC's prompt without an echo (cc_break's two arms below).
+; Any other key goes back to the caller. DIRIN ($07) returns a Ctrl-C as a key.
+; Evidence: evidence/AE_dosctlc_fns.out, evidence/AE_basctlc_fns.out.
+cc_chk:
+                call    con_sw
+                jp      z, innoe_body       ; Ctrl-P / Ctrl-N: the echo switched, the next key
+                                            ; (disk/kernel-console.asm)
+; cc_chk's end (disk/runtime.asm): a Ctrl-C breaks, any other key goes back.
+cc_brk:
+                cp      $03
                 ret     nz
-                ld      e, RECSIZE
+                jp      cc_break
+bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
+                ld      a, $FF
                 ret
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:

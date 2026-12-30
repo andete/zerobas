@@ -30,7 +30,7 @@ None measured.
 
 ## Our implementation
 
-`ms_getp` in [disk/kernel-errtext.asm](../../kernel-errtext.asm).
+`ms_getp` in [disk/driver.asm](../../driver.asm).
 
 ## Evidence
 
