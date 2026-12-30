@@ -156,13 +156,6 @@ lgn_lp:
 BOOT_STKTOP     equ     $F0A0               ; STKTOP during the ROM scan, before a disk ROM's claim: every MSX measured
     ENDIF
     IF FAR_PART = 7
-; dskio_any -- dskio for the selected drive: our own, or a later ROM's.
-dskio_any:
-                push    af
-                ld      a, (DSK_CURDRV)
-                call    own_drv
-                jp      nc, far_io
-                jp      db_go
     ENDIF
     IF FAR_PART = 8
     ENDIF

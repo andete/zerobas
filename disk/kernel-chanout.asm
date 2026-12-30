@@ -227,29 +227,6 @@ wr_blk0:
                 ld      (DISKOP_ERR), a
                 or      a
                 ret
-
-
-; root_pos_ix -- where the entry of the FCB at IX is, from its root index (+25); root_pos: where entry A is.
-; Out: DE = its sector, HL = its offset in it, NC. BC kept.
-root_pos_ix:
-                ld      a, (ix+25)
-root_pos:
-                push    af
-                rrca
-                rrca
-                rrca
-                rrca
-                and     $0F                 ; A = index / 16
-                ld      l, a
-                ld      h, 0
-                ld      e, DPB_FIRDIR
-                call    dpb_w
-                add     hl, de
-                ex      de, hl              ; DE = the entry's sector
-                pop     af
-                and     $0F
-                ld      l, a                ; (H = 0: the root begins below sector 256)
-                jp      hl_x32            ; HL = (index mod 16) x 32 (tail call)
 ; dta_rec / dta_chunk -- SECTOR_BUF + HL := RECSIZE (dta_rec) or BC (dta_chunk) bytes from the DTA
 ; (BDOS_DTA). Out: HL / DE past the source / the destination, BC = 0.
 ; The copy goes through p1_copy (page 1 = RAM): a plain LDIR would read a DTA in $4000-$7FFF from
@@ -270,6 +247,8 @@ p1_copy:
                 jp      p, P1_BLIT
                 ldir
                 ret
+
+
 
 ; ms_nulo -- H.NULO, an open. Contract: disk/docs/hooks/H.NULO.md. Mode 4 keeps the file, or makes it when
 ; missing, with H.NOFO's LEN= as its record length; the record (+9) is not touched, as the CF-3300 leaves it.
@@ -388,7 +367,29 @@ msn_ap:
                 jr      nz,msn_nf
                 bit     7,(ix+24)
                 ret     nz                  ; a device: nothing to resume
-                jp      msn_app
+; msn_app -- where APPEND goes on: at the first Ctrl-Z in the file, which the next byte overwrites, else at its end. The
+; file is read from its start, a record (256 bytes) at a time, as the originals do; what stands behind the Ctrl-Z stays on the
+; disk, and the size field keeps the file's size (LOF). The random record := the start of the record it is in, whose bytes are in
+; the block; the position (+6) := the place in it; the byte read ahead (+3) := the Ctrl-Z, found or not. A file of whole
+; records without a Ctrl-Z: position 0 of its LAST record, so the next bytes overwrite that one from its start.
+; IX = the row, opened (msn_fopen). Raises on a read failure.
+; Evidence: evidence/append_probe.py (six machines).
+msn_app:
+                call    din_fill            ; the next record: HL = its bytes; the random record moves past them
+                ld      b,h
+                ld      c,(ix+33)           ; its low byte: the count's, and at the end the end's place in its record
+                jp      c,mna_end
+                call    rnd_rec
+                ld      a,$1A
+                cpir
+                jr      nz,msn_app
+                dec     hl
+                ld      c,l
+                call    rnd_rec
+                ld      a,c
+                sub     l
+                ld      c,a                 ; C = the Ctrl-Z's place in the record
+                jp      mna_back
 ; msn_fopen -- FOPEN of the row's FCB, as the CF-3300's Disk BASIC opens an existing file (a device name is
 ; answered without the disk); then the record size 1 (FOPEN clears +14 and puts its record count in +15).
 ; Out: Z = opened, NZ = no such file. IX = the row.

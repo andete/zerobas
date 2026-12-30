@@ -777,26 +777,21 @@ hkd_byt:
                 ds      $5006 - $, $00  ; pinned: SNEXT entry
 snext:
                 jr      snext_body      ; find the next matching dir entry
-; dhl_2 -- DE:HL := 2 x DE:HL, Cy the bit out.
-dhl_2:
-                add     hl, hl
-                rl      e
-                rl      d
-                ret
-; conout_tab ($09): emit spaces to the next 8-column stop (at least one). conout_emit_e does
-; col++ per space and returns A = the new column, so the loop re-tests A & 7. The stop is the
-; LOGICAL column ($F237), not the screen cursor (§5.3). Exits A=$00 as stock does (§8.1).
-; do{ emit ' '; col++ }while(col&7).
-conout_tab:
-                push    de                  ; preserve caller DE (loop clobbers E with $20)
-conout_tab_loop:
-                ld      e, $20              ; a space
-                call    conout_emit_e       ; CHPUT ' ' + col++ ; returns A = the new column
-                and     $07                 ; stop at an 8-column boundary
-                jr      nz, conout_tab_loop
-                pop     de                  ; restore caller DE
-                pop     af                  ; restore caller AF/flags (pushed at conout_body entry)
-                ld      a, 0                ; exit A := $00 (stock's post-TAB value, §8.1)
+; timi_keep -- DRVINT := the slot and the address H.TIMI calls; three zeroes when it holds no `rst $30`, as the
+; references (evidence/twodrives_ref.out). Zeroes too for a jump, which stops the references. timi_to: the same to DE. Out: interrupts off.
+timi_keep:
+                ld      de, DRVINT
+timi_to:
+                ld      hl, H_TIMI
+                ld      bc, 3
+                di
+                ld      a, (hl)
+                inc     hl
+                cp      $F7
+                jr      z, tk_copy
+                ld      hl, $400A           ; the ROM header's zeroes
+tk_copy:
+                ldir
                 ret
 ; --- MSX-DOS-1 kernel FSIZE entry: $501E (disk/docs/bdos/FSIZE.md, Kernel entry) ---
 ; The relocated kernel CALLs this page-1 entry while processing BDOS FSIZE ($23) (same dispatcher
@@ -1020,7 +1015,48 @@ hkc_done2:
                 ds      $50D5 - $, $00  ; pinned: SELDSK entry
 seldsk_drv:
                 jp      seldsk_set      ; A = ($F347) drive count
-dke_disk:       db      "Disk ", 0          ; hk_errp's prefix for 66 / 68..70, and fmt_etxt's
+; bin_cls -- file 0 closed by BASIC's own routine: H.GETP, H.NTFL.
+bin_cls:
+                xor     a
+                ld      ix,$6B24
+                jp      hkd_calbas
                 ds      $50E0 - $, $00  ; pinned: CONIN line-routine entry
 conin:
                 jp      conin_line_body ; buffered-line CHGET loop
+mna_end:
+                jp      nz,hkd_chk          ; a failed read (Cy)
+mna_back:
+                ld      l,(ix+34)
+                ld      h,(ix+35)
+                ld      a,(ix+33)
+                or      a
+                jr      nz,mna_set
+                or      h
+                or      l
+                jr      z,mna_set           ; an empty file
+                dec     hl                  ; it stood at the next record's start
+mna_set:
+                ld      (ix+35),h
+                ld      h,l
+                ld      l,0
+                call    set_rr
+                call    din_held
+                ld      (hl),$1A
+                call    hl_3
+                ld      (hl),c
+                ret
+; wrblk_mul_rr_rs: its contract is at wmr_core.
+; Evidence: evidence/seqmix_run3.out.
+wrblk_mul_rr_rs:
+                call    wmr_core
+                call    dtag_clr            ; the product goes over FAT_MBUF's tail
+                ld      (WRBLK_MULACC), hl
+                ld      (WRBLK_MULACC + 2), de
+                ret
+; dskio_any -- dskio for the selected drive: our own, or a later ROM's.
+dskio_any:
+                push    af
+                ld      a, (DSK_CURDRV)
+                call    own_drv
+                jp      nc, far_io
+                jp      db_go

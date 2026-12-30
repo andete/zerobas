@@ -368,15 +368,6 @@ frs_inc:
                 ld      hl, FAT_CLUSSEC
                 inc     (hl)                ; Cy = 0 from the cp
                 ret
-
-; wrblk_mul_rr_rs: its contract is at wmr_core.
-; Evidence: evidence/seqmix_run3.out.
-wrblk_mul_rr_rs:
-                call    wmr_core
-                call    dtag_clr            ; the product goes over FAT_MBUF's tail
-                ld      (WRBLK_MULACC), hl
-                ld      (WRBLK_MULACC + 2), de
-                ret
 ; wmr_core: DE:HL := RR (ix+33..35) x RS (fcb_rs), mod 2^32, in registers (DE:HL the accumulator, BC = RS):
 ; shift-and-add over RR's 24 bits, most significant first. Trashes A, BC.
 ; Evidence: tests/test_wrblk_fsize.py.
@@ -412,6 +403,7 @@ wmr_next:
                 add     a, a                ; the next bit
                 jr      nz, wmr_bit
                 ret
+
 ; wrzer_body: BDOS $28 WRZER = WRRND, and the records an extension adds read zero. WRZER at RR past the end zero-fills
 ; every record from the old end of file (ceil(size / 128)) to RR - 1; WRRND leaves the disk's bytes there (as the CF-3300).
 ; So: the caller's record goes through wrrnd_body (it extends the file, by WRBLK); then the caller's DTA, its record being

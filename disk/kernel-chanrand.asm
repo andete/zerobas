@@ -383,7 +383,11 @@ setrnd_body:
 ; (measured). A bare `ret`, as the other bodiless canonical entries (k_4919 ..). Must stay at $5C11.
 ; Evidence: evidence/k5c11_run2.out, disk/docs/fixed/5C11.md.
 k_5C11:         ret
-
+; fcb_first -- HL = the FCB's +26 (IX), the file's first cluster. Clobbers nothing else.
+fcb_first:
+                ld      l, (ix+26)
+                ld      h, (ix+27)
+                ret
 mdg_ok:
                 ld      hl,0
                 ld      (PTRFIL),hl         ; PTRFIL := 0, A = 0, as the reference leaves them
@@ -424,6 +428,7 @@ ch_drop:
                 pop     af
                 exx
                 ret
+
 ; ms_chn -- A = the file number of the block at HL, Z for file 0. Clobbers BC, DE, HL.
 ms_chn:
                 ex      de,hl

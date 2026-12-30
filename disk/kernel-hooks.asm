@@ -186,22 +186,6 @@ ibh_lp:
                 ei
                 pop     hl
                 jr      ibh_lp
-; timi_keep -- DRVINT := the slot and the address H.TIMI calls; three zeroes when it holds no `rst $30`, as the
-; references (evidence/twodrives_ref.out). Zeroes too for a jump, which stops the references. timi_to: the same to DE. Out: interrupts off.
-timi_keep:
-                ld      de, DRVINT
-timi_to:
-                ld      hl, H_TIMI
-                ld      bc, 3
-                di
-                ld      a, (hl)
-                inc     hl
-                cp      $F7
-                jr      z, tk_copy
-                ld      hl, $400A           ; the ROM header's zeroes
-tk_copy:
-                ldir
-                ret
 ; drv_find -- DRV_NUM := 2 when the controller has a second drive, else 1: a drive that is there says so when its head
 ; comes to track 0. Drive A is selected then, both tracks are 0, and the letter the one drive stands for is A.
 ; The references look for it with a restore; without a second drive that takes 2 s, the 84 steps here 0.6 s.
@@ -366,15 +350,6 @@ rd_blk:
                 call    k47b2_body
                 pop     ix
                 ret
-; rd_blkc -- rd_blk, and an error as rd_chk treats it.
-rd_blkc:
-                call    rd_blk
-; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
-rd_chk:
-                call    derr
-                ret     z
-msn_fail_x:
-                jp      msn_fail
 ; rr_set -- the row's random record := A: the byte the next RDBLK reads first.
 rr_set:
                 ld      (ix+33),a
@@ -407,7 +382,8 @@ hk_kill:
                 ; MS-BASIC's statement hook on any BASIC: HL = the text past KILL. fb_fname parses the
                 ; name (may raise 13 / 56 / 62); hkn_done ends the statement.
                 call    fb_fname            ; DISK_FCB_NAME; HL = the text past the name
-                call    hkd_end             ; anything more: nothing is deleted
+                call    at_end              ; anything more: nothing is deleted, and BASIC meets the text itself
+                jp      nz, stmt_ret        ; (probes/basic/answers/killtext.bas)
                 call    hkn_closed          ; an open file, also one that a wildcard finds: 64, nothing is deleted
                 push    hl                  ; hkn_done's slot: the cursor
                 ; The delete is the kernel's FDEL, as the CF-3300's KILL (evidence/AE_basdup.out). The mount

@@ -396,6 +396,21 @@ mk_full:
                 res     0, (hl)             ; kept across the full mount (the CF-3300 reads the media
                 scf                         ; sector and keeps it); img_load skips its read then
                 ret
+; conout_tab ($09): emit spaces to the next 8-column stop (at least one). conout_emit_e does
+; col++ per space and returns A = the new column, so the loop re-tests A & 7. The stop is the
+; LOGICAL column ($F237), not the screen cursor (§5.3). Exits A=$00 as stock does (§8.1).
+; do{ emit ' '; col++ }while(col&7).
+conout_tab:
+                push    de                  ; preserve caller DE (loop clobbers E with $20)
+conout_tab_loop:
+                ld      e, $20              ; a space
+                call    conout_emit_e       ; CHPUT ' ' + col++ ; returns A = the new column
+                and     $07                 ; stop at an 8-column boundary
+                jr      nz, conout_tab_loop
+                pop     de                  ; restore caller DE
+                pop     af                  ; restore caller AF/flags (pushed at conout_body entry)
+                ld      a, 0                ; exit A := $00 (stock's post-TAB value, §8.1)
+                ret
 ; dpb_w -- DE := the word at offset E of the selected drive's DPB: the disk's layout, which a mount fills in there (dpb_mnt).
 ; BC and HL are kept. Out: Cy = 0. Trashes A.
 dpb_w:

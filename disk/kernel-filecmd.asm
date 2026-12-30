@@ -122,10 +122,16 @@ hkc_to:
                 call    hoc_name
                 jr      c,hkn_open
                 pop     hl
+                call    at_end              ; anything more: nothing is copied, as KILL
+                jp      nz, stmt_ret
                 push    hl
-                call    hkd_end             ; anything more: nothing is copied
                 call    hkc_body            ; A = 0/1/2/3
                 jr      hkc_done
+; derr -- A = the pending disk error's code (DISKOP_ERR), Z: none.
+derr:
+                ld      a, (DISKOP_ERR)
+                or      a
+                ret
 hkc_noto:
                 ; With no `TO` and the statement ended (`:`, the line's end, a `'` comment) the CF-3300 refuses
                 ; with 5, but only if the source exists: a missing one is 53. Anything else after the source is
@@ -284,6 +290,17 @@ hfb_end:
 ; The end: stmt_ret by way of BASIC's $4AFF (H.FINP), as FILES ends on the references.
                 call    bin_fin
                 jp      stmt_ret
+; bsv_num -- `,` and an address: DE. Syntax error without the `,`.
+bsv_num:
+                call    bsv_arg
+                jp      nz,hkd_syn
+; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
+; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
+; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
+; Evidence: evidence/dskiarg/ref.out.
+hkd_num:
+                ld      ix, $542F
+                jp      hkd_calbas
 hkf_x:
                 jp      hkc_done            ; (-> hkn_done)
 ; df_emit -- print one directory entry's 8.3 name field. HL -> the 32-byte

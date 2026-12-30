@@ -95,15 +95,6 @@ dos_clear_screen:
                 ld      hl, $0101           ; one word store
                 ld      ($F3DC), hl         ; CSRY := 1, CSRX := 1 (home row/col, 1-based)
                 ret
-; dsk_aged -- DSKCHG's rule: Cy = 1 when the last sector command (fdc_prep) is 60 timer interrupts old or more, Cy = 0
-; within them: DSKCHG_CNT counted down to 0 (ms_timi). The CF-3300 answers B 1 at 56 and reads at 64 (black-box probes
-; on the CF-3300). (The VG-8020's NMS 1200 reads at 56 already: 49 .. 56; one count cannot be both, and the disk ROM
-; follows the CF-3300.) Clobbers A.
-; Evidence: probes/bios/spec/xdent9.asm, evidence/XDENT9_cf3300.out, evidence/doscells.out.
-dsk_aged:
-                ld      a, (DSKCHG_CNT)
-                sub     1
-                ret
 ; clk_rd1 -- A := the clock chip's register C (four bits), C - 1. B kept.
 clk_rd1:
                 ld      a, c

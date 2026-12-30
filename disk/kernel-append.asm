@@ -5,51 +5,6 @@
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
-; msn_app -- where APPEND goes on: at the first Ctrl-Z in the file, which the next byte overwrites, else at its end. The
-; file is read from its start, a record (256 bytes) at a time, as the originals do; what stands behind the Ctrl-Z stays on the
-; disk, and the size field keeps the file's size (LOF). The random record := the start of the record it is in, whose bytes are in
-; the block; the position (+6) := the place in it; the byte read ahead (+3) := the Ctrl-Z, found or not. A file of whole
-; records without a Ctrl-Z: position 0 of its LAST record, so the next bytes overwrite that one from its start.
-; IX = the row, opened (msn_fopen). Raises on a read failure.
-; Evidence: evidence/append_probe.py (six machines).
-msn_app:
-                call    din_fill            ; the next record: HL = its bytes; the random record moves past them
-                ld      b,h
-                ld      c,(ix+33)           ; its low byte: the count's, and at the end the end's place in its record
-                jr      c,mna_end
-                call    rnd_rec
-                ld      a,$1A
-                cpir
-                jr      nz,msn_app
-                dec     hl
-                ld      c,l
-                call    rnd_rec
-                ld      a,c
-                sub     l
-                ld      c,a                 ; C = the Ctrl-Z's place in the record
-                jr      mna_back
-mna_end:
-                jp      nz,hkd_chk          ; a failed read (Cy)
-mna_back:
-                ld      l,(ix+34)
-                ld      h,(ix+35)
-                ld      a,(ix+33)
-                or      a
-                jr      nz,mna_set
-                or      h
-                or      l
-                jr      z,mna_set           ; an empty file
-                dec     hl                  ; it stood at the next record's start
-mna_set:
-                ld      (ix+35),h
-                ld      h,l
-                ld      l,0
-                call    set_rr
-                call    din_held
-                ld      (hl),$1A
-                call    hl_3
-                ld      (hl),c
-                ret
 
 FAR_PART        defl    7
                 include "far.asm"
@@ -100,17 +55,6 @@ cf_frame:
                 and     8
                 add     a,6
                 ret
-; bsv_num -- `,` and an address: DE. Syntax error without the `,`.
-bsv_num:
-                call    bsv_arg
-                jp      nz,hkd_syn
-; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
-; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
-; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
-; Evidence: evidence/dskiarg/ref.out.
-hkd_num:
-                ld      ix, $542F
-                jp      hkd_calbas
 ; bsv_arg -- Z: a `,` was there, HL on the argument's first character, in A. NZ: no `,`. BC, DE kept.
 bsv_arg:
                 call    skip_sp
@@ -120,6 +64,27 @@ bsv_arg:
                 call    skip_sp
                 cp      a
                 ret
+; root_pos_ix -- where the entry of the FCB at IX is, from its root index (+25); root_pos: where entry A is.
+; Out: DE = its sector, HL = its offset in it, NC. BC kept.
+root_pos_ix:
+                ld      a, (ix+25)
+root_pos:
+                push    af
+                rrca
+                rrca
+                rrca
+                rrca
+                and     $0F                 ; A = index / 16
+                ld      l, a
+                ld      h, 0
+                ld      e, DPB_FIRDIR
+                call    dpb_w
+                add     hl, de
+                ex      de, hl              ; DE = the entry's sector
+                pop     af
+                and     $0F
+                ld      l, a                ; (H = 0: the root begins below sector 256)
+                jp      hl_x32            ; HL = (index mod 16) x 32 (tail call)
                 ds      $5183 - $, $00  ; entry at $5183
 ; k_5183 -- the kernel's CR LF entry: prints CR, then LF, through CONOUT. MSX-DOS's disk-error handler
 ; calls it straight after the answer key's echo, so the answer ends its row. Out: A = 10, F = $44

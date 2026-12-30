@@ -324,10 +324,13 @@ con_echo:
                 ds      $477D - $, $00      ; pad up to the $477D entry
 k_477D:
                 jr      wrseq_body          ; $477D: BDOS $15 WRSEQ canonical entry
-; fcb_first -- HL = the FCB's +26 (IX), the file's first cluster. Clobbers nothing else.
-fcb_first:
-                ld      l, (ix+26)
-                ld      h, (ix+27)
+; di_get -- interrupts off; P/V = 1: they were on. A false 0 is possible once, so it asks twice. Clobbers A.
+di_get:
+                ld      a, i
+                jp      pe, dig_x
+                ld      a, i
+dig_x:
+                di
                 ret
                 ds      $4788 - $, $00      ; pad up to the $4788 entry
 k_4788:         jp      rdrnd_body          ; $4788: BDOS $21 RDRND canonical entry

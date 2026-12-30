@@ -218,6 +218,15 @@ fdc_ag_last:
 ent_first:
                 ld      de, 26
                 jp      dpb_at
+; rd_blkc -- rd_blk, and an error as rd_chk treats it.
+rd_blkc:
+                call    rd_blk
+; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
+rd_chk:
+                call    derr
+                ret     z
+msn_fail_x:
+                jp      msn_fail
 ; fmt_ask -- the text at HL, then a key; fmt_key the key alone: A = it, Z for Ctrl-C.
 fmt_ask:
                 call    fmt_pr
@@ -245,11 +254,6 @@ ed_ins:
                 xor     1
                 ld      d, a
                 ret
-; bin_cls -- file 0 closed by BASIC's own routine: H.GETP, H.NTFL.
-bin_cls:
-                xor     a
-                ld      ix,$6B24
-                jp      hkd_calbas
 ; drt_g -- dskio_route behind another disk ROM: HL = the address.
 drt_g:
                 ld      a, h
@@ -684,11 +688,6 @@ din_fill:
 ; page-1 canonical worker entries for it. This one, the FCLOSE finaliser, runs our own
 ; bdos_close (nothing to do for a file only read, else the held sector, the entry and the FAT); only the call-target address was pinned black-box (ret = $D88A dispatcher
 ; class, DE = IY = $DA40 kernel FCB pointer), no stock algorithm decoded.
-; derr -- A = the pending disk error's code (DISKOP_ERR), Z: none.
-derr:
-                ld      a, (DISKOP_ERR)
-                or      a
-                ret
 ; fcb_rs -- DE := the record size of the FCB at IX (+14..15), 0 taken as 128 (MSX-DOS block I/O); A clobbered.
 ; WRBLK's, RDBLK's and a device WRBLK's.
 fcb_rs:
@@ -702,6 +701,12 @@ fcb_rs:
 k47b2_eof:
                 pop     de
                 ld      a, 1                ; A = $01: EOF first
+                ret
+; dhl_2 -- DE:HL := 2 x DE:HL, Cy the bit out.
+dhl_2:
+                add     hl, hl
+                rl      e
+                rl      d
                 ret
                 ds      $456F - $, $00      ; pad up to the pinned $456F FCLOSE-finaliser entry
 k_456F:                                     ; $456F: BDOS $10 FCLOSE canonical entry

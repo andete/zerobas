@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (68)
+## Open (67)
 
 ### TIER 1 (5)
 
@@ -30,10 +30,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (4)
+### TIER 5 (3)
 
 - [ ] **D-BUFINCTLBS — BS over a control key wipes only one of its two places on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
-- [ ] **D-KILLTEXT — text behind `KILL` and `COPY` is an error of the statement, not of the text** -> [D-KILLTEXT](todo/open/D-KILLTEXT.md) <!-- item:open/D-KILLTEXT -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
@@ -103,8 +102,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (520)
+## Done (521)
 
+- [x] **D-KILLTEXT — text behind `KILL` and `COPY` is an error of the statement, not of the text** -> [D-KILLTEXT](todo/done/D-KILLTEXT.md) <!-- item:done/D-KILLTEXT -->
 - [x] **D-RAMSLOTS — MSX-DOS disk in the drive: the machine hangs with less than 64 KB, or with the RAM in two slots** -> [D-RAMSLOTS](todo/done/D-RAMSLOTS.md) <!-- item:done/D-RAMSLOTS -->
 - [x] **D-SHAREDWRITE — Disk BASIC hangs on writing a file where the BIOS and the RAM are in one expanded slot** -> [D-SHAREDWRITE](todo/done/D-SHAREDWRITE.md) <!-- item:done/D-SHAREDWRITE -->
 - [x] **D-BIOSRAMSLOT — MSX-DOS does not start where the BIOS and the RAM are in one expanded slot** -> [D-BIOSRAMSLOT](todo/done/D-BIOSRAMSLOT.md) <!-- item:done/D-BIOSRAMSLOT -->

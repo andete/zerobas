@@ -236,15 +236,19 @@ hkd_drvb:                                   ; E is a byte
 ; hkd_dse -- hkd_ds, and the statement has to end behind it: DSKO$ writes nothing otherwise.
 hkd_dse:
                 call    hkd_ds              ; (falls through)
-; hkd_end -- the statement has to end at HL (blanks skipped), else Syntax error: KILL, COPY, GET and PUT look before
+; hkd_end -- the statement has to end at HL (blanks skipped), else Syntax error: GET, PUT and DSKO$ look before
 ; they do anything, as on the CF-3300 (evidence/before_error_disk.out). out A = 0 or `:`, Z. Keeps BC and DE.
 hkd_end:
+                call    at_end
+                ret     z
+                jr      hkd_syn
+; at_end -- Z: the statement ends at HL (blanks skipped), A = 0 or `:`. Keeps BC and DE.
+at_end:
                 call    skip_sp
                 or      a
                 ret     z
                 cp      ':'
-                ret     z
-                jr      hkd_syn
+                ret
 ; hkd_xfr -- after DSKI$'s or DSKO$'s transfer, CF = failed: no error by itself, whatever went wrong (no such
 ; sector, a wrong checksum, a protected disk), as on the original machines. Only a disk that cannot be read at
 ; all is one: the FAT's first sector is tried, into the data buffer, as the program's own is not to change.
@@ -556,14 +560,6 @@ ga_fail:
 ga_bc:
                 ld      bc, $0200                ; BC := bytes/sector
                 or      a                        ; Cy = 0 (A = 0 on the failure path)
-                ret
-; di_get -- interrupts off; P/V = 1: they were on. A false 0 is possible once, so it asks twice. Clobbers A.
-di_get:
-                ld      a, i
-                jp      pe, dig_x
-                ld      a, i
-dig_x:
-                di
                 ret
 ; bios_in -- the console bodies' way into the main BIOS (disk/runtime.asm, kernel-console.asm): interrupts off, the main ROM in
 ; page 0. Out: BC, DE kept; on the stack the caller's HL and over it the caller's $A8 (in H), which dirioin_done takes back.
