@@ -29,9 +29,9 @@ class Model(kdir_model.Model):
     TOKEN = TOKEN
 
     def __init__(self, c, alt):
-        lines = c.lines[:-1] if c.lines[-1][0] == "~" else c.lines
-        super().__init__(type(c)(**{**c.__dict__, "lines": lines}), alt)
-        self.keys = list(c.lines[-1][1:]) if len(lines) < len(c.lines) else []
+        super().__init__(c, alt)
+        self.typed = c.lines[:-1] if c.lines[-1][0] == "~" else c.lines
+        self.keys = list(c.lines[-1][1:]) if len(self.typed) < len(c.lines) else []
         self.time, self.handler, self.error, self.at, self.whole_letters, self.function_a = 0, None, None, 0, set(), []
 
     # the program

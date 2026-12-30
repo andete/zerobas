@@ -84,10 +84,10 @@ class Model(kprg_model.Model):
         super().__init__(c, alt)
         Directory.alt = alt
         self.disk = Directory(Entry(file_name(k), list(v.decode("latin-1")), kdir.ATTRIBUTES.get(k, 0), i) for i, (k, v) in enumerate(kdir.FILES.items()))
-        self.screen, self.width, self.typed = "", 40, 0
+        self.screen, self.width, self.typed = "", 40, c.lines
 
     def run(self):
-        for x in self.c.lines:
+        for x in self.typed:
             if x[0].isdigit():
                 self.line(x)
                 continue
