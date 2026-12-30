@@ -1,0 +1,9 @@
+10 ' The radius that CIRCLE leaves in GXPOS, one below 0 with its sign, and the last point.
+20 SCREEN 2
+30 FOR I=1 TO 5
+40 READ R:CIRCLE(100,90),R
+50 A(I)=PEEK(&HFCB3):B(I)=PEEK(&HFCB4):C(I)=PEEK(&HFCB7):P(I)=POINT(110,90)
+60 NEXT
+70 SCREEN 0
+80 FOR I=1 TO 5:LPRINT A(I);B(I);C(I);P(I)<>P(1):NEXT
+90 DATA 10,-32768,-32758,-32748,30

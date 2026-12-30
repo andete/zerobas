@@ -189,14 +189,18 @@ class Model(kmem_model.Model):
         size = 4 if self.mode == 3 else 1
         self.corner = [x2 // size, y2 // size]
         for y in range(y1 // size, y2 // size + 1):
-            x = x1 // size
-            while x <= x2 // size:
-                if size == 1 and x % 8 == 0 and x + 7 <= x2 and "fill-as-dots" not in self.alt:
-                    self.dots[self.group(x, y)], self.colours[self.group(x, y)] = 0, c
-                    x += 8
-                else:
-                    self.set(x * size, y * size, c)
-                    x += 1
+            self.row(x1 // size, x2 // size, y, c)
+
+    def row(self, x, last, y, c):
+        """a stretch of a filled shape, in SCREEN 3 in blocks"""
+        size = 4 if self.mode == 3 else 1
+        while x <= last:
+            if size == 1 and x % 8 == 0 and x + 7 <= last and "fill-as-dots" not in self.alt:
+                self.dots[self.group(x, y)], self.colours[self.group(x, y)] = 0, c
+                x += 8
+            else:
+                self.set(x * size, y * size, c)
+                x += 1
 
     # the statements
     def statement(self):

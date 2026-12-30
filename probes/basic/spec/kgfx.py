@@ -145,8 +145,8 @@ def measure(job):
     return out
 
 
-def everything(whos):
-    jobs = [(w, k, CASES[k][i:i + PART]) for w in whos for k in CASES for i in range(0, len(CASES[k]), PART)]
+def everything(whos, cases=CASES, part=PART):
+    jobs = [(w, k, cases[k][i:i + part]) for w in whos for k in cases for i in range(0, len(cases[k]), part)]
     out = {}
     with ThreadPoolExecutor(8) as ex:
         for (w, k, _), got in zip(jobs, ex.map(measure, jobs)):
@@ -166,9 +166,9 @@ def live_copy(run_file, td):
     return live
 
 
-def load(run=RUN):
+def load(run=RUN, cases=CASES):
     data = kauto.read(os.path.join(ROOT, "evidence", run))
-    return {who: [NS(src=k, id=f"KGF {k} {i}", kw=k, law=law, text=s, **data[k][who][i]) for k, ss in CASES.items() for i, (law, s) in enumerate(ss)] for who in ("ref", "zb")}
+    return {who: [NS(src=k, id=f"{run[:3]} {k} {i}", kw=k, law=law, text=s, **data[k][who][i]) for k, ss in cases.items() for i, (law, s) in enumerate(ss)] for who in ("ref", "zb")}
 
 
 def shown(x):
@@ -176,11 +176,11 @@ def shown(x):
     return f"{x['err']:2d} {x['value']} {x['cells']} {len(p) // 6} bytes {' '.join(p[i:i + 4] + ':' + p[i + 4:i + 6] for i in range(0, min(len(p), 48), 6))}"
 
 
-def main(argv):
-    got = everything([w for w, _ in MACHINES])
-    kauto.write(os.path.join(ROOT, "scratch", RUN), {k: {w: got[w, k] for w, _ in MACHINES} for k in CASES}, __file__)
-    for k in argv or CASES:
-        for i, (_, s) in enumerate(CASES[k]):
+def main(argv, run=RUN, cases=CASES, part=PART, source=__file__):
+    got = everything([w for w, _ in MACHINES], cases, part)
+    kauto.write(os.path.join(ROOT, "scratch", run), {k: {w: got[w, k] for w, _ in MACHINES} for k in cases}, source)
+    for k in argv or cases:
+        for i, (_, s) in enumerate(cases[k]):
             a, b = got["ref", k][i], got["zb", k][i]
             print(f"{k} {i:3d} {s:40s} {shown(a)}" + ("" if a == b else f"   << zerobas {shown(b)}"))
     return 0

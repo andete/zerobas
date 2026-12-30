@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**105 of 153 keyword pages are specs; 0 are FINAL.**
+**108 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -121,9 +121,9 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `PSET` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](PSET.md) | 2 | — |
 | `PRESET` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](PRESET.md) | 2 | — |
 | `LINE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](LINE.md) | 2 | — |
-| `CIRCLE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](CIRCLE.md) | — | — |
-| `PAINT` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](PAINT.md) | — | — |
-| `DRAW` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](DRAW.md) | — | — |
+| `CIRCLE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](CIRCLE.md) | 2 | — |
+| `PAINT` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](PAINT.md) | 2 | — |
+| `DRAW` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](DRAW.md) | 2 | — |
 | `POINT` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](POINT.md) | 2 | — |
 | `SPRITE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](SPRITE.md) | — | — |
 | `VDP` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](VDP.md) | — | — |

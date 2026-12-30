@@ -1673,7 +1673,7 @@ evidence/KDT_run1.out	f89bcaf1ae32				unknown
 evidence/KER_run1.out	71bce9fff3b6	kerr.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KFE_run1.out	7e29d7e3afb2	probes/basic/spec/kfre.py			stated	file
 evidence/KFR_run1.out	d988eaf2ba97	kfor_model.py			inferred	cite:docs/keywords/spec-plan.md
-evidence/KGF_run1.out		probes/basic/spec/kgfx.py			stated	file
+evidence/KGF_run1.out	c7fe58858e35	probes/basic/spec/kgfx.py			stated	file
 evidence/KGS_run1.out	dc78e1990c1e	kgosub.py			inferred	cite:todo/done/D-GOSUBFRAME.md
 evidence/KIF_run1.out	fce890ddcfb5	probes/basic/spec/kif.py			inferred	cite:probes/basic/spec/kif_model.py
 evidence/KLT_run1.out	b3a9c3f4c9fd	probes/basic/spec/klet.py			inferred	cite:probes/basic/spec/klet_model.py
@@ -1686,6 +1686,7 @@ evidence/KOP_run1.out	4269e2fe033c	probes/basic/spec/kops.py			inferred	cite:pro
 evidence/KPR_run1.out	d06d7e0a4fd0	probes/basic/spec/kprt.py			stated	file
 evidence/KRN_run1.out	a31577bb9883				unknown	
 evidence/KSC_run1.out	9f624b1ba2ff	probes/basic/spec/kscr.py			stated	file
+evidence/KSH_run1.out		probes/basic/spec/kshp.py			stated	file
 evidence/KSL_run1.out	8fd573448d3d				unknown	
 evidence/KSP_run1.out	9bf808042632	kstop.py			inferred	cite:todo/done/D-DELNOLINE.md
 evidence/KST_run1.out	8f7ef2d8e120				unknown	

@@ -24,9 +24,8 @@ ex_circle:
                 call    eval_int16_checked
 gr_c_radius:
                 push    hl
-                push    de                  ; with its sign for CNPNTS, without it for the steps
-                res     7,d
-                ld      (GXPOS),de          ; r
+                push    de
+                ld      (GXPOS),de              ; r, with its sign
                 ld      hl,gr_c_eighth
                 call    ld_dac
                 pop     de
@@ -115,7 +114,7 @@ gr_c_draw:
                 ld      hl,(GXPOS)
                 add     hl,hl
                 ld      b,h
-                ld      c,l                 ; BC = 2 * y, y = r at first
+                ld      c,l                 ; BC = 2 * y, y = r at first, without its sign
                 ld      hl,0
                 ld      (CRCSUM),hl
                 ex      de,hl               ; DE = 2 * x, x = 0 at first
