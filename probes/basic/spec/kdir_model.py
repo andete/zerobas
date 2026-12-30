@@ -147,7 +147,7 @@ class Model(kprg_model.Model):
             if self.next() == ";":
                 line = self.take()[1:]
                 continue
-            x = self.text(self.value())
+            x, line = self.text(self.value()), "\r\n"
             if paper:
                 self.paper += x
             else:

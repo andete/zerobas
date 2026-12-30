@@ -1701,6 +1701,7 @@ evidence/KST_run1.out	8f7ef2d8e120				unknown
 evidence/KTN_run1.out	3b247f95d9b3	ktron.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KTR_run1.out	898f59f0d1f9	probes/basic/spec/ktrans.py			inferred	cite:probes/basic/spec/ktrans_model.py
 evidence/KVA_run1.out	7fc22b9222ef	probes/basic/spec/kvar.py			stated	file
+evidence/KWD_run1.out		probes/basic/spec/kwrd.py			stated	file
 evidence/LOOP-RESTART.md	bda981aee951				n/a	
 evidence/LOWSTK_fix.out	24430574183a	make bdos-nobasic-acceptance	ONLY=LOWSTK   (first with disk/runtime.asm + disk/init.asm at 23cd6a557, then with the fix)		stated	file
 evidence/LPT_k6.out	530f3d458908				unknown	

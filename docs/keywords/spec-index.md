@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**141 of 153 keyword pages are specs; 0 are FINAL.**
+**148 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -103,10 +103,10 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `WAIT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](WAIT.md) | 1 | — |
 | `TIME` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](TIME.md) | 1 | — |
 | `ON` | composite | per statement | VG-8020 | [user page](ON.md) | — | — |
-| `DEF` | composite | per statement | VG-8020 | [user page](DEF.md) | — | — |
+| `DEF` | composite | per statement | VG-8020 | [DRAFT 1](DEF.md) | 1 | — |
 | `GET` | composite | per statement | CF-3300 | [DRAFT 1](GET.md) | 2 | — |
 | `PUT` | composite | per statement | CF-3300 | [DRAFT 1](PUT.md) | 2 | — |
-| `CALL` | composite | per statement | — | [user page](CALL.md) | — | — |
+| `CALL` | composite | per statement | — | [DRAFT 1](CALL.md) | 2 | — |
 | `PRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](PRINT.md) | 2 | — |
 | `LPRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](LPRINT.md) | 1 | — |
 | `CLS` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](CLS.md) | 1 | — |
@@ -132,7 +132,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `BEEP` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](BEEP.md) | 2 | — |
 | `SOUND` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](SOUND.md) | 1 | — |
 | `PLAY` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](PLAY.md) | — | — |
-| `INKEY$` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](INKEY$.md) | — | — |
+| `INKEY$` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](INKEY$.md) | 1 | — |
 | `INPUT` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](INPUT.md) | — | — |
 | `STICK` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](STICK.md) | 1 | — |
 | `STRIG` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](STRIG.md) | 2 | — |
@@ -163,9 +163,9 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `LOC` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](LOC.md) | 1 | — |
 | `LOF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](LOF.md) | 1 | — |
 | `FPOS` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | — | [DRAFT 1](FPOS.md) | 1 | — |
-| `IPL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](IPL.md) | — | — |
-| `CMD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](CMD.md) | — | — |
-| `SET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](SET.md) | — | — |
-| `ATTR$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | — | [user page](ATTR$.md) | — | — |
+| `IPL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [DRAFT 1](IPL.md) | 1 | — |
+| `CMD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [DRAFT 1](CMD.md) | 1 | — |
+| `SET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [DRAFT 1](SET.md) | 2 | — |
+| `ATTR$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | — | [DRAFT 1](ATTR$.md) | 1 | — |
 
 Reference: the machine the page's example and cases were measured on (its `<!-- example: -->` line). Harness: how the region's probes read a keyword's behaviour ([spec-plan.md §3](spec-plan.md)).

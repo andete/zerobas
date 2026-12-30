@@ -102,3 +102,27 @@ The rest of this page is about the MSX1.
   ([basic/graphics.asm](../../basic/graphics.asm)) calls the hook, then the sub-ROM.
 
 The tests are `make cartentry-acceptance kwsweep kwram`.
+
+## Not measured
+
+- The forms of MSX2 and up, [above](#on-msx2-and-up).
+- With an extension that takes the hook: `make cartentry-acceptance` has that.
+
+## How it was measured
+
+> **Spec:** DRAFT 1 (2026-12-30)
+
+Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
+first column of results is the Philips VG-8020, the second zerobas.
+
+<!-- RULES BEGIN -->
+<!-- RULES END -->
+
+### The runs
+
+[`kwrd.py`](../../probes/basic/spec/kwrd.py) types the lines of each case at the first prompt of a Philips VG-8020 and of zerobas, both without a disk; `⏎` stands for the Return key, and a line that starts with `~` is keys typed while the program runs. What is kept: what the screen shows after each command up to the next `Ok`.
+[Its results](../../evidence/KWD_run1.out) are compared with what the model in [`kwrd_model.py`](../../probes/basic/spec/kwrd_model.py) says must come out.
+The cases, `[KWD SET 0]` and on:
+
+- 0: `['SET']`, 1: `['SET 1']`, 2: `['SET"A"']`, 3: `['SET ZZZ QQQ']`, 4: `['SET=1']`, 5: `['SET,1']`, 6: `['SET)']`, 7: `['SETON']`, 8: `['SET1/0']`, 9: `['PRINT 1:SET:PRINT 2']`, 10: `['IF 1 THEN SET']`, 11: `['set 1']`, 12: `['PRINT 1:SETX:PRINT 2']`, 13: `['10 ON ERROR GOTO 30', '20 SET 1:PRINT 2', '25 END', '30 PRINT ERR;ERL:RESUME NEXT', 'RUN']`
+- 14: `['PRINT SET']`, 15: `['A=SET']`, 16: `['PRINT 1+SET(1)']`, 17: `['XSET=1']`, 18: `['ASET=1:PRINT 2']`, 19: `['10 set zz 1', 'LIST']`, 20: `['10 PRINTSET', 'LIST']`

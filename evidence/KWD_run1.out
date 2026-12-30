@@ -1,0 +1,2731 @@
+# command: python3 probes/basic/spec/kwrd.py
+{
+ "CMD": {
+  "ref": [
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  20",
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CMD ZZ 1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 PRINTCMD"
+     ]
+    ]
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  20",
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CMD ZZ 1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 PRINTCMD"
+     ]
+    ]
+   }
+  ]
+ },
+ "IPL": {
+  "ref": [
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  20",
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 IPL ZZ 1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 PRINTIPL"
+     ]
+    ]
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  20",
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 IPL ZZ 1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 PRINTIPL"
+     ]
+    ]
+   }
+  ]
+ },
+ "SET": {
+  "ref": [
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  20",
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 SET ZZ 1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 PRINTSET"
+     ]
+    ]
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  20",
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 SET ZZ 1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 PRINTSET"
+     ]
+    ]
+   }
+  ]
+ },
+ "ATTR$": {
+  "ref": [
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  20"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "3"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 PRINT ATTR$"
+     ]
+    ]
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Illegal function call"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5  20"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "3"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 PRINT ATTR$"
+     ]
+    ]
+   }
+  ]
+ },
+ "CALL": {
+  "ref": [
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2  20",
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2  20"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 _ZZQ(1)"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALL ZZQ"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALLZZQ"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALL ZZQ PRINT"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALL PRINT"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALL ZZQ:PRINT 1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALL ZZQ(\"a\",B$)"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 A_B=1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 _ ZZ Q"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2  20",
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2  20"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 _ZZQ(1)"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALL ZZQ"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALLZZQ"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALL ZZQ PRINT"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALL PRINT"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALL ZZQ:PRINT 1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 CALL ZZQ(\"a\",B$)"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 A_B=1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 _ ZZ Q"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   }
+  ]
+ },
+ "DEF": {
+  "ref": [
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 DEF FNA(X)=1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 DEF INT A"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 DEFINT A"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 DEF USR1=2"
+     ]
+    ]
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "2"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 DEF FNA(X)=1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 DEF INT A"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 DEFINT A"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "10 DEF USR1=2"
+     ]
+    ]
+   }
+  ]
+ },
+ "INKEY$": {
+  "ref": [
+   {
+    "shown": [
+     [
+      "1",
+      "1  90  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  122  1  90  1  49  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  13  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  27  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  28  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  11  1  8  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  9  1  127  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  32  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  18  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  1  1  65  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  130  1  255  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  2  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  34  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  97  1  98  1  99  1  100  1  101",
+      "Ok",
+      "f"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "0",
+      "-1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "ab.",
+      "Ok",
+      "c"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "xy",
+      "Ok",
+      "z"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "5"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "90"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "pq"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "k"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "-1  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Q 81"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0",
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5"
+     ]
+    ]
+   }
+  ],
+  "zb": [
+   {
+    "shown": [
+     [
+      "1",
+      "1  90  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  122  1  90  1  49  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  13  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  27  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  28  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  11  1  8  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  9  1  127  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  32  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  18  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  1  1  65  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  130  1  255  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  2  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  34  0  0  0  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "1  97  1  98  1  99  1  100  1  101",
+      "Ok",
+      "f"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "0",
+      "-1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "ab.",
+      "Ok",
+      "c"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "xy",
+      "Ok",
+      "z"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "5"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "90"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "pq"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1",
+      "k"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "-1  0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Q 81"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "1"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Type mismatch"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "0",
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "Syntax error"
+     ]
+    ]
+   },
+   {
+    "shown": [
+     [
+      "5"
+     ]
+    ]
+   }
+  ]
+ }
+}
