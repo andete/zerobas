@@ -2017,6 +2017,9 @@ fnksb:
 dspfnk:
                 call    H_DSPF
         IF VDP != TMS99X8
+                call    chput_remove_cursor ; the text may scroll up, and the cursor with it
+                ld      hl,chput_restore_cursor
+                push    hl              ; it shows again
                 push    ix              ; the sub-ROM's DSPFNK
                 ld      ix,$011D
                 jp      subrom

@@ -338,8 +338,7 @@ inlin_startpos:
                 jr      z,inlin_startpos_col
                 ld      h,1
 inlin_startpos_col:
-                ld      (CSRY),hl
-                ret
+                jp      chput_set_csr
 
         IF VDP = TMS99X8
 ; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: evidence/dblentry_probe.py.

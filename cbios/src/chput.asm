@@ -116,8 +116,8 @@ chput_ctrl_tab:
                 ld      a,$20
                 call    chput_putchar
                 ld      a,(CSRX)
+                dec     a
                 and     7
-                cp      1
                 jr      nz,chput_ctrl_tab
                 ret
 
@@ -129,15 +129,28 @@ chput_ctrl_lf:
                 jp      kt_scroll               ; on the bottom row
         ENDIF
                 ld      hl,(CSRY)               ; on the bottom row: scroll
+chput_scroll:
                 push    hl
                 call    chput_ctrl_home
                 call    chput_esc_m             ; delete the top row
                 jr      chput_esc_jj_done       ; the cursor stays
 
+        IF VDP = TMS99X8
+; DSPFNK with the cursor on the key line's row (DE = the cursor, CNSDFG = $FF): the rows above the key line scroll up, and
+; the cursor goes up with its row and shows there when it is on. Evidence: probes/basic/answers/keyoncursor.out
+dspfnk_scroll:
+                ld      hl,chput_restore_cursor
+                push    hl
+                ex      de,hl
+                dec     l
+                jr      chput_scroll
+        ENDIF
+
 ; -- Home cursor
 chput_ctrl_home:
 chput_esc_h:
                 ld      hl,$0101
+chput_set_csr:                          ; the cursor to column H, row L
                 ld      (CSRY),hl
                 ret
 
@@ -166,14 +179,12 @@ chput_esc_l:
                 call    chput_esc_k
 chput_esc_jj_done:
                 pop     hl                      ; restore cursor pos
-                ld      (CSRY),hl
-                ret
+                jr      chput_set_csr
                 
 ; -- Carriage return
 chput_ctrl_cr:
                 ld      a,1
-                ld      (CSRX),a
-                ret
+                jr      chput_right_left_ok
 
 ; -- Escape
 chput_ctrl_esc:
@@ -321,8 +332,7 @@ set_cursor_x:   ld      a,l
                 cp      d                       ; Cy: 1 <= row <= the limit
                 jr      c,set_cursor_y
                 ld      l,d
-set_cursor_y:   ld      (CSRY),hl               ; CSRX follows CSRY
-                ret
+set_cursor_y:   jp      chput_set_csr
 
 ; -- C: a text screen (SCRMOD 0 or 1). Changes A
 text_mode:
@@ -443,8 +453,7 @@ chput_esc_m:
                 ; Move LINTTB up as well. One entry more than needed is
                 ; moved, into the bottom line's entry, which chput_esc_k
                 ; rewrites when it clears that line.
-chput_esc_m_rows:                               ; A rows from row L; the
-                ld      c,a                     ; cursor to restore stacked
+                ld      c,a
                 ld      b,0
                 ld      h,b
                 ld      de,LINTTB-1             ; DE := LINTTB + (CSRY) - 1
@@ -480,21 +489,6 @@ text_bottom:
                 ld      a,(CRTCNT)
                 sbc     a,0
                 ret
-
-        IF VDP = TMS99X8
-; DSPFNK with the cursor on the key line's row (A = CRTCNT, DE = the cursor):
-; the rows above the key line scroll up as ESC M on row 1 does, and the
-; cursor goes up with its row.
-dspfnk_scroll:
-                dec     e
-                push    de                      ; chput_esc_m restores it
-                dec     a                       ; rows 1 to CRTCNT - 1
-                jr      z,chput_esc_m_none      ; no such row: only the cursor moves
-                ld      hl,FSTPOS
-                dec     (hl)                    ; INLIN's start row moves up too
-                call    chput_ctrl_home         ; HL = $0101; A kept
-                jr      chput_esc_m_rows
-        ENDIF
 
         IF DEFINED KANJI_SCREEN
 chput_copy_line: equ    kt_copy_line
@@ -559,7 +553,7 @@ chput_erase:
 ; -- disable cursor
 chput_remove_cursor:
                 ld      a,(CSRSW)               ; Cursor visible?
-                cp      1
+                dec     a
                 ret     nz
 chput_undraw_cursor:
         IF DEFINED KANJI_SCREEN
@@ -578,7 +572,7 @@ chput_write_cursor:
 ; -- enable cursor
 chput_restore_cursor:
                 ld      a,(CSRSW)               ; Cursor visible?
-                cp      1
+                dec     a
                 ret     nz
 chput_draw_cursor:
         IF DEFINED KANJI_SCREEN

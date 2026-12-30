@@ -25,6 +25,9 @@ In SCREEN 2 only `CNSDFG` changes. The texts are drawn in the table that the scr
 Drawing the row also forgets a 1 that was sent to [CHPUT](CHPUT.md#graphic-characters) before, so the next character is an ordinary one. `ERAFNK` does not do that
 ([measured](../../evidence/CV_grphed3.out)).
 
+With the cursor in the last row the text goes up a row to make room, and the cursor with it. A program that has switched the cursor on with `ESC y5` sees it in the new place
+([measured](../../probes/basic/answers/keyoncursor.bas)).
+
 ## Differences from the reference
 
 The values left in A and F (rule R-K-AF, D-TEXTAF). They are not documented. On the reference `ERAFNK` returns the screen's width in A, on zerobas it does not.
