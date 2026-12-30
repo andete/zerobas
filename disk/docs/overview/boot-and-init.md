@@ -47,7 +47,7 @@ INIT is entered with the disk ROM's own slot in A (and C): $87, slot 3-1, on the
 
 The keys are looked at first, then a short beep sounds (the BIOS's `BEEP`), once per start however many disk ROMs there are. A key that is down as the beep begins counts, also when it is let go
 during it; one that is pressed during it does not. SHIFT keeps the disk ROM out, CTRL gives a single drive one letter, B: is then no second name for it
-([startbeep_probe.out](../../../evidence/startbeep_probe.out)).
+([startbeep_probe.out](https://github.com/andete/zerobas/blob/c53acf455c6b/evidence/startbeep_probe.out)).
 
 In INIT the disk ROM:
 1. lowers HIMEM ($FC4A) to its first value ($F195 on the CF-3300, through $F1BF) and rebuilds the layout under it;
