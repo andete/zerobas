@@ -46,6 +46,7 @@ that a program could see are listed first.
 - **[SNEXT](../bdos/SNEXT.md):** BASIC's `OPEN`, `SAVE`, `BSAVE` and `NAME` end or move a search a program has going on the originals; on ours it goes on.
 - **[WRBLK](../bdos/WRBLK.md):** 
   - Shrinking with HL = 0: the CF-3300's own truncation leaves the file unclosable (FCLOSE answers $FF and never writes the FAT chain); ours closes it. A deliberate difference.
+  - A block over a whole sector of which a part was read or written just before, without a FCLOSE: the originals lose the new bytes at the close; ours keeps them. A deliberate difference.
 - **A copy over a longer file:** `COPY` on the originals leaves the longer file's length when the byte at `$F5E3` (BASIC's line buffer `BUF`) is not 0. Ours always gives the copy the source's length. A deliberate difference.
 - **A file longer than its chain of clusters:** `COPY` on the originals reads the last, partly filled sector even when the chain has ended, from a place outside the disk. Ours stops at the end of the chain. A deliberate difference.
 - **[H.NTFL](../hooks/H.NTFL.md):** At the end of a BSAVE the mode is 4 on ours, 2 on the references; the file is the same.

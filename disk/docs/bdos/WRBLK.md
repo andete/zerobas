@@ -53,6 +53,10 @@ WRBLK does not use or change the extent (+12) or the current record (+32). It cl
 
 - Shrinking with HL = 0: the CF-3300's own truncation leaves the file unclosable (FCLOSE answers $FF and never
   writes the FAT chain); ours closes it. A deliberate difference.
+- A block over a whole sector, when a part of that sector was read or written shortly before without a FCLOSE: the originals keep the old
+  part in their buffer, and at the close it goes over the new block, so the new bytes are lost. On ours the file has what was written last.
+  With a FCLOSE between them the originals are right too. A deliberate difference
+  ([blockoverpart.out](../../../evidence/blockoverpart.out)).
 
 ## Evidence
 

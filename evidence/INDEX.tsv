@@ -2273,25 +2273,25 @@ evidence/basicversion_probe.out	2ea3a36c0bde	evidence/basicversion_probe.py			st
 evidence/batchcheck.py	50d8ef148c85				n/a	
 evidence/bd2_tapepos.out	6bbb351a1ff2				unknown	
 evidence/bd2_tapepos_bad.out	6bbb351a1ff2				unknown	
-evidence/bdos_dtacell.out	790144096245				unknown	
-evidence/bdos_sfirst.out	d7dca9b4285a				unknown	
-evidence/bdosabs_knife.out	7e854f60099b				unknown	
-evidence/bdosb2_sfirst_zb.out	6a6b050cc3f6				unknown	
-evidence/bdosb_robocop_ret.out	790144096245				unknown	
+evidence/bdos_dtacell.out	790144096245	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdos_sfirst.out	d7dca9b4285a	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdosabs_knife.out	7e854f60099b	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdosb2_sfirst_zb.out	6a6b050cc3f6	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdosb_robocop_ret.out	790144096245	probes/programs/random_basic/bdos.py			inferred	name
 evidence/bdosfcb_probe.py	6d554eddc643				n/a	
-evidence/bdosfcb_run1.out	6d554eddc643				unknown	
-evidence/bdosfcb_run2.out	d0d2984d6a7b				unknown	
-evidence/bdosfcb_run3.out	d0d2984d6a7b				unknown	
-evidence/bdosfcb_run4.out	d96655583370				unknown	
-evidence/bdosfcb_run5.out	ba7204d79eb1				unknown	
+evidence/bdosfcb_run1.out	6d554eddc643	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdosfcb_run2.out	d0d2984d6a7b	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdosfcb_run3.out	d0d2984d6a7b	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdosfcb_run4.out	d96655583370	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdosfcb_run5.out	ba7204d79eb1	probes/programs/random_basic/bdos.py			inferred	name
 evidence/bdosprot_probe.out	eaf53715300e	evidence/bdosprot_probe.py	National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/bdosprot_probe.py	eaf53715300e				n/a	
 evidence/bdosset_probe.py	e567317e7d07				n/a	
-evidence/bdosset_run.out	e567317e7d07				unknown	
-evidence/bdosunop_run3.out	6313e5bdb619				unknown	
-evidence/bdosx9_run3.out	d8e9efb48f21				unknown	
-evidence/bdosx9_run6.out	4650c0a78a8b				unknown	
-evidence/bdosx9_stock.out	754e100d22e4				unknown	
+evidence/bdosset_run.out	e567317e7d07	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdosunop_run3.out	6313e5bdb619	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdosx9_run3.out	d8e9efb48f21	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdosx9_run6.out	4650c0a78a8b	probes/programs/random_basic/bdos.py			inferred	name
+evidence/bdosx9_stock.out	754e100d22e4	probes/programs/random_basic/bdos.py			inferred	name
 evidence/beeplength_probe.out	c53acf455c6b	evidence/beeplength_probe.py	--record		stated	file
 evidence/beeplength_probe.py	c53acf455c6b				n/a	
 evidence/beepobs_probe.py	15cf599d4c05				n/a	
@@ -2367,6 +2367,8 @@ evidence/blocker_list.out	af78aeca57f5				unknown
 evidence/blocker_trace.out	64903472fe19				unknown	
 evidence/blocker_trace_fixed.out	64903472fe19				unknown	
 evidence/blocker_watch.out	64903472fe19				unknown	
+evidence/blockoverpart.bas					n/a	
+evidence/blockoverpart.out		probes/lib/basrun.py	--limit 200 evidence/blockoverpart.bas refs; then the same for zerobas_MSX1_EU_DISK		stated	file
 evidence/boolaxis_probe.py	e43e1c43a032				n/a	
 evidence/boot5e10_gate.out	1192bf95f108	probes/disk/disk_probe_5e10.py			inferred	cite:disk/docs/fixed/5E10.md
 evidence/bootcallf_gen.out	daf15c8de46e	evidence/bootcallf_gen_probe.py	National_CF-3300 REF_VG_8020_NMS_1200 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Sony_HB-F1XD zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK		stated	file

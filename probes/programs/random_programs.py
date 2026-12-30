@@ -148,6 +148,10 @@ def with_originals(name, first, last, jobs, record):
     os.makedirs(keep, exist_ok=True)
 
     def work(seed):
+        if hasattr(kind, "unsafe"):         # first a run on ours alone, which has to show that an original may run it
+            why = kind.unsafe(answers(kind, kind.gen(seed, check=True), [OURS[gens[0]]])[OURS[gens[0]]])
+            if why:
+                raise SystemExit(f"{name} seed {seed}: not run on the originals: {why}")
         program = kind.gen(seed)
         return seed, program, answers(kind, program, refs + [OURS[g] for g in gens])
 

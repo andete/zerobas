@@ -1,0 +1,14 @@
+# command: python3 probes/lib/basrun.py --limit 200 evidence/blockoverpart.bas refs; then the same for zerobas_MSX1_EU_DISK
+# Three files: 128 bytes, then the block; the same with a CLOSE between them; the block alone.
+== Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+printer:
+  21: 0 38: 0 16: 0 bytes 512 65: 129 66: 0 other: 383 
+  21: 0 16: 0 38: 0 16: 0 bytes 512 65: 0 66: 512 other: 0 
+  38: 0 16: 0 bytes 512 65: 0 66: 512 other: 0 
+SAME on all
+== zerobas_MSX1_EU_DISK
+printer:
+  21: 0 38: 0 16: 0 bytes 512 65: 0 66: 512 other: 0 
+  21: 0 16: 0 38: 0 16: 0 bytes 512 65: 0 66: 512 other: 0 
+  38: 0 16: 0 bytes 512 65: 0 66: 512 other: 0 
+SAME on all

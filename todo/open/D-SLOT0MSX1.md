@@ -3,4 +3,4 @@
       🤖 **AUTONOMOUS** —
       On a CF-3300 whose RAM was moved to slot 0's subslots both calls work
       ([slot0calls_probe.out](../../evidence/slot0calls_probe.out)); the MSX2 and up have it (cbios/src/slot0.asm). The MSX1's main ROM has about
-      18 bytes left and this takes about 55. `CGPNT` with a font there needs it too (probes/basic/answers/font_ram.bas).
+      68 bytes left and that code takes about 85, 24 of them in page 1. `CGPNT` with a font there needs it too (probes/basic/answers/font_ram.bas).
