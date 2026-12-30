@@ -46,6 +46,7 @@ chput:
                 pop     af                      ; restore char to put in A
                 push    af
                 call    chput_decode_char
+chput_shown:
                 call    chput_restore_cursor
                 ld      a,(CSRX)
                 dec     a
@@ -92,10 +93,7 @@ chput_advance:
                 ld      a,(LINLEN)
                 inc     h
                 cp      h
-                jr      c,chput_continue_line
-                ld      (CSRY),hl
-                ret
-
+                jr      nc,chput_set_csr
 chput_continue_line:
                 ld      a,l                     ; make logical line continue
                 call    inlin_linttb

@@ -2017,12 +2017,16 @@ fnksb:
 dspfnk:
                 call    H_DSPF
         IF VDP != TMS99X8
+                ld      de,(CSRY)       ; E = CSRY; HL is kept
                 ld      a,(CRTCNT)
-                ld      hl,CSRY
-                cp      (hl)
-                ld      hl,chput_restore_cursor
+                cp      e
+                ld      de,chput_shown
                 jr      nz,dspfnk_sub
-                push    hl              ; the text scrolls up: the cursor shows in its new place
+                push    hl              ; the text scrolls up: CHPUT's end shows the
+                push    de              ; cursor in its new place and takes these back
+                push    bc
+                push    af
+                push    de
 dspfnk_sub:
                 push    ix              ; the sub-ROM's DSPFNK
                 ld      ix,$011D

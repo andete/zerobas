@@ -2072,7 +2072,7 @@ kt_scroll_last:
                 ld      a,VDP_FILL
                 call    kt_op
                 pop     bc
-                ret
+                jp      kt_op_wait      ; the next letter goes into this line; openMSX can put a blank over it otherwise
 
 ; Command: one line of page 0, as wide as the text's bytes.
 kt_text_line:
