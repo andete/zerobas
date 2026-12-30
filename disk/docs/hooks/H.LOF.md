@@ -21,7 +21,7 @@ Answers the length of a file.
 ## Behaviour
 
 The file's size; for a file being written, whole records so far (as [H.LOC](H.LOC.md)). For a random file the size in bytes, which a `PUT` past the end raises at once
-([measured on six machines](https://github.com/andete/zerobas/blob/7b7b9cd1badd/evidence/fcbcall_probe.out)).
+([measured on six machines](https://github.com/andete/zerobas/blob/f69a29d79de6/evidence/fcbcall_probe.out)).
 
 ## Errors
 

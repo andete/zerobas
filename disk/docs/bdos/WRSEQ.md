@@ -25,7 +25,7 @@ when the record lies past its end, also when it lies far past it: the records in
 whatever the disk held, as after [WRRND](WRRND.md). The extent has 16 bits, +12 the low and +14 the high byte, so a
 block function's record size left at +14 makes the position one that no disk has. The first write after FOPEN or FMAKE clears bit 6 of +24 and sets the cluster
 words (+26, +28). The random record (+33) is left alone. A record written inside
-the file leaves its size as it was ([measured on six machines](https://github.com/andete/zerobas/blob/7b7b9cd1badd/evidence/fcbcall_probe.out)).
+the file leaves its size as it was ([measured on six machines](https://github.com/andete/zerobas/blob/f69a29d79de6/evidence/fcbcall_probe.out)).
 
 **The write is held.** The 128 bytes go into the disk ROM's one data buffer. The sector reaches the disk
 only when a later WRSEQ moves on to another sector (of any file), or at [FCLOSE](FCLOSE.md), DSKRST, or a

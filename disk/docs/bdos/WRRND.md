@@ -25,7 +25,7 @@ that record; the records in between are not written and hold whatever the disk h
 to get zeros). The current record (+32) and the extent (+12, and 0 at +14)
 are set to the record written, also when the write is refused; the random record is not advanced.
 Like WRSEQ, the write clears bit 6 of +24. The cluster words +28 and +30 name the record's cluster, as after
-every record call ([fcbcall_probe.out](https://github.com/andete/zerobas/blob/7b7b9cd1badd/evidence/fcbcall_probe.out)).
+every record call ([fcbcall_probe.out](https://github.com/andete/zerobas/blob/f69a29d79de6/evidence/fcbcall_probe.out)).
 
 ### When the record reaches the disk
 

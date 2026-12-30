@@ -26,7 +26,7 @@ high byte. The end of the file is the size in the FCB
 file that was never written reads back whatever the disk held.
 
 When the file ends inside a record, the rest of the DTA is zero. After record 127 comes record 0 of the next extent: +12
-counts up and +32 is 0 ([measured on six machines](https://github.com/andete/zerobas/blob/7b7b9cd1badd/evidence/fcbcall_probe.out)).
+counts up and +32 is 0 ([measured on six machines](https://github.com/andete/zerobas/blob/f69a29d79de6/evidence/fcbcall_probe.out)).
 
 ## Errors
 
