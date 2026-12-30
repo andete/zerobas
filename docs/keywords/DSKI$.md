@@ -119,7 +119,7 @@ first column of results is the National CF-3300, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-DSKI$-DRIVE** The drive is cut to a whole number: 0 and 1 are the drive of a machine that has one. 3 to 255 are error 62 (Bad drive name), below 0 or above 255 is error 5 (Illegal function call), above 32767 error 6 (Overflow), and a string error 13 (Type mismatch). The buffer stays as it is then. | 10 | ✓ | ✓ |
+| **R-DSKI$-DRIVE** The drive is cut to a whole number: 0 and 1 are the drive of a machine that has one. 3 to 255 are error 62 (Bad drive name), below 0 or above 255 is error 5 (Illegal function call), past 32767 or -32768 error 6 (Overflow), and a string error 13 (Type mismatch). The buffer stays as it is then. | 10 | ✓ | ✓ |
 | **R-DSKI$-FORM** Every other form is error 2 (Syntax error), DSKI$ at the start of a statement too. A sector that is a string is error 13 (Type mismatch). | 14 | ✓ | ✓ |
 | **R-DSKI$-ORDER** First the drive is read as a byte, then the sector, then the end of the statement. Only then is the drive looked for. When one of these is wrong the disk is as it was. | 7 | ✓ | ✓ |
 
