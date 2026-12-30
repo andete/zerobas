@@ -109,45 +109,50 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; --- brom_run: RUN a cartridge's program, whose H.RUNC has been called (boot_lay) -------------
-; Returns at once without one; its end is the prompt.
-brom_run:
-                call    brom_find
-                ret     z
-                call    run_reset
-                ld      hl,(DATPTR)         ; the end byte before the program
-                jp      go_stmt
-
-; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
-; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
-ext_fn:
-                push    af
+; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
+; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
+fn_fpos:
+                add     a,a
+                call    H_SAVD
+                call    get_byte2
+                ld      a,d
+                or      e
+                call    nz,fch_check        ; 5 / 52
                 ld      a,e
-                call    ms_blk
-                call    blk_ext
-                jr      c,exf_go
-                pop     af
-                ret
-exf_go:
-                pop     af
-                pop     af                  ; the caller
-                ld      (DAC+2),de
+                call    ms_blk              ; HL = the block, Z = closed
+                jr      z,fps_hook
+                ld      c,2                 ; ext_fn asks 18 - C
+                call    ext_fn
+fps_hook:
+                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
                 call    set_factyp2
-                ld      a,18
-                sub     c                   ; 14, 12, 10
-                call    ext_call
-                jp      usr_value           ; the value in DAC, by VALTYP
+                call    H_FPOS
+                ld      a,51                ; Internal error
+                jp      raise_error
+
+; MAXFILES = n
+ex_maxfiles:
+                rst     $08
+                db      FILES_TOKEN
+                rst     $08
+                db      EQ_TOKEN
+                call    eval_byte_arg
+                cp      FCH_CEIL+1
+                jp      nc,err_illegal
+                call    stmt_must_end
+                push    de
+                ld      (TEMP),hl           ; the stack goes
+                call    fch_clear
+                pop     de
+                ld      a,e
+                call    ms_maxf
+                call    clear_2
+                ld      hl,(TEMP)
+                jp      clr_restart
 
 ; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    21
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    42
-                include "basic/mcl.asm"
-SCREEN_PART     defl    6
-                include "basic/screenmsx1.asm"
-CIRCLE_PART     defl    3
+    IF DEFINED MSX2_BASIC
+CIRCLE_PART     defl    7
                 include "basic/circle.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

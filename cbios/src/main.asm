@@ -340,7 +340,7 @@ KEYINT_ENTRY:   equ     $0038           ; by name: no piece of BASIC may be put 
 
 ; $00BD CKCNTC
                 ds      $00BD - $
-                jp      iscntc
+                jp      ckcntc
 
 ; $00C0 BEEP
                 ds      $00C0 - $

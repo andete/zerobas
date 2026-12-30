@@ -53,7 +53,8 @@ A variable may be an array element: `INPUT A(3)`.
 - **Editing the answer** with the cursor keys, even across two screen rows,
   works as at the prompt.
 - **RETURN alone** ends the statement, and the variables that are left keep their values.
-- **Ctrl-STOP** stops the program with `Break in <line>`; `CONT` asks the question again.
+- **Ctrl-STOP** stops the program with `Break in <line>`; `CONT` asks the question again. With a `STOP` trap set
+  ([`ON STOP GOSUB`](../concepts/interrupts-and-traps.md)) it doesn't stop: the answer counts as empty, so the variables keep their values, and the handler runs. ([results](../../evidence/brkcont_probe.out))
 
 ### `LINE INPUT`
 
@@ -70,6 +71,8 @@ A variable may be an array element: `INPUT A(3)`.
 - `n` is 1 to 255. `INPUT$(0)`, `INPUT$(256)` and `INPUT$(-1)` are
   `Illegal function call` (error 5), a string count is `Type mismatch` (13)
   and a count outside the integer range is `Overflow` (6).
+- **Ctrl-STOP** stops the program, and `CONT` then answers `Can't CONTINUE`. With a `STOP` trap it is a key as any other, `CHR$(3)`, as CTRL+C always
+  is, and the handler runs after the statement.
 - `INPUT$(n,#f)` (the `#` is optional) reads from an open file instead.
 
 ## Example
@@ -123,4 +126,4 @@ the NMS 8250 ([measured](../../evidence/inplf_probe.out)).
   line from any device into the line buffer.
 - From a disk file, each byte comes from the disk ROM through the hook `H.INDS` (`$FE8A`).
 
-The tests are `make prstrfn-acceptance inpredo-acceptance inputcont-acceptance casrbrk-acceptance input-acceptance inputary-acceptance inputdn-acceptance wszero-acceptance screditor-acceptance kwsweep`.
+The tests are `make prstrfn-acceptance inpredo-acceptance inputcont-acceptance casrbrk-acceptance input-acceptance inputary-acceptance inputdn-acceptance iscntc-acceptance wszero-acceptance screditor-acceptance kwsweep`.

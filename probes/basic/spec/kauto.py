@@ -102,9 +102,9 @@ def everything(whos):
     return out
 
 
-def write(path, data):
+def write(path, data, script=__file__):
     with open(path, "w") as f:
-        f.write("# command: python3 probes/basic/spec/kauto.py\n" + json.dumps(data, indent=1) + "\n")
+        f.write(f"# command: python3 probes/basic/spec/{os.path.basename(script)}\n" + json.dumps(data, indent=1) + "\n")
 
 
 def read(path):

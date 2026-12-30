@@ -52,118 +52,127 @@
 ; spec). No disassembly. See file-channel-protocol.md and basic/PROVENANCE.md
 ; §FILES.
 
-; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
-fch_use:
-                ld      a,e
-                call    ms_blkptr
-                jp      z,err_notopen_raise
-                jp      H_SETF              ; A = the mode, HL = the block
-
-; RUN name, LOAD name [,R] and MERGE name.
-ex_run_file:                                ; HL = the name
-                or      1
-                push    af
-                call    lod_name
-                dec     e                   ; $FF: run it
-                jr      lod_opt
-ex_merge:
-                xor     a                   ; Z = MERGE, NZ = LOAD and RUN
-ex_load:
-                or      a
-                push    af                  ; a disk ROM's loader looks at this word
-                call    lod_name
-lod_opt:
-                call    skip_comma
-                jr      z,lod_run
-                call    stmt_must_end
-                ld      a,1                 ; NLONLY's: file 0 stays open while it is read
-                jr      lod_open
-lod_run:
-                pop     af
-                push    af
-                jp      z,err_syntax        ; MERGE has no `,R`
-                ld      a,'R'
-                call    opt_letter
-                ld      e,$FF
-                ld      a,$81               ; and with ,R the other files too
-lod_open:
-                ld      (NLONLY),a
-                push    de
-                ld      e,1
-                call    file_open0
-                pop     de
-                ld      a,e
-                ld      (FILNAM),a          ; the mark the end of the file looks at
-                ld      hl,(PTRFIL)
-                ld      de,7
-                add     hl,de
-                bit     7,(hl)
-                jr      z,lod_lines
-                pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
-                jr      z,lod_badmode
-                push    af
-                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
-                jr      lod_lines
-lod_badmode:
-                xor     a
-                call    fch_do_close_ch
-                jp      gp_bfm              ; Bad file mode
-lod_lines:
-                pop     af
-                call    nz,new_prog
-                ld      e,0
-                call    fch_use
-                call    curlin_direct
-repl_file:
-                jp      repl_quiet          ; the prompt reads the lines
-
-; file_close0 -- the prompt closes file 0 when it is still open, as the references do after the error's text. A file that was
-; being written is closed as a random one (mode 4): what is in its record goes to the disk, no Ctrl-Z behind it. When that is an
-; error too (a full disk), the second time only marks it closed.
-; Evidence: evidence/saveerr_probe.out.
-file_close0:
-                xor     a
-                call    ms_blk
-                ret     z
-                sub     4
-                jr      z,fc0_mark
-                cp      $FE                 ; 2, less the 4
-                jr      nz,fc0_close        ; one that is read
-                ld      (hl),4
-fc0_close:
-                xor     a
-                jp      fch_do_close_ch
-fc0_mark:
-                ld      (hl),a
+; --- sub_first ---------------------------------------------------------------
+; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
+; Evidence: probes/bios/biosl/b5sound.asm.
+sub_first:
+                ld      a,1                 ; key scan on from here
+                ld      (SCNCNT),a
+                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
+                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
+                                            ; boot has scanned by then; ours scans from
+                                            ; here; docs/bios/INITIO.md case XI 1)
+                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
+                out     ($A0),a             ; cartridge starts; its GICINI does not write
+                out     ($A1),a             ; R11, so it is set once, at boot. Register
+                                            ; and value are both 11. No PSG writer runs
+                                            ; from the interrupt yet.
                 ret
 
-; --- gfx_mode_gate: a drawing statement needs SCREEN 2 or 3 -----------------
-; (docs/spec-basic-lineerr.md.) The ordering rule:
+; --- ex_return: RETURN [<line>] -----------------------------------------------
+; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the
+; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
+; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
+ex_return:
+                call    H_RETU
+                push    hl
+                ld      hl,(SAVSTK)
+                ld      de,FOR_FRAME
+ret_walk:
+                ld      a,(hl)
+                cp      FOR_TOKEN
+                jr      nz,ret_found
+                add     hl,de
+                jr      ret_walk
+ret_found:
+                ld      (SAVSTK),hl
+                sub     GOSUB_TOKEN
+                ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
+                jp      nz,raise_error
+                pop     bc                  ; BC = RETURN's own text
+                ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
+                inc     sp
+                pop     hl                  ; the trap's entry, or 0
+                ld      a,h
+                or      l
+                call    nz,trap_return_check
+                pop     de                  ; DE = the line
+                pop     hl                  ; where to go on
+                ld      (SAVSTK),sp
+                push    hl
+                ld      h,b
+                ld      l,c
+                dec     hl
+                rst     $10                 ; Z iff the statement ends here
+                jp      nz,ex_goto
+                ld      (CURLIN),de
+                pop     hl
+                jp      go_stmt
+
+; INSTR([p,]a$,b$) -> the 1-based place of b$ in a$, from place p (1) on; 0 if it is not there. The first argument's
+; type tells the forms apart. a$ is held as one word (str_hold) while b$ is evaluated. Entered with HL on the token.
+ev_f_instr:
+                rst     $10
+                rst     $08
+                db      '('
+                call    ev_logic
+                rst     $28
+                jr      nz,efi_place
+                ld      de,1
+                push    de                  ; [p]
+                jr      efi_have_a
+efi_place:
+                call    get_byte_arg
+                or      a
+                jp      z,err_illegal
+                push    de                  ; [p]
+                rst     $08
+                db      ','
+                call    ev_arg
+                call    str_only
+efi_have_a:
+                push    hl
+                call    str_hold            ; HL = the word that keeps a$
+                ex      (sp),hl             ; [p][a$]
+                rst     $08
+                db      ','
+                call    ev_arg
+                call    str_only
+                rst     $08
+                db      ')'
+                ; Nothing is evaluated after b$, so its descriptor is used where it is.
+                ex      (sp),hl
+                pop     de                  ; the text
+                pop     bc                  ; C = p
+                push    de
+                call    str_two             ; HL = a$'s descriptor, DE = b$'s
+                call    instr_search        ; HL = the 1-based match, or 0
+                ex      de,hl
+                pop     hl
+                jp      set_factyp2
+
+; ===========================================================================
+; String compare: the six relational operators on two string
+; operands (spec-basic-string-compare.md). ev_rel (expr.asm) factors a comparison
+; into "requested bits" (relop_bit + the compound-form merge) AND'd against an
+; "actual bit" (1=less/2=equal/4=greater) from the two operands, as cmp16_bits
+; does. This substitutes one thing: an unsigned-byte string comparator
+; (str_cmp_bits) producing that same 1/2/4 encoding, plus a type-mismatch signal
+; when a string meets a non-string.
 ;
-;   a graphics statement moves the work area to the point its mandatory
-;   arguments resolve to, and refuses a wrong SCREEN mode immediately after
-;   that -- after every fault the mandatory arguments can raise, and before the
-;   first optional argument is looked at.
-;
-; Measured on the VG-8020 and the CF-3300 at all five verbs that have a precheck:
-; in SCREEN 0 `PSET((Q$<5),21)` is ERR 13 and `PSET(20,21),0*(1/0)` is ERR 5, so
-; the gate lies strictly between the coordinate and the colour; the second also
-; leaves GRPACX/GRPACY and GXPOS/GYPOS on (20,21), so the work-area write lies
-; before the gate. The same holds for LINE, for CIRCLE across its two mandatory
-; arguments (a bad radius is ERR 13, a bad colour ERR 5) and for PAINT.
-;
-; parse_coord and coord_first (basic/pubent-coord.inc) move the work area; the gate is called behind them, and for
-; CIRCLE behind the radius. That site gates on every int request, not just the first: gating twice is the same as
-; gating once (the second test can only pass).
-;
-; BC, DE and HL are all preserved --
-; every caller still holds the cursor in HL, and PSET's caller still needs the
-; point in BC/DE for its own range test. Clobbers A only.
-gfx_mode_gate:
-                ld      a,(SCRMOD)
-                cp      2
-                ret     nc
-                jp      err_illegal            ; SCREEN 0/1 -> Illegal function call
+; Clean-room: original code. Comparison semantics (unsigned byte-by-byte,
+; shorter-is-less, case-sensitive, §2) are the standard MSX-BASIC string-ordering
+; contract (public language reference), checked black-box on the Philips VG-8020
+; (probes/basic/basic_probe_str_cmp.py). The relation-bit encoding is zerobas's own
+; (matches cmp16_bits, expr.asm). No disassembly.
+; ===========================================================================
+
+; --- DSKO$ d,s: write the sector buffer to sector s --------------------------
+; (docs/spec-basic-dskio.md.)
+; H.DSKO is called as MS-BASIC calls it (HL past DSKO$, A = its byte): the disk ROM
+; parses, writes and leaves through NEWSTT, as KILL (ex_kill). Unclaimed (no disk
+; ROM): Illegal function call, before any argument is read.
+                ; Evidence: evidence/AE_sliceB_hooks.out.
 
 ; --- hstke / hrunc: call H.STKE ($FEDA) / H.RUNC ($FECB), every register kept ---
 ; Software hands BASIC work through these hooks (MemMan's installer points H.STKE at
@@ -269,59 +278,72 @@ exc_write:                                  ; exc_hook's byte: E = the device
                 ds      $6A0E - $, $00
 ms_namfil:                                  ; $6A0E
                 jp      file_name
-; ---------------------------------------------------------------------------------------
-; --- set_errflg: A = an ERR code -> call H.ERRO, then ERR := the code -------
-; The VG-8020 calls the published error hook H.ERRO ($FFB1) once on every error --
-; trapped or not, from ERROR or BASIC itself -- before ERR is stored, with E = the code,
-; and takes the code back from E (a hook doing `ld e,5` turns ERROR 7 into Illegal
-; function call). Every site that records an error calls this instead of storing
-; ERRFLG directly. The editor rejects that print a fixed message (line too large,
-; line-buffer overflow, CONT at the prompt) keep that message even if a hook rewrites E.
-; Out: A = the (possibly rewritten) code. Clobbers DE.
-; Evidence: evidence/catalias_design.md, evidence/herro_probe.py@75c35e018, evidence/strspace_run5.out.
-set_errflg:
-                ld      e,a
-                call    H_ERRO              ; RET unless something hooked it
-                ld      a,e
-                ; A Device I/O error (19) waits for Ctrl-STOP to be released: the tape BIOS
-                ; returns at the press with the key down, and the run loop polls the key's
-                ; level, so an ON ERROR handler entered with it down would break at its first
-                ; statement, where the VG-8020 runs it. Done here, which every raise
-                ; passes. F is preserved.
-                ; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/caswbrk_hold_tap.out.
-                push    af
-                cp      19
-                call    z,brk_release
-                pop     af
-                ld      (ERRFLG),a
+; --- brom_find: the slot of a cartridge with a BASIC program at $8000 ---------
+; The boot scan (C-BIOS's search_roms) marks it in SLTATR, the published table: a byte for each
+; page of each slot, bit 7 = a TEXT word. MS-BASIC's table is the same (measured:
+; probes/basic/basic_probe_basicrom.py). The table stays valid, so BASIC can start a second time: a disk ROM
+; does that when a program restarts it.
+; out: Z = none; NZ, A = the slot id. Clobbers BC, DE, HL.
+brom_find:
+                ld      hl,SLTATR + 2       ; page 2 of slot 0
+brf_lp:
+                bit     7,(hl)
+                jp      nz,slt_slot
+                ld      de,4
+                add     hl,de
+                ld      a,l
+                cp      low (SLTATR + 66)
+                jr      nz,brf_lp
+                ret                         ; Z
+
+; out_scr without its hook
+scr_plain:
+                xor     a
+                ld      (PRTFLG),a
+; out_scr's end: PRINT goes to no file
+out_nofile:
+                xor     a
+                ld      (PTRFIL),a
+                ld      (PTRFIL+1),a
                 ret
 
-; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
-dl_crunch:
-                call    curlin_direct
-                ld      hl,LINEBUF
-                ld      de,0                ; H.CRUN's line number
-                jp      tokenise
+; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
+; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
+; Evidence: tools/pin_plan.py.
+eval_addr:
+                call    eval_any            ; a string is refused after H.FRQI, as on the references
+                push    hl
+                call    fac_to_int_addr
+                pop     hl
+                ret
 
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers A, HL.
-; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
-; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
-; array area's "no arrays" sentinel (docs/concepts/variables.md;
-; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+rp_end:
+                call    H_PRGE
+                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
+                call    ms_crdonz
+                call    is_direct
+                jp      z,repl
+                ld      a,(ONEFLG)
+                or      a
+                ld      a,21                ; No RESUME
+                jp      nz,raise_error
+                ld      hl,(SAVTXT)
+                call    cont_record
+                jp      repl
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    49
-                include "basic/mcl.asm"
-MCL_PART        defl    23
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    37
-                include "basic/mcl.asm"
-MCL_PART        defl    6
-                include "basic/mcl.asm"
-    ENDIF
+; --- end_line_end: the run or the typed line is over ------------------------
+; From any depth: to the prompt, which takes the stack back.
+; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
+; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
+; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
+; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
+; program that no longer exists. Sited immediately above `end_line_end` so the stop
+; is a fall-through.
+; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
+                                            ; (ex_new and the end_line_end it falls
+                                            ; into live in basic/files.asm in the
+                                            ; shipping build)
+
 vlf_found_int:
                 ld      e,(hl)
                 inc     hl
@@ -437,27 +459,43 @@ arye_add:
                 dec     a
                 jr      z,arye_size
                 jr      arye_lp
-; CLOSE [[#]n [,[#]n ...]]
-ex_close:
-                jr      z,cls_all
-cls_next:
-                dec     hl
-                rst     $10
-                call    file_num
+; --- PDL(n) / PAD(n): analog input devices ------------------------------
+; Evidence: docs/spec-basic-input-devices.md §9.
+; Thin wrappers over C-BIOS's GTPDL ($00DE) / GTPAD ($00DB), which keep no register.
+fn_pdl:                                     ; PDL(n): 0..255 paddle dial position
+                ld      b,13                ; 1..12
+                call    fn_max
+                or      a
+                jp      z,err_illegal
+                call    GTPDL
+                jp      ev_ret_e
+
+; mid_own: a READ string is in the DATA text, below the variables. MID$ does not write there, as on the VG-8020: a second READ
+; gives the old text, and LIST shows it. So such a string gets a copy in the string space first (no room: Out of string space).
+; DE = the string. Keeps HL.
+mid_own:
                 push    hl
-                jr      z,cls_done          ; CLOSE #0 does nothing
-                call    fch_check_nz
-                call    fch_do_close_ch
-cls_done:
-                pop     hl
-                call    skip_comma
-                jr      z,cls_next
-                ret
-cls_all:                                    ; every file closed, HL kept
-                push    hl
-                call    fch_close_any
+                push    de
+                ex      de,hl
+                call    desc_in_text
+                pop     de
+                ld      h,d
+                ld      l,e
+                call    z,str_store
                 pop     hl
                 ret
+; ===========================================================================
+; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
+; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per
+; docs/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above; Group B/C
+; are single-byte reserved-word tokens. All are reached through ev_optab.
+;
+; Clean-room: original code. Verb semantics (unsigned-16 HEX$/OCT$ text, STRING$
+; numeric-code-vs-string-first-byte dual form, INSTR 1-based search) are from the
+; public MSX-BASIC language reference, checked black-box on the Philips VG-8020.
+; The STRMAX clamp / negative-length error are zerobas's own design. No
+; disassembly.
+; ===========================================================================
 
 dr_line:                                    ; DRAW's
                 call    H_DOGR
@@ -478,30 +516,25 @@ ary_done:
 
 ; MS-BASIC's "close file A" location: a disk ROM's BINS calls it (CALBAS) once the program is written, the
 ; NMS 1200's among them. Body: ms_close_a (basic/pubent-getbyt.inc).
-; lg_apply: HL = lhs, DE = rhs, BC = apply leaf -> DE = result.
-; The byte loop is shared; each leaf is the 2-3 byte ALU core that actually
-; distinguishes the six operators. `ld e,d` slides the rhs high byte into E so
-; every leaf can name its operand as `e` in both passes.
-lg_apply:
-                ld      a,l
-                call    lg_go
-                ld      l,a
-                ld      a,h
-                ld      e,d
-                call    lg_go
-                ld      h,a
-                ex      de,hl               ; DE = result
-                ret
+; exec_stmt's: a STOP or CTRL-STOP was pressed
+es_bl:
+                call    skipsp_test         ; CONT goes on at the separator, past the blanks before it
+                call    iscntc
+                jp      es_next             ; no trap test at this boundary
 
-; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
-; from Ctrl-C and Ctrl-STOP.
-inp_question:
-                call    inp_qinlin          ; basic/basicrom.asm
-                push    hl
-                rst     $10
-                or      a
-                pop     hl
-                ret
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
+
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
 
 fn_len:
                 call    fn_str
@@ -509,48 +542,51 @@ fn_len:
                 jp      ev_ret_e
                 ds      $6B24 - $, $00
                 jp      ms_close_a          ; $6B24
-; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
-; If a CONT resume point is live (recorded by cont_record at the last run stop,
-; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
-; go on at OLDTXT. Otherwise report "Can't CONTINUE".
-; Reached as a direct-mode statement from the REPL.
-; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
-; re-resumes the
-; same point, and after a run that has finished that point is the $0000 end
-; marker, so it resumes past the end, runs nothing and returns silently to Ok.
-ex_cont:
-                ld      hl,(OLDTXT)
-                ld      a,h
-                or      l
-                jr      z,ex_cont_no        ; nothing to continue
-                ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
-                ; line, as the VG-8020 does.
-                ld      de,(OLDLIN)
-                ld      (CURLIN),de
-                jp      go_stmt
-ex_cont_no:
-                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
-                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
+; --- gfx_mode_gate: a drawing statement needs SCREEN 2 or 3 -----------------
+; (docs/spec-basic-lineerr.md.) The ordering rule:
+;
+;   a graphics statement moves the work area to the point its mandatory
+;   arguments resolve to, and refuses a wrong SCREEN mode immediately after
+;   that -- after every fault the mandatory arguments can raise, and before the
+;   first optional argument is looked at.
+;
+; Measured on the VG-8020 and the CF-3300 at all five verbs that have a precheck:
+; in SCREEN 0 `PSET((Q$<5),21)` is ERR 13 and `PSET(20,21),0*(1/0)` is ERR 5, so
+; the gate lies strictly between the coordinate and the colour; the second also
+; leaves GRPACX/GRPACY and GXPOS/GYPOS on (20,21), so the work-area write lies
+; before the gate. The same holds for LINE, for CIRCLE across its two mandatory
+; arguments (a bad radius is ERR 13, a bad colour ERR 5) and for PAINT.
+;
+; parse_coord and coord_first (basic/pubent-coord.inc) move the work area; the gate is called behind them, and for
+; CIRCLE behind the radius. That site gates on every int request, not just the first: gating twice is the same as
+; gating once (the second test can only pass).
+;
+; BC, DE and HL are all preserved --
+; every caller still holds the cursor in HL, and PSET's caller still needs the
+; point in BC/DE for its own range test. Clobbers A only.
+gfx_mode_gate:
+                ld      a,(SCRMOD)
+                cp      2
+                ret     nc
+                jp      err_illegal            ; SCREEN 0/1 -> Illegal function call
 
-; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
-; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
-; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
-; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
-; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
-ex_ff_stmt:
-                inc     c
-                jp      nz,err_syntax
-                inc     hl                  ; -> the selector byte
+; --- ev_f_con: the number CHRGTR ($4666) has read, for an evaluator that starts at $46E6; the text goes on at CONTXT.
+ev_f_con:
+                ld      hl,CONTYP
                 ld      a,(hl)
                 inc     hl
-                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
-                jp      z,ex_strig_stmt
-                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
-                jp      z,ex_mid_stmt
-                call    iv_match            ; INTERVAL ON|OFF|STOP
-                jp      z,ex_interval
-                jp      ff_ext              ; basic/expr.asm
+                call    vlf_value
+                ld      hl,(CONTXT)
+                ret
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    31
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    31
+                include "basic/mcl.asm"
+    ENDIF
 ; Fixed address $6CF3: games drop BLOAD,R's return address and `jp $6CF3`, the reference's continuation,
 ; which then runs the rest of the statement as a `ret` would. Ours is load_handoff's tail (lh_back).
 ; --- ev_f_nonlet_far: a factor that is no letter, no literal token ---------------
@@ -600,54 +636,75 @@ mem_boot:
                 call    ms_blk
                 ld      (PTRFIL),hl
                 jp      repl_quiet
-; ext_ask -- each ROM with a DEVICE word, in slot order: is the name in PROCNM yours? CF = 1: A = the block's value.
-ext_ask:
-                ld      hl,SLTATR
-exk_lp:
-                bit     6,(hl)
-                jr      z,exk_next
+; --- ex_on: ON <expr> GOTO/GOSUB <line>[,<line>...] -------------------------
+; Evaluates expr (1-based index N). Finds the Nth branch target in the
+; comma-separated $0E list and branches (GOTO) or calls (GOSUB) to it.
+; N=0 or N > count of targets falls through to the next statement.
+; Source: public MSX-BASIC language reference (ON...GOTO/GOSUB semantics).
+ex_on:
+                cp      ERROR_TOKEN         ; ON ERROR GOTO / GOTO 0
+                jp      z,ex_on_error       ; (not an <expr> ON...GOTO/GOSUB list)
+                call    ms_ongotp
+                jp      c,ex_on_expr
+                ld      a,b                 ; B = how many lines its list may have, C = where in TRPTBL the first goes
+                add     a,a
+                add     a,b
+                add     a,low (ZTRAP+1)
+                ld      b,c
+                ld      c,a
+; ON KEY / STRIG / STOP / SPRITE / INTERVAL GOSUB: each line goes into its event's entry of TRPTBL, and an empty place
+; in the list clears one.
+; Evidence: docs/spec-traps-t3-key.md, docs/spec-traps-t2-strig.md.
+                rst     $10
+                rst     $08
+                db      GOSUB_TOKEN
+one_lp:
+                dec     hl
+                rst     $10
+                push    bc
+                ld      de,0
+                call    is_lref
+                jr      nz,one_put
+                call    lref_bc
                 push    hl
-                ld      a,6
-                call    slt_word
-                ld      a,$FF
-                call    CALSLT
-                ei
-                pop     hl
-                jr      c,exk_next
-                and     3
-                ld      (DEVICE),a
-                ld      e,a
-                ld      a,l
-                sub     low SLTATR
-                add     a,a
-                add     a,a
-                add     a,e
-                scf
-                ret
-exk_next:
-                inc     hl
-                ld      a,l
-                cp      low (SLTATR + 64)
-                jr      nz,exk_lp
-                ret                         ; CF = 0
-
-; --- list_num: DE as a line number, without blanks. ln_div_entry: the same for HL.
-ln_div_entry:
+                call    goto_find
                 ex      de,hl
-list_num:
-                call    line_text
-                jp      print_string
+                pop     hl
+one_put:
+                pop     bc
+                push    hl
+                ld      h,high ZTRAP
+                ld      l,c
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                inc     hl
+                ld      c,l
+                pop     hl
+                call    skip_comma
+                ret     nz
+                djnz    one_lp
+                jp      err_syntax          ; one line too many
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    27
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    41
-                include "basic/mcl.asm"
-MCL_PART        defl    35
-                include "basic/mcl.asm"
-    ENDIF
+; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
+; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
+; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
+str_temp_alloc:
+                call    str_room
+str_push:
+                ld      hl,(TEMPPT)
+                ld      bc,-(TEMPBASE-2)
+                add     hl,bc
+                ld      hl,(TEMPPT)
+                jp      c,err_formula
+                push    hl
+                call    sst_put
+                ld      (TEMPPT),hl
+                pop     hl
+                ld      (STRPTR),hl
+                ret
+
 ; fn_dskf -- DSKF(d)'s evaluator side. in: DE = the drive. out: DE = the free clusters, FACTYP 2.
 fn_dskf:
                 call    get_byte_arg
@@ -697,49 +754,96 @@ fch_mode_class:
                 ret
                 include "basic/nisrc.inc"
                 include "basic/strstore.asm"
-; --- sub_first ---------------------------------------------------------------
-; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
-; Evidence: probes/bios/biosl/b5sound.asm.
-sub_first:
-                ld      a,1                 ; key scan on from here
-                ld      (SCNCNT),a
-                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
-                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
-                                            ; boot has scanned by then; ours scans from
-                                            ; here; docs/bios/INITIO.md case XI 1)
-                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
-                out     ($A0),a             ; cartridge starts; its GICINI does not write
-                out     ($A1),a             ; R11, so it is set once, at boot. Register
-                                            ; and value are both 11. No PSG writer runs
-                                            ; from the interrupt yet.
-                ret
+; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
+exc_tape:
+                ld      a,b
+                cp      8
+                jp      z,cas_get           ; the next byte
+                cp      6
+                jp      z,ext_write
+                cp      14
+                jp      z,ext_eof2
+                cp      2
+                jp      z,ext_close
+                jp      err_illegal         ; LOC, LOF, FPOS
 
-dskf_hook:
-                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
-                jp      err_illegal          ; no disk ROM -> Illegal function call
-                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
-                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
-
-evh_done:
-                pop     bc                  ; the operand is done: back to who asked for it
-                jr      eva_value
-ev_f_attr:
-                call    attr_hook
-eva_value:
+; lh_jphl -- the loaded code of a BLOAD ,R (basic/tapefile.asm), with the registers it gets on every generation.
+; Evidence: evidence/tapestart_probe.out.
+lh_jphl:
+                ld      bc,0
+                ld      de,7
+                ld      a,b
+                add     a,b                 ; F = $40
+                jp      (hl)
+; --- newstt ($4601): the next statement, for code outside BASIC -------------------
+; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement (its ':' or the line's end), `jp $4601`
+; (measured on the VG-8020). The address and contract are the MSX2 Technical Handbook's (ch.2); the code is our own.
+; Such code may have loaded a program first (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253). Then the statement
+; runs, and what follows it in memory, a typed line's too.
+; Evidence: evidence/AE_fbsavstk_vg.out.
+newstt_go:
                 push    hl
-usr_ret:
-                call    usr_value
-                pop     hl                  ; the text
+                ld      hl,(ARYTAB)
+                ld      de,(VARTAB)
+                rst     $20
+                call    c,relink            ; one that left that out: the variables still begin inside its text
+                pop     hl
+                jp      exec_stmt
+
+; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
+nr_skip:
+                inc     hl
+nr_char:
+                ld      a,(hl)
+                call    nr_blank
+                jr      z,nr_skip
+                jp      upcase
+
+; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
+; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
+; vector; the DEF<type> verbs have their own tokens ($AB..$AE) and dispatch to
+; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
+; continues the line.
+ex_def:
+                cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
+                jp      z,ex_deffn
+                rst     $08                 ; DEF USR -> machine-code vector
+                db      USR_TOKEN
+                call    usr_index           ; A = vector index 0..9 (HL advanced)
+                push    af
+                dec     hl
+                rst     $10
+                rst     $08
+                db      EQ_TOKEN
+                call    eval_addr           ; POKE's address reader: Overflow outside
+                                            ; -32768..65535, raised before the store
+                pop     af                  ; A = index
+                push    hl                  ; guard cursor across the store
+                call    usr_setslot         ; USRTAB[index] = DE
+                pop     hl
+                ret                         ; continue the line
+
+; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n
+; and CSAVE ,n. The tables are seeded at boot. HL kept; A, F, BC, DE clobbered.
+; Evidence: evidence/cstables.out.
+cas_sel:
+                push    hl
+                ld      hl,CS240_LOW
+                or      a
+                jr      nz,css_cp
+                ld      hl,CS120_LOW
+css_cp:
+                ld      de,ACT_LOW
+                ld      bc,5
+                ldir
+                pop     hl
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    7
-                include "basic/circle.asm"
-    ELSE
-CIRCLE_PART     defl    2
-                include "basic/circle.asm"
-    ENDIF
+repl_out:
+                call    lpt_flush
+                call    file_close0         ; an error in SAVE or LOAD has left its file open
+                jp      scr_plain           ; the prompt and any output go to the screen
+
 ext_write:                                  ; exc_tape's byte
                 ld      a,c
                 jp      cas_wbyte
@@ -817,85 +921,105 @@ inp_chan:
                 dec     a                   ; it must be open for INPUT (1)
                 ret     z
                 jp      inp_notin
-; --- ex_return: RETURN [<line>] -----------------------------------------------
-; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the
-; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
-; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
-ex_return:
-                call    H_RETU
-                push    hl
-                ld      hl,(SAVSTK)
-                ld      de,FOR_FRAME
-ret_walk:
+; AND OR XOR EQV IMP MOD \, C = the id
+cl_red_int:
+                push    bc
+                call    fac_to_int_strict ; DE = the right operand; FACTYP := 2
+                pop     bc
+                ld      a,c
+                ld      b,0
+                ld      hl,cl_leaf-16
+                add     hl,bc
+                add     hl,bc
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the leaf
+                pop     hl                  ; HL = the left operand
+                cp      MOD_TOKEN-GT_TOKEN
+                jp      c,lg_apply
+                push    bc
+                ex      de,hl               ; DE = the dividend, HL = the divisor
+                ret                         ; to signed_mod or signed_div
+
+; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
+; Evidence: evidence/hooksweep.out.
+fn_chan:
+                add     a,a                 ; an extension finds twice the function's row, as on the references
+                call    H_SAVD
+                call    get_byte2
+                jp      fch_check           ; 5 / 59 / 52
+
+; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
+; a constant may hold a 0. relink_from: only from the line at HL on.
+relink:
+                ld      hl,(TXTTAB)
+                call    relink_from
+                jp      vars_reset
+
+; --- num_base: the digits behind `&H`, `&O` or `&B`, HL on the `&`. out: as val_read, always an integer.
+num_base:
+                inc     hl
+                call    nr_char             ; blanks may stand before the letter
+                inc     hl
+                ld      bc,$0410            ; B = the bits of a digit, C = the base
+                cp      'H'
+                jr      z,nb_go
+                ld      bc,$0308
+                cp      'O'
+                jr      z,nb_go
+                ld      bc,$0102
+                cp      'B'
+                jr      z,nb_go
+                ld      a,2
+                scf
+                ret
+nb_go:
+                ld      de,0
+nb_digit:
                 ld      a,(hl)
-                cp      FOR_TOKEN
-                jr      nz,ret_found
-                add     hl,de
-                jr      ret_walk
-ret_found:
-                ld      (SAVSTK),hl
-                sub     GOSUB_TOKEN
-                ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
-                jp      nz,raise_error
-                pop     bc                  ; BC = RETURN's own text
-                ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
-                inc     sp
-                pop     hl                  ; the trap's entry, or 0
-                ld      a,h
+                call    upcase
+                sub     '0'
+                jr      c,nb_end
+                cp      10
+                jr      c,nb_value
+                sub     'A'-'0'-10
+                cp      10
+                jr      c,nb_end
+nb_value:
+                cp      c
+                jr      nc,nb_end
+                push    bc
+                ex      de,hl
+nb_shift:
+                add     hl,hl
+                jr      c,nb_over
+                djnz    nb_shift
                 or      l
-                call    nz,trap_return_check
-                pop     de                  ; DE = the line
-                pop     hl                  ; where to go on
-                ld      (SAVSTK),sp
-                push    hl
-                ld      h,b
-                ld      l,c
-                dec     hl
-                rst     $10                 ; Z iff the statement ends here
-                jp      nz,ex_goto
-                ld      (CURLIN),de
-                pop     hl
-                jp      go_stmt
-
-rp_end:
-                call    H_PRGE
-                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
-                call    ms_crdonz
-                call    is_direct
-                jp      z,repl
-                ld      a,(ONEFLG)
+                ld      l,a
+                ex      de,hl
+                pop     bc
+                inc     hl
+                jr      nb_digit
+nb_over:
+                pop     bc
+                ld      a,6
+                ret                         ; CF set
+nb_end:
+                ld      a,2
+                ld      (FACTYP),a
                 or      a
-                ld      a,21                ; No RESUME
-                jp      nz,raise_error
-                ld      hl,(SAVTXT)
-                call    cont_record
-                jp      repl
+                ret
 
-; --- end_line_end: the run or the typed line is over ------------------------
-; From any depth: to the prompt, which takes the stack back.
-; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
-; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
-; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
-; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
-; program that no longer exists. Sited immediately above `end_line_end` so the stop
-; is a fall-through.
-; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
-                                            ; (ex_new and the end_line_end it falls
-                                            ; into live in basic/files.asm in the
-                                            ; shipping build)
+; --- num_read: a number without a sign at HL. out: as val_read. Blanks between its characters are passed over, those
+; behind it are not. DE = where the point stands: the value is 0.<digits> times 10^DE; B = how many digits, from the
+; first that is not 0; C = what was seen:
+NRF_POINT       equ     0                   ; a `.`
+NRF_INTEGER     equ     1                   ; `%`: bits 1 to 3 are the type's own number, 2, 4 or 8
+NRF_SINGLE      equ     2                   ; `!`
+NRF_DOUBLE      equ     3                   ; `#` or a D exponent
+NRF_EXP         equ     4                   ; an exponent
+NRF_MINUS       equ     7                   ; the exponent's sign
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    34
-                include "basic/mcl.asm"
-MCL_PART        defl    36
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    18
-                include "basic/mcl.asm"
-MCL_PART        defl    33
-                include "basic/mcl.asm"
-    ENDIF
     IF DEFINED TURBOR_BASIC
                 slot0_page1_code            ; C-BIOS's, which has to be in page 1
     ENDIF
@@ -926,36 +1050,26 @@ sid_byte:
                 or      l
                 jp      nz,arl_file
                 call    CHGET
+                push    af
+                call    ckcntc              ; CTRL-STOP: the break; CTRL-C is a key
+                pop     af
                 or      a                   ; CF=0: never the end
                 ret
 
 ; BSAVE and BLOAD. MS-BASIC has the return of their name parse at $6E95 and $6EC9: a disk ROM knows the statement by that word (H.PARD's
 ; stack word 3) and puts its own there. What comes back here is for the tape. Below it, where the disk ROM's `ret` goes: the rest of the line.
 ; Measured on MSX BASIC 1.0 and 2.x (evidence/AE_pardret_ref.out).
-lg_imp:         cpl
-                or      e                   ; IMP = (NOT a) OR b
-                ret
-
-hook_jp:        jp      (hl)
-; arl_getbyte -- the next byte of the file in use, whose block it is, on
-; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
-arl_getbyte:
-                ld      hl,(PTRFIL)
-arl_file:                                   ; HL = the block
-; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
-; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
-                ld      a,8
-                call    blk_ext
-                jp      c,ext_call
-                call    din_inds
-                ei                          ; a hook is a CALLF
+evabs_float:
+                ld      a,(FAC)
+                and     $7F
+                ld      (FAC),a
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    14
+MCL_PART        defl    27
                 include "basic/mcl.asm"
-MCL_PART        defl    1
+MCL_PART        defl    37
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    46
@@ -967,85 +1081,101 @@ bsv_name:                                   ; (from ex_bsave, basic/filestmt.asm
                 inc     d                   ; $6E95
                 jp      tap_bsave
 
-ev_f_paren:
-                rst     $08
-                db      '('
-ev_f_inner:                                 ; behind the `(`
-                call    ev_logic            ; DE = inner value (full expression)
-                rst     $08                 ; the `)` must follow
-                db      ')'
-                ret
-
-; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
-inp_console:
-                push    hl
-                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
-                pop     hl
-                call    inp_prompt
-                push    hl
-                call    inp_question
-                ex      de,hl               ; DE = the comma in front of the line
-                pop     hl
-                jr      z,inp_blank
-                xor     a
-                jp      rdi_start
-; inp_more -- the typed line is used up (data_item): `?? ` and another one.
-inp_more:
-                ld      a,'?'
-                rst     $18
-                call    inp_question
-                jp      nz,di_item
-                pop     hl                  ; data_item's return
-                pop     hl                  ; the target
-                pop     hl                  ; the text cursor
-; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
-inp_blank:
-                ld      c,COLON
-                jp      tok_skip_to
+; --- sgc_vars: the strings of the variables from HL up to (ARYTA2). --- sgc_run: of the descriptors from HL up to there.
+sgcv_other:
+                add     a,l
+                ld      l,a
+                jr      nc,sgc_vars
+                inc     h
+sgc_vars:
+                ld      a,(ARYTA2)
+                cp      l
+                jr      nz,sgcv_one
+                ld      a,(ARYTA2+1)
+                cp      h
+                ret     z
+sgcv_one:
+                ld      a,(hl)              ; the type, which is the value's size
+                inc     hl
+                inc     hl
+                inc     hl
+                cp      3
+                jr      nz,sgcv_other
+                call    sgc_see
+                jr      sgc_vars
+sgc_run:
+                ld      a,(ARYTA2)
+                cp      l
+                jr      nz,sgcr_one
+                ld      a,(ARYTA2+1)
+                cp      h
+                ret     z
+sgcr_one:
+                call    sgc_see
+                jr      sgc_run
 
                 ds      $6EC6 - $, $00
 ex_bload:
                 call    file_name
                 inc     d                   ; $6EC9
                 jp      tap_bload
-; Evidence: evidence/uplus_probe.py@75c35e018.
-ev_f_neg:
-                inc     hl
-                call    ev_pw               ; DE = operand (`^` binds tighter
-                                            ; than unary minus: -2^2=-4 and
-                                            ; 2^-3^2=2^-(3^2) fall out)
+; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
+; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
+; expr.asm, right after var_name_key; ev_f reaches that only for a plain
+; letter, never a function token, so a '(' after a plain name is a subscript).
+; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
+; FACTYP and FAC or DE like var_load_fac's value-field read.
+; An error in a subscript or in the resolve raises and does not return here.
+ev_f_arr:
+                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
                 push    hl
-                ld      bc,fn_back
-                push    bc                  ; HL comes back there
-                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
-                                            ; the int16 operand $8000, which is its
-                                            ; own negation: 0-(-32768) = +32768 is
-                                            ; out of range
-                push    af                  ; carry P/V across the FACTYP read --
-                                            ; `cp 2` overwrites it with parity
-                ex      de,hl
-                rst     $28
-                jp      z,err_type
-                jp      p,evfn_flt
-                pop     af
-                ret     po                  ; int, no overflow -> DE is the answer
-                jp      sng_32768           ; int $8000: the true value is +32768,
-                                            ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
-
-; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT:, LPT: or CAS:. All
-; registers are kept.
-blk_ext:
-                push    bc
-                ld      b,a
-                call    blk_dev
-                jr      c,bex_yes
-                cp      (16 + 1) * 4 + 4    ; page 1 of slot 1
-                ccf
-bex_yes:
-                ld      a,b
-                pop     bc
+                ex      de,hl               ; HL = elem addr = the value field (DE dead)
+                ld      a,(FACTYP)
+                call    vlf_value           ; var_load_fac's value-field read:
+                pop     hl                  ; FACTYP, then DE = int16 or FAC
                 ret
+
+; =============================================================================
+; String arrays (docs/spec-basic-arrays-slice3-strings.md).
+; A string element is a 3-byte descriptor, stored like a string variable's. What is
+; here is the glue at the two dispatch sites, reached from page-1 call sites through a
+; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
+; ev_f_svar), both built on ary_op0_vt.
+; =============================================================================
+
+; ---------------------------------------------------------------------------------------
+; --- set_errflg: A = an ERR code -> call H.ERRO, then ERR := the code -------
+; The VG-8020 calls the published error hook H.ERRO ($FFB1) once on every error --
+; trapped or not, from ERROR or BASIC itself -- before ERR is stored, with E = the code,
+; and takes the code back from E (a hook doing `ld e,5` turns ERROR 7 into Illegal
+; function call). Every site that records an error calls this instead of storing
+; ERRFLG directly. The editor rejects that print a fixed message (line too large,
+; line-buffer overflow, CONT at the prompt) keep that message even if a hook rewrites E.
+; Out: A = the (possibly rewritten) code. Clobbers DE.
+; Evidence: evidence/catalias_design.md, evidence/herro_probe.py@75c35e018, evidence/strspace_run5.out.
+set_errflg:
+                ld      e,a
+                call    H_ERRO              ; RET unless something hooked it
+                ld      a,e
+                ; A Device I/O error (19) waits for Ctrl-STOP to be released: the tape BIOS
+                ; returns at the press with the key down, and the run loop polls the key's
+                ; level, so an ON ERROR handler entered with it down would break at its first
+                ; statement, where the VG-8020 runs it. Done here, which every raise
+                ; passes. F is preserved.
+                ; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/caswbrk_hold_tap.out.
+                push    af
+                cp      19
+                call    z,brk_release
+                pop     af
+                ld      (ERRFLG),a
+                ret
+
+; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
+fch_use:
+                ld      a,e
+                call    ms_blkptr
+                jp      z,err_notopen_raise
+                jp      H_SETF              ; A = the mode, HL = the block
 
                 ds      $6EF4 - $, $00
                 jp      ms_bload_end        ; $6EF4: a disk ROM goes on here after a BLOAD (basic/program.asm)
@@ -1060,21 +1190,17 @@ bex_yes:
 ; statement works with, 0 = none, as in MS-BASIC. A disk's file has an MSX-DOS FCB in the disk ROM besides.
 ; ===========================================================================
 
-; --- eval_any: eval for a caller that takes either type ---------------------
-; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
-eval_any:
-                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
+lg_and:         and     e
                 ret
 
-; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
-nr_skip:
-                inc     hl
-nr_char:
-                ld      a,(hl)
-                call    nr_blank
-                jr      z,nr_skip
-                jp      upcase
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    35
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    10
+                include "basic/mcl.asm"
+    ENDIF
 ; tk_end -- the end of tokenise (basic/tokenise.asm): three zeros at DE, which stays on the last. A = 0.
 tk_end:
                 ld      (de),a
@@ -1085,22 +1211,22 @@ tk_end:
                 ret
                 ds      $6F0B - $, $00
                 jp      zb_frmqnt           ; $6F0B: an address of BLOAD or BSAVE, for a disk ROM: HL the text, DE = it
-; exec_stmt's: a STOP or CTRL-STOP was pressed
-es_bl:
-                call    es_latch            ; basic/keytrap.asm
-                jp      es_next             ; no trap test at this boundary
-
-; --- REM, ' and DATA: on to the line's end byte, or to DATA's `:` outside quotes. Run or skipped (tok_skip), it is the same text.
-; The bytes decide, as on the VG-8020: a 0 inside a REM ends the line there. BC and DE kept.
-ex_rem:
-                push    bc
-                xor     a
+; et_find: HL = text number A, from 1, of the list whose first 0 HL is at. Clobbers A, B.
+et_find:
                 ld      b,a
-                ld      c,a
-                cpir
-                dec     hl
-                pop     bc
+et_skip:
+                ld      a,(hl)
+                inc     hl
+                or      a
+                jr      nz,et_skip
+                djnz    et_skip
                 ret
+
+dskf_hook:
+                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      err_illegal          ; no disk ROM -> Illegal function call
+                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
+                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
 
                 ds      $6F1D - $, $00
 basicint_6f1d:

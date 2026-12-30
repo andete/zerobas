@@ -84,7 +84,7 @@ nothing, F3 300. `INTERVAL` is not a keyword on MSX1 — BASIC puts it together 
 - **`STOP`**: while `STOP ON`, Ctrl-STOP no longer breaks the program — it calls
   the handler instead, and a held Ctrl-STOP calls it again at the keyboard's
   repeat rhythm. After `STOP OFF`, or with the handler removed, Ctrl-STOP breaks
-  as usual.
+  as usual. A statement that waits hears of the key too: `INPUT` ends with an empty answer, `PLAY` stops the music, and `WAIT` waits on.
 - **`INTERVAL`** fires every n frames (`n=1` every frame); n is converted like
   an address, so 0 is error 5 and 65536 error 6. The count runs from the
   moment the trap fires, so a handler that takes longer than n frames runs

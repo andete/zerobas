@@ -27,7 +27,9 @@ WAIT <port>,<mask>[,<xor>]
   zero; otherwise read the port again. With no `xor`, `WAIT` waits for any of
   the `mask` bits to be 1; an `xor` turns the test round for its bits, so they
   are waited for to be 0.
-- **A mask of 0 never returns.** Pick a mask the port can satisfy.
+- **A mask of 0 never comes true.** Pick a mask the port can satisfy.
+- **CTRL+STOP ends a wait** that never comes true: `Break in <line>`, and [`CONT`](CONT.md) then answers `Can't CONTINUE`. With a `STOP`
+  trap set the wait goes on; the trap runs when it is over ([results](../../evidence/brkcont_probe.out)).
 - **The canonical use** is waiting for the next video frame:
   `WAIT &H99,128` (bit 7 of the video chip's status port). Reading that port also clears the flag the system's own interrupt reads.
 - **The port goes through the address rule** (−32768 to 65535), as for
@@ -42,7 +44,7 @@ WAIT <port>,<mask>[,<xor>]
 |---|---|
 | `WAIT P,V` where `V=INP(P)` and `V<>0` | returns at once |
 | `WAIT P,255,V XOR 255` where `V=INP(P)` | returns at once, whatever `V` is |
-| `WAIT P,0` | never returns |
+| `WAIT P,0` | waits until CTRL+STOP |
 | `WAIT 1,256`, `WAIT 1,1,256` | error 5, `Illegal function call` |
 | `WAIT 256*256,1` | error 6, `Overflow` |
 | `WAIT "A",1`, `WAIT 1,"A"`, `WAIT 1,1,"A"` | error 13, `Type mismatch` |
@@ -79,11 +81,11 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_wait.out)
 
 None known.
 
-A It takes as much memory as on the original machine.
+It takes as much memory as on the original machine.
 
 ## In zerobas
 
-`ex_wait` in [basic/str-engine.asm](../../basic/str-engine.asm), beside `ex_out` ([basic/vdpio.asm](../../basic/vdpio.asm)), whose
-argument checks it shares. The wait itself is a six-byte loop.
+`ex_wait` in [basic/input.asm](../../basic/input.asm). It shares its argument checks with `ex_out` ([basic/vdpio.asm](../../basic/vdpio.asm)) and asks
+[`CKCNTC`](../bios/CKCNTC.md) for CTRL+STOP each time round.
 
-The tests are `make intarg-acceptance kwsweep kwram`.
+The tests are `make intarg-acceptance iscntc-acceptance kwsweep kwram`.

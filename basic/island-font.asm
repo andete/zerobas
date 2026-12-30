@@ -189,9 +189,9 @@ brk_msg:        db      "Break",0
 MCL_PART        defl    46
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    50
-                include "basic/mcl.asm"
-MCL_PART        defl    26
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
+MCL_PART        defl    30
                 include "basic/mcl.asm"
     ENDIF
     IF NOT DEFINED MSX2_BASIC

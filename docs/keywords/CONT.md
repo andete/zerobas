@@ -29,6 +29,8 @@ No arguments.
   | the program stopped at | `CONT` continues |
   |---|---|
   | `STOP` or Ctrl-STOP | at the next statement |
+  | Ctrl-STOP in a [`WAIT`](WAIT.md) or an `INPUT$` | nowhere: `Can't CONTINUE` |
+  | Ctrl-STOP in an [`INPUT`](INPUT.md) | at the `INPUT`, which asks again |
   | `END` | right after the `END`, mid-line if more statements follow it |
   | an error that was not caught | at the failing statement, so the same error comes back |
   | the last line | nowhere: it returns to the prompt silently |

@@ -808,7 +808,7 @@ which may move up. Inventory: **4561 B promotable, 1550 B pinned** — confirmin
 The slice does not fit, so it must not break the build for everyone else:
 
 - **`TRAPS_T3`** ([`basic/sysvars.inc`](../../basic/sysvars.inc)) is a build gate, default
-  **0**. It covers [`basic/keytrap.asm`](../../basic/keytrap.asm) in full and the
+  **0**. It covers [`basic/keytrap.asm`](https://github.com/andete/zerobas/blob/125f3434ecbb48188513f21ec609a8c76f13637b/basic/keytrap.asm) in full and the
   `zkey_install` boot call. Flip it to 1 once the space exists.
 - The **T3 parse surface in the tree is the DUPLICATED variant** (§7.5), entirely inside
   `IF TRAPS_T3`, so it costs nothing with the gate off and leaves T2's shipped parsers

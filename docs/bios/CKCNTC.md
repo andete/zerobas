@@ -6,12 +6,21 @@ SPDX-License-Identifier: BSD-2-Clause
 # `CKCNTC` ($00BD) — check CTRL+STOP for the interpreter
 
 `CKCNTC` checks for CTRL+STOP as [ISCNTC](ISCNTC.md) does. With nothing pressed the two give the same results.
+BASIC's statements that wait, [`WAIT`](../keywords/WAIT.md) and `INPUT$`, use it.
 
 | | |
 |---|---|
 | **In** | nothing |
 | **Out** | when nothing was pressed: A is 0, and interrupts are on |
 | **Kept** | BC, DE, HL, IX, IY |
+
+**When CTRL+STOP or STOP was pressed** (`INTFLG` not 0), measured on six original machines ([results](../../evidence/brkcont_probe.out)):
+
+| `INTFLG` | what the call does |
+|---|---|
+| 3 (CTRL+STOP), and BASIC has a `STOP` trap with a handler | it returns: the trap is marked, A is 1, `INTFLG` is 0, and BC, DE and HL are kept |
+| 3 otherwise | it doesn't return: BASIC prints `Break`. [`CONT`](../keywords/CONT.md) then answers `Can't CONTINUE`, the one difference from `ISCNTC` |
+| anything else (4 is STOP) | it waits for STOP, and returns with A = 4 and `INTFLG` 0; or for CTRL+STOP, and then does as for 3 |
 
 ## Differences from the reference
 
@@ -29,7 +38,6 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 
 ## Not measured
 
-- A break pending (INTFLG 3 / 4), as ISCNTC.
 - Entry values other than those measured; the alternate registers and SP; the time it takes.
 - Cells preset one way only: PSG R15 other than $CF, INTFLG other than 0 (outside ISCNTC /
   CKCNTC), CAPST, TRGFLG, NEWKEY and OLDKEY other than their presets, one key-buffer layout.

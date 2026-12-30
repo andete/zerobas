@@ -81,7 +81,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_screen.ou
 
 ## Differences from the reference
 
-None known.
+The key click switch is kept, but there is no click: a key makes no sound on zerobas yet ([D-KEYCLICK](../../todo/open/D-KEYCLICK.md)).
 
 It takes as much memory as on the original machine.
 

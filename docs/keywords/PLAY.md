@@ -79,6 +79,8 @@ leaves that voice alone, so `PLAY "","","C"` plays on the third voice only.
   do `NEW` and a trapped error. An *untrapped* error or `STOP` stops
   it and silences the sound chip; `CONT` does not bring it back. `BEEP` stops
   it too; `SOUND` does not.
+- **CTRL+STOP while `PLAY` waits** for room in the queue ends the music and the program: `Break in <line>`, and `CONT` goes on behind the `PLAY`. With a
+  `STOP` trap the music ends and the handler runs ([results](../../evidence/brkcont_probe.out)).
 - **A `PLAY` that names fewer voices than are playing** leaves the others
   playing: `PLAY "C"` while voice 2 is busy does not cut voice 2 off.
 - **A `PLAY` while a voice is still playing adds to it.** The notes queue up

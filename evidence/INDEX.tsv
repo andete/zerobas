@@ -2375,6 +2375,8 @@ evidence/bpbrule_probe.py	8c938ad5d186				n/a
 evidence/bpbrule_run.out	8c938ad5d186	evidence/bpbrule_probe.py			inferred	cite:tests/test_mediaid.py
 evidence/breakbuf_probe.out	6a3cf7ac3da6	evidence/breakbuf_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/brkconsume_run.out	2c1d5c98529c				unknown	
+evidence/brkcont_probe.out		evidence/brkcont_probe.py			stated	file
+evidence/brkcont_probe.py					n/a	
 evidence/brkfresh_refs.out	e63a8bcf5fef				unknown	
 evidence/brklatch_step2_wip.patch	4ac26317b87d				n/a	
 evidence/brklatch_wip.patch	43283475555f				n/a	
@@ -3435,7 +3437,7 @@ evidence/intfast_after.out	508043a20674				unknown
 evidence/intfast_before.out	508043a20674				unknown	
 evidence/intflg_isr_probe.py	e86da8e7d36e				n/a	
 evidence/intflg_isr_run6.out	e86da8e7d36e	intflg_isr_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
-evidence/intflg_left_run.out	e86da8e7d36e				unknown	
+evidence/intflg_left_run.out	e86da8e7d36e	evidence/ctrlstop_probe.py			inferred	cite:basic/filestmt.asm
 evidence/intstack_probe.out	695c3cf7884a	evidence/intstack_probe.py	--record		stated	file
 evidence/intstack_probe.py	695c3cf7884a				n/a	
 evidence/ipe_after_run.out	17576a9e0fb2	evidence/ipe_probe.py			inferred	cite:basic/PROVENANCE.md

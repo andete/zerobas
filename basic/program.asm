@@ -31,137 +31,17 @@
 ; see sysvars.inc and spec-controlflow.md). The line-link layout + text base are
 ; allowed-source / oracle-confirmed. No disassembly.
 
-; --- run_prog: execute the stored program (RUN) ------------------------------
-; RUN closes the files, clears the variables and the control stacks, then runs lines from the one in HL on.
-;
-; Where a run is, is two cells, as in MS-BASIC (evidence/runcells_probe.out): CURLIN, the number of the line,
-; $FFFF for a typed one, and the place in the text. A place is always a separator: the `:` before a
-; statement, or the end byte of the line before, behind which the next line's link and number follow.
-; The loop goes from line to line by the text alone, not by the links, as MS-BASIC does.
-;
-; There is one place where a program goes on: go_line for GOTO, GOSUB, a trap and an error handler, go_stmt
-; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at: the stack is taken
-; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (END, a Break,
-; an error) goes to the prompt the same way (repl, basic/repl.asm).
-run_prog:
-                call    ms_runc             ; HL = the end byte before the first line; (RUN <lineno> does not call H.RUNC)
-                inc     hl
-; go_line: HL = the line to go on with (its link field).
-go_line:
-                dec     hl                  ; the end byte before it
-; go_stmt: HL = the place to go on at, a `:` or a line's end byte; CURLIN = the line it is in. A statement that moved
-; SAVSTK ends here too (FOR, the end of a NEXT loop).
-go_stmt:
-                ld      sp,(SAVSTK)
-; STOP, CTRL-STOP and the traps are looked at by exec_stmt, on every separator.
-                jp      exec_stmt
-rp_break:
-                ; Consume the interrupt's CTRL-STOP latch: the VG-8020's interpreter
-                ; leaves INTFLG 0 once it has handled the key, so a later ISCNTC does
-                ; not break on a press BASIC already handled.
-                ; Evidence: evidence/intflg_left_run.out.
-                ; The keyboard buffer goes too, the press's own ^C and what was typed before it.
-                ; Evidence: evidence/breakbuf_probe.out.
+; runc_reset: H.RUNC first.
+runc_reset:
+                call    hrunc
+; run_reset: what RUN does before the first line, and before RUN <lineno> looks for its line.
+run_reset:
+                ; RUN closes every open file first, as CLEAR, NEW, LOAD, DELETE, END and a typed line do;
+                ; RENUM does not (evidence/devcart_probe.py). clear_vars closes them.
+                call    clear_vars
+oneflg_0:
                 xor     a
-                ld      (INTFLG),a
-                push    hl
-                call    KILBUF
-                pop     hl
-                call    is_direct           ; direct mode: no trap machinery (see es_trap)
-                jr      z,rp_do_break       ; -> always the classic break, a bare "Break"
-                ; STOP trap (spec-traps-t1-stop-reslice.md §6/§12.3). `ON STOP GOSUB`
-                ; + `STOP ON` makes the program unbreakable from the keyboard. While the
-                ; STOP entry has bit 0 set the key never breaks (as the VG-8020); a press is
-                ; latched as the entry's event and fires the handler once.
-                ;   bit 0 set (ON 01; STOP after ON, or in the handler, 11) -> latch
-                ;   bit 0 clear (OFF 00; STOP from OFF 10)                  -> the classic break
-                ; A press under 11 cannot fire then, but the next STOP ON, or RETURN,
-                ; re-raises TRAPPEND, so it fires exactly once afterwards; it never breaks
-                ; out of the handler.
-                ; Evidence: evidence/AE_trapref3.out (the interrupt only sets INTFLG),
-                ; evidence/trapref_probe.py@75c35e018 stop_stopped (STOP after ON latches).
-                push    hl                  ; guard the resume stmt ptr across the entry test
-                ld      hl,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ
-                bit     0,(hl)              ; ON or SERVICING -> sampled, never breaks
-                jr      z,rp_real_break     ; OFF / suspended -> the classic break
-                ; ...and only if the entry actually has a handler. With `STOP ON` but a
-                ; cleared handler the VG-8020 breaks the program normally. This is
-                ; the opposite of the KEY trap, where `KEY(n) ON` with an empty handler
-                ; slot still swallows the key (docs/concepts/interrupts-and-traps.md); do not
-                ; harmonise them. STOP tracks handler != 0, which is also what
-                ; check_traps' fire condition requires.
-                inc     hl
-                ld      a,(hl)              ; handler LINK, lo
-                inc     hl
-                or      (hl)                ; ..or hi -> ZF iff the link is 0
-                dec     hl
-                dec     hl                  ; HL back to the state byte
-                jr      z,rp_real_break     ; no handler -> the break happens normally
-                ; No edge test: the latch is one press (as the VG-8020 for the ^C).
-                set     2,(hl)              ; the entry's PENDING (ZTS_PENDING)
-                call    trap_pend   ; wake the run-loop dispatcher
-rp_brk_run:
-                pop     hl                  ; HL = resume stmt ptr, intact
-                ret                         ; back to es_latch's caller, whose trap
-                                            ; dispatch fires it
-                                            ; Evidence: evidence/jr_mapper.py.
-rp_real_break:
-                ; The break is edge-triggered on this path too: with `ON STOP GOSUB` +
-                ; `STOP ON`, the handler running, and then `STOP OFF` while the key is
-                ; still down, the VG-8020 answers `< 1 >` (the trap took the edge),
-                ; not `Break in 50`. A press the trap took was consumed (INTFLG cleared
-                ; at rp_break) and does not latch again while held, so there is no
-                ; shadow to ask.
-                ; Evidence: evidence/ctrlstop_probe.py.
-                pop     hl                  ; HL = resume stmt ptr
-rp_do_break:
-                ; Ctrl-STOP pressed between statements: CONT goes on at the one about to run.
-                call    skipsp_test         ; past the blanks before the separator; then do_break
-
-; --- do_break: record a CONT resume point and report "Break in <line>" -------
-; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line.
-; Prints the break message and ends the run, from any depth.
-do_break:
-                ld      sp,(SAVSTK)
-                call    cont_record         ; the shared record (below); a DIRECT-mode
-                                            ; break records and invalidates nothing
-                call    scr_plain
-                call    ms_crdonz
-                ld      hl,brk_msg
-                ld      de,(CURLIN)
-                jp      say_in_line
-
-; --- cont_record: record a CONT resume point ---------------------------------
-; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line. Clobbers A, DE.
-; OLDTXT and OLDLIN are the published cells for it, used as MS-BASIC uses them: OLDTXT = 0 is "Can't
-; CONTINUE" (evidence/runcells_probe.out). Every run stop records: STOP and CTRL-STOP, END, an error (the
-; failing statement), the program's end. A typed line records nothing and leaves an older point alone; CONT
-; does not use it up. RUN, NEW, CLEAR, MAXFILES and a program edit clear it.
-                                            ; (cont_record lives in basic/fat.asm in
-                                            ; the shipping build)
-
-; --- print_in_line: " in <HL>", or nothing if HL is $FFFF, a typed line; the prompt opens the new line ---
-; in: HL = CURLIN (a break) or ERRLIN (an error). Clobbers A, BC, DE, HL.
-print_in_line:
-                ld      a,h
-                and     l
-                inc     a
-                ret     z
-pil_say:
-                push    hl
-                ld      hl,in_msg
-                call    print_string        ; " in "
-                pop     hl
-                jp      ln_div_entry
-print_in_hl:                                ; " in <HL>" + CRLF: RENUM's report
-                call    pil_say
-                jp      print_crlf
-
-; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.
-skipsp_test:
-                dec     hl
-                rst     $10
-                or      a
+                ld      (ONEFLG),a          ; not inside a handler
                 ret
 
 ; --- ex_stop: STOP statement — break and record a CONT resume point ----------
@@ -176,7 +56,7 @@ skipsp_test:
 ; else) still halts.
 ; Evidence: tests/test_msgenc.py.
 ex_stop:
-                jr      z,do_break          ; bare STOP -> record + "Break in <line>"
+                jp      z,do_break          ; bare STOP -> record + "Break in <line>"
                 call    tt_onoff            ; `STOP 1` is a Syntax error, not a Break (as the VG-8020)
                 ld      hl,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ
                 ; Deliberately no edge-shadow seed here, unlike `STRIG(n) ON`/`KEY(n)

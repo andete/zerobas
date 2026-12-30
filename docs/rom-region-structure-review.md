@@ -55,7 +55,7 @@ one of those rows would have steered a crashing change.
    unscanned prologue. Fixed with a synthetic always-live prologue span per file.
 3. 🔴 **A call-graph-only closure missed a DATA reference, and the row it produced
    was actively dangerous.** `zkey_hook` — the C-BIOS function-key hook, the one
-   thing [`basic/keytrap.asm`](../basic/keytrap.asm) says "genuinely cannot leave"
+   thing [`basic/keytrap.asm`](https://github.com/andete/zerobas/blob/125f3434ecbb48188513f21ec609a8c76f13637b/basic/keytrap.asm) says "genuinely cannot leave"
    the low region — is installed by `ld hl,zkey_hook`
    (`basic/subrom-boot.asm@2aee774:118`), not by a
    `call`/`jp`. Walking only call/jp/jr/djnz therefore never reached it, and
@@ -130,7 +130,7 @@ labels** of 424 in the region.
 
 | file | forced | free | verdict |
 |---|---|---|---|
-| [`basic/keytrap.asm`](../basic/keytrap.asm) | 4 | 0 | **CONTRACT-FORCED (whole)** |
+| [`basic/keytrap.asm`](https://github.com/andete/zerobas/blob/125f3434ecbb48188513f21ec609a8c76f13637b/basic/keytrap.asm) | 4 | 0 | **CONTRACT-FORCED (whole)** |
 | [`basic/sprtrap-body.inc`](../basic/sprtrap-body.inc) | 1 | 0 | **CONTRACT-FORCED (whole)** |
 | [`basic/float.asm`](../basic/float.asm) | 35 | 2 | MIXED (effectively forced) |
 | [`basic/float-arith.asm`](../basic/float-arith.asm) | 116 | 75 | MIXED |

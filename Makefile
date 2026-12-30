@@ -83,7 +83,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/tokenise.asm basic/keyword.asm basic/number.asm basic/kwpack.inc basic/linestore.asm basic/linerange.asm \
          basic/linerefs.asm basic/renum.asm basic/auto.asm basic/numtext.asm basic/numwrite.asm \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
-         basic/deffn.asm basic/keytrap.asm \
+         basic/deffn.asm \
          basic/island-0160.asm basic/island-0b18.asm basic/island-0f36.asm basic/island-font.asm \
          basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-coord.inc basic/drawentry.asm basic/pubent-ptrget.inc basic/fileopen.inc basic/filename.asm basic/filestmt.asm basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
          basic/sysvars.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/aliases-early.inc
@@ -1125,6 +1125,7 @@ fnram-acceptance: machines
 # A = INTFLG; and BASIC consumes INTFLG when it handles the key itself.
 iscntc-acceptance: machines
 	python3 probes/basic/basic_probe_iscntc.py --gate
+	python3 -u evidence/brkcont_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 
 # D-BIOSRUNG (2026-11-12): OUTDLP sends to the printer with TAB expanded to the next
 # multiple of 8 of LPTPOS, as the VG-8020 (openMSX's printer logger as the readout).

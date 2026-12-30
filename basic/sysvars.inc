@@ -1138,6 +1138,7 @@ PL_X_KEPT       equ     2                   ; so many X may a voice be in when i
 ; and for DRAW and PLAY both:
 MCL_LFTQ        equ     $00F6
 MCL_PUTQ        equ     $00F9
+MCL_GICINI      equ     $0090
 MCL_STRTMS      equ     $0099
 MCL_BREAKX      equ     $00B7
 MCL_SETATR      equ     $011A

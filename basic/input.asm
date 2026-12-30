@@ -2,8 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; input.asm -- INPUT and LINE INPUT from the keyboard, plus a few unrelated routines that live in
-; this region: isc_slow, isc_brk and stop_pause (the ISCNTC / CKCNTC slow path: a
-; CTRL-STOP break, or the STOP pause), EOF, LOF and LOC of a disk file (basic/mschan-len.inc), ary_new and ary_size
+; this region: WAIT, isc_slow and stop_pause (CTRL-STOP and STOP, for ISCNTC and CKCNTC), EOF, LOF and LOC of a disk file (basic/mschan-len.inc), ary_new and ary_size
 ; (making an array).
 ;
 ; `INPUT ["prompt";] var[,var...]` and `LINE INPUT ["prompt";] A$`; the statements begin in basic/files.asm, where
@@ -28,7 +27,7 @@ lin_console:
                 pop     hl
                 ret
 
-; stop_pause -- STOP's pause, shared by ISCNTC (above) and the run loop (exec_stmt):
+; stop_pause -- STOP's pause, isc_slow's:
 ; INTFLG cleared, then waited on. The pause ends on the NEXT latch, a press OR the
 ; keyboard's auto-repeat with the key still down; the release is not one (measured
 ; on the VG-8020: it resumes 36 frames into a held STOP; the interrupt here latches

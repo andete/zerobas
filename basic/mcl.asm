@@ -618,6 +618,11 @@ pl_started:
                 jr      z,pl_done
                 call    MCL_BREAKX
                 jp      nc,pl_round
+                call    MCL_GICINI          ; CTRL-STOP: the music is over, and then the break behind the statement, or the STOP trap
+                ld      a,3                 ; Evidence: evidence/brkcont_probe.out
+                ld      (INTFLG),a
+                pop     hl
+                jp      iscntc
 pl_done:
                 pop     hl
                 ret

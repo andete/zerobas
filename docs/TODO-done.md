@@ -5018,7 +5018,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       published ISR hook can do that (both run *before* the keyboard scan), so the event
       source is a thin 5-byte C-BIOS seam, `H_ZKEY`
       ([`cbios-repack/key-trap-hook.patch`](https://github.com/andete/zerobas/blob/fc3534508b66/cbios-repack/key-trap-hook.patch)), with all
-      policy in [`basic/keytrap.asm`](../basic/keytrap.asm). Auto-repeat is inherited from
+      policy in [`basic/keytrap.asm`](https://github.com/andete/zerobas/blob/125f3434ecbb48188513f21ec609a8c76f13637b/basic/keytrap.asm). Auto-repeat is inherited from
       the host BIOS rather than replicated. `make key-trap-acceptance` — 28 cases /
       54 assertions vs the VG-8020. Spec
       [`docs/archive/spec-traps-t3-key.md`](archive/spec-traps-t3-key.md).

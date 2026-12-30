@@ -115,14 +115,10 @@ odl_tlp:
 ; the press the same way. CF / A as C-BIOS's body leaves them.
 
 
-; ISCNTC ($00BA) / CKCNTC ($00BD): measured on the VG-8020, called directly with
-; the state set by the caller's own code, both entries alike: BASROM != 0 -> return,
-; A = BASROM, INTFLG untouched; INTFLG 0 -> return, A = 0; 3 (CTRL-STOP) -> `Break
-; in <line>`; 4 (STOP) -> wait for the key to be up and pressed AGAIN (a held key
-; does not end it), then return A = 4, INTFLG 0 -- or a CTRL-STOP there breaks.
-; BC / DE / HL kept. The rare two (a break, a wait) need BASIC and live in page 1
-; beside the pause (basic/input.asm); this front is page 0.
-; Evidence: evidence/BL_lptintflg.out, evidence/iscntc_probe.py.
+; ISCNTC ($00BA) and CKCNTC ($00BD). BASROM not 0, a program from a cartridge: A = BASROM, INTFLG as it is. INTFLG 0: A = 0. Otherwise
+; the pause and the break, isc_slow in page 1 (basic/input.asm). BC, DE, HL kept. After a break CONT goes on at ISCNTC's HL;
+; CKCNTC (ckcntc, basic/str-engine.asm) gives 0 there: Can't CONTINUE.
+; Evidence: evidence/BL_lptintflg.out, evidence/iscntc_probe.py, evidence/brkcont_probe.out.
 iscntc:
                 ld      a,(BASROM)
                 or      a
