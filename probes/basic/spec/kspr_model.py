@@ -15,8 +15,7 @@ from kmem_model import FCALL, MISMATCH, MISSING, SYNTAX, Err  # noqa: E402
 from spec_rules import Rule  # noqa: E402
 
 OUTPUTS = {"SPRITE": kspr.OUTPUTS}
-OUTPUTS_DESC = {"err": "the error's number, 0: none", "value": "V, -1 before the case", "string": "V$, in hex", "cells": "GXPOS, GYPOS, GRPACX, GRPACY, ATRBYT and the trap's state",
-                "tables": "each changed byte: its place in the attribute table, or 80 and up in the pattern table, and its value, in hex"}
+OUTPUTS_DESC = "the error, V, V$, the last point with the colour and the trap's state, and the changed bytes of the two sprite tables"
 TOKEN = re.compile(r'(&H[0-9A-F]+|\d+\.?\d*|\.\d+|"[^"]*"|STRING\$|SPRITE\$|SPRITE|SCREEN|COLOR|VPEEK|GOSUB|GOTO|MID\$|STEP|STOP|LINE|LEN|VAL|PUT|LET|OFF|ON|[A-Z][%$]?|.)')
 ATTRIBUTES, PATTERNS = 0x1B00, 0x3800
 

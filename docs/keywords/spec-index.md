@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**117 of 153 keyword pages are specs; 0 are FINAL.**
+**126 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -104,8 +104,8 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `TIME` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](TIME.md) | 1 | — |
 | `ON` | composite | per statement | VG-8020 | [user page](ON.md) | — | — |
 | `DEF` | composite | per statement | VG-8020 | [user page](DEF.md) | — | — |
-| `GET` | composite | per statement | CF-3300 | [user page](GET.md) | — | — |
-| `PUT` | composite | per statement | CF-3300 | [user page](PUT.md) | — | — |
+| `GET` | composite | per statement | CF-3300 | [DRAFT 1](GET.md) | 2 | — |
+| `PUT` | composite | per statement | CF-3300 | [DRAFT 1](PUT.md) | 2 | — |
 | `CALL` | composite | per statement | — | [user page](CALL.md) | — | — |
 | `PRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](PRINT.md) | 2 | — |
 | `LPRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [DRAFT 1](LPRINT.md) | 1 | — |
@@ -141,7 +141,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `MOTOR` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](MOTOR.md) | 1 | — |
 | `OPEN` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](OPEN.md) | — | — |
 | `CLOSE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](CLOSE.md) | — | — |
-| `EOF` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](EOF.md) | — | — |
+| `EOF` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [DRAFT 1](EOF.md) | 1 | — |
 | `LOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](LOAD.md) | — | — |
 | `SAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](SAVE.md) | — | — |
 | `MERGE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](MERGE.md) | — | — |
@@ -157,12 +157,12 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `DSKF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKF.md) | — | — |
 | `DSKI$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKI$.md) | — | — |
 | `DSKO$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKO$.md) | — | — |
-| `FIELD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](FIELD.md) | — | — |
-| `LSET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](LSET.md) | — | — |
-| `RSET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](RSET.md) | — | — |
-| `LOC` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](LOC.md) | — | — |
-| `LOF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](LOF.md) | — | — |
-| `FPOS` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | — | [user page](FPOS.md) | — | — |
+| `FIELD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](FIELD.md) | 1 | — |
+| `LSET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](LSET.md) | 1 | — |
+| `RSET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](RSET.md) | 1 | — |
+| `LOC` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](LOC.md) | 1 | — |
+| `LOF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [DRAFT 1](LOF.md) | 1 | — |
+| `FPOS` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | — | [DRAFT 1](FPOS.md) | 1 | — |
 | `IPL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](IPL.md) | — | — |
 | `CMD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](CMD.md) | — | — |
 | `SET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](SET.md) | — | — |

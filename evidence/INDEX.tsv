@@ -1673,6 +1673,7 @@ evidence/KDM_run1.out	d1a6967c14b0	kdim.py			inferred	cite:docs/keywords/spec-pl
 evidence/KDT_run1.out	f89bcaf1ae32				unknown	
 evidence/KER_run1.out	71bce9fff3b6	kerr.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KFE_run1.out	7e29d7e3afb2	probes/basic/spec/kfre.py			stated	file
+evidence/KFI_run1.out		probes/basic/spec/kfil.py			stated	file
 evidence/KFR_run1.out	d988eaf2ba97	kfor_model.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KGF_run1.out	c7fe58858e35	probes/basic/spec/kgfx.py			stated	file
 evidence/KGS_run1.out	dc78e1990c1e	kgosub.py			inferred	cite:todo/done/D-GOSUBFRAME.md
