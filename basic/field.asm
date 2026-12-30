@@ -228,35 +228,16 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-; --- brom_find: the slot of a cartridge with a BASIC program at $8000 ---------
-; The boot scan (C-BIOS's search_roms) marks it in SLTATR, the published table: a byte for each
-; page of each slot, bit 7 = a TEXT word. MS-BASIC's table is the same (measured:
-; probes/basic/basic_probe_basicrom.py). The table stays valid, so BASIC can start a second time: a disk ROM
-; does that when a program restarts it.
-; out: Z = none; NZ, A = the slot id. Clobbers BC, DE, HL.
-brom_find:
-                ld      hl,SLTATR + 2       ; page 2 of slot 0
-brf_lp:
-                bit     7,(hl)
-                jp      nz,slt_slot
-                ld      de,4
-                add     hl,de
-                ld      a,l
-                cp      low (SLTATR + 66)
-                jr      nz,brf_lp
-                ret                         ; Z
-
-; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
-inp_end:
-                call    isflio              ; its hook once more, as on the references
-                push    hl
-                ld      a,(de)
-                or      a
-                ld      hl,msg_extra        ; `?Extra ignored`
-                call    nz,print_string
-                pop     hl
-                jp      H_FINP
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    34
+                include "basic/mcl.asm"
+MCL_PART        defl    18
+                include "basic/mcl.asm"
+    ELSE
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
+    ENDIF
                 ds      $7323 - $, $00
 ms_crdonz:                                  ; $7323
                 ld      a,(TTYPOS)
@@ -290,32 +271,33 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
-                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
-                                            ; 256..: ERR 5); E = N.
-                                            ; ON 0 is a valid no-branch (falls through).
-                ld      a,(hl)
-                ld      d,a
-                cp      GOTO_TOKEN
-                jr      z,eon_list
-                cp      GOSUB_TOKEN
-                jp      nz,err_syntax
-; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
-; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
-eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
-                dec     e
-                jr      z,eon_jump
-                rst     $10
-                call    is_lref
-                ret     nz
-                call    lref_bc
-                call    skip_comma
-                ret     nz
-                dec     hl
-                jr      eon_list
-eon_jump:
-                ld      a,d
-                jp      es_word
+; dac_below: CF := |DAC| < .nn, A = nn packed
+dac_below:
+                ld      hl,(DAC)            ; L = the lead byte, H = two digits
+                ld      b,a
+                ld      a,l
+                and     $7F
+                cp      64
+                ret     nz                  ; another scale tells
+                ld      a,h
+                cp      b
+                ret
+
+; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both, and BC. PRMDRV, where the chain of FN calls begins, never changes.
+; The files' table goes with them, FILTAB = MEMSIZ + 2; file_tab fills it, once the stack is not where it comes.
+mem_set:
+                push    hl
+                ld      hl,PRMSTK
+                ld      (PRMDRV),hl
+                ld      h,d
+                ld      l,e
+                ld      (MEMSIZ),hl
+                inc     hl
+                inc     hl
+                ld      (FILTAB),hl
+                pop     hl
+                ld      (STKTOP),hl
+                ret
 
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
@@ -334,37 +316,14 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-ex_lfiles:
-                ld      bc,err_illegal
-                push    bc
-                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
-                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
-                jp      H_FILE
-; ===========================================================================
-; Sequential file channel. Verbs:
-;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
-;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
-;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
-;   LINE INPUT #n, A$                  read one line (to CR) into a string var
-;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
-;                                      string variables
-;   PRINT #n, <items>                  write PRINT-formatted items to the file
-;   CLOSE [#n]                         close the channel
-; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
-; sends to the file PTRFIL names. Every disk channel's
-; bytes live in disk.rom (its FCB, one row per channel).
-;
-; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
-; read+write model from the public MSX-BASIC language reference and the black-box
-; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
-; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
-;
-; Divergences (own design, quarantined; documented in PROVENANCE.md):
-;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
-;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
-;     267 B of FRE(0) a channel, the reference's figure
-;     (evidence/fcbs12_chancost.out).
-;   * a value longer than STRMAX is truncated (the string layer's own limit).
+; --- ev_f_con: the number CHRGTR ($4666) has read, for an evaluator that starts at $46E6; the text goes on at CONTXT.
+ev_f_con:
+                ld      hl,CONTYP
+                ld      a,(hl)
+                inc     hl
+                call    vlf_value
+                ld      hl,(CONTXT)
+                ret
 
                 ds      $73AC - $, $00
 basicint_run:
@@ -375,33 +334,20 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
-; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
-fch_use:
-                ld      a,e
-                call    ms_blkptr
-                jp      z,err_notopen_raise
-                jp      H_SETF              ; A = the mode, HL = the block
-
-; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT:, LPT: or CAS:. All
-; registers are kept.
-blk_ext:
-                push    bc
-                ld      b,a
-                call    blk_dev
-                jr      c,bex_yes
-                cp      (16 + 1) * 4 + 4    ; page 1 of slot 1
-                ccf
-bex_yes:
-                ld      a,b
-                pop     bc
+evabs_float:
+                ld      a,(FAC)
+                and     $7F
+                ld      (FAC),a
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    44
+MCL_PART        defl    2
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    45
+MCL_PART        defl    9
+                include "basic/mcl.asm"
+MCL_PART        defl    35
                 include "basic/mcl.asm"
     ENDIF
                 ds      $73E5 - $, $00

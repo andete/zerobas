@@ -27,129 +27,151 @@ EW_AL           equ     16
 EW_LE           equ     17
 EW_ILLEGAL      equ     18
 
-; --- brom_set: map the cartridge into page 2, and point at its program -------------
-; Returns at once without one.
-brom_set:
-                call    brom_find
-                ret     z
-                ld      h,$80
-                call    ENASLT              ; page 2 := the cartridge, for good
-                ei
-                ld      hl,($8008)          ; its TEXT word
-                inc     hl
-                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
-                ld      a,h
-                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
-                ld      hl,$C000            ; as on the references (measured)
-                ld      (VARTAB),hl
+; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
+; exception for channel 0.
+fch_check:
+                ld      a,e
+                or      a
+                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
+                                            ; merely not open
+; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
+; of channel 0 themselves. Falls in from fch_check above.
+fch_check_nz:
+                ld      b,a
+                ld      a,(MAXF)
+                cp      b                   ; CF set iff ch > MAXF
+                jp      c,oo_fail_bfn       ; -> ERR 52
+                ld      a,b
                 ret
 
-; file_line -- a line of the text in file 0 into LINEBUF, and into the program. A line that is too long goes on as another one. At the end
-; the file is closed, and FILNAM's first byte says whether the program runs.
-file_line:
-                call    H_DSKC
-                ld      hl,LINEBUF
-fll_byte:
-                push    hl
-                call    arl_getbyte
-                pop     hl
-                jr      c,fll_end
-                cp      $0A
-                jr      z,fll_byte
-                cp      $0D
-                jr      z,fll_line
-                ld      c,a
-                ld      a,l
-                cp      low (LINEBUF+LINEMAX)
-                jr      nz,fll_put
-                push    bc
-                call    fll_store
-                pop     bc
-                ld      hl,LINEBUF
-fll_put:
-                ld      (hl),c
-                inc     hl
-                jr      fll_byte
-fll_line:
-                call    fll_store
-                jp      repl_quiet
-fll_end:
-                ld      a,l
-                cp      low LINEBUF
-                jr      z,fll_close
-                call    fll_store           ; the last line has no Return
-                call    H_MAIN
-fll_close:
-                xor     a
-                call    fch_do_close_ch
-                call    scr_plain           ; no file is in use any more
-                ld      hl,NLONLY           ; ,R: the clearing before the run leaves the other files open
-                res     0,(hl)
-                ld      a,(FILNAM)
-                or      a
-                jp      nz,run_prog
-                jp      repl
-
-; et_put: the packed text at HL, written out at DE. A byte below a space is a word of et_words, a keyword's token the keyword.
-et_put:
+; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
+ex_open:
+                call    file_name
                 ld      a,(hl)
-                inc     hl
+                ld      e,4                 ; D stays the device
+                cp      FOR_TOKEN
+                jr      nz,opn_as
+                rst     $10
+                ld      e,1
+                cp      INPUT_TOKEN
+                jr      z,opn_mode
+                inc     e
+                cp      OUT_TOKEN
+                jr      z,opn_out
+                ld      e,8
+                ld      bc,opn_app
+opn_char:
+                ld      a,(bc)
                 or      a
-                ret     z
-                jp      m,et_kw
-                cp      ' '
-                jr      c,et_word
-                ld      (de),a
-                inc     de
-                jr      et_put
-et_kw:
-                call    kw_text
-                jr      et_put
-et_word:
-                push    hl
-                ld      hl,et_words
-                call    et_find
-                call    et_put
-                pop     hl
-                jr      et_put
+                jr      z,opn_as
+                cp      (hl)
+                jr      nz,opn_wrong
+                inc     bc
+                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
+                jr      opn_char
+opn_out:                                    ; OUTPUT is OUT and PUT
+                rst     $10
+                cp      PUT_TOKEN
+                jr      nz,opn_wrong
+opn_mode:
+                inc     hl
+opn_as:
+                push    de                  ; [D = the device, E = the mode]
+                dec     hl
+                rst     $10
+                call    upcase
+                cp      'A'
+                jr      nz,opn_wrong
+                rst     $10
+                call    upcase
+                cp      'S'
+opn_wrong:
+                jp      nz,err_syntax
+                rst     $10
+                call    file_num
+                jp      z,err_badfnum_raise ; file 0 is BASIC's own
+                pop     bc                  ; C = the mode
+                push    de
+                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
+                call    H_NOFO
+                ei
+                call    stmt_must_end
+                pop     de                  ; D = the device, E = the mode
+                pop     bc                  ; C = the file number
+                ld      a,c
+                call    file_open
+                jp      exp_done
 
-; --- ex_restore: RESTORE [<line>] --------------------------------------------
-; Set the DATA position to the program start, or to a given line. The optional
-; line arrives as the $0E line-number reference (branch_lineno tokenises it).
-ex_restore:
-                jr      z,ers_bare
-                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
-                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
-                call    z,lref_bc           ; BC = the line
-                push    hl                  ; keep the exec cursor
-                call    goto_find
-                jr      restore_done
-ers_bare:
-                push    hl
-                ld      hl,(TXTTAB)          ; HL = the program start
-restore_done:
-                dec     hl                  ; the zero in front of the line: READ searches from there
-                ld      (DATPTR),hl
-                pop     hl
+; BC, DE := the last point + (BC,DE), for STEP, DRAW and CIRCLE. Clobbers HL, F.
+gr_from_last:
+                ld      hl,(GRPACX)
+                add     hl,bc
+                ld      b,h
+                ld      c,l
+                ld      hl,(GRPACY)
+                add     hl,de
+                ex      de,hl
                 ret
 
-                include "basic/screen.asm"
-repl_out:
-                call    lpt_flush
-                call    file_close0         ; an error in SAVE or LOAD has left its file open
-                jp      scr_plain           ; the prompt and any output go to the screen
+; prg_next: a comma, then as prg_num.
+prg_next:
+                cp      ','
+                ret     nz
+                rst     $10
+; prg_num: A = the character at HL. A line number, or `.` for the last line listed, stored or refused: CF set, DE = it, HL and A
+; behind it. Else CF clear and nothing changed.
+prg_num:
+                cp      '.'
+                jr      nz,prn_token
+                ld      de,(DOT)
+                jr      prn_yes
+prn_token:
+                cp      LINENO_TOKEN
+                jr      z,prn_num
+                or      a
+                ret
+prn_num:
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+prn_yes:
+                rst     $10
+                scf
+                ret
+
+; --- print_in_line: " in <HL>", or nothing if HL is $FFFF, a typed line; the prompt opens the new line ---
+; in: HL = CURLIN (a break) or ERRLIN (an error). Clobbers A, BC, DE, HL.
+print_in_line:
+                ld      a,h
+                and     l
+                inc     a
+                ret     z
+pil_say:
+                push    hl
+                ld      hl,in_msg
+                call    print_string        ; " in "
+                pop     hl
+                jp      ln_div_entry
+print_in_hl:                                ; " in <HL>" + CRLF: RENUM's report
+                call    pil_say
+                jp      print_crlf
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
 CIRCLE_PART     defl    7
                 include "basic/circle.asm"
-MCL_PART        defl    36
+MCL_PART        defl    46
+                include "basic/mcl.asm"
+MCL_PART        defl    50
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    5
+CIRCLE_PART     defl    8
                 include "basic/circle.asm"
-MCL_PART        defl    29
+MCL_PART        defl    10
                 include "basic/mcl.asm"
-MCL_PART        defl    18
+MCL_PART        defl    44
+                include "basic/mcl.asm"
+MCL_PART        defl    26
                 include "basic/mcl.asm"
     ENDIF

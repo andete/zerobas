@@ -1277,6 +1277,7 @@ input-acceptance: $(DISK_ROM) machines
 # reference ROM); NOT part of the emulator-free `unit-test`.
 input-devices-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_input_devices.py $(if $(ONLY),--only '$(ONLY)',)
+	python3 -u evidence/padport_probe.py --check
 
 # --- Error-handling acceptance gate (error-handling arc, S1) -------------------
 # Two differential families against the VG-8020 reference (docs/

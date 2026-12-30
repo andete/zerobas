@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**108 of 153 keyword pages are specs; 0 are FINAL.**
+**116 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -126,19 +126,19 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `DRAW` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](DRAW.md) | 2 | — |
 | `POINT` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](POINT.md) | 2 | — |
 | `SPRITE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](SPRITE.md) | — | — |
-| `VDP` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](VDP.md) | — | — |
+| `VDP` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](VDP.md) | 1 | — |
 | `VPEEK` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](VPEEK.md) | 1 | — |
 | `VPOKE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [DRAFT 1](VPOKE.md) | 1 | — |
-| `BEEP` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](BEEP.md) | — | — |
-| `SOUND` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](SOUND.md) | — | — |
+| `BEEP` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](BEEP.md) | 2 | — |
+| `SOUND` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](SOUND.md) | 1 | — |
 | `PLAY` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](PLAY.md) | — | — |
 | `INKEY$` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](INKEY$.md) | — | — |
 | `INPUT` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](INPUT.md) | — | — |
-| `STICK` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](STICK.md) | — | — |
-| `STRIG` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](STRIG.md) | — | — |
-| `PAD` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](PAD.md) | — | — |
-| `PDL` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](PDL.md) | — | — |
-| `MOTOR` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](MOTOR.md) | — | — |
+| `STICK` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](STICK.md) | 1 | — |
+| `STRIG` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](STRIG.md) | 2 | — |
+| `PAD` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](PAD.md) | 2 | — |
+| `PDL` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](PDL.md) | 1 | — |
+| `MOTOR` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [DRAFT 1](MOTOR.md) | 1 | — |
 | `OPEN` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](OPEN.md) | — | — |
 | `CLOSE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](CLOSE.md) | — | — |
 | `EOF` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](EOF.md) | — | — |

@@ -1,0 +1,82 @@
+# command: python3 evidence/padport_probe.py
+# the port and what is in it, the machine, PAD(0) to PAD(7)
+a paddle       Philips_VG_8020+Sony_HBD-F1  0 0 0 0 0 0 0 0
+a paddle       National_CF-3300             0 0 0 0 0 0 0 0
+a paddle       Philips_NMS_8250             0 0 0 0 0 0 0 0
+a paddle       Sony_HB-F700P                0 0 0 0 0 0 0 0
+a paddle       Panasonic_FS-A1WSX           0 0 0 0 0 0 0 0
+a paddle       Panasonic_FS-A1GT            0 0 0 0 0 0 0 0
+a paddle       zerobas_MSX1_EU_DISK         0 0 0 0 0 0 0 0
+a paddle       zerobas_MSX2_EU_DISK         0 0 0 0 0 0 0 0
+a paddle       zerobas_MSX2P_JP_DISK        0 0 0 0 0 0 0 0
+a paddle       zerobas_MSXTR_JP_DISK        0 0 0 0 0 0 0 0
+b paddle       Philips_VG_8020+Sony_HBD-F1  0 0 0 0 0 0 0 0
+b paddle       National_CF-3300             0 0 0 0 0 0 0 0
+b paddle       Philips_NMS_8250             0 0 0 0 0 0 0 0
+b paddle       Sony_HB-F700P                0 0 0 0 0 0 0 0
+b paddle       Panasonic_FS-A1WSX           0 0 0 0 0 0 0 0
+b paddle       Panasonic_FS-A1GT            0 0 0 0 0 0 0 0
+b paddle       zerobas_MSX1_EU_DISK         0 0 0 0 0 0 0 0
+b paddle       zerobas_MSX2_EU_DISK         0 0 0 0 0 0 0 0
+b paddle       zerobas_MSX2P_JP_DISK        0 0 0 0 0 0 0 0
+b paddle       zerobas_MSXTR_JP_DISK        0 0 0 0 0 0 0 0
+a arkanoidpad  Philips_VG_8020+Sony_HBD-F1  -1 255 255 0 0 255 255 0
+a arkanoidpad  National_CF-3300             -1 255 255 0 0 255 255 0
+a arkanoidpad  Philips_NMS_8250             -1 255 255 0 0 255 255 0
+a arkanoidpad  Sony_HB-F700P                -1 255 255 0 0 255 255 0
+a arkanoidpad  Panasonic_FS-A1WSX           -1 255 255 0 0 255 255 0
+a arkanoidpad  Panasonic_FS-A1GT            -1 255 255 0 0 255 255 0
+a arkanoidpad  zerobas_MSX1_EU_DISK         -1 255 255 0 0 255 255 0
+a arkanoidpad  zerobas_MSX2_EU_DISK         -1 255 255 0 0 255 255 0
+a arkanoidpad  zerobas_MSX2P_JP_DISK        -1 255 255 0 0 255 255 0
+a arkanoidpad  zerobas_MSXTR_JP_DISK        -1 255 255 0 0 255 255 0
+b arkanoidpad  Philips_VG_8020+Sony_HBD-F1  0 0 0 0 -1 255 255 0
+b arkanoidpad  National_CF-3300             0 0 0 0 -1 255 255 0
+b arkanoidpad  Philips_NMS_8250             0 0 0 0 -1 255 255 0
+b arkanoidpad  Sony_HB-F700P                0 0 0 0 -1 255 255 0
+b arkanoidpad  Panasonic_FS-A1WSX           0 0 0 0 -1 255 255 0
+b arkanoidpad  Panasonic_FS-A1GT            0 0 0 0 -1 255 255 0
+b arkanoidpad  zerobas_MSX1_EU_DISK         0 0 0 0 -1 255 255 0
+b arkanoidpad  zerobas_MSX2_EU_DISK         0 0 0 0 -1 255 255 0
+b arkanoidpad  zerobas_MSX2P_JP_DISK        0 0 0 0 -1 255 255 0
+b arkanoidpad  zerobas_MSXTR_JP_DISK        0 0 0 0 -1 255 255 0
+a touchpad     Philips_VG_8020+Sony_HBD-F1  0 0 0 0 0 0 0 0
+a touchpad     National_CF-3300             0 0 0 0 0 0 0 0
+a touchpad     Philips_NMS_8250             0 0 0 0 0 0 0 0
+a touchpad     Sony_HB-F700P                0 0 0 0 0 0 0 0
+a touchpad     Panasonic_FS-A1WSX           0 0 0 0 0 0 0 0
+a touchpad     Panasonic_FS-A1GT            0 0 0 0 0 0 0 0
+a touchpad     zerobas_MSX1_EU_DISK         0 0 0 0 0 0 0 0
+a touchpad     zerobas_MSX2_EU_DISK         0 0 0 0 0 0 0 0
+a touchpad     zerobas_MSX2P_JP_DISK        0 0 0 0 0 0 0 0
+a touchpad     zerobas_MSXTR_JP_DISK        0 0 0 0 0 0 0 0
+b touchpad     Philips_VG_8020+Sony_HBD-F1  0 0 0 0 0 0 0 0
+b touchpad     National_CF-3300             0 0 0 0 0 0 0 0
+b touchpad     Philips_NMS_8250             0 0 0 0 0 0 0 0
+b touchpad     Sony_HB-F700P                0 0 0 0 0 0 0 0
+b touchpad     Panasonic_FS-A1WSX           0 0 0 0 0 0 0 0
+b touchpad     Panasonic_FS-A1GT            0 0 0 0 0 0 0 0
+b touchpad     zerobas_MSX1_EU_DISK         0 0 0 0 0 0 0 0
+b touchpad     zerobas_MSX2_EU_DISK         0 0 0 0 0 0 0 0
+b touchpad     zerobas_MSX2P_JP_DISK        0 0 0 0 0 0 0 0
+b touchpad     zerobas_MSXTR_JP_DISK        0 0 0 0 0 0 0 0
+a mouse        Philips_VG_8020+Sony_HBD-F1  none
+a mouse        National_CF-3300             none
+a mouse        Philips_NMS_8250             none
+a mouse        Sony_HB-F700P                none
+a mouse        Panasonic_FS-A1WSX           none
+a mouse        Panasonic_FS-A1GT            none
+a mouse        zerobas_MSX1_EU_DISK         -1 0 0 -1 0 0 0 0
+a mouse        zerobas_MSX2_EU_DISK         -1 0 0 -1 0 0 0 0
+a mouse        zerobas_MSX2P_JP_DISK        -1 0 0 -1 0 0 0 0
+a mouse        zerobas_MSXTR_JP_DISK        -1 0 0 -1 0 0 0 0
+a trackball    Philips_VG_8020+Sony_HBD-F1  none
+a trackball    National_CF-3300             none
+a trackball    Philips_NMS_8250             none
+a trackball    Sony_HB-F700P                none
+a trackball    Panasonic_FS-A1WSX           none
+a trackball    Panasonic_FS-A1GT            none
+a trackball    zerobas_MSX1_EU_DISK         -1 0 0 0 0 0 0 0
+a trackball    zerobas_MSX2_EU_DISK         -1 0 0 0 0 0 0 0
+a trackball    zerobas_MSX2P_JP_DISK        -1 0 0 0 0 0 0 0
+a trackball    zerobas_MSXTR_JP_DISK        -1 0 0 0 0 0 0 0

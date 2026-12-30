@@ -15,6 +15,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Registers 14 and 15 are the joystick ports. A number of 16 or more gives 255.
 
+Turn interrupts off around the call. The interrupt handler reads the joystick ports, and when it comes between the two halves of `RDPSG` the answer is that of
+register 14. In 65536 calls with interrupts on, this happened 3 to 17 times on each of six original machines and on zerobas.
+
 ## Differences from the reference
 
 None: every rule holds on zerobas.

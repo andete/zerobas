@@ -39,7 +39,8 @@ Test: `make pad-acceptance`.
 
 ## Differences from the reference
 
-None: every rule holds on zerobas.
+None in the rules. With a mouse or a trackball in port 1 GTPAD never returns on six original machines when A is 0, as they wait for the pad's answer without a limit; zerobas gives up
+and returns $FF ([results](../../evidence/padport_probe.out)).
 
 ## On later generations (MSX2, MSX2+)
 
@@ -56,7 +57,7 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 
 ## Not measured
 
-- A joystick or paddle plugged in: every case of the rules had the ports empty.
+- A joystick plugged in: every case of the rules had the ports empty. A paddle, a pad nobody touches and a mouse are in [padport_probe.out](../../evidence/padport_probe.out).
 - Entry values other than those measured; the alternate registers and SP; the time it takes.
 - Cells preset one way only: PSG R15 other than $CF, INTFLG other than 0 (outside ISCNTC /
   CKCNTC), CAPST, TRGFLG, NEWKEY and OLDKEY other than their presets, one key-buffer layout.

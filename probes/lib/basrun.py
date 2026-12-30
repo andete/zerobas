@@ -69,14 +69,15 @@ def has_drive(machine):
     return bool(extensions) or (name.endswith("_DISK") if name.startswith("zerobas_") else name != "Philips_VG_8020")
 
 
-def one(machine, program, files, limit):
+def one(machine, program, files, limit, before=""):
+    """`before`: Tcl for the machine, run before it starts"""
     drive = has_drive(machine)
     if drive:
         medium = {"disks": {"a": msxrun.disk({"AUTOEXEC.BAS": START, "PROGRAM.BAS": "\n".join(program), **files})}}
     else:
         medium = {"tape": cas_encode.build_cas_ascii("PROGRA", "\r\n".join(program) + "\r\n")}
         limit += len(medium["tape"]) / 80       # the tape's own time
-    got = msxrun.start(machine, TCL % {"limit": limit, "mark": MARK, "typed": "" if drive else TAPE_START}, timeout=max(60, limit), **medium)
+    got = msxrun.start(machine, before + TCL % {"limit": limit, "mark": MARK, "typed": "" if drive else TAPE_START}, timeout=max(60, limit), **medium)
     if not got.out:
         return Answer([], [], "openMSX: " + got.messages.strip()[-300:])
     how, *screen = got.out.split("\n")

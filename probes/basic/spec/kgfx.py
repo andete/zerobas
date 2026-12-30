@@ -145,7 +145,7 @@ def measure(job):
     return out
 
 
-def everything(whos, cases=CASES, part=PART):
+def everything(whos, cases=CASES, part=PART, measure=measure):
     jobs = [(w, k, cases[k][i:i + part]) for w in whos for k in cases for i in range(0, len(cases[k]), part)]
     out = {}
     with ThreadPoolExecutor(8) as ex:
@@ -154,7 +154,7 @@ def everything(whos, cases=CASES, part=PART):
     return out
 
 
-def live_copy(run_file, td):
+def live_copy(run_file, td, everything=everything, source=__file__):
     """tools/spec_live.py's hook: zerobas measured again, into a copy of the run file; the reference's side stays as committed."""
     data = kauto.read(run_file)
     for (who, word), got in everything(["zb"]).items():
@@ -162,7 +162,7 @@ def live_copy(run_file, td):
             print(f"  live {os.path.basename(run_file)} {word}: zerobas CHANGED since the committed run")
         data[word][who] = got
     live = os.path.join(td, os.path.basename(run_file))
-    kauto.write(live, data, __file__)
+    kauto.write(live, data, source)
     return live
 
 
@@ -176,8 +176,8 @@ def shown(x):
     return f"{x['err']:2d} {x['value']} {x['cells']} {len(p) // 6} bytes {' '.join(p[i:i + 4] + ':' + p[i + 4:i + 6] for i in range(0, min(len(p), 48), 6))}"
 
 
-def main(argv, run=RUN, cases=CASES, part=PART, source=__file__):
-    got = everything([w for w, _ in MACHINES], cases, part)
+def main(argv, run=RUN, cases=CASES, part=PART, source=__file__, measure=measure, shown=shown):
+    got = everything([w for w, _ in MACHINES], cases, part, measure)
     kauto.write(os.path.join(ROOT, "scratch", run), {k: {w: got[w, k] for w, _ in MACHINES} for k in cases}, source)
     for k in argv or cases:
         for i, (_, s) in enumerate(cases[k]):

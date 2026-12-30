@@ -909,8 +909,8 @@ gtpad_again:
                 sub     e
                 call    gtpad_near
                 jr      nc,gtpad_again
-                in      a,(PSG_STAT)
-                rra                     ; lifted meanwhile: X and Y are wrong
+                ld      a,b
+                rra                     ; lifted meanwhile, or no pad: X and Y are wrong
                 jr      c,gtpad_done
                 ld      (PADY),de       ; PADY = E, PADX = D
                 jr      gtpad_done      ; CF = 0: $FF
@@ -930,7 +930,7 @@ gtpad_xy:
 
 ; Toggle SI, read one conversion and start the next.
 ; Input:   C = R15 (CS high), H = SCK, L = CS
-; Output:  E = result, B = 0, R14 selected, CS high
+; Output:  E = result, B bit 0 = 1: not touched, R14 selected, CS high
 ; Changes: AF
 gtpad_frame_si:
                 ld      a,h
@@ -957,6 +957,8 @@ gtpad_bit:
                 ld      a,h
                 call    gtpad_out       ; SCK high
                 djnz    gtpad_bit
+                in      a,(PSG_STAT)    ; a paddle answers like a touched pad, but not while CS is low
+                ld      b,a
                 ld      a,l             ; CS high: the next conversion starts
 
 ; Toggle the R15 bits in A, write R15 and select R14.
