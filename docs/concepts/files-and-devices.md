@@ -68,7 +68,7 @@ reserves a block of memory at once, which `VARPTR(#n)` finds.
   carriage return starts a new line; every other code below 32, line feed
   included, is ignored; `CHR$(1)` followed by a code from 64 to 95 draws
   graphic character 0 to 31 (`CHR$(1);"A"` is the smiley). A comma in
-  `PRINT #` always pads 14 spaces. Only one `GRP:` channel may be open.
+  `PRINT #` always pads 14 spaces. More than one `GRP:` channel may be open.
   `PRINT #` in `SCREEN 0` or `1` is `Illegal function call` (5); the
   `OPEN` is accepted there. Details: [`OPEN`](../keywords/OPEN.md).
 - **Any other name with a `:`** is asked of the cartridges that have a

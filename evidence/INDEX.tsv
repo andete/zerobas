@@ -1684,6 +1684,7 @@ evidence/KMC_run1.out	7818b25031d1				unknown
 evidence/KME_run1.out	2610da55bb6b	probes/basic/spec/kmem.py			stated	file
 evidence/KNL_run1.out	b607eecfbb22	klist.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KNM_run1.out	662943866788				unknown	
+evidence/KON_run1.out		probes/basic/spec/kopn.py			stated	file
 evidence/KOP_run1.out	4269e2fe033c	probes/basic/spec/kops.py			inferred	cite:probes/basic/spec/kops_model.py
 evidence/KPR_run1.out	d06d7e0a4fd0	probes/basic/spec/kprt.py			stated	file
 evidence/KRN_run1.out	a31577bb9883				unknown	
