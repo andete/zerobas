@@ -32,7 +32,7 @@ def allowed(s):
     t = s.replace(" ", "").upper()
     if re.search(r"B:|CAS|CON|AUX|PRN|NUL|LPT|\bCOM", t) or "INPUT" in re.sub(r"FORINPUT|INPUT#1,|INPUT#J|INPUT#2,|INPUT\$\([^,()]+,#?[12]\)", "", t):
         return False
-    if "TAB" in t or re.match(r"PRINT#.,.*,(?!USING)|PRINT#.*,,", t) or t[:4] in ("KILL", "COPY") and t.count('"') % 2:       # docs/known-differences.md, D-KILLTEXT
+    if "TAB" in t or re.match(r"PRINT#.,.*,(?!USING)|PRINT#.*,,", t):       # docs/known-differences.md
         return False
     if any(b in t for b in ("PEEK", "POKE", "OUT(", "INP(", "WAIT", "STOP", "END", "NEW", "RUN", "LOAD", "SAVE", "LIST", "CONT", "AUTO")):
         return False
