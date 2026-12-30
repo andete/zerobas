@@ -6,16 +6,15 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (75)
+## Open (74)
 
-### TIER 1 (6)
+### TIER 1 (5)
 
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
 - [ ] **D-MSX2SPEC — The MSX2 and MSX2+ BIOS pages: a second review, then final** -> [D-MSX2SPEC](todo/open/D-MSX2SPEC.md) <!-- item:open/D-MSX2SPEC -->
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Specification pages for the BASIC words: the second review** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **D-MENUDISKS — disks with a menu: start each game in it, on ours and on an original** -> [D-MENUDISKS](todo/open/D-MENUDISKS.md) <!-- item:open/D-MENUDISKS -->
 
 ### TIER 2 (2)
 
@@ -110,8 +109,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (509)
+## Done (510)
 
+- [x] **D-MENUDISKS — disks with a menu: start each game in it, on ours and on an original** -> [D-MENUDISKS](todo/done/D-MENUDISKS.md) <!-- item:done/D-MENUDISKS -->
 - [x] **D-CTRLRESV — after a start with CTRL held, MemMan put itself in BASIC's memory** -> [D-CTRLRESV](todo/done/D-CTRLRESV.md) <!-- item:done/D-CTRLRESV -->
 - [x] **D-DOS2SUBSLOT — in MSX-DOS 2 mode a disk statement takes page 1's subslot from a program that set it** -> [D-DOS2SUBSLOT](todo/done/D-DOS2SUBSLOT.md) <!-- item:done/D-DOS2SUBSLOT -->
 - [x] **D-ALTCARRY — the carry of AF' is set after a CALSLT into page 1 to 3; the originals leave it clear** -> [D-ALTCARRY](todo/done/D-ALTCARRY.md) <!-- item:done/D-ALTCARRY -->
