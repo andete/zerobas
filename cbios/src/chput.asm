@@ -42,8 +42,6 @@ chput:
 ; further on, behind this test.
                 call    text_mode               ; this only works in
                 jr      nc,chput_exit           ; screen modes 0 and 1
-                pop     af                      ; restore char to put in A
-                push    af
                 call    chput_remove_cursor
                 pop     af                      ; restore char to put in A
                 push    af
@@ -594,31 +592,27 @@ chput_draw_cursor:
                 push    de
                 add     hl,de
                 ld      de,LINWRK               ; copy pattern to LINWRK
-                push    de
                 ld      bc,8
                 push    bc
                 call    ldirmv
                 ld      hl,LINWRK               ; invert the complete pattern
-                ld      b,8
                 ld      a,(CSTYLE)
                 or      a
                 jr      z,chput_restore_cursor_invert
-                ld      hl,LINWRK+6             ; or only the lower 2 lines
-                ld      b,2
+                ld      l,LINWRK % 256 + 6      ; or only the lower 2 lines
 chput_restore_cursor_invert:
                 ld      a,(hl)                  ; invert!
                 cpl
                 ld      (hl),a
-                inc     hl
-                djnz    chput_restore_cursor_invert
+                inc     l
+                bit     5,l                     ; LINWRK is $FC18: set behind the eighth line
+                jr      z,chput_restore_cursor_invert
                 pop     bc                      ; copy inverted pattern to
-                pop     de                      ; pattern 255
-                pop     hl
-                push    de
+                pop     hl                      ; pattern 255
                 ld      de,255*8
                 add     hl,de
                 ex      de,hl
-                pop     hl
+                ld      hl,LINWRK
                 call    ldirvm
                 call    curs2hl                 ; place char 255 at cursor pos
                 ld      a,255
