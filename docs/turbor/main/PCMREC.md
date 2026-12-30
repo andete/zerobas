@@ -21,16 +21,18 @@ The data must be in page 2 or 3. In video memory it goes on over a 16 KB border,
 
 ## Differences from the reference
 
-- The samples come at exactly the speed `PCMPLY` plays them, so a recording sounds as it was. On the original machines in openMSX they come every 64 to 112 µs, whatever the speed; whether a real machine does that is not known.
+C-BIOS against the FS-A1GT and FS-A1ST:
+
+- The samples come at exactly the speed `PCMPLY` plays them, so a recording sounds as it was. On the original machines in openMSX they come every 58 to 112 µs, whatever the speed. That comes from how openMSX counts the time; a real machine was not measured.
 - IX, IY and the other register set return other values, and D is 0 after a refusal and after STOP while it waits for a threshold.
 - After a run of silence no samples are lost. The original machines drop the first three or four.
 - In `SCREEN 1` a recording in video memory goes on over a 16 KB border, where `PCMPLY` finds it.
 
 ## Not measured
 
-See "What cannot be measured here" below, plus: why rate code 0 needs DRAM mode
-(only that it does, in openMSX); which of the n + 1 storing conversions is not stored; what IN $A4 reads; the Z80's
-time per sample (two lengths at one rate code); why the first samples after a compressed run are lost.
+- A recording on a real machine. In openMSX speed 0 needs the BIOS in RAM; why is not known.
+- How the input is rounded, silence shortened in video memory, and `SCREEN 0`, 2 and 3.
+- Why the original machines lose the first samples after a run of silence.
 
 ## Related pages
 
@@ -50,7 +52,7 @@ both decoded by [evidence/xpcmrec_decode.py](https://github.com/andete/zerobas/b
 [xpcmrec2.asm](../../../probes/bios/spec/xpcmrec2.asm), [evidence/AE_xpcmrec2_tr.out](../../../evidence/AE_xpcmrec2_tr.out)
 ([decoded](../../../evidence/AE_xpcmrec2_tr_decoded.out) with `--entryf`). All timing is openMSX's model.
 
-Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
+Main-ROM entry, turbo R only. Listed by the MSX Assembly Page (MAP below), "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
 C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../../msx2/main/README.md#citation-tags)) and `[A]` an assumption.
@@ -127,8 +129,10 @@ return [XR2 9, 10]), HL and BC as on entry, interrupts enabled — in R800 DRAM 
 and from R800 ROM mode at rate code 1, CTRL+STOP and STOP alone each [XR2 0-3], and into VRAM ($04000 keeps its $5A)
 from R800 DRAM mode and from the Z80 [XR2 4, 5]. From the Z80 the call still switches to R800 ROM mode and back
 (OUT $E5 $40, $60, $60; OUT $A7 $00, $02) [XR2 0, 1, 5].
-CTRL alone changes nothing (a full recording) [XR 20]. STOP pressed in the middle of a recording was not run (the
-harness's `@matrix` presses once per run; PCMPLY's run used it — [xpcmmid.asm](../../../probes/bios/spec/xpcmmid.asm)).
+CTRL alone changes nothing (a full recording) [XR 20]. STOP pressed in the middle of a recording of 65600 bytes in video
+memory (HL = $4000, D = 1, E = 0): A = 2, carry set, HL and E's bit 0 the next address, BC and D's bit 0 what was left. Pressed
+while the call waits for a threshold: A = 2, carry set, HL, BC, D and E as on entry
+([turbor_calls_probe.out](../../../evidence/turbor_calls_probe.out)).
 
 ### With a known input (openMSX `wavinput`)
 
@@ -173,8 +177,7 @@ marks. Both models give the same bytes in every case (up to where in the input a
 A real input is now fed through `@wavin` (above). Still open with it: which comparator results keep a bit of the
 approximation (the port log was not armed in the xpcmwav runs), which of the n + 1 storing conversions is not
 stored (the input's timing against the call's start is not known to the sample), the rounding of inputs that are not
-multiples of 256, compression into VRAM, a run longer than the area, and STOP during a compressed run. Also not run: D / E with VRAM, VRAM lengths above 64 KB,
-lengths 0 and > 48, the work-area cells (not compared in this probe), real-hardware timing, and the MSX
+multiples of 256, compression into VRAM, a run longer than the area, and STOP during a run of silence. Also not run: length 0, the work-area cells (not compared in this probe), real-hardware timing, and the MSX
 Turbo-R Technical Handbook's text (not read; the interface line is MAP's).
 
 ### The two models, and C-BIOS
@@ -189,7 +192,7 @@ STOP, the refusal of rate code 0, the values stored, the threshold and the code 
 What differs: **the rate** is the one PCMPLY plays at (63.9, 127.6, 191.3 and 255.0 µs a sample for codes 0-3, in RAM and in
 VRAM: [pcmrec_rate.out](../../../evidence/pcmrec_rate.out)), so that a
 recording played at its own rate code keeps its speed, where the references measured 111.6, 95.6, 111.3 and 63.5 µs under
-openMSX; whether a real machine does the same is not known. In openMSX a write to port $A4 sets the sample counter that
+openMSX; a real machine was not measured. In openMSX a write to port $A4 sets the sample counter that
 port reads back to 0 and leaves its tick (every 63.5 µs) where it was [M]; a recording writes $A4 eight times a sample,
 so a wait on that counter would lose ticks [A]. Ours waits on the system timer (port $E6). IX, IY and the other register set hold other values on return.
 After a run of silence no sample of the sound is lost.

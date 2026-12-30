@@ -18,17 +18,12 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Differences from the reference
 
-None in the result and the flags. The call takes longer: about 67 µs on the Z80, where the original takes 38.
+C-BIOS gives the same result and flags as the FS-A1GT and FS-A1ST. The call takes longer: about 67 µs on the Z80, where the original takes 38.
 
 ## Not measured
 
-- R#6 values CHGCPU never writes ($20, $60 with other bits; a direct write to $00 bypassing CHGCPU was not run — it
-  would need the DRAM copy prepared).
-- Direct R#6 write vs CHGCPU, the two rules on [CHGCPU](CHGCPU.md): a RAM pass counter incremented right after the direct OUT,
-  and a marker per pass, would show where each CPU resumes.
-- Where the R800's own I = $02 comes from (the boot, or a CHGCPU that uses I inside the call).
-- Stack depth; real-hardware timing.
-- The MSX Turbo-R Technical Handbook's text for GETCPU (not read; the interface line is MAP's).
+- The answer when a program wrote a value to the hardware that `CHGCPU` never writes.
+- A real machine's timing.
 
 ## Related pages
 
@@ -48,7 +43,7 @@ A and F entered apart: [xgetcpu2.asm](../../../probes/bios/spec/xgetcpu2.asm),
 [evidence/AE_xgetcpu2_tr.out](../../../evidence/AE_xgetcpu2_tr.out)
 ([decoded](../../../evidence/AE_xgetcpu2_tr_decoded.out), same decoder)).
 
-Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
+Main-ROM entry, turbo R only. Listed by the MSX Assembly Page (MAP below), "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
 C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../../msx2/main/README.md#citation-tags)) and `[A]` an assumption.

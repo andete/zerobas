@@ -28,23 +28,19 @@ The R800 does the work: called on the Z80, the call switches to the R800 and bac
 
 ## Differences from the reference
 
+C-BIOS against the FS-A1GT and FS-A1ST:
+
 - IX, IY and the other register set return other values.
-- With A = `$08` the original machines never return. C-BIOS just plays.
+- With A = `$08` the original machines never return. C-BIOS plays.
 - Data in page 1 is read from the slot of the caller.
 
 ## Not measured
 
-- A source in page 0 or page 1 (the clean room forbids reading what the call would play there).
-- RAM lengths above 128 and length 0 in RAM; a RAM area crossing $BFFF / $C000 (the probe's capture sits there) or
-  $FFFF (it would run into page 0); VRAM length 0 without a key.
-- Exactly how E's bits above bit 0 and D's bits form the VRAM address and length (E = $FE, D = 2 measured only).
-- Whether A = $10, $20, $40 hang without a key as $08 does (each needs a run of its own).
-- What the sound is: openMSX's audio output was not recorded, only the OUTs; the meaning of the $A5 bits.
-- What IN $A4 reads (it differs between the models and between cases with the same input, above).
-- Return F with entry F bit 5 or bit 3 alone ($20, $08); whether STOP can end a play inside a `$00` run (one case
-  [XM2] says no).
-- Real-hardware timing; stack depth.
-- The MSX Turbo-R Technical Handbook's text for PCMPLY (not read; the interface line is MAP's).
+- Data in page 0 or 1 on the original machines: ROM would be played there.
+- Length 0, and data that runs past `$FFFF`.
+- Bits 1-7 of D and E.
+- Whether A = `$10`, `$20` and `$40` hang as `$08` does.
+- The sound itself, and the speed on a real machine.
 
 ## Related pages
 
@@ -72,7 +68,7 @@ the later cases: [xpcmply2.asm](../../../probes/bios/spec/xpcmply2.asm),
 [xpcmmid2.asm](../../../probes/bios/spec/xpcmmid2.asm), [evidence/AE_xpcmmid2_tr.out](../../../evidence/AE_xpcmmid2_tr.out).
 All timing is openMSX's model.
 
-Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
+Main-ROM entry, turbo R only. Listed by the MSX Assembly Page (MAP below), "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
 C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../../msx2/main/README.md#citation-tags)) and `[A]` an assumption.

@@ -18,10 +18,14 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Out** | nothing. Interrupts are on, also when they were off |
 | **Kept** | all registers |
 
-In mode 2 the BIOS and BASIC run from RAM, which is meant to be faster; in openMSX the calls that were timed take equally long. The top 64 KB of the memory mapper hold that copy, so they can't be written in that mode. A machine ends its start-up in mode 2,
-unless there is an MSX-DOS 1 disk or a cartridge with a BASIC program. Cartridges are started on the Z80.
+In mode 2 the BIOS and BASIC run from RAM, which is meant to be faster; in openMSX it isn't: `GETCPU` takes 5% longer there and `KILBUF` as long. The top 64 KB of the memory mapper can't be written in that mode; the copy is presumably there.
 
 Any other value of A does nothing: the processor and the interrupts stay as they are. Only a turbo R has this call: look at the byte `$002D` in ROM first, which is 3 on a turbo R.
+
+Cartridges are started on the Z80. The machine ends its start-up in mode 2, but stays on the Z80 when:
+
+- there is an MSX-DOS 1 disk in the drive;
+- a cartridge has a BASIC program, or has taken the hook `H.STKE`. With SHIFT held at power-on, which keeps the disk ROM out, these get the R800 too.
 
 ## A program that switches by itself
 
@@ -66,22 +70,18 @@ When the R800 runs already, the `OUT` wakes nobody and the program goes on behin
 
 ## Differences from the reference
 
+C-BIOS against the FS-A1GT and FS-A1ST:
+
 - While the cartridges are started, the word at `$FFFD` has another value.
-- Mode 2 has no copy of the ROM in RAM, so the top 64 KB of the mapper can be written.
+- C-BIOS makes no copy of the ROM. Mode 2 runs from ROM like mode 1, and the top 64 KB of the memory mapper can be written.
 
 ## Not measured
 
-- The DRAM copy's content and timing: which ROM pages it holds, whether CHGCPU($82) copies again, whether page 0 in
-  DRAM mode reads the protected segments (all forbidden or not observable without reading ROM bytes / the copy).
-- A values not run: 19 distinct values are measured (above); the remaining 237 are inferred from "A AND $7F in 0-2".
-- A stack in pages 0-1; CHGCPU called from code in page 0-2 or from another slot.
-- The interrupt mode across the switch (IM 1 / IM 2 set on one CPU, tested on the other after CHGCPU: needs a probe
-  that takes an interrupt in IM 2 with a vector table of its own).
-- CHGCPU's own duration and stack depth; whether interrupts are taken during the switch; the pause key and port $A7
-  bit 0.
-- The LED itself (openMSX's LED state was not read; only the OUT to $A7 and $FCB1).
-- Real-hardware timing (all timing above is openMSX's model).
-- The MSX Turbo-R Technical Handbook's text for CHGCPU (not read; the interface line is MAP's).
+- What the copy in RAM holds, and whether each switch to mode 2 makes it again.
+- Values of A: 19 were tried. That all others are refused follows from those.
+- A stack in page 0 or 1, and a call from page 0, page 2 or another slot.
+- The interrupt mode (`IM 1`, `IM 2`) after a switch, and whether interrupts come during one.
+- The lamp itself, how long the call takes, and a real machine.
 
 ## Related pages
 
@@ -103,7 +103,7 @@ the memory side of DRAM mode: [xtrdram.asm](../../../probes/bios/spec/xtrdram.as
 [evidence/AE_xchgcpu2_tr.out](../../../evidence/AE_xchgcpu2_tr.out)
 ([decoded](../../../evidence/AE_xchgcpu2_tr_decoded.out), same decoder)).
 
-Main-ROM entry, turbo R only. Listed by MAP's "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
+Main-ROM entry, turbo R only. Listed by the MSX Assembly Page (MAP below), "MSX turbo R BIOS Entries" ([index](../index.md)); zerobas's copy of
 C-BIOS has a turbo R build (`make msxtr-acceptance`).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../../msx2/main/README.md#citation-tags)) and `[A]` an assumption.
