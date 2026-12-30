@@ -83,7 +83,7 @@ def test(r, at, after):
             (at + 5, f"LPRINT ZZ(1);ZZ(2);FNN(2);:READ X$:LPRINT X$;:GOTO {after}")]
 
 
-HEAD = ["9 GOTO 100", "44 LPRINT\"s\";:RETURN"]
+HEAD = ["9 IF W%=0 THEN 100 ELSE LPRINT\"AT 9\";:GOTO 9001", "44 LPRINT\"s\";:RETURN"]
 TAIL = ["8001 DATA 1,2,3,4", "8002 DATA abc,\"d,e\", f g ,-5",
         '9000 N=N+1:LPRINT"E";ERR;ERL;:IF N<20 THEN RESUME NEXT ELSE RESUME 9001']
 

@@ -27,7 +27,6 @@
 parse_lineno     POINTER  returns HL = the line's body, A undefined; the load looks for a digit left behind the number (2026-12-23)
 nf_digit         POINTER  keeps HL = the packed byte and returns A = one digit of it; the load reads the byte again for the other digit
 str_resolve      POINTER  returns HL = the held string's descriptor address, A untouched; the load reads its length (2026-12-22)
-var_name_key       CLOBBER  leaves A = the name's type; the load reads the text behind the name (basic/arrays.asm)
 
 # eval -- RETIRED 2026-09-09 (D-INCEVAL). It read:
 #     eval  CLOBBER  returns the value in DE; A is scratch, HL the advanced cursor

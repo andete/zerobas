@@ -1392,7 +1392,7 @@ bas_set_title_colour:
                 call    bas_next
                 jp      z,bas_missing
                 call    bas_byte
-                call    bas_comma_end           ; its end comes before the value
+                ret     nz                      ; more text: nothing is done, and BASIC meets that text next
                 ld      a,e
                 dec     a
                 cp      4

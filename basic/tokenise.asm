@@ -171,11 +171,11 @@ tk_number:
                 push    de
                 call    num_read
                 jp      c,tk_error
-                ld      a,(FACTYP)
-                cp      2
-                jr      z,tk_int
+                rst     $28
+                jp      m,tk_int
                 pop     de
                 push    hl
+                add     a,3                 ; its type is its size
                 ld      c,a
                 ld      b,0
                 rrca

@@ -26,7 +26,11 @@ IF <condition> GOTO <line number> [ELSE <statements> | <line number>]
 - **True means not zero**, fractions included: `IF .5 THEN` and
   `IF -.5 THEN` take the `THEN` part.
 - **A string is not a condition**: `IF A$ THEN`, `IF "X" THEN` are
-  `Type mismatch` (error 13).
+  `Type mismatch` (error 13). `THEN` or `GOTO` is looked for first: `IF A$` and
+  `IF A$ PRINT` are `Syntax error` (error 2)
+  ([iftype.bas](../../probes/basic/answers/iftype.bas)).
+- **A comma may stand before `THEN` or `GOTO`**: `IF A,THEN 100` is
+  `IF A THEN 100`.
 - **`THEN 100` and `ELSE 100` are jumps**: a bare line number after either
   means `GOTO` that line.
 - **The parts run to the end of the line.** When the condition is false and

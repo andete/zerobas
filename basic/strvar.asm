@@ -16,8 +16,7 @@
 ; HL past the operand and STRPTR -> its descriptor. Clobbers A, BC, DE, HL. A literal's is str_eval_lit (str-engine.asm).
 ; a string name, keyed by ev_f_name: BC = key, HL past the name
 ev_f_svar:
-                ld      a,(hl)
-                call    arr_open
+                call    arr_at
                 jp      z,str_eval_arr      ; string array-element rvalue (basic/arrays.asm;
                                             ; docs/spec-basic-arrays-slice3-strings.md
                                             ; §5.2). Only a plain `$` name reaches

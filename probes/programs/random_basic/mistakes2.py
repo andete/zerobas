@@ -44,9 +44,9 @@ def test(r, at, after):
     rest = r.choice(["", "", ":K%=K%+4", ":LPRINT\"+\";", " :I=I+10", ":X$=X$+\"r\":K%=9"])
     return [(at, f"CLEAR 300:ON ERROR GOTO 9000:SCREEN 5:COLOR 15,4,7:COLOR=NEW:N=0:W%={after - 100}:I=1:J=2:K%=3:X$=\"x\":DIM Q%(60)"),
             (at + 1, "SET PAGE 0,0:LINE(0,0)-(9,9),3,BF:COPY(0,0)-(5,5)TO Q%"), (at + 3, s + rest),
-            (at + 4, "LPRINT\"=\";I;J;K%;\"[\";X$;\"]\";PEEK(&HFCAF);PEEK(&HFAF5);PEEK(&HFAF6);VDP(1);VDP(2);VDP(8);VDP(9);VDP(10);VDP(24);"),
+            (at + 4, "LPRINT\"=\";I;J;K%;\"[\";X$;\"]\";PEEK(&HFCAF);PEEK(&HFAF5);PEEK(&HFAF6);VDP(1);VDP(2);VDP(9);VDP(10);VDP(24);"),
             (at + 5, f"IF PEEK(&HFCAF)<5 THEN {after} ELSE LPRINT POINT(5,5);POINT(20,20);POINT(25,25);POINT(30,30);Q%(0);Q%(1);Q%(2);:GOTO {after}")]
 
 
 def gen(seed, n=LINES):
-    return layout.program(seed, n, test, ["9 GOTO 100"], mistakes.TAIL + [layout.stop(n)], 23)
+    return layout.program(seed, n, test, mistakes.HEAD, mistakes.TAIL + [layout.stop(n)], 23)
