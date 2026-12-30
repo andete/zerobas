@@ -1,0 +1,9 @@
+# command: python3 evidence/tapesilence_probe.py --record
+# the same on Philips_VG_8020, National_CF-3300, Philips_NMS_8250, Sony_HB-F700P, Panasonic_FS-A1WSX
+CLOAD / Found:SILENT / Device I/O error / Ok / PRINT ERR;A / 19  0 / Ok / LIST / Ok
+CLOAD? / Found:SILENT / Device I/O error / Ok / PRINT ERR;A / 19  3 / Ok / LIST / 10 PRINT 7 / Ok
+LOAD"CAS:" / Found:SILENT / Device I/O error / Ok / PRINT ERR;A / 19  0 / Ok / LIST / Ok
+RUN"CAS:" / Found:SILENT / Device I/O error / Ok / PRINT ERR;A / 19  0 / Ok / LIST / Ok
+MERGE"CAS:" / Found:SILENT / Device I/O error / Ok / PRINT ERR;A / 19  3 / Ok / LIST / 10 PRINT 7 / Ok
+BLOAD"CAS:" / Device I/O error / Ok / PRINT ERR;A / 19  3 / Ok / LIST / 10 PRINT 7 / Ok
+OPEN"CAS:"FOR INPUT AS#1:PRINT 1:A$=I / NPUT$(1,#1) / Found:SILENT / 1 / Device I/O error / Ok / PRINT ERR;A / 19  3 / Ok / LIST / 10 PRINT 7 / Ok

@@ -1,4 +1,4 @@
-- [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row**
+- [x] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row**
       🎚️ APPARATUS — a failure exit no row reaches.
       🤖 **AUTONOMOUS** — mechanical: find or add the rows.
       Of overflow/tapeprog.asm's exits only the header search (the Ctrl-STOP abort) is scored by a row; a TAPION /
@@ -16,3 +16,5 @@
       ➡️ **LEFT: the data block's TAPION failure exit.** No `.cas` fixture reaches it: with nothing after the header
         the header read itself fails (the search's exit), and with any bytes after it C-BIOS's TAPION locks onto them.
         It needs a WAV tape with silence after the header block.
+      ✅ **CLOSED 2026-12-30**: a tape with a header and then silence, ended by CTRL+STOP, for all seven statements that read a tape
+      ([tapesilence_probe.py](../../evidence/tapesilence_probe.py), in `make tapeload-acceptance`): five originals and three of ours give the same.

@@ -2861,6 +2861,7 @@ freshline-acceptance: machines
 # --- tapeload-acceptance: CLOAD and CLOAD? at their edges, as the VG-8020 or the NMS 8250 ---
 tapeload-acceptance: machines
 	python3 -u evidence/tapeload_probe.py --check zerobas_MSX1_EU
+	python3 -u evidence/tapesilence_probe.py --check
 # --- errtext-acceptance: the text of each error code, what a handler at H.ERRP or H.ERRF may change, and when the text screen comes back
 errtext-acceptance: machines
 	python3 -u evidence/errtext_probe.py --check zerobas_MSX1_EU

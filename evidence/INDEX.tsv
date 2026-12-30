@@ -4698,6 +4698,8 @@ evidence/tapes_xmachine_Canon_V-20.out	9b4cf1f6e40d				unknown
 evidence/tapes_xmachine_Philips_NMS_8250.out	9b4cf1f6e40d				unknown	
 evidence/tapes_xmachine_Sony_HB-75P.out	9b4cf1f6e40d				unknown	
 evidence/tapes_xmachine_Toshiba_HX-10.out	9b4cf1f6e40d				unknown	
+evidence/tapesilence_probe.out		evidence/tapesilence_probe.py	--record		stated	file
+evidence/tapesilence_probe.py					n/a	
 evidence/tapeskip_probe.out	d192b010f921	evidence/tapeskip_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeskip_probe.py	d192b010f921				n/a	
 evidence/tapestart_probe.out	2a9ef757f16b	evidence/tapestart_probe.py			stated	file
