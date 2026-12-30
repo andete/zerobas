@@ -133,7 +133,7 @@ ft_40:
 ; $8000: the CF-3300's BIOS FORMAT, measured from an MSX-DOS program, ran the same dialogue
 ; and wrote its track buffer at $8000-$98FF, returning A = 0, Cy = 0. Page 2 is RAM on every
 ; host that runs a program.
-; CLEAN-ROOM: our own marker cell (MSX2 TH ch.5 sec.7 SLTWRK), C-BIOS's published source, and RAM write addresses only.
+; CLEAN-ROOM: typed commands, the screen, and RAM write addresses only.
 hk_format_gate:
                 ld      hl,$8000
                 ld      bc,$1E00

@@ -80,20 +80,13 @@ A cartridge initialised before the disk ROM may have claimed N bytes below HIMEM
 The drive-A DPB's address is published at $F355. With N > 0 the CF-3300 moves its DPB down by N and this ROM
 does not; $F355 always says where it is.
 
-## With and without BASIC
+## With zerobas's BASIC and with Microsoft's
 
-**C-BIOS without a BASIC.** MSX-DOS 1 boots and runs. The Disk BASIC hooks are installed but nothing calls them.
-Typing `BASIC` at `A>` comes back to MSX-DOS. If no disk starts, H.RUNC returns after the date question; the ROM
-tells the absence of a BASIC from TXTTAB ($F676) being 0. C-BIOS calls H.STKE before H.RUNC, so the disk ROM sets up its
-drives already in INIT: a cartridge's H.STKE handler finds the disk, as it does with the CF-3300's ROM.
+Disk BASIC works with both. The disk ROM does the same for each and does not look which one it is.
+With Microsoft's, Disk BASIC's statements are measured one by one on the Philips VG-8020, against the same machine with a Philips NMS 1200 drive;
+what still differs is listed under [differences](overview/differences.md).
 
-**With zerobas BASIC.** Disk BASIC works. zerobas BASIC marks itself before the cartridge scan with "ZB" at
-$FD09–$FD0A, slot 0's own SLTWRK entry; the disk ROM checks it before handing the BIOS FORMAT routine ($0147) to
-zerobas BASIC.
-
-**With Microsoft's MSX BASIC.** Disk BASIC's statements are measured one by one on the Philips VG-8020's BASIC,
-against the same machine with a Philips NMS 1200 drive; what still differs is listed under
-[differences](overview/differences.md).
+A cartridge can use `H.STKE` to begin when the disk system is ready. The drives are set up in INIT, so its handler finds the disk.
 
 ## A boot disk to test with
 

@@ -51,7 +51,7 @@ disk. BASIC calls `H.RUNC` once at the start, right after the cartridges, and af
 MSX-DOS runs with the second value. After each step the first byte of BASIC's file buffers must be 0. BASIC closes every file that looks open, and with rubbish there it "closes" two
 tape files, which takes ten seconds.
 
-The drives have to work as soon as the disk ROM has started: a cartridge can use `H.STKE` to begin when the disk system is ready, and C-BIOS without BASIC calls that one first.
+The drives have to work as soon as the disk ROM has started: a cartridge can use `H.STKE` to begin when the disk system is ready.
 
 A cartridge that has taken `H.STKE` when BASIC starts, or that holds a BASIC program, goes before the disk: the disk ROM then starts nothing from the disk and asks no date, and on a turbo R
 the Z80 stays on.
