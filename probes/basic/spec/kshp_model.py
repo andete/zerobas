@@ -397,21 +397,21 @@ RULES = {
     "CIRCLE": [
         ("CIRCLE", "1. The circle", "The dots of an eighth are those of the midpoint method, in steps of half a dot: from x = 0, y = 2r and a sum of 0 on, each step adds 2x + 1 to the sum and 1 to x; if the sum is not "
          "below 0 then, 2y - 1 is taken off it and 1 off y. At every whole x with x/2 not past y/2 a dot is set at (x/2, y/2), a half rounded up, and at the seven places that mirror it."),
-        ("ASPECT", "1. The circle", "Below 1 the aspect makes the vertical distances from the centre shorter, from 1 on its inverse the horizontal ones. It counts in 256ths, cut, and the distance is rounded to the nearest dot. "
+        ("ASPECT", "1. The circle", "Below 1 the aspect makes the vertical distances from the centre shorter, from 1 on its inverse the horizontal ones. It counts in 256ths, cut, and the distance is rounded to the nearest dot, a half away from the centre. "
          "From 255/256 up to 1 nothing changes."),
         ("NEGATIVE", "1. The circle", "A radius below 0 is drawn without its sign bit: -32758 as 10. GXPOS keeps the number given."),
         ("OFF", "1. The circle", "Dots outside the picture are left out, without an error."),
         ("LAST", "2. The centre", "The centre " + LAST),
         ("ARC", "3. Arcs", "The dots are counted from the right, counterclockwise, 8 * E of them, where E is the radius * .707107, cut. An angle is rounded to six digits and times .159155 of the round, cut. The arc has the "
-         "dots from the count of the start up to that of the end; if the end's is the smaller one, those that are not between the two."),
-        ("SPOKE", "3. Arcs", "An angle below 0 counts without its sign, and a line goes from the centre to its dot."),
+         "dots from the count of the start up to that of the end; if the end's is the smaller one, it goes on through 0. The two end dots belong to it."),
+        ("SPOKE", "3. Arcs", "An angle below 0 counts without its sign, and a line goes from the centre to its dot, drawn as LINE does it: an end outside the picture goes to the nearest edge."),
         ("COLOUR", "4. The colours", "Each dot is set as PSET does it. Without a colour it is the foreground of COLOR."),
         ("MODE", "4. The colours", "In SCREEN 3 the dots are worked out in the same way and set their blocks. " + MODE.format("CIRCLE", "after the centre and the radius and before the colour")),
         ("NUMBER", "5. Errors", NUMBER.format(" or a radius") + INK + " An angle of 6.283245 or more, with or without its sign, is error 5, and so is an aspect of 0 or below."),
         ("FORM", "5. Errors", "A comma with nothing behind it is error 24, but error 2 behind the aspect or in its place. Other wrong forms are error 2. What stands behind the aspect gives its error when the circle is drawn."),
         ("ORDER", "5. Errors", "The errors come from left to right, one argument after the other.")],
     "PAINT": [
-        ("FILL", "1. The area", "PAINT fills all dots that can be reached from (x,y) up, down, left and right without a dot of the border. In each row eight dots that share their colours and lie inside in full are all cleared, "
+        ("FILL", "1. The area", "PAINT fills all dots that can be reached from (x,y) up, down, left and right without a dot of the border; in the last column a dot may be left (see Details). In each row eight dots that share their colours and lie inside in full are all cleared, "
          "with the colour as the background and 0 as the foreground; others are set as PSET does it."),
         ("BORDER", "1. The area", "In SCREEN 2 the border is always the colour of the paint; another one is checked and has no effect. Lines in other colours are painted over."),
         ("NOTHING", "1. The area", "If the first dot has the border's colour nothing happens."),
@@ -420,16 +420,16 @@ RULES = {
         ("MODE", "3. Other screens", "In SCREEN 3 the border may be a colour of its own, and the fill goes from block to block. A row that has the paint's colour already between its borders is not crossed, unless it is the "
          "first one. " + MODE.format("PAINT", "before the colour")),
         ("NUMBER", "4. Errors", NUMBER.format("") + INK + " The border is 0 to 255, in SCREEN 3 0 to 15."),
-        ("FORM", "4. Errors", "A comma with nothing behind it is error 24, other wrong forms are error 2. What stands behind the border gives its error when the area is filled."),
+        ("FORM", "4. Errors", "A comma with nothing behind it in the place of the colour or the border is error 24, other wrong forms are error 2. What stands behind the border, a comma too, gives its error when the area is filled."),
         ("ORDER", "4. Errors", "The errors come from left to right; the place of the first dot is looked at last.")],
     "DRAW": [
         ("LETTER", "1. Lines", "U, D, L and R go up, down, left and right, E, F, G and H to the upper right, lower right, lower left and upper left, one dot without a number. The line has both its ends. Small letters and "
-         "blanks are allowed, and a `;` behind a number belongs to it."),
-        ("MOVE", "1. Lines", "Mx,y goes to a point, and with a sign in front of x it is a step from the last one; a number left out is 0. B in front of a line moves without drawing, N comes back afterwards; both hold for one line."),
+         "blanks are allowed, and a `;` ends the number: behind a letter without one it makes the number 0."),
+        ("MOVE", "1. Lines", "Mx,y goes to a point, and with a sign in front of x it is a step from the last one; x may be left out and is 0, y not. B in front of a line moves without drawing, N comes back afterwards; both wait for the next line in the same text."),
         ("OFF", "1. Lines", "Each end outside the picture goes to the nearest edge, as LINE does it. The last point keeps its real place."),
-        ("SCALE", "2. Settings", "S makes each step n/4 as long, cut to a whole number: the product wraps at 65536. S0 and S4 are full size. M to a point keeps its numbers. S stays for the DRAWs after it."),
+        ("SCALE", "2. Settings", "S makes each step n/4 as long, cut towards 0 to a whole number: the product wraps at 65536. S0 and S4 are full size. M to a point keeps its numbers. S stays for the DRAWs after it."),
         ("ANGLE", "2. Settings", "A turns each step by n quarters, counterclockwise, but not M to a point. It stays for the DRAWs after it."),
-        ("COLOUR", "2. Settings", "The lines have the colour of the last graphics statement; C sets another, which stays."),
+        ("COLOUR", "2. Settings", "The lines have the colour of the last graphics statement or COLOR, but not PUT SPRITE's; C sets another, which stays."),
         ("VARIABLE", "3. Variables", "`=` with a variable or an array's element and a `;` gives a number, X with a string variable and a `;` runs its text and goes on. The settings B and N hold across it."),
         ("MODE", "4. Errors", "In SCREEN 3 the lines are drawn in blocks. " + MODE.format("DRAW", "before the text is worked out")),
         ("NUMBER", "4. Errors", "A number of more than 65535 is error 5, and a variable's from 32768 on error 6. S is 0 to 255; C is 0 to 15 and A 0 to 3 of the number's low byte: others are error 5. An X that runs itself is error 7."),

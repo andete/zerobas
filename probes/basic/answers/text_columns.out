@@ -1,0 +1,26 @@
+- full lines
+ 0  1  2  4  2  2
+- control characters
+ 1  3  9  1  0  0  3  1  9  3
+- CLS
+ 0  20  66  66  32
+- CLS on every screen
+ 0  20  0  0
+- the same WIDTH
+ 3
+ 0
+- PRINT in SCREEN 2
+ 0  0
+- TAB with a blank
+ 4
+ 4
+- SCREEN
+ 10  0
+- POS(0) after SCREEN and CLS
+ 3  3  1
+ 1
+ 4
+- too wide, LOCATE
+[%124][%-123.5][% 1E+20]
+[% 1E+15]
+ 11  11  0

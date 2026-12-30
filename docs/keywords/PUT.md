@@ -43,12 +43,13 @@ The `#` may be left out. The file must have been opened for random access:
   directory still shows the old size. The record itself also stays in memory until another sector is needed. Do not change the disk before `CLOSE`.
 - **A record number with a fraction** loses it: 2.7 is record 2, 1.99 is
   record 1. The number is first rounded to six digits, so 1.9999999 is
-  record 2, 32767.9 is record 32767 and 32768.5 is record 32769.
+  record 2 and 32767.9 is record 32767. Above 32767 a fraction goes up instead: 40000.1 is record 40001 ([measured](../../probes/basic/answers/file_fractions.out)).
 - **A negative whole number (an integer) counts back from 65536**: `PUT #1,-1`
   writes record 65535, `-2` record 65534, `-32767` record 32769. Any other
-  number below 0, such as `-1.5` or `-1!`, is `Overflow`.
+  number below 0, such as `-1.5`, `-1!` or a variable that is not an integer, is `Overflow`.
 - **`LOC(1)` is the record number of the last `GET` or `PUT`**, and 0 straight
   after `OPEN`. It is never negative: after `PUT #1,-1` it is 65535.
+- **A record that does not fit on the disk** is `Disk full` (error 66). The file keeps its length, and `LOC` is one below the record asked for.
 - **Without a record number** `PUT` writes the record after the last one read
   or written on that channel (`LOC` + 1), so `PUT #1` in a loop writes records
   1, 2, 3, …
@@ -175,7 +176,7 @@ first column of results is the National CF-3300, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-PUT-MODE** A file that is not open for random access is error 61, the screen and the printer error 58. | 6 | ✓ | ✓ |
-| **R-PUT-NUMBER** The channel is cut to a whole number. One above MAXFILES is error 52, #0 or one that is not open error 59, below 0 or above 255 error 5, below -32768 or above 32767 error 6, a string error 13. An integer below 0 stands for that number + 65536. Any other number below 0, and 4294967296 and up, is error 6. The rest is split in a multiple of 65536 and what is left, and the latter is rounded to six digits before its fraction goes: 1.9999999 is 2, 32767.9 is 32767, 32768.5 is 32769, 65535.1 is 0. Record 0 is error 5. A string is error 13. One that does not fit on the disk is error 66, and LOC is r-1. | 38 | ✓ | ✓ |
+| **R-PUT-NUMBER** The channel is cut to a whole number. One above MAXFILES is error 52, #0 or one that is not open error 59, below 0 or above 255 error 5, below -32768 or above 32767 error 6, a string error 13. An integer below 0 stands for that number + 65536. Any other number below 0, and 4294967296 and up, is error 6. The rest is split in a multiple of 65536 and what is left, and the latter is rounded to six digits. A fraction that is left then is cut off below 32768 and goes up above: 1.9999999 is 2, 32767.9 is 32767, 32768.1 is 32769, 65535.1 is 0. Record 0 is error 5. A string is error 13. One that does not fit on the disk is error 66, and LOC is r-1. | 38 | ✓ | ✓ |
 | **R-PUT-FORM** Nothing behind PUT, #, or the comma is error 24, other wrong forms are error 2. What stands behind the end gives its error after a record that was named is written; a bare PUT writes nothing then. | 13 | ✓ | ✓ |
 | **R-PUT-ORDER** The channel and its mode are checked before the record's number is worked out. An error leaves the next PUT as good as ever. | 6 | ✓ | ✓ |
 

@@ -44,8 +44,8 @@ The commands, each a letter followed by an optional number:
   `S4A0`.
 - **The pen colour is shared with the other graphics statements.** A `DRAW`
   without `C` draws in the colour the previous graphics statement used, and a
-  `C` in a `DRAW` stays in force for the next `DRAW`. A `LINE` without a
-  colour sets it back to the foreground colour.
+  `C` in a `DRAW` stays in force for the next `DRAW`, also after `CLS` and `SCREEN`. A `LINE` without a
+  colour and `COLOR` set it back to the foreground colour; `PUT SPRITE` leaves it ([measured](../../probes/basic/answers/drawing_order.out)).
 - **Rotation applies to relative moves only** — the eight letters and a
   signed `M` — never to an absolute `M`.
 - **`C` and `A` look at the low byte of their number only**: `C257` is `C1`, `C-251` is `C5`
@@ -56,6 +56,10 @@ The commands, each a letter followed by an optional number:
 - **Off-screen moves are not errors.** Each segment's ends are moved onto the
   screen edge before drawing, exactly as [`LINE`](LINE.md) does; the pen
   position keeps the real, unmoved coordinates.
+- **`B` and `N` wait for the next line.** `C`, `S` and `A` may stand in between: `BC8R20` moves without drawing. At the end of the text a waiting `B` or `N` is gone.
+- **A negative count goes the other way**: `U-5` goes down, and `R=X;` with `X` at -5 goes left. The sign of a variable stands in front of the `=`: `R-=X;`. `R=-X;` is error 5.
+- **A `;` right behind a letter makes its number 0**: `R;` draws a single dot, `R` alone goes one to the right.
+- **`M` needs its y.** `M,5` is `M0,5`; `M5,` is error 5.
 - **Spaces are ignored anywhere in the string**, `;` may end a command, and
   lower-case letters work. A leading `;`, a doubled `;;`, or a `,` between
   commands is an error.
@@ -164,17 +168,17 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-DRAW-LETTER** U, D, L and R go up, down, left and right, E, F, G and H to the upper right, lower right, lower left and upper left, one dot without a number. The line has both its ends. Small letters and blanks are allowed, and a `;` behind a number belongs to it. | 28 | ✓ | ✓ |
-| **R-DRAW-MOVE** Mx,y goes to a point, and with a sign in front of x it is a step from the last one; a number left out is 0. B in front of a line moves without drawing, N comes back afterwards; both hold for one line. | 19 | ✓ | ✓ |
+| **R-DRAW-LETTER** U, D, L and R go up, down, left and right, E, F, G and H to the upper right, lower right, lower left and upper left, one dot without a number. The line has both its ends. Small letters and blanks are allowed, and a `;` ends the number: behind a letter without one it makes the number 0. | 28 | ✓ | ✓ |
+| **R-DRAW-MOVE** Mx,y goes to a point, and with a sign in front of x it is a step from the last one; x may be left out and is 0, y not. B in front of a line moves without drawing, N comes back afterwards; both wait for the next line in the same text. | 19 | ✓ | ✓ |
 | **R-DRAW-OFF** Each end outside the picture goes to the nearest edge, as LINE does it. The last point keeps its real place. | 6 | ✓ | ✓ |
 
 #### 2. Settings
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-DRAW-SCALE** S makes each step n/4 as long, cut to a whole number: the product wraps at 65536. S0 and S4 are full size. M to a point keeps its numbers. S stays for the DRAWs after it. | 15 | ✓ | ✓ |
+| **R-DRAW-SCALE** S makes each step n/4 as long, cut towards 0 to a whole number: the product wraps at 65536. S0 and S4 are full size. M to a point keeps its numbers. S stays for the DRAWs after it. | 15 | ✓ | ✓ |
 | **R-DRAW-ANGLE** A turns each step by n quarters, counterclockwise, but not M to a point. It stays for the DRAWs after it. | 15 | ✓ | ✓ |
-| **R-DRAW-COLOUR** The lines have the colour of the last graphics statement; C sets another, which stays. | 10 | ✓ | ✓ |
+| **R-DRAW-COLOUR** The lines have the colour of the last graphics statement or COLOR, but not PUT SPRITE's; C sets another, which stays. | 10 | ✓ | ✓ |
 
 #### 3. Variables
 

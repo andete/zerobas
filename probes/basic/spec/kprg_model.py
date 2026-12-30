@@ -362,11 +362,11 @@ TEXT = {
         "order": ("Errors", "First the name is checked, then the rest of the statement, and last whether the file is there."),
     },
     "MERGE": {
-        "lines": ("What it does", "MERGE reads a text file, and each line goes in as a typed one does: a new number adds a line, a number that is there replaces it, and a number alone takes the line away. The lines are read as LOAD reads them."),
+        "lines": ("What it does", "MERGE reads a text file, and each line goes in as a typed one does: a new number adds a line, a number that is there replaces it, and a number alone takes the line away; if there is no such line it ends with error 8 (Undefined line number). The lines are read as LOAD reads them."),
         "ends": ("What it does", "It ends the program or the typed line. The first line that goes in clears the variables; a file without lines leaves them."),
         "kind": ("What it does", "A file that starts with &HFF is error 61 (Bad file mode), and nothing changes. A line without a number ends it with error 57 (Direct statement in file), and the lines before it stay."),
         "channels": ("What it does", "The first line that goes in closes all open files. A file that is open itself is error 54 (File already open)."),
-        "name": ("Errors", NAMES + " CRT: and GRP: are error 56 too. A file that is not there is error 53 (File not found)."),
+        "name": ("Errors", NAMES + " CRT:, LPT: and GRP: are error 56 too. A file that is not there is error 53 (File not found)."),
         "form": ("Errors", FORM + " MERGE has no options."),
         "order": ("Errors", "First the name is checked, then the rest of the statement, and last whether the file is there."),
     },

@@ -1,0 +1,32 @@
+- negative numbers
+ 55  65533
+ 6  65533
+ 6
+- open files
+ 64
+ 64
+ 64
+ 2
+- LOC after an error
+ 5  3
+ 0  4  4
+ 13  3
+ 6  3
+ 2  2
+- LSET of an overlapping field
+11111111
+11111111
+- a field after its file
+RECORD 1
+sequenti
+- DSKF
+ 6
+ 6
+ 5
+ 5
+- LOC after two more
+ 6  3
+ 55  8
+ 55  8
+- COPY onto the first match
+ 5 old

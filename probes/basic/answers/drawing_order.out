@@ -1,0 +1,26 @@
+- COLOR on a drawn picture
+ 4  4  8
+ 4
+- the order of a level line's dots
+ 8  6  6
+- after SCREEN and CLS
+ 8  4
+ 8  4
+ 8
+ 8
+- the last column
+ 8  4  8
+- COLOR and PUT SPRITE before DRAW
+ 3
+ 8
+- a comma behind the last argument
+ 2  8
+ 2  8
+ 2
+ 2  4
+- sloped lines and boxes
+ 6  6  8  8  8  8  8  8  6  6
+- COLOR in SCREEN 1
+ 244  244  134  134  4
+- CLS and sprites
+-1  8

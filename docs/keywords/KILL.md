@@ -33,6 +33,7 @@ The name is a string expression and may carry a drive (`"A:HI.TXT"`).
   has been `CLOSE`d can be. The answer is `File still open` even without a disk
   in the drive, and the open file reads on as if nothing happened.
 - **Deleting another file leaves an open one intact.**
+- **What stands behind a `*` does not count**: `KILL "*1.DAT"` deletes every `.DAT` file. `KILL "*"` deletes the files without an extension ([measured](../../probes/basic/answers/file_names2.out)).
 
 ### Errors
 
@@ -105,14 +106,14 @@ first column of results is the National CF-3300, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-KILL-ONE** KILL takes a file out of the directory. Its place there and its room on the disk are free at once. A read-only file goes too. Hidden and system files are not seen. | 20 | ✓ | ✓ |
-| **R-KILL-MANY** A ? stands for any character or none, and * for all that is left of its part of the name. Every file that fits goes. | 10 | ✓ | ✓ |
+| **R-KILL-MANY** A ? stands for any character, or for none behind the end of the name, and * for all that is left of its part of the name, whatever is written behind it. Every file that fits goes. | 10 | ✓ | ✓ |
 
 #### 2. Errors
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-KILL-OPEN** A name that fits an open file is error 64 (File still open), and nothing changes. The name is compared as it was typed at OPEN, so a.txt is not A.TXT here. | 9 | ✓ | ✓ |
-| **R-KILL-NAME** A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second. An empty one, one with two dots, with nothing in front of the dot or with a wrong character is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch). A drive alone is error 56. When no file fits it is error 53 (File not found). | 14 | ✓ | ✓ |
+| **R-KILL-NAME** A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second, and the rest is left out, but a dot behind more than eight characters is error 56. An empty one, one with two dots, with nothing in front of the dot, with a blank in front of a character of the same part or with one of `" + , / ; = [ ] \` is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch). A drive alone is error 56. When no file fits it is error 53 (File not found). | 14 | ✓ | ✓ |
 | **R-KILL-FORM** Nothing behind the word is error 24 (Missing operand), other wrong forms are error 2 (Syntax error). | 8 | ✓ | ✓ |
 | **R-KILL-ORDER** First the name is checked, then the rest of the statement, and last whether a file fits. | 4 | ✓ | ✓ |
 

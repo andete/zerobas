@@ -1,0 +1,9 @@
+- in the handler
+ 1
+ 1
+- the start value, 16x16
+ 1
+- SPRITE$ in SCREEN 1
+ 0  65
+- SCREEN without a size
+ 0  255

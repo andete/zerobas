@@ -282,7 +282,7 @@ def dot_rules(word, ground):
             ("OFF", "1. The dot", OFF.format(f"{word} outside sets nothing, without an error.")), ("STEP", "1. The dot", LAST + "STEP counts from it, and the sum wraps at 65536."),
             ("COLOUR", "2. The colours", COLOUR), ("MODE", "2. The colours", MODE.format(f"In SCREEN 0 and 1 {word} is error 5, after errors in the coordinates and before those in the colour.")),
             ("NUMBER", "3. Errors", NUMBER.format(INK)),
-            ("FORM", "3. Errors", "A comma with nothing behind it is error 24. Any other wrong form is error 2, `@` in front of the pair too. With something behind the colour the dot is set first."),
+            ("FORM", "3. Errors", "A comma with nothing behind it in the colour's place is error 24. Any other wrong form is error 2, `@` in front of the pair too. With something behind the colour, a comma too, the dot is set first."),
             ("ORDER", "3. Errors", "The errors come from left to right: x, y, the mode, the colour, its range.")]
 
 
@@ -292,7 +292,7 @@ RULES = {
               ("OFF", "1. The value", OFF.format("Outside POINT is -1.")), ("STEP", "1. The value", "STEP counts from the last point, which POINT does not move."),
               ("MODE", "1. The value", "In SCREEN 3 it is the colour of the block of 4 by 4."), ("NUMBER", "2. Errors", NUMBER.format("Numbers are cut to whole ones.")),
               ("FORM", "2. Errors", "It needs the brackets and two values: other forms are error 2.")],
-    "LINE": [("LINE", "1. The line", "The line has one dot for each step along its longer side. It is worked out from its upper end, so both directions give the same dots. A sum starts at half the longer side, cut to a "
+    "LINE": [("LINE", "1. The line", "The line has one dot for each step along its longer side. It is worked out from its upper end, so both directions give the same dots. They are set from that end on, and those of a level line from the second point back. A sum starts at half the longer side, cut to a "
               "whole number, and grows by the shorter side after each dot. When it reaches the longer side, that is taken off again and the line moves one to the side."),
              ("PATH", "1. The line", "Without a first point the line starts at the last point. A STEP counts from the point before it; the last point becomes the second one."),
              ("BOX", "2. Boxes", "B draws the four sides of the box between the two points."),
@@ -301,7 +301,7 @@ RULES = {
              ("COLOUR", "4. The colours", "Each dot is set as PSET does it, which has the rule for the eight dots that share two colours. Without a colour it is the foreground of COLOR."),
              ("MODE", "4. The colours", MODE.format("A line there runs from block to block. In SCREEN 0 and 1 LINE is error 5, after the two points and before the colour.")),
              ("NUMBER", "5. Errors", NUMBER.format(INK)),
-             ("FORM", "5. Errors", "One comma with nothing behind it is error 24. Other wrong forms are error 2; an `@` is allowed in front of the first point only. Nothing is drawn, unless the wrong part stands behind BF."),
+             ("FORM", "5. Errors", "A comma with nothing behind it in the colour's place is error 24. Other wrong forms are error 2, a comma behind the colour too; an `@` is allowed in front of the first point only. Nothing is drawn, unless the wrong part stands behind BF."),
              ("ORDER", "5. Errors", "The errors come from left to right: the points, the mode, the colour, its range, the letters.")],
 }
 

@@ -147,7 +147,7 @@ first column of results is the National CF-3300, the second zerobas.
 |---|---|---|---|
 | **R-BLOAD-HEAD** A file whose first byte is not &HFE, and an empty one, is error 61, with ,R and ,S too. | 5 | ✓ | ✓ |
 | **R-BLOAD-NAME** The name follows the rules of OPEN. An empty one, one with * or ?, and CRT:, LPT: or GRP: are error 56, a drive that is not there is error 62, a number is error 13. A file that is not on the disk is error 53. | 13 | ✓ | ✓ |
-| **R-BLOAD-NUMBER** An address is -32768 to 65535, past that it is error 6; a string is error 13. A negative one stands for that number + 65536. A fraction is cut off, and above 32767 it rounds up instead: 53248.9 is 53249. | 9 | ✓ | ✓ |
+| **R-BLOAD-NUMBER** An address is -32768 to 65535, past that it is error 6; a string is error 13. A negative one stands for that number + 65536. It is rounded to six digits, and a fraction that is left is cut off, above 32767 it goes up: 53248.1 is 53249. | 9 | ✓ | ✓ |
 | **R-BLOAD-FORM** Nothing behind BLOAD or behind a comma is error 24, other wrong forms are error 2. An R or S right behind the first comma is always the option, so a variable R needs brackets there. Behind an offset there is no option. | 23 | ✓ | ✓ |
 | **R-BLOAD-ORDER** First the name is checked, then the rest of the statement, and last whether the file is there. | 9 | ✓ | ✓ |
 

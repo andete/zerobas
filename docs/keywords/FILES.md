@@ -35,6 +35,7 @@ The pattern is a string expression and may carry a drive (`"A:*.BAS"`).
   `PROG.BIN`.
 - **The cursor stays after the last entry**, on its row; the listing does
   not end with a new line of its own.
+- **A file that is still open for output** is listed too.
 - **Nothing matches** — a pattern that finds no file, or a bare `FILES` on an
   empty disk — is `File not found` (error 53).
 
@@ -114,14 +115,14 @@ first column of results is the National CF-3300, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-FILES-LIST** It lists the files that fit the name, in the order of the directory. A ? stands for any character or none, and * for all that is left of its part of the name. Without a name, with a drive alone or with only blanks it lists all files. Hidden and system files are not seen. | 22 | ✓ | ✓ |
+| **R-FILES-LIST** It lists the files that fit the name, in the order of the directory. A ? stands for any character, or for none behind the end of the name, and * for all that is left of its part of the name, whatever is written behind it. Without a name, with a drive alone or with only blanks it lists all files. Hidden and system files are not seen. | 22 | ✓ | ✓ |
 | **R-FILES-PLACE** The list starts on a new row when the cursor is not at the start of one. Each name takes thirteen columns: eight, a dot, three and a blank; without a second part there is a blank for the dot. A name goes to the next row when its twelve characters do not fit. The cursor stays behind the last one. | 11 | ✓ | ✓ |
 
 #### 2. Errors
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-FILES-NAME** A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second. An empty one, one with two dots, with nothing in front of the dot or with a wrong character is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch). When no file fits it is error 53 (File not found). | 12 | ✓ | ✓ |
+| **R-FILES-NAME** A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second, and the rest is left out, but a dot behind more than eight characters is error 56. An empty one, one with two dots, with nothing in front of the dot, with a blank in front of a character of the same part or with one of `" + , / ; = [ ] \` is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch). When no file fits it is error 53 (File not found). | 12 | ✓ | ✓ |
 | **R-FILES-FORM** Other forms are error 2 (Syntax error). What is wrong behind the name is found after the list. | 7 | ✓ | ✓ |
 | **R-FILES-ORDER** First the name is checked, then whether a file fits, and last the rest of the statement. | 3 | ✓ | ✓ |
 

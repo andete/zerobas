@@ -46,10 +46,13 @@ same statement for the printer.
   and digits would run past the end of the line, the line is ended first, even
   when nothing is on it yet: in `WIDTH 5`, `PRINT 12345` leaves an empty line. A
   string, by contrast, wraps character by character.
+- **A full line is ended at once.** After exactly as many characters as the `WIDTH` the cursor is on the next row and `POS(0)` is 0, so the end
+  of the `PRINT` leaves an empty row ([measured](../../probes/basic/answers/text_columns.out)).
+- **On a drawing screen `PRINT` shows nothing** and is no error; [`OPEN "GRP:"`](OPEN.md) is the way to write there.
 - **`TAB(n)`** pads to column n (0-based). If the cursor is already at or past
   column n it does nothing — no new line either. **`SPC(n)`** prints n spaces.
   Both take 0 to 255 and truncate fractions (`TAB(10.7)` is `TAB(10)`), and
-  both exist only inside `PRINT`: `X=TAB(5)` is a `Syntax error`.
+  both exist only inside `PRINT`: `X=TAB(5)` is a `Syntax error`. The bracket belongs to the word: `TAB (5)` is an element of the array `TAB`.
 - **`USING` may follow other items**: `PRINT "TOTAL:";USING"###";T` works, and what follows it
   are the format's values up to the end of the statement (a second `USING` is a Syntax error).
 - **`PRINT#n` needs its comma**: `PRINT#1` alone, `PRINT#1;A` and `PRINT#1 A` are Syntax errors, before
@@ -68,6 +71,8 @@ same statement for the printer.
   | `\   \` with "ABCDE" | `ABCDE` | `X#Y` with 5 | `X5Y` |
   | `[!]` with "" | `[ ]` | `**#^^^^` with 0 | `**0E+00` |
   | `#^^^^` with 5 | `0E+02` | `.##^^^^` with 5 | `.05E+02` |
+  | `#.##^^^^` with -5 | `-.50E+01` | `##^^^^` with 9.6 | ` 1E+01` |
+  | `**###` with -42 | `**-42` | `$$###` with -42 | ` -$42` |
 
   In a `^^^^` field one column before the point is kept for the sign (unless the format has a `+` or `-`), and the
   other columns are digits. With no column left the mantissa is `0`, and rounding up only raises the exponent.
@@ -144,7 +149,8 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_print.out
 
 ## Differences from the reference
 
-None known.
+- **The column of `PRINT#`.** On the originals with a disk drive `,` and `TAB(` in a `PRINT#`, to `CRT:` too, count from a column that something else left
+  behind. zerobas counts from 0, as an MSX1 without a drive does ([more](../known-differences.md)).
 
 ## Related concepts
 

@@ -326,7 +326,7 @@ def rules(kw):
              "that is error 13. A constant or a worked-out string is let go of before the call: handed back, it is lost as soon as the expression makes another string.", by("string"), ok),
         Rule("R-USR-RESULT", "3. The result", "The result is what the routine leaves in the number accumulator, not what it leaves in HL.", by("result"), ok),
         Rule("R-USR-ONCE", "4. The call", "Each USR calls its routine once, also when the expression then fails; a bracket that does not close fails before the call.", by("once"), ok),
-        Rule("R-USR-DEFINE", "5. DEF USR", "The address is a number from -32768 to 65535, a negative one counting down from 65536, cut to a whole number; outside that is error 6, a string error 13. A slot "
+        Rule("R-USR-DEFINE", "5. DEF USR", "The address is a number from -32768 to 65535, a negative one counting down from 65536, cut to a whole number, but up from 32768 on; outside that is error 6, a string error 13. A slot "
              "that was never set gives error 5 at the call. CLEAR keeps the slots.", by("define"), ok),
         Rule("R-USR-FORM", "6. What is missing or too much", "The slot is one digit. Nothing behind `DEF USR=` is error 24; everything else that is missing or too much is error 2.", by("form"), ok),
     ]

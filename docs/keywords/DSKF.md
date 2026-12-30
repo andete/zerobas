@@ -32,7 +32,7 @@ One argument, always.
   waits for one key; then it counts the disk that is in the drive.
 - **Two checks, in this order:**
   1. the argument is not a byte (below 0 or above 255) → `Illegal function
-     call` (error 5);
+     call` (error 5), and past -32768 or 32767 `Overflow` (error 6);
   2. a byte above 2 → `Bad drive name` (error 62).
 - **No disk in the drive** is `Disk offline` (error 70).
 - **A string argument** (`DSKF("A")`) is `Type mismatch` (error 13).
@@ -114,7 +114,7 @@ first column of results is the National CF-3300, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-DSKF-DRIVE** The drive is cut to a whole number: 0 and 1 are the drive of a machine that has one. 3 to 255 are error 62 (Bad drive name), below 0 or above 255 is error 5 (Illegal function call), above 32767 error 6 (Overflow), and a string error 13 (Type mismatch). | 10 | ✓ | ✓ |
+| **R-DSKF-DRIVE** The drive is cut to a whole number: 0 and 1 are the drive of a machine that has one. 3 to 255 are error 62 (Bad drive name), below 0 or above 255 is error 5 (Illegal function call), past 32767 or -32768 error 6 (Overflow), and a string error 13 (Type mismatch). | 10 | ✓ | ✓ |
 | **R-DSKF-FORM** Every other form is error 2 (Syntax error), DSKF at the start of a statement too. | 11 | ✓ | ✓ |
 
 <!-- RULES END -->

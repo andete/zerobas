@@ -29,7 +29,7 @@ least one must be present.
   back to text with `SCREEN 0` clears the screen.
 - **Sprite size**, 0 to 3: it becomes the two low bits of the VDP register
   copy `RG1SAV` (`&HF3E0`), and the rest of that register is left alone. **It clears all the sprites** (`CLRSPR`): the patterns are 0,
-  every sprite is off the screen in the text's colour, and only its x stays.
+  every sprite is off the screen in the text's colour, and only its x stays. Without the argument the sprites leave the screen too, but the patterns stay.
 - **Key click**, 0 to 255, stored as given in `CLIKSW` (`&HF3DB`):
   `SCREEN ,,2` stores 2, not 1. With 0 a key makes no sound, with anything else [it clicks](../concepts/sound-calls.md#the-key-click).
 - **Baud**, 1 or 2 (the cassette speed): 0 and 3 are refused. **Printer**, 0 to 255, stored in `NTMSXP` (`&HF417`): 0 for an MSX printer, anything else for one without the graphic characters:
@@ -134,7 +134,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-SCREEN-MODE** SCREEN n, 0 to 3, sets the mode in SCRMOD ($FCAF) and clears the screen, also when it is the mode there is. A text mode gets its own WIDTH and the cursor in the first column of the first row; a drawing mode leaves both. POS(0), the colours and the function keys' setting stay. | 15 | ✓ | ✓ |
+| **R-SCREEN-MODE** SCREEN n, 0 to 3, sets the mode in SCRMOD ($FCAF) and clears the screen, also when it is the mode there is. A text mode gets its own WIDTH and the cursor in the first column of the first row; a drawing mode leaves both. POS(0) stays what it was until something is printed. The last point, the colours and the function keys' setting stay too. | 15 | ✓ | ✓ |
 
 #### 2. The other arguments
 

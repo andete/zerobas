@@ -39,9 +39,8 @@ Each argument is a numeric expression. At least one must be present.
   given (`COLOR 5` makes it 5; `COLOR ,1` leaves it at the foreground).
 - **In `SCREEN 0` the border colour does nothing.** The text screen has one
   background, and the background argument sets it: `COLOR 15,4,7` gives white
-  on blue, border included. In `SCREEN 1` to `3` the background argument
-  colours the text or graphics behind the pixels and the third argument the
-  border around the picture.
+  on blue, border included. In `SCREEN 1` the first two arguments recolour the whole text at once, and the third is the border around it.
+  In `SCREEN 2` and `3` a picture keeps its colours: the new background counts from the next `CLS` or `SCREEN`, the border changes at once ([measured](../../probes/basic/answers/drawing_order.out)).
 
 ### Errors
 
@@ -131,7 +130,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-COLOR-SET** COLOR f,b,r keeps the text's colour in FORCLR ($F3E9), the background's in BAKCLR ($F3EA) and the border's in BDRCLR ($F3EB); one that is left out stays. ATRBYT ($F3F2) gets the text's colour each time. In SCREEN 0 the screen shows f and b at once, in the other modes the border. | 17 | ✓ | ✓ |
+| **R-COLOR-SET** COLOR f,b,r keeps the text's colour in FORCLR ($F3E9), the background's in BAKCLR ($F3EA) and the border's in BDRCLR ($F3EB); one that is left out stays. ATRBYT ($F3F2) gets the text's colour each time. In SCREEN 0 and 1 the whole text gets f and b at once, in SCREEN 1 to 3 the border gets r; a picture in SCREEN 2 or 3 stays as it is. | 17 | ✓ | ✓ |
 
 #### 2. The numbers
 

@@ -123,7 +123,7 @@ def load(kw):
 
 
 NUMBER = "The number is cut to a whole one. -32768 to 65535 will do, others are error 6 (Overflow). A negative one counts as 65536 more. On a disk of 720 KB sector n and sector n + 2304 are the same one: 32767 is 511, 40000 is 832 and -1, which is 65535, is 1023."
-BYTE = "The drive is cut to a whole number: 0 and 1 are the drive of a machine that has one. 3 to 255 are error 62 (Bad drive name), below 0 or above 255 is error 5 (Illegal function call), above 32767 error 6 (Overflow), and a string error 13 (Type mismatch)."
+BYTE = "The drive is cut to a whole number: 0 and 1 are the drive of a machine that has one. 3 to 255 are error 62 (Bad drive name), below 0 or above 255 is error 5 (Illegal function call), past 32767 or -32768 error 6 (Overflow), and a string error 13 (Type mismatch)."
 ORDER = "First the drive is read as a byte, then the sector, then the end of the statement. Only then is the drive looked for. When one of these is wrong the disk is as it was."
 TEXT = {
     "DSKF": {

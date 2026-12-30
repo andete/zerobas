@@ -39,6 +39,8 @@ LSET <string variable> = <string expression>
 - **The value must be a string**, and so must the target.
 - **On a machine without a disk ROM** `LSET` is `Illegal
   function call` (error 5), fielded variable or not.
+- **The characters are moved one by one, from the left.** With two fields over the same bytes, `B$` one place further than `A$`, `LSET B$=A$`
+  fills the record with its first character ([measured](../../probes/basic/answers/file_records2.out)).
 - **The text may come from the target itself**: `LSET A$="1"+A$` moves it one
   place on.
 

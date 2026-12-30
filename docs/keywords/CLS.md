@@ -26,7 +26,7 @@ or the end of the line) is a `Syntax error`.
 
 - **The cursor goes home.** After `CLS`, [`CSRLIN`](CSRLIN.md) is 0. [`POS(0)`](POS.md) is not reset: it keeps
   the column the last `PRINT` or `LOCATE` left.
-- **It clears a drawing screen too**: every dot gets the background's colour.
+- **It clears a drawing screen too**: every dot gets the background's colour. The sprites, the last point and the drawing colour stay.
 - **The function-key line survives.** With the key line on (the power-on
   state, or after `KEY ON`), `color auto goto list run` stays on the bottom row. After `KEY OFF` that row stays blank. See [`KEY`](KEY.md).
 - **The rest of the line runs**: `CLS:PRINT "X"` prints `X` on row 0.

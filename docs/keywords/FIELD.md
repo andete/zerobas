@@ -42,7 +42,7 @@ The channel must be open for random access (`OPEN "f" AS #n LEN=r`, with no
   read.
 - **Closing the file does not undo the `FIELD`**: the variable still reads
   the last record after `CLOSE` — the common pattern of reading a record,
-  closing, then using the value.
+  closing, then using the value. Use it before the channel is opened again: with another file there the variable shows that file's bytes.
 - **Opening a file does not blank the record**: a field shows what the buffer last held, until `LSET` or `GET`.
 - **On a machine without a disk ROM** `FIELD` is `Illegal
   function call` (error 5).

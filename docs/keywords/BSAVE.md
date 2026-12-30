@@ -135,7 +135,7 @@ first column of results is the National CF-3300, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-BSAVE-RANGE** An end below the start is error 5, and so is a start below &H8000 without ,S. | 7 | ✓ | ✓ |
-| **R-BSAVE-NUMBER** An address is -32768 to 65535, past that it is error 6; a string is error 13. A negative one stands for that number + 65536. A fraction is cut off, and above 32767 it rounds up instead: 53248.9 is 53249. | 22 | ✓ | ✓ |
+| **R-BSAVE-NUMBER** An address is -32768 to 65535, past that it is error 6; a string is error 13. A negative one stands for that number + 65536. It is rounded to six digits, and a fraction that is left is cut off, above 32767 it goes up: 53248.1 is 53249. | 22 | ✓ | ✓ |
 | **R-BSAVE-NAME** The name follows the rules of OPEN. An empty one, one with * or ?, and CRT:, LPT: or GRP: are error 56, a drive that is not there is error 62, a number is error 13. | 14 | ✓ | ✓ |
 | **R-BSAVE-FORM** Nothing behind BSAVE or behind a comma is error 24, other wrong forms are error 2. An S right behind the third comma is always the option, and nothing may follow it. | 22 | ✓ | ✓ |
 | **R-BSAVE-ORDER** First the name is checked, then the two addresses, then whether the end is below the start, then the rest of the statement. A file of that name stays as it was when there is an error. | 10 | ✓ | ✓ |

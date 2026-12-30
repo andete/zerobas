@@ -1,0 +1,31 @@
+- three arguments
+A
+ 2
+B
+ 2
+C
+ 13
+- no size
+ 2
+NEXT 200
+- in a GOSUB
+ 7  3060
+IN
+ 3  3070
+LOST
+- types and traps
+A 1
+B 1.5
+T 0
+- BASE
+ 90  0  7168  7
+- VARPTR
+ 0
+Q
+- FRE of a copy
+ 200
+ 194
+ 194
+ 194
+- DEFUSR
+ 1  208  1  208  0  208  0  208  0  208  100  0

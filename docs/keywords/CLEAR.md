@@ -16,12 +16,13 @@ values are kept) and the highest memory address BASIC may use.
 ## Syntax
 
 ```
-CLEAR [<string space>][,<memory top>]
+CLEAR [<string space>[,<memory top>]]
 ```
 
 ## Details
 
 - **All variables and arrays are cleared**, and `DEF FN` definitions with them.
+- **`DEFINT`, `DEFSTR` and the like are forgotten**, and the traps of `ON INTERVAL` and its kind are off ([measured](../../probes/basic/answers/clear_order.out)).
 - **An `ON ERROR` handler is switched off** by a `CLEAR` that succeeds, so set
   it up after the `CLEAR`.
 - **The next `READ` starts from the first `DATA` again.**
@@ -36,7 +37,7 @@ CLEAR [<string space>][,<memory top>]
   and the file blocks); moving the top does not change the string-space size.
 - **How much room it wants**: `top` − 2 − 267 × (`MAXFILES` + 1) − `n` must lie
   at least 160 bytes above the program's end.
-- **A refused `CLEAR` changes nothing**: the variables, the handler and the old
+- **A refused `CLEAR` changes no values**: the variables, the handler and the old
   string-space size all stay, and open files stay open. Only when the reason
   is `Out of memory` are the open `GOSUB`s and `FOR`s gone.
 - **On a machine with a disk**, a `CLEAR` that succeeds also closes every open
@@ -133,7 +134,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-CLEAR-ERRORS** Every argument is checked before anything changes, so a refused CLEAR leaves the variables and the handler as they were -- in this order: a negative size is 5, past 32767 6, a top below &H8000 5, more than the memory (or than the top leaves) 7, a string 13; then a third argument is 2; a comma and no top is 24 (Missing operand), a comma and no size 2. | 15 | ✓ | ✓ |
+| **R-CLEAR-ERRORS** Every argument is checked before anything changes, so a refused CLEAR leaves the variables and the handler as they were -- in this order: the size, a string 13, past 32767 6, negative 5; the top, a string 13, nothing behind the comma 24 (Missing operand); something behind the last argument 2; a top below &H8000 5; more than the memory (or than the top leaves) 7. A comma and no size is 2. | 15 | ✓ | ✓ |
 
 <!-- RULES END -->
 

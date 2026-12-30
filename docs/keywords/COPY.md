@@ -43,7 +43,7 @@ the wildcards `?` and `*`; so may the destination.
   `COPY "*.BAS" TO "Z.TXT"` it holds the last file copied.
 - **The directory is read as it changes.** A copy that the pattern also
   matches is met again later, and copying it onto itself is
-  `Illegal function call` (error 5) — after every real copy is made:
+  `Illegal function call` (error 5) — after the copies before it are made. When `Z.DAT` is itself the first match, `COPY "*.DAT" TO "Z.DAT"` stops before it has copied anything:
   `COPY "*.BAS" TO "Z.BAS"` copies three files into `Z.BAS` and then stops
   with error 5. If the copy lands in an earlier free place in the directory
   (after a `KILL`), it is not met again and there is no error.
@@ -175,7 +175,7 @@ first column of results is the National CF-3300, the second zerobas.
 |---|---|---|---|
 | **R-COPY-ONE** COPY makes a file with the contents and the date of the other one. It goes to the first free place of the directory. A copy of an empty file gets the date of the moment. A read-only file gives a copy that is not. Hidden and system files are not seen. | 15 | ✓ | ✓ |
 | **R-COPY-OVER** A file that has the new name gets the contents, the date and no attributes, and keeps its place. The name of a hidden file is free: there are two files of that name then. | 6 | ✓ | ✓ |
-| **R-COPY-MANY** A ? stands for any character or none, and * for all that is left of its part of the name. The files that fit are copied one after the other. A ? or * in the new name takes the characters of the old one. A copy that fits the first name itself has its turn too. | 12 | ✓ | ✓ |
+| **R-COPY-MANY** A ? stands for any character, or for none behind the end of the name, and * for all that is left of its part of the name, whatever is written behind it. The files that fit are copied one after the other. A ? or * in the new name takes the characters of the old one. A copy that fits the first name itself has its turn too. | 12 | ✓ | ✓ |
 
 #### 2. Errors
 
@@ -184,9 +184,9 @@ first column of results is the National CF-3300, the second zerobas.
 | **R-COPY-ITSELF** A file onto itself is error 5 (Illegal function call): the same name behind TO in capitals, a drive alone there, or no TO at all. | 5 | ✓ | ✓ |
 | **R-COPY-SMALL** With a small letter in the name behind TO there is no error 5, and the file is written over itself. A small file is as before then. | 4 | ✓ | ✗ 4: KDR COPY 26, KDR COPY 27, KDR COPY 28, KDR COPY 29 |
 | **R-COPY-OPEN** A name that fits an open file, on either side, is error 64 (File still open), and nothing changes. The name is compared as it was typed at OPEN, so a.txt is not A.TXT here. | 8 | ✓ | ✓ |
-| **R-COPY-NAME** A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second. An empty one, one with two dots, with nothing in front of the dot or with a wrong character is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch). This holds for both names. When no file fits the first it is error 53 (File not found). | 25 | ✓ | ✓ |
+| **R-COPY-NAME** A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second, and the rest is left out, but a dot behind more than eight characters is error 56. An empty one, one with two dots, with nothing in front of the dot, with a blank in front of a character of the same part or with one of `" + , / ; = [ ] \` is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch). This holds for both names. When no file fits the first it is error 53 (File not found). | 25 | ✓ | ✓ |
 | **R-COPY-FORM** Nothing behind the word is error 24 (Missing operand), other wrong forms are error 2 (Syntax error). | 10 | ✓ | ✓ |
-| **R-COPY-ORDER** First both names and the rest of the statement are checked, then whether a file fits, and last whether it is the same file. | 8 | ✓ | ✓ |
+| **R-COPY-ORDER** First the names are checked, each with whether it is open, then the rest of the statement, then whether a file fits, and last whether it is the same file. | 8 | ✓ | ✓ |
 
 <!-- RULES END -->
 

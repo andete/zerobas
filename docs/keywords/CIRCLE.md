@@ -39,7 +39,9 @@ Any optional argument can be skipped with an empty comma:
   the upper-right quarter; `0,3.14` the top half. If the end is smaller than
   the start, the arc runs through 0. A *negative* angle also draws a radius
   line from the centre to that end of the arc, so `-0.1,-1.57` draws a pie
-  slice.
+  slice. When that end is off the screen, the line goes to the nearest dot on the edge, as [`LINE`](LINE.md) does it.
+- **An angle is that of the round circle**, before the aspect flattens it: with aspect `.5`, 0.7854 ends the arc at the dot that
+  would be at 45 degrees on the circle ([measured](../../probes/basic/answers/circle_ends.out)).
 - **The angle limit is just above 2π.** An angle whose size is 6.283245 or
   more is `Illegal function call`; 6.28319 and everything near 2π below that
   boundary still draw. 
@@ -151,7 +153,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-CIRCLE-CIRCLE** The dots of an eighth are those of the midpoint method, in steps of half a dot: from x = 0, y = 2r and a sum of 0 on, each step adds 2x + 1 to the sum and 1 to x; if the sum is not below 0 then, 2y - 1 is taken off it and 1 off y. At every whole x with x/2 not past y/2 a dot is set at (x/2, y/2), a half rounded up, and at the seven places that mirror it. | 16 | ✓ | ✓ |
-| **R-CIRCLE-ASPECT** Below 1 the aspect makes the vertical distances from the centre shorter, from 1 on its inverse the horizontal ones. It counts in 256ths, cut, and the distance is rounded to the nearest dot. From 255/256 up to 1 nothing changes. | 14 | ✓ | ✓ |
+| **R-CIRCLE-ASPECT** Below 1 the aspect makes the vertical distances from the centre shorter, from 1 on its inverse the horizontal ones. It counts in 256ths, cut, and the distance is rounded to the nearest dot, a half away from the centre. From 255/256 up to 1 nothing changes. | 14 | ✓ | ✓ |
 | **R-CIRCLE-NEGATIVE** A radius below 0 is drawn without its sign bit: -32758 as 10. GXPOS keeps the number given. | 3 | ✓ | ✓ |
 | **R-CIRCLE-OFF** Dots outside the picture are left out, without an error. | 7 | ✓ | ✓ |
 
@@ -165,8 +167,8 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-CIRCLE-ARC** The dots are counted from the right, counterclockwise, 8 * E of them, where E is the radius * .707107, cut. An angle is rounded to six digits and times .159155 of the round, cut. The arc has the dots from the count of the start up to that of the end; if the end's is the smaller one, those that are not between the two. | 18 | ✓ | ✓ |
-| **R-CIRCLE-SPOKE** An angle below 0 counts without its sign, and a line goes from the centre to its dot. | 11 | ✓ | ✓ |
+| **R-CIRCLE-ARC** The dots are counted from the right, counterclockwise, 8 * E of them, where E is the radius * .707107, cut. An angle is rounded to six digits and times .159155 of the round, cut. The arc has the dots from the count of the start up to that of the end; if the end's is the smaller one, it goes on through 0. The two end dots belong to it. | 18 | ✓ | ✓ |
+| **R-CIRCLE-SPOKE** An angle below 0 counts without its sign, and a line goes from the centre to its dot, drawn as LINE does it: an end outside the picture goes to the nearest edge. | 11 | ✓ | ✓ |
 
 #### 4. The colours
 

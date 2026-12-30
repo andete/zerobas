@@ -497,8 +497,8 @@ def rules(kw):
     if kw == "FRE":
         return [
             Rule("R-FRE-NUMBER", "1. Free memory", "With any number between the brackets FRE gives the free memory, whatever the number is.", by("number"), ok),
-            Rule("R-FRE-POOL", "2. Free string space", "With any string it gives what is left of the string space. A string worked out by the program takes its length there, and is counted out again when "
-                 "no variable has it any more. A constant in the program takes nothing.", by("pool"), ok),
+            Rule("R-FRE-POOL", "2. Free string space", "With any string it gives what is left of the string space. A string worked out by the program takes its length there, and so does a copy, B$=A$. It is counted out again when "
+                 "no variable has it any more. A constant or a DATA text of the program takes nothing, and neither does a copy of it.", by("pool"), ok),
             Rule("R-FRE-STORE", "3. What things take", "A variable takes 3 bytes and its value: 2 for an integer, 3 for a string, 4 for a single, 8 for a double. An array takes 6 bytes, 2 for each dimension and its "
                  "elements; an open FOR 25; a DEF FN 11 and its parameters as variables.", by("store"), ok),
             Rule("R-FRE-OPEN", "4. An unfinished expression", "What the expression still has open takes memory while FRE is worked out: a bracket and a minus sign 6 bytes, a function 10, `+ - * /` 8 and the "

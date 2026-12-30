@@ -157,7 +157,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-PAINT-FILL** PAINT fills all dots that can be reached from (x,y) up, down, left and right without a dot of the border. In each row eight dots that share their colours and lie inside in full are all cleared, with the colour as the background and 0 as the foreground; others are set as PSET does it. | 12 | ✓ | ✓ |
+| **R-PAINT-FILL** PAINT fills all dots that can be reached from (x,y) up, down, left and right without a dot of the border; in the last column a dot may be left (see Details). In each row eight dots that share their colours and lie inside in full are all cleared, with the colour as the background and 0 as the foreground; others are set as PSET does it. | 12 | ✓ | ✓ |
 | **R-PAINT-BORDER** In SCREEN 2 the border is always the colour of the paint; another one is checked and has no effect. Lines in other colours are painted over. | 5 | ✓ | ✓ |
 | **R-PAINT-NOTHING** If the first dot has the border's colour nothing happens. | 3 | ✓ | ✓ |
 
@@ -179,7 +179,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-PAINT-NUMBER** A coordinate is -32768 to 32767, cut to a whole number, others are error 6; a string is error 13. The colour is 0 to 15, cut to a whole number: others are error 5, and from 32768 on error 6. The border is 0 to 255, in SCREEN 3 0 to 15. | 30 | ✓ | ✓ |
-| **R-PAINT-FORM** A comma with nothing behind it is error 24, other wrong forms are error 2. What stands behind the border gives its error when the area is filled. | 15 | ✓ | ✓ |
+| **R-PAINT-FORM** A comma with nothing behind it in the place of the colour or the border is error 24, other wrong forms are error 2. What stands behind the border, a comma too, gives its error when the area is filled. | 15 | ✓ | ✓ |
 | **R-PAINT-ORDER** The errors come from left to right; the place of the first dot is looked at last. | 7 | ✓ | ✓ |
 
 <!-- RULES END -->

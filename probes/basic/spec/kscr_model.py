@@ -352,7 +352,7 @@ RULES = {
         ("FORM", "2. What is too much", "It has no argument: anything behind it that does not go on with the expression is error 2, after the value is stored. So is CSRLIN as a statement or as a "
          "variable to store in; into a text variable is error 13.")],
     "POS": [
-        ("COLUMN", "1. The value", "POS(0) is the column the last PRINT or LOCATE left, from 0. CLS and SCREEN leave it as it is, a new WIDTH in a text mode makes it 0."),
+        ("COLUMN", "1. The value", "POS(0) is the column the last PRINT or LOCATE left, from 0; behind a full line it is 0. CLS and SCREEN leave it as it is, a new WIDTH in a text mode makes it 0."),
         ("ARGUMENT", "2. The argument", DUMMY), ("FORM", "3. What is missing or too much", CALL.format("POS"))],
     "LPOS": [
         ("COLUMN", "1. The value", "LPOS(0) is the number of characters sent to the printer since the last code 13, and 0 again after 255. Codes below 32 do not count, but a TAB counts as the spaces it "
@@ -370,14 +370,14 @@ RULES = {
         ("FORM", "2. What is too much", "Anything behind CLS is error 2, and the screen stays.")],
     "COLOR": [
         ("SET", "1. The three colours", "COLOR f,b,r keeps the text's colour in FORCLR ($F3E9), the background's in BAKCLR ($F3EA) and the border's in BDRCLR ($F3EB); one that is left out stays. ATRBYT ($F3F2) "
-         "gets the text's colour each time. In SCREEN 0 the screen shows f and b at once, in the other modes the border."),
+         "gets the text's colour each time. In SCREEN 0 and 1 the whole text gets f and b at once, in SCREEN 1 to 3 the border gets r; a picture in SCREEN 2 or 3 stays as it is."),
         ("NUMBER", "2. The numbers", NUMBER.format("Each argument", 15)),
         ("FORM", "3. What is missing or too much", "COLOR alone and a comma behind the background's place are error 24. A comma behind the text's place is allowed. Anything else behind one or two colours is "
          "error 2 and changes nothing; behind the third it is error 2 after the colours are set."),
         ("ORDER", "4. Which error", "Each argument is checked before the next one is worked out, and nothing is set before the last one is right: COLOR 99,1/0 is error 5.")],
     "SCREEN": [
         ("MODE", "1. The mode", "SCREEN n, 0 to 3, sets the mode in SCRMOD ($FCAF) and clears the screen, also when it is the mode there is. A text mode gets its own WIDTH and the cursor in the first column "
-         "of the first row; a drawing mode leaves both. POS(0), the colours and the function keys' setting stay."),
+         "of the first row; a drawing mode leaves both. POS(0) stays what it was until something is printed. The last point, the colours and the function keys' setting stay too."),
         ("OPTIONS", "2. The other arguments", "The second, 0 to 3, is the size of the sprites, bits 0 and 1 of video register 1, and stays with a new mode. The third is kept in CLIKSW ($F3DB), the fifth in "
          "NTMSXP ($F417). One that is left out stays."),
         ("NUMBER", "3. The numbers", "Each argument is cut to a whole number. The mode and the size are 0 to 3, the click and the printer 0 to 255, the cassette's speed 1 or 2; other numbers from -32768 to "

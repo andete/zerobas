@@ -121,7 +121,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-FRE-POOL** With any string it gives what is left of the string space. A string worked out by the program takes its length there, and is counted out again when no variable has it any more. A constant in the program takes nothing. | 13 | ✓ | ✓ |
+| **R-FRE-POOL** With any string it gives what is left of the string space. A string worked out by the program takes its length there, and so does a copy, B$=A$. It is counted out again when no variable has it any more. A constant or a DATA text of the program takes nothing, and neither does a copy of it. | 13 | ✓ | ✓ |
 
 #### 3. What things take
 

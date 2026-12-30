@@ -1,0 +1,26 @@
+- KILL with *
+ 0
+ 53
+ 53
+ 0
+ 53  0
+- too long
+ 0  0
+ 56
+ 53
+ 53
+ 0  0
+- ?
+ 53  0
+- NAME with *
+ 0  0
+ 53
+- blanks
+ 0  0  0  0  0
+ 56
+- a drive alone
+ 56
+ 56
+ 53
+- open for output
+ 0  0

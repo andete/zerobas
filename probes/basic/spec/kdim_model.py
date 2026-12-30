@@ -86,9 +86,9 @@ def rules(kw):
              by("CLEAR n sets the string space", "the string space at start-up", "a bare CLEAR keeps the size",
                 "moving the top keeps the size"), ok),
         Rule("R-CLEAR-ERRORS", "3. Errors", "Every argument is checked before anything changes, so a refused CLEAR leaves "
-             "the variables and the handler as they were -- in this order: a negative size is 5, past 32767 6, a top below "
-             "&H8000 5, more than the memory (or than the top leaves) 7, a string 13; then a third argument is 2; a "
-             "comma and no top is 24 (Missing operand), a comma and no size 2.",
+             "the variables and the handler as they were -- in this order: the size, a string 13, past 32767 6, "
+             "negative 5; the top, a string 13, nothing behind the comma 24 (Missing operand); something behind the last "
+             "argument 2; a top below &H8000 5; more than the memory (or than the top leaves) 7. A comma and no size is 2.",
              by("a negative size", "a size past 65535", "more string space than memory", "a string size",
                 "a top below &H8000", "a comma and no top", "a comma and no size", "a refused CLEAR changes nothing",
                 "CLEAR 32768", "CLEAR 40000", "CLEAR 65535", "a top that leaves no room",

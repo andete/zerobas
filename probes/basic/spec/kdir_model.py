@@ -299,10 +299,10 @@ def load(kw):
     return {who: [c for c in cs if c.kw == kw] for who, cs in kdir.load().items()}
 
 
-NAMES = "A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second. An empty one, one with two dots, with nothing in front of the dot or with a wrong character is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch)."
+NAMES = "A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second, and the rest is left out, but a dot behind more than eight characters is error 56. An empty one, one with two dots, with nothing in front of the dot, with a blank in front of a character of the same part or with one of `\" + , / ; = [ ] \\` is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch)."
 UNSEEN_FILES = "Hidden and system files are not seen."
 FORM = "Nothing behind the word is error 24 (Missing operand), other wrong forms are error 2 (Syntax error)."
-MANY = "A ? stands for any character or none, and * for all that is left of its part of the name."
+MANY = "A ? stands for any character, or for none behind the end of the name, and * for all that is left of its part of the name, whatever is written behind it."
 OPEN = "is error 64 (File still open), and nothing changes. The name is compared as it was typed at OPEN, so a.txt is not A.TXT here."
 LISTS = {
     "list": ("What it does", "It lists the files that fit the name, in the order of the directory. " + MANY + " Without a name, with a drive alone or with only blanks it lists all files. " + UNSEEN_FILES),
@@ -337,7 +337,7 @@ TEXT = {
         "open": ("Errors", "A name that fits an open file, on either side, " + OPEN),
         "name": ("Errors", NAMES + " This holds for both names. When no file fits the first it is error 53 (File not found)."),
         "form": ("Errors", FORM),
-        "order": ("Errors", "First both names and the rest of the statement are checked, then whether a file fits, and last whether it is the same file."),
+        "order": ("Errors", "First the names are checked, each with whether it is open, then the rest of the statement, then whether a file fits, and last whether it is the same file."),
     },
     "FILES": {**LISTS, "place": ("What it does", "The list starts on a new row when the cursor is not at the start of one. Each name takes thirteen columns: eight, a dot, three and a blank; without a second part there is a blank for the dot. A name goes to the next row when its twelve characters do not fit. The cursor stays behind the last one.")},
     "LFILES": {**LISTS, "place": ("What it does", "Each name goes to the printer on a line of its own, with a blank behind it. The first one goes on where the printer is. The statements behind it write to the screen again.")},

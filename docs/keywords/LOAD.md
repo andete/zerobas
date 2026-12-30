@@ -34,6 +34,7 @@ The file name is a string expression (`LOAD A$` works) and may carry a device:
   `Syntax error` (2), including `,S`, which belongs to [`BLOAD`](BLOAD.md).
 - **A truncated tokenised file is not an error.** Its bytes lie over the start of the old program, so what is behind the
   last one is what was in memory before.
+- **A text whose first line has no number** leaves no program: the old one is gone when `Direct statement in file` comes.
 - **Open files are closed**, once the file is found. With `,R` they stay open, so the next program can go on with
   them.
 - **No wildcards**: a `*` or `?` in the name is `Bad file name` (56).

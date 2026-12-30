@@ -496,7 +496,7 @@ by = kmem_model.by
 
 CHANNEL = "The channel is cut to a whole number. One above MAXFILES is error 52, #0 or one that is not open error 59, below 0 or above 255 error 5, below -32768 or above 32767 error 6, a string error 13."
 RECORD = "An integer below 0 stands for that number + 65536. Any other number below 0, and 4294967296 and up, is error 6. The rest is split in a multiple of 65536 and what is left, and the "\
-    "latter is rounded to six digits before its fraction goes: 1.9999999 is 2, 32767.9 is 32767, 32768.5 is 32769, 65535.1 is 0. Record 0 is error 5. A string is error 13. "
+    "latter is rounded to six digits. A fraction that is left then is cut off below 32768 and goes up above: 1.9999999 is 2, 32767.9 is 32767, 32768.1 is 32769, 65535.1 is 0. Record 0 is error 5. A string is error 13. "
 NAMES = {"pieces": "The pieces", "again": "The pieces", "lives": "The pieces", "place": "The text", "target": "The text", "record": "The record", "end": "The record", "longer": "The record",
          "length": "The record", "random": "The answer", "input": "The answer", "output": "The answer", "keeps": "The answer", "disk": "The answer"}
 FUNCTION = {

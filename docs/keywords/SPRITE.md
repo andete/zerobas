@@ -38,7 +38,7 @@ ON SPRITE GOSUB [<line number>]
 - **`n` is 0 to 255** in every sprite size; a fraction is truncated. The table has room for only 64 patterns of 32
   bytes: a higher `n` changes other video memory.
 - **`SCREEN` with a sprite size clears all patterns**; without one they stay.
-- **Writing needs a graphics screen:** in SCREEN 0 it is error 5. Reading is
+- **Writing works in SCREEN 1 to 3**; in SCREEN 0 it is error 5. Reading is
   allowed in every mode.
 
 ### `PUT SPRITE` — the position
@@ -58,7 +58,8 @@ ON SPRITE GOSUB [<line number>]
 - **`ON SPRITE GOSUB 500` arms the handler; `SPRITE ON` enables it.** Neither
   alone is enough.
 - **While two sprites overlap, the handler is called once per frame**, over
-  and over, not once per collision. It runs between statements.
+  and over, not once per collision. It runs between statements. While the handler runs it is not called again, and a `SPRITE OFF` in it
+  still holds after its `RETURN` ([measured](../../probes/basic/answers/sprite_trap.out)).
 - **`SPRITE STOP` after `SPRITE ON` remembers one collision** and calls the handler after the next `SPRITE ON`.
   Without `SPRITE ON` before it, a collision is not remembered.
 - **A collision after `SPRITE ON` waits for the handler** when `ON SPRITE GOSUB` comes later.
@@ -170,14 +171,14 @@ first column of results is the Philips VG-8020, the second zerobas.
 | **R-SPRITE-SET** SPRITE$(n)=x$ puts x$ in pattern n: 8 bytes, or 32 when SCREEN's size is 2 or 3. A shorter string is filled up with zeros, a longer one is cut. | 19 | ✓ | ✓ |
 | **R-SPRITE-GET** SPRITE$(n) always gives all 8 or 32 bytes, in every screen mode, SCREEN 0 too. | 14 | ✓ | ✓ |
 | **R-SPRITE-BEYOND** With 32 bytes the table holds 64 patterns. n goes on to 255 there: the bytes go to, and come from, the address that follows, and behind &H3FFF at 0 again, where SCREEN 2 has its own shapes. | 6 | ✓ | ✓ |
-| **R-SPRITE-SIZE** The size stays when SCREEN leaves it out, and the shapes too; SCREEN with a size clears them. Both put each plane's y at 209 and its pattern and colour at the plane's own number and COLOR's, and leave its x. | 12 | ✓ | ✓ |
+| **R-SPRITE-SIZE** The size stays when SCREEN leaves it out, and the shapes too; SCREEN with a size clears them. Both put each plane's y at 209, give plane n pattern n and COLOR's colour, and leave its x. | 12 | ✓ | ✓ |
 
 #### 2. The place
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-SPRITE-PLACE** PUT SPRITE n,(x,y) puts y and x, modulo 256, in the plane's four bytes. A negative x is stored as x+32, with bit 7 of the colour byte set; another x clears that bit. STEP counts from the last point. The place becomes the last point. | 31 | ✓ | ✓ |
-| **R-SPRITE-LEFT** What is left out stays. A comma with nothing behind it is error 24, after what stands before it is done. | 12 | ✓ | ✓ |
+| **R-SPRITE-LEFT** What is left out stays. A comma with nothing behind it is error 24, after what stands before it is done; one behind the pattern is error 2. | 12 | ✓ | ✓ |
 | **R-SPRITE-PATTERN** The pattern is 0 to 255, or 0 to 63 with 32 bytes: then four times the number is stored. | 7 | ✓ | ✓ |
 | **R-SPRITE-MODE** PUT SPRITE and SPRITE$(n)= are error 5 in SCREEN 0, before anything behind them is read. | 10 | ✓ | ✓ |
 
@@ -186,7 +187,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-SPRITE-STATE** SPRITE ON makes the trap's state in TRPTBL 1, OFF makes it 0, STOP adds 2. A collision adds 4 when it is ON, STOP behind ON included. ON leaves the 4 there. | 14 | ✓ | ✓ |
-| **R-SPRITE-EVENT** The handler of ON SPRITE GOSUB runs when the state is 5: every frame while the sprites touch, and later for a collision that came under STOP or before the trap had a line. After SPRITE ON one more statement runs first. | 15 | ✓ | ✓ |
+| **R-SPRITE-EVENT** The handler of ON SPRITE GOSUB runs when the state is 5: every frame while the sprites touch, but not until the handler's RETURN, and later for a collision that came under STOP or before the trap had a line. After SPRITE ON one more statement runs first. | 15 | ✓ | ✓ |
 
 #### 4. Errors
 

@@ -37,8 +37,9 @@ the `B` is a variable: a line in colour B.
   from the last point and the second from the first end: after `PSET(10,10)`,
   `LINE STEP(2,2)-STEP(3,3)` draws from (12,12) to (15,15).
 - **Direction does not matter.** `LINE(20,7)-(0,0)` draws exactly the pixels
-  `LINE(0,0)-(20,7)` draws.
-- **After `LINE`, the last point is the second point**, for boxes too.
+  `LINE(0,0)-(20,7)` draws. Only where dots of another colour stand in the same group of eight can the order count: a sloped line is
+  drawn from its upper end, a level one from the second point back ([measured](../../probes/basic/answers/drawing_order.out)).
+- **After `LINE`, the last point is the second point**, for boxes too. `CLS` and `SCREEN` leave it where it is.
 - **Off-screen ends are moved onto the screen edge, not cut off.** Each end
   point is first pulled to the nearest edge (x to 0–255, y to 0–191) and the
   line is drawn between the results, so a steep line running off the top
@@ -157,7 +158,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-LINE-LINE** The line has one dot for each step along its longer side. It is worked out from its upper end, so both directions give the same dots. A sum starts at half the longer side, cut to a whole number, and grows by the shorter side after each dot. When it reaches the longer side, that is taken off again and the line moves one to the side. | 38 | ✓ | ✓ |
+| **R-LINE-LINE** The line has one dot for each step along its longer side. It is worked out from its upper end, so both directions give the same dots. They are set from that end on, and those of a level line from the second point back. A sum starts at half the longer side, cut to a whole number, and grows by the shorter side after each dot. When it reaches the longer side, that is taken off again and the line moves one to the side. | 38 | ✓ | ✓ |
 | **R-LINE-PATH** Without a first point the line starts at the last point. A STEP counts from the point before it; the last point becomes the second one. | 7 | ✓ | ✓ |
 
 #### 2. Boxes
@@ -185,7 +186,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-LINE-NUMBER** A coordinate is -32768 to 32767, others are error 6; a string is error 13. The colour is 0 to 15, cut to a whole number: others are error 5, and from 32768 on error 6. | 24 | ✓ | ✓ |
-| **R-LINE-FORM** One comma with nothing behind it is error 24. Other wrong forms are error 2; an `@` is allowed in front of the first point only. Nothing is drawn, unless the wrong part stands behind BF. | 21 | ✓ | ✓ |
+| **R-LINE-FORM** A comma with nothing behind it in the colour's place is error 24. Other wrong forms are error 2, a comma behind the colour too; an `@` is allowed in front of the first point only. Nothing is drawn, unless the wrong part stands behind BF. | 21 | ✓ | ✓ |
 | **R-LINE-ORDER** The errors come from left to right: the points, the mode, the colour, its range, the letters. | 8 | ✓ | ✓ |
 
 <!-- RULES END -->

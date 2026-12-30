@@ -37,6 +37,8 @@ Both names are string expressions.
 - **Then the new name is checked**: if the old file exists, `NAME "HI.TXT"
   AS 5` is `Type mismatch` and `NAME "HI.TXT"` with no `AS` is `Syntax error`.
 - **Blanks may stand inside `AS`**: `NAME "A.TXT" A S "B.TXT"` works.
+- **`?` and `*` in the new name** take the old name's characters at that place: `NAME "AB.DAT" AS "X*.DAT"` gives `XB.DAT` ([measured](../../probes/basic/answers/file_names2.out)).
+- **A drive without a name is `Bad file name`** (error 56), in both places.
 - **The new name must be free**: renaming onto an existing file is
   `File already exists` (error 65). The name of a hidden or system file, of a directory and of the disk's label is taken too.
 
@@ -114,7 +116,7 @@ first column of results is the National CF-3300, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-NAME-ONE** NAME gives a file another name. It stays at its place in the directory, with its contents, date and attributes. Hidden and system files are not seen. | 15 | ✓ | ✓ |
-| **R-NAME-MANY** A ? stands for any character or none, and * for all that is left of its part of the name. Every file that fits gets a new name, one after the other. A ? or * in the new name takes the characters of the old one. The first new name that is there already ends it with error 65, and the files before it keep their new names. | 7 | ✓ | ✓ |
+| **R-NAME-MANY** A ? stands for any character, or for none behind the end of the name, and * for all that is left of its part of the name, whatever is written behind it. Every file that fits gets a new name, one after the other. A ? or * in the new name takes the characters of the old one. The first new name that is there already ends it with error 65, and the files before it keep their new names. | 7 | ✓ | ✓ |
 
 #### 2. Errors
 
@@ -122,7 +124,7 @@ first column of results is the National CF-3300, the second zerobas.
 |---|---|---|---|
 | **R-NAME-TAKEN** A new name that is there already is error 65 (File already exists), its own too, and that of a hidden or system file. | 4 | ✓ | ✓ |
 | **R-NAME-OPEN** An old name that fits an open file is error 64 (File still open), and nothing changes. The name is compared as it was typed at OPEN, so a.txt is not A.TXT here. This comes before everything behind the old name. | 7 | ✓ | ✓ |
-| **R-NAME-NAME** A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second. An empty one, one with two dots, with nothing in front of the dot or with a wrong character is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch). This holds for both names. The other drive in the new name is error 71 (Rename across disk). When no file fits the old name it is error 53 (File not found). | 26 | ✓ | ✓ |
+| **R-NAME-NAME** A name is at most eight characters, a dot and three more, in capitals or small letters; what is too long for the first part goes on in the second, and the rest is left out, but a dot behind more than eight characters is error 56. An empty one, one with two dots, with nothing in front of the dot, with a blank in front of a character of the same part or with one of `" + , / ; = [ ] \` is error 56 (Bad file name). A drive that is not there is error 62 (Bad drive name), and so are CRT:, LPT: and GRP:. A number is error 13 (Type mismatch). This holds for both names. The other drive in the new name is error 71 (Rename across disk). When no file fits the old name it is error 53 (File not found). | 26 | ✓ | ✓ |
 | **R-NAME-FORM** Nothing behind the word is error 24 (Missing operand), other wrong forms are error 2 (Syntax error). What is wrong behind the new name is found when the files have their new names. | 11 | ✓ | ✓ |
 | **R-NAME-ORDER** First the old name is checked, then whether a file fits it, then AS and the new name, then whether that is free, and last the rest of the statement. | 8 | ✓ | ✓ |
 

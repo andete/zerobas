@@ -35,6 +35,7 @@ device (`"A:X.BAS"`, `"CAS:X"`).
   disk is refused with `Bad file mode` (error 61) and nothing is merged.
 - **The merged lines land exactly as typed lines would**: they go through the same tokeniser. The first one closes every open file, as a typed line does.
 - **A line without a line number** stops it with `Direct statement in file` (57), which no `ON ERROR` sees; the lines before it stay.
+- **A number alone whose line does not exist** stops it with `Undefined line number` (8), and the lines behind it are not read.
 - **On cassette** the tape is searched by name, and only ASCII files count; a
   tokenised or binary file of the same name is stepped over silently. The
   search prints `Skip :` and `Found:` rows, as `LOAD "CAS:"` does. Ctrl-STOP
@@ -123,7 +124,7 @@ first column of results is the National CF-3300, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-MERGE-LINES** MERGE reads a text file, and each line goes in as a typed one does: a new number adds a line, a number that is there replaces it, and a number alone takes the line away. The lines are read as LOAD reads them. | 15 | ✓ | ✓ |
+| **R-MERGE-LINES** MERGE reads a text file, and each line goes in as a typed one does: a new number adds a line, a number that is there replaces it, and a number alone takes the line away; if there is no such line it ends with error 8 (Undefined line number). The lines are read as LOAD reads them. | 15 | ✓ | ✓ |
 | **R-MERGE-ENDS** It ends the program or the typed line. The first line that goes in clears the variables; a file without lines leaves them. | 6 | ✓ | ✓ |
 | **R-MERGE-KIND** A file that starts with &HFF is error 61 (Bad file mode), and nothing changes. A line without a number ends it with error 57 (Direct statement in file), and the lines before it stay. | 6 | ✓ | ✓ |
 | **R-MERGE-CHANNELS** The first line that goes in closes all open files. A file that is open itself is error 54 (File already open). | 5 | ✓ | ✓ |
@@ -132,7 +133,7 @@ first column of results is the National CF-3300, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-MERGE-NAME** The name follows the rules of OPEN. An empty one and one with * or ? are error 56 (Bad file name), a drive that is not there is error 62 (Bad drive name), a number is error 13 (Type mismatch). CRT: and GRP: are error 56 too. A file that is not there is error 53 (File not found). | 11 | ✓ | ✓ |
+| **R-MERGE-NAME** The name follows the rules of OPEN. An empty one and one with * or ? are error 56 (Bad file name), a drive that is not there is error 62 (Bad drive name), a number is error 13 (Type mismatch). CRT:, LPT: and GRP: are error 56 too. A file that is not there is error 53 (File not found). | 11 | ✓ | ✓ |
 | **R-MERGE-FORM** Nothing behind the word is error 24 (Missing operand). Other wrong forms are error 2 (Syntax error), also a comma with nothing behind it. MERGE has no options. | 11 | ✓ | ✓ |
 | **R-MERGE-ORDER** First the name is checked, then the rest of the statement, and last whether the file is there. | 5 | ✓ | ✓ |
 

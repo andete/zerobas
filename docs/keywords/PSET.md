@@ -163,7 +163,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-PSET-NUMBER** A coordinate is -32768 to 32767, others are error 6; a string is error 13. The colour is 0 to 15, cut to a whole number: others are error 5, and from 32768 on error 6. | 32 | ✓ | ✓ |
-| **R-PSET-FORM** A comma with nothing behind it is error 24. Any other wrong form is error 2, `@` in front of the pair too. With something behind the colour the dot is set first. | 16 | ✓ | ✓ |
+| **R-PSET-FORM** A comma with nothing behind it in the colour's place is error 24. Any other wrong form is error 2, `@` in front of the pair too. With something behind the colour, a comma too, the dot is set first. | 16 | ✓ | ✓ |
 | **R-PSET-ORDER** The errors come from left to right: x, y, the mode, the colour, its range. | 8 | ✓ | ✓ |
 
 <!-- RULES END -->

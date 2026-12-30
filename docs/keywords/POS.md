@@ -32,9 +32,10 @@ The parentheses and one argument are required.
   `PRINT "AB";"[";POS(0)` it is 3, because `AB[` has already been printed by
   then.
 - **It follows `LOCATE`.** After `LOCATE 9,3` it is 9.
+- **Control characters count as the cursor moves**: after `CHR$(13)` it is 0, after `CHR$(29)` one less, after `CHR$(9)` the next multiple of 8 ([measured](../../probes/basic/answers/text_columns.out)).
 - **`CLS` and `SCREEN` do not reset it.** They put the cursor in the top left
   corner, but `POS(0)` still gives the column the last `PRINT` left: after
-  `LOCATE 10,5:PRINT "AB";:CLS`, `POS(0)` is 12 and `CSRLIN` 0. A new
+  `LOCATE 10,5:PRINT "AB";:CLS`, `POS(0)` is 12 and `CSRLIN` 0. The next character that is printed makes it the cursor's column again. A new
   `WIDTH` in a text mode does reset it to 0. It is also why the `Ok` that follows such a program comes on
   the second row, after an empty one.
 - **Errors:**
@@ -103,7 +104,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-POS-COLUMN** POS(0) is the column the last PRINT or LOCATE left, from 0. CLS and SCREEN leave it as it is, a new WIDTH in a text mode makes it 0. | 15 | ✓ | ✓ |
+| **R-POS-COLUMN** POS(0) is the column the last PRINT or LOCATE left, from 0; behind a full line it is 0. CLS and SCREEN leave it as it is, a new WIDTH in a text mode makes it 0. | 15 | ✓ | ✓ |
 
 #### 2. The argument
 

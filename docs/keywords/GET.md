@@ -32,14 +32,14 @@ The `#` may be left out. The file must have been opened for random access:
   the end. One that starts at or past the end is `Input past end` (error 55).
 - **A record number with a fraction** loses it: 2.7 is record 2, 1.99 is
   record 1. The number is first rounded to six digits, so 1.9999999 is
-  record 2, 32767.9 is record 32767 and 32768.5 is record 32769.
+  record 2 and 32767.9 is record 32767. Above 32767 a fraction goes up instead: 40000.1 is record 40001 ([measured](../../probes/basic/answers/file_fractions.out)).
 - **A negative whole number (an integer) counts back from 65536**, as for
   [`PUT`](PUT.md): `GET #1,-2` reads record 65534. Any other number below 0,
-  such as `-1.5` or `-1!`, is `Overflow`.
+  such as `-1.5`, `-1!` or a variable that is not an integer, is `Overflow`.
 - **`LOC(1)` is the record number of the last `GET` or `PUT`** on the channel,
   and 0 straight after `OPEN`. It is never negative. A `GET` or `PUT` that
   fails leaves it one below the record it asked for: after `PUT #1,5`,
-  `GET #1,9` is `Input past end` and `LOC(1)` is 8.
+  `GET #1,9` is `Input past end` and `LOC(1)` is 8. When the number itself is refused (0, a string, too large) `LOC` stays as it was ([measured](../../probes/basic/answers/file_records2.out)).
 - **Without a record number** `GET` reads the record after the last one read
   or written on that channel (`LOC` + 1): the first bare `GET` after `OPEN`
   reads record 1. After a refused `GET` it asks for that same record again.
@@ -143,7 +143,7 @@ first column of results is the National CF-3300, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-GET-MODE** A file that is not open for random access is error 61, the screen and the printer error 58. | 6 | ✓ | ✓ |
-| **R-GET-NUMBER** The channel is cut to a whole number. One above MAXFILES is error 52, #0 or one that is not open error 59, below 0 or above 255 error 5, below -32768 or above 32767 error 6, a string error 13. An integer below 0 stands for that number + 65536. Any other number below 0, and 4294967296 and up, is error 6. The rest is split in a multiple of 65536 and what is left, and the latter is rounded to six digits before its fraction goes: 1.9999999 is 2, 32767.9 is 32767, 32768.5 is 32769, 65535.1 is 0. Record 0 is error 5. A string is error 13.  | 58 | ✓ | ✓ |
+| **R-GET-NUMBER** The channel is cut to a whole number. One above MAXFILES is error 52, #0 or one that is not open error 59, below 0 or above 255 error 5, below -32768 or above 32767 error 6, a string error 13. An integer below 0 stands for that number + 65536. Any other number below 0, and 4294967296 and up, is error 6. The rest is split in a multiple of 65536 and what is left, and the latter is rounded to six digits. A fraction that is left then is cut off below 32768 and goes up above: 1.9999999 is 2, 32767.9 is 32767, 32768.1 is 32769, 65535.1 is 0. Record 0 is error 5. A string is error 13.  | 58 | ✓ | ✓ |
 | **R-GET-FORM** Nothing behind GET, #, or the comma is error 24, other wrong forms are error 2. What stands behind the end gives its error after a record that was named is read; a bare GET reads nothing then. | 14 | ✓ | ✓ |
 | **R-GET-ORDER** The channel and its mode are checked before the record's number is worked out. | 6 | ✓ | ✓ |
 

@@ -144,7 +144,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-USR-DEFINE** The address is a number from -32768 to 65535, a negative one counting down from 65536, cut to a whole number; outside that is error 6, a string error 13. A slot that was never set gives error 5 at the call. CLEAR keeps the slots. | 18 | ✓ | ✓ |
+| **R-USR-DEFINE** The address is a number from -32768 to 65535, a negative one counting down from 65536, cut to a whole number, but up from 32768 on; outside that is error 6, a string error 13. A slot that was never set gives error 5 at the call. CLEAR keeps the slots. | 18 | ✓ | ✓ |
 
 #### 6. What is missing or too much
 
