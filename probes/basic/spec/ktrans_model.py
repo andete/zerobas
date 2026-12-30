@@ -634,7 +634,8 @@ def rules(fn):
                  "When COS's reduced angle is a whole or a half turn (COS(x) is the 2-pi-digit zero, COS's page) TAN "
                  "is error 6 (Overflow): every x from 6.3E13 up (7E13, 1E14, 1E38, 9.99999E62, the negatives too), "
                  "and below it where p has 13 integer digits and the fraction digit 3 or 8 (TAN(7E12), "
-                 "TAN(1.2E13), TAN(1.7E13); TAN(1.3E13) is 1.6180339887499).",
+                 "TAN(1.2E13), TAN(1.7E13); TAN(1.3E13) is 1.6180339887499), and where p rounds to exactly a quarter "
+                 "over a whole turn or half turn (TAN(7.8539816339745), TAN(10.995574287564)).",
                  _sel(lambda c, w: w == ("err", 6)), _ok),
             Rule("R-TAN-ZERO", sec,
                  "Otherwise, when SIN's is (SIN(x) the 2-pi-digit zero), TAN is that zero too: 00 62 83 18 53 07 17 "
@@ -678,7 +679,7 @@ def rules(fn):
                     lambda c: _ok(c) and (c.src != "FY" or c.arg == ZERO8)))
     if fn in USE_WHAT:
         out.append(Rule(f"R-{tag}-USE", sec,
-                        f"{USE_WHAT[fn]} is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's "
+                        f"{USE_WHAT[fn]} is an ordinary zero to the rest of BASIC (each the same machine's "
                         f"own zero): PRINT's number format (STR$) gives \" 0\", it equals 0 and is not below 0, plus 1 "
                         f"is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated "
                         f"it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable "

@@ -11,8 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 ## Summary
 
 `ATN(x)` returns the angle, in **radians**, whose tangent is `x`. The answer lies between −π/2 and π/2 and has 14
-significant digits. It is the inverse of [`TAN`](TAN.md), and `4*ATN(1)` gives π. One odd input differs visibly: `PRINT
-ATN(x)` of a single whose bytes were POKEd to a signed zero (`80 ...`) prints 0 there and `-.` here.
+significant digits. It is the inverse of [`TAN`](TAN.md), and `4*ATN(1)` gives π.
 
 ## Syntax
 
@@ -31,6 +30,7 @@ One argument, always.
 - **No argument, two arguments, no parentheses or a missing `)`** —
   `ATN()`, `ATN(1,1)`, `PRINT ATN`, `ATN(1` — are all `Syntax error`
   (error 2).
+- **The order of the checks:** the argument's own error, then the `)`, then the value and the type. `ATN(1/0` is `Division by zero`; `ATN("A"` is `Syntax error` ([measured](../../probes/basic/answers/mathorder.bas)).
 
 | you write | you get |
 |---|---|
@@ -113,7 +113,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | **R-ATN-NEAR** Any other argument gives a DOUBLE within 3 units of the 14th significant digit of atan x (between -pi/2 and pi/2): ATN(1) .78539816339745, ATN(1E-63) 1E-63, ATN(1E13) 1.5707963267948, ATN(1E38) 1.5707963267949. Measured worst 2.7 units (ATN(1.0471975511966#)). | 302 | ✓ | ✓ |
 | **R-ATN-ODD** ATN(-x) is ATN(x) with the sign bit flipped (every x measured with its negation). | 65 | ✓ | ✓ |
 | **R-ATN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
-| **R-ATN-USE** The zero ATN gives for a signed zero single (80 10 00 00: 00 10 00 00 00 00 00 00) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 10 00 00). | 8 | ✓ | ✓ |
+| **R-ATN-USE** The zero ATN gives for a signed zero single (80 10 00 00: 00 10 00 00 00 00 00 00) is an ordinary zero to the rest of BASIC (each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 10 00 00). | 8 | ✓ | ✓ |
 | **R-ATN-NESTED** ATN(ATN(.5)) is ATN of the double that ATN(.5) returns (the KTR TS1 row): what the rules above say for that double. | 1 | ✓ | ✓ |
 
 #### 2. ATN(x): forms, errors and assignment

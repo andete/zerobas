@@ -26,12 +26,13 @@ One argument, always.
 - **`TAN(0)` is 0**, and the result is always double precision. `PRINT` shows 0 and it equals 0; only its bytes are not eight zeros.
 - **A huge angle can be `Overflow`.** Where the angle in turns has 13 integer digits (x from about 6.3E12) only one
   fraction digit is left; `TAN(7E12)`, `TAN(1.2E13)` and every `TAN(x)` from 6.3E13 up are error 6, while `TAN(1.3E13)` is 1.6180339887499.
-- **Close to a right angle the answer is huge, not an error.** At `π/2`
-  itself the tangent is infinite, but no 14-digit number is exactly `π/2`, so the answer is a very large number: `TAN(1.5707963267949)` is −15915494309189.
+- **Close to a right angle the answer is huge, or `Overflow`.** No 14-digit number is exactly π/2, and `TAN(1.5707963267949)` is −15915494309189. For 5π/2 and 7π/2 the angle in turns
+  rounds to exactly 1.25 and 1.75: `TAN(7.8539816339745)` and `TAN(10.995574287564)` are error 6, and their `COS` is 0.
 - **A string argument** (`TAN("A")`) is `Type mismatch` (error 13).
 - **No argument, two arguments, no parentheses or a missing `)`** —
   `TAN()`, `TAN(1,1)`, `PRINT TAN`, `TAN(1` — are all `Syntax error`
   (error 2).
+- **The order of the checks:** the argument's own error, then the `)`, then the value and the type. `TAN(1/0` is `Division by zero`; `TAN("A"` is `Syntax error` ([measured](../../probes/basic/answers/mathorder.bas)).
 
 | you write | you get |
 |---|---|
@@ -88,10 +89,7 @@ The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 - Direct mode: every case ran inside a program.
 - An argument's own error was measured with one kind (`1/0`, error 11).
-- The reduction is a black-box model fitted to the measured results (544 nonzero SIN / COS values within 1.95
-  units). Its two roundings are separated by measured ties (p half up: SIN(9.5), SIN(.75); 1/4 - p half down:
-  COS(1.2E13), COS(1.1E13); controls), but no intermediate is observed directly: a reduction that keeps a guard digit
-  and agrees with these on every tie measured is not excluded.
+- How the angle is brought back to one turn on the inside. The rules below give the result for every angle measured; a calculation that keeps one more digit and rounds the same is possible.
 - A result inside a larger expression other than the measured `+1`, `*1E10`, negation, `=0` and `<0`; and a
   NONZERO result assigned to a single or an integer (only the zero, and TAN(1.3E13) to a single, were measured).
 
@@ -111,13 +109,13 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-TAN-POLE** When COS's reduced angle is a whole or a half turn (COS(x) is the 2-pi-digit zero, COS's page) TAN is error 6 (Overflow): every x from 6.3E13 up (7E13, 1E14, 1E38, 9.99999E62, the negatives too), and below it where p has 13 integer digits and the fraction digit 3 or 8 (TAN(7E12), TAN(1.2E13), TAN(1.7E13); TAN(1.3E13) is 1.6180339887499). | 22 | ✓ | ✓ |
+| **R-TAN-POLE** When COS's reduced angle is a whole or a half turn (COS(x) is the 2-pi-digit zero, COS's page) TAN is error 6 (Overflow): every x from 6.3E13 up (7E13, 1E14, 1E38, 9.99999E62, the negatives too), and below it where p has 13 integer digits and the fraction digit 3 or 8 (TAN(7E12), TAN(1.2E13), TAN(1.7E13); TAN(1.3E13) is 1.6180339887499), and where p rounds to exactly a quarter over a whole turn or half turn (TAN(7.8539816339745), TAN(10.995574287564)). | 22 | ✓ | ✓ |
 | **R-TAN-ZERO** Otherwise, when SIN's is (SIN(x) the 2-pi-digit zero), TAN is that zero too: 00 62 83 18 53 07 17 96 -- TAN(0), TAN(6.28318E-64), TAN(3.1415926535897#), TAN(1E13), TAN(1.5E13), TAN(3E13). | 30 | ✓ | ✓ |
 | **R-TAN-NEAR** Otherwise a DOUBLE within 6 units of the 14th significant digit of sin(2 pi f) / sin(2 pi g) -- the reduced angles of SIN and COS (their pages): TAN(1.5707963267949#) is -15915494309189 (g is -1E-14 turns), TAN(1) 1.5574077246549. Measured worst 5.2 units (TAN(4.71239!)). | 260 | ✓ | ✓ |
 | **R-TAN-OWN** And within 3 units of SIN(x) / COS(x) as the same machine computes them (the case's SIN and COS rows): the quotient of the two, not always rounded correctly (measured worst 2.8, TAN(12345%)). | 249 | ✓ | ✓ |
 | **R-TAN-ODD** TAN(-x) is TAN(x) with the sign bit flipped (a zero the same bytes, an error the same error). | 65 | ✓ | ✓ |
 | **R-TAN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
-| **R-TAN-USE** The 2-pi-digit zero (TAN(1E13)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). TAN(1.3E13) in a single is 1.61803 (41 16 18 03), the double rounded the same way. | 9 | ✓ | ✓ |
+| **R-TAN-USE** The 2-pi-digit zero (TAN(1E13)) is an ordinary zero to the rest of BASIC (each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). TAN(1.3E13) in a single is 1.61803 (41 16 18 03), the double rounded the same way. | 9 | ✓ | ✓ |
 | **R-TAN-NESTED** TAN(TAN(.5)) is TAN of the double that TAN(.5) returns (the KTR TS1 row): what the rules above say for that double. | 1 | ✓ | ✓ |
 
 #### 2. TAN(x): forms, errors and assignment

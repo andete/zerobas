@@ -32,6 +32,7 @@ One argument, always.
 - **No argument, two arguments, no parentheses or a missing `)`** —
   `COS()`, `COS(1,1)`, `PRINT COS`, `COS(1` — are all `Syntax error`
   (error 2).
+- **The order of the checks:** the argument's own error, then the `)`, then the value and the type. `COS(1/0` is `Division by zero`; `COS("A"` is `Syntax error` ([measured](../../probes/basic/answers/mathorder.bas)).
 
 | you write | you get |
 |---|---|
@@ -83,10 +84,7 @@ The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 - Direct mode: every case ran inside a program.
 - An argument's own error was measured with one kind (`1/0`, error 11).
-- The reduction is a black-box model fitted to the measured results (544 nonzero SIN / COS values within 1.95
-  units). Its two roundings are separated by measured ties (p half up: SIN(9.5), SIN(.75); 1/4 - p half down:
-  COS(1.2E13), COS(1.1E13); controls), but no intermediate is observed directly: a reduction that keeps a guard digit
-  and agrees with these on every tie measured is not excluded.
+- How the angle is brought back to one turn on the inside. The rules below give the result for every angle measured; a calculation that keeps one more digit and rounds the same is possible.
 - A result inside a larger expression other than the measured `+1`, `*1E10`, negation, `=0` and `<0`; and a
   NONZERO result assigned to a single or an integer (only the zero, and TAN(1.3E13) to a single, were measured).
 
@@ -111,7 +109,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | **R-COS-NEAR** Otherwise a double within 2 units of the 14th significant digit of sin(2 pi g) -- the sine of the REDUCED angle, not cos(x): COS(1.5707963267949#) is -6.2831853071796E-14 (g = -1E-14), COS(4.71239!) 1.0196154567834E-06, COS(1.1E13) .58778525229247 (1/4 - p = -1750704374010.65 rounds to .6, g = -.6). Measured worst 1.95 units (COS(.2!)). | 280 | ✓ | ✓ |
 | **R-COS-EVEN** COS(-x) is COS(x), byte for byte (every x measured with its negation). | 65 | ✓ | ✓ |
 | **R-COS-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
-| **R-COS-USE** The 2-pi-digit zero (COS(7E13)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✓ |
+| **R-COS-USE** The 2-pi-digit zero (COS(7E13)) is an ordinary zero to the rest of BASIC (each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✓ |
 | **R-COS-NESTED** COS(COS(.5)) is COS of the double that COS(.5) returns (the KTR TS1 row): what the rules above say for that double. | 1 | ✓ | ✓ |
 
 #### 2. COS(x): forms, errors and assignment

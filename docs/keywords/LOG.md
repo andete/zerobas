@@ -31,6 +31,7 @@ One argument, always. For a logarithm in another base, divide:
 - **No argument, two arguments, no parentheses or a missing `)`** —
   `LOG()`, `LOG(1,2)`, `PRINT LOG`, `LOG(1` — are all `Syntax error`
   (error 2).
+- **The order of the checks:** the argument's own error, then the `)`, then the value and the type. `LOG(1/0` is `Division by zero`; `LOG("A"` and `LOG(0,2)` are `Syntax error` ([measured](../../probes/basic/answers/mathorder.bas)).
 
 | you write | you get |
 |---|---|
@@ -88,8 +89,7 @@ The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 - Direct mode: every case ran inside a program.
 - An argument's own error was measured with one kind (`1/0`, error 11).
 - LOG's result assigned to a single or an integer, or used inside a larger expression (only `R=LOG(x)` and
-  `USR(LOG(x))` were measured). LOG's one zero result, LOG(1), is the canonical 8 zero bytes, so the non-canonical
-  zeros the other pages measure in use (KTR FY) do not arise here.
+  `USR(LOG(x))` were measured).
 
 ## How it was measured
 

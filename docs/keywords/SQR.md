@@ -41,9 +41,7 @@ One argument, always.
 - **No argument, two arguments, no parentheses or a missing `)`** —
   `SQR()`, `SQR(1,2)`, `PRINT SQR`, `SQR(5` — are all `Syntax error`
   (error 2).
-- **The argument is worked out first, the `)` checked next, the type last.**
-  `SQR(1/0` (no `)`) is `Division by zero` (error 11), but `SQR("A"` and
-  `SQR("A",2)` are `Syntax error`.
+- **The order of the checks:** the argument's own error, then the `)`, then the value and the type. `SQR(1/0` is `Division by zero`; `SQR("A"` and `SQR(-1` are `Syntax error` ([measured](../../probes/basic/answers/mathorder.bas)).
 
 | you write | you get |
 |---|---|

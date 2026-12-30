@@ -29,8 +29,6 @@ One argument, always.
   across exactly.
 - **What follows is calculated in double precision.** `CDBL(1)/3` gives
   fourteen digits.
-- **It sidesteps the integer edge**: `-CDBL(-32768)` is 32768, where the
-  integer −32768 has no positive partner.
 - **There is no range error**: `CDBL(1E38)` raises nothing.
 - **A string argument** is `Type mismatch`.
 - **No argument, or two** (`CDBL()`, `CDBL(1,1)`) is `Syntax error`.

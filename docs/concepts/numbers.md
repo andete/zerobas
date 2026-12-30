@@ -20,9 +20,7 @@ calculation with a fraction in it is done in double precision. Integers
 truncate, single precision rounds: `A%=1.7` stores 1, `A!=1234567` stores
 1234570.
 
-zerobas follows the Philips VG-8020 in all of this. Where it does not, it is
-because zerobas computes the correctly rounded last digit and the reference
-does not; those differences are listed below.
+zerobas follows the Philips VG-8020 in all of this. Where it does not, it is in the last digits, where zerobas is mostly the more exact one; those differences are listed below.
 
 ## How it works
 
@@ -96,8 +94,7 @@ excluded, trailing zeros included):
   99999999999999.
 - **Overflow** (error 6) is decided from the operands' exponents before
   normalising, their sum for `*` and their difference for `/`: `2E62*4` is
-  `Overflow` although 8E62 would fit. A result too
-  small to hold becomes 0 without an error.
+  `Overflow` although 8E62 would fit. A result too small to hold becomes 0 without an error. A power is different: `10^-70.5` and `2^-300` are `Overflow` (see [`EXP`](../keywords/EXP.md)).
 - **Division by zero** (error 11) for `/`, `\` and `MOD` at every precision,
   and for `0^-1`. A numeric error stops the statement: `PRINT "[";1/0;"]"`
   prints the `[`, then the error.
@@ -174,9 +171,8 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_numbers.o
 - **Division: the last digit.** zerobas rounds it correctly. The VG-8020 is often one or more too low in the 14th digit: `2/1.4142135623731` ends in 731 here and
   in 729 there. A negative power is a division too, on both, so `.5^-23` prints `8388608.0000001` here and `8388608` there: the divisor `.5^23` is already
   rounded to 14 digits. Of 191 powers that differ, zerobas is nearer to the true value in 182 ([list](../../evidence/powneg_measure.out)).
-- **The last digits of functions.** [`SQR`](../keywords/SQR.md) is correctly rounded. [`EXP`](../keywords/EXP.md) and [`LOG`](../keywords/LOG.md) are at most two
-  units off in the last digit, where the VG-8020 is up to 330 units off (`EXP(-50)`). [`SIN`](../keywords/SIN.md), [`COS`](../keywords/COS.md),
-  [`TAN`](../keywords/TAN.md) and [`ATN`](../keywords/ATN.md) differ by a digit or two.
+- **The last digits of functions.** [`SQR`](../keywords/SQR.md) is correctly rounded. [`EXP`](../keywords/EXP.md) is within 3 units of the last digit, where the VG-8020 can be thousands off (`EXP(-2)` has nine good digits there). In [`LOG`](../keywords/LOG.md), [`SIN`](../keywords/SIN.md),
+  [`COS`](../keywords/COS.md), [`TAN`](../keywords/TAN.md) and [`ATN`](../keywords/ATN.md) both are a few units off, and not always the same ones.
 - **Digits that are none.** Bytes poked into a variable can hold digits from A to F. What a product makes of them differs
   ([`badbcd_probe.out`](../../evidence/badbcd_probe.out)).
 

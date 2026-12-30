@@ -34,6 +34,7 @@ first (multiply by π/180).
 - **No argument, two arguments, no parentheses or a missing `)`** —
   `SIN()`, `SIN(1,1)`, `PRINT SIN`, `SIN(1` — are all `Syntax error`
   (error 2).
+- **The order of the checks:** the argument's own error, then the `)`, then the value and the type. `SIN(1/0` is `Division by zero`; `SIN("A"` is `Syntax error` ([measured](../../probes/basic/answers/mathorder.bas)).
 
 | you write | you get |
 |---|---|
@@ -88,10 +89,7 @@ The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 - Direct mode: every case ran inside a program.
 - An argument's own error was measured with one kind (`1/0`, error 11).
-- The reduction is a black-box model fitted to the measured results (544 nonzero SIN / COS values within 1.95
-  units). Its two roundings are separated by measured ties (p half up: SIN(9.5), SIN(.75); 1/4 - p half down:
-  COS(1.2E13), COS(1.1E13); controls), but no intermediate is observed directly: a reduction that keeps a guard digit
-  and agrees with these on every tie measured is not excluded.
+- How the angle is brought back to one turn on the inside. The rules below give the result for every angle measured; a calculation that keeps one more digit and rounds the same is possible.
 - A result inside a larger expression other than the measured `+1`, `*1E10`, negation, `=0` and `<0`; and a
   NONZERO result assigned to a single or an integer (only the zero, and TAN(1.3E13) to a single, were measured).
 
@@ -115,7 +113,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | **R-SIN-NEAR** Otherwise a double within 2 units of the 14th significant digit of sin(2 pi f) -- the sine of the REDUCED angle, not sin(x): SIN(1000) is .82687954054849 (the reduced target .8268795405485..., sin(1000) is .8268795405320...), SIN(3.1415926535898#) -1.2566370614359E-13 (f = -2E-14 turns from a half turn), SIN(1E12) -.58778525229247 (f = .9). Measured worst 1.86 units (SIN(1D11)). | 264 | ✓ | ✓ |
 | **R-SIN-ODD** SIN(-x) is SIN(x) with the sign bit flipped -- byte for byte, the zero's bytes the same (every x measured with its negation). | 65 | ✓ | ✓ |
 | **R-SIN-ODDBYTES** On a non-canonical single (exponent byte 0 or &H80, digit bytes 10 00 00 or 12 34 56) it gives what the rules above say for a zero argument. | 4 | ✓ | ✓ |
-| **R-SIN-USE** The 2-pi-digit zero (SIN(0)) is an ordinary zero to the rest of BASIC (KTR FY, each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✓ |
+| **R-SIN-USE** The 2-pi-digit zero (SIN(0)) is an ordinary zero to the rest of BASIC (each the same machine's own zero): PRINT's number format (STR$) gives " 0", it equals 0 and is not below 0, plus 1 is exactly the double 1, and an integer variable takes it as 0; but times 1E10 and negated it comes back with the SAME bytes (exponent byte 0, no sign bit), and a single variable keeps exponent byte 0 and the digits rounded half up to 6 (00 62 83 19). | 8 | ✓ | ✓ |
 | **R-SIN-NESTED** SIN(SIN(.5)) is SIN of the double that SIN(.5) returns (the KTR TS1 row): what the rules above say for that double. | 1 | ✓ | ✓ |
 
 #### 2. SIN(x): forms, errors and assignment

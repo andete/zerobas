@@ -37,7 +37,7 @@ One argument, always.
 - **Below 1 (and not negative) the result is a zero that keeps the
   argument's digits** in its bytes, as for [`FIX`](FIX.md): `INT(.5)` is 0 to
   arithmetic, comparisons, `SGN` and `STR$` (`INT(.5)+1` is 1, `INT(.5)=0` is
-  true, `STR$(INT(.5))` is " 0"), visible only through `VARPTR` or `USR`.
+  true, `STR$(INT(.5))` is " 0"), visible only through `VARPTR`, `USR`, `MKS$` or `MKD$`.
 - **No range errors.** `INT(-1E38)` is -1E38. Stored in an
   integer variable the result must fit: `T%=INT(-32768.5)` is `Overflow`
   (error 6), `T%=INT(-.5)` is -1.

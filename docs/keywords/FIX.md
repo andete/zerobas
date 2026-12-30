@@ -32,7 +32,7 @@ One argument, always.
 - **A result below 1 in size is a zero that keeps the argument's digits** in
   its bytes: `FIX(.5)` is exponent byte 0, then the digits 50 00 00 -- 0 to
   arithmetic, comparisons, `SGN` and `STR$` (`FIX(.5)+1` is 1, `FIX(.5)=0` is
-  true, `FIX(-.5)<0` false, `STR$(FIX(.5))` " 0"), visible only through `VARPTR` or `USR`. Use [`CINT`](CINT.md) when you need the 16-bit integer type; stored in an integer
+  true, `FIX(-.5)<0` false, `STR$(FIX(.5))` " 0"), visible only through `VARPTR`, `USR`, `MKS$` or `MKD$`. Use [`CINT`](CINT.md) when you need the 16-bit integer type; stored in an integer
   variable the result simply becomes that integer (`T%=FIX(-32768.5)` is
   -32768, `T%=FIX(.5)` 0).
 - **A string argument** (`FIX("A")`) is `Type mismatch` (error 13).
