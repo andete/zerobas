@@ -18,7 +18,7 @@ means every file, on either side: `COPY "A.TXT" TO "B:"` keeps the name, `COPY "
 The copy goes through BASIC's free RAM, from the end of the arrays (STREND) up to 256 bytes under the stack. With less than 256 bytes there it
 goes through the buffer of file 0. Each pass reads as much of the source as fits, then writes it. So a copy also works in a program that has
 filled the memory, or from many nested `GOSUB`s, as on six original machines
-([measured](../../../probes/basic/answers/copyroom.bas)).
+([measured](https://github.com/andete/zerobas/blob/c7b1c10aa46a/probes/basic/answers/copyroom.bas)).
 
 It runs on the MSX-DOS kernel's calls, as the CF-3300's Disk BASIC does ([its calls, with their
 registers](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyregs.out)): [SFIRST](../bdos/SFIRST.md) finds the source, and the entry it
