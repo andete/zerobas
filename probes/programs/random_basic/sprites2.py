@@ -19,6 +19,11 @@ class T(sprites.T):
     def colour(s):
         return f"COLOR SPRITE({s.plane()})={s.r.choice([s.number(16), s.number(16), s.number(128)])}"
 
+    def plane(s):
+        """not 29 to 31: there the originals lose what a PUT SPRITE leaves out (docs/known-differences.md)"""
+        p = super().plane()
+        return p - 12 if str(p) in ("29", "30", "31") else p
+
     def colours(s):
         r = s.r
         return f"COLOR SPRITE$({s.plane()})=" + r.choice([s.shape(), f"STRING$({r.randrange(18)},{r.randrange(16)})", f"STRING$(16,{r.choice([15, 32, 64, 79, 128, 143])})"])
