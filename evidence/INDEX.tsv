@@ -1690,6 +1690,7 @@ evidence/KSC_run1.out	9f624b1ba2ff	probes/basic/spec/kscr.py			stated	file
 evidence/KSH_run1.out	517ed1f36192	probes/basic/spec/kshp.py			stated	file
 evidence/KSL_run1.out	8fd573448d3d				unknown	
 evidence/KSP_run1.out	9bf808042632	kstop.py			inferred	cite:todo/done/D-DELNOLINE.md
+evidence/KSS_run1.out		probes/basic/spec/kspr.py			stated	file
 evidence/KST_run1.out	8f7ef2d8e120				unknown	
 evidence/KTN_run1.out	3b247f95d9b3	ktron.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KTR_run1.out	898f59f0d1f9	probes/basic/spec/ktrans.py			inferred	cite:probes/basic/spec/ktrans_model.py

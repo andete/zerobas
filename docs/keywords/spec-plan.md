@@ -719,6 +719,7 @@ PRINT, LPRINT and KEY with [kprt.py](../../probes/basic/spec/kprt.py), which kee
 PSET, PRESET, POINT and LINE with [kgfx.py](../../probes/basic/spec/kgfx.py), which keeps every byte of the picture that a case changes: 415 cases, 32 rules.
 CIRCLE, PAINT and DRAW with [kshp.py](../../probes/basic/spec/kshp.py), which measures as kgfx.py does: 440 cases, 31 rules.
 VDP, SOUND, BEEP, STICK, STRIG, PAD, PDL and MOTOR with [kdev.py](../../probes/basic/spec/kdev.py), which holds keys down and plugs paddles and pads in: 584 cases, 37 rules.
+SPRITE and PUT SPRITE with [kspr.py](../../probes/basic/spec/kspr.py), which compares the two sprite tables before and after: 287 cases, 13 rules.
 
 ### Goldfish pass 1 over the program region (2026-11-25)
 
