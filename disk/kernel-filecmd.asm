@@ -5,31 +5,6 @@
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
-; --- hk_kill: KILL's body, run in the disk ROM (disk/docs/hooks/H.KILL.md) ---
-; Main's ex_kill hands the cursor over and decodes the status; the body is here.
-;
-;   in   TEMP2 = the statement cursor, just past the KILL token
-;   out  A = the disposition, decoded by hkn_done; TEMP2 = the resume cursor;
-;        CF = 1 (claimed), which is what chan_gate tests
-;
-; No `ei`: measured on a real disk, KILL advances TIME the same with and without one; the verb
-; takes ~33 ms and BASIC enables interrupts itself.
-; Evidence: evidence/xslot_kill_ei.py@75c35e018.
-hk_kill:
-                ; MS-BASIC's statement hook on any BASIC: HL = the text past KILL. fb_fname parses the
-                ; name (may raise 13 / 56 / 62); hkn_done ends the statement.
-                call    fb_fname            ; DISK_FCB_NAME; HL = the text past the name
-                call    hkd_end             ; anything more: nothing is deleted
-                call    hkn_closed          ; an open file, also one that a wildcard finds: 64, nothing is deleted
-                push    hl                  ; hkn_done's slot: the cursor
-                ; The delete is the kernel's FDEL, as the CF-3300's KILL (evidence/AE_basdup.out). The mount
-                ; first keeps a disk-offline KILL answering `Disk offline`: FDEL answers a failed mount as no match.
-                call    fat_mount
-                jr      c,hkn_io            ; mount / DSKIO error: main raises it
-                ld      de,DISK_FCB_NAME-1  ; the drive byte, then the name: all FDEL reads
-                call    fdel_body           ; every match: A = 0 deleted, $FF none, 2 an I/O error
-                inc     a                   ; -> 1 / 0 / 3
-                jr      hkn_fcb
 
 ; --- hk_name: NAME's body, run in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.NAME.md) ---
 ;
@@ -245,8 +220,7 @@ af_name:        db      "AUTOEXECBAS"
 hk_files:
                 ; Evidence: evidence/AE_fbfiles_entry.out, evidence/diskbasic_bin_ref.out.
                 ei                          ; the hook arrives DI (CALSLT)
-                call    ram_ours
-                xor     a
+                call    ms_node             ; A = 0
                 ld      (DISK_FCB_NAME-1),a ; the default drive (A:)
                 call    skip_sp             ; skip blanks before the filespec
                 or      a

@@ -52,7 +52,7 @@ None.
 
 ## Our implementation
 
-`conin_body` in [disk/kernel.asm](../../kernel.asm).
+`conin_body` in [disk/fat.asm](../../fat.asm).
 
 **Kernel entry:** $5445, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 

@@ -84,7 +84,7 @@ None.
 
 ## Our implementation
 
-`conin_line_body` in [disk/runtime.asm](../../runtime.asm), the reference's design: the line at $F459 (in KBUF,
+`conin_line_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm), the reference's design: the line at $F459 (in KBUF,
 idle under MSX-DOS), the template left in the caller's buffer until Return, and the edit's state in registers
 (B the line's length, C the maximum, D the insert flag, E the template characters left, HL the template
 position), with only the template's length in a cell. A table, `ed_keys`, names the keys with a routine of their own;

@@ -35,10 +35,12 @@ import collections
 import itertools
 import json
 import os
+import random
 import re
 import subprocess
 import sys
 import tempfile
+import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
@@ -63,6 +65,11 @@ IMG, SYM = "build/disk.rom", "build/disk.sym"
 EXPECT = os.path.join(REPO, "scratch", "placer_expect.json")
 BASE, TOP, DEAD = 0x4000, 0x8000, (0x7F80, 0x7FC0)
 SENSITIVE = {"fmt_off"}
+NEAR = 8                                # lines: a block this close to a line that reads `$` stays
+TEXT = re.compile(r'"[^"]*"')           # a "$" in a text is no location counter
+ALTERNATIVES, SLACK = 6, 12             # ways tried to make room for one move; how many bytes more than needed may leave a bin
+ORDER = None                            # a random.Random: the moves are tried in its order
+LINES = int(os.environ.get("PLACER_LINES", "1000"))
 PIN = re.compile(r"^\s*ds\s+\$([0-9A-Fa-f]{4})\s*-\s*\$", re.I)
 TERM = re.compile(r"^(JP|JR) [0-9A-F]{4}$|^JP ?\((HL|IX|IY)\)$|^RET[IN]?$")
 BR = re.compile(r"^(JP|JR|DJNZ) (?:(NZ|Z|NC|C|PO|PE|P|M), ?)?([0-9A-F]{4})$")
@@ -236,9 +243,9 @@ def constraints(c, smap, files):
                 a = label_addr.get(x.lower())
                 if a in addr_block:
                     offset.add(addr_block[a])
-            if LOC.search(code) and not PIN.match(ln):
+            if LOC.search(TEXT.sub("", code)) and not PIN.match(ln):
                 # a location-counter line: the blocks around it stay; `$ - x` also fixes everything back to x
-                near = [i for (ff, nn), i in line_block.items() if ff == f and abs(nn - n) <= 40]
+                near = [i for (ff, nn), i in line_block.items() if ff == f and abs(nn - n) <= NEAR]
                 before = [i for s, i in starts if smap.get(i, ("", 0))[0] == f and smap[i][2] < n]
                 after = [i for s, i in starts if smap.get(i, ("", 0))[0] == f and smap[i][1] > n]
                 fixed |= set(near) | set(before[-1:]) | set(after[:1])
@@ -448,13 +455,15 @@ def search(m, smap, files):
                 and blocks[a]["recs"][-1][0] not in m.c["labels"]:
             cand.append((sz, a, prev["tgt"][0], br["tgt"][0]))
     cand.sort(key=lambda e: (-e[0], e[1]))
+    if ORDER:
+        ORDER.shuffle(cand)
     st = dict(bins=[(lo, hi, list(seq)) for lo, hi, seq in m.today], drop={}, ret={}, glued=set(), moved=set())
     st["best"], _ = total(st["bins"], st["drop"], st["ret"])
-    # source files stay near 1,000 lines, which is no hard limit (Joost 2026-12-05, 2026-12-08): a move that only saves
-    # bytes may not take a file past it, nor grow one already over; a routine that goes to its own fixed address may
+    # source files stay near 1,000 lines, which is no hard limit: a move that only saves bytes may not take a file past
+    # it (PLACER_LINES), nor grow one already over; a routine that goes to its own fixed address may
     st["file"] = {i: smap[i][0] for i in smap}
     st["lines"] = {f: len(ls) for f, ls in files.items()}
-    limit = {f: max(1000, n) for f, n in st["lines"].items()}
+    limit = {f: max(LINES, n) for f, n in st["lines"].items()}
     span_lines = {i: smap[i][2] - smap[i][1] + 1 for i in smap}
     why = collections.Counter()
 
@@ -480,8 +489,8 @@ def search(m, smap, files):
         return None
 
     def pass_on(trial, na, nb, keep, drop, fl, lines, own):
-        """The fewest blocks of bin na that must go for the rest to fit, each with a bin that has room for it (the bin
-        the move emptied first) and whose file may grow; None if there is no such choice. Up to seven blocks, none of them joined to another."""
+        """Choices of blocks of bin na that must go for the rest to fit, each with a bin that has room for it (the bin the
+        move emptied first) and whose file may grow; the tightest first, ALTERNATIVES at most. Up to three blocks, none joined to another."""
         def movable(i):
             return i in smap and i not in fixed and i not in in_span and i not in keep and not any(i in g for g in st["glued"])
 
@@ -501,14 +510,19 @@ def search(m, smap, files):
             return got
 
         need = -room(trial, na, drop)
-        can = [i for i in trial[na][2] if movable(i)]
-        for k in range(1, 8):
-            for pick in sorted(itertools.combinations(can, k), key=lambda q: sum(m.size(i, drop) for i in q)):
-                if sum(m.size(i, drop) for i in pick) >= need:
-                    got = homes(pick)
-                    if got:
-                        return got
-        return None
+        size = {i: m.size(i, drop) for i in trial[na][2] if movable(i)}
+        given = tried = 0
+        for k in (1, 2, 3):
+            pool = sorted(size, key=size.get)[:None if k < 3 else 40]
+            picks = sorted((t, q) for q in itertools.combinations(pool, k) for t in [sum(size[i] for i in q)] if need <= t <= need + SLACK)
+            for _, pick in picks[:200]:
+                tried += 1
+                got = homes(pick)
+                if got:
+                    yield got
+                    given += 1
+                    if given >= ALTERNATIVES:
+                        return
 
     def try_move(sz, a, b, inv):
         bins = st["bins"]
@@ -543,29 +557,33 @@ def search(m, smap, files):
         d2[a] = True
         if inv is not None:
             r2[(a, len(items[a]) - 2)] = (inv, 0)
-        if room(trial, na, d2) < 0:                      # the jumper's bin passes blocks on
-            out = pass_on(trial, na, nb, run + [a], d2, fl, lines, own)
-            if out is None:
-                return "does not fit, even passing blocks on"
-            for i, n in out:
-                qa.remove(i)
+        start, answer = (trial, fl, lines, moved), "does not fit, even passing blocks on"
+        for out in pass_on(trial, na, nb, run + [a], d2, fl, lines, own) if room(trial, na, d2) < 0 else [()]:
+            trial = [(l, h, list(q)) for l, h, q in start[0]]
+            fl, lines, moved = dict(start[1]), dict(start[2]), set(start[3])
+            for i, n in out:                             # the jumper's bin passes blocks on
+                trial[na][2].remove(i)
                 k = seat(trial[n][2])
                 carry([i], fl[trial[n][2][k]])
                 trial[n][2].insert(k + 1, i)
                 moved.add(i)
-        if room(trial, nb, d2) < 0:
-            return "does not fit, even passing blocks on"
-        if not own and any(lines[f] > limit[f] and lines[f] > st["lines"][f] for f in lines):
-            return "would grow a file past 1,000 lines"
-        used, over = total(trial, d2, r2)
-        if over:
-            return "overflows (or breaks a DJNZ) after branch forms"
-        if used >= st["best"]:
-            return "no net gain"
-        st.update(best=used, bins=trial, drop=d2, ret=r2, file=fl, lines=lines)
-        st["glued"].add((a, b))
-        st["moved"] |= moved
-        return "JOINED"
+            if room(trial, nb, d2) < 0:
+                continue
+            if not own and any(lines[f] > limit[f] and lines[f] > st["lines"][f] for f in lines):
+                answer = "would grow a file past its limit"
+                continue
+            used, over = total(trial, d2, r2)
+            if over:
+                answer = "overflows (or breaks a DJNZ) after branch forms"
+                continue
+            if used >= st["best"]:
+                answer = "no net gain"
+                continue
+            st.update(best=used, bins=trial, drop=d2, ret=r2, file=fl, lines=lines)
+            st["glued"].add((a, b))
+            st["moved"] |= moved
+            return "JOINED"
+        return answer
 
     passes, progress, last = 0, True, collections.Counter()
     while progress and passes < 10:
@@ -587,6 +605,131 @@ def search(m, smap, files):
     if errs or over or not ok:
         sys.exit(f"REFUSING: the verifier rejects the result: {errs[:5]} overflow {over}")
     return st, addr, why, passes
+
+
+def gather(m, smap, st, rng, seconds, pieces, need):
+    """Make room for new code: NEED {a bin's end: bytes} and one bin for each of PIECES (bytes), chosen by RNG. Blocks change
+    places between a bin that is short and one that is not, as long as nothing overflows. Then every block that can go back to
+    its old place does, as the source reads best in the order it has. Changes st; returns ({bin: bytes it is short}, the needs)."""
+    in_span = {i for s in m.spans for i in s}
+    glued = {i for g in st["glued"] for i in g}
+    can = {i for i in smap if i not in m.fixed and i not in in_span and i not in glued}
+    after = dict(st["glued"])
+
+    def rooms(bins):
+        return [hi - lo - sum(m.size(i, st["drop"]) for i in seq) for lo, hi, seq in bins]
+
+    def seats(seq):
+        return [k for k, i in enumerate(seq) if i in smap and i not in after
+                and not (i in in_span and k + 1 < len(seq) and seq[k + 1] in in_span)]
+
+    def fits(bins):
+        m.reset()
+        _, over, ok = m.relax(bins, st["drop"], st["ret"])
+        return ok and not over
+    home = {i: (n, k) for n, (_, _, q) in enumerate(m.today) for k, i in enumerate(q)}
+    fits(st["bins"])
+    free = rooms(st["bins"])
+    keep = collections.Counter({n: need.get(hi, 0) for n, (lo, hi, _) in enumerate(st["bins"])})
+    big = [n for n in range(len(free)) if sum(i in can for i in st["bins"][n][2]) >= 8]
+    for size in pieces:
+        keep[max(big, key=lambda n: free[n] - keep[n] + rng.random() * 30)] += size
+
+    def short(free):
+        return {n: keep[n] - f for n, f in enumerate(free) if f < keep[n]}
+    end = time.monotonic() + seconds
+    stuck = 0
+    while time.monotonic() < end and short(free):
+        stuck += 1
+        t = rng.choice(list(short(free)))
+        n = rng.randrange(len(free))
+        if n == t or n in short(free) or not seats(st["bins"][n][2]):
+            continue
+        size = {i: m.size(i, st["drop"]) for q in (t, n) for i in st["bins"][q][2] if i in can}
+        mine, its = ([i for i in st["bins"][q][2] if i in can] for q in (t, n))
+        picks = []
+        for _ in range(300):
+            x = rng.sample(mine, min(len(mine), rng.choice((1, 1, 1, 2))))
+            y = rng.sample(its, min(len(its), rng.choice((0, 1, 1, 1, 2))))
+            gain = sum(size[i] for i in x) - sum(size[i] for i in y)
+            if (0 if stuck > 80 else 1) <= gain <= free[n] - keep[n]:
+                cost = sum((home[i][0] != q) + (smap[i][0] != smap[st["bins"][q][2][seats(st["bins"][q][2])[-1]]][0]) for z, q in ((x, n), (y, t)) for i in z)
+                picks.append((gain * 3 - 2 * cost + rng.random(), x, y))
+        if not picks:
+            continue
+        _, x, y = max(picks)
+        bins = [(lo, hi, [i for i in q if i not in x and i not in y] if k in (t, n) else q) for k, (lo, hi, q) in enumerate(st["bins"])]
+        if not all(seats(bins[q][2]) for q in (t, n)):
+            continue
+        for new, q in ((x, n), (y, t)):
+            for i in new:
+                bins[q][2].insert(rng.choice(seats(bins[q][2])) + 1, i)
+        if not fits(bins):
+            continue
+        now = rooms(bins)
+        was, is_ = (sum(short(f).values()) for f in (free, now))
+        if is_ <= was:
+            if is_ < was:
+                stuck = 0
+            st["bins"], free = bins, now
+            st["moved"] |= set(x) | set(y)
+    end = time.monotonic() + 4 * seconds
+
+    def back(bins, i):
+        """bins with block i behind its old predecessor, or the nearest one before it that is in the old bin."""
+        n, k = home[i]
+        bins = [(lo, hi, [j for j in q if j != i]) for lo, hi, q in bins]
+        q = bins[n][2]
+        for j in reversed(m.today[n][2][:k]):
+            if j in q and q.index(j) in seats(q):
+                q.insert(q.index(j) + 1, i)
+                return bins
+        return None
+    again = True
+    while again and time.monotonic() < end:
+        again = False
+        at = {i: n for n, (_, _, q) in enumerate(st["bins"]) for i in q}
+        away = [i for i in can if at[i] != home[i][0]]
+        tries = [(i,) for i in away] + [(i, j) for i in away for j in away if i < j and home[i][0] == at[j] and home[j][0] == at[i]]
+        tries += [(i, j) for i in away for j in away if i != j and home[i][0] == at[j] and (min(i, j), max(i, j)) not in tries]
+        rng.shuffle(tries)
+        for pick in tries:
+            if time.monotonic() > end:
+                break
+            if any(at[i] == home[i][0] for i in pick):
+                continue
+            bins = st["bins"]
+            for i in pick:
+                bins = bins and back(bins, i)
+            if bins and fits(bins) and not short(rooms(bins)):
+                st["bins"], again = bins, True
+                at.update({i: home[i][0] for i in pick})
+    fits(st["bins"])
+    free = rooms(st["bins"])
+    # a block that is behind the same block as before has not moved
+    was = {i: q[k - 1] if k else None for _, _, q in m.today for k, i in enumerate(q)}
+    is_ = {i: q[k - 1] if k else None for _, _, q in st["bins"] for k, i in enumerate(q)}
+    st["moved"] = {i for i in can | glued if i in smap and was[i] != is_[i] and is_[i] in smap}
+    return short(free), {st["bins"][n][1]: k for n, k in keep.items() if k}
+
+
+def room_for(m, smap, files, seed, need):
+    """search(), the best of three with other choices, then gather() for NEED."""
+    global ALTERNATIVES, SLACK, ORDER
+    rng, best = random.Random(seed), None
+    for k in range(3):
+        ALTERNATIVES, SLACK, ORDER = rng.choice([6, 20, 40]), rng.choice([6, 12, 24, 60]), random.Random(seed * 1000 + k)
+        found = search(m, smap, files)
+        if best is None or found[0]["best"] < best[0]["best"]:
+            best = found
+    st = best[0]
+    lack, _ = gather(m, smap, st, random.Random(seed), 11, [], need)
+    m.reset()
+    addr, over, ok = m.relax(st["bins"], st["drop"], st["ret"])
+    errs = m.verify(st["bins"], st["drop"], st["ret"], addr)
+    if lack or over or not ok or errs:
+        sys.exit(f"no room with this seed: short of {sum(lack.values())} B {errs[:3]}")
+    return st, addr, best[2], best[3]
 
 
 # ---------------------------------------------------------------- writing the source
@@ -697,6 +840,8 @@ def main():
     g.add_argument("--plan", action="store_true")
     g.add_argument("--apply", action="store_true")
     g.add_argument("--check", action="store_true")
+    ap.add_argument("--need", default="", help="room for new code: END:BYTES,... (END = the hex address a bin ends at)")
+    ap.add_argument("--seed", type=int, default=1, help="with --need: the order of the random choices; try several")
     a = ap.parse_args()
     if a.check:
         exp = json.load(open(EXPECT))
@@ -721,7 +866,10 @@ def main():
     print(f"disk ROM: {len(m.blocks)} blocks; source-mapped {len(smap)} "
           f"({', '.join(f'{v} {k}' for k, v in why_map.items())}); fixed {len(fixed)}; {len(spans)} spans; "
           f"{c['free']} B free today")
-    st, addr, why, passes = search(m, smap, files)
+    if a.need:
+        st, addr, why, passes = room_for(m, smap, files, a.seed, {int(x, 16): int(n) for x, n in (w.split(":") for w in a.need.split(","))})
+    else:
+        st, addr, why, passes = search(m, smap, files)
     used = sum(m.size(i, st["drop"]) for _, _, seq in st["bins"] for i in seq)
     t = collections.Counter()
     for (i, k), f in m.orig.items():

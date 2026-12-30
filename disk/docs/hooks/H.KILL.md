@@ -28,7 +28,7 @@ The name may contain `?` and `*`; every match is deleted. The disk ends byte for
 
 ## Our implementation
 
-`hk_kill` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm). After the open-file check it deletes through the
+`hk_kill` in [disk/kernel-hooks.asm](../../kernel-hooks.asm). After the open-file check it deletes through the
 kernel's [FDEL](../bdos/FDEL.md), every match of a wildcard in one call, as the CF-3300's KILL enters FDEL and nothing
 else. It mounts the disk before that, so a missing disk answers `Disk offline`: FDEL alone would read that as no match.
 

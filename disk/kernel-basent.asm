@@ -176,8 +176,7 @@ dsel_img:
                 cp      $F8                 ; not a media ID: a program had this memory (ram_ours), so the image is
                 ld      a, (IMG_ST)         ; no FAT any more and is not written either
                 jr      nc, dsi_out
-                xor     a
-                ld      (IMG_ST), a
+                call    img_none
 dsi_out:
                 rrca
                 ret
@@ -267,14 +266,6 @@ bb_leave:
                 ld      sp, (STKTOP)
                 ei
                 jp      hr_again            ; H.RUNC's part once more: no INIT runs, and every hook stays
-; ho_run -- the end of hrunc_tail (disk/kernel-errtext.asm): the banner at HL printed, then BASIC runs the line at BUF+9,
-; HL and A as both references leave them. Never returns.
-ho_run:
-                call    hke_pr
-                ld      hl, LINEBUF + 9
-                xor     a
-                ld      ix, HO_RUNBUF
-                jp      CALBAS
 ; bld_vram -- BLOAD ,S and BSAVE ,S: HL bytes between VRAM at DE and the file. As the CF-3300 (evidence/
 ; AE_loadregs.out: BLOAD ,S is one RDBLK of the whole length into the free RAM, then the copy; evidence/
 ; AE_savespeed.out: its BSAVE ,S writes 4 KB in 5 sector commands), each pass moves as much as ram_room holds: one
@@ -514,21 +505,6 @@ swr_r:
                 sbc     hl, de
                 ex      de, hl
                 ret
-; fdc_seek -- seek to track D, wait. Entered only by `call`.
-fdc_seek:
-                ; No seek when the head is already on track D: with verify, each seek's ID read
-                ; lets the wanted sector pass (about a rotation lost per sector): a 32 KB COPY issued
-                ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
-                ; register costs one failed attempt, which restores and seeks again (fdc_again).
-                ; CLEAN-ROOM: WD2793 datasheet; own code.
-                ; Evidence: evidence/AE_copyslow_fdc32.out.
-                ld      a, (FDC_TRACK)
-                cp      d
-                ret     z               ; on track: nothing to do
-                ld      a, d            ; track number via the Data register
-                ld      (FDC_DATA), a
-                ld      a, CMD_SEEK
-                jp      fdc_cmd         ; fdc_restore's store
 ; dev_seek -- RDBLK's positioning (k47b2_body): a file goes to k47b2_seek. CON reads typed lines: the
 ; transfer loop's byte source is dnb (+24 $FF), its position WRBLK_REC the index in the
 ; line held in FAT_MBUF (+1 its length, 0: none yet); no run of buffered bytes (RDBLK_BUFPOS 512).
@@ -584,7 +560,30 @@ get_rr:
 dta_from_dos:
                 ld      hl, (DOS_DTAPTR)
                 jp      dta_next
+; wzp_seed -- the end of every WRBLK with HL = 0 (wrblk_zero_path, disk/kernel.asm), grow, hold or shrink:
+; the FCB's cluster cache +28/+29 := its first
+; cluster, +30/+31 := 0, as the VG-8020 + NMS 1200 and the CF-3300 both leave it (measured). WRBLK_CURSEC := $FFFF, so
+; wrblk_fcb_keep keeps its hands off +28..+31 (a grow's positioning set it). IX = the FCB. Clobbers A, HL.
+wzp_seed:
+                ld      hl, $FFFF
+                ld      (WRBLK_CURSEC), hl
+                call    fcb_first
+wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 -- fopen's too)
+                call    set_c28
+                xor     a
+                ld      (ix+30), a
+                ld      (ix+31), a
+                ret
 fmt_t_paren:    db      ") ",0              ; (disk/kernel-dskfmt.asm)
+; hke_cp -- the string at HL goes behind what is at DE, without its 0; A = 0, HL past the 0, DE behind the copy.
+hke_cp:
+                ld      a, (hl)
+                inc     hl
+                or      a
+                ret     z
+                ld      (de), a
+                inc     de
+                jr      hke_cp
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---

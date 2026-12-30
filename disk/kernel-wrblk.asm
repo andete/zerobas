@@ -196,35 +196,6 @@ wf_walk:                                    ; less the ones the chain has
                 ret     z                   ; all of them there: it fits
                 call    fat_next_cluster    ; (BC kept)
                 jr      wf_walk
-; wrblk_position_sec: position (or extend) the file's iterator at sector-in-file BC, which the caller computes from the
-; byte offset WRBLK_REC. The cursor (WRBLK_CURSEC, $FFFF = none yet) persists across the sectors of one wrblk_body call;
-; WRBLK_REC never decreases, so the target is at or past the cursor and only new sectors are walked
-; (tier2-m29-wrblk-position-cursor-spec.md). Unlike rrnd_position, extends the chain contiguously through any gap
-; instead of returning EOF.
-;   in:  BC = the target sector-in-file
-;   out: Cy = 0 ok: SECTOR_BUF holds the target sector's on-disk bytes (a freshly allocated sector reads back whatever
-;        is on the disk, no zero-fill), except when the target is the cursor's own sector (SECTOR_BUF already holds it,
-;        no I/O) or this pass writes the whole sector (WRBLK_REC on a sector boundary, WRBLK_CNT >= 512): no read,
-;        SECTOR_BUF unchanged.
-;        Cy = 1 disk full / I/O error
-wrblk_position_sec:
-                ld      hl, (WRBLK_CURSEC)
-                ld      (WRBLK_CURSEC), bc  ; the target becomes the cursor
-                inc     hl
-                ld      a, h
-                or      l
-                jr      z, wpe_fresh        ; none yet
-                dec     hl
-                ; --- cursor valid: incremental path, no walk from the head -----
-                ld      a, c
-                sub     l
-                ld      c, a
-                ld      a, b
-                sbc     a, h
-                ld      b, a                ; BC = target - cursor (>= 0: WRBLK_REC never decreases)
-                or      c
-                ret     z                   ; already there: no I/O, Cy = 0 from `or c`
-                jr      wpe_walk            ; walk BC sectors on
 wpe_fresh:
                 call    fcb_first
                 call    fat_open_at         ; iterator -> the first cluster, clussec 0

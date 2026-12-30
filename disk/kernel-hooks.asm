@@ -393,54 +393,31 @@ ram_room:
                 sbc     hl,de               ; the add's CF (always set: SP > 256) takes one byte more -- harmless
                 ret     nc
                 jp      hl_zero
-; bld_go -- BLOAD (disk/kernel-binio.asm): the header, then the bytes into RAM or VRAM; the text pushed. As the
-; CF-3300's Disk BASIC reads it (evidence/AE_loadregs.out): the 7-byte header, then ONE RDBLK of the whole length
-; straight to the start address; RDBLK reads its whole sectors in place. A first byte other than $FE closes the file and is Bad file mode (61),
-; as on the reference (evidence/AE_binio_ref.out). ,S goes to VRAM 256 bytes at a time through the record.
-bld_ofs:
-                call    hkd_end
-                ld      (SAVENT),de         ; until the header is read
-                push    hl                  ; the text, for the statement's end
-                ld      a,c
-                rra
-                sbc     a,a
-                cpl
-                and     c                   ; the letter, 0 for `S`
-                ld      (RUNBNF),a
-                xor     a
-                ld      (FLBMEM),a
-                push    bc                  ; [the letter]
-                ld      a,1
-                call    bin_open            ; IX = the row; the first byte is held
-                call    din_held
-                ld      a,(hl)
-                cp      $FE
-                ld      a,61
-                jr      nz,msn_fail_x         ; the block closed, then the error
-                ld      hl,0
-                push    hl
-                push    hl
-                push    hl
-                add     hl,sp
-                ex      de,hl
-                ld      hl,6
-                call    rd_blkc             ; the header's three words onto the stack: file 0's buffer stays as a program has it
-                ld      bc,(SAVENT)         ; the offset
-                pop     hl
-                add     hl,bc
-                ex      de,hl               ; DE = the start
-                pop     hl
-                add     hl,bc               ; the end
-                ex      (sp),hl
-                add     hl,bc
-                ld      (SAVENT),hl         ; the execution address
-                pop     hl
-                pop     bc                  ; [the letter]
-                ld      a,c
-                call    bin_len             ; HL = the length, DE = the start
-                jp      nz,bld_vram
-                call    rd_blkc
-                jp      bin_end
+; --- hk_kill: KILL's body, run in the disk ROM (disk/docs/hooks/H.KILL.md) ---
+; Main's ex_kill hands the cursor over and decodes the status; the body is here.
+;
+;   in   TEMP2 = the statement cursor, just past the KILL token
+;   out  A = the disposition, decoded by hkn_done; TEMP2 = the resume cursor;
+;        CF = 1 (claimed), which is what chan_gate tests
+;
+; No `ei`: measured on a real disk, KILL advances TIME the same with and without one; the verb
+; takes ~33 ms and BASIC enables interrupts itself.
+; Evidence: evidence/xslot_kill_ei.py@75c35e018.
+hk_kill:
+                ; MS-BASIC's statement hook on any BASIC: HL = the text past KILL. fb_fname parses the
+                ; name (may raise 13 / 56 / 62); hkn_done ends the statement.
+                call    fb_fname            ; DISK_FCB_NAME; HL = the text past the name
+                call    hkd_end             ; anything more: nothing is deleted
+                call    hkn_closed          ; an open file, also one that a wildcard finds: 64, nothing is deleted
+                push    hl                  ; hkn_done's slot: the cursor
+                ; The delete is the kernel's FDEL, as the CF-3300's KILL (evidence/AE_basdup.out). The mount
+                ; first keeps a disk-offline KILL answering `Disk offline`: FDEL answers a failed mount as no match.
+                call    fat_mount
+                jr      c,hkn_io            ; mount / DSKIO error: main raises it
+                ld      de,DISK_FCB_NAME-1  ; the drive byte, then the name: all FDEL reads
+                call    fdel_body           ; every match: A = 0 deleted, $FF none, 2 an I/O error
+                inc     a                   ; -> 1 / 0 / 3
+                jr      hkn_fcb
 
 
 

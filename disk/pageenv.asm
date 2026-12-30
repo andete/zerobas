@@ -55,27 +55,8 @@ lpe_loop:
                 ld      a, $C3          ; JP opcode
                 ld      (de), a
                 inc     de
-                ldi                     ; the target
-                ldi
+                call    ldi2            ; the target
                 jr      lpe_loop
-; p0_env_tab (cell, handler pairs; terminated by a 0 cell) lives in kernel.asm. DE above is
-; the page-0 cell address. The BDOS $0C CPMVER page-1 entry at $41EF is called directly by
-; the shared kernel, so it must not fall into the table's terminator or a veneer
-; (docs/tier2-m22-cpmver-spec.md §4.1).
-; wzp_seed -- the end of every WRBLK with HL = 0 (wrblk_zero_path, disk/kernel.asm), grow, hold or shrink:
-; the FCB's cluster cache +28/+29 := its first
-; cluster, +30/+31 := 0, as the VG-8020 + NMS 1200 and the CF-3300 both leave it (measured). WRBLK_CURSEC := $FFFF, so
-; wrblk_fcb_keep keeps its hands off +28..+31 (a grow's positioning set it). IX = the FCB. Clobbers A, HL.
-wzp_seed:
-                ld      hl, $FFFF
-                ld      (WRBLK_CURSEC), hl
-                call    fcb_first
-wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 -- fopen's too)
-                call    set_c28
-                xor     a
-                ld      (ix+30), a
-                ld      (ix+31), a
-                ret
 ; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
 ; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not the geometry cells: Disk BASIC's output channel
 ; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses them at every later PRINT# / CLOSE
@@ -97,9 +78,14 @@ img_inval:
                 pop     bc
                 pop     de
                 pop     hl
+img_none:
                 xor     a
                 ld      (IMG_ST), a
                 ret
+; p0_env_tab (cell, handler pairs; terminated by a 0 cell) lives in kernel.asm. DE above is
+; the page-0 cell address. The BDOS $0C CPMVER page-1 entry at $41EF is called directly by
+; the shared kernel, so it must not fall into the table's terminator or a veneer
+; (docs/tier2-m22-cpmver-spec.md §4.1).
 ; vec_call -- HL = a handler vector's cell (DISKVE's or BREAKV's): its handler through bdd_call below, HL = the
 ; handler and DE = the cell + 1, the registers the CF-3300 enters both handlers with. Clobbers DE, HL.
 ; brk_go: a Ctrl-C break under MSX-DOS (cc_break, disk/runtime.asm): BREAKV's handler, entered as the CF-3300
@@ -112,10 +98,7 @@ brk_go:
                 call    vec_call
                 rst     $00                 ; page 0 is RAM under MSX-DOS: the warm boot
 vec_call:
-                ld      e, (hl)
-                inc     hl
-                ld      d, (hl)
-                ex      de, hl
+                call    hl_word
 ; bdd_call -- bdos_dskio's call into MSX-DOS's disk-error handler, entered as on the references (every page RAM; the
 ; handler's own BDOS calls may switch page 1 through $F368 / $F36B and leave it on RAM): $F36B puts page 1 on RAM and
 ; returns into the handler, whose RET goes to $F368, which puts the disk ROM back and returns to the caller. Both are
@@ -130,7 +113,7 @@ bdd_call:
 ; dbuf_hold -- the sector DE, written into FAT_DBUF, is held there unwritten: the buffer's header names it (the
 ; tag, the drive) and DBUF_HELD := 1, as the CF-3300 (evidence/WSEQHELD_cf.out). Out: Cy = 0; A trashed.
 dbuf_hold:
-                ld      (DBUF_TAG), de
+                call    srd_tag
                 ld      a, (DSK_CURDRV)
                 ld      (DBUF_DRV), a
                 ld      a, 1
@@ -174,7 +157,30 @@ set_rr:
                 ld      (ix+33), l
                 ld      (ix+34), h
                 ret
-
+lr_stk:
+                ld      de, (STKTOP)
+                push    de
+                call    lr_abs
+                pop     hl
+                ld      de, (STKTOP)
+stk_move:
+                or      a
+                sbc     hl, sp
+                ld      b, h
+                ld      c, l
+                ld      a, b
+                or      a
+                ret     nz
+                ex      de, hl
+                sbc     hl, bc
+                ex      de, hl
+                ld      hl, 0
+                add     hl, sp
+                ex      de, hl
+                ld      sp, hl
+                ex      de, hl
+                ldir
+                ret
 ; fwr_sec -- DE = the absolute sector of the write cursor (FAT_CURCLUS / FAT_CLUSSEC); falls into
 ; clus_sec. Also entered by ffds_haveclus (basic/fat-prim-body.inc, disk.rom).
 fwr_sec:
@@ -199,6 +205,7 @@ cs_mul:
                 ex      de, hl
                 or      a                   ; Cy = 0 (cluster 1 passes through -1)
                 ret
+
 ; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
 ; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,
 ; ",double track" with no space, CR LF CR LF last.
@@ -294,6 +301,8 @@ BR_CALS         equ     INT_H_HIRAM + (br_cals_tmpl - int_h_hiram_tmpl)
 BR_P12_JP       equ     INT_H_HIRAM + (br_p12_jp - int_h_hiram_tmpl)
 BC_P12          equ     INT_H_HIRAM + (bcs_p12 - int_h_hiram_tmpl)
 BC_FIELD        equ     INT_H_HIRAM + (bc_field_tmpl - int_h_hiram_tmpl)
+BC_SLOT         equ     INT_H_HIRAM + (bc_slot_tmpl - int_h_hiram_tmpl)
+RAM_TST         equ     INT_H_HIRAM + (ram_tst_tmpl - int_h_hiram_tmpl)
 BC_JPIX         equ     INT_H_HIRAM + (bc_jpix_tmpl - int_h_hiram_tmpl)
 BC_TMP          equ     INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl) ; behind the copy: written before it is read
 ; --- dos_go — the DOS-only cells + the step-7 "load the system" call ---
@@ -316,11 +325,15 @@ BC_TMP          equ     INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl) ; beh
 dos_go:
                 di
 
-; page0_ram_in -- the RAM (page 3's slot, RAMAD0) into page 0 with the bridges' own switch (br_p0in_tmpl, disk/runtime.asm),
+; page0_ram_in -- page 0's RAM (RAMAD0) into page 0 with the bridges' own switch (br_p0in_tmpl, disk/runtime.asm),
 ; so the boot code/MSXDOS see RAM where the BIOS ROM was. Caller must DI (while page 0 is RAM the $0038 int vector
 ; is not the BIOS). page0_ram_out goes back. Clobbers A..L. (provider-oracle-scope.md §8.2)
-                ld      a, (RAMAD0)
-                ld      c, a
+                ld      hl, (RAMAD0)
+                ld      a, h
+                or      l
+                add     a, a
+                ret     m                   ; page 0 or 1 has no RAM (NO_RAM): no MSX-DOS
+                ld      c, l
                 call    br_p0in_tmpl
                 call    lay_page0_env
                 ld      ix,(DPBLIST)

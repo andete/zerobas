@@ -5,8 +5,8 @@
 ; drivers (fdc_*), bdos_entry (hands the function number to bdos_tab in kernel.asm), the
 ; DTA cells, calbak (the one inter-slot call back into the main ROM's page 1) and
 ; install_p1blit (the page-1 mover).
-; DSKCHG, GETDPB and DSKFMT are elsewhere: dskchg_body and dskfmt_body (kernel.asm),
-; getdpb and gdp_ext (fat.asm).
+; DSKCHG, GETDPB and DSKFMT are elsewhere: dskchg_body (kernel-errtext.asm), dskfmt_body (kernel-dskfmt.asm),
+; getdpb (kernel-binio.asm) and gdp_ext (fat.asm).
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
@@ -141,31 +141,7 @@ dw_go:
 ; (a stale Track register). A drive that is not ready ends a write at once; a read finds out from its own command.
 fdc_write_phys:
                 ld      b, CMD_WRITE
-                jr      fdc_phys
-fdc_read_phys:
-                ld      b, CMD_READ
-fdc_phys:
-                call    fdc_prep        ; DI, select, two attempts
-fdc_try:
-                call    fdc_seekrdy     ; seek; Cy, A = 2 when the drive is not ready
-                jr      nc, fdc_go
-                bit     5, b
-                ret     nz              ; a write
-fdc_go:
-                ld      a, b
-                res     0, a
-                call    fdc_xfer
-                ret     nc              ; success: Cy = 0
-                ; failure: A = error code, Cy = 1
-                ; A = 0 is write-protect. `inc a / dec a` tests A = 0 and leaves Cy alone
-                ; (`cp 0` would clear the carry and report a failed write as success).
-                ; Evidence: evidence/errkeep2_run3.out, evidence/wptrace_probe.py.
-                inc     a
-                dec     a               ; Z iff A = 0 (write protected); Cy KEPT
-                ret     z
-                call    fdc_again       ; last try: ends at fdc_io_done; else restored
-                jr      fdc_try
-
+                jp      fdc_phys
 ; fdc_prep: interrupts masked (fdc_di_save), drive A + side (E bit 0) + motor, no settle
 ; wait (the drive reports ready itself; a wait here costs the next sector's slot), DSKCHG_CNT := DSKCHG_FRAMES. Keeps HL. fdc_seek: seek to track D, wait. fdc_again: A / Cy =
 ; a failed attempt's result; with a try left, recalibrate and return (the caller
@@ -203,6 +179,7 @@ fdc_dis_st:
                 ld      a, DSKCHG_FRAMES
                 ld      (DSKCHG_CNT), a ; DSKCHG's clock: every sector command starts here
                 ret
+
 fdc_again:
                 push    af
                 bit     0, b
@@ -262,7 +239,7 @@ fcb_next:
                 ret     nz
                 inc     (ix+14)
                 ret
-; ed_ins -- INS, a key of the line input (conin_line_body, disk/runtime.asm): insert on / off.
+; ed_ins -- INS, a key of the line input (conin_line_body, disk/kernel-dirsearch.asm): insert on / off.
 ed_ins:
                 ld      a, d
                 xor     1
@@ -278,6 +255,23 @@ drt_g:
                 ld      a, h
                 cp      $3E
                 ccf                         ; NC: wholly in page 0. Cy: (SECBUF) = FAT_MBUF, the first disk ROM's own buffer
+                ret
+; fr_entry -- HL = a root-directory entry index -> HL = that entry in FAT_MBUF (its sector read; rs_mbuf skips the
+; read when FAT_MBUF holds it, DIR_TAG); Cy = past the root, or the read failed. Clobbers A, BC, DE.
+fr_entry:
+                ld      a, h
+                or      a
+                scf
+                ret     nz                  ; an index is a byte: no root goes on past 255
+                ld      a, l
+                call    root_pos            ; DE = its sector, HL = its place in it
+                push    hl
+                call    dir_rd
+                jp      c, sh_no            ; pop hl / scf / ret (disk/kernel-sysstmt.asm; out of jr reach)
+                pop     hl
+fre_mbuf:                                   ; (frnd_pass_len's tail too)
+                ld      de, FAT_MBUF
+                add     hl, de              ; Cy = 0
                 ret
                 ds      $436C - $, $00      ; pad up to the pinned canonical entry
 k_436C:
@@ -380,6 +374,12 @@ wrseq_flush:
                 call    dbt_clr
                 pop     af
                 ret
+; ff_ix -- fat_find on the 8.3 name at IX+1 (an FCB, or its copy).
+ff_ix:
+                push    ix
+                pop     hl
+                inc     hl
+                jp      fat_find
 ; rp_rom -- RES_PRINT's loop ($F1C9's RAM part jumps here with the disk ROM in page 1, kernel-errtext.asm): each byte
 ; of the '$'-terminated string at DE through conout_body, which keeps DE but takes the byte in E.
 rp_rom:
@@ -392,23 +392,14 @@ rp_rom:
                 call    conout_body
                 pop     de
                 jr      rp_rom
-
-; str_at -- HL := the word behind the byte at HL: a string descriptor's address. Clobbers A.
-str_at:
-                inc     hl
-hl_at:                                      ; HL := the word at HL
-                ld      a, (hl)
-                inc     hl
-                ld      h, (hl)
-                ld      l, a
-                ret
-
 ; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
 dsm_last:
                 ld      a, (BDOS_SRCHIDX)
                 ld      (DIR_LAST), a
                 ret
                                             ; was before (disk/kernel-date.asm)
+
+
 
 ; bdos_entry — BDOS dispatcher (written into the SYSTEM sysvar by INIT).
 ; CP/M-compatible calling convention (MSX2 TH, MSX-DOS BDOS conventions):
@@ -423,8 +414,7 @@ bdos_entry:
                 push    hl
                 ld      hl, bde_ret         ; the function returns there
                 ex      (sp), hl
-                xor     a
-                ld      (DISKOP_ERR), a     ; only this call's disk error counts
+                call    dc_ok               ; only this call's disk error counts
                 ld      a, c
                 jp      bdos_more2          ; bdos_tab's scan (kernel.asm)
 ; ms_cvi -- H.CVI: ms_cv with C = 2 (disk/kernel-rdblk.asm).
@@ -587,26 +577,6 @@ ms_close:
                 ld      l,a
                 ld      (PTRFIL),hl
                 ret
-; fgr_bad -- B is no media ID. Under MSX-DOS (DISKVE's high byte non-zero) the disk-error handler is asked first, as on
-; the references: A = the drive, B = the byte, C = $0A, the VG-8020's and the NMS 8250's "Unsupported media type"
-; (the CF-3300 passes $0C, "Disk error": a split, the VG-8020's value). Its answer as bdos_dskio's: 1 Retry (the
-; media sector read again), 2 Abort (the warm boot), 0 Ignore (the mount fails). Then, and under BASIC, the
-; failure: DSKIO's "other error" (69).
-fgr_bad:
-                ld      a, (DISKVE + 1)
-                or      a
-                jr      z, fgr_fail
-                ld      c, $0A
-                ld      a, (DSK_CURDRV)     ; the drive the mount selected
-                ld      hl, (DISKVE)
-                call    vec_call            ; the handler (disk/pageenv.asm); C = its answer
-                ld      a, c
-                dec     a
-                jp      z, fat_geom_read    ; 1 Retry
-                jp      p, $0000            ; 2 Abort: the warm boot
-fgr_fail:
-                ld      a, 12               ; no media ID: DSKIO's "other error" (69)
-                jp      dc_fail
 ; clk_wr2 -- the number A as two digits: the high one to the clock chip's register C, the low one below it; C - 2.
 ; Trashes A, B.
 clk_wr2:
@@ -638,12 +608,28 @@ hl_ix:                                      ; IX := HL
                 push    hl
                 pop     ix
                 ret
-; g_prm -- the prompt for drive A, in a routine of its own: a kernel of MSX-DOS 2 has its prompt at $F24F, drops one return
-; address and goes back to g_sel. The RET that MSX-DOS 1 has there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
-g_prm:
-                add     a, 'A'
-                call    $F24F
-                jp      dsl_ask
+; k47b2_init -- the transfer loop's cells: HL = the records asked for, the DTA from DOS_DTAPTR, none delivered yet.
+; Clobbers HL.
+k47b2_init:
+                ld      (RDBLK_REQ), hl
+                call    dta_from_dos        ; RDBLK_DST is BDOS_DTA
+                ld      hl, 0
+                ld      (RDBLK_DONE), hl
+                ret
+; far_io -- dskio_any's other half: AF on the stack. As dskio, any transfer drops the data buffer's tag.
+far_io:
+                call    dbt_clr
+                call    med_c
+                pop     af
+; fio_regs -- DSKIO of the disk ROM the selected drive belongs to, its registers as they are. IX, IY kept. That ROM may use
+; ($F34D) = FAT_MBUF for itself: the next use of the directory reads its sector again.
+fio_regs:
+                call    dtag_clr
+                push    ix
+                ld      ix, $4010
+                call    far_call
+                pop     ix
+                ret
 FAR_PART        defl    9
                 include "far.asm"
 ; fat_total_clusters: DE = total clusters, Cy = 0 (fat_mount's).
@@ -658,8 +644,7 @@ fat_total_clusters:
 ; bde_ret -- the end of a call through $F37D, its answer kept. A disk error: bde_err.
 bde_ret:
                 push    af
-                ld      a, (DISKOP_ERR)
-                or      a
+                call    derr
                 jp      nz, bde_err
                 pop     af
                 ret
@@ -667,26 +652,33 @@ bde_ret:
 hkn_nf:
                 xor     a                   ; 0 = old file not found -> ERR 53
                 jp      hkn_done
+; din_fill -- the record := the file's next (up to) 256 bytes, read by the kernel's RDBLK as the CF-3300's Disk
+; BASIC reads its buffer: the DTA := the record (block+9), DE := the channel's FCB (record size 1, so the random
+; record is the byte offset), HL = 256. RDBLK delivers what the size leaves, moves the random record past it
+; and walks the chain from the FCB's running cluster (+28 / +30). The position (+6) is the caller's. out: CF =
+; nothing read: Z = the end, NZ = this read failed, A = its code. An older failure's code in DISKOP_ERR does not count, so it is
+; cleared first. IX = the row (kept).
+; Evidence: evidence/AE_basbdos_regs.out (RDBLK HL = 256, DTA = the buffer).
+din_fill:
+                ; The end is answered without a read: the random record never passes the size, so "equal" is the
+                ; end, and a read there would still seek its sector (a wasted sector read per EOF(), a wrong
+                ; error 70 in an ejected drive). 24 bits: a floppy file's size never reaches +19.
+                call    rr_at_size          ; (kernel-errtext.asm)
+                scf
+                ret     z                   ; RR = the size: the end
+                call    dc_ok
+                call    rnd_rec             ; HL = the record
+                ex      de, hl
+                ld      hl, 256
+                call    rd_blk              ; HL = the bytes delivered
+                ld      a, h
+                or      l
+                ret     nz                  ; CF clear: bytes to read
+                call    derr
+                scf
+                ret
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
-; dp_out -- dskio_phy's tail: D = A, the entry HL advanced to the last sector attempted, the entry A / F in DE.
-dp_out:
-                ld      d, a
-                ld      a, h
-                sub     b                   ; the count less B
-                bit     0, e                ; the carry, in the F to return
-                jr      nz, dp_hl
-                dec     a
-dp_hl:
-                add     a, a                ; 512 x (attempted - 1), its high byte
-                push    de
-                pop     hl                  ; HL = the A / F to return
-                pop     de                  ; DE = the entry A / F
-                ex      (sp), hl            ; HL = the entry HL
-                add     a, h
-                ld      h, a
-                pop     af
-                ret
 ; --- MSX-DOS-1 kernel FCLOSE-finaliser entry: $456F (disk/docs/bdos/FCLOSE.md, Kernel entry) ---
 ; The RAM kernel implements the FCB write tier (FMAKE/WRSEQ/FCLOSE) itself and calls three
 ; page-1 canonical worker entries for it. This one, the FCLOSE finaliser, runs our own
@@ -696,6 +688,20 @@ dp_hl:
 derr:
                 ld      a, (DISKOP_ERR)
                 or      a
+                ret
+; fcb_rs -- DE := the record size of the FCB at IX (+14..15), 0 taken as 128 (MSX-DOS block I/O); A clobbered.
+; WRBLK's, RDBLK's and a device WRBLK's.
+fcb_rs:
+                ld      e, (ix+14)
+                ld      d, (ix+15)
+                ld      a, d
+                or      e
+                ret     nz
+                ld      e, RECSIZE
+                ret
+k47b2_eof:
+                pop     de
+                ld      a, 1                ; A = $01: EOF first
                 ret
                 ds      $456F - $, $00      ; pad up to the pinned $456F FCLOSE-finaliser entry
 k_456F:                                     ; $456F: BDOS $10 FCLOSE canonical entry

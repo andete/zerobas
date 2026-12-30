@@ -550,7 +550,7 @@ msc_ent:
                 call    dbuf_flush
                 call    derr
                 ld      hl,DBUF_HELD
-                jr      nz,msc_held
+                jp      nz,msc_held
                 call    ix_close            ; FCLOSE: the directory entry, then the FAT (CF = a failure)
                 ret     nc
                 ; FCLOSE answers $FF also when the entry no longer carries the file's name (it was killed or
@@ -561,10 +561,6 @@ err_pend:                                   ; raise the disk's pending error, or
                 ret     z
 err_pend_x:
                 jp      hk_err_exit
-msc_held:
-                inc     (hl)                ; DBUF_HELD := 1
-                jr      err_pend_x
-
 ; chd_top -- IX = the address of the first word BASIC keeps: its entry SP + the frame + IY. AF, DE kept.
 chd_top:
                 push    af
@@ -580,4 +576,5 @@ chd_top:
                 pop     de
                 pop     af
                 ret
+
 

@@ -137,28 +137,6 @@ dnb_z:
                 ld      a, $1A
 dnb_ok_x:
                 jp      dnb_ok
-; mdg_xfer -- ms_dget's transfer (disk/fat.asm), through the kernel's block I/O as the CF-3300's Disk BASIC
-; does it: the FCB's record size is the file's LEN since OPEN, its random record already n - 1 (ms_dget), the DTA :=
-; the record (block+9), then one record by WRBLK (PUT, bit 7 of the verb set) or RDBLK (GET), which
-; moves the random record to n: LOC. A refusal raises the pending disk error, else Disk full (PUT) or Input past end (GET: nothing
-; at the record; a record that runs past the end comes back padded, as RDBLK pads it).
-; Evidence: evidence/AE_basbdos_regs.out (record size 32, RR = n - 1, HL = 1).
-mdg_xfer:
-                call    dc_ok               ; nothing pending
-                call    rnd_rec             ; HL = the record
-                ld      (DOS_DTAPTR),hl
-                push    ix
-                pop     de
-                ld      hl,5
-                add     hl,sp
-                ld      a,(hl)              ; the verb: [the text][slot 4][AF]
-                ld      hl,1
-                push    ix
-                rla                         ; CF = PUT
-                jr      nc,mdg_get
-                call    wrblk_body          ; A = 0 written, 1 full, 2 I/O
-                ld      c,66                ; Disk full
-                jr      mdg_fin
 mdg_get:
                 call    k47b2_body          ; A = 0 read, 1 nothing there
                 ld      c,55                ; Input past end
@@ -189,7 +167,7 @@ stmt_hdl:
                 ret
 ; din_fetch -- A = an INPUT channel's next record byte, +6 moved onto it; at the record's last index (255, or
 ; (size - 1) mod 256 once the random record has reached the size: the file's last record) the next record is
-; loaded first (din_fill, disk/fat.asm). CF = none (Z and A as din_fill's). In HL = the block's +3 (din_peek's
+; loaded first (din_fill, disk/driver.asm). CF = none (Z and A as din_fill's). In HL = the block's +3 (din_peek's
 ; lookup, so a byte costs one). IX = the row. Clobbers BC, DE, HL.
 ; +6 is the index of the last byte fetched, as on the CF-3300.
 din_fetch:
@@ -263,7 +241,10 @@ bin_end:
                 ld      (hl),4              ; nothing but the entry left to write
                 call    bin_cls
                 pop     hl
-                jp      bin_fin
+; bin_fin -- BASIC's $4AFF (H.FINP), the end of BSAVE, BLOAD and FILES. HL kept.
+bin_fin:
+                ld      ix,$4AFF
+                jp      hkd_calbas
 ; BLOAD: BASIC's $4AFF (H.FINP; A = 0), then its own end of a BLOAD ($6EF4), which closes file 0, calls the loaded code for `,R` and
 ; goes on with the text on the stack. That one is entered by the CALLF's return, with the caller's slots in place: the frame goes one
 ; word down, the text above it, and the frame's return word becomes $6EF4.
@@ -358,6 +339,42 @@ swr_gap:
                 call    wr1_at
                 pop     de
                 ld      (ix+35), d
+                ret
+; setrnd_body: BDOS $24 SETRND ($50C8's body; $F37D's through bb_setrnd). Measured as a black box on three disk systems
+; (the CF-3300, the VG-8020 + NMS 1200, the NMS 8250 (MSX2)) through $F37D and, on the CF-3300, through MSX-DOS's $0005 too:
+; RR := 1 + (RS >> 1) x 65536: r0 = 1, r1 = 0, r2..r3 = RS / 2 (only RS's low byte counts, r3 = 0), whatever EX (+12),
+; CR (+32), +13, +24 or the previous RR, and after any sequential reads. It does not compute the current record (the
+; CP/M rule).
+; Entry DE = the FCB (the kernel's copy). Exit as the CF-3300's at its return address, under both Microsoft's and
+; zerobas-dos's MSXDOS.SYS: A as it came in (the $25 a program sees under Microsoft's is its dispatcher's A), F 0,
+; BC 2, DE 0, HL 1, IX and IY kept; $F306 left as it is (a DOS that finds it still set returns HL := B, A).
+; Evidence: evidence/setrnd_probe.py@75c35e018, evidence/SETRND_exit.out.
+setrnd_body:
+                push    af                  ; the entry A
+                ; r2 = RS's low byte / 2 and r3 = 0, not the 16-bit RS / 2: on the CF-3300 RS = $0181 / $0200 / $0400 / $1234 / $FFFF give
+                ; r2 = $40 / 0 / 0 / $1A / $7F and r3 = 0 every time.
+                ; Evidence: evidence/setrnd_rs_probe.py@75c35e018.
+                ld      hl, 14
+                add     hl, de
+                ld      a, (hl)
+                srl     a                   ; A = RS's low byte / 2
+                ld      hl, 33
+                add     hl, de
+                ld      (hl), 1             ; r0 = 1
+                inc     hl
+                ld      (hl), 0             ; r1 = 0
+                inc     hl
+                ld      (hl), a             ; r2
+                ; $F306 is left as it is, and +36 too, as on the CF-3300 (evidence/SETRND_exit.out)
+                xor     a
+                ld      d, a
+                ld      e, a                ; DE = 0
+                inc     a                   ; F = 0
+                ld      h, d
+                ld      l, a                ; HL = 1
+                pop     bc
+                ld      a, b                ; the entry A
+                ld      bc, 2
                 ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11

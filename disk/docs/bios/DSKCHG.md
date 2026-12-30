@@ -60,7 +60,7 @@ then reads the disk (B = 0, unknown); the same drive again is silent. Evidence: 
 
 ## Our implementation
 
-`dskchg_body` in [disk/kernel.asm](../../kernel.asm). Ours takes the CF-3300's window, 60 interrupts, and
+`dskchg_body` in [disk/kernel-errtext.asm](../../kernel-errtext.asm). Ours takes the CF-3300's window, 60 interrupts, and
 counts it where the CF-3300 does: $F1C0 is set to 60 at every sector command and goes down by one per interrupt. With 0
 put there the next call reads the disk, with another value it does not.
 

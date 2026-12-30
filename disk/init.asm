@@ -156,6 +156,7 @@ INT_H_HIRAM     equ     $DDAE
 ; and RAM (docs/ram-atlas.md, writer and moment only), and no machine writes $DCB5..$DD61 below it.
 ; KEYINT, H.KEYI and H.TIMI (the disk ROM through RST 30) run on it.
 INT_STK_TOP     equ     INT_H_HIRAM
+NO_RAM          equ     $40     ; NOT-A-CELL: RAMAD0 or RAMAD1 when no slot has RAM in that page
 SLTTBL          equ     $FCC5   ; SLTTBL base: per-primary mirror of the secondary-slot regs
 
 ; --- MSX-DOS-1 "get work area" return ($4030; a3 §8.13) ---------------------
@@ -240,43 +241,19 @@ boot_sig_ok:
                 ld      sp, (BOOT_SP)
                 jp      bd_step7        ; the date, then H.RUNC's caller -> BASIC
 
-; set_ramad -- RAMAD0-3 ($F341-4) := the host's RAM-slot id. Why a disk ROM fills them:
-; disk/docs/overview/boot-and-init.md, "INIT" (black-box oracle, §8.8/§8.16).
-;
-; RAMAD is filled on every host; software that finds RAM through these cells (MemMan's installer)
-; reads it. C-BIOS does boot DOS on the *_BASIC_DISK
-; machine (tier2-cbios-dosboot-autoexec-f340.md).
-;
-; The value is the RAM slot id in standard F000SSPP form, derived from page 3 (always RAM: the stack
-; lives there) the same host-adaptive way page0_ram_in derives its swap slot -- primary from $A8 bits
-; 7-6 and, if that primary is expanded (EXPTBL bit 7), the subslot from $FFFF. All four pages share
-; this slot on the single-RAM-slot machines we target (CF-3300: slot 3-0 = $83, matching the stock's
-; RAMAD0).
+; set_ramad -- the cells other programs and MSX-DOS read of the disk system: RAMAD0-3 ($F341-4), the slot of the RAM in each page as
+; F000SSPP (disk/docs/overview/boot-and-init.md, "INIT"), the drive table, $F37D's stub. On every host: the BIOS leaves them alone.
 ; Sources: MSX2 TH work area (RAMAD0-3, EXPTBL) + MSX2 TH ch.2 slot handling. No
 ; disk-ROM/MSX-DOS code is read; the disk-ROM-INIT responsibility + the read are
-; black-box oracle observations (§8.8/§8.16).
+; black-box oracle observations.
 set_ramad:
-                ; --- clear the disk work-area flag $F340 (§8.33) -------------------
-                ; MSXDOS.SYS init reads $F340 right after $4030 (observed read at PC $0246, followed
-                ; by a call to $0317 taken only when the value is zero): $00 = normal (cold) init
-                ; path; non-zero => COMMAND.COM warm-starts, skipping its banner, the date prompt and
-                ; AUTOEXEC.BAT (tier2-cbios-dosboot-autoexec-f340.md). This runs before the RAMAD $FF
-                ; gate below, which returns early on C-BIOS (RAMAD0 = $C9), so the clear is
-                ; unconditional. Clearing the seed at disk-ROM cold-init is always correct: set_ramad
-                ; never runs on a warm COMMAND.COM re-entry. Own work-area init; black-box (§8.33).
-                ; --- seed the DOS cold-boot cells the kernel reads directly ----------
-                ; Also unconditional, for the same reason. DRVCNT ($F347, logical-drive count -> LOGIN
-                ; $18 online-drive bitmap via login_body and the $50D5 SELDSK entry) and CURDRV
-                ; ($F247, current-drive index -> $50C4 and the boot prompt) are data cells MSX-DOS
-                ; reads on any host that boots DOS, not part of the CF-3300-only RAMAD/DRVTBL plumbing
-                ; below the gate. Left at C-BIOS's $C9 fill, LOGIN would return a garbage bitmap (8
-                ; phantom drives) instead of $03 (drives A:/B:) (tier2-cbios-bdos-login-f347.md).
-                ; Our own count is looked at once, at INIT (install_basic_hooks).
-                ; Clean-room: published single-drive convention + boot state, not stock.
-                ; RES_PRINT ($F1C9), the $-string print routine the kernel CALLs for BDOS $09 STROUT,
-                ; is installed unconditionally too: it is not under the RAMAD gate, so on C-BIOS
-                ; (RAMAD0 = $C9) $F1C9 would stay $FF and STROUT would print nothing. (The call is
-                ; below, after HOOK_SLOT is set: it also fills our entry of the drive table.)
+                ; $F340 := 0 (below, with DSK_CURDRV): MSXDOS.SYS reads it right after $4030; zero is the normal cold start, anything else
+                ; a COMMAND.COM that skips its banner, the date prompt and AUTOEXEC.BAT. This routine never runs when COMMAND.COM is
+                ; entered again.
+                ; CURDRV ($F247, the current drive) and DRVCNT ($F347, the number of drives) are read by MSX-DOS on any host: a leftover
+                ; there would give LOGIN phantom drives. Our own count is looked at once, at INIT (install_basic_hooks).
+                ; RES_PRINT ($F1C9) is the $-string print routine the kernel calls for BDOS $09; it is laid after HOOK_SLOT is set, as it
+                ; also fills our entry of the drive table.
                 call    install_f37d        ; $F37D's stub (and P1_BLIT, every host)
                 ; DRVTBL+0 ($F348), the master disk ROM's slot, is set on every host (HOOK_SLOT is
                 ; DRVTBL+0; INIT's first store put the slot there). The CF-3300 holds its disk ROM's
@@ -298,37 +275,22 @@ set_ramad:
                                             ; stray 2 there and wait for a key
                 ld      (IMG_ST), a         ; no FAT image (power-on RAM) --
                                             ; before INIT's getdpb, whose mount must not skip
-                ; --- RAMAD: always filled ---------------------------------------
-                ; Both references hold their RAM slot here in plain Disk BASIC, before any DOS: the
-                ; CF-3300 83 83 83 83 (slot 3-0), the VG-8020 + NMS 1200 03 03 03 03 (slot 3),
-                ; observed. Software that finds RAM through these cells (MemMan's installer, DOS
-                ; programs) needs it on every host, incl. C-BIOS with its $C9 fill.
-                ; --- derive the page-3 RAM slot id (F000SSPP) ---
-                in      a, ($A8)
-                rlca
-                rlca
-                and     3                   ; A = page-3 primary slot (PP)
-                ld      c, a                ; C = PP
-                add     a, low EXPTBL       ; (EXPTBL + 3 does not carry)
-                ld      l, a
-                ld      h, high EXPTBL      ; -> EXPTBL[PP]
-                bit     7, (hl)             ; primary expanded?
-                ld      a, c                ; not expanded: slot id = PP (flags preserved)
-                jr      z, sr_store
-                ld      a, ($FFFF)          ; expanded: fold in the page-3 subslot
-                cpl                         ; $FFFF reads inverted -> live value
-                rlca
-                rlca
-                and     3                   ; page-3 subslot (SS)
-                rlca
-                rlca                        ; SS << 2 (into bits 3-2)
-                or      c                   ; | PP
-                or      $80                 ; | expanded flag (bit 7)
-sr_store:
-                ld      h, a
-                ld      l, a
-                ld      (RAMAD0 + 0), hl    ; pages 0 and 1
-                ld      (RAMAD0 + 2), hl    ; pages 2 and 3
+                ; --- RAMAD0-3 -------------------------------------------------
+                ; Software that finds RAM through these cells (MemMan's installer, DOS programs) reads them in plain Disk BASIC too.
+                ; Pages 2 and 3: the slots they are in, the RAM the BIOS chose. Pages 0 and 1: for each the lowest slot, then
+                ; subslot, that has RAM there, as on the references, whichever slot page 3 is in (ram_low_tmpl, disk/runtime.asm).
+                ; Evidence: evidence/ramslots_ref.out.
+                call    install_bridges
+                ld      b, 3
+                call    bc_slot_tmpl
+                ld      d, c
+                dec     b
+                call    bc_slot_tmpl
+                ld      e, c
+                ld      (RAMAD0 + 2), de
+                ld      de, 256 * NO_RAM + NO_RAM
+                ld      a, 15               ; slot 3-3
+                call    INT_H_HIRAM + (ram_low_tmpl - int_h_hiram_tmpl) ; (from RAM: it switches page 1)
                 ; --- the $F348 DRVTBL +1..+15 on every host -----------------------
                 ; The CF-3300's own values: +1 the reserved top, +3 the $4030 work area, +5 / +7 / +9
                 ; its three buffers ($EF95 / $ED95 / $EB95), +11 0. zerobas has cells of its own
@@ -424,4 +386,3 @@ RES_PRINT       equ     $F1C9   ; resident $-string print routine the kernel CAL
 F365_STUB       equ     $F365   ; fixed disk-work-area slot-read stub (IN A,($A8);RET; M15 §7.1)
 
 ; res_print_tmpl is in kernel.asm and installed via install_res_print.
-

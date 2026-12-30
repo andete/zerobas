@@ -55,9 +55,13 @@ In INIT the disk ROM:
    finds the disk system up;
 6. closes BASIC's file 0 (its mode byte := 0), so that BASIC does not "close" garbage as a cassette file.
 
-**RAMAD0–3** ($F341–$F344) hold the RAM's slot from the Disk BASIC prompt on, on both references; the
-CF-3300's main BIOS leaves them alone, so the disk ROM fills them. MSX-DOS reads them to put RAM in page 0;
-an empty slot ($FF) there hangs the CPU at $0038.
+**RAMAD0–3** ($F341–$F344) hold the slot of the RAM in each page from the Disk BASIC prompt on, on both references. The
+main BIOS leaves them alone, so the disk ROM fills them, and MSX-DOS reads them to put RAM in page 0. Pages 2 and 3 are the slots
+the BIOS put there. For pages 0 and 1 it is the lowest slot, then the lowest subslot, with RAM in that page, also when page 3's RAM
+is in another slot ([ramslots_ref.out](../../../evidence/ramslots_ref.out)).
+
+MSX-DOS needs RAM in all four pages. On a machine with less, a disk's boot sector is called once, with Cy = 0, and never a second
+time with Cy = 1; Disk BASIC starts.
 
 ## H.RUNC: the second step
 

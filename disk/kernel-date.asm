@@ -33,9 +33,13 @@ boot_back:
 ; Evidence: evidence/subslot_ref.out.
 page0_ram_out:
                 jp      br_mainin_tmpl
-
-; --- random record multiply for hk_dget (own code) ---
-
+; dpb_mnt: fat_mount's success tail: the drive number at +0, the encoding from +1 (dpb_fill), then
+; A = 0 / Cy = 0 as fat_mount always returned. Trashes BC, DE, HL.
+dpb_mnt:
+                call    dpb_ptr
+                ld      (hl), a             ; +0 = the drive (0 / 1)
+                inc     hl
+                jp      dpb_fill
 ; rec_add -- the position WRBLK_REC (24 bits) += BC. Clobbers HL; Cy undefined.
 rec_add:
                 ld      hl, (WRBLK_REC)
@@ -45,6 +49,9 @@ rec_add:
                 ld      hl, WRBLK_REC + 2
                 inc     (hl)
                 ret
+
+; --- random record multiply for hk_dget (own code) ---
+
 ; bb_setrnd -- SETRND from $F37D: the same RR; A = L = $12 there, on all three references
 bb_setrnd:
                 push    de
@@ -112,7 +119,6 @@ ed_lf:
                 call    ed_msg
                 db      13, 10, "$"
                 ret
-dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-errtext.asm)
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
 ; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;
@@ -122,12 +128,12 @@ dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/
 ; Documented default + black-box return contract; no stock bytes. See disk/docs/bdos/GDATE.md.
 gdate_handler:
                 jp      gdate_body          ; the stored date
-; ff_ix -- fat_find on the 8.3 name at IX+1 (an FCB, or its copy).
-ff_ix:
-                push    ix
-                pop     hl
-                inc     hl
-                jp      fat_find
+; g_prm -- the prompt for drive A, in a routine of its own: a kernel of MSX-DOS 2 has its prompt at $F24F, drops one return
+; address and goes back to g_sel. The RET that MSX-DOS 1 has there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
+g_prm:
+                add     a, 'A'
+                call    $F24F
+                jp      dsl_ask
 ; f365_iord_tmpl -- body for the fixed disk-work-area slot-read stub at $F365. Reads the PPI primary-slot-select
 ; register (port $A8) and returns; the disk-ROM work area's own per-char output loop CALLs this fixed address
 ; (observed black-box: reader PC = $F365 itself, an executed 2-instruction stub; docs/tier2-m15-spec.md §7.2).
@@ -205,9 +211,12 @@ fdx_del:
                 call    nc, fat_free_chain  ; then the chain, in the image
                 pop     hl
                 ret
-dxw_bad:
-                pop     af
-                jp      fsr_no
+; rnd_rec -- HL = the channel's RECORD, its block's +9 (FCH_HDRSZ): where the CF-3300
+; keeps it and where FIELD points a variable's descriptor. IX = the row (dout_blk
+; finds the block through FILTAB). Clobbers nothing else.
+rnd_rec:
+                call    dout_pos            ; HL = block+6
+                jp      hl_3                ; block+9
                 ds      $5597 - $, $00
 ; $5597, MS-BASIC's test of a value's type, which RST $28 gets to: A and the flags by VALTYP, an integer S, a string Z, a single
 ; P odd, a double NC. The math pack in page 0 calls it, on an MSX1 BASIC too while a disk ROM is in page 1, so it is here as well.
@@ -222,6 +231,12 @@ dxw_bad:
 gty_dbl:
                 or      a
                 ret
+rdrnd_body:
+                call    fcb_ix              ; IX = kernel FCB-copy pointer, its drive
+                call    rrnd_position       ; CR / EX first: past the end of the file too (A = 1)
+                jp      c, rrnd_eof
+                call    bsr_have            ; A = $00 record delivered
+                jp      wrrnd_ok            ; CR, EX and the cluster fields, as WRRND / WRZER
 ; dsk_phyd -- DSKI$'s (Cy = 0) or DSKO$'s (Cy = 1) sector DE of drive C, through H.PHYD as on the references, so an
 ; extension that takes the hook has these two as well. HL, BC and A as they pass them.
 dsk_phyd:
@@ -242,18 +257,6 @@ dsk_phyd:
                 ld      hl, (DSKBUF_PTR)
                 call    HPHYD
                 jp      hkd_xfr
-; f83_char -- may the character A = (HL) follow C in a field of a name? Cy = no: f83_chk refuses it, or C is a
-; blank and A is not. A, BC, DE, HL kept.
-f83_char:
-                call    f83_chk
-                ret     c
-                cp      ' '
-                ret     z                   ; NC
-                ld      a, c
-                sub     ' '
-                sub     1                   ; Cy = C is a blank
-                ld      a, (hl)
-                ret
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
                                         ; BDOS $2C GTIME entry
@@ -433,7 +436,7 @@ hkc_dta:
 hkc_open:
                 ld      ix,FND_FCB
                 call    msn_fopen           ; opened, record size 1; A = 0
-                jp      nz,hkc_fail
+                jr      nz,hkc_fail
                 call    rr_set              ; from the first byte
                 ld      ix,COPY_DFCB        ; the destination's FCB: made before the source is read, as on the
                 push    ix                  ; CF-3300 (its diskette is asked for first; evidence/copydrive_probe.py)

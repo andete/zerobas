@@ -133,13 +133,6 @@ hl_word:
                 ret
     ENDIF
     IF FAR_PART = 4
-; drv_count -- DRVCNT := the drives of all entries of DRVTBL, and a later disk ROM's DPBs (dpb_far). Clobbers AF, BC, DE, HL.
-drv_count:
-                xor     a
-                call    ent_of              ; C = the drives before the first free entry
-                ld      a, c
-                ld      (DRVCNT), a
-                jp      dpb_far
     ENDIF
     IF FAR_PART = 5
 ; login_body -- BDOS $18 LOGIN: the online-drive bitmap, a 1 for each of DRVCNT drives; B = 0 is part of the answer.
@@ -161,30 +154,6 @@ lgn_lp:
 ; lr_stk -- lr_abs with HIMEM = HL, and the stack goes down with it: it has to stay below STKTOP, which a kernel of MSX-DOS 2
 ; counts on at H.RUNC when it takes more memory itself.
 BOOT_STKTOP     equ     $F0A0               ; STKTOP during the ROM scan, before a disk ROM's claim: every MSX measured
-lr_stk:
-                ld      de, (STKTOP)
-                push    de
-                call    lr_abs
-                pop     hl
-                ld      de, (STKTOP)
-stk_move:
-                or      a
-                sbc     hl, sp
-                ld      b, h
-                ld      c, l
-                ld      a, b
-                or      a
-                ret     nz
-                ex      de, hl
-                sbc     hl, bc
-                ex      de, hl
-                ld      hl, 0
-                add     hl, sp
-                ex      de, hl
-                ld      sp, hl
-                ex      de, hl
-                ldir
-                ret
     ENDIF
     IF FAR_PART = 7
 ; dskio_any -- dskio for the selected drive: our own, or a later ROM's.
@@ -198,20 +167,6 @@ dskio_any:
     IF FAR_PART = 8
     ENDIF
     IF FAR_PART = 9
-; far_io -- dskio_any's other half: AF on the stack. As dskio, any transfer drops the data buffer's tag.
-far_io:
-                call    dbt_clr
-                call    med_c
-                pop     af
-; fio_regs -- DSKIO of the disk ROM the selected drive belongs to, its registers as they are. IX, IY kept. That ROM may use
-; ($F34D) = FAT_MBUF for itself: the next use of the directory reads its sector again.
-fio_regs:
-                call    dtag_clr
-                push    ix
-                ld      ix, $4010
-                call    far_call
-                pop     ix
-                ret
     ENDIF
     IF FAR_PART = 10
 ; med_c -- C := the media ID in the selected drive's DPB when C gives none (below $F8). Clobbers AF.
@@ -234,25 +189,6 @@ blk_pub:
                 ret
     ENDIF
     IF FAR_PART = 12
-; ext_bio -- HOKVLD's bit 0 (HL), "EXTBIO is valid": the first ROM to set it lays the three hooks EXTBIO, DISINT and
-; ENAINT as RETs. An MSX1 BIOS leaves them as the RAM came up, and a disk driver calls DISINT and ENAINT around a
-; transfer. Software that extends the BIOS (MemMan's installer) asks through EXTBIO only when the bit says it may.
-; Without a disk ROM the VG-8020 leaves the bit 0 (evidence/AE_hokvld_owner.out, evidence/strout_run.out).
-; In: A = $C9, B = 0.
-ext_bio:
-                bit     0, (hl)
-                set     0, (hl)
-                ret     nz
-                ld      hl, EXTBIO
-                ld      c, 14
-; fill -- BC + 1 bytes from HL := A. Out: BC = 0, HL and DE = the last byte and the one behind it; A and flags' Cy kept.
-fill:
-                ld      d, h
-                ld      e, l
-                inc     de
-                ld      (hl), a
-                ldir
-                ret
     ENDIF
     IF FAR_PART = 13
 ; abs_drv -- RDABS / WRABS: the drive L selected, with the swap prompt when the other diskette is in, as the references.
@@ -288,21 +224,6 @@ abs_err:
                 jp      dc_fail             ; Cy; BASIC's error for it pending (bde_ret raises it)
     ENDIF
     IF FAR_PART = 14
-; dpb_far -- the DPBs past A:'s, a later disk ROM's (it fills them at its INIT) too: +0 := the drive of the whole machine,
-; and +19 := its FAT buffer, one for every drive but A:. In: A = DRVCNT. Leaves DSK_CURDRV changed; clobbers AF, DE, HL.
-; Evidence: evidence/fardrive_calls.out.
-dpb_far:
-                dec     a
-                ret     z
-                ld      (DSK_CURDRV), a
-                call    dpb_ptr             ; A = the drive
-                ld      (hl), a
-                ld      de, 19
-                add     hl, de
-                ld      (hl), low FAT_IMG_B
-                inc     hl
-                ld      (hl), high FAT_IMG_B
-                jr      dpb_far
     ENDIF
     IF FAR_PART = 15
 ; own_drv -- Cy = 1: drive A is one of our own (with CTRL held at power-on that is A: alone, and B: a later ROM's), or none
@@ -326,6 +247,14 @@ same_drv:
                 cp      1
                 adc     a, 0
                 cp      b
+                ret
+; fmk_full -- fmk_dir found no slot: Cy = 1, and 67 (Too many files) pending unless reading the directory failed.
+fmk_full:
+                call    derr
+                scf
+                ret     nz
+                ld      a,67
+                ld      (DISKOP_ERR),a
                 ret
     ENDIF
     IF FAR_PART = 17

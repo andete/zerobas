@@ -1,0 +1,18 @@
+# command: OPENMSX_SYSTEM_DATA=... python3 probes/disk/sharedslot_probe.py --refs
+# Philips_VG_8020 with its RAM laid out as named and the disk ROM of Sony_HBD-F1 / Philips_NMS_1200: port $A8 under MSX-DOS (bits 7-6 page 3's slot ... 1-0 page 0's; then the same of slot 3's subslots), or BASIC
+64K in 3: FF / FF
+64K in 2 and in 3: AA / AA
+pages 0-1 in 2, all in 3: FA / FA
+all in 2, pages 2-3 in 3: AA / AA
+all in 3-0 and in 3-2: FF00 / FF00
+pages 0-1 in 3-0, all in 3-1: FF50 / FF50
+pages 0-1 in 2-1, all in 2-3 and in 3: AA / AA
+pages 2-3 in 2, 0-1 in 3: AF / AF
+page 0 in 2, 1-3 in 3: FE / FE
+page 0 in 2, all in 3: FE / FE
+page 1 in 2, 0 2 3 in 3: FB / FB
+page 1 in 2, all in 3: FB / FB
+page 2 in 0, 0-1 in 2, 3 in 3: CA / CA
+no page 0: BASIC / BASIC
+no page 1: BASIC / BASIC
+pages 2-3 only: BASIC / BASIC

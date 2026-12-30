@@ -112,7 +112,7 @@ k47b2_xfer_eofcheck:
                 push    de                  ; the record size
                 or      a
                 sbc     hl, de
-                jr      z, k47b2_eof        ; clean boundary -> EOF, uncounted
+                jp      z, k47b2_eof        ; clean boundary -> EOF, uncounted
 k47b2_xfer_padloop:
                 ld      hl, (RDBLK_CNT)
                 ld      a, h
@@ -133,12 +133,6 @@ k47b2_ok:
                 pop     de
                 xor     a                   ; A = $00: all requested records delivered
                 ret
-k47b2_eof:
-                pop     de
-                ld      a, 1                ; A = $01: EOF first
-                ret
-
-
 ; k47b2_run: the transfer loop's run copy. A byte at a time would cost ~750 T a byte, ~110 ms of CPU a sector, so every next
 ; sector's slot is missed and waits a revolution; COMMAND.COM loads a .COM with one $27 at RS = 1 (count = the size,
 ; DTA $0100), so the run path is what matters. It copies n = min(255, what the file has left, the bytes still in SECTOR_BUF,
@@ -211,6 +205,8 @@ kr_copy:
                 jp      nz, kc_ldir
                 call    P1_BLIT
                 jp      kc_put
+
+
 ; kr_whole -- k47b2_run at RS = 1 with nothing buffered (HL = the records owed): the file's next whole sectors are
 ; read straight into the DTA with ONE DSKIO call, as many as are owed, left in the file and lie one after another on
 ; the disk (the rest of this cluster, and every next cluster in the chain that is the next cluster on the disk). A

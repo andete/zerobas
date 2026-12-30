@@ -82,7 +82,7 @@ None known.
 
 ## In zerobas
 
-`fn_dskf` in [basic/files.asm](../../basic/files.asm) hands the argument to the disk ROM through the hook H.DSKF; `hk_dskf` in [disk/kernel.asm](../../disk/kernel.asm) checks the drive
+`fn_dskf` in [basic/files.asm](../../basic/files.asm) hands the argument to the disk ROM through the hook H.DSKF; `hk_dskf` in [disk/kernel-errtext.asm](../../disk/kernel-errtext.asm) checks the drive
 and counts.
 
 The tests are `make kwsweep diskbasic-acceptance nodisk-acceptance statesweep-acceptance`.

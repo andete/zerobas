@@ -62,6 +62,9 @@ dout_part:
                 ld      l,a
                 ld      h,0
                 jp      dout_write
+dxw_bad:
+                pop     af
+                jp      fsr_no
 ; ms_eof -- H.EOF. Contract: disk/docs/hooks/H.EOF.md. The integer goes through MAKINT ($2F99), as the NMS 1200's.
 ; ms_loc / ms_lof -- H.LOC / H.LOF. Contract: disk/docs/hooks/H.LOC.md, H.LOF.md. LOF reads the FCB's size
 ; (+16..19), LOC its random record (+33..35).
@@ -116,9 +119,6 @@ bsv_arg:
                 inc     hl
                 call    skip_sp
                 cp      a
-                ret
-bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
-                ld      a, $FF
                 ret
                 ds      $5183 - $, $00  ; entry at $5183
 ; k_5183 -- the kernel's CR LF entry: prints CR, then LF, through CONOUT. MSX-DOS's disk-error handler

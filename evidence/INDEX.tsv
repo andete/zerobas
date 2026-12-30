@@ -3012,7 +3012,7 @@ evidence/eofprobe_caseb_ref.out	17576a9e0fb2				unknown
 evidence/errbeep_probe.out	a7f431bd5892	evidence/errbeep_probe.py			stated	file
 evidence/errbeep_probe.py	a7f431bd5892				n/a	
 evidence/errkeep2_probe.py	5da5c0ae03cd				n/a	
-evidence/errkeep2_run3.out	5da5c0ae03cd	evidence/wptrace_probe.py			inferred	cite:disk/driver.asm
+evidence/errkeep2_run3.out	5da5c0ae03cd	evidence/wptrace_probe.py			inferred	cite:disk/kernel.asm
 evidence/errkeep3_probe.py	8074f22b2067				n/a	
 evidence/errkeep3_run.out	8074f22b2067				unknown	
 evidence/errkeep3_run2.out	8074f22b2067				unknown	
@@ -4274,6 +4274,7 @@ evidence/ramshift_apply.out	0e48e6d3bcd8				unknown
 evidence/ramshift_disk.out	0e48e6d3bcd8				unknown	
 evidence/ramshift_ramfree.out	0e48e6d3bcd8	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/ramshift_txtceil.out	0e48e6d3bcd8	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
+evidence/ramslots_ref.out		probes/disk/sharedslot_probe.py	--refs		stated	file
 evidence/rawnum_probe.out	7158346b8ce6	evidence/rawnum_probe.py			stated	file
 evidence/rawnum_probe.py	7158346b8ce6				n/a	
 evidence/rawval_f22.out	a6b1f5602456	evidence/rawval_probe.py			inferred	cite:docs/spec-basic-df2-2-intarg-coercion.md

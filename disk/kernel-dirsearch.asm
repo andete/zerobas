@@ -32,57 +32,6 @@
 ;   in:  DE = new DTA pointer ; out: ($F23D) := DE ; all registers preserved
 
 
-; sfirst_body: BDOS SFIRST ($11): find the first matching root-dir entry.
-;   in:  DE -> search FCB (name pattern at DE+1) ; out: A=$00 found / $FF none
-; SFIRST is "from the start, then SNEXT". The index is reset before the mount, so a SFIRST whose mount fails
-; leaves it reset; fat_mount and the DTA copy do not read it.
-snx_full:
-                call    fat_mount           ; no image: the full mount
-                jr      c, ds_none          ; disk error -> no entry
-snx_go:
-                ; falls through
-
-; dirscan_match: walk the root dir from the entry behind BDOS_SRCHIDX; on the first entry matching the pattern (name_cmp,
-; `?` = any) copy its drive byte + 32-byte image to the DTA, leave its index in BDOS_SRCHIDX, return
-; A=$00. On a $00 end-mark, past the root, or a read error, return A=$FF. Each entry comes from fr_entry by
-; its index, which reads a root sector only when it changes; a
-; sector held across calls is served by the read cache's tag (DIR_TAG), as the references read it once.
-dirscan_match:
-                ld      hl, BDOS_SRCHIDX
-                inc     (hl)
-                ld      hl, (BDOS_SRCHIDX)  ; a byte
-                ld      h, 0
-                call    fr_entry            ; HL = the entry in FAT_MBUF; Cy: past the root, or the read failed
-                jr      c, dsm_past
-                ld      a, (hl)
-                or      a
-                jr      z, dsm_end          ; $00 = end of directory -> exhausted
-                cp      $E5
-                jr      z, dirscan_match    ; deleted entry -> skip
-                push    hl                  ; Z if the 8.3 name matches the pattern and attr_hl lets the entry
-                call    nc_ptr              ; by: not the volume label, nor a hidden, system or
-                pop     hl                  ; directory entry, unless the FCB asked for them
-                jr      nz, dirscan_match
-                call    dsm_last            ; a real entry matched: the search stopped there (DLOC steps 4, 5);
-                jr      dsm_found           ; sf_dev's made-up device entry does not pass here
-dsm_end:
-                call    dsm_last            ; the end mark: the search stopped there (FILES on an empty disk:
-                                            ; $00, evidence/MSTATE_cf.out)
-dsm_past:
-                ld      hl, BDOS_SRCHIDX
-                dec     (hl)                ; another SNEXT ends here again
-; ds_none: no (more) matching entry: A $FF, carry set, HL $00FF. Both references set the carry on every $FF
-; answer (disk/docs/bdos/SFIRST.md, Errors); HL $00FF is the CF-3300's after an SFIRST that finds nothing.
-; fren_miss is FOPEN's miss exit (clr_f306, scf, A $FF).
-; Evidence: evidence/AE_carry_sfirst.out.
-ds_none:
-                ld      hl, $00FF
-fren_miss:
-                call     clr_f306   ; dispatcher-flag rule
-                scf
-frm_ff:
-                ld      a, $FF
-                ret
 ; sf_dev -- SFIRST's first act: the scan starts at entry 0. A device name (dev_name: CON, AUX, NUL, LST, PRN,
 ; whatever the extension) is found here, as the CF-3300 finds it: A 0 and the DTA from a made-up entry -- the
 ; name, a blank extension, the device code where the attribute goes (the DTA's +13), today's date, zeros --
@@ -436,7 +385,7 @@ bsw_mid:
 wrrnd_body:
                 call    dev_wr128           ; IX = kernel FCB-copy pointer, its drive (a device: answered there)
                 call    rrnd_position       ; CR / EX: when the disk is full too
-                jr      c, wrrnd_ext        ; past EOF: wrrnd_ext grows the file (WRBLK's machinery)
+                jp      c, wrrnd_ext        ; past EOF: wrrnd_ext grows the file (WRBLK's machinery)
                 ; SECTOR_BUF holds the record's sector (srd_pos loaded it, or found it there): the caller's
                 ; record goes over its place, and the sector is held, not written. As the CF-3300, which
                 ; issues no FDC command for a WRRND inside the file: the held sector goes out when another
@@ -454,21 +403,6 @@ wrrnd_ok:                                   ; (RDRND's and WRZER's success too)
                 call    rdrnd_ex            ; CR / EX from RR, +14 := 0, +28..31 the record's cluster
 wrrnd_zero:                                 ; (RDRND's success exit too)
                 jp      fw_hl0              ; A = HL = 0, $F306 := 0, an `xor a`'s flags: rrnd_finish's own result for these
-; wrrnd_ext: WRRND / WRZER past the end of the file. rrnd_position refuses there, yet the CF-3300 writes it.
-; WRBLK already grows a file from the FCB's own state (mnt_if / wroe_ext) and leaves the sectors an
-; extension skips unwritten, which is WRRND's face on the CF-3300 (the disk's bytes kept). So: one record
-; of 128 bytes by wrblk_body (wr1_at), then WRRND's own success tail; a failure keeps WRBLK's A (1 full, 2 I/O). A record past
-; 1 MB: wrblk_huge answers disk full, A = 1. IX = the FCB copy (wrrnd_body set it).
-; Evidence: probes/disk/wrzer.asm, evidence/bdosx9_stock.out, evidence/wrzer_stock3.out, evidence/WRRND_fdc.out.
-wrrnd_ext:
-                call    get_rr
-                call    wr1_at
-                jr      z, wrrnd_ok
-                                            ; (disk/kernel-errtext.asm)
-; A refused WRRND answers as the CF-3300's: HL = A (L 1 on a full disk; an I/O error's L is unmeasured).
-                ld      h, 0
-                ld      l, a
-                jp      rrnd_finish
 ; wr1_at -- one record of 128 bytes at record HL by wrblk_body, which takes its record from +33..34 and its size from +14..15, 0 for
 ; 128: all four are put back. Out: A = WRBLK's answer, Z: 0. IX = the FCB copy.
 wr1_at:
@@ -493,3 +427,80 @@ wr1_at:
                 call    set_ex
                 or      a
                 ret
+; fcb_left -- what the file of the FCB at IX has from the position WRBLK_REC on: Cy = 1 the position is past its end; else
+; HL = the low word, Z = there is no more than that. Clobbers A, DE.
+fcb_left:
+                ld      de, (WRBLK_REC)
+                ld      l, (ix+16)
+                ld      h, (ix+17)
+                or      a
+                sbc     hl, de
+                ld      a, (WRBLK_REC + 2)
+                ld      e, a
+                ld      a, (ix+18)
+                sbc     a, e
+                ld      d, a
+                ld      a, (ix+19)
+                sbc     a, 0
+                ret     c
+                or      d
+                ret
+; --- conin_line_body - the $50E0 CONIN line routine (disk/docs/bdos/BUFIN.md) ---
+; BDOS $0A's line read, with the template keys, as the CF-3300 does it (evidence/AE_buftmpl.out, AE_buftmpl_watch.out):
+; the template is the buffer as it arrives ([DE+1] the count, [DE+2..] the characters; a count above the length [DE+0]
+; is none), left untouched while keys are typed; the line is built at ED_LINE ($F459, the CF-3300's own address) and
+; written into the buffer at Enter -- count, characters, CR. The state is in registers, as the CF-3300's:
+; B the line's length, C the maximum, D the insert flag, E the template characters left, HL the template pointer.
+; A graphic character is two bytes, $01 and $40..$5F, in the line and in the template alike: typed, copied, skipped and
+; erased as one, and dropped when only one place is left. The searches of SELECT and CLS count bytes: they can stop
+; between the two. Evidence: evidence/conkeys_probe.py.
+; CLEAN-ROOM: the published BDOS $0A buffer layout and black-box readings (keys in; the buffers, the screen, and the
+; write addresses and registers of the copy into the buffer out). No stock routine read or decoded.
+;   in:  DE = buffer base ; out: buffer filled (func-$0A layout); BC/DE/HL preserved
+conin_line_body:
+                push    bc
+                push    hl
+                push    de                  ; the buffer, on top of the stack while keys are typed
+                ex      de, hl
+                ld      a, (hl)
+                ld      c, a                ; C = the maximum
+                inc     hl
+                cp      (hl)
+                jr      c, ed_none          ; a count above the maximum
+                push    hl
+                ld      e, (hl)
+                ld      d, 0
+                add     hl, de
+                inc     hl
+                ld      a, (hl)
+                pop     hl
+                cp      $0D                 ; the template ends in a CR
+                jr      z, ed_top
+ed_none:
+                ld      (hl), 0             ; no template
+ed_top:                                     ; (ESC / ^U / HOME start over here)
+                pop     hl
+                push    hl                  ; HL = the buffer
+                inc     hl
+                ld      e, (hl)             ; E = the template's length
+                inc     hl                  ; HL = its first character
+                ld      b, 0                ; an empty line
+                ld      d, b                ; insert off
+ed_key:
+                call    ed_one
+                jr      ed_key
+; fdc_seek -- seek to track D, wait. Entered only by `call`.
+fdc_seek:
+                ; No seek when the head is already on track D: with verify, each seek's ID read
+                ; lets the wanted sector pass (about a rotation lost per sector): a 32 KB COPY issued
+                ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
+                ; register costs one failed attempt, which restores and seeks again (fdc_again).
+                ; CLEAN-ROOM: WD2793 datasheet; own code.
+                ; Evidence: evidence/AE_copyslow_fdc32.out.
+                ld      a, (FDC_TRACK)
+                cp      d
+                ret     z               ; on track: nothing to do
+                ld      a, d            ; track number via the Data register
+                ld      (FDC_DATA), a
+                ld      a, CMD_SEEK
+                jp      fdc_cmd         ; fdc_restore's store

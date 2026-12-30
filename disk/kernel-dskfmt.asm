@@ -152,7 +152,7 @@ ftk_byte:
 fmt_head:
                 db      80, $4E, 12, $00, 3, $F6, 1, $FC, 50, $4E
 ; fmt_trks -- the drive D, and every track written. Cy, A: DSKIO's code. As the second disk ROM the kernel's cells are
-; back when it returns (g_sel, guest.asm).
+; back when it returns (g_sel, kernel-errtext.asm).
 fmt_trks:
                 ld      a, d
                 call    gate

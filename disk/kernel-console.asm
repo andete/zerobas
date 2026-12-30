@@ -134,6 +134,21 @@ mfl_item:
                 jr      mfl_item
 mfl_syn:
                 jp      hkd_syn             ; Syntax error
+; g_x -- the driver's cells and our RAM's copy of them change places. Clobbers AF, BC, DE, HL.
+g_x:
+                call    g_adr
+                ld      de, MOTOR_CNT
+                ld      b, G_CELLS
+gx_lp:
+                ld      a, (de)
+                ld      c, (hl)
+                ld      (hl), a
+                ld      a, c
+                ld      (de), a
+                inc     hl
+                inc     de
+                djnz    gx_lp
+                ret
 ; ms_strvar -- PTRGET from the name's first letter (blanks skipped): DE = the variable. ms_strfrm -- FRMEVL.
 ; Both: anything but a string is Type mismatch. HL past the text read.
 ms_strvar:
@@ -197,6 +212,17 @@ mls_copy:
                 inc     hl
                 inc     de
                 jr      mls_copy
+; f83_char -- may the character A = (HL) follow C in a field of a name? Cy = no: f83_chk refuses it, or C is a
+; blank and A is not. A, BC, DE, HL kept.
+f83_char:
+                call    f83_chk
+                ret     c
+                cp      ' '
+                ret     z                   ; NC
+                ld      a, c
+                call    is_blank            ; Cy = C is a blank
+                ld      a, (hl)
+                ret
 mls_end:
                 call    mls_bl              ; LSET: the blanks after the bytes
                 pop     hl                  ; the text past the statement
@@ -265,14 +291,6 @@ FAR_PART        defl    16
                 include "far.asm"
 FAR_PART        defl    12
                 include "far.asm"
-; fmk_full -- fmk_dir found no slot: Cy = 1, and 67 (Too many files) pending unless reading the directory failed.
-fmk_full:
-                call    derr
-                scf
-                ret     nz
-                ld      a,67
-                ld      (DISKOP_ERR),a
-                ret
 ; drv_ff -- fcb_drv's check: no such drive is answered here, for the body's caller, as a file that is not there.
 drv_ff:
                 call    drv_chk
@@ -280,17 +298,6 @@ drv_ff:
                 pop     hl
                 pop     hl                  ; the body's own return
                 jp      fren_miss
-; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
-; $F37D jumps to F37D_DOOR = `RST 30h / HOOK_SLOT / bdos_entry / RET`. The CF-3300's door at $F331 reads
-; page 0's $0030-$0032 and, with page 0 = RAM holding our own trap at $0030, runs that trap: a plain CALLF
-; through whatever page 0 offers, no page-0 test (evidence/door_probe.py). The caller provides the CALLF:
-; the BIOS from BASIC, MSX-DOS's page 0 (BR_CALLF, p0_env_tab) and a boot code's page 0 (the same table).
-; IX / IY come back as the host's CALLF leaves them (the CF-3300's door returned IX = $F195 too).
-install_f37d:
-                ld      hl, F37D_DOOR
-                ld      de, bdos_entry
-                call    install_hook        ; RST 30h / this ROM's slot / bdos_entry / RET
-                jp      install_p1blit  ; dskio's page-1 bounce, every host
                 ds      $535D - $, $00  ; entry at $535D
 k_535D:
 ; ctl_echo -- $535D: MSX-DOS's break handler echoes its `^C` here (A = 03): the control character A printed as caret
@@ -480,11 +487,15 @@ fmt_tail:
                 ds      $5445 - $, $00  ; entry at $5445
 k_5445:
                 jp      conin_body      ; $5445: BDOS $01 CONIN canonical entry
-; cc_chk's end (disk/runtime.asm): a Ctrl-C breaks, any other key goes back.
-cc_brk:
-                cp      $03
-                ret     nz
-                jp      cc_break
+; str_at -- HL := the word behind the byte at HL: a string descriptor's address. Clobbers A.
+str_at:
+                inc     hl
+hl_at:                                      ; HL := the word at HL
+                ld      a, (hl)
+                inc     hl
+                ld      h, (hl)
+                ld      l, a
+                ret
                 ds      $544E - $, $00  ; entry at $544E
 k_544E:
                                         ; $544E: BDOS $08 INNOE canonical entry
