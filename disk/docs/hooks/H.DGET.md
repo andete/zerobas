@@ -24,7 +24,7 @@ Moves one record of a random file between the disk and the file's buffer.
 ## Behaviour
 
 The handler reads `,n` from the text itself. The word on the stack tells GET from PUT on every generation.
-GET puts the record in the block from its +9 on, where FIELD's variables point ([six machines](../../../probes/basic/answers/fileblock.out)).
+GET puts the record in the block from its +9 on, where FIELD's variables point ([six machines](https://github.com/andete/zerobas/blob/01379b04df16/probes/basic/answers/fileblock.out)).
 
 ## Errors
 
