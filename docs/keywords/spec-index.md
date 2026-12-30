@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**86 of 153 keyword pages are specs; 0 are FINAL.**
+**88 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -93,9 +93,9 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `CLEAR` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](CLEAR.md) | 1 | — |
 | `PEEK` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](PEEK.md) | 1 | — |
 | `POKE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](POKE.md) | 1 | — |
-| `VARPTR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](VARPTR.md) | — | — |
+| `VARPTR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](VARPTR.md) | 1 | — |
 | `FRE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](FRE.md) | — | — |
-| `USR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](USR.md) | — | — |
+| `USR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](USR.md) | 1 | — |
 | `FN` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](FN.md) | — | — |
 | `BASE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](BASE.md) | 1 | — |
 | `INP` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [DRAFT 1](INP.md) | 1 | — |

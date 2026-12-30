@@ -109,68 +109,21 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; BC, DE := the last point + (BC,DE), for STEP, DRAW and CIRCLE. Clobbers HL, F.
-gr_from_last:
-                ld      hl,(GRPACX)
-                add     hl,bc
-                ld      b,h
-                ld      c,l
-                ld      hl,(GRPACY)
-                add     hl,de
-                ex      de,hl
-                ret
-
-; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
-; from Ctrl-C and Ctrl-STOP.
-inp_question:
-                call    inp_qinlin          ; basic/basicrom.asm
-                push    hl
-                rst     $10
-                or      a
-                pop     hl
-                ret
-
-; --- ex_wait: WAIT port,mask[,xor] -------------------------------------------
-; Spin until `(INP(port) XOR xor) AND mask` is non-zero.
-; `mask = 0` never terminates, on the reference too: that is the documented
-; behaviour (WAIT blocks on a hardware line), not a bug to guard.
-; Registers in the loop: D = mask, E = xor, C = port.
-;   in:  HL -> the WAIT token (the stmt_table contract, as for ex_out)
-ex_wait:
-                call    eval_addr           ; DE = port (checked, as OUT's is)
-                call    vdp_comma_byte      ; BC = the port, DE = the mask
-                push    bc
-                push    de                  ; the mask is not optional; both bytes 0..255: `WAIT 1,256` is
-                                            ; error 5, `WAIT 256*256,1` error 6
-                                            ; Evidence: evidence/t6enum_b9.out.
-                ld      e,d                 ; E = the xor: 0 when it is left out
-                dec     hl
-                rst     $10
-                jr      z,wt_go             ; two-argument form
-                rst     $08                 ; else a comma, checked before the wait
-                db      ','
-                call    eval_byte_arg       ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
-wt_go:
-                pop     bc
-                ld      d,c                 ; D = the mask
-                pop     bc                  ; C = the port number
-wt_lp:
-                in      a,(c)
-                xor     e
-                and     d
-                ret     nz                  ; HL = the text behind, untouched since
-                call    ckcntc              ; CTRL+STOP ends a wait that never comes true
-                jr      wt_lp
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    53
-                include "basic/mcl.asm"
-    ELSE
 CIRCLE_PART     defl    10
                 include "basic/circle.asm"
-CIRCLE_PART     defl    1
+MCL_PART        defl    37
+                include "basic/mcl.asm"
+    ELSE
+CIRCLE_PART     defl    8
                 include "basic/circle.asm"
+CIRCLE_PART     defl    4
+                include "basic/circle.asm"
+CIRCLE_PART     defl    3
+                include "basic/circle.asm"
+MCL_PART        defl    36
+                include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies

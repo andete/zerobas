@@ -712,6 +712,7 @@ memory and the sound chip before each case: 261 cases, 26 rules. The two video m
 [brkcont_probe.py](../../evidence/brkcont_probe.py).
 
 TIME and BASE with [kclock.py](../../probes/basic/spec/kclock.py), the frame interrupt off so that the clock stands still: 218 cases, 10 rules.
+VARPTR and USR with [kvar.py](../../probes/basic/spec/kvar.py), an address as its distance from another one: 150 cases, 13 rules.
 
 ### Goldfish pass 1 over the program region (2026-11-25)
 

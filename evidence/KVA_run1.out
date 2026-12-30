@@ -1,0 +1,1515 @@
+# command: python3 probes/basic/spec/kvar.py
+{
+ "VARPTR": {
+  "ref": [
+   {
+    "err": 0,
+    "value": 11,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 11,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 7,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 11,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 6,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 22,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 8,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 32,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 2,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 4,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 3,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 2,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 8,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 38,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 20,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 22,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 18,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 20,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 4,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 16,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 11,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 6,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -18,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 9,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 9,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 9,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 265,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 265,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 265,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 265,
+    "calls": 0
+   },
+   {
+    "err": 52,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 52,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 6,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 11,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   }
+  ],
+  "zb": [
+   {
+    "err": 0,
+    "value": 11,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 11,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 7,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 11,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 6,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 22,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 8,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 32,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 2,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 4,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 3,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 2,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 8,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 38,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 20,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 22,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 18,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 20,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 4,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 16,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 11,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 6,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -18,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 9,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 9,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 9,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 265,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 265,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 265,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 265,
+    "calls": 0
+   },
+   {
+    "err": 52,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 52,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 6,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 11,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   }
+  ]
+ },
+ "USR": {
+  "ref": [
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -3,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 32768,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 1.5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 300,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 1.2345678901235,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 3,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 2,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 88,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 3,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 3,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 3,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 6,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -2,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -32768,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 1.5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 13,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 7,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -6,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 9,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 25,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 1,
+    "calls": 1
+   },
+   {
+    "err": 0,
+    "value": 2,
+    "calls": 2
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 1
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 1
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 6,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 6,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 6,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 11,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 24,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 11,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   }
+  ],
+  "zb": [
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -3,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 32768,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 1.5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 300,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 1.2345678901235,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 0,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 3,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 2,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 88,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 3,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 3,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 3,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 6,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -2,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -32768,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 1.5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 13,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 7,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -6,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 9,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 25,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 1,
+    "calls": 1
+   },
+   {
+    "err": 0,
+    "value": 2,
+    "calls": 2
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 1
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 1
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 5,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": 5,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 6,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 6,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 0,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 6,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 13,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 11,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 24,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 11,
+    "value": -1,
+    "calls": 0
+   },
+   {
+    "err": 2,
+    "value": -1,
+    "calls": 0
+   }
+  ]
+ }
+}
