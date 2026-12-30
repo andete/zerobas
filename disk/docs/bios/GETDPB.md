@@ -66,7 +66,7 @@ Raw logs: one hex record per case (the registers after the call and the buffer b
 - $F9: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT1_run1.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdent1.asm)
 - $F9 with C $F8, and again after 3.5 s idle (cases 1 and 6; the other cases are DSKCHG's): [CF-3300](https://github.com/andete/zerobas/blob/34fb3e91a140/scratchpad/XDENT3_cf3300_gdp.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xdent3.asm)
 - Every media byte $F8–$FF: [NMS 1200](https://github.com/andete/zerobas/blob/820331d06e5c/scratchpad/XDENT2_run1.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdent2.asm)
-- The media bytes, on six original machines: [diskentry_probe.py](https://github.com/andete/zerobas/blob/e52a97edf245/evidence/diskentry_probe.py).
+- The media bytes, on six original machines: [diskentry_probe.py](https://github.com/andete/zerobas/blob/a7614a634475/evidence/diskentry_probe.py).
 
 ## Not yet measured
 
