@@ -43,7 +43,7 @@ None known. [Six machines](https://github.com/andete/zerobas/blob/main/evidence/
 
 ## Evidence
 
-[the DSKI$ page, with its measurements](https://github.com/andete/zerobas/blob/1b0cbba4c275/docs/keywords/DSKI$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
+[the DSKI$ page, with its measurements](https://github.com/andete/zerobas/blob/76fc0457a16c/docs/keywords/DSKI$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
 
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)
