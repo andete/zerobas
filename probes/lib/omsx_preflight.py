@@ -90,6 +90,7 @@ banner is the price, because a bypass nobody can see is worse than no guard.
 from __future__ import annotations
 
 import atexit
+import faulthandler
 import hashlib
 import os
 import re
@@ -378,6 +379,8 @@ def _watch_signals():
 
 
 _watch_signals()     # on import: the launches themselves are often on other threads
+if hasattr(signal, "SIGUSR1"):
+    faulthandler.register(signal.SIGUSR1, all_threads=True)      # for tools/hang_watch.py; a pool's workers inherit it
 
 
 def guarded(cmd):

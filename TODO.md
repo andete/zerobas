@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (76)
+## Open (78)
 
 ### TIER 1 (6)
 
@@ -77,8 +77,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
 
-### APPARATUS (11)
+### APPARATUS (13)
 
+- [ ] **D-PLAYWAITHANG — playwait_probe.py sometimes never ends on GitHub** -> [D-PLAYWAITHANG](todo/open/D-PLAYWAITHANG.md) <!-- item:open/D-PLAYWAITHANG -->
+- [ ] **D-TMPLEFT — Test scripts leave their folders behind in /tmp/zerobas** -> [D-TMPLEFT](todo/open/D-TMPLEFT.md) <!-- item:open/D-TMPLEFT -->
 - [ ] **D-ERRLISTS — Sixteen test scripts keep their own list of error messages** -> [D-ERRLISTS](todo/open/D-ERRLISTS.md) <!-- item:open/D-ERRLISTS -->
 - [ ] **D-DEADIF — The check for unused code does not see through every `IF`** -> [D-DEADIF](todo/open/D-DEADIF.md) <!-- item:open/D-DEADIF -->
 - [ ] **D-MERGEROW — The test of `MERGE` from disk needs `SAVE ,A` to work first** -> [D-MERGEROW](todo/open/D-MERGEROW.md) <!-- item:open/D-MERGEROW -->

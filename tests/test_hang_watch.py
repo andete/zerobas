@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+"""tools/hang_watch.py: a script with a stuck worker ends with the stacks of both, its neighbour is left alone, a quick command keeps its exit code."""
+import multiprocessing
+import os
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WATCH = os.path.join(ROOT, "tools", "hang_watch.py")
+
+
+def stuck_worker(lock):
+    lock.acquire()
+
+
+def hang():
+    sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
+    import omsx_preflight  # noqa: F401  (it sets the signal up)
+    context = multiprocessing.get_context("fork")
+    lock = context.Lock()
+    lock.acquire()
+    p = context.Process(target=stuck_worker, args=(lock,))
+    p.start()
+    p.join()
+
+
+def main():
+    me = f"{sys.executable} tests/test_hang_watch.py"
+    r = subprocess.run([sys.executable, WATCH, "3", "sh", "-c", f"{me} hang; echo code $?; {me} quick; exit 7"], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    checks = {"the worker's place": "in stuck_worker" in r.stderr, "the script's place": "in hang" in r.stderr, "the script ended": "code 0" not in r.stdout and "code" in r.stdout,
+              "the next script ran": "quick is done" in r.stdout, "the command's exit code": r.returncode == 7}
+    for name, ok in checks.items():
+        print(("PASS " if ok else "FAIL ") + name)
+    if not all(checks.values()):
+        print(r.stdout[-1500:], r.stderr[-3000:])
+    return not all(checks.values())
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["hang"]:
+        hang()
+    elif sys.argv[1:] == ["quick"]:
+        time.sleep(1)
+        print("quick is done")
+    else:
+        sys.exit(main())
