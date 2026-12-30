@@ -252,7 +252,7 @@ root_pos:
                 jp      hl_x32            ; HL = (index mod 16) x 32 (tail call)
 ; dta_rec / dta_chunk -- SECTOR_BUF + HL := RECSIZE (dta_rec) or BC (dta_chunk) bytes from the DTA
 ; (BDOS_DTA). Out: HL / DE past the source / the destination, BC = 0.
-; The copy goes through P1_BLIT (page 1 = RAM): a plain LDIR would read a DTA in $4000-$7FFF from
+; The copy goes through p1_copy (page 1 = RAM): a plain LDIR would read a DTA in $4000-$7FFF from
 ; this ROM in page 1, not the caller's bytes.
 ; CLEAN-ROOM: our own code and the typed COPY's disk image against the CF-3300's.
 ; Evidence: evidence/AE_bigcopy32_new.out.
@@ -262,7 +262,14 @@ dta_chunk:
                 call    hl_plus_dbuf        ; HL += SECTOR_BUF
                 ex      de, hl              ; DE = SECTOR_BUF + HL
                 ld      hl, (BDOS_DTA)      ; HL = the caller's bytes
-                jp      P1_BLIT             ; LDIR with page 1 = RAM; HL / DE past, BC = 0
+; p1_copy -- LDIR, with page 1 = RAM when an address is below $8000. Not always: where the RAM is in the BIOS's slot the switch
+; leaves slot 0's page 1 on the RAM, and BASIC, whose own bytes all lie higher, would be gone. HL / DE past, BC = 0; clobbers A.
+p1_copy:
+                ld      a, h
+                and     d
+                jp      p, P1_BLIT
+                ldir
+                ret
 
 ; ms_nulo -- H.NULO, an open. Contract: disk/docs/hooks/H.NULO.md. Mode 4 keeps the file, or makes it when
 ; missing, with H.NOFO's LEN= as its record length; the record (+9) is not touched, as the CF-3300 leaves it.

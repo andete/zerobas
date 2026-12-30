@@ -584,6 +584,7 @@ get_rr:
 dta_from_dos:
                 ld      hl, (DOS_DTAPTR)
                 jp      dta_next
+fmt_t_paren:    db      ") ",0              ; (disk/kernel-dskfmt.asm)
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---

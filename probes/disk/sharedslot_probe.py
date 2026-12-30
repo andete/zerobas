@@ -21,8 +21,10 @@ import probe_tmp  # noqa: E402,F401
 
 BASE = os.environ.get("OPENMSX_USER_DATA") or os.path.join(os.environ.get("OPENMSX_HOME") or os.path.expanduser("~/.openMSX"), "share")
 FROM = "zerobas_MSX1_EU"
-LINES = ["", "DIR", "COPY COMMAND.COM A.COM", "DIR/W", "BASIC", 'PRINT TIME>0;PEEK(&HF368)', 'OPEN"A.COM"FOR INPUT AS#1:PRINT LOF(1);INPUT$(9,1)', "FILES",
-         "CALL SYSTEM", "DEL A.COM", "DIR/W", "BASIC", "PRINT DSKF(0)"]
+LINES = ["", "DIR", "COPY COMMAND.COM A.COM", "DIR/W", "BASIC", 'PRINT TIME>0;PEEK(&HF368)', 'OPEN"T"FOR OUTPUT AS#1:PRINT#1,"abc":CLOSE', '10 PRINT "hello"', 'SAVE"P"',
+         'NEW', 'RUN"P"', 'OPEN"R"AS#1:FIELD#1,9 AS A$:LSET A$="xyz":PUT#1,3:CLOSE', 'COPY"P"TO"Q":KILL"P":NAME"Q"AS"Z"',
+         'BSAVE"B",&HC000,&HC300:BLOAD"B"', 'FILES', "CALL SYSTEM", "TYPE T", "DEL A.COM", "DIR/W", "BASIC", 'OPEN"T"FOR INPUT AS#1:INPUT#1,A$:PRINT A$;DSKF(0)',
+         'CLOSE:LOAD"Z":LIST']
 
 
 def share(folder):

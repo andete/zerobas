@@ -147,7 +147,7 @@ hkd_frestr:
                 ld      ix, $67D0
                 jp      hkd_calbas
 ; dw_con -- a device write: the DTA's first BC bytes (0: 65536), up to a ^Z, each to dw_char (the screen, or
-; the printer for PRN / LST). Each byte comes through P1_BLIT, so a DTA in page 1 is the RAM's. Trashes AF,
+; the printer for PRN / LST). Each byte comes through p1_copy, so a DTA in page 1 is the RAM's. Trashes AF,
 ; BC, DE, HL.
 dw_con:
                 ld      hl, (DOS_DTAPTR)
@@ -159,7 +159,7 @@ dwc_lp:
                 add     hl, sp
                 ex      de, hl              ; DE = its high half
                 ld      bc, 1
-                call    P1_BLIT             ; := (HL), HL + 1
+                call    p1_copy             ; := (HL), HL + 1
                 pop     af
                 cp      $1A
                 jr      z, dwc_end          ; ^Z: the end of the text

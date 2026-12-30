@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (69)
+## Open (68)
 
 ### TIER 1 (5)
 
@@ -21,9 +21,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
-### TIER 3 (2)
+### TIER 3 (1)
 
-- [ ] **D-SHAREDWRITE — Disk BASIC hangs on writing a file where the BIOS and the RAM are in one expanded slot** -> [D-SHAREDWRITE](todo/open/D-SHAREDWRITE.md) <!-- item:open/D-SHAREDWRITE -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
 ### TIER 4 (2)
@@ -104,8 +103,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (518)
+## Done (519)
 
+- [x] **D-SHAREDWRITE — Disk BASIC hangs on writing a file where the BIOS and the RAM are in one expanded slot** -> [D-SHAREDWRITE](todo/done/D-SHAREDWRITE.md) <!-- item:done/D-SHAREDWRITE -->
 - [x] **D-BIOSRAMSLOT — MSX-DOS does not start where the BIOS and the RAM are in one expanded slot** -> [D-BIOSRAMSLOT](todo/done/D-BIOSRAMSLOT.md) <!-- item:done/D-BIOSRAMSLOT -->
 - [x] **D-COPYSCREEN — `COPY SCREEN` is missing on MSX2 and up** -> [D-COPYSCREEN](todo/done/D-COPYSCREEN.md) <!-- item:done/D-COPYSCREEN -->
 - [x] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/done/D-RAMATLAS.md) <!-- item:done/D-RAMATLAS -->

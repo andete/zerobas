@@ -332,6 +332,11 @@ k_47B2:         jp      k47b2_body          ; $47B2: COMMAND.COM-load kernel ven
 cch_brk:
                 call    hold_get
                 jp      cc_break
+; ff_none -- the end of fac_free (disk/kernel-chanrand.asm): there is no such cluster.
+ff_none:
+                inc     d                   ; NZ (a disk has not that many clusters)
+                pop     de
+                ret
 ; --- $26 WRBLK canonical entry $47BE (disk/docs/bdos/WRBLK.md, Kernel entry) ---
 ; $47BE is the kernel's fixed WRBLK dispatch address (its RAM table is not ours to change),
 ; so only this veneer may sit there.

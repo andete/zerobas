@@ -309,17 +309,13 @@ fac_free:
                 call    fat_total_clusters  ; DE = total clusters, Cy = 0
                 sbc     hl, de
                 add     hl, de              ; Cy = HL < total
-                jr      nc, ff_none
+                jp      nc, ff_none
                 push    hl
                 call    fat_next_cluster    ; HL = the entry
                 ld      a, h
                 or      l
                 pop     hl
                 scf
-                pop     de
-                ret
-ff_none:
-                inc     d                   ; NZ (a disk has not that many clusters)
                 pop     de
                 ret
 ; drv_chk -- the drive in the FCB at DE: Cy = there is no such drive. B: is there on a machine with one drive too. Clobbers A.
@@ -353,7 +349,6 @@ bde_err:
 bde_no:
                 pop     af
                 ret
-fmt_t_paren:    db      ") ",0              ; (disk/kernel-dskfmt.asm)
 ; swr_gap -- SEQWRITE at record HL, past the file's end: the file grows up to it, as for WRRND, and the sectors between keep the
 ; disk's bytes. Five original machines do the same (evidence/seqpos_probe.out). +33..35 are not SEQWRITE's: kept.
 swr_gap:
