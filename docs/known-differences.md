@@ -35,6 +35,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 | `LSET` or `RSET` of a joined text into a constant: `10 A$="HELLOHELLO":LSET A$="abcdefghijkl"+"mn"` | A$ is `abcdabcdab` | A$ is `abcdefghij` | the originals overwrite the new text while they copy it |
 | [`GET`](keywords/GET.md) and `PUT` with a record number of six digits or more in a single-precision variable: `N!=123457:GET #1,N!` | can read another record: digits left over from an earlier calculation count as well | reads the record asked for | reading the wrong record helps nobody |
 | [`PUT`](keywords/PUT.md) of a record that ends just before 4 GB: `PUT #1,536870911` with `LEN=8` | no error, and the directory says that the file is 4294967288 bytes long | `Disk full` | the original damages the file |
+| A `,` or `TAB` in [`PRINT #`](keywords/PRINT.md) to a file on disk: `PRINT #1,"A","B"` | 3 to 15 blanks, or `TAB` writes none: the column to count from is left over from something else, and changes from program to program | always counts from column 0: `,` is 14 blanks | |
 | [`PLAY`](keywords/PLAY.md) after a `PLAY` that failed in its second or third string | fails once more, or plays only voice A | plays what it says | rare; not repaired |
 | [`RESUME NEXT`](keywords/RESUME.md) after a line with a number too many, `20 X=(1)10` | `RESUME without error` | goes on in the next line | rare; not repaired |
 | [`PLAY`](keywords/PLAY.md) with computed strings in two or three voices | plays longer than the notes given | plays the notes given | |

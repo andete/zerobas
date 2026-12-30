@@ -40,7 +40,8 @@ same statement for the printer.
   because the third zone would run from column 28 to 41.
 - **`TAB`, `,` and the place for a number count from `POS(0)`**, BASIC's own column. `CLS` does not reset it: after
   `PRINT "ABCDE";:CLS`, `TAB(3)` prints nothing.
-- **In a file (`PRINT#`) the column is always 0**: a `,` writes 14 blanks and `TAB(n)` n blanks, and neither starts a new line.
+- **In a file (`PRINT#`) the column is always 0**: a `,` writes 14 blanks and `TAB(n)` n blanks, and neither starts a new line. The original
+  machines with a disk drive count from a column that is left over from something else ([the known differences](../known-differences.md)).
 - **A number that does not fit moves whole to the next line.** If the sign
   and digits would run past the end of the line, the line is ended first, even
   when nothing is on it yet: in `WIDTH 5`, `PRINT 12345` leaves an empty line. A

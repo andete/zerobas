@@ -37,7 +37,8 @@ the channel number may be left out.
   that Disk BASIC wrote always end in Ctrl-Z, so they append correctly;
   the loss only reaches files written by other programs.
 - **No `FOR` at all is random access**, for [`FIELD`](FIELD.md), `GET` and
-  `PUT`; `LEN=` (1 to 256) is the record length.
+  `PUT`; `LEN=` (1 to 256) is the record length. With a `FOR` it is a
+  `Syntax error`.
 
 ### Channels and `MAXFILES`
 
@@ -119,6 +120,7 @@ after an `EOF` call. It stays 0 for a random file ([measured](../../probes/basic
 | anything after the statement (`... AS 1,2`) | 2 `Syntax error`, before the disk is touched |
 | channel 0, or past `MAXFILES` | 52 `Bad file number` |
 | a channel number below 0 or above 255, `LEN=0`, `LEN=257` | 5 `Illegal function call` |
+| a channel number or `LEN=` below -32768 or above 32767 | 6 `Overflow` |
 | a number as the name, a string as the channel or length | 13 `Type mismatch` |
 | the channel is in use, or the file is open on another channel | 54 `File already open` |
 | an empty name, a wildcard (`"A*.TXT"`), `CAS:` with APPEND or random | 56 `Bad file name` |

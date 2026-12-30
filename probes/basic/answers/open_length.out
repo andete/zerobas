@@ -1,0 +1,34 @@
+ 0
+error 5
+ok
+ 1 ok
+ 256 ok
+ 257
+error 5
+ok
+-1
+error 5
+ok
+ 32767
+error 5
+ok
+ 32768
+error 6
+ok
+ 65535
+error 6
+ok
+ 65536
+error 6
+ok
+-32768
+error 5
+ok
+-32769
+error 6
+ok
+ 256.9 ok
+ .9
+error 5
+ok
+end

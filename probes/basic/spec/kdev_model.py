@@ -14,7 +14,7 @@ from kmem_model import FCALL, MISMATCH, MISSING, SYNTAX, Err  # noqa: E402
 from spec_rules import Rule  # noqa: E402
 
 OUTPUTS = {k: ["err", "value"] + ["cells"] * (k in kdev.LOOK) for k in kdev.CASES}
-OUTPUTS_DESC = {"err": "the error's number, 0: none", "value": "V, -1 before the case", "cells": "the copies of the VDP's registers, status and colours, the sound chip's registers 0-13, the states of the five STRIG traps, or the motor's bit"}
+OUTPUTS_DESC = "the error, V, and the chip registers, cells or trap states that the word works on"
 TOKEN = re.compile(r'\s*(&H[0-9A-F]+|\d+\.?\d*|\.\d+|"[^"]*"|CHR\$|PEEK|INP|SCREEN|COLOR|PRINT|GOSUB|SOUND|MOTOR|STICK|STRIG|PLAY|BEEP|STOP|TIME|READ|SWAP|NEXT|VDP|PAD|PDL|LET|FOR|OFF|AND|OR|ON|TO|[A-Z][%$]?|.)')
 REGISTERS = {0: [0, 240, 0, 0, 1, 0, 0, 0], 1: [0, 224, 6, 128, 0, 54, 7, 0], 2: [2, 224, 6, 255, 3, 54, 7, 0], 3: [0, 232, 2, 0, 0, 54, 7, 0]}
 WAYS = {(0, -1): 1, (1, -1): 2, (1, 0): 3, (1, 1): 4, (0, 1): 5, (-1, 1): 6, (-1, 0): 7, (-1, -1): 8, (0, 0): 0}

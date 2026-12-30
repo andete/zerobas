@@ -465,18 +465,17 @@ ig_init:
 
 
 ; ms_nofo -- H.NOFO, OPEN's mode known: C = the mode, A = the file number (kept), HL = the text after `AS n`.
-; A sequential mode returns BC = $0100. Random (4) takes `LEN = n` (FRMQNT; 1..256, 256 without it): DE = the length,
+; A sequential mode returns BC = $0100. Random (4) takes `LEN = n` (1..256, 256 without it): DE = the length,
 ; BC = 1, HL past it; it waits in REC_NEW for ms_nulo. Out of 1..256: Illegal function call.
 ; Contract: disk/docs/hooks/H.NOFO.md.
 ms_nofo:
                 push    af                  ; [A = the file number, kept]
-                ld      a,c
-                cp      4
+                bit     2,c                 ; random?
                 ld      bc,$0100
-                jr      nz,mnf_ret
+                jr      z,mnf_ret
                 ld      de,256
                 call    skip_sp
-                cp      $FF                 ; LEN's two-byte token
+                inc     a                   ; $FF: LEN's two-byte token
                 jr      nz,mnf_set
                 inc     hl
                 ld      a,(hl)
@@ -487,7 +486,8 @@ ms_nofo:
                 cp      $EF                 ; `=`
                 jr      nz,hsy_syn
                 inc     hl
-                call    hkd_num             ; DE = the value
+                ld      ix,$4756            ; BASIC's 0..32767: DE = it
+                call    hkd_calbas
                 dec     de                  ; 1..256 -> 0..255
                 ld      a,d
                 inc     de
