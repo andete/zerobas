@@ -80,7 +80,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 ### APPARATUS (12)
 
-- [ ] **D-PLAYWAITHANG — playwait_probe.py sometimes never ends on GitHub** -> [D-PLAYWAITHANG](todo/open/D-PLAYWAITHANG.md) <!-- item:open/D-PLAYWAITHANG -->
 - [ ] **D-ERRLISTS — Sixteen test scripts keep their own list of error messages** -> [D-ERRLISTS](todo/open/D-ERRLISTS.md) <!-- item:open/D-ERRLISTS -->
 - [ ] **D-DEADIF — The check for unused code does not see through every `IF`** -> [D-DEADIF](todo/open/D-DEADIF.md) <!-- item:open/D-DEADIF -->
 - [ ] **D-MERGEROW — The test of `MERGE` from disk needs `SAVE ,A` to work first** -> [D-MERGEROW](todo/open/D-MERGEROW.md) <!-- item:open/D-MERGEROW -->
@@ -89,6 +88,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The raw-byte class beyond the dump row has no mechanical floor, by measurement** -> [X-THE-RAW-BYTE-CLASS-BEYOND-THE](todo/open/X-THE-RAW-BYTE-CLASS-BEYOND-THE.md) <!-- item:open/X-THE-RAW-BYTE-CLASS-BEYOND-THE -->
 - [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
 - [ ] **D-KNIFEROWS — A knife harness scores the rows a crashed probe never printed as unmoved** -> [D-KNIFEROWS](todo/open/D-KNIFEROWS.md) <!-- item:open/D-KNIFEROWS -->
+- [ ] **D-KNIFESCOPE — The table of the BASIC words' state cannot be made again: its measurement is too old** -> [D-KNIFESCOPE](todo/open/D-KNIFESCOPE.md) <!-- item:open/D-KNIFESCOPE -->
 - [ ] **The --say surface is still un-gated outside ONLY=lnrd-** -> [X-THE-SAY-SURFACE-IS-STILL-UN](todo/open/X-THE-SAY-SURFACE-IS-STILL-UN.md) <!-- item:open/X-THE-SAY-SURFACE-IS-STILL-UN -->
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 - [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
@@ -113,8 +113,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (494)
+## Done (495)
 
+- [x] **D-PLAYWAITHANG — playwait_probe.py sometimes never ends on GitHub** -> [D-PLAYWAITHANG](todo/done/D-PLAYWAITHANG.md) <!-- item:done/D-PLAYWAITHANG -->
 - [x] **D-BUFINGRAPH — A graphic character typed in MSX-DOS's line input loses its first byte** -> [D-BUFINGRAPH](todo/done/D-BUFINGRAPH.md) <!-- item:done/D-BUFINGRAPH -->
 - [x] **D-TMPLEFT — Test scripts leave their folders behind in /tmp/zerobas** -> [D-TMPLEFT](todo/done/D-TMPLEFT.md) <!-- item:done/D-TMPLEFT -->
 - [x] **D-402DSLOT — $402D answered as for an expanded slot when the disk ROM's slot is not** -> [D-402DSLOT](todo/done/D-402DSLOT.md) <!-- item:done/D-402DSLOT -->

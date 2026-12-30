@@ -1,3 +1,0 @@
-- [ ] **D-PLAYWAITHANG — playwait_probe.py sometimes never ends on GitHub**
-      🎚️ APPARATUS — reason: twice on 2026-12-30 the job recorded-b stood still with every other script done; it costs a cancelled run.
-      🤖 **AUTONOMOUS** — Both logs miss only [playwait_probe.py](../../evidence/playwait_probe.py), the script and at least one worker still there. The cause is not known: 210 runs here, up to 30 at once, all ended. [hang_watch.py](../../tools/hang_watch.py) now ends such a script after ten minutes with the place where each process stands: look for `hang_watch:` in the log of a red run.

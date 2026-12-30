@@ -49,7 +49,7 @@ IMAGES = ("build/zerobas-main-eu.rom", "build/disk.rom",
 # change leaves it standing; the row's own verdict is the sweep pin's, rebuilt every run).
 SCOPE_FILES = ("probes/basic/basic_probe_kwsweep.py", "probes/basic/kwknife.py", "basic/kwtable.inc")
 SCOPE_GLOBS = ("probes/basic/kwsweep_rows_*.py",)    # the sweep's rows, which basic_probe_kwsweep.py imports
-SCOPE_BLOCKS = (("basic/field.asm", "stmt_table:", "STMT_TABLE_ROWS"),
+SCOPE_BLOCKS = (("basic/strspace.asm", "stmt_table:", "STMT_TABLE_ROWS"),
                 ("basic/str-engine.asm", "ev_optab:", "ev_f_point"))
 
 

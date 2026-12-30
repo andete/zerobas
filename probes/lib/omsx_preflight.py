@@ -110,6 +110,7 @@ import openmsx_paths  # noqa: E402
 # effect (probes/lib/probe_tmp.py). Imported here, where every probe passes, so
 # a bare `tempfile.*` lands under that root.
 import probe_tmp  # noqa: E402,F401
+import multiprocessing.util  # noqa: E402  (after probe_tmp: at the end its folder goes first, then ours)
 
 # No launch opens the computer's sound device or a window, whatever its script says or leaves out: somebody is working on this computer.
 # A run that is meant to be seen or heard sets the variables itself. SDL 3 reads the names with a second underscore, SDL 2 the others.
@@ -379,7 +380,18 @@ def _watch_signals():
                 signal.signal(sig, _stopped)
 
 
+def _wake_up(_=None):
+    """In a worker of multiprocessing: look twice a second whether a signal came. Python handles one between two of its own steps; one that comes just before
+    the worker starts to wait for its next job is only noted, the worker sleeps on, and the script waits for ever for its end. An alarm ends such a sleep."""
+    if signal.getsignal(signal.SIGTERM) is _stopped and threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGALRM, lambda *_: None)
+        signal.setitimer(signal.ITIMER_REAL, 0.5, 0.5)
+
+
 _watch_signals()     # on import: the launches themselves are often on other threads
+multiprocessing.util.register_after_fork(_wake_up, _wake_up)
+if getattr(multiprocessing.current_process(), "_inheriting", False):      # a worker that starts afresh and is importing the script
+    _wake_up()
 if hasattr(signal, "SIGUSR1"):
     faulthandler.register(signal.SIGUSR1, all_threads=True)      # for tools/hang_watch.py; a pool's workers inherit it
 
