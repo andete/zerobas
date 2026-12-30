@@ -591,7 +591,7 @@ bcf_lp:
                 ret
 ; ram_low -- pages 0 and 1 of RAMAD0-3 for set_ramad (disk/init.asm). In: A = 15, D and E = NO_RAM. Every slot is tried from 3-3
 ; down to 0-0, so the lowest with RAM stays, and page 0 ends in the BIOS's own slot. A slot that is not expanded is tried four times,
-; last with SS = 0. Leaves interrupts off.
+; last with SS = 0. Interrupts are on again at the end.
 ram_low_tmpl:
                 ld      b, a                ; %0000SSPP
                 and     3
@@ -602,15 +602,15 @@ ram_low_tmpl:
                 and     $80
                 or      b
                 ld      c, a                ; the slot
-                ld      hl, $4000
+                ld      hl, 0
                 call    RAM_TST
-                jr      nz, rlo_p0
-                ld      d, c
-rlo_p0:
-                ld      h, l                ; page 0
+                jr      nz, rlo_p1
+                ld      e, c
+rlo_p1:
+                ld      h, $40              ; page 1
                 call    RAM_TST
                 jr      nz, rlo_next
-                ld      e, c
+                ld      d, c
 rlo_next:
                 ld      a, b
                 sub     4                   ; the subslot below
@@ -619,9 +619,10 @@ rlo_next:
                 cp      12
                 jr      nc, ram_low_tmpl
                 ld      (RAMAD0), de
-                ld      a, (HOOK_SLOT)      ; this ROM back into page 1
-                ld      h, $40
-                jp      BR_ENASLT
+                ld      a, (HOOK_SLOT)      ; this ROM back into page 1 (H = $40)
+                call    BR_ENASLT
+                ei                          ; INIT reads the disk next, with interrupts on
+                ret
 ; ram_tst -- Z: slot C has RAM at HL. The byte is inverted, looked at and put back; the slot stays in the page. BC, DE, HL kept.
 ram_tst_tmpl:
                 push    bc
