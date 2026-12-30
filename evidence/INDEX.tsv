@@ -2792,8 +2792,8 @@ evidence/diskcorpus_rescore2.out	c092c08c9da4				unknown
 evidence/diskcorpus_unsettled.out	890df5ba1389	diskcorpus_run.py			stated	file
 evidence/diskdevname_probe.out	e26896f05f61	evidence/diskdevname_probe.py			stated	file
 evidence/diskdevname_probe.py	e26896f05f61				n/a	
-evidence/diskentry.asm					n/a	
-evidence/diskentry_probe.py					n/a	
+evidence/diskentry.asm	e52a97edf245				n/a	
+evidence/diskentry_probe.py	e52a97edf245				n/a	
 evidence/diskfre_after.out	a072b1662df6				unknown	
 evidence/diskfre_probe.py	a072b1662df6				n/a	
 evidence/diskfre_run.out	a072b1662df6	diskfre_probe.py			inferred	cite:docs/TODO-done.md
