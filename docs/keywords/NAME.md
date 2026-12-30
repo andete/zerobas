@@ -36,6 +36,7 @@ Both names are string expressions.
   error 53.
 - **Then the new name is checked**: if the old file exists, `NAME "HI.TXT"
   AS 5` is `Type mismatch` and `NAME "HI.TXT"` with no `AS` is `Syntax error`.
+- **Blanks may stand inside `AS`**: `NAME "A.TXT" A S "B.TXT"` works.
 - **The new name must be free**: renaming onto an existing file is
   `File already exists` (error 65).
 

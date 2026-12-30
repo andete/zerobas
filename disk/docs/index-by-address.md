@@ -66,6 +66,7 @@ entry).
 | $5474 | [AUXOUT](bdos/AUXOUT.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $553C | [GDATE](bdos/GDATE.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $5552 | [SDATE](bdos/SDATE.md) | the MSX-DOS kernel calls it for this BDOS function |
+| $5597 | [BASIC's type test, called by its math routines](fixed/5597.md) | fixed entry |
 | $55DB | [GTIME](bdos/GTIME.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $55E6 | [STIME](bdos/STIME.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $55FF | [VERIFY](bdos/VERIFY.md) | the MSX-DOS kernel calls it for this BDOS function |

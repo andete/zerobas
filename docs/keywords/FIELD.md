@@ -33,6 +33,7 @@ The channel must be open for random access (`OPEN "f" AS #n LEN=r`, with no
 - **A width is a number from 0 to 255**, truncated toward zero (`10.7` is
   10); 0 is legal and gives an empty piece. A negative width or one above 255
   is `Illegal function call` (error 5); 70000 is `Overflow` (error 6).
+- **Blanks may stand inside `AS`**, as in `OPEN`: `FIELD #1,8 A S A$` works.
 - **The widths together may not exceed the record length** set by `LEN=`:
   `FIELD #1,9 AS A$` on a channel opened with `LEN=8` is `FIELD overflow`
   (error 50).

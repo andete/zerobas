@@ -22,7 +22,7 @@ A float argument is truncated toward zero first. The string is built through BAS
 
 ## Our implementation
 
-`ms_mki` in [disk/kernel-errtext.asm](../../kernel-errtext.asm).
+`ms_mki` in [disk/kernel-errtext.asm](../../kernel-errtext.asm). BASIC's address conversion (`$5432`) cuts off the fraction.
 
 ## Differences from the reference
 

@@ -267,30 +267,28 @@ ms_getp:
                 and     a                   ; Z = not open, CF clear: the flags the reference leaves
                 ld      iy,4
                 jp      ch_drop
-; ms_mki -- H.MKI. Contract: disk/docs/hooks/H.MKI.md. BASIC hands the argument unconverted (DAC / VALTYP):
-; a float is truncated toward zero from its BCD digits here.
+; ms_mki -- H.MKI. Contract: disk/docs/hooks/H.MKI.md. BASIC hands the argument unconverted (DAC / VALTYP). A single or
+; a double is cut toward zero by BASIC's address conversion, which takes -32768 to 65535: the number goes in negative,
+; and as a single, whose digits are not rounded.
 ms_mki:
                 ld      a,(FACTYP)
                 call    num_chk
                 ld      hl,(FAC+2)
                 jr      c,hkmi_store        ; an integer: DAC+2
-                call    fac_mag             ; HL = |x| truncated, CF = past 65535
-                jr      c,hkmi_ovf
-                ld      a,(FAC)
-                rla                         ; CF = the sign
-                jr      c,hkmi_neg
-                bit     7,h                 ; positive: at most 32767
-                jr      z,hkmi_store
-hkmi_ovf:
-                ld      a,6                 ; Overflow
+                ld      a,4
+                ld      (FACTYP),a
+                ld      hl,FAC
+                bit     7,(hl)
+                push    af                  ; [NZ = negative]
+                set     7,(hl)
+                call    dac_adr
+                pop     af
+                ex      de,hl               ; HL = -|x|
+                jr      nz,hkmi_store
+                call    hl_neg
+                jp      p,hkmi_store
+                ld      a,6                 ; 32768: Overflow
                 jr      hkd_raise
-hkmi_neg:
-                xor     a                   ; HL = -HL
-                call    hl_neg              ; (A = H, S = bit 7)
-                ; |x| 1..32768 negates to $FFFF..$8000 (bit 15 set), 0 stays 0, 32769..65535 to $7FFF..$0001
-                jp      m,hkmi_store
-                or      l
-                jr      nz,hkmi_ovf
 hkmi_store:
                 ld      (FAC+2),hl          ; low byte first: MKI$'s packed form, at DAC+2 as an integer
                 ld      c,2

@@ -842,17 +842,10 @@ k_501E:
 hdl_oom:                                    ; the file does not fit
                 ld      a,7                 ; Out of memory
                 jp      hk_err_exit
-; fac_mag -- HL = |FAC| TRUNCATED toward zero, for a FLOAT FAC (FACTYP 4 / 8);
-; CF = 1 when the magnitude passes 65535. hk_mki's range: fac_mag32's value with
-; its high word required to be 0. Clobbers A, BC, DE, BC', DE', HL'.
-fac_mag:
-                call    fac_mag32
-                ret     c
-                ld      a,d
-                or      e
-                ret     z                   ; CF = 0 (or's)
-                scf
-                ret
+; dac_adr -- DE = the value in DAC, of type VALTYP, as an address: BASIC's $5432. Clobbers all, IX and IY too.
+dac_adr:
+                ld      ix,$5432
+                jp      hkd_calbas
 ; mpd_scan -- a name without a drive prefix: no `:` in it is a disk name on the default drive. HL = the
 ; name, E = its length; HL, DE and BC kept.
 mpd_scan:

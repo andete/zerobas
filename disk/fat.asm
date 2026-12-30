@@ -147,34 +147,25 @@ choice:
                 ret
                 ds      $46C8 - $, $00      ; pad up to the $46C8 entry
                 ret                         ; $46C8: a COMMAND.COM-load kernel entry, no body: returns at once
-; rnd_parse -- the record number's domain, as the CF-3300 for PUT and GET alike: the value is
-; TRUNCATED toward zero (1.99 -> 1, 65536.5 -> 65536); 1 .. 2^32-1 is that record (4294967296
-; is Overflow; 1E9 is a record, and Disk full); -32767..-1 WRAP to n + 65536 (-1 -> 65535);
-; -32768 and below are Overflow; 0 is ms_dget's 5.
+; rnd_parse -- the record number of PUT and GET, as the references take it. An integer is a word without a sign (-1 is
+; 65535). A single or a double may not be negative; its multiple of 65536 and the rest are taken apart, and the rest
+; becomes a whole number as an address does: 1.9 is 1, 1.9999999 is 2 (six digits), 32768.5 is 32769 and 65535.1 is 0.
+; 0 is ms_dget's 5.
 ;   in   FRMEVL's result: DAC / VALTYP
 ;   out  DE:HL = the record 0 .. 2^32-1
-;   raises 13 (a string), 6 out of the domain. Clobbers A, BC and the alternate set; IX kept.
+;   raises 13 (a string), 6 out of the domain. Clobbers A, BC, the alternate set and ARG; IX kept.
+; Evidence: probes/basic/answers/record_fraction.out.
 rnd_parse:
-                ld      de, (FAC+2)         ; an int's value
                 ld      a, (FACTYP)
-                sub     3
-                jr      z, rnp_tm           ; 3: a string
-                inc     a
-                jr      nz, rnp_flt         ; 4 / 8: a float (2: an int)
-                ld      a, d                ; an int: -32767..-1 IS n + 65536
-                xor     $80
-                or      e
-                jr      z, rnp_ovf          ; -32768 falls into Overflow
-                sbc     hl, hl              ; HL = 0 (Cy = 0: the `or e`)
-                ex      de, hl              ; HL = the value, DE = 0
+                call    num_chk             ; a string: Type mismatch; CF = an integer
+                jr      nc, rnp_flt
+                ld      hl, (FAC+2)
+                ld      de, 0
                 ret
-rnp_tm:
-                ld      a, 13               ; Type mismatch
-                jr      rnp_raise
 rnp_ovf:
                 ld      a, 6
-rnp_raise:
                 jp      hdg_raise
+k_65536:        db      $45,$65,$53,$60,0,0,0,0     ; 65536 as a double
 ; bb_dskrst -- $F37D's DSKRST ($0D): imf_clean's write-back, drive A, the DTA cells := $0080, as the CF-3300's
 ; DSKRST; A = 0.
 ; Evidence: evidence/AE_dc_padwatch.out.
@@ -224,27 +215,30 @@ hl_plus_dbuf:
                 ld      de,FAT_DBUF
                 add     hl,de
                 ret
+; copy4 -- (DE) := the 4 bytes at HL. Clobbers BC; HL / DE end past the copy.
+copy4:
+                ld      bc, 4
+                ldir
+                ret
                 ds      $4720 - $, $00      ; pad up to the canonical entry
 k_4720:         jp      wrabs_body          ; $4720: BDOS $30 WRABS canonical entry
 ; rnd_parse's float half.
 rnp_flt:
-                call    fac_mag32           ; DE:HL = |x| truncated, CF = past 2^32-1
-                jr      c, rnp_ovf
                 ld      a, (FAC)
                 rla
-                ret     nc                  ; positive: as is
-                ld      a, d
-                or      e
-                jr      nz, rnp_ovf
-                bit     7, h
-                jr      nz, rnp_ovf         ; -32768 and below (A = 0: DE is)
-; hl_neg -- HL := -HL for A = 0; A = H, the flags of the last borrow.
+                jr      c, rnp_ovf          ; negative
+                ld      a, (FACTYP)
+                cp      8
+                call    nz, $3042           ; to a double
+                jp      rnp_big             ; (disk/kernel-date.asm)
+; hl_neg -- HL := -HL; A = H, the flags of the last borrow.
 hl_neg:
+                xor     a
                 sub     l
                 ld      l, a
                 sbc     a, a
                 sub     h
-                ld      h, a                ; HL = 65536 - |x| (DE = 0)
+                ld      h, a
                 ret
 
 ; --- FAT12 layer (disk/PROVENANCE.md §FAT12 layer) -------------------------

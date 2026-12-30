@@ -13,7 +13,7 @@ The answer is the text on the screen when BASIC is back at `Ok`, and everything 
 screen with LPRINT. Machines with the same answer are shown together; the exit code is 0 when all agree, 1 when they differ or one failed.
 --file puts another file on the disk (not on a tape); a program may write to the disk as well, every machine has its own copy.
 
-From Python: run(program, machines, files={}, limit=120) gives {machine: Answer(screen, printer, error)}.
+From Python: run(program, machines, files={}, limit=120) gives {machine: Answer(screen, printer, error, disk)}; `disk` is the image as the machine left it.
 
 CLEAN-ROOM: a program of our own goes in, the screen and the printer's text come out; no breakpoint and no register is used. A program for an
 original machine must not read its ROM: a PEEK is refused there unless its address is written as a number of &H8000 or higher.
@@ -35,7 +35,7 @@ REFS = ["Philips_VG_8020+Sony_HBD-F1", "National_CF-3300", "Philips_NMS_8250", "
 OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]
 TAPE = ["Philips_VG_8020", "zerobas_MSX1_EU", "zerobas_MSX2_EU"]
 GROUPS = {"refs": REFS, "ours": OURS, "all": REFS + OURS, "tape": TAPE}
-Answer = collections.namedtuple("Answer", "screen printer error")
+Answer = collections.namedtuple("Answer", "screen printer error disk", defaults=(b"",))
 MARK = "=END="
 START = '1 SCREEN0:WIDTH40:KEYOFF:CLS:RUN"PROGRAM.BAS"'
 TAPE_START = 'SCREEN0:WIDTH40:KEYOFF:CLS:RUN"CAS:"'
@@ -93,7 +93,7 @@ def one(machine, program, files, limit, before=""):
             del screen[0]
     while screen and not screen[-1]:
         screen.pop()
-    return Answer(screen, printer, error)
+    return Answer(screen, printer, error, got.disks.get("a", b""))
 
 
 def peeks_rom(line):

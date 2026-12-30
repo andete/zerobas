@@ -35,7 +35,7 @@ GET puts the record in the block from its +9 on, where FIELD's variables point (
 
 ## Our implementation
 
-`ms_dget` in [disk/fat.asm](../../fat.asm).
+`ms_dget` in [disk/fat.asm](../../fat.asm). A record number that is not an integer goes through BASIC's own math, as in the disk ROMs of five makers: division (`$289F`) by 65536, `INT` (`$30D1`) and the address conversion (`$5432`). The first two run with the disk ROM in page 1, so the ROM needs its own type test at [$5597](../fixed/5597.md).
 
 ## Evidence
 

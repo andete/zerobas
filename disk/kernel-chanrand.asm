@@ -244,18 +244,6 @@ clk_put:
                 ld      a, d
                 call    clk_wr2
                 jp      clk_run
-; f83_char -- may the character A = (HL) follow C in a field of a name? Cy = no: f83_chk refuses it, or C is a
-; blank and A is not. A, BC, DE, HL kept.
-f83_char:
-                call    f83_chk
-                ret     c
-                cp      ' '
-                ret     z                   ; NC
-                ld      a, c
-                sub     ' '
-                sub     1                   ; Cy = C is a blank
-                ld      a, (hl)
-                ret
 ; dsl_say -- the swap prompt's text (dsel_bdos). CR LF first, at column 1
 ; too: the CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
 ;   in   A = the new drive's letter. Keeps IX.
@@ -275,11 +263,6 @@ wrblk_size_max:
 wrblk_size_set:
                 ld      de, WRBLK_MULACC
                 jp      fcb16_de
-; copy4 -- (DE) := the 4 bytes at HL. Clobbers BC; HL / DE end past the copy.
-copy4:
-                ld      bc, 4
-                ldir
-                ret
 bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
                 ld      a, $FF
                 ret
@@ -320,28 +303,6 @@ fb_fin_end:
                 pop     hl                  ; BASIC's word
                 ex      de,hl
                 jr      bin_fin
-; dsk_phyd -- DSKI$'s (Cy = 0) or DSKO$'s (Cy = 1) sector DE of the selected drive, through H.PHYD as on the references, so an
-; extension that takes the hook has these two as well. HL, BC and A as they pass them.
-dsk_phyd:
-                push    af
-                push    de
-                ld      a, (IMG_ST)
-                add     a, a                ; a FAT waits to be written: no look, the buffer holds DSKO$'s sector
-                ccf
-                call    c, drv_aged         ; another disk by now? Then its layout first: no disk and one without a format end here
-                call    c, fat_mount
-                jr      c, dph_bad
-                pop     de
-                ld      bc, $0100
-                call    med_c
-                pop     af
-                ld      hl, DSK_CURDRV
-                ld      a, (hl)
-                ld      hl, (DSKBUF_PTR)
-                call    HPHYD
-                jp      hkd_xfr
-dph_bad:
-                jp      hkd_chk
 ; bin_cls -- file 0 closed by BASIC's own routine: H.GETP, H.NTFL.
 bin_cls:
                 xor     a
@@ -353,19 +314,6 @@ wrblk_off24:
                 ld      (WRBLK_REC), hl
                 ld      a, e
                 ld      (WRBLK_REC + 2), a
-                ret
-; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
-; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
-; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
-dout_slot0:
-                ld      hl, (DRVTBL + 1)
-                ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
-                ld      a, (DRVCNT)
-                dec     a
-                jr      nz, dso_add
-                ld      de, CTRL_HIMEM - DOS_RESV_TOP + 62 - 37
-dso_add:
-                add     hl, de
                 ret
 ; fac_free -- for fat_alloc_cluster (basic/fat-prim-body.inc). Z: cluster HL is free; NC, NZ: there is no cluster HL. Keeps BC, DE and HL.
 fac_free:

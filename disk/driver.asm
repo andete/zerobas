@@ -657,6 +657,10 @@ bde_ret:
 bde_go:
                 ld      a, (DISKOP_ERR)
                 jp      hk_err_exit         ; ERROR, as a statement's
+; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
+hkn_nf:
+                xor     a                   ; 0 = old file not found -> ERR 53
+                jp      hkn_done
                 ds      $4558 - $, $00      ; anchor the canonical address
                 ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; dp_out -- dskio_phy's tail: D = A, the entry HL advanced to the last sector attempted, the entry A / F in DE.

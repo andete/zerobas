@@ -30,11 +30,12 @@ The `#` may be left out. The file must have been opened for random access:
   `OPEN` (1 to 256; 256 when `LEN=` is left out).
 - **A record that starts inside the file is read**, even when it runs past
   the end. One that starts at or past the end is `Input past end` (error 55).
-- **A fractional record number is truncated**: 2.7 is record 2, 1.99 is
-  record 1.
-- **A negative record number counts back from 65536**, as for
-  [`PUT`](PUT.md): `GET #1,-2` reads record 65534. `-32768` and below are
-  `Overflow`.
+- **A record number with a fraction** loses it: 2.7 is record 2, 1.99 is
+  record 1. The number is first rounded to six digits, so 1.9999999 is
+  record 2, 32767.9 is record 32767 and 32768.5 is record 32769.
+- **A negative whole number (an integer) counts back from 65536**, as for
+  [`PUT`](PUT.md): `GET #1,-2` reads record 65534. Any other number below 0,
+  such as `-1.5` or `-1!`, is `Overflow`.
 - **`LOC(1)` is the record number of the last `GET` or `PUT`** on the channel,
   and 0 straight after `OPEN`. It is never negative. A `GET` or `PUT` that
   fails leaves it one below the record it asked for: after `PUT #1,5`,
@@ -53,7 +54,7 @@ The `#` may be left out. The file must have been opened for random access:
 | a channel number above `MAXFILES` | 52 `Bad file number` |
 | channel `#256` or `#-1` | 5 `Illegal function call` |
 | record number 0 | 5 `Illegal function call` |
-| record number −32768 or below, or 4294967296 or above | 6 `Overflow` |
+| a negative record number that is not an integer, or 4294967296 or above | 6 `Overflow` |
 | a string as the record number | 13 `Type mismatch` |
 | the record starts at or past the end of the file | 55 `Input past end` |
 
@@ -108,6 +109,6 @@ None known.
 ## In zerobas
 
 `ex_get` in [basic/field.asm](../../basic/field.asm) reads `#n` and checks the file. The disk ROM reads the record number and the record (hook H.DGET, `ms_dget` in
-[disk/fat.asm](../../disk/fat.asm)), into the file's own block at `VARPTR(#n)+9`, where `FIELD`'s variables point.
+[disk/fat.asm](../../disk/fat.asm)), into the file's own block at `VARPTR(#n)+9`, where `FIELD`'s variables point. The number goes through BASIC's own division, `INT` and address conversion, as the original disk ROMs do it.
 
 The tests are `make kwsweep diskbasic-acceptance recbig-acceptance`.

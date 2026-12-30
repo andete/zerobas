@@ -41,11 +41,12 @@ The `#` may be left out. The file must have been opened for random access:
 - **The directory entry is written at `CLOSE`**, not at each `PUT` — so
   until `CLOSE` (or `END`, or `RUN`, which close every file) the disk's
   directory still shows the old size. The record itself also stays in memory until another sector is needed. Do not change the disk before `CLOSE`.
-- **A fractional record number is truncated**: 2.7 is record 2, 1.99 is
-  record 1.
-- **A negative record number counts back from 65536**: `PUT #1,-1` writes
-  record 65535, `-2` record 65534, `-32767` record 32769. `-32768` and below
-  are `Overflow`.
+- **A record number with a fraction** loses it: 2.7 is record 2, 1.99 is
+  record 1. The number is first rounded to six digits, so 1.9999999 is
+  record 2, 32767.9 is record 32767 and 32768.5 is record 32769.
+- **A negative whole number (an integer) counts back from 65536**: `PUT #1,-1`
+  writes record 65535, `-2` record 65534, `-32767` record 32769. Any other
+  number below 0, such as `-1.5` or `-1!`, is `Overflow`.
 - **`LOC(1)` is the record number of the last `GET` or `PUT`**, and 0 straight
   after `OPEN`. It is never negative: after `PUT #1,-1` it is 65535.
 - **Without a record number** `PUT` writes the record after the last one read
@@ -62,7 +63,7 @@ The `#` may be left out. The file must have been opened for random access:
 | a channel number above `MAXFILES` | 52 `Bad file number` |
 | channel `#256` or `#-1` | 5 `Illegal function call` |
 | record number 0 | 5 `Illegal function call` |
-| record number −32768 or below, or 4294967296 or above | 6 `Overflow` |
+| a negative record number that is not an integer, or 4294967296 or above | 6 `Overflow` |
 | a string as the record number | 13 `Type mismatch` |
 | the record would not fit on the disk | 66 `Disk full` |
 

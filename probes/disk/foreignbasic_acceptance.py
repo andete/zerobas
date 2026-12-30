@@ -82,6 +82,9 @@ ROWS = [
     ("mks", ['PRINT "[";CVS(MKS$(1.5));CVD(MKD$(-2.25));LEN(MKS$(1));LEN(MKD$(1));"]"'], "["),
     ("mksint", ['PRINT "[";CVS(MKS$(7));CVD(MKD$(-7));CVS(MKS$(32767));"]"'], "["),
     ("mkstr", ['PRINT MKS$("A")'], "Type mismatch"),
+    # GET's record number goes through BASIC's own division and INT, called with our ROM in page 1
+    ("getbig", ['OPEN "R1" AS #1 LEN=8', 'GET #1,4000000000#', 'PRINT "[";LOC(1);"]"'], "["),
+    ("getround", ['OPEN "R1" AS #1 LEN=8', 'GET #1,32768.5#', 'PRINT "[";LOC(1);"]"'], "["),
     ("mkistr", ['PRINT MKI$("A")'], "Type mismatch"),
     # The channel layer in MS-BASIC's hook convention (D-FOREIGNCHAN): LOAD (tokenised, then `,R`), OPEN FOR
     # INPUT, a missing file. PROG3.BAS is `10 PRINT "[3h]"`, HI.TXT one line (disk/test720.dsk).

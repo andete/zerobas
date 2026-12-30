@@ -233,16 +233,16 @@ mls_tm:
                 ld      a,13                ; Type mismatch
 hdg_raise:
                 jp      hk_err_exit         ; A = the code; never returns
-; skip_as -- blanks, then `AS` in either case: Z and HL past it; NZ: not there.
+; skip_as -- blanks, then `AS` in either case, blanks inside it too: Z and HL past it; NZ: not there. Clobbers C.
 skip_as:
+                ld      c,'A'
+                call    ska_ch
+                ret     nz
+                ld      c,'S'
+ska_ch:
                 call    skip_sp
                 and     $DF
-                cp      'A'
-                ret     nz
-                inc     hl
-                ld      a,(hl)
-                and     $DF
-                cp      'S'
+                cp      c
                 ret     nz
                 inc     hl
                 ret

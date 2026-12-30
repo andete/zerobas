@@ -161,14 +161,6 @@ f365_iord_end:
                 ds      $5552 - $, $00
 k_5552:         jr      sdate_body
 
-; choice_txt -- CHOICE's menu (disk/driver.asm `choice`): the CF-3300's text, with the $00
-; (evidence/AE_sliceC_fmtrow.out).
-choice_txt:
-                db      13, 10, "1 - 1 side"
-                db      13, 10, "2 - 2 sides"
-                db      13, 10, "3 - 1 side, double track"
-                db      13, 10, "4 - 2 sides,double track"
-                db      13, 10, 13, 10, 0
 ; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (its index in DIR_LAST). $E5, the sector
 ; written at once, then the entry's chain freed in the FAT image (fat_free_chain). HL kept. Cy: the write or the
 ; free failed.
@@ -189,13 +181,6 @@ dxw_bad:
                 ld      a, 2
                 scf
                 ret
-fmg_ovf:
-                scf
-                ret
-; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
-hkn_nf:
-                xor     a                   ; 0 = old file not found -> ERR 53
-                jp      hkn_done
 ; bde_err -- A = the disk error's code after a call through $F37D (bde_ret; the answer's AF on the stack). While Disk BASIC runs
 ; ($F368 a RET, hrunc_tail's) and no program has put a handler at DISKVE, it is BASIC's error, as on the original machines.
 ; Not a full disk (66): that is an answer. Nor in a boot sector or MSX-DOS. Evidence: evidence/bdosprot_probe.out.
@@ -210,6 +195,67 @@ bde_err:
                 jp      z, bde_go
 bde_no:
                 pop     af
+                ret
+; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
+; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
+; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
+dout_slot0:
+                ld      hl, (DRVTBL + 1)
+                ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
+                ld      a, (DRVCNT)
+                dec     a
+                jr      nz, dso_add
+                ld      de, CTRL_HIMEM - DOS_RESV_TOP + 62 - 37
+dso_add:
+                add     hl, de
+                ret
+                ds      $5597 - $, $00
+; $5597, MS-BASIC's test of a value's type, which RST $28 gets to: A and the flags by VALTYP, an integer S, a string Z, a single
+; P odd, a double NC. The math pack in page 0 calls it, on an MSX1 BASIC too while a disk ROM is in page 1, so it is here as well.
+; Evidence: probes/disk/foreignbasic_acceptance.py (row mks).
+                ld      a,(FACTYP)
+                sub     3
+                cp      5
+                jr      z,gty_dbl
+                or      a
+                scf
+                ret
+gty_dbl:
+                or      a
+                ret
+; dsk_phyd -- DSKI$'s (Cy = 0) or DSKO$'s (Cy = 1) sector DE of the selected drive, through H.PHYD as on the references, so an
+; extension that takes the hook has these two as well. HL, BC and A as they pass them.
+dsk_phyd:
+                push    af
+                push    de
+                ld      a, (IMG_ST)
+                add     a, a                ; a FAT waits to be written: no look, the buffer holds DSKO$'s sector
+                ccf
+                call    c, drv_aged         ; another disk by now? Then its layout first: no disk and one without a format end here
+                call    c, fat_mount
+                jr      c, dph_bad
+                pop     de
+                ld      bc, $0100
+                call    med_c
+                pop     af
+                ld      hl, DSK_CURDRV
+                ld      a, (hl)
+                ld      hl, (DSKBUF_PTR)
+                call    HPHYD
+                jp      hkd_xfr
+dph_bad:
+                jp      hkd_chk
+; f83_char -- may the character A = (HL) follow C in a field of a name? Cy = no: f83_chk refuses it, or C is a
+; blank and A is not. A, BC, DE, HL kept.
+f83_char:
+                call    f83_chk
+                ret     c
+                cp      ' '
+                ret     z                   ; NC
+                ld      a, c
+                sub     ' '
+                sub     1                   ; Cy = C is a blank
+                ld      a, (hl)
                 ret
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
@@ -268,69 +314,51 @@ verify_body:
 ; Clean-room: exposing ABI entry points + own contract code, never shared-kernel bytes -- the same
 ; legitimacy class as the $4010 BIOS jump table. Veneer safety confirmed by a probe.
 
-; fac_mag32 -- DE:HL = |FAC| truncated toward zero, for a float FAC: the integer digits of FAC's
-; BCD (sign|exp-64, then two digits a byte, high nibble first). CF = 1 when the magnitude passes
-; 2^32 - 1 (11+ integer digits, or a carry out of DE:HL*10+d); |x| < 1 (zero included) is 0,
-; CF = 0. Serves GET / PUT's 32-bit record number (rnd_parse; the CF-3300's record is 1 .. 2^32-1,
-; measured). The digit cursor lives in the alternate set (HL' the byte, C' the nibble, B' the
-; count). Clobbers A, BC, BC', DE', HL'.
-fac_mag32:
+; choice_txt -- CHOICE's menu (disk/fat.asm `choice`): the CF-3300's text, with the $00
+; (evidence/AE_sliceC_fmtrow.out).
+choice_txt:
+                db      13, 10, "1 - 1 side"
+                db      13, 10, "2 - 2 sides"
+                db      13, 10, "3 - 1 side, double track"
+                db      13, 10, "4 - 2 sides,double track"
+                db      13, 10, 13, 10, 0
+; rnp_big -- a record number that is a double in DAC, not negative: DE:HL = it. As the disk ROMs of five makers, with
+; the math pack's DECDIV ($289F) and INT ($30D1) and BASIC's address conversion ($5432), which raises Overflow.
+; IX kept; clobbers the rest and ARG.
+rnp_big:
+                push    ix
+                ld      hl,-8
+                add     hl,sp
+                ld      sp,hl
+                ex      de,hl
+                ld      hl,FAC
+                ld      bc,8
+                ldir                        ; [the number]
+                ld      hl,k_65536
+                ld      de,ARG
+                call    ldir_11             ; (8 of them count)
+                call    $289F
+                rst     $28                 ; GETYPR: INT is entered with its flags
+                call    $30D1
+                call    dac_adr
+                push    de                  ; [how many times 65536]
                 ld      hl,0
-                ld      d,h
-                ld      e,l
-                ld      a,(FAC)
-                and     $7F
-                sub     $41                 ; A = integer digits - 1
-                ccf
-                ret     nc                  ; |x| < 1 (zero included): 0, CF = 0
-                cp      10
-                ccf
-                ret     c                   ; 11+ integer digits: out of range
-                inc     a
-                exx
-                ld      b,a                 ; B' = digits to take
-                ld      hl,FAC+1
-                ld      c,0                 ; C' bit 0 clear = high nibble next
-fmg_dig:
-                ld      a,(hl)
-                bit     0,c
-                jr      nz,fmg_lo
-                rrca
-                rrca
-                rrca
-                rrca
-                jr      fmg_nib
-fmg_lo:
-                inc     hl                  ; low nibble: this byte is done
-fmg_nib:
-                inc     c
-                and     $0F
-                exx
-                push    de
-                push    hl                  ; x
-                call    dhl_2
-                call    dhl_2                   ; 4x: no carry, at most 10 digits make x < 10^9 < 2^30 here
-                pop     bc
-                add     hl,bc
+                call    u32_dbl             ; DAC := that much of the number
+                ld      hl,2
+                add     hl,sp
+                ld      de,ARG
+                call    ldir_11             ; ARG := the number
+                call    $268C               ; DAC -= ARG
+                ld      hl,FAC
+                res     7,(hl)              ; the rest
+                call    dac_adr
+                pop     hl
                 ex      de,hl
                 pop     bc
-                adc     hl,bc
-                ex      de,hl               ; 5x
-                ret     c
-                call    dhl_2                   ; 10x
-                ret     c
-                ld      c,a
-                ld      b,0
-                add     hl,bc               ; + the digit
-                jr      nc,fmg_next
-                inc     de
-                ld      a,d
-                or      e
-                jp      z,fmg_ovf           ; a carry out of the top
-fmg_next:
-                exx
-                djnz    fmg_dig
-                exx                         ; CF = 0 (both ways in leave it clear)
+                pop     bc
+                pop     bc
+                pop     bc
+                pop     ix
                 ret
 
 ; --- hkc_body: COPY through the kernel, as the CF-3300's Disk BASIC ---------
