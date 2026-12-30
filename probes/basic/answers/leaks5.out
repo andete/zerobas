@@ -1,0 +1,23 @@
+written, closed, killed 0
+written over 1
+KILL while it is open 0
+error while it is open 0
+MAXFILES while it is open 0
+PUT far away 0
+PUT far away, stays 10
+COPY over a file 1
+COPY of a longer one over it 0
+COPY *.* 10
+COPY onto itself 0
+BSAVE over a file-9
+APPEND 0
+APPEND and KILL 0
+OUTPUT over a long file 1
+RENAME 0
+NAME onto a file 0
+an empty file 0
+a wrong LEN 0
+COPY of nothing 0
+OPEN TWICE 0
+free 692
+end

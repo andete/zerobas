@@ -1,0 +1,31 @@
+COPY of a picture 0
+COPY to an array 0
+COPY, array too small 0
+COPY to a file and back 0
+COPY of no file 0
+COPY of a wrong place 0
+LINE with an operation 0
+SET PAGE, wrong 0
+COLOR= 0
+COLOR=, wrong 0
+COLOR=NEW 0
+COLOR SPRITE 0
+COLOR SPRITE$ 0
+COLOR SPRITE$, number 0
+GET DATE 0
+GET TIME 0
+GET DATE, number 0
+SET DATE, wrong 0
+SET BEEP 0
+BEEP 0
+PAINT 0
+PAINT, border 0
+CALL MFILES without a RAM disk 0
+CALL MEMINI 0
+a RAM disk file 0
+a RAM disk file, KILL 0
+CALL MKILL, no file 0
+a RAM disk file, no such 0
+CALL MNAME, no file 0
+SCREEN 0, 80 0
+end

@@ -26,7 +26,8 @@ the wildcards `?` and `*`; so may the destination.
 
 - **The copy is exact.** Every byte of the source ends up in the destination,
   files of several sectors and clusters included.
-- **An existing destination is overwritten**, silently.
+- **An existing destination is overwritten**, silently. A longer one gets the source's length, and its other clusters are free again
+  ([measured](../../probes/basic/answers/copyshorter.bas)); on the originals [not always](#differences-from-the-reference).
 - **A drive without a name** keeps the name: `COPY "A.TXT" TO "B:"`. As the source it means every file, so `COPY "A:" TO "B:"` copies the disk. With one
   drive the machine asks for each disk in turn ([drives](../concepts/disk.md)).
 - **The copy keeps the source's date and time**; it is not stamped with the
@@ -79,6 +80,7 @@ The CF-3300 and zerobas print the same ([screens](../../evidence/kwdoc_copy.out)
 | difference | rules |
 |---|---|
 | On an MSX2, in `SCREEN 6`: a picture from an array or a file (`COPY "P.PIC" TO (40,9)`) has its first dot in the colour of the third there. That is a mistake in the MSX2's ROM, which the MSX2+ doesn't have; zerobas draws the dot right | |
+| A file over a longer one, when the byte at `&HF5E3` is not 0: on the originals the longer file keeps its length, so the rest of the old text comes behind the new. The byte lies in the buffer for a line, and a line of 134 characters or more, typed or loaded, fills it. After `POKE &HF5E3,1` it goes wrong each time, after `POKE &HF5E3,0` never. zerobas always gives the copy the source's length | |
 | A file onto itself, with a small letter in the name behind `TO` (`COPY "BIG.BIN" TO "big.bin"`): zerobas gives error 5 as with capitals. The originals write the file over itself, and one that does not fit in memory is lost: of 60,000 bytes 2,048 were left on all six, without an error | R-COPY-SMALL |
 
 ## On MSX2 and up

@@ -1,0 +1,12 @@
+10 REM limit=170 COPY of a short file over a long one: its length, its first letters and the clusters that are free again
+20 CLEAR 1000:MAXFILES=2:DEFINT A-Z:ON ERROR GOTO 900
+30 OPEN "S" FOR OUTPUT AS #1:PRINT #1,"short":CLOSE
+40 OPEN "Y" FOR OUTPUT AS #1:FOR I=1 TO 10
+50 PRINT #1,STRING$(200,"y"):NEXT:CLOSE:F0=DSKF(0)
+60 COPY "Y" TO "Z":POKE &HF5E3,0:COPY "S" TO "Z":T$="S to Z":GOSUB 800
+70 COPY "S" TO "Z":T$="once more":GOSUB 800
+80 COPY "Y" TO "Z":T$="Y to Z":GOSUB 800
+90 COPY "Y" TO "Z":T$="the same length":GOSUB 800
+100 KILL "Z":LPRINT "KILL";F0-DSKF(0);E:LPRINT "end":CLS:END
+800 OPEN "Z" FOR INPUT AS #1:LPRINT T$;LOF(1);INPUT$(3,1);F0-DSKF(0);E:CLOSE:E=0:RETURN
+900 E=ERR:RESUME NEXT
