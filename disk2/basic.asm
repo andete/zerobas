@@ -40,7 +40,6 @@ LDIRVM  equ 005Ch
 ERAFNK  equ 00CCh
 TOTEXT  equ 00D2h
 KILBUF  equ 0156h
-RDPRIM  equ 0F380h
 LPTPOS  equ 0F415h
 CURLIN  equ 0F41Ch
 VALTYP  equ 0F663h
@@ -115,40 +114,39 @@ X_DRIVE   equ 62
 
 ; --- the ways back to BASIC ---
 
-; BASIC goes on with the text at HL, whatever is on the stack: the end of a CALL statement, and LOAD's last line.
-stmtend:
-        ld sp,(SAVSTK)
-        ld de,B_NEWSTT
-        push de
-        ei
-; BASIC's ROM in page 1, by RDPRIM of page 3, whose RET goes to what is on the stack. Keeps HL.
-tobasic:
-        in a,(PSL)
-        and 0F3h
-        ld d,a
-        jp RDPRIM
+; Every one returns through the inter-slot call that came here, so that the subslot register is as the caller had it: a program that wants RAM
+; in all four pages sets it itself (evidence/subslot_probe.py). SP is as at the start, unless a line says otherwise.
 
-; A statement's hook is done: HL = the text behind the statement, SP as at the start. It goes back to whoever called the statement: BASIC's
-; loop, or a program's own machine code (evidence/stmtcall_probe.out).
+; The end of a CALL statement: HL = the text behind it, no carry.
+stmtend:
+        or a
+binend: ei                      ; BSAVE's and BLOAD's too: their hooks have no word of BASIC's on the stack
+        ret
+
+; LOAD's end: BASIC goes on with the text in BUF, a RUN or a CLEAR, which set the stack anew.
+loadend:
+        ei
+        call frame
+        ld l,a
+        ld h,0
+        add hl,sp
+        dec hl                  ; the inter-slot call's return word
+        ld (hl),high B_NEWSTT
+        dec hl
+        ld (hl),low B_NEWSTT
+        ld hl,BUF
+        ret
+
+; A statement's hook is done: HL = the text behind the statement. It goes back to whoever called the statement: BASIC's loop, or a program's
+; own machine code (evidence/stmtcall_probe.out). BASIC's own return word goes.
 finret: call finprt
 stmtret:
         ex de,hl
         ei
-; A function's value is in DAC. The inter-slot call's frame and BASIC's own return word go. DE = BASIC's HL.
-fnend:  call frame
-        add a,2
-        jr dropframe
-; BSAVE and BLOAD: their hooks have no such word on the stack.
-binend: ex de,hl
-        ei
-        call frame
-dropframe:
-        ld l,a
-        ld h,0
-        add hl,sp
-        ld sp,hl
-        ex de,hl
-        jr tobasic
+; A function's value is in DAC. DE = BASIC's HL.
+fnend:  ex de,hl
+        ld iy,2
+        jr chret
 
 ; A = the bytes the hook's inter-slot call has on the stack: 6, 14 when this ROM's slot is expanded. Changes F.
 frame:  ld a,(MASTER)

@@ -350,20 +350,41 @@ bl_end: call finprt
         jp z,binend
         ld (iy-NV_STUB),0E1h    ; R: the program runs with BASIC in page 1; then POP HL, RET go back to the statement's caller
         ld (iy-NV_STUB1),0C9h
-        ex de,hl
+        push hl
+        pop ix                  ; the text
+        push hl                 ; room for two words above the inter-slot call's own
+        push hl
+        ei
         call frame
-        ld l,a
-        ld h,0
+        sub 2
+        ld c,a
+        ld b,0
+        ld hl,4
         add hl,sp
-        ld sp,hl
-        push de
+        ld d,h
+        ld e,l
+        dec de
+        dec de
+        dec de
+        dec de
+        ldir
+        ex de,hl
+        ld de,(SAVENT)          ; the call returns to the program,
+        call bl_word
+        ex de,hl
         ld hl,(SECBUF)
-        ld de,CV_STUB
-        add hl,de
-        push hl
-        ld hl,(SAVENT)
-        push hl
-        jp tobasic
+        ld bc,CV_STUB
+        add hl,bc
+        ex de,hl
+        call bl_word            ; the program to POP HL, RET,
+        push ix
+        pop de                  ; with the text for HL
+bl_word:
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ret
 bl_vram:
         ld a,h
         or l
@@ -393,7 +414,7 @@ bl_v1:  pop de
         pop de
         cp E_EOF
         jp nz,raise1
-        jr bl_end
+        jp bl_end
 
 ; The file at (SECBUF) must not be one that BASIC has open. Keeps IX.
 openchk:

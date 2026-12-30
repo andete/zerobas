@@ -109,8 +109,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (507)
+## Done (508)
 
+- [x] **D-DOS2SUBSLOT — in MSX-DOS 2 mode a disk statement takes page 1's subslot from a program that set it** -> [D-DOS2SUBSLOT](todo/done/D-DOS2SUBSLOT.md) <!-- item:done/D-DOS2SUBSLOT -->
 - [x] **D-ALTCARRY — the carry of AF' is set after a CALSLT into page 1 to 3; the originals leave it clear** -> [D-ALTCARRY](todo/done/D-ALTCARRY.md) <!-- item:done/D-ALTCARRY -->
 - [x] **D-PAGE0CALL — a call to page 1 or 2 from BASIC with RAM in page 0 jumps into BASIC's file blocks** -> [D-PAGE0CALL](todo/done/D-PAGE0CALL.md) <!-- item:done/D-PAGE0CALL -->
 - [x] **D-PAGE0BASIC — `CALSLT` in page 0's RAM, called from BASIC, jumps into memory BASIC reuses** -> [D-PAGE0BASIC](todo/done/D-PAGE0BASIC.md) <!-- item:done/D-PAGE0BASIC -->

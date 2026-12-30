@@ -770,6 +770,6 @@ bn_2:   ld hl,0
         ld (hl),a
         dec hl
         ld (hl),':'
-        jp stmtend
+        jp loadend
 bn_om:  ld a,X_OM
         jp raise

@@ -241,8 +241,19 @@ oldslots:
         pop de
         rlca
         jr nc,os_1
+        ld a,d                  ; page 0 in the RAM's own slot: its subslot too
+        rrca
+        rrca
+        xor d
+        and 0C0h
         ld a,e
-        ld (SSL),a
+        jr z,os_2
+        ld a,(SSL)              ; else page 0's subslot stays the RAM's, as on 2.20 (evidence/subslot_ref.out)
+        cpl
+        xor e
+        and 3
+        xor e
+os_2:   ld (SSL),a
 os_1:   ld a,d
         out (PSL),a
         ret
