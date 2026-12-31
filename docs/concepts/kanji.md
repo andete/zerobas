@@ -130,6 +130,7 @@ ABC
 ## Differences from the reference
 
 - **No typing of kanji.** The real machines turn sounds you type into kanji with a dictionary in ROM; zerobas shows and edits kanji but has no way to type them.
+- **`LPRINT` and `LLIST` in the kanji mode** send the text as it is. The real machines send it in the code of a kanji printer (`ESC K`, two bytes for each character in JIS, `ESC H`).
 - **The kanji screen: codes that are no character** stay empty. The font ROMs of the real machines have pictures of their maker at some of them.
 - **The letters** are zerobas's own shapes, and the kanji those of its public-domain font.
 - **A lone first half, typed at the prompt**, and then a control key such as BS or INS: a real machine leaves the half in the text, zerobas forgets it. No keyboard types half a kanji; a program that fills the key buffer can.

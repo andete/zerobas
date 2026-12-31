@@ -1,0 +1,20 @@
+# command: python3 probes/lib/basrun.py --limit 60 evidence/kanjidev16.bas Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1FX Panasonic_FS-A1ST Panasonic_FS-A1GT Sony_HB-F1XD
+== Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1ST Panasonic_FS-A1GT
+printer:
+  EXTBIO there: 1 
+  slot83
+  bytes given: 4 
+  F0 8F 28 40 FF FF FF FF FF FF FF FF FF FF FF FF 
+== Panasonic_FS-A1FX
+printer:
+  EXTBIO there: 1 
+  slot83
+  bytes given: 0 
+  FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 
+== Sony_HB-F1XD
+printer:
+  EXTBIO there: 1 
+  slot8F
+  bytes given: 0 
+  FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 
+3 DIFFERENT answers
