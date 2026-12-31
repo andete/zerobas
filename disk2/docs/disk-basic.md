@@ -125,7 +125,7 @@ One hook gets other registers from MS-BASIC 1 than from 2.0 and later. Ours hand
 
 - On a machine with a driver of another make, FORMAT's menu and some error numbers are the driver's.
 - `CALL KANJI` is not in this ROM. zerobas has a ROM of its own for it.
-- On a disk whose boot sector cannot be read, 2.20 answers `DSKI$` and `DSKO$` with `Disk I/O error` for every sector. Ours reads and writes the other sectors, which helps to save such a disk.
+- On a disk whose boot sector cannot be read, 2.20 answers `DSKI$` and `DSKO$` with `Disk I/O error` for every sector. Ours reads and writes the other sectors, which helps to save such a disk. On the turbo R ours gives the error too, as 2.31 does.
 - With records of 63 bytes or more and a record number above 16777216, 2.20 gives error 60 or 5. Ours gives `Input past end` or `Disk full`, as both do for shorter records.
 - 2.20 takes the first bytes of two-byte characters in a name from the table at `$F30F`, also when a program fills it on a machine that is not Japanese. Ours looks at the
   machine's country only.

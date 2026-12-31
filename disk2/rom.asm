@@ -518,7 +518,7 @@ basicvar:
         ld (hl),b
         ld de,CV_X - CV_RL
         add hl,de
-        ld (hl),'\'
+        ld (hl),' '             ; FILNAM gets blanks for a path, as with the original kernels
         ret
 
 ; Disk BASIC's hooks: RST $30, this ROM's slot, the entry, RET. Changes AF, BC, DE, HL.

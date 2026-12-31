@@ -21,14 +21,14 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (2)
+### TIER 4 (3)
 
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
+- [ ] **D-DOS2BASERR — MSX-DOS 2 in BASIC: a program's own disk call comes back from a disk error** -> [D-DOS2BASERR](todo/open/D-DOS2BASERR.md) <!-- item:open/D-DOS2BASERR -->
 
-### TIER 5 (9)
+### TIER 5 (8)
 
-- [ ] **D-PICNAMES — COPY of a picture file: some odd names are taken in another way than OPEN takes them** -> [D-PICNAMES](todo/open/D-PICNAMES.md) <!-- item:open/D-PICNAMES -->
 - [ ] **D-CTRLKANJITOP — CTRL at power-on, `CALL KANJI`, `CALL SYSTEM`: 768 bytes less for a program** -> [D-CTRLKANJITOP](todo/open/D-CTRLKANJITOP.md) <!-- item:open/D-CTRLKANJITOP -->
 - [ ] **D-SLOT0MSX1 — MSX1: RDSLT and WRSLT into page 0 of another subslot of slot 0 hang** -> [D-SLOT0MSX1](todo/open/D-SLOT0MSX1.md) <!-- item:open/D-SLOT0MSX1 -->
 - [ ] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
@@ -100,8 +100,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (558)
+## Done (559)
 
+- [x] **D-PICNAMES — COPY of a picture file: some odd names are taken in another way than OPEN takes them** -> [D-PICNAMES](todo/done/D-PICNAMES.md) <!-- item:done/D-PICNAMES -->
 - [x] **D-TRMEMORY — Turbo R in MSX-DOS 2: 64 KB of the memory is not offered to programs and the RAM disk** -> [D-TRMEMORY](todo/done/D-TRMEMORY.md) <!-- item:done/D-TRMEMORY -->
 - [x] **D-DOS2AS231 — The turbo R's MSX-DOS 2 answers as 2.20 where the FS-A1GT has 2.31** -> [D-DOS2AS231](todo/done/D-DOS2AS231.md) <!-- item:done/D-DOS2AS231 -->
 - [x] **D-VERIFYSPEED — With VERIFY on, the disk ROM reads back sector by sector: a turn of the disk for each** -> [D-VERIFYSPEED](todo/done/D-VERIFYSPEED.md) <!-- item:done/D-VERIFYSPEED -->

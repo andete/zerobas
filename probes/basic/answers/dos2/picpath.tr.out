@@ -1,0 +1,43 @@
+DIR\A+B w 56
+r 56
+DIR\N*.P w 56
+r 56
+NO\N* w 74
+r 74
+DIR\.. w 5
+r 5
+DIR\. w 5
+r 5
+DIR\A B w 56
+r 56
+DIR\LONGERNAME.PICT w 0 r 0
+DIR\\A w 53
+r 53
+\\A w 53
+r 53
+A.TXT\B w 74
+r 74
+\ w 56
+r 53
+DIR\ w 56
+r 53
+DIR w 5
+r 5
+..\A w 74
+r 74
+DIR\..\..\A w 74
+r 74
+H:A w 62
+r 62
+H:DIR\A w 62
+r 62
+A:\DIR\A w 0 r 0
+A:DIR\B w 0 r 0
+DIR/A w 56
+r 56
+DIR\A:B w 56
+r 56
+A:\DIR
+.            ..           LONGERNA.PIC A            B             0
+A:\
+AUTOEXEC.BAS PROGRAM .BAS DIR          A       .TXT  0

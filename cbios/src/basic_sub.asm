@@ -2402,11 +2402,19 @@ bas_copy_string:
                 jr      c,bas_copy_string_length
                 ld      a,64
 bas_copy_string_length:
-                ld      c,a
-                ld      b,0
                 or      a
                 jr      z,bas_copy_string_end
-                ldir
+                ld      b,a
+bas_copy_string_letter:
+                ld      a,(hl)
+                cp      '"'
+                jr      nz,bas_copy_string_store
+                ld      a,';'                   ; it would end the string; this is refused in the same way
+bas_copy_string_store:
+                ld      (de),a
+                inc     hl
+                inc     de
+                djnz    bas_copy_string_letter
 bas_copy_string_end:
                 xor     a
                 ld      (de),a

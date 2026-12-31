@@ -107,6 +107,8 @@ With a file it is much faster when there is free memory: the picture then goes t
 - **An array** is named without brackets (`COPY(0,0)-(9,9) TO A%`). It gets the width, the height, and then the dots, two to a byte in `SCREEN 5` and
   `7`, four in `SCREEN 6`, one in `SCREEN 8`. It has to be at least a byte larger than that. A file holds the same bytes, and between an array
   and a file every byte is copied as it is, picture or not.
+- **A picture's file can be in a directory** with MSX-DOS 2 on a turbo R: `COPY A% TO "PICS\CAT.PIC"`. With the cartridge on an MSX2 it can't
+  ([names](../../probes/basic/answers/picname.msx2.bas), [paths](../../probes/basic/answers/picpath.tr.bas)).
 - **`COPY` from screen to screen does not wait** until the VDP is done. A BASIC error in the meantime stops it, also one that `ON ERROR` catches: the rest
   of the picture is then not copied ([measured](../../probes/basic/answers/errorstop.msx2.bas)).
 - **`COPY SCREEN` takes a picture from a video digitiser**, on the few machines that have one, in any `SCREEN` mode. Mode 0, also when it is left out,
@@ -124,6 +126,9 @@ With a file it is much faster when there is free memory: the picture then goes t
 | what comes from an array or a file is not a picture | 5 `Illegal function call` |
 | the file ends before the picture does | 55 `Input past end` |
 | the file is not there | 53 `File not found` |
+| a device, as `"LPT:"`, or a name with a second dot, as `"A.B.C"` | 56 `Bad file name` |
+| a character no name can have, as in `"A+B"` | 67 `Too many files` to write, 53 `File not found` to read; with MSX-DOS 2 56 `Bad file name` |
+| a drive without a name, as `"A:"` | 67 to write, 53 to read; with MSX-DOS 2 on a turbo R 56 to write |
 | `COPY SCREEN` with a mode above 1 or a mask above 255 | 5 `Illegal function call` |
 
 Measured on the NMS 8250, the FS-A1WSX and the FS-A1GT, 398 lines; zerobas gives the same answers

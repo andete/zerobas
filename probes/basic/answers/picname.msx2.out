@@ -1,0 +1,88 @@
+.. w 56
+r 56
+. w 56
+r 56
+A: w 67
+r 53
+: w 67
+r 53
+ w 56
+r 56
+A+B.PIC w 67
+r 53
+A..B w 0 r 0
+.PIC w 56
+r 56
+A B.PIC w 0 r 0
+A B w 0 r 0
+NEW.PICT w 0 r 0
+ABCDEFGHI.PIC w 56
+r 56
+ABCDEFGHI w 0 r 0
+A.B.C w 56
+r 56
+NEW .PIC w 0 r 0
+NEW. PIC w 0 r 0
+NEW.P C w 0 r 0
+NEW.PIC  w 0 r 0
+NEW.PIC X w 0 r 0
+ NEW.PIC w 67
+r 53
+N*.PIC w 0 r 0
+?EW.PIC w 67 r 0
+A;B w 67
+r 53
+A,B w 67
+r 53
+A/B w 67
+r 53
+A=B w 67
+r 53
+A<B w 0 r 0
+A|B w 0 r 0
+A[B w 67
+r 53
+a.pic w 0 r 0
+CAS:A w 56
+r 56
+LPT: w 56
+r 56
+Z:A w 62
+r 62
+1:A w 62
+r 62
+A:B:C w 67
+r 53
+NEW.PIC: w 56
+r 56
+AB:C w 56
+r 56
+A:Q.PIC: w 0 r 0
+A:B: w 67
+r 53
+A:QQ.P:C w 67
+r 53
+QQ.P:C w 56
+r 56
+A.BCD.E w 0 r 0
+A.BC.E w 56
+r 56
+A.B. w 56
+r 56
+A. w 0 r 0
+A: B w 67
+r 53
+ B w 67
+r 53
+B  w 0 r 0
+A:B.C:D w 67
+r 53
+:: w 56
+r 56
+A:: w 67
+r 53
+A:. w 56
+r 56
+A]B w 67
+r 53
+A<B.C w 0 r 0

@@ -464,10 +464,23 @@ drvsec: call frmqnt
         pop de
         ld l,a
         ret
-; One sector, by the function A, from or to (SECBUF).
+; One sector, by the function A, from or to (SECBUF). L = the drive, 0 for A:.
 sector: push af
         push de
         push hl
+        IF KERNEL = 0231h
+        ld e,l                  ; 2.31 looks at the disk first: one without a format is an error, whatever the sector
+        inc e
+        ld hl,-32
+        add hl,sp
+        ld sp,hl
+        ex de,hl
+        ld c,31h
+        call dos
+        ld hl,32
+        add hl,sp
+        ld sp,hl
+        ENDIF
         ld c,57h
         call SYSTEM
         pop hl

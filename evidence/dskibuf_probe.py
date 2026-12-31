@@ -36,7 +36,7 @@ def one(job):
                            limit=60, silent=6)
         return " ".join("kept" if s.disks["a"][n * 512:n * 512 + 512] == PATTERN else "LOST" for n in (710, 711))
     if what == "FAT":
-        name = probe_tmp.tmp("dskibuf") + ".dmk"
+        name = probe_tmp.tmp("dskibuf-" + machine) + ".dmk"      # the machines run at the same time
         with open(name, "wb") as f: f.write(dskierr_probe.dmk(msxrun.disk({"A.TXT": "hello"}), {1}))
         s = msxrun.session(machine, date + ["!diska {%s}" % name, "A$=DSKI$(0,700)"], limit=60, silent=6)
         return said(s, "A$=DSKI$(0,700)")
