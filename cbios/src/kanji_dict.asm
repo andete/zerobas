@@ -2779,21 +2779,20 @@ again:          call    convert_front
 words_now:      ld      (ix+W_NOW),a
                 jp      draw_words
 key_space1:     call    key_take        ; nothing is typed: a wide space, accepted at once
-                call    space
+                ld      bc,$8140
+                call    type_plain
                 ld      (ix+T_GIVEN),GIVEN_ALL
                 call    draw_first
                 jp      accepted2
-space:          ld      bc,$8140
-                jp      type_plain
-
 ; CTRL+N: a wide space, in a conversion the candidate before
 key_n:          call    key_take
                 ld      a,(ix+T_MODE)
                 or      a
                 jr      nz,words_previous1
                 call    typed_room
-                call    space
-                jp      typed_new
+                ld      e,' '
+                call    type_sign
+                jp      typed_drawn
 ; Goes back to call_keys' end when no more can be typed
 typed_room:     ld      a,(ix+T_N)
                 cp      T_MAX
@@ -2881,7 +2880,7 @@ key_character3: ld      c,a
                 call    type_plain
                 jr      typed_new
 key_character4: call    type_key
-                jr      nz,typed_changed
+typed_drawn:    jr      nz,typed_changed
 ; one new character in front of the cursor
 typed_new:      call    draw_line
                 ld      a,(ix+T_CURSOR)
@@ -4122,7 +4121,7 @@ type_is_n:      call    text_at
                 cp      $6D             ; N
                 ret
 
-; B characters in front of the cursor become the codes H and L (0: none).
+; B characters in front of the cursor become the codes H and L (0: none) -> A = how many codes, NZ
 type_new2:      push    hl
                 call    delete_before
                 pop     hl
@@ -4131,11 +4130,14 @@ type_new2:      push    hl
                 call    type_code
                 pop     hl
                 ld      a,l
-                or      a
+                neg                     ; carry: there is a second one
+                push    af
+                ld      a,l
                 call    nz,type_code
                 ld      (ix+T_RUN),0
-                ld      a,2
-                or      a
+                pop     af
+                ld      a,1
+                adc     a,0             ; so many new ones, NZ
                 ret
 type_new:       ld      a,l
                 push    af

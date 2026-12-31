@@ -3444,6 +3444,14 @@ dosclock-acceptance: machines $(ZEROBAS_DOS_DSK)
 kanjiprint-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/kanjiprint_probe.py --check zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 
+# --- kanjitype-acceptance: kana become kanji: the interface to the dictionary, letters to kana, every key of the input line, and the line while programs run
+.PHONY: kanjitype-acceptance
+kanjitype-acceptance: machines
+	python3 -u evidence/msxje_probe.py --check zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+	python3 -u evidence/kanjiroma_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 -u evidence/kanjiline_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 -u evidence/kanjikeys_probe.py --check zerobas_MSXTR_JP
+
 # --- kanjigraph-acceptance: PRINT on the graphics screens in the kanji mode, as on the FS-A1WSX, FS-A1FX and FS-A1GT ----------------
 .PHONY: kanjigraph-acceptance
 kanjigraph-acceptance: machines

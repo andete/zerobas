@@ -124,19 +124,46 @@ class Dictionary:
         return self.call(0x47, TEXT).a
 
     def typed(self, keys):
-        """these keys, then F5: the text accepted"""
+        """these keys, then F5: the text accepted; it has to be what the line showed before that"""
         self.call(4)
+        self.cells, self.column, shown = [""] * 32, 1, ""
         for part in (keys[i:i + 30] for i in range(0, len(keys), 30)):
             b = part.encode("latin-1")
             self.mem[KEYBUF:KEYBUF + len(b)] = b
             self.mem[GETPNT:GETPNT + 2] = KEYBUF.to_bytes(2, "little")
             self.mem[PUTPNT:PUTPNT + 2] = (KEYBUF + len(b)).to_bytes(2, "little")
             for _ in range(60):
-                self.call(6)
+                c = self.call(6)
+                if c.a & 1:
+                    self.draw(c.hl)
+                if not c.a & 2:
+                    shown = "".join(self.cells)
                 if self.mem[GETPNT] == self.mem[PUTPNT]:
                     break
         a = self.call(7).hl
-        return bytes(self.mem[a:self.mem.index(0, a)]).decode("shift_jis")
+        text = bytes(self.mem[a:self.mem.index(0, a)]).decode("shift_jis")
+        assert shown == text, f"{keys!r}: the line shows {shown}, the text is {text}"
+        return text
+
+    def draw(self, at):
+        """the drawing codes of call 6 on a line of cells"""
+        while b := self.mem[at]:
+            at += 1
+            if b == 5:
+                self.cells[self.column - 1:] = [""] * (33 - self.column)
+            elif b in (24, 25, 26):
+                if b == 24:
+                    self.column = self.mem[at]
+                    assert 1 <= self.column <= 29, f"column {self.column}"
+                at += 1
+            else:
+                wide = 0x81 <= b < 0xA0 or b >= 0xE0
+                assert b >= 32, f"code {b}"
+                self.cells[self.column - 1] = bytes(self.mem[at - 1:at + wide]).decode("shift_jis")
+                if wide:
+                    self.cells[self.column] = ""
+                at += wide
+                self.column += 1 + wide
 
 
 def recorded():
@@ -188,6 +215,7 @@ def letters(d, part):
     table = [x.split(":", 1) for line in (ROOT / "evidence/kanjiroma_probe.out").read_text().split("\n")[6:] for x in line.split(" ") if re.match(r"[a-z]+:.", x)]
     assert len(want) > 70 and len(table) > 2000, (len(want), len(table))
     want.update(table[::25])
+    want.update(x for x in table if x[0] in ("nn", "nna", "nnk", "nx", "kka"))      # letters that become fewer kana
     for keys, text in want.items():
         got = d.typed(keys + "\x015")
         assert got == text, (keys, got, text)

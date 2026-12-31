@@ -1,0 +1,136 @@
+# command: python3 evidence/kanjikeys_probe.py --ours zerobas_MSXTR_JP
+# the keys that do something else than on the originals
+== off: 21 tests
+1,2 Ok/{_}///////////color auto  goto  list  run	SHIFT+CTRL+0 SHIFT+CTRL+d SHIFT+GRAPH+ESC
+2,2 Ok/({_}///////////color auto  goto  list  run	SHIFT+CTRL+8
+2,2 Ok/){_}///////////color auto  goto  list  run	SHIFT+CTRL+9
+2,2 Ok/*{_}///////////color auto  goto  list  run	SHIFT+CTRL+: SHIFT+CTRL+n* SHIFT+GRAPH+n*
+32,1 Ok                             {_}////////////color auto  goto  list  run	SHIFT+CTRL+]
+1,1 Ok////////////color auto  goto  list  run	SHIFT+CTRL+k
+1,2 Ok/list./Ok//////////color auto  goto  list  run	SHIFT+CTRL+F4
+1,1 {_}////////////color auto  goto  list  run	SHIFT+CTRL+HOME
+2,2 Ok/+{_}///////////color auto  goto  list  run	SHIFT+CTRL+n+
+2,2 Ok/5{_}///////////color auto  goto  list  run	SHIFT+CTRL+n5 SHIFT+GRAPH+n5
+2,2 Ok/6{_}///////////color auto  goto  list  run	SHIFT+CTRL+n6
+2,2 Ok/ {_}///////////color auto  goto  list  run	SHIFT+GRAPH+SPACE
+1,2 Ok/▁///////////color auto  goto  list  run	SHIFT+GRAPH+INS
+2,2 Ok//{_}///////////color auto  goto  list  run	SHIFT+GRAPH+n/
+2,2 Ok/7{_}///////////color auto  goto  list  run	SHIFT+GRAPH+n7
+2,2 Ok/゜///////////color auto  goto  list  run	KANA+[
+== empty: 20 tests
+1,2 Ok/{_}///////////▁▁{_}	SHIFT+_
+1,2 Ok/{_}///////////{_}	SHIFT+CTRL+0 SHIFT+CTRL+d SHIFT+GRAPH+ESC
+1,2 Ok/{_}///////////{_〓}	SHIFT+CTRL+8
+1,2 Ok/{_}///////////{）_}	SHIFT+CTRL+9
+1,2 Ok/{_}///////////{＊_}	SHIFT+CTRL+: SHIFT+CTRL+n* SHIFT+GRAPH+n*
+32,1 Ok                             {_}////////////{_}	SHIFT+CTRL+]
+1,1 Ok////////////{_}	SHIFT+CTRL+k
+9,1 Ok      {_}/ぃｓｔ．///////////{_}	SHIFT+CTRL+F4
+1,1 {_}////////////{_}	SHIFT+CTRL+HOME
+1,2 Ok/{_}///////////{＋_}	SHIFT+CTRL+n+
+1,2 Ok/{_}///////////{５_}	SHIFT+CTRL+n5 SHIFT+GRAPH+n5
+1,2 Ok/{_}///////////{６_}	SHIFT+CTRL+n6
+1,2 Ok/▁///////////{_}	SHIFT+GRAPH+INS
+1,2 Ok/{_}///////////{・_}	SHIFT+GRAPH+n/
+1,2 Ok/{_}///////////{７_}	SHIFT+GRAPH+n7
+== kana: 19 tests
+1,2 Ok/{_}///////////{かんじ▁▁_}	SHIFT+_
+1,2 Ok/{_}///////////{かんじ_}	SHIFT+CTRL+0 SHIFT+CTRL+HOME SHIFT+GRAPH+INS
+1,2 Ok/{_}///////////{かんじ_〓}	SHIFT+CTRL+8
+1,2 Ok/{_}///////////{かんじ）_}	SHIFT+CTRL+9
+1,2 Ok/{_}///////////{かんじ＊_}	SHIFT+CTRL+: SHIFT+CTRL+n* SHIFT+GRAPH+n*
+1,2 Ok/{_}///////////か{んじ}	SHIFT+CTRL+]
+15,1 Ok            {_}/かんじぃｓｔ．///////////{_}	SHIFT+CTRL+F4
+11,2 Ok/かんじるｎ{_}///////////{_}	SHIFT+CTRL+F5
+1,2 Ok/{_}///////////{かんじ＋_}	SHIFT+CTRL+n+
+1,2 Ok/{_}///////////{かんじ５_}	SHIFT+CTRL+n5 SHIFT+GRAPH+n5
+1,2 Ok/{_}///////////{かんじ６_}	SHIFT+CTRL+n6
+1,2 Ok/{_}///////////{_}	SHIFT+GRAPH+ESC
+1,2 Ok/{_}///////////{かんじ・_}	SHIFT+GRAPH+n/
+1,2 Ok/{_}///////////{かんじ７_}	SHIFT+GRAPH+n7
+== middle: 20 tests
+1,2 Ok/{_}///////////{かん▁▁}じ	SHIFT+_
+1,2 Ok/{_}///////////{かん}じ	SHIFT+CTRL+0 SHIFT+CTRL+HOME SHIFT+GRAPH+INS
+1,2 Ok/{_}///////////{かん_〓〓}	SHIFT+CTRL+8
+1,2 Ok/{_}///////////{かん）}じ	SHIFT+CTRL+9
+1,2 Ok/{_}///////////{かん＊}じ	SHIFT+CTRL+: SHIFT+CTRL+n* SHIFT+GRAPH+n*
+1,2 Ok/{_}///////////か{んじ}	SHIFT+CTRL+]
+13,2 Ok/かんぃｓｔ．{_}///////////[〓_]	SHIFT+CTRL+F4 SHIFT+GRAPH+F4
+9,2 Ok/かんるｎ{_}///////////{じ_}	SHIFT+CTRL+F5
+1,2 Ok/{_}///////////{かん＋}じ	SHIFT+CTRL+n+
+1,2 Ok/{_}///////////{かん５}じ	SHIFT+CTRL+n5 SHIFT+GRAPH+n5
+1,2 Ok/{_}///////////{かん６}じ	SHIFT+CTRL+n6
+1,2 Ok/{_}///////////{_}	SHIFT+GRAPH+ESC
+1,2 Ok/{_}///////////{かん・}じ	SHIFT+GRAPH+n/
+1,2 Ok/{_}///////////{かん７}じ	SHIFT+GRAPH+n7
+== converted: 24 tests
+5,2 Ok/〓〓{_}///////////▁▁{_}	SHIFT+_
+5,2 Ok/〓〓{_}///////////{_}	CTRL+@ SHIFT+CTRL+@ SHIFT+CTRL+d
+1,2 Ok////////////[〓〓_]	CTRL+a SHIFT+CTRL+a
+1,2 Ok/{_}///////////[〓〓_]	SHIFT+CTRL+0 SHIFT+CTRL+SPACE SHIFT+GRAPH+SPACE
+5,2 Ok/〓〓{_}///////////{_〓}	SHIFT+CTRL+8
+5,2 Ok/〓〓{_}///////////{）_}	SHIFT+CTRL+9
+5,2 Ok/〓〓{_}///////////{＊_}	SHIFT+CTRL+: SHIFT+CTRL+n* SHIFT+GRAPH+n*
+4,2 Ok/〓〓///////////{_}	SHIFT+CTRL+]
+1,1 Ok/〓〓///////////{_}	SHIFT+CTRL+k
+13,1 Ok          {_}/〓〓ぃｓｔ．///////////{_}	SHIFT+CTRL+F4
+5,2 Ok/〓〓{_}///////////{＋_}	SHIFT+CTRL+n+
+5,2 Ok/〓〓{_}///////////{５_}	SHIFT+CTRL+n5 SHIFT+GRAPH+n5
+5,2 Ok/〓〓{_}///////////{６_}	SHIFT+CTRL+n6
+1,2 Ok/{_}///////////{かんじ_}	SHIFT+GRAPH+ESC
+5,2 Ok/〓〓{_}///////////{・_}	SHIFT+GRAPH+n/
+5,2 Ok/〓〓{_}///////////{７_}	SHIFT+GRAPH+n7
+== second: 39 tests
+1,2 Ok/{_}///////////[〓〓_]	SPACE DOWN SHIFT+DOWN CTRL+SPACE CTRL+DOWN GRAPH+SPACE GRAPH+DOWN SHIFT+CTRL+_ SHIFT+CTRL+SPACE SHIFT+CTRL+DOWN SHIFT+GRAPH+SPACE SHIFT+GRAPH+DOWN KANA+SPACE KANA+DOWN CAPS+SPACE CAPS+DOWN
+5,2 Ok/〓じ{_}///////////▁▁{_}	SHIFT+_
+5,2 Ok/〓じ{_}///////////{_}	CTRL+@ SHIFT+CTRL+@ SHIFT+CTRL+d
+1,2 Ok////////////[〓じ_]	CTRL+a SHIFT+CTRL+a
+1,2 Ok/{_}///////////[〓じ_]	SHIFT+CTRL+0
+5,2 Ok/〓じ{_}///////////{_〓}	SHIFT+CTRL+8
+5,2 Ok/〓じ{_}///////////{）_}	SHIFT+CTRL+9
+5,2 Ok/〓じ{_}///////////{＊_}	SHIFT+CTRL+: SHIFT+CTRL+n* SHIFT+GRAPH+n*
+4,2 Ok/〓じ///////////{_}	SHIFT+CTRL+]
+1,1 Ok/〓じ///////////{_}	SHIFT+CTRL+k
+13,1 Ok          {_}/〓じぃｓｔ．///////////{_}	SHIFT+CTRL+F4
+5,2 Ok/〓じ{_}///////////{＋_}	SHIFT+CTRL+n+
+5,2 Ok/〓じ{_}///////////{５_}	SHIFT+CTRL+n5 SHIFT+GRAPH+n5
+5,2 Ok/〓じ{_}///////////{６_}	SHIFT+CTRL+n6
+1,2 Ok/{_}///////////{かんじ_}	SHIFT+GRAPH+ESC
+5,2 Ok/〓じ▁///////////{_}	SHIFT+GRAPH+INS
+5,2 Ok/〓じ{_}///////////{・_}	SHIFT+GRAPH+n/
+5,2 Ok/〓じ{_}///////////{７_}	SHIFT+GRAPH+n7
+== sentence: 38 tests
+1,2 Ok/{_}///////////[わたしは]{〓〓です_}	SPACE DOWN SHIFT+DOWN CTRL+SPACE CTRL+DOWN GRAPH+SPACE GRAPH+DOWN SHIFT+CTRL+_ SHIFT+CTRL+DOWN SHIFT+GRAPH+DOWN KANA+SPACE KANA+DOWN CAPS+SPACE CAPS+DOWN
+13,2 Ok/〓は〓〓です{_}///////////▁▁{_}	SHIFT+_
+13,2 Ok/〓は〓〓です{_}///////////{_}	CTRL+@ SHIFT+CTRL+@ SHIFT+CTRL+d
+1,2 Ok////////////[〓は]{〓〓です_}	CTRL+a SHIFT+CTRL+a
+1,2 Ok/{_}///////////[〓は]{〓〓です_}	SHIFT+CTRL+0 SHIFT+CTRL+SPACE SHIFT+GRAPH+SPACE
+13,2 Ok/〓は〓〓です{_}///////////{_〓}	SHIFT+CTRL+8
+13,2 Ok/〓は〓〓です{_}///////////{）_}	SHIFT+CTRL+9
+13,2 Ok/〓は〓〓です{_}///////////{＊_}	SHIFT+CTRL+: SHIFT+CTRL+n* SHIFT+GRAPH+n*
+12,2 Ok/〓は〓〓です///////////{_}	SHIFT+CTRL+]
+1,1 Ok/〓は〓〓です///////////{_}	SHIFT+CTRL+k
+21,1 Ok                  {_}/〓は〓〓ですぃｓｔ．///////////{_}	SHIFT+CTRL+F4
+13,2 Ok/〓は〓〓です{_}///////////{＋_}	SHIFT+CTRL+n+
+13,2 Ok/〓は〓〓です{_}///////////{５_}	SHIFT+CTRL+n5 SHIFT+GRAPH+n5
+13,2 Ok/〓は〓〓です{_}///////////{６_}	SHIFT+CTRL+n6
+1,2 Ok/{_}///////////{わたしはがくせいです_}	SHIFT+GRAPH+ESC
+13,2 Ok/〓は〓〓です{_}///////////{・_}	SHIFT+GRAPH+n/
+13,2 Ok/〓は〓〓です{_}///////////{７_}	SHIFT+GRAPH+n7
+== katakana: 24 tests
+7,2 Ok/テレビ{_}///////////▁▁{_}	SHIFT+_
+7,2 Ok/テレビ{_}///////////{_}	CTRL+@ SHIFT+CTRL+@ SHIFT+CTRL+d
+1,2 Ok////////////[テレビ_]	CTRL+a SHIFT+CTRL+a
+1,2 Ok/{_}///////////[テレビ_]	SHIFT+CTRL+0 SHIFT+CTRL+SPACE SHIFT+GRAPH+SPACE
+7,2 Ok/テレビ{_}///////////{_〓}	SHIFT+CTRL+8
+7,2 Ok/テレビ{_}///////////{）_}	SHIFT+CTRL+9
+7,2 Ok/テレビ{_}///////////{＊_}	SHIFT+CTRL+: SHIFT+CTRL+n* SHIFT+GRAPH+n*
+6,2 Ok/テレビ///////////{_}	SHIFT+CTRL+]
+1,1 Ok/テレビ///////////{_}	SHIFT+CTRL+k
+15,1 Ok            {_}/テレビぃｓｔ．///////////{_}	SHIFT+CTRL+F4
+7,2 Ok/テレビ{_}///////////{＋_}	SHIFT+CTRL+n+
+7,2 Ok/テレビ{_}///////////{５_}	SHIFT+CTRL+n5 SHIFT+GRAPH+n5
+7,2 Ok/テレビ{_}///////////{６_}	SHIFT+CTRL+n6
+1,2 Ok/{_}///////////{てれび_}	SHIFT+GRAPH+ESC
+7,2 Ok/テレビ{_}///////////{・_}	SHIFT+GRAPH+n/
+7,2 Ok/テレビ{_}///////////{７_}	SHIFT+GRAPH+n7

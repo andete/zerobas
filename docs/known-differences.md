@@ -13,12 +13,6 @@ themselves is another page: [Generations and countries](concepts/generations.md)
 A difference that is not here and not on the page of its statement is a fault. Please
 [report it](https://github.com/andete/zerobas/issues).
 
-## Not there
-
-| What | On a real machine | Why |
-|---|---|---|
-| **Typing kanji** by their sound, with a dictionary | MSX2+ and turbo R | not in the first release; wanted later. [Showing and editing kanji](concepts/kanji.md) works |
-
 ## You can see it
 
 | What | A real machine | zerobas | Why |

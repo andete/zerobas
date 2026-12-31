@@ -68,7 +68,31 @@ graphics screen the prompt is back in kanji.
 - **BS, DEL and cursor left** from the start of a line step over a place that stayed free at the end of the line above.
 - **CTRL+B and CTRL+F** take every kanji as part of a word, a full-width space too, and also the free place at the end of a line.
 
-### On a graphics screen
+### Typing kanji
+
+After `CALL KANJI`, press CTRL+SPACE. The function keys make room for an input line. Type the sound of a word there in Latin letters, `nihon`, and にほん appears. The space key turns it into kanji, and
+Return gives the result to BASIC, as if it came from the keyboard. CTRL+SPACE closes the line.
+
+| Key | On the input line |
+|---|---|
+| letters | become kana as soon as they are a syllable; with the KANA key on you type kana directly |
+| space | turns the text into kanji; each next press shows another way to write the first phrase. With cursor down too, and cursor up goes back |
+| Return | accepts the first phrase; the rest stays for you to choose |
+| typing on | accepts everything |
+| ESC, cursor left or right | from kanji back to kana |
+| F1 | full-width Latin letters, and kana again |
+| F2, F3 | katakana, half-width katakana |
+| F5 | accepts everything |
+| SHIFT+SPACE | a wide space |
+| CTRL+SPACE, or GRAPH+SELECT | opens the line, and closes it when it is empty |
+
+- **A sentence** can be typed as a whole. The part that will change is shown in other colours.
+- **The dictionary remembers** which word you chose, also when the machine is off. It has a ROM of its own with battery memory. Programs can use it too, and add words to it: that is [MSX-JE](msx-je.md).
+- **The line only works when a program reads keys**: at the prompt, in `INPUT`, `INPUT$` and `INKEY$`, and in MSX-DOS. A program that looks with `INKEY$` stands still from the first key on the line until there is a
+  character for it, as on the real machines.
+- **On a machine without the dictionary** letters become full-width, and nothing converts.
+
+## On a graphics screen
 
 In the kanji mode `PRINT` also writes on `SCREEN 2` to 12, straight into the picture and without `OPEN "GRP:"`:
 
@@ -173,8 +197,10 @@ ABC
 
 ## Differences from the reference
 
-- **No typing of kanji yet.** CTRL+SPACE or GRAPH+SELECT opens an input line in the place of the function keys, as on the real machines. With a [dictionary](msx-je.md) that line turns sounds into kanji, but none of our
-  machines has the dictionary yet. Without one, letters become full-width and nothing converts, as on the FS-A1FX.
+- **Typing: the words are others.** Ours come from a free word list, Pubdic+, so another kanji can be first, and a sentence can be cut into other phrases. The keys, the letters-to-kana table and the screen are the same
+  ([66 situations](../../evidence/kanjiline_probe.out), [every key](../../evidence/kanjikeys_probe.out), [the ones that differ](../../evidence/kanjikeys_ours.out)).
+- **Typing: some keys together with SHIFT and CTRL, or SHIFT and GRAPH**, do something else, such as SHIFT+CTRL+SPACE. CTRL+@ stops the input line of a real machine for good; ours accepts the text.
+- **Typing without a dictionary**: the FS-A1FX lets you choose a kanji for a single kana. zerobas hands the kana to the program.
 - **The kanji screen: codes that are no character** stay empty. The font ROMs of the real machines have pictures of their maker at some of them.
 - **The letters** are zerobas's own shapes, and the kanji those of its public-domain font.
 - **A lone first half, typed at the prompt**, and then a control key such as BS or INS: a real machine leaves the half in the text, zerobas forgets it. No keyboard types half a kanji; a program that fills the key buffer can.

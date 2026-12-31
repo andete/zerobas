@@ -82,6 +82,8 @@ T = {
  "slow program, latin": [P(D), ON] + keys("kaki") + [R] + keys("abc") + [R, 8, ON] + keys("xyz") + [4],
  "full key buffer": [P(D), ON] + keys("kakikukekokakikukekokakikuke") + [R] + keys("abcdefghijklmnopqrstu") + [35],
  "CTRL+A and a key": [P(H), ON, ("CTRL", "a"), "1", "?", "ka", ("CTRL", "a"), "2", "?", R, "?"],
+ "nn": [ON, "nn", "?", ("SHIFT", "SPACE"), "?", "a", "?", ("", "ESC"), "nn,", "?", ("", "ESC"), "nn", ("CTRL", "n"), "?"],
+ "wide space": [ON, "b", ("SHIFT", "SPACE"), "1,", "?", ("", "ESC"), "ka", ("SHIFT", "SPACE"), "1,", "?", ("", "ESC"), "b", ("CTRL", "n"), "a", "?", ("", "BS"), ("", "BS"), "a", "?"],
  "commas": [ON, "1,2", "?", ("", "ESC"), "b1,", "?", ("", "ESC"), "a1,", "?"],
 }
 for c_ in "bfgly[":

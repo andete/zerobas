@@ -3,7 +3,7 @@
 A Japanese MSX with a dictionary turns kana into kanji. Programs reach that dictionary through one interface, MSX-JE, whatever maker it comes from. ASCII published it
 in the *MSX-Datapack*, volume 2 (1991), part 7, chapter 5; the extended BIOS is in chapter 7. The page numbers below are the book's.
 
-zerobas has a dictionary of its own, [kanji_dict.asm](../../cbios/src/kanji_dict.asm), with the words of Pubdic+. It is not finished, and none of our machines has it yet.
+zerobas has a dictionary of its own, [kanji_dict.asm](../../cbios/src/kanji_dict.asm), with the words of Pubdic+. Every MSX2+ and turbo R of ours has it in slot 0-3, with 8 KB of battery memory. [The input line of `CALL KANJI`](kanji.md#typing-kanji) uses it, and knows no other dictionary.
 
 ## Finding a dictionary
 

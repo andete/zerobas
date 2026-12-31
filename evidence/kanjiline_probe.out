@@ -11,11 +11,11 @@
 == width 26
   1,2    Ok/   {_}/~/   {かきくけこかきくけこかきく_}
   1,2    Ok/   {_}/~/   {かきくけこかきくけこか}き{く}
-== CTRL+f, converted
+== CTRL+b, converted
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
-  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x006\x00 \x008\x002\x00 \x00A\x000\x00 '
+  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x002\x00 \x008\x002\x00 \x00A\x000\x00 '
 == print CLS
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):PRINTCHR$(12);"a/bc":GOTO10/RUN/{_}//////{か_}
   1,2 abc/{_}/~/{_}
@@ -28,11 +28,11 @@
 == error with text
   3,8 Ok/NEW/Ok/10 A$=INPUT$(2):ERROR5/RUN/Illegal function call in 10/Ok/は{_}/////[〓〓です_]
   3,8 Ok/NEW/Ok/10 A$=INPUT$(2):ERROR5/RUN/Illegal function call in 10/Ok/は{_}/////[〓〓です_]
-== CTRL+g
-  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////か
-  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ}か
+== CTRL+f
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
-  printed '\x1bK\x008\x002\x00 \x00A\x000\x00 '
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
 == KEYOFF
   1,6 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:GOTO10/RUN/{_}
   1,6 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:GOTO10/RUN/{_}///////{き_}
@@ -46,11 +46,11 @@
 == NEW
   1,8 Ok/NEW/Ok/10 A$=INPUT$(2):GOTO10/RUN/Break in 10/Ok/{_}/////{_}
   1,8 Ok/NEW/Ok/10 A$=INPUT$(2):GOTO10/RUN/Break in 10/Ok/{_}/////{か_}
-== CTRL+g, converted
+== CTRL+f, converted
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
-  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x007\x00 \x008\x002\x00 \x00A\x000\x00 '
+  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x006\x00 \x008\x002\x00 \x00A\x000\x00 '
 == KEYON
   1,8 Ok/KEYOFF/Ok/NEW/Ok/10 A$=INPUT$(2):KEYON:GOTO10/RUN/{_}
   1,8 Ok/KEYOFF/Ok/NEW/Ok/10 A$=INPUT$(2):KEYON:GOTO10/RUN/{_}/////{_}
@@ -63,11 +63,11 @@
   3,2 Ok/  {_}/~/{_}
 == slow program
   printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x00B\x00 \x008\x002\x00 \x00A\x00D\x00 \x008\x002\x00 \x00A\x00F\x00 '
-== CTRL+l
+== CTRL+g
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////か
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ}か
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
-  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
-  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
-  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+  printed '\x1bK\x008\x002\x00 \x00A\x000\x00 '
 == KEYOFF line
   1,4 Ok/KEYOFF/Ok/{_}
   1,4 Ok/KEYOFF/Ok/{_}/////////{_}
@@ -79,11 +79,11 @@
   2,2 Ok/x{_}/~/{_}
 == slow program, latin
   printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x00B\x00 \x008\x002\x00 \x00A\x000\x00 \x008\x002\x00 \x008\x002\x00 \x008\x002\x00 \x008\x003\x00 \x007\x008\x00 \x007\x009\x00 \x007\x00A\x00 '
-== CTRL+l, converted
+== CTRL+g, converted
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
-  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x00C\x00 \x008\x002\x00 \x00A\x000\x00 '
+  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x007\x00 \x008\x002\x00 \x00A\x000\x00 '
 == KEYOFF scroll
   1,13 /~//{_}
   1,12 /~/{_}/{_}
@@ -98,7 +98,7 @@
   1,1 {_}/~//{がくせいです_}
 == full key buffer
   printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x00B\x00 \x008\x002\x00 \x00A\x00D\x00 \x008\x002\x00 \x00A\x00F\x00 \x008\x002\x00 \x00B\x001\x00 \x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x00B\x00 \x008\x002\x00 \x00A\x00D\x00 \x008\x002\x00 \x00A\x00F\x00 \x008\x002\x00 \x00B\x001\x00 \x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x00B\x00 \x008\x002\x00 \x00A\x00D\x00 \x008\x002\x00 \x008\x00B\x00 '
-== CTRL+y
+== CTRL+l
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
@@ -121,11 +121,11 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   printed '\x1bK\x008\x002\x00 \x00A\x009\x00 '
-== CTRL+y, converted
+== CTRL+l, converted
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
-  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x001\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x00C\x00 \x008\x002\x00 \x00A\x000\x00 '
 == CALLKANJI
   1,1 {_}/~//{_}
   1,1 {_}/~//{き_}
@@ -135,15 +135,17 @@
 == rest, KEYOFF KEYON
   1,7 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:KEYON:GOT/O10/RUN/{_}//////[〓〓です_]
   1,7 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:KEYON:GOT/O10/RUN/{_}//////[〓〓です_]
-== commas
-  1,2 Ok/{_}/~/{１、２_}
-  1,2 Ok/{_}/~/{ｂ１，_}
-  1,2 Ok/{_}/~/{あ１、_}
-== CTRL+[
+== nn
+  1,2 Ok/{_}/~/{ん_}
+  1,2 Ok/{_}/~/{ん___}
+  1,2 Ok/{_}/~/{ん__あ_}
+  1,2 Ok/{_}/~/{ん、_}
+  1,2 Ok/{_}/~/{ん___}
+== CTRL+y
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
-  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
-  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
-  printed '\x1bK\x008\x002\x00 \x00A\x000\x00 '
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
 == CALLANK
   1,1 {_}/~//color auto  goto  list  run
   1,1 {_}/~//color auto  goto  list  run
@@ -154,16 +156,16 @@
 == rest, KANJI2
   (picture: not SCREEN 5, page 0)
   (picture: not SCREEN 5, page 0)
-== CTRL+b
-  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
-  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
+== wide space
+  1,2 Ok/{_}/~/{ｂ__１，_}
+  1,2 Ok/{_}/~/{か__１、_}
+  1,2 Ok/{_}/~/{ｂ__ａ_}
+  1,2 Ok/{_}/~/{ば_}
+== CTRL+y, converted
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
-  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
-== CTRL+[, converted
-  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
-  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
-  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x001\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
 == error
   3,8 Ok/NEW/Ok/10 A$=INPUT$(2):ERROR5/RUN/Illegal function call in 10/Ok/き{_}/////{_}
 == INPUT
@@ -172,11 +174,15 @@
 == rest, WIDTH
   1,1  {_}/~// [〓〓です_]
   1,1  {_}/~// [〓〓です_]
-== CTRL+b, converted
+== commas
+  1,2 Ok/{_}/~/{１、２_}
+  1,2 Ok/{_}/~/{ｂ１，_}
+  1,2 Ok/{_}/~/{あ１、_}
+== CTRL+[
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
-  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x002\x00 \x008\x002\x00 \x00A\x000\x00 '
+  printed '\x1bK\x008\x002\x00 \x00A\x000\x00 '
 == scroll
   1,12 Ok/~/{_}/color auto  goto  list  run
   5,12 Ok/~/かき{_}/{_}
@@ -188,7 +194,12 @@
   (picture: not SCREEN 5, page 0)
   (picture: not SCREEN 5, page 0)
   (picture: not SCREEN 5, page 0)
-== CTRL+f
+== CTRL+b
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== CTRL+[, converted
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}

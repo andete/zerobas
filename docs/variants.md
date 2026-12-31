@@ -19,7 +19,7 @@ The sub-ROM is not a free dimension: it follows from the generation. There is on
 
 | Slot | MSX1 | MSX2 | MSX2+ | turbo R |
 |---|---|---|---|---|
-| 0 | main ROM (C-BIOS + BASIC), logo ROM | main ROM, logo ROM | main ROM, logo ROM | 0-0: main ROM, logo ROM; 0-2: MSX-MUSIC |
+| 0 | main ROM (C-BIOS + BASIC), logo ROM | main ROM, logo ROM | 0-0: main ROM, logo ROM; 0-3: kanji dictionary | 0-0: main ROM, logo ROM; 0-2: MSX-MUSIC; 0-3: kanji dictionary |
 | 3-0 | RAM (plain slot 3 without a disk drive) | sub-ROM | sub-ROM, `CALL KANJI` | RAM (memory mapper) |
 | 3-1 | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) | MSX-MUSIC | sub-ROM, `CALL KANJI` |
 | 3-2 | -- | RAM (memory mapper) | RAM (memory mapper) | zerobas MSX-DOS 2 ROM (`_DISK`) |
@@ -46,6 +46,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 
 Every MSX2+ and turbo R has the ROM for `CALL KANJI` ([cbios/src/kanji_driver.asm](../cbios/src/kanji_driver.asm)) in the sub-ROM's slot at `$4000`-`$BFFF`, as the
 references do: [the kanji text screen and the ten statements for Japanese strings](concepts/kanji.md).
+The dictionary for [typing kanji](concepts/kanji.md#typing-kanji) has a ROM of 512 KB in slot 0-3, with 8 KB of battery memory, in banks of 8 KB (openMSX: `ASCII8SRAM8`).
 
 The Japanese MSX2 and every MSX2+ and turbo R have a kanji font ROM ([cbios/tools/kanji_font.py](../cbios/tools/kanji_font.py)): the public-domain
 Shinonome font with 74 symbols of our own ([the licence](../cbios/src/kanji16-license.txt)). The MSX2 one has JIS level 1, as the

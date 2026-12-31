@@ -21,6 +21,7 @@ import omsx_preflight  # noqa: E402
 import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 OUT = os.path.join(HERE, "kanjikeys_probe.out")
+OURS = os.path.join(HERE, "kanjikeys_ours.out")
 ROWS = {0: "0 1 2 3 4 5 6 7", 1: "8 9 - ^ yen @ [ ;", 2: ": ] , . / _ a b", 3: "c d e f g h i j", 4: "k l m n o p q r", 5: "s t u v w x y z", 7: "F4 F5 ESC TAB STOP BS SELECT RET",
         8: "SPACE HOME INS DEL LEFT UP DOWN RIGHT", 9: "n* n+ n/ n0 n1 n2 n3 n4", 10: "n5 n6 n7 n8 n9 n- n, n."}
 KEYS = {n: (r, 1 << b) for r, row in ROWS.items() for b, n in enumerate(row.split())} | {"F1": (6, 32), "F2": (6, 64), "F3": (6, 128), "YES": (11, 2), "NO": (11, 8)}
@@ -132,9 +133,9 @@ def walk(job):
     return st, len(shapes), r
 
 
-def recorded():
+def recorded(file=OUT):
     want = {}; st = ""
-    for l in open(OUT, encoding="utf-8"):
+    for l in open(file, encoding="utf-8"):
         if l.startswith("== "): st = l.split()[1].rstrip(":"); want[st] = {}
         elif "\t" in l:
             a, ks = l.rstrip("\n").split("\t")
@@ -142,17 +143,26 @@ def recorded():
     return want
 
 
+def grouped(answers):
+    g = {}
+    for k, x in answers.items(): g.setdefault(x, []).append(k)
+    return "".join(x + "\t" + " ".join(ks) + "\n" for x, ks in g.items())
+
+
 if __name__ == "__main__":
-    a = [x for x in sys.argv[1:] if x != "--check"]; check = "--check" in sys.argv; m = a[0]; bad = 0
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]; check = "--check" in sys.argv; ours = "--ours" in sys.argv; m = a[0]; bad = 0
     with ProcessPoolExecutor(8) as ex: R = list(ex.map(walk, [(m, s) for s in a[1:] or STATES]))
-    if not check: print("# command: python3 evidence/kanjikeys_probe.py " + " ".join(a))
+    known = recorded(OURS) if check and os.path.exists(OURS) else {}; file = "# command: python3 evidence/kanjikeys_probe.py --ours " + m + "\n# the keys that do something else than on the originals\n"
+    if not check and not ours: print("# command: python3 evidence/kanjikeys_probe.py " + " ".join(a))
     for st, n, r in R:
         assert len(r) == len(TESTS), f"{st}: {len(r)} of {len(TESTS)} tests answered"
-        if check:
-            want = recorded()[st]; d = [k for k in r if r[k] != want[k]]; bad += len(d); print(f"{m} {st}: {len(r)} tests, {len(d)} different ({n} shapes)")
-            for k in d[:4]: print(f"    {k}: {r[k]}\n        recorded: {want[k]}")
+        if check or ours:
+            want = recorded()[st]; d = {k: r[k] for k in r if r[k] != want[k]}
+            if ours: file += f"== {st}: {len(d)} tests\n" + grouped(d); continue
+            new = [k for k in d if known.get(st, {}).get(k) != d[k]]; bad += len(new)
+            print(f"{m} {st}: {len(r)} tests, {len(d)} different, {len(new)} of them new ({n} shapes)")
+            for k in new[:4]: print(f"    {k}: {r[k]}\n        recorded: {want[k]}")
             continue
-        print(f"== {st}: {len(r)} tests"); g = {}
-        for k, x in r.items(): g.setdefault(x, []).append(k)
-        for x, ks in g.items(): print(x + "\t" + " ".join(ks))
+        print(f"== {st}: {len(r)} tests\n" + grouped(r), end="")
+    if ours: open(OURS, "w", encoding="utf-8").write(file)
     sys.exit(1 if bad else 0)

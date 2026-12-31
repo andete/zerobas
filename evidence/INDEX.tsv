@@ -3537,6 +3537,7 @@ evidence/kanjigraph_probe.out	5a48314d9c38	evidence/kanjigraph_probe.py	--record
 evidence/kanjigraph_probe.py	5a48314d9c38				n/a	
 evidence/kanjikana_probe.out	b661c1ef0063	evidence/kanjikana_probe.py	--record		stated	file
 evidence/kanjikana_probe.py	b661c1ef0063				n/a	
+evidence/kanjikeys_ours.out		evidence/kanjikeys_probe.py	--ours zerobas_MSXTR_JP		stated	file
 evidence/kanjikeys_probe.out	0f5df466e47b	evidence/kanjikeys_probe.py	Panasonic_FS-A1WSX		stated	file
 evidence/kanjikeys_probe.py	0f5df466e47b				n/a	
 evidence/kanjiline_probe.out	8cc21162d7ff	evidence/kanjiline_probe.py	--record		stated	file
