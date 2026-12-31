@@ -160,12 +160,7 @@ wh_vol: ld hl,0                 ; the volume name: in the root directory; only t
 wh_v1:  ld (p_drive),a
         call seldrv
         ret c
-        call volname
-        jr nc,wh_sav
-        ret
-; pat = the volume name in pathbuf, behind the drive. Carry, and A = the error.
-volname:
-        ld a,9
+        ld a,9                  ; pat = the volume name in pathbuf, behind the drive
         ld (chst),a
         ld hl,(p_first)
         ld de,pat
@@ -177,8 +172,7 @@ wh_v2:  ld a,(hl)
         inc hl
         inc de
         djnz wh_v2
-        or a
-        ret
+        jr wh_sav
 wh_v3:  or a
         ld a,E_IPATH
         scf
@@ -187,8 +181,7 @@ wh_v3:  or a
 wh_v4:  ld (de),a
         inc de
         djnz wh_v4
-        xor a
-        ret
+        jr wh_sav
 
 ; What "get whole path string" gives: the directory in w_text and the name pat. Carry, and A = the error: together they are too long.
 savepath:
@@ -429,7 +422,7 @@ f_ftime:                        ; 51h: A = 1: set them, IX = the time, HL = the 
         ret c
         ld a,(c_attr)
         jr z,ftime
-        dec a
+ft_dev: dec a                   ; a device's: the clock
         jp nz,readclock
         ld de,(r_ix)
         ld hl,(u_new)
@@ -622,10 +615,4 @@ isvolend:
         push bc
         ld hl,volends
         ld bc,VOLENDS
-        cpir
-        pop bc
-        pop hl
-        scf
-        ret z
-        or a
-        ret
+        jp is_tab

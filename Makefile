@@ -219,6 +219,7 @@ dos2-check-zb: $(DOS2_ROM) machines
 	python3 probes/dos2/dos2fmt.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
 	python3 evidence/dos2pages_probe.py --check
 	python3 probes/programs/random_msxdos2.py --check
+	python3 probes/programs/random_baddos.py --dos2 --check
 	python3 evidence/dos2verify_probe.py --check
 	python3 evidence/dos2basend_probe.py --check zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 # two more disk ROMs behind the kernel's
@@ -2760,6 +2761,7 @@ random-acceptance: machines $(DOS2_ROM) $(ZEROBAS_DOS_DSK)
 	python3 -u probes/programs/random_msxdosb.py --check
 	python3 -u probes/programs/random_msxdosb.py --one --check
 	python3 -u probes/programs/random_baddisk.py --check
+	python3 -u probes/programs/random_baddos.py --check
 
 # --- openfile-, filename-, saveerr-, blankname-, dos2names-, dskierr-, seqpos-, diskspeed-acceptance: KILL, NAME and COPY of an open file, what a file's name becomes, SAVE that fails (the file is closed again), a name that
 # starts with a blank, names under the MSX-DOS 2 kernel, DSKI$ / DSKO$ on a protected, a damaged and no disk, and where the

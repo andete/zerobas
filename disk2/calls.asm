@@ -85,7 +85,15 @@ kbdos:  ld a,(r_bc)
         push hl
         ld hl,callno            ; a drive's disk is looked at once per call
         inc (hl)
-        call z,newround
+        jr nz,nr_2
+        inc (hl)
+        ld hl,drvtab + D_CALL
+        ld de,32
+        ld b,MAXDRV
+nr_1:   ld (hl),d
+        add hl,de
+        djnz nr_1
+nr_2:
         xor a
         ld (mt_path),a          ; an aborted call can have left them
         ld (io_sys),a
@@ -187,15 +195,6 @@ f_cpmver:                       ; 0Ch
         ld hl,0022h
         ld a,l
         ld b,h
-        ret
-newround:
-        inc (hl)
-        ld hl,drvtab + D_CALL
-        ld de,32
-        ld b,MAXDRV
-nr_1:   ld (hl),d
-        add hl,de
-        djnz nr_1
         ret
 f_login:                        ; 18h: a bit per drive
         ld hl,0

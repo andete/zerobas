@@ -1,0 +1,1307 @@
+{
+"1": {
+"National_CF-3300": [
+[
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL AA.DAT\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL AA.DAT\n A>COPY BIG.TXT+C BIG.TXT\n 1 file copied\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL AA.DAT\n A>COPY BIG.TXT+C BIG.TXT\n 1 file copied\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4648 #\n 4 files 708608 bytes free\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>E\n A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4648 #\n 4 files 708608 bytes free\n A>TYPE C\n no type\n A>\n A>",
+" 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>E\n A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4648 #\n 4 files 708608 bytes free\n A>TYPE C\n no type\n A>\n A>REN C NEW.TXT\n A>",
+" A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4648 #\n 4 files 708608 bytes free\n A>TYPE C\n no type\n A>\n A>REN C NEW.TXT\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n NEW TXT 7\n D X 5\n AB TXT 0\n E BAT 38\n BIG TXT 4648 #\n 10 files 708608 bytes free\n A>"
+],
+0
+],
+"Philips_NMS_8250": [
+[
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL AA.DAT\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL AA.DAT\n A>COPY BIG.TXT+C BIG.TXT\n 1 file copied\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL AA.DAT\n A>COPY BIG.TXT+C BIG.TXT\n 1 file copied\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4648 # #\n 4 files 708608 bytes free\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>E\n A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4648 # #\n 4 files 708608 bytes free\n A>TYPE C\n no type\n A>\n A>",
+" 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>E\n A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4648 # #\n 4 files 708608 bytes free\n A>TYPE C\n no type\n A>\n A>REN C NEW.TXT\n A>",
+" A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4648 # #\n 4 files 708608 bytes free\n A>TYPE C\n no type\n A>\n A>REN C NEW.TXT\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n NEW TXT 7\n D X 5\n AB TXT 0\n E BAT 38\n BIG TXT 4648 # #\n 10 files 708608 bytes free\n A>"
+],
+0
+]
+},
+"2": {
+"National_CF-3300": [
+[
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>COPY LONG.DAT+A.TXT A.TXT\n 1 file copied\n A>",
+" B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>COPY LONG.DAT+A.TXT A.TXT\n 1 file copied\n A>DIR *.TXT\n A TXT 1977 #\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 706560 bytes free\n A>",
+" E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>COPY LONG.DAT+A.TXT A.TXT\n 1 file copied\n A>DIR *.TXT\n A TXT 1977 #\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 706560 bytes free\n A>COPY C NEW.TXT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" 0138 a line of the big file\n 0139 a line of the big file\n 0140 a line of the big file\n 0141 a line of the big file\n 0142 a line of the big file\n 0143 a line of the big file\n 0144 a line of the big file\n 0145 a line of the big file\n 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>REN BIG.TXT BIG.TXT\n Rename error\n A>"
+],
+0
+],
+"Philips_NMS_8250": [
+[
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>COPY LONG.DAT+A.TXT A.TXT\n 1 file copied\n A>",
+" B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>COPY LONG.DAT+A.TXT A.TXT\n 1 file copied\n A>DIR *.TXT\n A TXT 1977 # #\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 706560 bytes free\n A>",
+" E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>COPY LONG.DAT+A.TXT A.TXT\n 1 file copied\n A>DIR *.TXT\n A TXT 1977 # #\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 706560 bytes free\n A>COPY C NEW.TXT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" 0138 a line of the big file\n 0139 a line of the big file\n 0140 a line of the big file\n 0141 a line of the big file\n 0142 a line of the big file\n 0143 a line of the big file\n 0144 a line of the big file\n 0145 a line of the big file\n 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>REN BIG.TXT BIG.TXT\n Rename error\n A>"
+],
+0
+]
+},
+"3": {
+"National_CF-3300": [
+[
+" A>COPY A.TXT BIG.TXT/V\n 1 file copied\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 17\n FILL 703488\n 12 files 8192 bytes free\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n BIG TXT FILL\n 12 files 8192 bytes free\n A>",
+" 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n BIG TXT FILL\n 12 files 8192 bytes free\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>",
+" MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n BIG TXT FILL\n 12 files 8192 bytes free\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n BIG TXT FILL\n A BAK B BAK\n AB BAK BIG BAK\n 16 files 5120 bytes free\n A>",
+" BIG TXT\n 4 files copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n BIG TXT FILL\n A BAK B BAK\n AB BAK BIG BAK\n 16 files 5120 bytes free\n A>E\n A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 17\n 4 files 5120 bytes free\n A>TYPE C\n no type\n A>\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+17,
+0,
+"f9d9e5f0"
+],
+"FILL       ": [
+703488,
+32,
+"f300145b"
+],
+"A       BAK": [
+17,
+0,
+"f9d9e5f0"
+],
+"B       BAK": [
+8,
+0,
+"82f5824f"
+],
+"AB      BAK": [
+0,
+0,
+"d41d8cd9"
+],
+"BIG     BAK": [
+17,
+0,
+"f9d9e5f0"
+]
+},
+5,
+true
+]
+]
+},
+"4": {
+"National_CF-3300": [
+[
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0138 a line of the big file\n 0139 a line of the big file\n 0140 a line of the big file\n 0141 a line of the big file\n 0142 a line of the big file\n 0143 a line of the big file\n 0144 a line of the big file\n 0145 a line of the big file\n 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>",
+" 0144 a line of the big file\n 0145 a line of the big file\n 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>",
+" 0145 a line of the big file\n 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>REN A.TXT Q.DAT\n A>",
+" 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>REN A.TXT Q.DAT\n A>E\n A>REM batch\n A>DIR *.TXT\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 3 files 700416 bytes free\n A>TYPE C\n no type\n A>\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY *.TXT *.BAK\n B TXT\n AB TXT\n BIG TXT\n 3 files copied\n A>"
+],
+0
+]
+},
+"5": {
+"National_CF-3300": [
+[
+" A>E\n A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>TYPE C\n no type\n A>\n A>",
+" A>E\n A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>TYPE C\n no type\n A>\n A>COPY A.TXT Q.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>TYPE C\n no type\n A>\n A>COPY A.TXT Q.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>",
+" Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>REN AA.DAT A.TXT\n Rename error\n A>",
+" B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>REN AA.DAT A.TXT\n Rename error\n A>COPY A.TXT+AA.DAT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>REN AA.DAT A.TXT\n Rename error\n A>COPY A.TXT+AA.DAT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT Q.DAT/V\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+]
+},
+691,
+true
+]
+]
+},
+"6": {
+"National_CF-3300": [
+[
+" A>COPY LONG.DAT Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY LONG.DAT Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY LONG.DAT Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY LONG.DAT Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR/W\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Abort, Retry, Ignore? A\n\n A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR/W\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>"
+],
+0
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>COPY LONG.DAT Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY LONG.DAT Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n A>",
+" A>COPY LONG.DAT Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n A>TYPE A.TXT\n File not found\n A>",
+" A>COPY LONG.DAT Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n A>TYPE A.TXT\n File not found\n A>DIR/W\n MSXDOS SYS COMMAND COM\n LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>",
+" A>COPY LONG.DAT Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n A>TYPE A.TXT\n File not found\n A>DIR/W\n MSXDOS SYS COMMAND COM\n LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>DIR *.TXT\n File not found\n A>",
+" Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n A>TYPE A.TXT\n File not found\n A>DIR/W\n MSXDOS SYS COMMAND COM\n LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>DIR *.TXT\n File not found\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n AA DAT 1024\n 7 files 715776 bytes free\n A>",
+" D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>DIR *.TXT\n File not found\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n AA DAT 1024\n 7 files 715776 bytes free\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n AA DAT 1024\n 7 files 715776 bytes free\n A>",
+" AA DAT\n 7 files 715776 bytes free\n A>DIR *.TXT\n File not found\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n AA DAT 1024\n 7 files 715776 bytes free\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n AA DAT 1024\n 7 files 715776 bytes free\n A>DEL LONG.DAT\n A>"
+],
+0
+]
+},
+"7": {
+"National_CF-3300": [
+[
+" A>DEL LONG.DAT\n A>",
+" A>DEL LONG.DAT\n A>VERIFY ON\n A>",
+" A>DEL LONG.DAT\n A>VERIFY ON\n A>DEL C\n A>",
+" A>DEL LONG.DAT\n A>VERIFY ON\n A>DEL C\n A>REN BIG.TXT Q.DAT\n A>",
+" A>DEL LONG.DAT\n A>VERIFY ON\n A>DEL C\n A>REN BIG.TXT Q.DAT\n A>TYPE BIG.TXT\n File not found\n A>",
+" A>DEL LONG.DAT\n A>VERIFY ON\n A>DEL C\n A>REN BIG.TXT Q.DAT\n A>TYPE BIG.TXT\n File not found\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n D X AB TXT\n E BAT AA DAT\n Q DAT\n 9 files 710656 bytes free\n A>",
+" A>DEL LONG.DAT\n A>VERIFY ON\n A>DEL C\n A>REN BIG.TXT Q.DAT\n A>TYPE BIG.TXT\n File not found\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n D X AB TXT\n E BAT AA DAT\n Q DAT\n 9 files 710656 bytes free\n A>DEL LONG.DAT\n File not found\n A>",
+" A>DEL LONG.DAT\n A>VERIFY ON\n A>DEL C\n A>REN BIG.TXT Q.DAT\n A>TYPE BIG.TXT\n File not found\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n D X AB TXT\n E BAT AA DAT\n Q DAT\n 9 files 710656 bytes free\n A>DEL LONG.DAT\n File not found\n A>TYPE LONG.DAT\n File not found\n A>"
+],
+0
+]
+},
+"8": {
+"National_CF-3300": [
+[
+" A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY C Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DIR *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY C Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DEL LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY C Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE C\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY C Q.DAT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE C\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>"
+],
+0
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>",
+" A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 700416 bytes free\n A>",
+" A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 700416 bytes free\n A>DEL LONG.DAT\n A>",
+" A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 700416 bytes free\n A>DEL LONG.DAT\n A>COPY C Q.DAT/V\n 1 file copied\n A>",
+" A>DIR\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 700416 bytes free\n A>DEL LONG.DAT\n A>COPY C Q.DAT/V\n 1 file copied\n A>DEL LONG.DAT\n File not found\n A>",
+" Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 700416 bytes free\n A>DEL LONG.DAT\n A>COPY C Q.DAT/V\n 1 file copied\n A>DEL LONG.DAT\n File not found\n A>TYPE C\n no type\n A>",
+" B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 700416 bytes free\n A>DEL LONG.DAT\n A>COPY C Q.DAT/V\n 1 file copied\n A>DEL LONG.DAT\n File not found\n A>TYPE C\n no type\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 701440 bytes free\n A>"
+],
+0
+]
+},
+"9": {
+"National_CF-3300": [
+[
+" A>COPY A.TXT+LONG.DAT NEW.TXT\n 1 file copied\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY AA.DAT A.TXT/V\n 1 file copied\n A>",
+" 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY AA.DAT A.TXT/V\n 1 file copied\n A>COPY LONG.DAT BIG.TXT\n 1 file copied\n A>",
+" 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY AA.DAT A.TXT/V\n 1 file copied\n A>COPY LONG.DAT BIG.TXT\n 1 file copied\n A>DEL *.TXT\n A>",
+" 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY AA.DAT A.TXT/V\n 1 file copied\n A>COPY LONG.DAT BIG.TXT\n 1 file copied\n A>DEL *.TXT\n A>DEL LONG.DAT\n A>",
+" 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY AA.DAT A.TXT/V\n 1 file copied\n A>COPY LONG.DAT BIG.TXT\n 1 file copied\n A>DEL *.TXT\n A>DEL LONG.DAT\n A>COPY *.TXT *.BAK\n File not found\n A>",
+" 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY AA.DAT A.TXT/V\n 1 file copied\n A>COPY LONG.DAT BIG.TXT\n 1 file copied\n A>DEL *.TXT\n A>DEL LONG.DAT\n A>COPY *.TXT *.BAK\n File not found\n A>REN AA.DAT NEW.TXT\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"NEW     TXT": [
+1024,
+32,
+"d47b127b"
+],
+"FILL       ": [
+706560,
+32,
+"b013831b"
+]
+},
+11,
+true
+]
+]
+},
+"10": {
+"National_CF-3300": [
+[
+" A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY C+BIG.TXT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY C+BIG.TXT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY LONG.DAT+BIG.TXT BIG.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY C+BIG.TXT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY LONG.DAT+BIG.TXT BIG.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY LONG.DAT+BIG.TXT BIG.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>E\n A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>TYPE C\n no type\n A>\n A>",
+" 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>E\n A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>TYPE C\n no type\n A>\n A>COPY BIG.TXT A.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+]
+},
+691,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY C+BIG.TXT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY C+BIG.TXT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY LONG.DAT+BIG.TXT BIG.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY C+BIG.TXT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY LONG.DAT+BIG.TXT BIG.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY C+BIG.TXT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY LONG.DAT+BIG.TXT BIG.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n File not found\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>E\n A>REM batch\n A>DIR *.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>",
+" 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>E\n A>REM batch\n A>DIR *.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>COPY BIG.TXT A.TXT\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+]
+},
+691,
+true
+]
+]
+},
+"11": {
+"National_CF-3300": [
+[
+" A>COPY LONG.DAT+C Q.DAT\n 1 file copied\n A>",
+" A>COPY LONG.DAT+C Q.DAT\n 1 file copied\n A>REN C Q.DAT\n Rename error\n A>",
+" A>COPY LONG.DAT+C Q.DAT\n 1 file copied\n A>REN C Q.DAT\n Rename error\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>",
+" A>COPY LONG.DAT+C Q.DAT\n 1 file copied\n A>REN C Q.DAT\n Rename error\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>",
+" B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n FILL 706560\n Q DAT 0 #\n A BAK 17\n B BAK 0\n AB BAK 0\n BIG BAK 0\n 17 files 0 bytes free\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n FILL 706560\n Q DAT 0 #\n A BAK 17\n B BAK 0\n AB BAK 0\n BIG BAK 0\n 17 files 0 bytes free\n A>TYPE A.TXT\n file a\n line 2\n\n A>",
+" COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n FILL 706560\n Q DAT 0 #\n A BAK 17\n B BAK 0\n AB BAK 0\n BIG BAK 0\n 17 files 0 bytes free\n A>TYPE A.TXT\n file a\n line 2\n\n A>COPY LONG.DAT BIG.TXT/V\n 1 file copied\n A>",
+" B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n FILL 706560\n Q DAT 0 #\n A BAK 17\n B BAK 0\n AB BAK 0\n BIG BAK 0\n 17 files 0 bytes free\n A>TYPE A.TXT\n file a\n line 2\n\n A>COPY LONG.DAT BIG.TXT/V\n 1 file copied\n A>COPY AA.DAT+LONG.DAT NEW.TXT\n 1 file copied\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+1960,
+0,
+"5033a82c"
+],
+"FILL       ": [
+706560,
+32,
+"b013831b"
+],
+"Q       DAT": [
+0,
+0,
+"d41d8cd9"
+],
+"A       BAK": [
+17,
+0,
+"f9d9e5f0"
+],
+"B       BAK": [
+0,
+0,
+"d41d8cd9"
+],
+"AB      BAK": [
+0,
+0,
+"d41d8cd9"
+],
+"BIG     BAK": [
+0,
+0,
+"d41d8cd9"
+],
+"NEW     TXT": [
+2985,
+0,
+"fc7b77a6"
+]
+},
+0,
+true
+]
+],
+"Philips_NMS_8250": [
+[
+" A>COPY LONG.DAT+C Q.DAT\n 1 file copied\n A>",
+" A>COPY LONG.DAT+C Q.DAT\n 1 file copied\n A>REN C Q.DAT\n Rename error\n A>",
+" A>COPY LONG.DAT+C Q.DAT\n 1 file copied\n A>REN C Q.DAT\n Rename error\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>",
+" A>COPY LONG.DAT+C Q.DAT\n 1 file copied\n A>REN C Q.DAT\n Rename error\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>",
+" B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n FILL 706560\n Q DAT 0 # #\n A BAK 17\n B BAK 0\n AB BAK 0\n BIG BAK 0\n 17 files 0 bytes free\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n FILL 706560\n Q DAT 0 # #\n A BAK 17\n B BAK 0\n AB BAK 0\n BIG BAK 0\n 17 files 0 bytes free\n A>TYPE A.TXT\n file a\n line 2\n\n A>",
+" COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n FILL 706560\n Q DAT 0 # #\n A BAK 17\n B BAK 0\n AB BAK 0\n BIG BAK 0\n 17 files 0 bytes free\n A>TYPE A.TXT\n file a\n line 2\n\n A>COPY LONG.DAT BIG.TXT/V\n 1 file copied\n A>",
+" B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n FILL 706560\n Q DAT 0 # #\n A BAK 17\n B BAK 0\n AB BAK 0\n BIG BAK 0\n 17 files 0 bytes free\n A>TYPE A.TXT\n file a\n line 2\n\n A>COPY LONG.DAT BIG.TXT/V\n 1 file copied\n A>COPY AA.DAT+LONG.DAT NEW.TXT\n 1 file copied\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+1960,
+0,
+"5033a82c"
+],
+"FILL       ": [
+706560,
+32,
+"b013831b"
+],
+"Q       DAT": [
+0,
+0,
+"d41d8cd9"
+],
+"A       BAK": [
+17,
+0,
+"f9d9e5f0"
+],
+"B       BAK": [
+0,
+0,
+"d41d8cd9"
+],
+"AB      BAK": [
+0,
+0,
+"d41d8cd9"
+],
+"BIG     BAK": [
+0,
+0,
+"d41d8cd9"
+],
+"NEW     TXT": [
+2985,
+0,
+"fc7b77a6"
+]
+},
+0,
+true
+]
+]
+},
+"12": {
+"National_CF-3300": [
+[
+" A>VERIFY ON\n A>",
+" A>VERIFY ON\n A>E\n A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>TYPE C\n no type\n A>\n A>",
+" A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>TYPE C\n no type\n A>\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>",
+" A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>TYPE C\n no type\n A>\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>COPY LONG.DAT Q.DAT\n 1 file copied\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n Q DAT 1960\n 12 files 705536 bytes free\n A>",
+" 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n Q DAT 1960\n 12 files 705536 bytes free\n A>COPY BIG.TXT BIG.TXT/V\n File cannot be copied onto itself\n 0 files copied\n A>",
+" 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n Q DAT 1960\n 12 files 705536 bytes free\n A>COPY BIG.TXT BIG.TXT/V\n File cannot be copied onto itself\n 0 files copied\n A>DEL BIG.TXT\n A>"
+],
+0
+]
+},
+"13": {
+"National_CF-3300": [
+[
+" A>COPY LONG.DAT Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY LONG.DAT Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT BIG.TXT\n File cannot be copied onto itself\n 0 files copied\n A>",
+" A>COPY LONG.DAT Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT BIG.TXT\n File cannot be copied onto itself\n 0 files copied\n A>VERIFY ON\n A>",
+" A>COPY LONG.DAT Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT BIG.TXT\n File cannot be copied onto itself\n 0 files copied\n A>VERIFY ON\n A>COPY AA.DAT+C NEW.TXT\n 1 file copied\n A>",
+" A>COPY LONG.DAT Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT BIG.TXT\n File cannot be copied onto itself\n 0 files copied\n A>VERIFY ON\n A>COPY AA.DAT+C NEW.TXT\n 1 file copied\n A>COPY A.TXT+AA.DAT NEW.TXT\n 1 file copied\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n BIG TXT NEW TXT\n 12 files 705536 bytes free\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n BIG TXT NEW TXT\n 12 files 705536 bytes free\n A>TYPE A.TXT\n file a\n line 2\n\n A>"
+],
+0
+]
+},
+"14": {
+"National_CF-3300": [
+[
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DIR *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE C\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DEL *.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE C\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY A.TXT BIG.TXT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE C\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY A.TXT BIG.TXT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>VERIFY ON\n A>",
+" Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE C\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY A.TXT BIG.TXT/V\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>VERIFY ON\n A>COPY BIG.TXT A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>"
+],
+0
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>",
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n A>",
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n A>COPY BIG.TXT A.TXT\n File not found\n A>",
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n A>COPY BIG.TXT A.TXT\n File not found\n A>TYPE C\n no type\n A>",
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n A>COPY BIG.TXT A.TXT\n File not found\n A>TYPE C\n no type\n A>COPY A.TXT BIG.TXT/V\n File not found\n A>",
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n A>COPY BIG.TXT A.TXT\n File not found\n A>TYPE C\n no type\n A>COPY A.TXT BIG.TXT/V\n File not found\n A>VERIFY ON\n A>",
+" A>TYPE A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n A>COPY BIG.TXT A.TXT\n File not found\n A>TYPE C\n no type\n A>COPY A.TXT BIG.TXT/V\n File not found\n A>VERIFY ON\n A>COPY BIG.TXT A.TXT\n File not found\n A>"
+],
+0
+]
+},
+"15": {
+"National_CF-3300": [
+[
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" 0138 a line of the big file\n 0139 a line of the big file\n 0140 a line of the big file\n 0141 a line of the big file\n 0142 a line of the big file\n 0143 a line of the big file\n 0144 a line of the big file\n 0145 a line of the big file\n 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>",
+" 0143 a line of the big file\n 0144 a line of the big file\n 0145 a line of the big file\n 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>DEL LONG.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>DEL LONG.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL BIG.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL BIG.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY *.TXT *.BAK\n A TXT\n B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL AA.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" B TXT\n AB TXT\n BIG TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL AA.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY AA.DAT A.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+]
+},
+691,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE BIG.TXT\n File not found\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE BIG.TXT\n File not found\n A>DEL LONG.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE BIG.TXT\n File not found\n A>DEL LONG.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL BIG.TXT\n File not found\n A>",
+" A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE BIG.TXT\n File not found\n A>DEL LONG.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL BIG.TXT\n File not found\n A>COPY *.TXT *.BAK\n File not found\n A>",
+" BIG TXT 4640\n 4 files 707584 bytes free\n A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE BIG.TXT\n File not found\n A>DEL LONG.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL BIG.TXT\n File not found\n A>COPY *.TXT *.BAK\n File not found\n A>DEL AA.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE BIG.TXT\n File not found\n A>DEL LONG.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DEL BIG.TXT\n File not found\n A>COPY *.TXT *.BAK\n File not found\n A>DEL AA.DAT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY AA.DAT A.TXT\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+]
+},
+691,
+true
+]
+]
+},
+"16": {
+"National_CF-3300": [
+[
+" A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE A.TXT\n file a\n line 2\n\n A>",
+" A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE A.TXT\n file a\n line 2\n\n A>COPY A.TXT BIG.TXT/V\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>TYPE A.TXT\n file a\n line 2\n\n A>COPY A.TXT BIG.TXT/V\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY AA.DAT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY AA.DAT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT A.TXT/V\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY AA.DAT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT A.TXT/V\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>",
+" A>COPY BIG.TXT A.TXT/V\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>COPY C A.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>COPY C A.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY A.TXT+BIG.TXT BIG.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+]
+},
+691,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE A.TXT\n File not found\n A>",
+" A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE A.TXT\n File not found\n A>COPY A.TXT BIG.TXT/V\n File not found\n A>",
+" A>DEL *.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE A.TXT\n File not found\n A>COPY A.TXT BIG.TXT/V\n File not found\n A>COPY AA.DAT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>TYPE A.TXT\n File not found\n A>COPY A.TXT BIG.TXT/V\n File not found\n A>COPY AA.DAT NEW.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT A.TXT/V\n File not found\n A>",
+" Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT A.TXT/V\n File not found\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n NEW TXT 0 #\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n AA DAT 1024\n 8 files 715776 bytes free\n A>",
+" Write protect error writing drive A\n Abort, Retry, Ignore? R\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT A.TXT/V\n File not found\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n NEW TXT 0 #\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n AA DAT 1024\n 8 files 715776 bytes free\n A>COPY C A.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY BIG.TXT A.TXT/V\n File not found\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n NEW TXT 0 #\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n AA DAT 1024\n 8 files 715776 bytes free\n A>COPY C A.TXT\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>COPY A.TXT+BIG.TXT BIG.TXT\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+]
+},
+691,
+true
+]
+]
+},
+"17": {
+"National_CF-3300": [
+[
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DEL *.TXT\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DEL *.TXT\n A>REN BIG.TXT Q.DAT\n Rename error\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DEL *.TXT\n A>REN BIG.TXT Q.DAT\n Rename error\n A>VERIFY ON\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DEL *.TXT\n A>REN BIG.TXT Q.DAT\n Rename error\n A>VERIFY ON\n A>DEL *.TXT\n File not found\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DEL *.TXT\n A>REN BIG.TXT Q.DAT\n Rename error\n A>VERIFY ON\n A>DEL *.TXT\n File not found\n A>TYPE BIG.TXT\n File not found\n A>",
+" A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DEL *.TXT\n A>REN BIG.TXT Q.DAT\n Rename error\n A>VERIFY ON\n A>DEL *.TXT\n File not found\n A>TYPE BIG.TXT\n File not found\n A>COPY A.TXT A.TXT\n File not found\n A>",
+" COMMAND COM 5057 # #\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 11 files 707584 bytes free\n A>DEL *.TXT\n A>REN BIG.TXT Q.DAT\n Rename error\n A>VERIFY ON\n A>DEL *.TXT\n File not found\n A>TYPE BIG.TXT\n File not found\n A>COPY A.TXT A.TXT\n File not found\n A>REN BIG.TXT NEW.TXT\n Rename error\n A>"
+],
+0
+]
+},
+"18": {
+"National_CF-3300": [
+[
+" A>DEL *.TXT\n A>",
+" A>DEL *.TXT\n A>COPY A.TXT Q.DAT\n File not found\n A>",
+" A>DEL *.TXT\n A>COPY A.TXT Q.DAT\n File not found\n A>COPY BIG.TXT+LONG.DAT A.TXT\n File not found\n A>",
+" A>DEL *.TXT\n A>COPY A.TXT Q.DAT\n File not found\n A>COPY BIG.TXT+LONG.DAT A.TXT\n File not found\n A>DIR/W\n MSXDOS SYS COMMAND COM\n LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>",
+" A>DEL *.TXT\n A>COPY A.TXT Q.DAT\n File not found\n A>COPY BIG.TXT+LONG.DAT A.TXT\n File not found\n A>DIR/W\n MSXDOS SYS COMMAND COM\n LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>DIR/W\n MSXDOS SYS COMMAND COM\n LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>",
+" A>DEL *.TXT\n A>COPY A.TXT Q.DAT\n File not found\n A>COPY BIG.TXT+LONG.DAT A.TXT\n File not found\n A>DIR/W\n MSXDOS SYS COMMAND COM\n LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>DIR/W\n MSXDOS SYS COMMAND COM\n LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>REN BIG.TXT BIG.TXT\n Rename error\n A>",
+" A>DIR/W\n MSXDOS SYS COMMAND COM\n LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>DIR/W\n MSXDOS SYS COMMAND COM\n LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>REN BIG.TXT BIG.TXT\n Rename error\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n AA DAT 1024\n 7 files 715776 bytes free\n A>",
+" LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>DIR/W\n MSXDOS SYS COMMAND COM\n LONG DAT C\n D X E BAT\n AA DAT\n 7 files 715776 bytes free\n A>REN BIG.TXT BIG.TXT\n Rename error\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n AA DAT 1024\n 7 files 715776 bytes free\n A>DIR *.TXT\n File not found\n A>"
+],
+0
+]
+},
+"19": {
+"National_CF-3300": [
+[
+" A>E\n A>REM batch\n A>DIR *.TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 707584 bytes free\n A>TYPE C\n no type\n A>\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DEL *.TXT\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DEL *.TXT\n A>VERIFY ON\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DEL *.TXT\n A>VERIFY ON\n A>DEL C\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DEL *.TXT\n A>VERIFY ON\n A>DEL C\n A>E\n A>REM batch\n A>DIR *.TXT\n File not found\n A>TYPE C\n File not found\n A>\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DEL *.TXT\n A>VERIFY ON\n A>DEL C\n A>E\n A>REM batch\n A>DIR *.TXT\n File not found\n A>TYPE C\n File not found\n A>\n A>COPY A.TXT+BIG.TXT NEW.TXT\n File not found\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DEL *.TXT\n A>VERIFY ON\n A>DEL C\n A>E\n A>REM batch\n A>DIR *.TXT\n File not found\n A>TYPE C\n File not found\n A>\n A>COPY A.TXT+BIG.TXT NEW.TXT\n File not found\n A>COPY BIG.TXT+C NEW.TXT\n File not found\n A>"
+],
+0
+]
+},
+"20": {
+"National_CF-3300": [
+[
+" A>COPY LONG.DAT Q.DAT\n 1 file copied\n A>",
+" A>COPY LONG.DAT Q.DAT\n 1 file copied\n A>COPY A.TXT+LONG.DAT A.TXT\n 1 file copied\n A>",
+" A>COPY LONG.DAT Q.DAT\n 1 file copied\n A>COPY A.TXT+LONG.DAT A.TXT\n 1 file copied\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 1977 #\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n FILL 704512\n Q DAT 1960\n 13 files 0 bytes free\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>",
+" 0138 a line of the big file\n 0139 a line of the big file\n 0140 a line of the big file\n 0141 a line of the big file\n 0142 a line of the big file\n 0143 a line of the big file\n 0144 a line of the big file\n 0145 a line of the big file\n 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>",
+" 0140 a line of the big file\n 0141 a line of the big file\n 0142 a line of the big file\n 0143 a line of the big file\n 0144 a line of the big file\n 0145 a line of the big file\n 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>COPY BIG.TXT A.TXT\n 1 file copied\n A>",
+" 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>COPY BIG.TXT A.TXT\n 1 file copied\n A>DIR *.TXT\n A TXT 0\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 2048 bytes free\n A>",
+" 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>COPY BIG.TXT A.TXT\n 1 file copied\n A>DIR *.TXT\n A TXT 0\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 2048 bytes free\n A>COPY C BIG.TXT\n 1 file copied\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+0,
+0,
+"d41d8cd9"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+7,
+0,
+"8830f700"
+],
+"FILL       ": [
+704512,
+32,
+"07b55486"
+],
+"Q       DAT": [
+1960,
+0,
+"5033a82c"
+]
+},
+6,
+true
+]
+],
+"Philips_NMS_8250": [
+[
+" A>COPY LONG.DAT Q.DAT\n 1 file copied\n A>",
+" A>COPY LONG.DAT Q.DAT\n 1 file copied\n A>COPY A.TXT+LONG.DAT A.TXT\n 1 file copied\n A>",
+" A>COPY LONG.DAT Q.DAT\n 1 file copied\n A>COPY A.TXT+LONG.DAT A.TXT\n 1 file copied\n A>DIR\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 1977 # #\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n FILL 704512\n Q DAT 1960\n 13 files 0 bytes free\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>",
+" 0138 a line of the big file\n 0139 a line of the big file\n 0140 a line of the big file\n 0141 a line of the big file\n 0142 a line of the big file\n 0143 a line of the big file\n 0144 a line of the big file\n 0145 a line of the big file\n 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>",
+" 0140 a line of the big file\n 0141 a line of the big file\n 0142 a line of the big file\n 0143 a line of the big file\n 0144 a line of the big file\n 0145 a line of the big file\n 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>COPY BIG.TXT A.TXT\n 1 file copied\n A>",
+" 0146 a line of the big file\n 0147 a line of the big file\n 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>COPY BIG.TXT A.TXT\n 1 file copied\n A>DIR *.TXT\n A TXT 0\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 2048 bytes free\n A>",
+" 0148 a line of the big file\n 0149 a line of the big file\n 0150 a line of the big file\n 0151 a line of the big file\n 0152 a line of the big file\n 0153 a line of the big file\n 0154 a line of the big file\n 0155 a line of the big file\n 0156 a line of the big file\n 0157 a line of the big file\n 0158 a line of the big file\n 0159 a line of the big file\n\n A>COPY BIG.TXT A.TXT\n 1 file copied\n A>DIR *.TXT\n A TXT 0\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4 files 2048 bytes free\n A>COPY C BIG.TXT\n 1 file copied\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+0,
+0,
+"d41d8cd9"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+7,
+0,
+"8830f700"
+],
+"FILL       ": [
+704512,
+32,
+"07b55486"
+],
+"Q       DAT": [
+1960,
+0,
+"5033a82c"
+]
+},
+6,
+true
+]
+]
+}
+}

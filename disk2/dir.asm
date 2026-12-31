@@ -139,7 +139,21 @@ fi_1:   bit 3,c
         and c
         and ANYFILE
         jr nz,fi_next
-        call match
+        push hl                 ; do the 11 characters there match pat?
+        ld de,pat
+        ld bc,11 * 256
+ma_1:   ld a,(de)
+        call dbl
+        jr nz,ma_3
+        cp '?'
+        jr z,ma_2
+ma_3:   cp (hl)
+        jr nz,ma_no
+ma_2:   inc hl
+        inc de
+        djnz ma_1
+        xor a
+ma_no:  pop hl
         jr nz,fi_next
 fi_got: ld de,(d_sec)
         ld (e_sec),de
@@ -166,24 +180,6 @@ notefree:
         ld (d_free),hl
         ld hl,(d_clus)
         ld (d_fclus),hl
-        ret
-
-; Z: the 11 characters at HL match pat. Keeps HL.
-match:  push hl
-        ld de,pat
-        ld bc,11 * 256
-ma_1:   ld a,(de)
-        call dbl
-        jr nz,ma_3
-        cp '?'
-        jr z,ma_2
-ma_3:   cp (hl)
-        jr nz,ma_no
-ma_2:   inc hl
-        inc de
-        djnz ma_1
-        xor a
-ma_no:  pop hl
         ret
 
 ; The name of the entry at HL to DE, 11 characters: on to what follows both.
@@ -220,6 +216,17 @@ entry:  ld de,(e_sec)
         call dirbuf
         ld a,(e_off)
         jp entat
+
+; A = R_DEV of a record for the file whose entry is at HL: DEV_FILE and 7 bits made of the name. HL = behind the name. Changes B.
+nametag:
+        ld b,11
+        xor a
+nt_1:   add a,(hl)
+        rlca
+        inc hl
+        djnz nt_1
+        or DEV_FILE
+        ret
 
 ; t_ent = that entry; A = its attributes.
 entcopy:
@@ -758,8 +765,23 @@ dl_3:   call dirnext
 dl_2:   pop hl
         ld (d_dir),hl
         call cwdgone
-dl_go:  call undelset
-        ld hl,(t_ent + 26)
+dl_go:                          ; with a volume id a deleted file's clusters stay readable in the second FAT until some are allocated
+        ld a,(iy+D_VOLID + 3)
+        inc a
+        jr z,dl_und
+        ld a,(iy+D_UNDEL)
+        or a
+        jr nz,dl_und
+        call flushall           ; what belongs in both
+        ld a,1
+        call undelput
+        push ix                 ; the mark is on the disk before the FATs differ; it counts when it has been written
+        ld (iy+D_UNDEL),0
+        ld ix,(curbuf)
+        call flush1
+        ld (iy+D_UNDEL),1
+        pop ix
+dl_und: ld hl,(t_ent + 26)
         call freechain
         call entry
         ld a,(hl)

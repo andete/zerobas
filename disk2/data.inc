@@ -76,7 +76,7 @@ R_NUM     equ 3                 ; its number, from 1
 R_POS     equ 4                 ; 4 bytes: the file pointer
 RECORDS   equ 63
 
-; of a disk file: R_DEV = DEV_FILE, R_POS, and
+; of a disk file: R_DEV = DEV_FILE and 7 bits made of the name (nametag), R_POS, and
 DEV_FILE  equ 80h
 R_DRV     equ 8                 ; the drive, 1 = A:
 R_MODE    equ 9                 ; the open mode, of a device too

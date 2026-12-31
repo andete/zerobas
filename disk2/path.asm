@@ -352,7 +352,7 @@ wk_junk:
         ld a,(p_junk)
         or a
         ret z
-        jp wk_bad
+        jr wk_bad
 
 ; The directory that the string in pathbuf names: d_dir. Carry, and A = the error.
 walkdir:
@@ -422,7 +422,7 @@ isend:  cp 21h
         push bc
         ld hl,endchars
         ld bc,ENDCHARS
-        cpir
+is_tab: cpir
         pop bc
         pop hl
         scf

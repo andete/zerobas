@@ -81,7 +81,21 @@ nu_1:   add hl,de
 ; HL = the end of what grows from envbeg on: the environment, and then for every process that waits 64 bytes, its table of handles.
 ; Keeps DE.
 lowend: ld hl,(envbeg)
-        call envleft
+        ; BC = how many bytes there are from HL to the last 0, that one included
+        push hl
+vl_1:   ld a,(hl)
+        or a
+        jr z,vl_2
+        call envskip
+        jr vl_1
+vl_2:   inc hl
+        pop bc
+        push bc
+        or a
+        sbc hl,bc
+        ld b,h
+        ld c,l
+        pop hl
         add hl,bc
         ld a,(level)
         ld b,a                  ; 64 * the level
@@ -479,20 +493,4 @@ strsize:                        ; HL = the size of the string at HL, with its 0.
         call es_one
         or a
         sbc hl,de
-        ret
-envleft:                        ; BC = how many bytes there are from HL to the last 0, that one included. Keeps HL.
-        push hl
-vl_1:   ld a,(hl)
-        or a
-        jr z,vl_2
-        call envskip
-        jr vl_1
-vl_2:   inc hl
-        pop bc
-        push bc
-        or a
-        sbc hl,bc
-        ld b,h
-        ld c,l
-        pop hl
         ret

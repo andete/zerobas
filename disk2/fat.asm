@@ -231,24 +231,6 @@ nc_2:   ld (iy+D_HINT),l
         or a
         ret
 
-; HL = the number of free clusters.
-countfree:
-        ld bc,0
-        ld hl,2
-cf_1:   call pastmax
-        jr c,cf_3
-        push hl
-        call fatget
-        ld a,h
-        or l
-        pop hl
-        jr nz,cf_2
-        inc bc
-cf_2:   inc hl
-        jr cf_1
-cf_3:   ld h,b
-        ld l,c
-        ret
 
 ; HL = the first sector of cluster HL. Keeps BC and DE.
 clussec:

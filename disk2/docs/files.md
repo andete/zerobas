@@ -65,7 +65,14 @@ boot sector is written at once, and of a new directory every sector but the firs
 The buffer that has been used least lately is written first. For most calls that gives: the FAT, the file's data, its directory. The order can be seen when the user
 answers "ignore" ([dos2k_order_220.out](../../evidence/dos2k_order_220.out)). After an ignored error in the first FAT the second one is not written.
 
-One difference: when a file was renamed by its handle and that change was lost like this, 2.20 no longer finds the file for that handle (D7h). Ours does.
+Calls that change an open file's entry (time, attributes, name, directory) only change it in the buffer. ENSURE and CLOSE write it. A question about its time or attributes is
+answered without what was written since the last ENSURE.
+
+When "abort" loses the entry of a file that is still open, because the file was new or was renamed by its handle, CLOSE and ENSURE write nothing for it and give no error. Renaming and
+deleting by that handle give D7h. For this the file's record has 7 bits made of the name, which are compared with the entry in its place. Measured with `lost` and `hentry`
+([dos2k_files_220.out](../../evidence/dos2k_files_220.out), [dos2k_order_220.out](../../evidence/dos2k_order_220.out)).
+
+One difference: 2.20 still gives the time and attributes of such a file. Ours gives D7h.
 
 ## Disk errors
 

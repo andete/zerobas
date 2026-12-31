@@ -19,7 +19,7 @@ import dos2calls as d  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 
 OUT = os.path.join(d.ROOT, "evidence", "dos2k_order_220.out")
-SETS = ("order", "aborts", "abssec", "small", "ioerr")
+SETS = ("order", "aborts", "abssec", "small", "ioerr", "lost", "hentry")
 TCL = r"""
 set ::l [open {%s} w]
 debug set_bp 0x4010 {[pc_in_slot 3 3]} { puts $::l "$::n [expr {[reg F]&1?"W":"R"}][reg DE]/[reg B]"; flush $::l }

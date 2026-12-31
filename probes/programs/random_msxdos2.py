@@ -63,11 +63,11 @@ def gen(seed, n=14):
     return out
 
 
-def disk():
+def disk(files=base.FILES):
     img = bytearray(open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb").read())
     for f in ("MSXDOS2.SYS", "COMMAND2.COM"):
         fat12_add(img, *f.split("."), open(os.path.join(SYSTEM, f), "rb").read())
-    for k, v in base.FILES.items():
+    for k, v in files.items():
         name, _, ext = k.partition(".")
         fat12_add(img, name, ext, v)
     return bytes(img)

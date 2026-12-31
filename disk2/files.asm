@@ -57,7 +57,18 @@ recent: bit F_DEAD,(ix+R_FLAG)
         scf
         ret nz
 recent1:
-        call filedrv
+        call recplace
+        ret c
+        push hl
+        call nametag
+        pop hl
+        sub (ix+R_DEV)
+        ret z
+        ld a,E_NOFIL            ; its creation or its new name was lost: an error answered with "abort"
+        scf
+        ret
+; HL = the entry at the place that record IX names. Carry, and A = the error.
+recplace: call filedrv
         ret c
         ld l,(ix+R_SEC)
         ld h,(ix+R_SEC + 1)
@@ -71,13 +82,20 @@ recent1:
         jp entry
 
 ; Writes what is still in memory of record IX's file, and marks it: archive bit, date and time. Carry, and A = the error.
-ensure: bit F_DEAD,(ix+R_FLAG)
-        ld a,0
-        ret nz                  ; no carry: gethnd gave none, and BIT keeps it
-        bit F_MOD,(ix+R_FLAG)
-        jr z,es_1
-        call recent1
+ensure: call ensbuf
         ret c
+es_out: call flushall           ; the calls with a file control block do this each time, those on a handle do not, as on 2.20
+        xor a
+        ret
+; The same, but it stays in the buffers.
+ensbuf: bit F_MOD,(ix+R_FLAG)
+        ret z                   ; no carry: gethnd gave none, and BIT keeps it
+        call recent1
+        jr nc,ensent
+        cp E_NOFIL              ; there is no entry to write: no error, as on 2.20
+        jr z,es_1
+        scf
+        ret
 ensent: push hl                 ; HL = its entry, for one who has looked at the disk already
         call readclock
         ld b,h
@@ -128,7 +146,6 @@ es_3:   ld de,RECSIZE
         djnz es_2
 es_4:   pop ix
 es_1:   res F_MOD,(ix+R_FLAG)   ; before the writing: what an error stops is not tried again, as on 2.20
-        call flushall
         xor a
         ret
 
@@ -664,7 +681,22 @@ al_1:   ld e,(iy+D_FAT)
         jr nz,al_2
         ex de,hl                ; the RAM disk has a block with the FAT's address only, as on 2.20
 al_2:   ld (r_ix),de
-        call countfree
+        ; HL = the number of free clusters
+        ld bc,0
+        ld hl,2
+cf_1:   call pastmax
+        jr c,cf_3
+        push hl
+        call fatget
+        ld a,h
+        or l
+        pop hl
+        jr nz,cf_2
+        inc bc
+cf_2:   inc hl
+        jr cf_1
+cf_3:   ld h,b
+        ld l,c
         ld e,(iy+D_MAXC)
         ld d,(iy+D_MAXC + 1)
         dec de

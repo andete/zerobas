@@ -437,6 +437,19 @@ def sets():
     r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("ENSURE", 0x46, b=1); r("ENSURE again", 0x46, b=1); r("CLOSE", 0x45, b=1); after()
     r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("SEEK 100", 0x4A, b=1, A=0, DE=0, HL=100); r("WRITE 2048", 0x49, b=1, DE=0xC000, HL=2048); r("SEEK +0", 0x4A, b=1, A=1, DE=0, HL=0); r("CLOSE", 0x45, b=1); after()
     r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("WRITE 2048", 0x49, b=1, DE=0xC000, HL=2048); r("SEEK +0", 0x4A, b=1, A=1, DE=0, HL=0); r("CLOSE", 0x45, b=1); after()
+    r = new("lost")                         # an abort has undone the entry of a file that is open: write protected
+    r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("CLOSE", 0x45, b=1); r("CREATE N", 0x44, DE=S("N.TXT"), save=1, swap=1); r("WRITE 2048", 0x49, b=1, DE=0xC000, HL=2048); r("CLOSE", 0x45, b=1); after()
+    r("CREATE N", 0x44, DE=S("N.TXT"), save=1); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("FLUSH", 0x5F, B=0xFF); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("ENSURE", 0x46, b=1); r("CLOSE", 0x45, b=1); after()
+    r("CREATE N", 0x44, DE=S("N.TXT"), save=1); r("FLUSH", 0x5F, B=0xFF); r("READ 10", 0x48, b=1, DE=0xD000, HL=10); r("HRENAME", 0x53, b=1, HL=S("R.TXT")); r("HDELETE", 0x52, b=1); r("CLOSE", 0x45, b=1); after()
+    r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("HRENAME", 0x53, b=1, HL=S("R.TXT")); r("FLUSH", 0x5F, B=0xFF); r("WRITE 2048", 0x49, b=1, DE=0xC000, HL=2048); r("ENSURE", 0x46, b=1); r("CLOSE", 0x45, b=1); after()
+    r = new("hentry")                       # calls that change the entry of an open file, with and without something written before
+    for write in (1, 0):
+        r("OPEN A", 0x43, DE=S("A.TXT"), save=1)
+        for what, fn, k in (("HFTIME", 0x56, dict(A=1, IX=0x1234, HL=0x2821)), ("HFTIME get", 0x56, dict(A=0)), ("HATTR", 0x55, dict(A=1, L=0x20)), ("HATTR get", 0x55, dict(A=0)), ("HRENAME", 0x53, dict(HL=S("RA"[write] + ".TXT"))), ("HRENAME back", 0x53, dict(HL=S("A.TXT")))):
+            if write:
+                r("WRITE 10", 0x49, b=1, DE=0xC000, HL=10)
+            r(what, fn, b=1, **k); r("ENSURE", 0x46, b=1)
+        r("HFTIME", 0x56, b=1, A=1, IX=0x1234, HL=0x2821); r("CLOSE", 0x45, b=1); r("FFIRST", 0x40, DE=S("A.TXT"), IX=F1, show=F1); after()
     for name in ("badfat1", "badfat2", "badfat12"):     # the first sector of the first FAT, of the second, of both cannot be read
         r = new(name)
         r("ALLOC", 0x1B, E=1, swap=1); r("OPEN A.TXT", 0x43, DE=S("A.TXT"), save=1); r("READ 2048", 0x48, b=1, DE=0xD000, HL=2048); r("CLOSE", 0x45, b=1)
@@ -760,7 +773,7 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
         img[0x20:0x2B] = b"VOL_ID\0\x12\x34\x56\x78"
     if which == "swapid":
         img[0x20:0x2B] = b"VOL_ID\0\x55\x55\x55\x55"
-    if which in ("lazy", "lazyid", "lazyfib", "order", "small"):
+    if which in ("lazy", "lazyid", "lazyfib", "order", "small", "hentry"):
         img = bytearray(open(dsk, "rb").read())
         for n in "ABCDEF":
             fat12_add(img, n, "TXT", bytes(range(100)))
@@ -782,12 +795,12 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
         fat12_add(img, "A", "TXT", bytes(range(200)) * 25)
         open(dsk, "wb").write(img)
         img, dsk2 = dskierr_probe.dmk(img, bad), dsk2[:-3] + "dmk"
-    if which in ("ioerr", "aborts"):         # the same disk twice, the second one write protected
+    if which in ("ioerr", "aborts", "lost"):         # the same disk twice, the second one write protected
         img = bytearray(open(dsk, "rb").read())
         fat12_add(img, "A", "TXT", bytes(range(200)) * 25)
         open(dsk, "wb").write(img)
     open(dsk2, "wb").write(img)
-    os.chmod(dsk2, 0o444 if which in ("ioerr", "aborts", "lazy", "lazyid", "lazyfib") else 0o644)
+    os.chmod(dsk2, 0o444 if which in ("ioerr", "aborts", "lost", "lazy", "lazyid", "lazyfib") else 0o644)
     reslen = syms["recend"] - syms["rec"]
     prn, loose = os.path.join(td, "prn"), os.path.join(td, "prog")
     open(loose, "wb").write(prog[7:])

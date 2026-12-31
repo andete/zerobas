@@ -472,24 +472,6 @@ vi_1:   ld a,(de)
 vi_no:  ld hl,no_id
         pop de
         ret
-; Files of drive IY are about to be deleted. With a volume id their clusters stay readable in the second FAT until some are allocated.
-undelset:
-        ld a,(iy+D_VOLID + 3)
-        inc a
-        ret z
-        ld a,(iy+D_UNDEL)
-        or a
-        ret nz
-        call flushall           ; what belongs in both
-        ld a,1
-        call undelput
-        push ix                 ; the mark is on the disk before the FATs differ; it counts when it has been written
-        ld (iy+D_UNDEL),0
-        ld ix,(curbuf)
-        call flush1
-        ld (iy+D_UNDEL),1
-        pop ix
-        ret
 undelput:
         ld (iy+D_UNDEL),a
         push af
