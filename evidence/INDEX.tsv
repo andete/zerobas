@@ -2834,8 +2834,8 @@ evidence/diskfre_after.out	a072b1662df6				unknown
 evidence/diskfre_probe.py	a072b1662df6				n/a	
 evidence/diskfre_run.out	a072b1662df6	diskfre_probe.py			inferred	cite:docs/TODO-done.md
 evidence/diskmount_machine_edit.py	99719bc97a0f				n/a	
-evidence/diskout_probe.out		evidence/diskout_probe.py	--record		stated	file
-evidence/diskout_probe.py					n/a	
+evidence/diskout_probe.out	c050964c97f7	evidence/diskout_probe.py	--record		stated	file
+evidence/diskout_probe.py	c050964c97f7				n/a	
 evidence/diskphys_probe.py	402030ec2a0a				n/a	
 evidence/diskreads_probe.py	3f4d9c7a71ab				n/a	
 evidence/diskstmtspeed_probe.out	f6c8f84227f1	evidence/diskstmtspeed_probe.py			stated	file
