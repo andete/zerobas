@@ -13,3 +13,8 @@
         ([kanjidev16.out](../../evidence/kanjidev16.out)). The FS-A1FX has a kanji mode and no dictionary: there CTRL+SPACE only makes letters full-width.
       Memory that `CALL KANJI` takes: 546 bytes on the FS-A1FX, 871 and 873 on those with a dictionary, 439 on ours ([kanjimem.out](../../evidence/kanjimem.out)).
       Our kanji ROM has 22 KB free. Never keep lists of candidates from an original: they are its maker's dictionary.
+      Dictionaries looked at (2026-12-31, licence texts on the web, nothing downloaded). The best fit is Pubdic+ (Pubdic Project, 1994, `pubdic.p` in FreeWnn's folder PubdicPlus): 44,330 lines, 1.57 MB,
+        each with the reading in hiragana, the word, the part of speech and how often it is used. Its own notice allows use, change and sale; the notice goes along and says there is no warranty.
+        Read the whole notice before use. Second: Mozc's `dictionary_oss` (BSD, with NAIST's notice for a part), much larger. Not usable: SKK, cannadic, Anthy (GPL or LGPL), JMdict (share-alike).
+      Estimated, not measured: 6 to 8 bytes for a word when packed, so 8,000 to 10,000 words in 64 KB and the general part of 28,000 in about 200 KB.
+      The interface between the input line and a dictionary (MSX-JE) is published: ASCII, MSX-Datapack volume 2, part 7, chapter 5, from page 473.
