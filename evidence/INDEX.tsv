@@ -2426,18 +2426,18 @@ evidence/callints_probe.out	1a81cb012871	evidence/callints_probe.py	--record		st
 evidence/callints_probe.py	1a81cb012871				n/a	
 evidence/callregs_probe.out	96c752d24eab	evidence/callregs_probe.py			stated	file
 evidence/callregs_probe.py	96c752d24eab				n/a	
-evidence/callsystem_after.out	aa2385286106				unknown	
-evidence/callsystem_cells.out	aa2385286106				unknown	
-evidence/callsystem_gate_noseed.out	aa2385286106				unknown	
+evidence/callsystem_after.out	aa2385286106	probes/programs/random_basic/calls.py			inferred	name
+evidence/callsystem_cells.out	aa2385286106	probes/programs/random_basic/calls.py			inferred	name
+evidence/callsystem_gate_noseed.out	aa2385286106	probes/programs/random_basic/calls.py			inferred	name
 evidence/callsystem_knives.py	aa2385286106				n/a	
 evidence/callsystem_knives_r1.out	aa2385286106	evidence/callsystem_knives.py			inferred	name
-evidence/callsystem_peek.out	aa2385286106				unknown	
+evidence/callsystem_peek.out	aa2385286106	probes/programs/random_basic/calls.py			inferred	name
 evidence/callsystem_probe.py	aa2385286106				n/a	
-evidence/callsystem_run.out	aa2385286106				unknown	
+evidence/callsystem_run.out	aa2385286106	probes/programs/random_basic/calls.py			inferred	name
 evidence/callsystem_swap.out	aa2385286106	evidence/callsystem_swap.py			inferred	name
 evidence/callsystem_swap.py	aa2385286106				n/a	
 evidence/callsystem_swap_zb.out	aa2385286106	evidence/callsystem_swap.py			inferred	name
-evidence/callsystem_warm.out	aa2385286106				unknown	
+evidence/callsystem_warm.out	aa2385286106	probes/programs/random_basic/calls.py			inferred	name
 evidence/cartentry2_probe.out	7257ffa71e2c	evidence/cartentry2_probe.py	--record		stated	file
 evidence/cartentry2_probe.py	7257ffa71e2c				n/a	
 evidence/cartentry_probe.out	259c0b18b758	evidence/cartentry_probe.py	--record		stated	file
