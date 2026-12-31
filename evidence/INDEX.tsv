@@ -2869,6 +2869,7 @@ evidence/dos231_probe.out	b8bc9e2c7e3b	evidence/dos231_probe.py	--record; -machi
 evidence/dos231_probe.py	b8bc9e2c7e3b				n/a	
 evidence/dos2basend_probe.out	9ccbc707ad4a	evidence/dos2basend_probe.py	Philips_NMS_8250+msxdos2 Panasonic_FS-A1GT		stated	file
 evidence/dos2basend_probe.py	9ccbc707ad4a				n/a	
+evidence/dos2errflush_probe.py					n/a	
 evidence/dos2fcbmiss.bas	6c11acb10d2b				n/a	
 evidence/dos2fcbmiss.out	6c11acb10d2b	probes/lib/basrun.py	--limit 200 evidence/dos2fcbmiss.bas MACHINE, for each machine below		stated	file
 evidence/dos2k_badfat_220.out	6051354d4b29	probes/dos2/dos2badfat.py	--record; kernel 2.20, Philips_NMS_8250 with msxdos2		stated	file
@@ -2889,6 +2890,7 @@ evidence/dos2k_eight_220.out	077a31f71ef8	probes/dos2/dos2eight.py	--record		sta
 evidence/dos2k_eight_dos1.out	077a31f71ef8	probes/dos2/dos2eight.py	--dos1		stated	file
 evidence/dos2k_entries_220.out	f1f31ae36535	probes/dos2/dos2entries.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_entry.out	88bcff36d107	probes/dos2/dos2entry.py			stated	file
+evidence/dos2k_errflush.out		evidence/dos2errflush_probe.py	--record		stated	file
 evidence/dos2k_f300_220.out	c59c93bf3221	probes/dos2/dos2sessions.py	show ignore --kernel220 --errors FILE; -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_f37a_220.out	c59c93bf3221	probes/dos2/dos2calls.py	--f37a --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_fcb_220.out	3fd640a111b5	probes/dos2/dos2fcb.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
@@ -2908,7 +2910,7 @@ evidence/dos2k_order_220.out	c59c93bf3221	probes/dos2/dos2order.py	--record; -ma
 evidence/dos2k_past_end.out	c59c93bf3221	probes/dos2/dos2calls.py	--sets abssec, on -machine Sony_HB-F700P -ext msxdos2 (kernel 2.20); the two rows with sectors behind the disk's end	Sony_HB-F700P	stated	file
 evidence/dos2k_primary_220.out	ba3b6332ff67	probes/dos2/dos2primary.py	--record; kernel 2.20		stated	file
 evidence/dos2k_ramdisk_220.out	1a3131276db2	probes/dos2/dos2ram.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
-evidence/dos2k_screen.out		evidence/dos2screen_probe.py	--record		stated	file
+evidence/dos2k_screen.out	8141d02c4159	evidence/dos2screen_probe.py	--record		stated	file
 evidence/dos2k_second_hbf700p.out	e649d89df411	probes/dos2/dos2second.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
 evidence/dos2k_slave_hbf700p_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
 evidence/dos2k_slave_late_220.out	65dcef768ddf	probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8250 -ext Sony_HBD-F1 -ext msxdos2	Philips_NMS_8250	stated	file
@@ -2931,7 +2933,7 @@ evidence/dos2names_probe.py	988d0981efb2				n/a
 evidence/dos2pages.asm	130572e53e91				n/a	
 evidence/dos2pages_probe.out	130572e53e91	evidence/dos2pages_probe.py	--record		stated	file
 evidence/dos2pages_probe.py	130572e53e91				n/a	
-evidence/dos2screen_probe.py					n/a	
+evidence/dos2screen_probe.py	8141d02c4159				n/a	
 evidence/dos2verify_probe.out	12db0bed01c3	evidence/dos2verify_probe.py	--record		stated	file
 evidence/dos2verify_probe.py	12db0bed01c3				n/a	
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	

@@ -295,8 +295,16 @@ co_1:   inc b
 ; A call of the kernel that must succeed; dosq gives the error in A, NZ, and after a disk error the disk's.
 dos:    call dosq
         ret z
-dos_e:  call basicerr
+; An error first writes out what waits for any drive, and an error from that takes its place, as on 2.20 (evidence/dos2k_errflush.out).
+dos_e:  push af
+        call flushq
+        pop bc
+        jr nz,de_1
+        ld a,b
+de_1:   call basicerr
         jp raise
+flushq: ld bc,0FF5Fh            ; FLUSH, every drive
+        ld d,c
 dosq:   call bsys
         or a
         ret z

@@ -1,0 +1,33 @@
+# command: python3 evidence/dos2errflush_probe.py --record
+# Philips NMS 8255, kernel 2.20: the error at the statement, the error at CLOSE #1, the statement
+ 11  68  X=1/0
+  5  68  ERROR 5
+ 59  68  FIELD #2,5 AS A$
+ 59  68  GET #2,1
+ 59  68  PRINT#2,"A"
+ 61  68  GET #1,1
+ 68  68  KILL "A:X Y"
+ 68  68  FILES "A:NONE"
+ 68  68  KILL "A:NONE"
+ 68  68  NAME "A:NONE" AS "A:X"
+ 68  68  NAME "A:ONE.TXT" AS "A:MID.TXT"
+ 68  68  OPEN "A:NONE" FOR INPUT AS #2
+ 68  68  BLOAD "A:NONE"
+ 68  68  COPY "A:NONE" TO "A:X"
+  0  68  FILES "A:ONE.TXT"
+  0  68  OPEN "A:ONE.TXT" FOR INPUT AS #2
+ 68  68  KILL "A:SMALL.TXT"
+ 68  68  OPEN "A:NO\X" FOR INPUT AS #2
+ 62  68  FILES "H:"
+  0  68  SAVE "A:NEW9.BAS"
+ 68  68  COPY "A:ONE.TXT" TO "A:NEW8"
+ 68  68  FILES "A:*.QQQ"
+  0  68  BLOAD "A:D.BIN"
+  0  68  OPEN "A:NEW6" FOR OUTPUT AS #2
+ 68  68  OPEN "A:NEW5" FOR APPEND AS #2
+ 68  68  OPEN "A:N?" FOR OUTPUT AS #2
+  0  68  CALL CHDRV("A:")
+ 68  68  CALL CHDIR("A:NONE")
+ 68  68  CALL MKDIR("A:ONE.TXT")
+ 68  68  CALL RMDIR("A:NONE")
+ 68  68  MERGE "A:NONE"

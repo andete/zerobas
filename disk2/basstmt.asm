@@ -127,7 +127,7 @@ rdr_1:   ld a,(ix+F_ATTR)      ; files are passed by, and only files is an error
         call dosq
         jr z,rdr_1
         cp E_NOFIL
-        jp nz,raise1
+        jp nz,dos_e
         ld a,74
         jp raise
 rdr_2:   call delfib
@@ -135,7 +135,7 @@ rdr_2:   call delfib
         call dosq
         jr z,rd_3
 rd_end: cp E_NOFIL              ; the search is over: A = why
-        jp nz,raise1
+        jp nz,dos_e
         ld hl,FIBLEN
         add hl,sp
         ld sp,hl
@@ -143,7 +143,7 @@ rd_end: cp E_NOFIL              ; the search is over: A = why
         jp stmtend
 fibdone:                        ; the same for KILL, NAME and COPY, which are hooks
         cp E_NOFIL
-        jp nz,raise1
+        jp nz,dos_e
         ld hl,FIBLEN
         add hl,sp
         ld sp,hl
@@ -156,8 +156,6 @@ rd_3:   ld a,(ix+F_ATTR)
         call dosq
         jr z,rd_3
         jr rd_end
-raise1: call basicerr
-        jp raise
 delfib: push ix
         pop de
         ld c,4Dh
@@ -505,7 +503,7 @@ sector: push af
         call bsys
         pop af
         ret z
-        jp raise1
+        jp dos_e
 
 ; DSKI$(drive,sector): reads into (SECBUF), and is an empty string.
 h_dski: ei
@@ -737,7 +735,7 @@ fi_next:
         call dosq
         jr z,fi_lp
         cp E_NOFIL
-        jp nz,raise1
+        jp nz,dos_e
         ld hl,FIBLEN + 2
         add hl,sp
         ld sp,hl
@@ -862,9 +860,8 @@ ki_1:   call delfib
         jr z,ki_1
 fibflush:                       ; the disk has the change at once, so an error comes now, also of another drive's change, as on 2.20
         push af
-        ld bc,0FF5Fh
-        ld d,c
-        call dos
+        call flushq
+        jp nz,dos_e
         pop af
         jp fibdone
 

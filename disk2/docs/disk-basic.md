@@ -84,6 +84,10 @@ When something wrong stands behind a statement that is complete, BASIC gives `Sy
 | `KILL`, `COPY`, `FILES`, `GET #1`, `PUT #1` | nothing was done |
 | `NAME`, `GET #1,n`, `PUT #1,n`, `FILES` with `,L` | it was done |
 
+A change to a file that still waits in memory is written out before the disk's own error is reported. When that writing fails, its error comes instead. So with a file open
+for output on a write-protected B:, `KILL "A:NONE"` is `Disk write protected` and not `File not found`. Errors that BASIC finds by itself, such as `File not OPEN` or
+`Bad drive name`, do not write anything ([dos2k_errflush.out](../../evidence/dos2k_errflush.out)).
+
 COPY reads as much as fits in free memory before it makes the new file. So with two diskettes in one drive there are few prompts.
 
 `R` and `S` are options in one place only. In `BLOAD` they stand straight behind the name, in `BSAVE` an `S` can take the place of the third address. Everywhere else they

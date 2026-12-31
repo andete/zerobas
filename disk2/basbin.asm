@@ -327,7 +327,7 @@ bl_1:   push hl                 ; [the text]
         ld a,l
         cp 7                    ; the header must be whole
         ld a,E_EOF
-        jp c,raise1
+        jp c,dos_e
         ld l,(ix+8)
         ld h,(ix+9)
         push hl
@@ -356,7 +356,7 @@ bl_1:   push hl                 ; [the text]
         call handle
         ld c,48h
         call dosq
-        jp nz,raise1            ; also when there is not one byte behind the header
+        jp nz,dos_e            ; also when there is not one byte behind the header
 bl_end: call finprt
         call bclose
         ld hl,10
@@ -431,7 +431,7 @@ bl_vram:
 bl_v1:  pop de
         pop de
         cp E_EOF
-        jp nz,raise1
+        jp nz,dos_e
         jp bl_end
 
 ; The file at (SECBUF) must not be one that BASIC has open. With * or ? in the name the first file that it finds counts. Keeps IX.
@@ -442,7 +442,7 @@ openchk:
         ld bc,0640h             ; hidden and system files too
         call dosq
         cp 0F0h                 ; a disk error, also one from what still had to be written: OPEN's
-        jp nc,raise1
+        jp nc,dos_e
         or a
         jr nz,oc_x
         ld a,(MAXFIL)

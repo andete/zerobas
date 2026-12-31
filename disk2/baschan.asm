@@ -105,13 +105,13 @@ nu_open:
         call dosq
         jr z,nu_got
         cp E_NOFIL
-        jp nz,raise1
+        jp nz,dos_e
         pop af
         push af
         cp 4
         jr z,nu_new             ; a random file is made
         ld a,E_NOFIL
-        jp raise1
+        jp dos_e
 nu_got: ld (ix+1),b
         xor a
         ld (ix+3),a
@@ -200,7 +200,7 @@ rd_48:  ld c,48h
         ld hl,0
         cp E_EOF
         ret z
-        jp raise1
+        jp dos_e
 ; +3 = the next byte, from the buffer or from the file's next 256.
 nextbyte:
         inc (ix+6)
