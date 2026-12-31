@@ -32,7 +32,7 @@ GET puts the record in the block from its +9 on, where FIELD's variables point (
 |---|---|
 | something other than `,` after the channel | 2 Syntax error; nothing is read or written |
 | record 0 | 5 Illegal function call |
-| the file is not open as a random file | 61 Bad file mode, before the text is looked at ([every statement on every kind of file](../../../probes/basic/answers/filemodes.out)) |
+| the file is not open as a random file | 61 Bad file mode, before the text is looked at ([every statement on every kind of file](https://github.com/andete/zerobas/blob/971cafc59690/probes/basic/answers/filemodes.out)) |
 
 ## Our implementation
 

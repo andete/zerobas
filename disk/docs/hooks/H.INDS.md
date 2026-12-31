@@ -27,7 +27,7 @@ A byte given back by [H.BAKU](H.BAKU.md) is returned first.
 
 ## Errors
 
-A random file: 61 Bad file mode ([every statement on every kind of file](../../../probes/basic/answers/filemodes.out)). A file open for output is refused by BASIC, before the hook.
+A random file: 61 Bad file mode ([every statement on every kind of file](https://github.com/andete/zerobas/blob/971cafc59690/probes/basic/answers/filemodes.out)). A file open for output is refused by BASIC, before the hook.
 
 ## Our implementation
 

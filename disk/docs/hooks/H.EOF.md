@@ -24,7 +24,7 @@ The result goes back as a function result, in DAC.
 
 ## Errors
 
-A file that is not open for input: 61 Bad file mode ([every statement on every kind of file](../../../probes/basic/answers/filemodes.out)). Microsoft's BASIC calls the hook for a file of any mode; the handler refuses.
+A file that is not open for input: 61 Bad file mode ([every statement on every kind of file](https://github.com/andete/zerobas/blob/971cafc59690/probes/basic/answers/filemodes.out)). Microsoft's BASIC calls the hook for a file of any mode; the handler refuses.
 
 ## Our implementation
 

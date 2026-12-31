@@ -11,7 +11,7 @@ Answers the free clusters on a drive.
 
 ## Behaviour
 
-The argument is in DAC as BASIC evaluated it, a number of any type, so the handler converts it: `D=2:PRINT DSKF(D)` hands over a double. A fraction is cut off ([numbers of all types](../../../probes/basic/answers/dskf_numbers.bas)).
+The argument is in DAC as BASIC evaluated it, a number of any type, so the handler converts it: `D=2:PRINT DSKF(D)` hands over a double. A fraction is cut off ([numbers of all types](https://github.com/andete/zerobas/blob/971cafc59690/probes/basic/answers/dskf_numbers.bas)).
 
 The answer is an integer: free clusters, which on a 720 KB disk are kilobytes (706 on the empty test disk). Drive 0 is the current drive, 1 is A:.
 
