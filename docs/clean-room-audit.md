@@ -255,6 +255,13 @@ pass here (date, scope, commit, verdict) so a later session knows what was
 verified clean and at what point, rather than re-deriving it. A clean verdict is
 a load-bearing fact for the public-release gate.
 
+### 2026-12-31 — random programs on two drives, INCIDENT (self-caught) — a record written before it had a value — CONTAINED, nothing committed
+
+The first version of the random kind `files2` could make `FIELD#1,256 AS A$`. That is an error, so the `PUT` after it wrote what the file's
+buffer happened to hold, and the program printed a sum of the file. This happened in three tests on two original machines. Only the sums were
+printed, and they were not recorded or used. The generator no longer makes such a field. Rule: when a generator reads whole files, its programs go to an
+original only after our own machines have agreed on them (`OURS_FIRST` in `random_programs.py`).
+
 ### 2026-12-30 — BIOS calls (D-MSX1ON2), INCIDENT (self-caught) — MAPXYC with X above 255 answers from behind its table — CONTAINED, nothing committed
 
 A scratch script called MAPXYC in SCREEN 2 with ten values of X from $0100 on five original machines and printed CMASK. The originals seem to
