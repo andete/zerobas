@@ -187,7 +187,6 @@ dos2-check-tr: $(DOS2_ROM) machines
 	python3 probes/dos2/dos2calls.py --machine zerobas_MSXTR_JP_DISK --against 231
 	python3 probes/dos2/dos2map.py --turbor
 	python3 evidence/dos231_probe.py --check
-	python3 probes/programs/random_msxdos2.py --turbor --check
 	python3 evidence/dos2basend_probe.py --check zerobas_MSXTR_JP_DISK
 dos2-check-turbor: machines
 	python3 evidence/dos2k_boot_probe.py --turbor
@@ -221,6 +220,7 @@ dos2-check-zb: $(DOS2_ROM) machines
 	python3 evidence/dos2pages_probe.py --check
 	python3 probes/programs/random_msxdos2.py --check
 	python3 probes/programs/random_msxdos2.py --swap --check
+	python3 probes/programs/random_msxdos2.py --turbor --check
 	PASMO="$(PASMO)" python3 evidence/dos2screen_probe.py --check
 	PASMO="$(PASMO)" python3 evidence/dos2errflush_probe.py --check
 	python3 probes/programs/random_baddos.py --dos2 --check
