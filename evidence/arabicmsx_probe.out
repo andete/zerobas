@@ -1,0 +1,137 @@
+# command: python3 evidence/arabicmsx_probe.py
+# describe: cbios-handover-3-42-g53b25a6e0-dirty
+# machines: Al_Alamiah_AX170+Sony_HBD-F1,Bawareth_Perfect_MSX1+Sony_HBD-F1,Al_Alamiah_AX370
+# roms: basic-reloc.rom=10892410 cbios_logo_msx1.rom=b5a81b4f disk.rom=4088eaac zerobas-main-eu.rom=b4a4955d
+Drives: the machine's own, or a Sony HBD-F1. The AX370 ran with another version of its disk ROM than openMSX's machine file names.
+== cells, and the free memory with one drive: Al_Alamiah_AX170+Sony_HBD-F1
+  CGPNT 81 4E 5D EXPTBL 0  128  0  128 FREE 23278
+== cells, and the free memory with one drive: Bawareth_Perfect_MSX1+Sony_HBD-F1
+  CGPNT 84 0 60 EXPTBL 128  0  0  0 FREE 23278
+== cells, and the free memory with one drive: Al_Alamiah_AX370
+  CGPNT 84 25 6B EXPTBL 128  0  0  128 FREE 23261
+== cells, and the free memory with one drive: Philips_VG_8020+Sony_HBD-F1
+  CGPNT 0 BF 1B EXPTBL 0  0  0  0 FREE 23278
+== statements: Al_Alamiah_AX170+Sony_HBD-F1 Al_Alamiah_AX370
+  ARB0 ok
+  ARB1 ok
+  ARB2 ok
+  ENGL ok
+  LATIN ok
+  NOCON ok
+  RECON ok
+  INDVAL ok
+  ARBVAL ok
+  ARBNUM ok
+  INDNUM ok
+  DCOLOR ok
+  FNKEY ok
+  ASTR ok 179  178  177
+  ESTR ok 51  50  49
+  PRESORT ok 229  228  199  230
+  PRESEND ok 229  228  199  230
+  COMPRESS ok 229  246  230
+  GPRINT ok
+  ARB3 error 2
+== statements: Bawareth_Perfect_MSX1+Sony_HBD-F1
+  ARB0 ok
+  ARB1 ok
+  ARB2 ok
+  ENGL ok
+  LATIN ok
+  NOCON ok
+  RECON ok
+  INDVAL ok
+  ARBVAL ok
+  ARBNUM ok
+  INDNUM ok
+  DCOLOR ok
+  FNKEY ok
+  ASTR ok 179  178  177
+  ESTR ok 51  50  49
+  PRESORT ok 229  228  199  230
+  PRESEND ok 229  228  199  230
+  COMPRESS ok 229  246  230
+  GPRINT ok
+  ARB3 ok
+== the word on the screen: column=code: Al_Alamiah_AX170+Sony_HBD-F1 Al_Alamiah_AX370
+  MODE LATIN LEN 5
+  0=207 1=212 2=232 3=227 4=208 (line 0 )
+  0=97 1=98 2=207 3=212 4=232 5=227 6=208 7=49 8=50 (line 1 )
+  1=51 2=52 4=45 5=53 (line 2 )
+  MODE ENGL  LEN 5
+  0=207 1=212 2=232 3=227 4=208 (line 0 )
+  0=97 1=98 2=207 3=212 4=232 5=227 6=208 7=49 8=50 (line 1 )
+  1=51 2=52 4=45 5=53 (line 2 )
+  MODE ARB0  LEN 5
+  0=207 (line 0 )
+  36=209 37=226 38=232 39=212 (line 1 )
+  31=50 32=49 33=209 34=226 35=232 36=212 37=206 38=98 39=97 (line 2 )
+  34=53 35=45 37=52 38=51 (line 3 )
+  MODE ARB1  LEN 5
+  0=207 (line 0 )
+  36=209 37=226 38=232 39=212 (line 1 )
+  31=50 32=49 33=209 34=226 35=232 36=212 37=206 38=98 39=97 (line 2 )
+  34=53 35=45 37=52 38=51 (line 3 )
+  MODE ARB2  LEN 5
+  0=207 (line 0 )
+  0=2 (line 1 )
+  36=209 37=226 38=232 39=212 (line 2 )
+  36=11 37=128 38=6 39=3 (line 3 )
+  31=50 32=49 33=209 34=226 35=232 36=212 37=206 38=98 39=97 (line 4 )
+  33=11 34=128 35=6 36=3 37=1 (line 5 )
+  34=53 35=45 37=52 38=51 (line 6 )
+== the word on the screen: column=code: Bawareth_Perfect_MSX1+Sony_HBD-F1
+  MODE LATIN LEN 5
+  0=207 1=212 2=232 3=227 4=208 (line 0 )
+  0=97 1=98 2=207 3=212 4=232 5=227 6=208 7=49 8=50 (line 1 )
+  1=51 2=52 4=45 5=53 (line 2 )
+  MODE ENGL  LEN 5
+  0=207 1=212 2=232 3=227 4=208 (line 0 )
+  0=97 1=98 2=207 3=212 4=232 5=227 6=208 7=49 8=50 (line 1 )
+  1=51 2=52 4=45 5=53 (line 2 )
+  MODE ARB0  LEN 5
+  0=207 (line 0 )
+  36=209 37=226 38=232 39=212 (line 1 )
+  31=50 32=49 33=209 34=226 35=232 36=212 37=206 38=98 39=97 (line 2 )
+  34=53 35=45 37=52 38=51 (line 3 )
+  MODE ARB1  LEN 5
+  0=207 (line 0 )
+  36=209 37=226 38=232 39=212 (line 1 )
+  31=50 32=49 33=209 34=226 35=232 36=212 37=206 38=98 39=97 (line 2 )
+  34=53 35=45 37=52 38=51 (line 3 )
+  MODE ARB2  LEN 5
+  0=207 (line 0 )
+  0=2 (line 1 )
+  36=209 37=226 38=232 39=212 (line 2 )
+  36=10 37=128 38=6 39=3 (line 3 )
+  31=50 32=49 33=209 34=226 35=232 36=212 37=206 38=98 39=97 (line 4 )
+  33=10 34=128 35=6 36=3 37=1 (line 5 )
+  34=53 35=45 37=52 38=51 (line 6 )
+== letters: Al_Alamiah_AX170+Sony_HBD-F1 Al_Alamiah_AX370
+  ASCII codes that change on the screen 0
+  keep their shape before beh: C1 C2 C3 C4 C5 C7 C9 CF D0 D1 D2 D7 D8 E8 E9
+  shapes for the letters 67
+== letters: Bawareth_Perfect_MSX1+Sony_HBD-F1
+  ASCII codes that change on the screen 0
+  keep their shape before beh: C1 C2 C3 C4 C5 C6 C7 C9 CF D0 D1 D2 D7 D8 E8
+  shapes for the letters 67
+== keys, Arabic mode: Al_Alamiah_AX170+Sony_HBD-F1 Al_Alamiah_AX370
+  176  177  178  179  180  181  182  183  184  185  173  189  220  204  219  227
+  167  187  172  174  175  0  212  246  207  234  203  200  228  199  231  202
+  230  229  232  201  206  205  214  226  211  225  217  209  213  233  218  215
+== keys, Arabic mode: Bawareth_Perfect_MSX1+Sony_HBD-F1
+  176  177  178  179  180  181  182  183  184  185  173  189  220  204  219  227
+  167  187  172  174  175  255  212  246  207  234  203  200  228  199  231  202
+  230  229  232  201  206  205  214  226  211  225  217  209  213  233  218  215
+== keys, Arabic mode, SHIFT: Al_Alamiah_AX170+Sony_HBD-F1 Al_Alamiah_AX370
+  168  161  192  163  164  165  222  166  170  169  223  171  252  253  251  186
+  162  254  190  188  191  0  194  244  208  198  236  200  245  195  239  202
+  230  224  196  243  238  221  247  235  197  241  240  210  237  193  242  216
+== keys, Arabic mode, SHIFT: Bawareth_Perfect_MSX1+Sony_HBD-F1
+  168  161  192  163  164  165  222  166  170  169  223  171  252  253  251  186
+  162  254  190  188  191  255  194  244  208  198  236  200  245  195  239  202
+  230  224  196  243  238  221  247  235  197  241  240  210  237  193  242  216
+== LPRINT of a letter: Al_Alamiah_AX170+Sony_HBD-F1 Al_Alamiah_AX370
+  a picture: ESC S 0008 and 8 bytes
+== LPRINT of a letter: Bawareth_Perfect_MSX1+Sony_HBD-F1
+  a code: ESC 4, 79, ESC 5
