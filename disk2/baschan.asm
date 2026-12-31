@@ -29,11 +29,16 @@ h_getp: dec hl
         jp chret
 
 ; H.NOFO: what follows AS n in OPEN: LEN = n for a random file. C = the mode, A is kept.
-h_nofo: push af
+h_nofo: ld iy,0
+        call chtop
+        push af
         ld a,c
         cp 4
         ld bc,0100h
         jr nz,no_x
+        ld a,(ix+3)             ; the device: with one of BASIC's the word LEN is a syntax error
+        cp 9
+        jr nc,no_x
         ei
         ld de,256
         call blanks
@@ -46,7 +51,8 @@ h_nofo: push af
         inc hl
         ld a,0EFh               ; =
         call expect
-        call frmqnt
+        ld ix,B_INTIDX
+        call calb
         dec de
         ld a,d
         inc de
@@ -516,10 +522,7 @@ dg_v:
 dg_num: inc hl
         call frmevl             ; what stands behind it is wrong only when the record is read or written: BASIC sees it then
         push hl                 ; [the text]
-        call magnitude
-        jp c,overflow
-        bit 7,b
-        jp nz,fcerr
+        call recnum
         ld a,h
         or l
         or d
@@ -530,11 +533,18 @@ dg_num: inc hl
         jr nz,dg_1
         dec de
 dg_1:   dec hl
-        ld a,X_EOF
         inc d
         dec d
-        jp nz,raise             ; beyond any file
-        pop af                  ; the text
+        jr z,dg_5
+        pop bc                  ; beyond any file
+        pop bc
+        ld a,c
+        rla
+        ld a,X_EOF
+        jp c,raise
+        ld a,66                 ; Disk full
+        jp raise
+dg_5:   pop af                  ; the text
         pop bc                  ; the verb
         pop ix
         push af

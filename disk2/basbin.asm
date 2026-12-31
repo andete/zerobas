@@ -139,8 +139,9 @@ pa_7:   ld a,c
 h_node: xor a
         ret
 
-; BSAVE name,start,end[,start of the program][,S] and BLOAD name[,R][,S][,offset], behind the name. S: the video memory. An R or S is told from
-; an address by its letter alone, as elsewhere in Disk BASIC. The addresses go on the stack.
+; BSAVE name,start,end[,S or the start of the program] and BLOAD name[,R or S][,offset], behind the name. S: the video memory. An R or S is told
+; from an address by its letter alone, but only in that one place: BSAVE "A",R,S has two variables (evidence: probes/basic/answers/bsaveletters.bas,
+; bloadletters.msx2.bas). The addresses go on the stack, B = how many.
 bsl:    ei
         ld b,0
 bs_1:   call blanks
@@ -149,27 +150,45 @@ bs_1:   call blanks
         inc hl
         call blanks
         and 0DFh
+        ld c,a
+        ld iy,(SECBUF)
+        ld a,(iy-NV_FL)
+        or b
+        ld a,c
         ld c,1
-        cp 'R'
-        jr z,bs_2
-        inc c
+        jr nz,bs_2
+        cp 'R'                  ; BLOAD's first
+        jr z,bs_5b
+        jr bs_s
+bs_2:   push af
+        ld a,(iy-NV_FL)
+        or b
+        cp 82h                  ; BSAVE's third
+        jr z,bs_2b
+        pop af
+        jr bs_adr
+bs_2b:  pop af
+bs_s:   inc c
         cp 'S'
-        jr z,bs_2
-        push bc
+        jr nz,bs_adr
+bs_5b:  inc hl
+        ld a,(iy-NV_FL)
+        or c
+        ld (iy-NV_FL),a
+        rla
+        jr nc,bs_1
+        jr bs_3
+bs_adr: push bc
         call frmqnt
         pop bc
         push de
         inc b
-        ld a,b
-        cp 4
-        jr c,bs_1
-        jp synerr
-bs_2:   inc hl
         ld iy,(SECBUF)
-        ld a,(iy-NV_FL)
-        or c
-        ld (iy-NV_FL),a
-        jr bs_1
+        bit 7,(iy-NV_FL)
+        jr z,bs_3
+        ld a,b
+        cp 3
+        jr c,bs_1
 bs_3:   call endstmt
         ld iy,(SECBUF)
         bit 7,(iy-NV_FL)
@@ -276,10 +295,8 @@ advance:
         sbc hl,bc
         jp (ix)
 
-bload:  ld a,b
-        cp 2
-        jp nc,synerr
-        ld de,0
+bload:  ld de,0
+        ld a,b
         or a
         jr z,bl_1
         pop de

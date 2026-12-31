@@ -1,0 +1,24 @@
+R: error 0 ran 1 at 0
+S: error 0 ran 0 at
+O: error 0 ran 0 at 80
+RX: error 2 ran 0 at
+R,O: error 0 ran 1 at 80
+S,O: error 0 ran 0 at
+R,R: error 0 ran 1 at 16
+R,S: error 0 ran 1 at 32
+S,R: error 0 ran 0 at
+S,S: error 0 ran 0 at
+R,RX: error 0 ran 1 at 48
+R,SX: error 0 ran 1 at 64
+S,RX: error 0 ran 0 at
+S,SX: error 0 ran 0 at
+R,S,O: error 2 ran 0 at
+R,O,S: error 2 ran 0 at
+R,O,O: error 2 ran 0 at
+R,(R): error 0 ran 1 at 16
+(R): error 0 ran 0 at 16
+R,+S: error 0 ran 1 at 32
+S,R,O: error 2 ran 0 at
+,: error 24 ran 0 at
+R,: error 24 ran 0 at
+END

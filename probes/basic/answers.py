@@ -31,9 +31,8 @@ MSX2P = [["Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"], ["zerobas_MSX2P_JP_DISK", 
 
 DOS2 = ["Philips_NMS_8250+msxdos2", "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk"]
 NOT_DOS2 = ["leaks4.msx2", "width4180.msx2", "calls", "for_single"]        # too long for the original, a question that waits for a key, and no line to print
-# ours still answers otherwise: todo/open/D-DOS2ANSWERS.md
-LEFT_DOS2 = ["farrecord", "file_fractions", "file_position", "fileblock", "filebuf", "filesedges", "kanjifcb", "kanjitable", "killtext", "lfilesrow", "open_length",
-             "record_fraction", "renamedevice"]
+# ours answers otherwise: each is under "What differs from 2.20" in disk2/docs/disk-basic.md
+LEFT_DOS2 = ["farrecord", "file_position", "fileblock", "filebuf", "kanjifcb", "kanjitable"]
 
 
 def dos2(record, names):

@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (65)
+## Open (64)
 
 ### TIER 1 (1)
 
@@ -21,11 +21,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (3)
+### TIER 4 (2)
 
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
-- [ ] **D-DOS2ANSWERS — MSX-DOS 2: 13 programs of our answers folder that kernel 2.20 answers otherwise** -> [D-DOS2ANSWERS](todo/open/D-DOS2ANSWERS.md) <!-- item:open/D-DOS2ANSWERS -->
 
 ### TIER 5 (8)
 
@@ -100,8 +99,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (553)
+## Done (554)
 
+- [x] **D-DOS2ANSWERS — MSX-DOS 2: 13 programs of our answers folder that kernel 2.20 answers otherwise** -> [D-DOS2ANSWERS](todo/done/D-DOS2ANSWERS.md) <!-- item:done/D-DOS2ANSWERS -->
 - [x] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: done but for the last checks** -> [D-KANJITYPE](todo/done/D-KANJITYPE.md) <!-- item:done/D-KANJITYPE -->
 - [x] **D-KANJINAMEDOS2 — MSX-DOS 2: a file name of eight characters that ends in half a kanji** -> [D-KANJINAMEDOS2](todo/done/D-KANJINAMEDOS2.md) <!-- item:done/D-KANJINAMEDOS2 -->
 - [x] **D-DOS2NAME229 — MSX-DOS 2: a file whose name begins with character 229 is lost as soon as it is made** -> [D-DOS2NAME229](todo/done/D-DOS2NAME229.md) <!-- item:done/D-DOS2NAME229 -->

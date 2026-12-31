@@ -611,12 +611,10 @@ fi_1:   call blanks
 fi_2:   push hl                 ; [the text]
         push bc
         call newfib
-        call fi_prt
-        jr nz,fi_5
-        ld a,(CSRX)
+        ld a,(CSRX)             ; a new line when the screen's one has something in it, also on the printer
         dec a
         call nz,fi_nl
-fi_5:   ld de,(SECBUF)
+        ld de,(SECBUF)
         ld bc,1000h + 40h
         call dos
         ld a,(ix+F_ATTR)        ; the name of a directory: what is in it
@@ -827,7 +825,8 @@ fs_4:   pop af
 
 h_kill: ei
         call nameexp
-        call endstmt
+        call isend
+        jp nz,stmtret           ; text behind the name: nothing is done, and BASIC finds it
         push hl
         call newfib
         ld de,(SECBUF)

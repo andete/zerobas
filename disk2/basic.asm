@@ -18,6 +18,8 @@ B_FRMEVL  equ 4C64h
 B_GETBYT  equ 521Ch
 B_FILEVL  equ 6A0Eh             ; a file name's device: A = up to 8 for a drive; it raises the error for one it does not know
 B_FRMQNT  equ 542Fh             ; an address, -32768 to 65535
+B_DACADR  equ 5432h             ; the same of the number in DAC
+B_INTIDX  equ 4756h             ; a number from 0 to 32767, to DE
 B_PTRGET  equ 5EA4h
 B_STRINI  equ 6627h
 B_FRESTR  equ 67D0h
@@ -305,12 +307,15 @@ blanks: ld a,(hl)
         jr blanks
 ; The statement must end at HL.
 endstmt:
-        call blanks
+        call isend
+        ret z
+        jp synerr
+; Z: the statement ends at HL, behind the blanks. Changes A, HL.
+isend:  call blanks
         or a
         ret z
         cp ':'
-        ret z
-        jp synerr
+        ret
 ; The next character must be A, and HL goes behind it.
 expect: push bc
         ld b,a
@@ -719,6 +724,46 @@ mg_5:   pop af
         djnz mg_2
         ld b,c
         or a
+        ret
+; The record number in DAC: DE:HL. A fraction goes, but the lower 16 bits are rounded as BASIC rounds an address: 40000.1 is 40001 and 65535.1 is 0
+; (evidence: probes/basic/answers/record_fraction.bas, record_round.bas). Changes ARG.
+recnum: call magnitude
+        jp c,overflow
+        bit 7,b
+        jp nz,fcerr
+        ld a,(VALTYP)
+        cp 2
+        ret z
+        push de                 ; [the higher 16 bits]
+        ld hl,-8
+        add hl,sp
+        ld sp,hl
+        ex de,hl
+        ld hl,DAC
+        ld bc,8
+        ldir                    ; [the number]
+        ld hl,8
+        add hl,sp
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ld hl,0
+        call todouble
+        ld hl,DAC
+        ld de,ARG
+        ld bc,8
+        ldir
+        ld hl,0
+        add hl,sp
+        ld de,DAC
+        ld c,8
+        ldir
+        ld sp,hl
+        call 268Ch              ; DAC less ARG
+        ld ix,B_DACADR
+        call calb
+        pop hl
+        ex de,hl
         ret
 twice:  add hl,hl
         rl e

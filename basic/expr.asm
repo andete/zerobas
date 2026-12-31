@@ -344,7 +344,7 @@ blk_dev:
                 cp      4
                 ret
                 include "basic/math-steps.asm"
-; MS-BASIC's $4AFF, which a disk ROM calls (CALBAS) at the end of FILES, COPY, BLOAD and BSAVE: PTRFIL := 0,
+; MS-BASIC's $4AFF, which a disk ROM calls (CALBAS) at the end of LFILES, COPY, BLOAD and BSAVE: PTRFIL and PRTFLG := 0,
 ; A = 0, Z, NC, nothing else changed (measured: evidence/xdiskentries_regs.out).
 ; text_line: the text at HL, up to its 0, and a new line. Not as a string: no H.FRET
 text_line:
@@ -354,13 +354,12 @@ text_line:
                 jp      z,print_crlf
                 rst     $18
                 jr      text_line
-                ds      $4AFF - 4 - $, $00
+                ds      $4AFF - $, $00
 ; out_scr -- PRINT goes to the screen again, and no file is in use: PRTFLG and PTRFIL := 0. A = 0, the rest kept.
+; The hook still sees both, as on the references.
 out_scr:
-                xor     a
-                ld      (PRTFLG),a
                 call    H_FINP              ; $4AFF
-                jp      out_nofile          ; basic/cload.asm
+                jp      scr_plain           ; basic/cload.asm
 ; two strings: the word that keeps the left one is on the stack
 cl_red_str:
                 call    str_only            ; the right side must be one too

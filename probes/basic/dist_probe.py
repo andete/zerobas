@@ -59,7 +59,7 @@ def main():
         got = list(ex.map(lambda c: one(home, *c), cases))
     for (m, e), (ok, text) in zip(cases, got):
         print("ok  " if ok else "FAIL", m + (" + " + e if e else ""), "" if ok else text)
-    bad = sum(not ok for ok, _ in got) + (machines != (28 if cbios else 32))
+    bad = sum(not ok for ok, _ in got) + (machines != (28 if cbios else 36))
     print(f"dist: {machines} machines, {len(cases)} cases, {'PASS' if not bad else 'FAIL'}")
     return bool(bad)
 

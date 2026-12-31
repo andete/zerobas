@@ -81,10 +81,16 @@ When something wrong stands behind a statement that is complete, BASIC gives `Sy
 
 | | |
 |---|---|
-| `KILL`, `FILES`, `GET #1`, `PUT #1` | nothing was done |
+| `KILL`, `COPY`, `FILES`, `GET #1`, `PUT #1` | nothing was done |
 | `NAME`, `GET #1,n`, `PUT #1,n`, `FILES` with `,L` | it was done |
 
 COPY reads as much as fits in free memory before it makes the new file. So with two diskettes in one drive there are few prompts.
+
+`R` and `S` are options in one place only. In `BLOAD` they stand straight behind the name, in `BSAVE` an `S` can take the place of the third address. Everywhere else they
+are variables, so `BSAVE "A.BIN",R,S` saves from R to S ([bsaveletters.bas](../../probes/basic/answers/bsaveletters.bas), [bloadletters.msx2.bas](../../probes/basic/answers/bloadletters.msx2.bas)).
+
+The record number of `GET` and `PUT` may have a fraction. The part of it below a multiple of 65536 is made a whole number as an address is: 1.9 is 1, 40000.1 is 40001 and 65535.1 is 0
+([record_round.bas](../../probes/basic/answers/record_round.bas)). A record behind 4 GB gives `Input past end` in GET and `Disk full` in PUT.
 
 BLOAD of a file that ends inside its 7-byte header gives `Input past end`, and so does one with a header and nothing behind it. When some of the bytes are missing, those that are
 there are loaded and there is no error. Into video memory (`,S`) a header with nothing behind it is no error either.
@@ -120,4 +126,9 @@ One hook gets other registers from MS-BASIC 1 than from 2.0 and later. Ours hand
 - On a machine with a driver of another make, FORMAT's menu and some error numbers are the driver's.
 - `CALL KANJI` is not in this ROM. zerobas has a ROM of its own for it.
 - On a disk whose boot sector cannot be read, 2.20 answers `DSKI$` and `DSKO$` with `Disk I/O error` for every sector. Ours reads and writes the other sectors, which helps to save such a disk.
+- With records of 63 bytes or more and a record number above 16777216, 2.20 gives error 60 or 5. Ours gives `Input past end` or `Disk full`, as both do for shorter records.
+- 2.20 takes the first bytes of two-byte characters in a name from the table at `$F30F`, also when a program fills it on a machine that is not Japanese. Ours looks at the
+  machine's country only.
+- In a file's block (`VARPTR(#n)`) the last character read (+3) and the place in the buffer (+6) can differ after OPEN for INPUT and APPEND: 2.20 puts the end of a file against
+  the end of the buffer. `BLOAD`, `BSAVE` and `SAVE` use the buffer of file 0 on ours and leave it alone on 2.20.
 - After an `OPEN` for APPEND that met a bad sector, `PRINT #` gives `File not open`: the channel is closed. On 2.20 it gives `Bad file number`.

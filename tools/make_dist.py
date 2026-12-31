@@ -51,8 +51,8 @@ the `share` folder already there. Then choose a machine in openMSX:
   zerobas_MSXTR_JP        an MSX turbo R   (4.0)
 
 The end of the name is the country: _EU Europe (50 Hz), _JP Japan, _BR Brazil, none
-international (60 Hz). Every generation has all four. With _DISK behind it the
-machine has a disk drive, an MSX2 has two: insert a disk image as drive A; test720.dsk in this
+international (60 Hz). Every generation has all four. MSX1 and MSX2 also have _AR,
+an Arabic machine. With _DISK behind it the machine has a disk drive, an MSX2 has two: insert a disk image as drive A; test720.dsk in this
 archive has a few files on it. From a terminal:
 
   openmsx -machine zerobas_MSX2_EU_DISK -diska test720.dsk
@@ -146,7 +146,7 @@ def selftest() -> int:
         print(f"{'PASS' if cond else 'FAIL'}  {name}")
         ok = ok and bool(cond)
     ms = machines()
-    arm("D1 four generations, four countries, without and with a disk drive", len(ms) == 32)
+    arm("D1 four generations with four countries, and Arabic for MSX1 and MSX2, without and with a disk drive", len(ms) == 36)
     done = {n: relative(x) for n, x in {**ms, **extensions()}.items()}
     arm("D2 no file names a path outside its own folder",
         all(re.findall(r"<filename>(?!zerobas/[^/<]+\.rom<)", x) == [] and ROOT not in x for x, _ in done.values()))
