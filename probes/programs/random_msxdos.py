@@ -70,34 +70,45 @@ def gen(seed, n=12):
 
 
 def files(img):
-    """the disk: name -> [size, attribute, checksum]; the free clusters; whether both FATs agree"""
+    """the disk: name -> [size, attribute, checksum], a directory's files with its name before them; the free clusters; whether both FATs agree"""
     fat, found = img[512:512 * 4], {}
 
     def link(q):
         return (fat[q * 3 // 2] | fat[q * 3 // 2 + 1] << 8) >> (4 if q & 1 else 0) & 0xFFF
-    for i in range(112):
-        d = img[7 * 512 + i * 32:7 * 512 + i * 32 + 32]
-        if d[0] == 0:
-            break
-        if d[0] == 0xE5 or d[11] & 8:
-            continue
-        q, size = struct.unpack("<HI", d[26:32])
+
+    def chain(q):
         data, steps = b"", 0
-        while 2 <= q < 0xFF0 and len(data) < size and steps < 720:
+        while 2 <= q < 0xFF0 and steps < 720:
             at = (14 + (q - 2) * 2) * 512
             data, q, steps = data + img[at:at + 1024], link(q), steps + 1
-        found[d[:11].decode("latin-1")] = [size, d[11], hashlib.md5(data[:size]).hexdigest()[:8] if len(data) >= size else "broken chain"]
+        return data
+
+    def directory(entries, path, depth):
+        for i in range(0, len(entries), 32):
+            d = entries[i:i + 32]
+            if d[0] == 0:
+                break
+            if d[0] == 0xE5:
+                continue
+            name, (q, size) = path + d[:11].decode("latin-1"), struct.unpack("<HI", d[26:32])
+            data = chain(q)
+            found[name] = [size, d[11], "" if d[11] & 0x18 else hashlib.md5(data[:size]).hexdigest()[:8] if len(data) >= size else "broken chain"]
+            if d[11] & 0x10 and d[0] != 0x2E and depth < 6:
+                directory(data, name + "/", depth + 1)
+    directory(img[7 * 512:14 * 512], "", 0)
     return [found, sum(1 for q in range(2, 715) if not link(q)), img[512:512 * 4] == img[512 * 4:512 * 7]]
+
+
+def clean(screen):
+    """a screen as one text, without dates, times and rows of blanks"""
+    t = re.sub(r"\d?\d[-/]\d\d[-/]\d\d(\d\d)?|\d?\d:\d\d[ap]?", "#", "\n".join(row.rstrip() for row in screen))
+    return re.sub(r" +", " ", t).strip("\n")
 
 
 def run(job):
     seed, machine = job
     s = msxrun.session(machine, ["", "MODE 37"] + gen(seed), disks={"a": msxrun.disk(dict(FILES), base=DISK)}, limit=110, silent=5)
-    screens = []
-    for x in s.screens[2:]:
-        t = re.sub(r"\d?\d[-/]\d\d[-/]\d\d(\d\d)?|\d?\d:\d\d[ap]?", "#", "\n".join(row.rstrip() for row in x))
-        screens.append(re.sub(r" +", " ", t).strip("\n"))
-    return [screens, files(s.disks["a"])]
+    return [[clean(x) for x in s.screens[2:]], files(s.disks["a"])]
 
 
 def answers(seeds, machines):
@@ -107,7 +118,7 @@ def answers(seeds, machines):
     return {s: {m: got[i * len(machines) + j] for j, m in enumerate(machines)} for i, s in enumerate(seeds)}
 
 
-def compare(want, got):
+def compare(want, got, gen=gen):
     bad = 0
     for seed, ours in got.items():
         refs, lines = list(want[seed].values()), gen(seed)

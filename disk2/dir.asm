@@ -811,7 +811,9 @@ rename: call entcopy
         ld hl,pat
         ld a,(hl)
         cp '.'
-        jr z,rn_bad
+        ld a,E_DOT              ; . or .., nothing else comes this far
+        scf
+        ret z
         call legal
         jr c,rn_bad
         ld a,ANYFILE

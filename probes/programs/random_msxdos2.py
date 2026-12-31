@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+# CLEAN-ROOM: command lines of our own go in, the screens and the disk come out (probes/lib/msxrun.py); nothing of a ROM or of a DOS file is read.
+"""Random MSX-DOS 2 commands: our MSX-DOS 2 ROM against kernel 2.20's cartridge, screen by screen, and the disk at the end.
+
+    python3 probes/programs/random_msxdos2.py --check                ours against the recorded answers
+    python3 probes/programs/random_msxdos2.py --hunt FIRST-LAST      new sessions, 2.20 and ours side by side; shows what differs
+    python3 probes/programs/random_msxdos2.py --record FIRST-LAST    run 2.20 and write probes/programs/random_basic/typed/msxdos2.json
+
+As random_msxdos.py, with directories, attributes, MOVE, CONCAT, paths, volume names and the environment. The two system files are zerobas-dos's, from its
+build/ ($ZEROBAS_DOS or ~/projects/zerobas-dos)."""
+import json
+import os
+import random
+import re
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..", "..")
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "lib"), os.path.join(HERE, "..", "disk")]
+import msxrun  # noqa: E402
+import random_msxdos as base  # noqa: E402
+from disk_probe_bdos import fat12_add  # noqa: E402
+
+SYSTEM = os.path.join(os.environ.get("ZEROBAS_DOS") or os.path.expanduser("~/projects/zerobas-dos"), "build")
+ANSWERS = os.path.join(HERE, "random_basic", "typed", "msxdos2.json")
+REFS = ["Philips_NMS_8250+msxdos2"]
+OURS = ["Philips_NMS_8250+zerobas-dos2", "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk"]
+SETUP = ["MD SUB", "COPY A.TXT SUB\\S1.TXT", "COPY AA.DAT SUB\\S2.DAT", "MD SUB\\DEEP", "COPY B.TXT SUB\\DEEP\\X.Y"]
+NAMES = base.NAMES + ["SUB\\S1.TXT", "SUB\\S2.DAT", "SUB", "NEWD", "SUB\\DEEP\\X.Y"]
+ODD = r"""*.*|*.TXT|?.TXT|A*.*|*|A?.*|..|.|\|\SUB|..\A.TXT|SUB\|SUB\..|SUB\*.*|.\B.TXT|NONE\A|VERYLONGNAME.TXT|A B|NUL|SUB\NUL|A:|A:SUB|A:\|"A.TXT"|A.TXT\X|\\A|SUB\..\A.TXT|?UL.TXT""".split("|")
+KINDS = [(4, ["DIR", "DIR %s", "DIR %s /W", "DIR %s /H", "DIR /P %s", "DIR %s + %s"]),
+         (4, ["COPY %s %s", "COPY %s %s", "COPY %s + %s %s", "COPY %s", "COPY %s %s /T", "COPY /H %s %s", "CONCAT %s %s", "CONCAT %s + %s NEW.TXT"]),
+         (3, ["REN %s %s", "RENAME %s %s", "REN %s", "MOVE %s %s", "MOVE %s", "RNDIR %s %s", "MVDIR %s %s"]),
+         (2, ["DEL %s", "ERASE %s", "DEL %s /H", "ERA %s"]), (2, ["TYPE %s", "TYPE %s /H", "TYPE /B %s", "TYPE %s + %s"]),
+         (5, ["CD %s", "CD", "CD %s", "CHDIR %s", "MD %s", "MKDIR %s", "RD %s", "RMDIR %s", "CD \\", "CD .."]),
+         (3, ["ATTRIB +R %s", "ATTRIB -R %s", "ATTRIB +H %s", "ATTRIB -H %s", "ATTRIB +H+R %s", "ATDIR +H %s", "ATDIR -H %s", "ATTRIB %s"]),
+         (3, ["E", "E x y", "VERIFY", "VERIFY ON", "SET X=1", "SET X", "SET X=", "ECHO hi", "PATH", "PATH SUB", "XYZ", "VOL", "VOL A:", "VOL A:TEST", "REM x", "C:",
+              "BUFFERS", "ASSIGN", "CLS", "X.Y", "SUB\\S1"])]
+
+
+def gen(seed, n=14):
+    r = random.Random(seed * 15485863)
+    c, out = r.choice, []
+    while len(out) < n:
+        line = c(r.choices([k[1] for k in KINDS], [k[0] for k in KINDS])[0])
+        line = line % tuple(c(NAMES) if r.random() < .65 else c(ODD) for _ in range(line.count("%s")))
+        # REN to . or ..: 2.20 has two errors for it, one or the other from file to file. MD with a wildcard: it takes letters of what was found before
+        if re.search(r"^(COPY|TYPE|MOVE).*NUL|^(REN|RENAME|RNDIR) \S+ \.\.?$|^(MD|MKDIR).*[*?]", line):
+            continue
+        out.append(line)
+        if re.match(r"(DEL|ERASE|ERA) .*(\*|SUB$|\\$|\.$|A:)", line):
+            out.append(c(["Y", "N"]))           # the answer to `Erase all files`; without the question a command of its own
+    return out
+
+
+def disk():
+    img = bytearray(open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb").read())
+    for f in ("MSXDOS2.SYS", "COMMAND2.COM"):
+        fat12_add(img, *f.split("."), open(os.path.join(SYSTEM, f), "rb").read())
+    for k, v in base.FILES.items():
+        name, _, ext = k.partition(".")
+        fat12_add(img, name, ext, v)
+    return bytes(img)
+
+
+def run(job):
+    seed, machine = job
+    s = msxrun.session(machine, [""] + SETUP + gen(seed), disks={"a": disk()}, limit=170, silent=8)
+    return [[base.clean(x) for x in s.screens[len(SETUP) + 1:]], base.files(s.disks["a"])]
+
+
+def answers(seeds, machines):
+    with ProcessPoolExecutor(8) as ex:
+        got = list(ex.map(run, [(s, m) for s in seeds for m in machines]))
+    return {s: {m: got[i * len(machines) + j] for j, m in enumerate(machines)} for i, s in enumerate(seeds)}
+
+
+def main(argv):
+    if not os.path.exists(os.path.join(SYSTEM, "COMMAND2.COM")):
+        print(f"random_msxdos2: no COMMAND2.COM in {SYSTEM}")
+        return 2
+    if argv[:1] == ["--check"]:
+        want = {int(k): v for k, v in json.load(open(ANSWERS)).items()}
+        return base.compare(want, answers(list(want), OURS[1:]), gen)
+    if len(argv) != 2 or argv[0] not in ("--hunt", "--record"):
+        print(__doc__)
+        return 2
+    a, b = (int(x) for x in argv[1].split("-"))
+    got = answers(list(range(a, b + 1)), REFS + OURS)
+    want = {s: {m: got[s][m] for m in REFS} for s in got}
+    if argv[0] == "--record":
+        json.dump(want, open(ANSWERS, "w"), indent=0)
+    return base.compare(want, {s: {m: got[s][m] for m in OURS} for s in got}, gen)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -209,6 +209,8 @@ dos2-check-basic-zb: $(DOS2_ROM)
 dos2-check-zb: $(DOS2_ROM) machines
 	python3 probes/dos2/dos2calls.py --sets --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
 	python3 probes/dos2/dos2fmt.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
+	python3 evidence/dos2pages_probe.py --check
+	python3 probes/programs/random_msxdos2.py --check
 # two more disk ROMs behind the kernel's
 dos2-check-startdrive: $(DOS2_ROM)
 	python3 probes/dos2/dos2startdrive.py --rom $(DOS2_ROM)

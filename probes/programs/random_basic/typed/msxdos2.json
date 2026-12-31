@@ -1,0 +1,940 @@
+{
+"1": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)?",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>",
+" A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>",
+" A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>",
+" Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>",
+" A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>",
+" A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>TYPE SUB\\S1.TXT /H\n file a\n line 2\n\n A>",
+" A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>TYPE SUB\\S1.TXT /H\n file a\n line 2\n\n A>RMDIR A.TXT\n\n *** Directory not found\n A>",
+" A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>TYPE SUB\\S1.TXT /H\n file a\n line 2\n\n A>RMDIR A.TXT\n\n *** Directory not found\n A>CONCAT AA.DAT A.TXT\n\n *** File not found\n A>",
+" A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>TYPE SUB\\S1.TXT /H\n file a\n line 2\n\n A>RMDIR A.TXT\n\n *** Directory not found\n A>CONCAT AA.DAT A.TXT\n\n *** File not found\n A>ATDIR -H SUB\\S1.TXT\n\n *** Directory not found\n A>"
+],
+[
+{
+"SUB        ": [
+0,
+16,
+""
+],
+"SUB        /.          ": [
+0,
+16,
+""
+],
+"SUB        /..         ": [
+0,
+16,
+""
+],
+"SUB        /S1      TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"SUB        /S2      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        /DEEP       ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /.          ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /..         ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /X       Y  ": [
+8,
+32,
+"82f5824f"
+]
+},
+708,
+true
+]
+]
+},
+"2": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>PATH SUB\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>PATH SUB\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>PATH SUB\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>PATH SUB\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>PATH SUB\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>COPY NEW.TXT + VERYLONGNAME.TXT NEW\n .TXT\n\n *** File not found\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>PATH SUB\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>COPY NEW.TXT + VERYLONGNAME.TXT NEW\n .TXT\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n *** Directory not found\n A>",
+" A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>PATH SUB\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>COPY NEW.TXT + VERYLONGNAME.TXT NEW\n .TXT\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n *** Directory not found\n A>CD A:\n A:\\\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>PATH SUB\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>COPY NEW.TXT + VERYLONGNAME.TXT NEW\n .TXT\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n *** Directory not found\n A>CD A:\n A:\\\n A>MOVE SUB E.BAT\n S1.TXT -- Directory not found\n S2.DAT -- Directory not found\n A>",
+" A>DIR \\\\A /H\n\n *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>COPY NEW.TXT + VERYLONGNAME.TXT NEW\n .TXT\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n *** Directory not found\n A>CD A:\n A:\\\n A>MOVE SUB E.BAT\n S1.TXT -- Directory not found\n S2.DAT -- Directory not found\n A>MOVE D.X AA.DAT\n D.X -- Directory not found\n A>",
+" *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>COPY NEW.TXT + VERYLONGNAME.TXT NEW\n .TXT\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n *** Directory not found\n A>CD A:\n A:\\\n A>MOVE SUB E.BAT\n S1.TXT -- Directory not found\n S2.DAT -- Directory not found\n A>MOVE D.X AA.DAT\n D.X -- Directory not found\n A>CD\n A:\\\n A>",
+" *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>COPY NEW.TXT + VERYLONGNAME.TXT NEW\n .TXT\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n *** Directory not found\n A>CD A:\n A:\\\n A>MOVE SUB E.BAT\n S1.TXT -- Directory not found\n S2.DAT -- Directory not found\n A>MOVE D.X AA.DAT\n D.X -- Directory not found\n A>CD\n A:\\\n A>VERIFY\n VERIFY=OFF\n A>",
+" A>TYPE NEWD\n\n *** File not found\n A>COPY NEW.TXT + VERYLONGNAME.TXT NEW\n .TXT\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n *** Directory not found\n A>CD A:\n A:\\\n A>MOVE SUB E.BAT\n S1.TXT -- Directory not found\n S2.DAT -- Directory not found\n A>MOVE D.X AA.DAT\n D.X -- Directory not found\n A>CD\n A:\\\n A>VERIFY\n VERIFY=OFF\n A>VOL\n Volume in drive A: has no name\n A>",
+" *** File not found\n A>COPY NEW.TXT + VERYLONGNAME.TXT NEW\n .TXT\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n *** Directory not found\n A>CD A:\n A:\\\n A>MOVE SUB E.BAT\n S1.TXT -- Directory not found\n S2.DAT -- Directory not found\n A>MOVE D.X AA.DAT\n D.X -- Directory not found\n A>CD\n A:\\\n A>VERIFY\n VERIFY=OFF\n A>VOL\n Volume in drive A: has no name\n A>VOL A:\n Volume in drive A: has no name\n A>",
+" A>COPY NEW.TXT + VERYLONGNAME.TXT NEW\n .TXT\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n *** Directory not found\n A>CD A:\n A:\\\n A>MOVE SUB E.BAT\n S1.TXT -- Directory not found\n S2.DAT -- Directory not found\n A>MOVE D.X AA.DAT\n D.X -- Directory not found\n A>CD\n A:\\\n A>VERIFY\n VERIFY=OFF\n A>VOL\n Volume in drive A: has no name\n A>VOL A:\n Volume in drive A: has no name\n A>ATTRIB -R B.TXT\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        ": [
+0,
+16,
+""
+],
+"SUB        /.          ": [
+0,
+16,
+""
+],
+"SUB        /..         ": [
+0,
+16,
+""
+],
+"SUB        /S1      TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"SUB        /S2      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        /DEEP       ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /.          ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /..         ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /X       Y  ": [
+8,
+32,
+"82f5824f"
+]
+},
+684,
+true
+]
+]
+},
+"3": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL A.TXT /H\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL A.TXT /H\n A>CONCAT .. + C NEW.TXT\n\n *** Invalid pathname\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL A.TXT /H\n A>CONCAT .. + C NEW.TXT\n\n *** Invalid pathname\n A>RENAME NONE\\A *\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL A.TXT /H\n A>CONCAT .. + C NEW.TXT\n\n *** Invalid pathname\n A>RENAME NONE\\A *\n\n *** Directory not found\n A>TYPE SUB\\..\\A.TXT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL A.TXT /H\n A>CONCAT .. + C NEW.TXT\n\n *** Invalid pathname\n A>RENAME NONE\\A *\n\n *** Directory not found\n A>TYPE SUB\\..\\A.TXT\n\n *** File not found\n A>CHDIR B.TXT\n\n *** Directory not found\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL A.TXT /H\n A>CONCAT .. + C NEW.TXT\n\n *** Invalid pathname\n A>RENAME NONE\\A *\n\n *** Directory not found\n A>TYPE SUB\\..\\A.TXT\n\n *** File not found\n A>CHDIR B.TXT\n\n *** Directory not found\n A>COPY NEWD A B\n\n *** Invalid pathname\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR /P A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>",
+" 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR /P A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>RENAME C D.X\n C -- Duplicate filename\n A>",
+" 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR /P A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>RENAME C D.X\n C -- Duplicate filename\n A>DIR SUB\\*.* /W\n Volume in drive A: has no name\n Directory of A:\\SUB\n\n S1 .TXT S2 .DAT\n 1K in 2 files 685K free\n A>",
+" 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR /P A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>RENAME C D.X\n C -- Duplicate filename\n A>DIR SUB\\*.* /W\n Volume in drive A: has no name\n Directory of A:\\SUB\n\n S1 .TXT S2 .DAT\n 1K in 2 files 685K free\n A>COPY AA.DAT ?.TXT /T\n A>",
+" 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR /P A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>RENAME C D.X\n C -- Duplicate filename\n A>DIR SUB\\*.* /W\n Volume in drive A: has no name\n Directory of A:\\SUB\n\n S1 .TXT S2 .DAT\n 1K in 2 files 685K free\n A>COPY AA.DAT ?.TXT /T\n A>MKDIR \\\\A\n\n *** Invalid pathname\n A>",
+" 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR /P A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>RENAME C D.X\n C -- Duplicate filename\n A>DIR SUB\\*.* /W\n Volume in drive A: has no name\n Directory of A:\\SUB\n\n S1 .TXT S2 .DAT\n 1K in 2 files 685K free\n A>COPY AA.DAT ?.TXT /T\n A>MKDIR \\\\A\n\n *** Invalid pathname\n A>ATTRIB -H AA.DAT\n A>",
+" 0069 long line of the file\n\n A>DIR /P A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>RENAME C D.X\n C -- Duplicate filename\n A>DIR SUB\\*.* /W\n Volume in drive A: has no name\n Directory of A:\\SUB\n\n S1 .TXT S2 .DAT\n 1K in 2 files 685K free\n A>COPY AA.DAT ?.TXT /T\n A>MKDIR \\\\A\n\n *** Invalid pathname\n A>ATTRIB -H AA.DAT\n A>CONCAT F.TXT + *.TXT NEW.TXT\n\n *** File not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+1024,
+32,
+"d47b127b"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        ": [
+0,
+16,
+""
+],
+"SUB        /.          ": [
+0,
+16,
+""
+],
+"SUB        /..         ": [
+0,
+16,
+""
+],
+"SUB        /S1      TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"SUB        /S2      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        /DEEP       ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /.          ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /..         ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /X       Y  ": [
+8,
+32,
+"82f5824f"
+]
+},
+684,
+true
+]
+]
+},
+"4": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RMDIR F.TXT\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RMDIR F.TXT\n\n *** Directory not found\n A>COPY AA.DAT + SUB\\ ..\n AA.DAT -- Invalid pathname\n S1.TXT -- Invalid pathname\n S2.DAT -- Invalid pathname\n 0 files copied\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RMDIR F.TXT\n\n *** Directory not found\n A>COPY AA.DAT + SUB\\ ..\n AA.DAT -- Invalid pathname\n S1.TXT -- Invalid pathname\n S2.DAT -- Invalid pathname\n 0 files copied\n A>TYPE A B /H\n\n *** Too many parameters\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RMDIR F.TXT\n\n *** Directory not found\n A>COPY AA.DAT + SUB\\ ..\n AA.DAT -- Invalid pathname\n S1.TXT -- Invalid pathname\n S2.DAT -- Invalid pathname\n 0 files copied\n A>TYPE A B /H\n\n *** Too many parameters\n A>REN AB.TXT\n\n *** Missing parameter\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RMDIR F.TXT\n\n *** Directory not found\n A>COPY AA.DAT + SUB\\ ..\n AA.DAT -- Invalid pathname\n S1.TXT -- Invalid pathname\n S2.DAT -- Invalid pathname\n 0 files copied\n A>TYPE A B /H\n\n *** Too many parameters\n A>REN AB.TXT\n\n *** Missing parameter\n A>ATTRIB +H+R F.TXT\n\n *** File not found\n A>",
+" A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RMDIR F.TXT\n\n *** Directory not found\n A>COPY AA.DAT + SUB\\ ..\n AA.DAT -- Invalid pathname\n S1.TXT -- Invalid pathname\n S2.DAT -- Invalid pathname\n 0 files copied\n A>TYPE A B /H\n\n *** Too many parameters\n A>REN AB.TXT\n\n *** Missing parameter\n A>ATTRIB +H+R F.TXT\n\n *** File not found\n A>COPY NEW.TXT\n\n *** File not found\n A>",
+" A>RMDIR F.TXT\n\n *** Directory not found\n A>COPY AA.DAT + SUB\\ ..\n AA.DAT -- Invalid pathname\n S1.TXT -- Invalid pathname\n S2.DAT -- Invalid pathname\n 0 files copied\n A>TYPE A B /H\n\n *** Too many parameters\n A>REN AB.TXT\n\n *** Missing parameter\n A>ATTRIB +H+R F.TXT\n\n *** File not found\n A>COPY NEW.TXT\n\n *** File not found\n A>ATTRIB SUB\\S1.TXT\n\n *** Missing parameter\n A>",
+" S2.DAT -- Invalid pathname\n 0 files copied\n A>TYPE A B /H\n\n *** Too many parameters\n A>REN AB.TXT\n\n *** Missing parameter\n A>ATTRIB +H+R F.TXT\n\n *** File not found\n A>COPY NEW.TXT\n\n *** File not found\n A>ATTRIB SUB\\S1.TXT\n\n *** Missing parameter\n A>DIR E.BAT /W\n Volume in drive A: has no name\n Directory of A:\\\n\n E .BAT\n 38 bytes in 1 file 684K free\n A>",
+" A>REN AB.TXT\n\n *** Missing parameter\n A>ATTRIB +H+R F.TXT\n\n *** File not found\n A>COPY NEW.TXT\n\n *** File not found\n A>ATTRIB SUB\\S1.TXT\n\n *** Missing parameter\n A>DIR E.BAT /W\n Volume in drive A: has no name\n Directory of A:\\\n\n E .BAT\n 38 bytes in 1 file 684K free\n A>DIR SUB\\NUL /H\n Volume in drive A: has no name\n Directory of A:\\SUB\n\n 0 bytes in 0 files 684K free\n A>",
+" A>ATTRIB +H+R F.TXT\n\n *** File not found\n A>COPY NEW.TXT\n\n *** File not found\n A>ATTRIB SUB\\S1.TXT\n\n *** Missing parameter\n A>DIR E.BAT /W\n Volume in drive A: has no name\n Directory of A:\\\n\n E .BAT\n 38 bytes in 1 file 684K free\n A>DIR SUB\\NUL /H\n Volume in drive A: has no name\n Directory of A:\\SUB\n\n 0 bytes in 0 files 684K free\n A>COPY /H F.TXT .\n\n *** File not found\n A>",
+" A>COPY NEW.TXT\n\n *** File not found\n A>ATTRIB SUB\\S1.TXT\n\n *** Missing parameter\n A>DIR E.BAT /W\n Volume in drive A: has no name\n Directory of A:\\\n\n E .BAT\n 38 bytes in 1 file 684K free\n A>DIR SUB\\NUL /H\n Volume in drive A: has no name\n Directory of A:\\SUB\n\n 0 bytes in 0 files 684K free\n A>COPY /H F.TXT .\n\n *** File not found\n A>RNDIR .. AA.DAT\n\n *** Invalid pathname\n A>",
+" 0 bytes in 0 files 684K free\n A>COPY /H F.TXT .\n\n *** File not found\n A>RNDIR .. AA.DAT\n\n *** Invalid pathname\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n SUB <dir> #\n 17K in 11 files 684K free\n A>",
+" *** File not found\n A>RNDIR .. AA.DAT\n\n *** Invalid pathname\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n SUB <dir> #\n 17K in 11 files 684K free\n A>ATDIR +H SUB\\NUL\n\n *** Directory not found\n A>",
+" *** Invalid pathname\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n SUB <dir> #\n 17K in 11 files 684K free\n A>ATDIR +H SUB\\NUL\n\n *** Directory not found\n A>VOL A:\n Volume in drive A: has no name\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        ": [
+0,
+16,
+""
+],
+"SUB        /.          ": [
+0,
+16,
+""
+],
+"SUB        /..         ": [
+0,
+16,
+""
+],
+"SUB        /S1      TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"SUB        /S2      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        /DEEP       ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /.          ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /..         ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /X       Y  ": [
+8,
+32,
+"82f5824f"
+]
+},
+684,
+true
+]
+]
+},
+"5": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>SUB\\S1\n\n *** Unrecognized command\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>SUB\\S1\n\n *** Unrecognized command\n A>CHDIR D.X\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>SUB\\S1\n\n *** Unrecognized command\n A>CHDIR D.X\n\n *** Directory not found\n A>DIR . /W\n Volume in drive A: has no name\n Directory of A:\\\n\n C\n 7 bytes in 1 file 684K free\n A>",
+" A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>SUB\\S1\n\n *** Unrecognized command\n A>CHDIR D.X\n\n *** Directory not found\n A>DIR . /W\n Volume in drive A: has no name\n Directory of A:\\\n\n C\n 7 bytes in 1 file 684K free\n A>DIR A?.*\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>SUB\\S1\n\n *** Unrecognized command\n A>CHDIR D.X\n\n *** Directory not found\n A>DIR . /W\n Volume in drive A: has no name\n Directory of A:\\\n\n C\n 7 bytes in 1 file 684K free\n A>DIR A?.*\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n A>REN AB.TXT SUB\n AB.TXT -- Duplicate filename\n A>",
+" A>SUB\\S1\n\n *** Unrecognized command\n A>CHDIR D.X\n\n *** Directory not found\n A>DIR . /W\n Volume in drive A: has no name\n Directory of A:\\\n\n C\n 7 bytes in 1 file 684K free\n A>DIR A?.*\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n A>REN AB.TXT SUB\n AB.TXT -- Duplicate filename\n A>ATTRIB +H D.X\n A>",
+" A>CHDIR D.X\n\n *** Directory not found\n A>DIR . /W\n Volume in drive A: has no name\n Directory of A:\\\n\n C\n 7 bytes in 1 file 684K free\n A>DIR A?.*\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n A>REN AB.TXT SUB\n AB.TXT -- Duplicate filename\n A>ATTRIB +H D.X\n A>CD SUB\\..\\A.TXT\n\n *** Directory not found\n A>",
+" A>DIR . /W\n Volume in drive A: has no name\n Directory of A:\\\n\n C\n 7 bytes in 1 file 684K free\n A>DIR A?.*\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n A>REN AB.TXT SUB\n AB.TXT -- Duplicate filename\n A>ATTRIB +H D.X\n A>CD SUB\\..\\A.TXT\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>",
+" Volume in drive A: has no name\n Directory of A:\\\n\n C\n 7 bytes in 1 file 684K free\n A>DIR A?.*\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n A>REN AB.TXT SUB\n AB.TXT -- Duplicate filename\n A>ATTRIB +H D.X\n A>CD SUB\\..\\A.TXT\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>COPY AA.DAT NEWD\n A>",
+" C\n 7 bytes in 1 file 684K free\n A>DIR A?.*\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n A>REN AB.TXT SUB\n AB.TXT -- Duplicate filename\n A>ATTRIB +H D.X\n A>CD SUB\\..\\A.TXT\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>COPY AA.DAT NEWD\n A>ATTRIB +R D.X\n\n *** File not found\n A>",
+" 7 bytes in 1 file 684K free\n A>DIR A?.*\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n A>REN AB.TXT SUB\n AB.TXT -- Duplicate filename\n A>ATTRIB +H D.X\n A>CD SUB\\..\\A.TXT\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>COPY AA.DAT NEWD\n A>ATTRIB +R D.X\n\n *** File not found\n A>DEL SUB\\ /H\n Erase all files (Y/N)?",
+" A>DIR A?.*\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n A>REN AB.TXT SUB\n AB.TXT -- Duplicate filename\n A>ATTRIB +H D.X\n A>CD SUB\\..\\A.TXT\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>COPY AA.DAT NEWD\n A>ATTRIB +R D.X\n\n *** File not found\n A>DEL SUB\\ /H\n Erase all files (Y/N)? C\n Erase all files (Y/N)?",
+" Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n A>REN AB.TXT SUB\n AB.TXT -- Duplicate filename\n A>ATTRIB +H D.X\n A>CD SUB\\..\\A.TXT\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>COPY AA.DAT NEWD\n A>ATTRIB +R D.X\n\n *** File not found\n A>DEL SUB\\ /H\n Erase all files (Y/N)? C\n Erase all files (Y/N)? C\n Erase all files (Y/N)?",
+" Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n A>REN AB.TXT SUB\n AB.TXT -- Duplicate filename\n A>ATTRIB +H D.X\n A>CD SUB\\..\\A.TXT\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>COPY AA.DAT NEWD\n A>ATTRIB +R D.X\n\n *** File not found\n A>DEL SUB\\ /H\n Erase all files (Y/N)? C\n Erase all files (Y/N)? C\n Erase all files (Y/N)? C\n Erase all files (Y/N)?"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+34,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        ": [
+0,
+16,
+""
+],
+"SUB        /.          ": [
+0,
+16,
+""
+],
+"SUB        /..         ": [
+0,
+16,
+""
+],
+"SUB        /S1      TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"SUB        /S2      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        /DEEP       ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /.          ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /..         ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /X       Y  ": [
+8,
+32,
+"82f5824f"
+],
+"NEWD       ": [
+1024,
+32,
+"d47b127b"
+]
+},
+683,
+true
+]
+]
+},
+"6": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>DIR NONE\\A + A.TXT\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>DIR NONE\\A + A.TXT\n\n *** Directory not found\n A>MOVE NONE\\A\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>DIR NONE\\A + A.TXT\n\n *** Directory not found\n A>MOVE NONE\\A\n\n *** Directory not found\n A>RNDIR \\\\A AB.TXT\n\n *** Invalid pathname\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>DIR NONE\\A + A.TXT\n\n *** Directory not found\n A>MOVE NONE\\A\n\n *** Directory not found\n A>RNDIR \\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n *** File not found\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>DIR NONE\\A + A.TXT\n\n *** Directory not found\n A>MOVE NONE\\A\n\n *** Directory not found\n A>RNDIR \\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>DIR NONE\\A + A.TXT\n\n *** Directory not found\n A>MOVE NONE\\A\n\n *** Directory not found\n A>RNDIR \\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>",
+" A>CD \\\n A>DIR NONE\\A + A.TXT\n\n *** Directory not found\n A>MOVE NONE\\A\n\n *** Directory not found\n A>RNDIR \\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>E x y\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 683K free\n no type\n A>",
+" *** Directory not found\n A>MOVE NONE\\A\n\n *** Directory not found\n A>RNDIR \\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>E x y\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 683K free\n no type\n A>REN ?.TXT\n\n *** Missing parameter\n A>",
+" *** Directory not found\n A>RNDIR \\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>E x y\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 683K free\n no type\n A>REN ?.TXT\n\n *** Missing parameter\n A>ERASE NONE\\A\n\n *** Directory not found\n A>",
+" A>RNDIR \\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>E x y\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 683K free\n no type\n A>REN ?.TXT\n\n *** Missing parameter\n A>ERASE NONE\\A\n\n *** Directory not found\n A>ATTRIB +H+R SUB\\..\\A.TXT\n A>",
+" *** Invalid pathname\n A>ERA NEW.TXT\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>E x y\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 683K free\n no type\n A>REN ?.TXT\n\n *** Missing parameter\n A>ERASE NONE\\A\n\n *** Directory not found\n A>ATTRIB +H+R SUB\\..\\A.TXT\n A>ATTRIB +R B.TXT\n A>",
+" A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>E x y\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 683K free\n no type\n A>REN ?.TXT\n\n *** Missing parameter\n A>ERASE NONE\\A\n\n *** Directory not found\n A>ATTRIB +H+R SUB\\..\\A.TXT\n A>ATTRIB +R B.TXT\n A>TYPE ?.TXT\n B.TXT\n -----\n file b\n\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n NEW.TXT\n -------\n file b\n\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+35,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+33,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        ": [
+0,
+16,
+""
+],
+"SUB        /.          ": [
+0,
+16,
+""
+],
+"SUB        /..         ": [
+0,
+16,
+""
+],
+"SUB        /S1      TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"SUB        /S2      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        /DEEP       ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /.          ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /..         ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /X       Y  ": [
+8,
+32,
+"82f5824f"
+],
+"NEW     TXT": [
+8,
+32,
+"82f5824f"
+]
+},
+683,
+true
+]
+]
+},
+"7": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME AA.DAT A.TXT\n AA.DAT -- Duplicate filename\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME AA.DAT A.TXT\n AA.DAT -- Duplicate filename\n A>CONCAT B.TXT VERYLONGNAME.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME AA.DAT A.TXT\n AA.DAT -- Duplicate filename\n A>CONCAT B.TXT VERYLONGNAME.TXT\n A>REN AA.DAT\n\n *** Missing parameter\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME AA.DAT A.TXT\n AA.DAT -- Duplicate filename\n A>CONCAT B.TXT VERYLONGNAME.TXT\n A>REN AA.DAT\n\n *** Missing parameter\n A>CD \\\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME AA.DAT A.TXT\n AA.DAT -- Duplicate filename\n A>CONCAT B.TXT VERYLONGNAME.TXT\n A>REN AA.DAT\n\n *** Missing parameter\n A>CD \\\n A>DIR ?UL.TXT + SUB\\S1.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n S1 TXT 17\n 17 bytes in 1 file 683K free\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME AA.DAT A.TXT\n AA.DAT -- Duplicate filename\n A>CONCAT B.TXT VERYLONGNAME.TXT\n A>REN AA.DAT\n\n *** Missing parameter\n A>CD \\\n A>DIR ?UL.TXT + SUB\\S1.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n S1 TXT 17\n 17 bytes in 1 file 683K free\n A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME AA.DAT A.TXT\n AA.DAT -- Duplicate filename\n A>CONCAT B.TXT VERYLONGNAME.TXT\n A>REN AA.DAT\n\n *** Missing parameter\n A>CD \\\n A>DIR ?UL.TXT + SUB\\S1.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n S1 TXT 17\n 17 bytes in 1 file 683K free\n A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>ATTRIB -R C\n A>",
+" A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME AA.DAT A.TXT\n AA.DAT -- Duplicate filename\n A>CONCAT B.TXT VERYLONGNAME.TXT\n A>REN AA.DAT\n\n *** Missing parameter\n A>CD \\\n A>DIR ?UL.TXT + SUB\\S1.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n S1 TXT 17\n 17 bytes in 1 file 683K free\n A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>ATTRIB -R C\n A>COPY *\n C -- File cannot be copied onto itsel\n f\n 0 files copied\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME AA.DAT A.TXT\n AA.DAT -- Duplicate filename\n A>CONCAT B.TXT VERYLONGNAME.TXT\n A>REN AA.DAT\n\n *** Missing parameter\n A>CD \\\n A>DIR ?UL.TXT + SUB\\S1.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n S1 TXT 17\n 17 bytes in 1 file 683K free\n A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>ATTRIB -R C\n A>COPY *\n C -- File cannot be copied onto itsel\n f\n 0 files copied\n A>COPY SUB\\S2.DAT\n A>",
+" A>CONCAT B.TXT VERYLONGNAME.TXT\n A>REN AA.DAT\n\n *** Missing parameter\n A>CD \\\n A>DIR ?UL.TXT + SUB\\S1.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n S1 TXT 17\n 17 bytes in 1 file 683K free\n A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>ATTRIB -R C\n A>COPY *\n C -- File cannot be copied onto itsel\n f\n 0 files copied\n A>COPY SUB\\S2.DAT\n A>ATTRIB SUB\\DEEP\\X.Y\n\n *** Missing parameter\n A>",
+" *** Missing parameter\n A>CD \\\n A>DIR ?UL.TXT + SUB\\S1.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n S1 TXT 17\n 17 bytes in 1 file 683K free\n A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>ATTRIB -R C\n A>COPY *\n C -- File cannot be copied onto itsel\n f\n 0 files copied\n A>COPY SUB\\S2.DAT\n A>ATTRIB SUB\\DEEP\\X.Y\n\n *** Missing parameter\n A>TYPE * + \"A.TXT\"\n\n *** Missing parameter\n A>",
+" S1 TXT 17\n 17 bytes in 1 file 683K free\n A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>ATTRIB -R C\n A>COPY *\n C -- File cannot be copied onto itsel\n f\n 0 files copied\n A>COPY SUB\\S2.DAT\n A>ATTRIB SUB\\DEEP\\X.Y\n\n *** Missing parameter\n A>TYPE * + \"A.TXT\"\n\n *** Missing parameter\n A>DIR LONG.DAT + NEW.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 682K free\n A>",
+" Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 682K free\n A>DIR C + A:\\\n Volume in drive A: has no name\n Directory of A:\\\n\n C 7\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n SUB <dir> #\n VERYLONG TXT 9 #\n S2 DAT 1024\n 18K in 14 files 682K free\n A>",
+" 1K in 1 file 682K free\n A>DIR C + A:\\\n Volume in drive A: has no name\n Directory of A:\\\n\n C 7\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n SUB <dir> #\n VERYLONG TXT 9 #\n S2 DAT 1024\n 18K in 14 files 682K free\n A>COPY .\n\n *** File not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        ": [
+0,
+16,
+""
+],
+"SUB        /.          ": [
+0,
+16,
+""
+],
+"SUB        /..         ": [
+0,
+16,
+""
+],
+"SUB        /S1      TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"SUB        /S2      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        /DEEP       ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /.          ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /..         ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /X       Y  ": [
+8,
+32,
+"82f5824f"
+],
+"VERYLONGTXT": [
+9,
+32,
+"3f9f590e"
+],
+"S2      DAT": [
+1024,
+32,
+"d47b127b"
+]
+},
+682,
+true
+]
+]
+},
+"8": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 684K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 684K free\n A>CONCAT B.TXT + A.TXT\\X NEW.TXT\n B.TXT\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 684K free\n A>CONCAT B.TXT + A.TXT\\X NEW.TXT\n B.TXT\n\n *** Directory not found\n A>DIR NONE\\A /W\n\n *** Directory not found\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 684K free\n A>CONCAT B.TXT + A.TXT\\X NEW.TXT\n B.TXT\n\n *** Directory not found\n A>DIR NONE\\A /W\n\n *** Directory not found\n A>CD *\n\n *** Invalid pathname\n A>",
+" A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 684K free\n A>CONCAT B.TXT + A.TXT\\X NEW.TXT\n B.TXT\n\n *** Directory not found\n A>DIR NONE\\A /W\n\n *** Directory not found\n A>CD *\n\n *** Invalid pathname\n A>ERASE B.TXT\n A>",
+" A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 684K free\n A>CONCAT B.TXT + A.TXT\\X NEW.TXT\n B.TXT\n\n *** Directory not found\n A>DIR NONE\\A /W\n\n *** Directory not found\n A>CD *\n\n *** Invalid pathname\n A>ERASE B.TXT\n A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 684K free\n A>CONCAT B.TXT + A.TXT\\X NEW.TXT\n B.TXT\n\n *** Directory not found\n A>DIR NONE\\A /W\n\n *** Directory not found\n A>CD *\n\n *** Invalid pathname\n A>ERASE B.TXT\n A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>ATDIR -H \\SUB\n A>",
+" LONG DAT 1960\n 1K in 1 file 684K free\n A>CONCAT B.TXT + A.TXT\\X NEW.TXT\n B.TXT\n\n *** Directory not found\n A>DIR NONE\\A /W\n\n *** Directory not found\n A>CD *\n\n *** Invalid pathname\n A>ERASE B.TXT\n A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>ATDIR -H \\SUB\n A>DIR /P ?UL.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>",
+" A>CONCAT B.TXT + A.TXT\\X NEW.TXT\n B.TXT\n\n *** Directory not found\n A>DIR NONE\\A /W\n\n *** Directory not found\n A>CD *\n\n *** Invalid pathname\n A>ERASE B.TXT\n A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>ATDIR -H \\SUB\n A>DIR /P ?UL.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>MKDIR .\\B.TXT\n\n *** Directory not found\n A>",
+" *** Directory not found\n A>DIR NONE\\A /W\n\n *** Directory not found\n A>CD *\n\n *** Invalid pathname\n A>ERASE B.TXT\n A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>ATDIR -H \\SUB\n A>DIR /P ?UL.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>MKDIR .\\B.TXT\n\n *** Directory not found\n A>BUFFERS\n BUFFERS=5\n A>",
+" *** Directory not found\n A>CD *\n\n *** Invalid pathname\n A>ERASE B.TXT\n A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>ATDIR -H \\SUB\n A>DIR /P ?UL.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>MKDIR .\\B.TXT\n\n *** Directory not found\n A>BUFFERS\n BUFFERS=5\n A>CHDIR LONG.DAT\n\n *** Directory not found\n A>",
+" A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>ATDIR -H \\SUB\n A>DIR /P ?UL.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>MKDIR .\\B.TXT\n\n *** Directory not found\n A>BUFFERS\n BUFFERS=5\n A>CHDIR LONG.DAT\n\n *** Directory not found\n A>CONCAT C + *.TXT NEW.TXT\n C\n A.TXT\n NEW.TXT -- Cannot concatenate destina\n tion file\n AB.TXT\n A>",
+" A>ATDIR -H \\SUB\n A>DIR /P ?UL.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 685K free\n A>MKDIR .\\B.TXT\n\n *** Directory not found\n A>BUFFERS\n BUFFERS=5\n A>CHDIR LONG.DAT\n\n *** Directory not found\n A>CONCAT C + *.TXT NEW.TXT\n C\n A.TXT\n NEW.TXT -- Cannot concatenate destina\n tion file\n AB.TXT\n A>CONCAT SUB\\S2.DAT ..\n\n *** File not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"NEW     TXT": [
+24,
+32,
+"56354578"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        ": [
+0,
+16,
+""
+],
+"SUB        /.          ": [
+0,
+16,
+""
+],
+"SUB        /..         ": [
+0,
+16,
+""
+],
+"SUB        /S1      TXT": [
+17,
+35,
+"f9d9e5f0"
+],
+"SUB        /S2      DAT": [
+1024,
+35,
+"d47b127b"
+],
+"SUB        /DEEP       ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /.          ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /..         ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /X       Y  ": [
+8,
+32,
+"82f5824f"
+]
+},
+684,
+true
+]
+]
+}
+}

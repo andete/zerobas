@@ -131,6 +131,8 @@ A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input rea
   program's buffer of 64 bytes. What counts is the path from the root: a short name in a deep directory can be too long.
 - The name counts as it is typed or filled in: in a directory of 53 characters `*` can be searched for, and `*.*` cannot.
 - RENAME does not look at the length of the new path. A directory or file that ends up too deep can be reached again after its directory gets a shorter name.
+- One difference: a `?` in a new name takes the letter from the file information block. When that holds a volume name, 2.20 gives DAh and ours takes the letter.
+- One difference: renaming to `.` or `..` is error CEh on ours. 2.20 gives CEh or DAh, depending on the file.
 - One difference: 2.20 refuses CHDIR to a directory of 63 characters when a `\` follows the name. Ours accepts it.
 
 ### The whole path string
@@ -171,6 +173,11 @@ Evidence: [dos2k_kanji.out](../../evidence/dos2k_kanji.out); `make dos2-check-ka
 | [dates.asm](../dates.asm) | the calls for date and time |
 
 Whole sectors that follow each other on the disk go in one call of the driver; the rest goes through the sector buffers.
+
+A driver lies in page 1. So the kernel puts the program's memory in page 2 for the call, and calls once for each page of 16 KB: a read of 16 KB to
+`$5000` is one call for `$9000`-`$BFFF` and one for `$8000`-`$8FFF`. Without this a driver has to copy every sector for page 1 itself and misses a turn
+of the disk each time. Evidence: [dos2pages_probe.out](../../evidence/dos2pages_probe.out), 2.20's calls. One difference: a sector that lies across two
+pages goes through a buffer on 2.20, and straight to its address on ours.
 
 Evidence: [dos2k_files_220.out](../../evidence/dos2k_files_220.out), sets of calls on a fresh disk each, with an independent check of the disk image after them.
 `make dos2-check` compares ours on the NMS 8250 and the HB-F700P.

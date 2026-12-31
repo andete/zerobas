@@ -186,6 +186,7 @@ The recurring jobs and the library each one uses (all in `probes/lib/`):
 | The same for keys in the screen editor | [`random_keys.py`](../probes/programs/random_keys.py): `python3 probes/programs/random_keys.py --hunt FIRST-LAST` |
 | The same for the text screen of `CALL KANJI` | [`random_kanji.py`](../probes/programs/random_kanji.py): `python3 probes/programs/random_kanji.py --hunt FIRST-LAST` |
 | The same for commands typed in MSX-DOS: the screens and the files on the disk | [`random_msxdos.py`](../probes/programs/random_msxdos.py): `python3 probes/programs/random_msxdos.py --hunt FIRST-LAST` |
+| The same with MSX-DOS 2: directories, attributes, paths | [`random_msxdos2.py`](../probes/programs/random_msxdos2.py): `python3 probes/programs/random_msxdos2.py --hunt FIRST-LAST` |
 | Run typed BASIC lines (direct mode, the line editor), compare | `omsx_repl`, `probe_sides`, `probe_report` |
 | Time a program in emulated time | `omsx_repl`'s `sentinel=` stopwatch and `probe_signal` ([spec-probe-mark.md](spec-probe-mark.md)) |
 | Boot headless and capture machine state or work-area RAM | `omsx_run`, `omsx_repl` |
