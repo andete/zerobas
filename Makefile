@@ -2745,6 +2745,7 @@ random-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u probes/programs/random_keys.py --check
 	python3 -u probes/programs/random_kanji.py --check
 	python3 -u probes/programs/random_msxdos.py --check
+	python3 -u probes/programs/random_msxdosb.py --check
 
 # --- openfile-, filename-, saveerr-, blankname-, dos2names-, dskierr-, seqpos-, diskspeed-acceptance: KILL, NAME and COPY of an open file, what a file's name becomes, SAVE that fails (the file is closed again), a name that
 # starts with a blank, names under the MSX-DOS 2 kernel, DSKI$ / DSKO$ on a protected, a damaged and no disk, and where the
