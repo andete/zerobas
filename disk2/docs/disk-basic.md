@@ -60,6 +60,27 @@ A file name is read as 8 and 3 places ([turbo R](../../evidence/dos2names_probe.
 - A blank inside a short extension is `Bad file name`: `HELLO.B FOO`.
 - With a directory the name goes to the kernel as it is, and a blank in it is `Bad file name`. The kernel cuts long parts off: `D\HELLO.BASIC` is `HELLO.BAS` in `D`.
 
+### Which error comes first
+
+With more than one thing wrong the order is as below, the same on both kernels ([dos2nameerr_probe.out](../../evidence/dos2nameerr_probe.out)):
+
+1. The name as text: `A..B`, `A.DAT.` and `A+B` are `Bad file name`, also with a drive or a directory in front that is not there.
+2. The drive: `H:A` is `Bad drive name` without a RAM disk.
+3. A name of only an extension, `.DAT`, is `Bad file name`.
+4. The directory: `NOD\A` is `Directory not found`.
+5. The file itself.
+
+A name with `*` or `?` in `OPEN`, `SAVE`, `LOAD`, `MERGE`, `BSAVE` and `BLOAD` is `Bad file name`. When the first file it fits is open in BASIC, it is `File already open`.
+
+`CALL RMDIR` with `*` or `?` passes files by. It is `Directory not found` when it fits files only, and `File not found` when it fits nothing.
+
+When something wrong stands behind a statement that is complete, BASIC gives `Syntax error`, and the statement may have done its work by then:
+
+| | |
+|---|---|
+| `KILL`, `FILES`, `GET #1`, `PUT #1` | nothing was done |
+| `NAME`, `GET #1,n`, `PUT #1,n`, `FILES` with `,L` | it was done |
+
 COPY reads as much as fits in free memory before it makes the new file. So with two diskettes in one drive there are few prompts.
 
 BLOAD of a file that ends inside its 7-byte header gives `Input past end`, and so does one with a header and nothing behind it. When some of the bytes are missing, those that are
@@ -95,3 +116,5 @@ One hook gets other registers from MS-BASIC 1 than from 2.0 and later. Ours hand
 
 - On a machine with a driver of another make, FORMAT's menu and some error numbers are the driver's.
 - `CALL KANJI` is not in this ROM. zerobas has a ROM of its own for it.
+- On a disk whose boot sector cannot be read, 2.20 answers `DSKI$` and `DSKO$` with `Disk I/O error` for every sector. Ours reads and writes the other sectors, which helps to save such a disk.
+- After an `OPEN` for APPEND that met a bad sector, `PRINT #` gives `File not open`: the channel is closed. On 2.20 it gives `Bad file number`.

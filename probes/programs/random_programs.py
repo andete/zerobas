@@ -12,7 +12,7 @@ KIND is a generator in probes/programs/random_basic/. Each has gen(seed) -> the 
 printer. A seed always gives the same program; the record holds its checksum, so a generator that was changed asks for a new recording.
 --check runs each program on two of our generations, a next program on the next two: that is half the time.
 An answer of ours is right when an original of the same generation gives it. The 14th digit of a number may differ, as ours is more exact there.
---hunt keeps programs and answers in scratch/random/. --jobs N: this many openMSX at a time (4)."""
+--hunt keeps programs and answers in scratch/random/. With --dos2 it compares our MSX-DOS 2 ROM with the cartridge of kernel 2.20, both in an NMS 8250. --jobs N: this many openMSX at a time (4)."""
 import concurrent.futures
 import glob
 import importlib
@@ -49,6 +49,8 @@ def near(a, b):
 
 
 def generations(kind):
+    if "1" not in REFS:
+        return list(REFS)               # --dos2
     if getattr(kind, "MSX2P", False):
         return ["2+", "r"]
     if hasattr(kind, "GENERATIONS"):
@@ -146,7 +148,7 @@ def with_originals(name, first, last, jobs, record):
     kind = importlib.import_module(name)
     gens = generations(kind)
     refs = [m for g in gens for m in REFS[g]]
-    keep = os.path.join(ROOT, "scratch", "random")
+    keep = os.path.join(ROOT, "scratch", "random" if "1" in REFS else "random2")
     os.makedirs(keep, exist_ok=True)
 
     def work(seed):
@@ -192,6 +194,13 @@ def main(argv):
         i = argv.index("--jobs")
         jobs = int(argv[i + 1])
         argv = argv[:i] + argv[i + 2:]
+    if "--dos2" in argv:
+        argv = [a for a in argv if a != "--dos2"]
+        REFS.clear()
+        REFS["2"] = ["Philips_NMS_8250+msxdos2"]
+        OURS["2"] = "Philips_NMS_8250+zerobas-dos2"
+        if argv[:1] != ["--hunt"]:
+            sys.exit("--dos2 goes with --hunt")
     if argv[:1] == ["--check"]:
         return check(argv[1:], jobs)
     if len(argv) == 3 and argv[0] in ("--hunt", "--record"):

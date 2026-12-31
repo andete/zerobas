@@ -120,10 +120,16 @@ c_rmdir:
         ld de,(SECBUF)
         ld bc,1000h + 40h
         call dos
-rdr_1:   ld a,(ix+F_ATTR)
+rdr_1:   ld a,(ix+F_ATTR)      ; files are passed by, and only files is an error
         and A_DIR
+        jr nz,rdr_2
+        ld c,41h
+        call dosq
+        jr z,rdr_1
+        cp E_NOFIL
+        jp nz,raise1
         ld a,74
-        jp z,raise
+        jp raise
 rdr_2:   call delfib
         ld c,41h
         call dosq
@@ -593,6 +599,8 @@ fi_1:   call blanks
         pop bc
         ld c,0
         cp ','
+        call nz,endstmt         ; what stands behind the ,L is wrong only when the list is there
+        cp ','
         jr nz,fi_2
         inc hl
         call blanks
@@ -876,7 +884,7 @@ isas:   call blanks
         cp 'A'
         ret nz
         inc hl
-        ld a,(hl)
+        call blanks             ; A S is AS too
         and 0DFh
         cp 'S'
         ret nz

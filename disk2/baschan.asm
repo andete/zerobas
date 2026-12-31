@@ -12,7 +12,7 @@
 ;   +5 input: how many bytes the buffer has, 0 = 256
 ;   +6 input: where in the buffer the last byte came from; output: how many bytes are there
 ;   +7 80h: a program as SAVE writes it, for BASIC
-;   +8 input: 0: the next byte must still be fetched. It is not fetched too early, for a file may be the keyboard
+;   +8 input: 0: the next byte must still be fetched; else it is at +3. It is not fetched too early, for a file may be the keyboard
 ;   +9 256 bytes: the buffer, or the record that FIELD divides
 
 BK_BUF  equ 9
@@ -212,7 +212,7 @@ fill:   call readblk
         jr z,fl_x
         ld a,(ix+BK_BUF)
 fl_x:   ld (ix+3),a
-        ld (ix+8),1
+        ld (ix+8),a             ; so a 0 that OPEN or EOF looks at is lost, as on the references: they keep the byte alone
         ret
 ; A = the next byte, which stays; Z: it is the end.
 peek:   ld a,(ix+8)
@@ -271,7 +271,7 @@ in_1:   ld iy,8
 ; H.BAKU: the byte C is given back. BASIC goes on behind its own code for that.
 h_baku: push hl
         pop ix
-        ld (ix+8),1
+        ld (ix+8),c
         ld (ix+3),c
         inc hl
         inc hl
@@ -514,8 +514,7 @@ dg_v:
         pop ix
         jr dg_go
 dg_num: inc hl
-        call frmevl
-        call endstmt
+        call frmevl             ; what stands behind it is wrong only when the record is read or written: BASIC sees it then
         push hl                 ; [the text]
         call magnitude
         jp c,overflow

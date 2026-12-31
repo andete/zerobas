@@ -416,9 +416,14 @@ bl_v1:  pop de
         jp nz,raise1
         jp bl_end
 
-; The file at (SECBUF) must not be one that BASIC has open. Keeps IX.
+; The file at (SECBUF) must not be one that BASIC has open. With * or ? in the name the first file that it finds counts. Keeps IX.
 openchk:
         push ix
+        call newfib
+        ld de,(SECBUF)
+        ld bc,0640h             ; hidden and system files too
+        call dosq
+        jr nz,oc_x
         ld a,(MAXFIL)
         ld b,a
         inc b
@@ -438,7 +443,9 @@ oc_1:   ld e,(hl)
         push bc
         push hl
         ld b,(ix+1)
-        ld de,(SECBUF)
+        ld hl,4                 ; the FIB, below the two words
+        add hl,sp
+        ex de,hl
         ld c,4Ch
         call SYSTEM
         or a
@@ -450,5 +457,8 @@ oc_1:   ld e,(hl)
         ld a,X_OPEN
         jp nz,raise
 oc_2:   djnz oc_1
+oc_x:   ld hl,FIBLEN
+        add hl,sp
+        ld sp,hl
         pop ix
         ret

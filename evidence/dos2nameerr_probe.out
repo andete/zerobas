@@ -1,0 +1,360 @@
+# command: python3 evidence/dos2nameerr_probe.py --record Philips_NMS_8250+msxdos2 Panasonic_FS-A1GT
+# the columns: KILL N$ | OPEN N$ FOR INPUT AS#1 | OPEN N$ FOR OUTPUT AS#1 | OPEN N$ FOR APPEND AS#1 | OPEN N$ AS#1 | NAME N$ AS "NEW.X" | NAME "T.TXT" AS N$ | COPY N$ TO "NEW.X" | COPY "T.TXT" TO N$ | FILES N$ | BLOAD N$ | BSAVE N$,&HC000,&HC001 | CALL MKDIR(N$) | CALL CHDIR(N$) | CALL RMDIR(N$)
+== Philips_NMS_8250+msxdos2
+'.DAT'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.'                 53  53  56  53  56  53  56  53  56  53  53  56  56  74  53
+'..'                56  56  56  56  56  56  56  56  56  56  56  56  56  74  56
+'.*'                56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'..\\A'             74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'.\\A'              74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'.\\.DAT'           74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'.A B'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A:.DAT'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A:.'               53  53  56  53  56  53  56  53  56  53  53  56  56  74  53
+'A:..\\A'           74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'H:A'               62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:'                62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:.DAT'            62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:ABC.DAT.'        56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:A*B'             62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:A.DATX'          62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:A\\B'            62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:A?'              62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'Z:A'               62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'NOD\\A'            74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'NOD\\A.DAT.'       56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'NOD\\A..B'         56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'NOD\\*'            74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'NOD\\.DAT'         74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'SUB\\'             53  53  56  53  56  53  56  53   0   0  53  56  56   0  56
+'SUB\\.DAT'         53  53  56  53  56  53  56  53  56  53  53  56  56  56  53
+'ABC.DATX'          53  53   0  53   0  53   0  53   0  53  53   0   0  74  53
+'ABC.DAT*'          53  56  56  56  56  53  65  53   0  53  56  56  56  56  53
+'ABC.DATX*'         53  56  56  56  56  53  65  53   0  53  56  56  56  56  53
+'ABC.DAT?'          53  56  56  56  56  53  65  53   0  53  56  56  56  56  53
+'ABC.DATXYZ?'       53  56  56  56  56  53  65  53   0  53  56  56  56  56  53
+'ABCDEFGHIJ*'       53  56  56  56  56  53   0  53   0  53  56  56  56  56  53
+'ABCDEFGH*'         53  56  56  56  56  53   0  53   0  53  56  56  56  56  53
+'ABCDEFGH*.DAT'     56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'AB CD*'            53  56  56  56  56  53   0  53   0  53  56  56  56  56  53
+'AB .DAT*'          53  56  56  56  56  53   0  53   0  53  56  56  56  56  53
+'AB.D *'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'AB.DAT *'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A.B.C'             56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A.DAT.'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A..B'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+''                  56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A\\'               74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'T.TXT\\X'          74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'A+B'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A=B'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A;B'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A,B'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A/B'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A:B:C'             56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'1:A'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'AB:C'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'*'                  0  56  56  56  56   0   0   0   0   0  56  56  56  56   0
+'*.*'                0  56  56  56  56  65  65  64  64   0  56  56  56  56  74
+'*A.B'              53  56  56  56  56  53   0  53   0  53  56  56  56  56  53
+'A*B.C?D'           53  56  56  56  56  53   0  53   0  53  56  56  56  56  53
+'?'                 53  56  56  56  56  53  65   0   0   0  56  56  56  56  74
+'T?TXT'             53  56  56  56  56  53  56  53  56  53  56  56  56  56  53
+'H:A..B'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:.*'              62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:..'              62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:.'               62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'Z:.DAT'            62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'Z:A..B'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:NOD\\A..B'       56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:NOD\\.DAT'       62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:A B.C'           56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:AB.C D'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:A+B'             56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A:.*'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.DATX'             56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.D '               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.D E'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'. '                56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.. '               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.\\'               74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'..\\'              74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'\\.DAT'            53  53  56  53  56  53  56  53  56  53  53  56  56  56  53
+'\\T.TXT'            0   0   0   0   0  65  56   0  64   0  61   0  65  74  74
+'\\'                 0  53  56  53  56  65  56  64  64   0  53  56  56   0  74
+'A:\\.X'            53  53  56  53  56  53  56  53  56  53  53  56  56  56  53
+'A:'                 0  53  56  53  56  65  56  64  64   0  53  56  56   0  74
+'A.'                53   0   0   0   0  53  65   0   0   0  61   0  65  74  74
+'A .'               53   0   0   0   0  53  65   0   0   0  61   0  65  74  74
+'AB.C.*'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'SUB\\A..B'         56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'SUB\\.*'           53  56  56  56  56  53  56  53  56  53  56  56  56  56  74
+'SUB'               53  73  73  73  73  53  65  53  73   0  73  73  73   0  53
+'SUB\\..\\T.TXT'     0   0   0   0   0  65  56   0  64   0  61   0  65  74  74
+'SUB\\..'           53  73  73  73  73  53  56  53  73   0  73  73  73   0  74
+'NOD\\A B'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'NOD\\A.B C'        56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'N..D\\A'           56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'N.O.D\\A'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'NO D\\A'           56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'NOD\\ABC.DATX'     74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'NOD\\ABC.DAT*'     74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'NOD\\A+B'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.SUB\\A'           56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'T.TXT '             0   0   0   0   0  65  65   0  64   0  61   0  65  74  74
+'T .TXT'             0   0   0   0   0  65  65   0  64   0  61   0  65  74  74
+'T.TXTX'             0   0   0   0   0  65  65   0  64   0  61   0  65  74  74
+'T.TXT*'             0  56  56  56  56  65  65   0  64   0  56  56  56  56  74
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : GET#1,2 => 0 2 16 r2
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : GET#1,2) => 2 2 16 r2
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : GET#1) => 2 1 16 r1
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : PUT#1,3 => 0 3 24 r1
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : PUT#1,3) => 2 3 24 r1
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : PUT#1) => 2 1 24 r1
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : PUT#1, => 24 1 24 r1
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : GET#1,0) => 5 1 24 r1
+LFILES"K" A:\ K => 0
+LFILES"K") => 2
+LFILES"K", => 2
+LFILES"K",L A:\ K ----a 4 => 0
+LFILES"K",L) A:\ K ----a 4 => 2
+LFILES"Q") => 2
+KILL"K") => 2 53
+NAME"K"AS"L") => 2 A:\ L
+NAME"K"A S"L" => 0 A:\ L
+NAME"K" A  S "L" => 0 A:\ L
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : FIELD#1,3 A S X$ => 0 r1
+OPEN"A.DAT"AS#1 : OPEN"*.DAT"AS#2 => 54
+OPEN"A.DAT"AS#1 : OPEN"*.DAT"FOR INPUT AS#2 => 54
+OPEN"A.DAT"AS#1 : OPEN"*.DAT"FOR OUTPUT AS#2 => 54
+OPEN"A.DAT"AS#1 : OPEN"?.DAT"FOR APPEND AS#2 => 54
+OPEN"A.DAT"AS#1 : OPEN"B*.DAT"AS#2 => 56
+OPEN"A.DAT"AS#1 : OPEN"*.X"AS#2 => 56
+OPEN"A.DAT"AS#1 : BSAVE"*.DAT",&HC000,&HC001 => 54
+OPEN"A.DAT"AS#1 : BLOAD"*.DAT" => 54
+OPEN"A.DAT"AS#1 : SAVE"*.DAT" => 54
+OPEN"A.DAT"AS#1 : SAVE"Q?.X" => 56
+OPEN"A.DAT"AS#1 : MERGE"*.DAT" => 54
+OPEN"B.DAT"AS#1 : OPEN"*.DAT"AS#2 => 56
+OPEN"B.DAT"AS#1 : OPEN"*.DAT"FOR INPUT AS#2 => 56
+OPEN"B.DAT"AS#1 : OPEN"*.DAT"FOR OUTPUT AS#2 => 56
+OPEN"B.DAT"AS#1 : OPEN"?.DAT"FOR APPEND AS#2 => 56
+OPEN"B.DAT"AS#1 : OPEN"B*.DAT"AS#2 => 54
+OPEN"B.DAT"AS#1 : OPEN"*.X"AS#2 => 56
+OPEN"B.DAT"AS#1 : BSAVE"*.DAT",&HC000,&HC001 => 56
+OPEN"B.DAT"AS#1 : BLOAD"*.DAT" => 56
+OPEN"B.DAT"AS#1 : SAVE"*.DAT" => 56
+OPEN"B.DAT"AS#1 : SAVE"Q?.X" => 56
+OPEN"B.DAT"AS#1 : MERGE"*.DAT" => 56
+OPEN"C.DAT"AS#1 : OPEN"*.DAT"AS#2 => 56
+OPEN"C.DAT"AS#1 : OPEN"*.DAT"FOR INPUT AS#2 => 56
+OPEN"C.DAT"AS#1 : OPEN"*.DAT"FOR OUTPUT AS#2 => 56
+OPEN"C.DAT"AS#1 : OPEN"?.DAT"FOR APPEND AS#2 => 56
+OPEN"C.DAT"AS#1 : OPEN"B*.DAT"AS#2 => 56
+OPEN"C.DAT"AS#1 : OPEN"*.X"AS#2 => 56
+OPEN"C.DAT"AS#1 : BSAVE"*.DAT",&HC000,&HC001 => 56
+OPEN"C.DAT"AS#1 : BLOAD"*.DAT" => 56
+OPEN"C.DAT"AS#1 : SAVE"*.DAT" => 56
+OPEN"C.DAT"AS#1 : SAVE"Q?.X" => 56
+OPEN"C.DAT"AS#1 : MERGE"*.DAT" => 56
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("*") => 0 53
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("D*") => 0 53
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("K*") => 74 A:\D1 . .. A:\D2 . ..
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("K") => 74 A:\D1 . .. A:\D2 . ..
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("D?") => 0 53
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("Q*") => 53 A:\D1 . .. A:\D2 . ..
+CALL RMDIR("*") => 74
+Z$=CHR$(0)+"AB":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=INPUT$(1,#1) => 0 41.
+Z$=CHR$(0)+"AB":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A$ => 0 41.42.
+Z$=CHR$(0)+"AB":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : LINE INPUT#1,A$ => 0 41.42.
+Z$=CHR$(0)+"AB":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=STR$(EOF(1))+INPUT$(1,#1) => 0 20.30.41.
+Z$=CHR$(0)+"AB":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A:A$=INPUT$(1,#1) => 55 5
+Z$=CHR$(0)+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=INPUT$(1,#1) => 0 0.
+Z$=CHR$(0)+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A$ => 0 43.
+Z$=CHR$(0)+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : LINE INPUT#1,A$ => 0 43.
+Z$=CHR$(0)+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=STR$(EOF(1))+INPUT$(1,#1) => 0 20.30.43.
+Z$=CHR$(0)+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A:A$=INPUT$(1,#1) => 55 5
+Z$="A"+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=INPUT$(1,#1) => 0 41.
+Z$="A"+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A$ => 0 41.43.
+Z$="A"+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : LINE INPUT#1,A$ => 0 41.43.
+Z$="A"+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=STR$(EOF(1))+INPUT$(1,#1) => 0 20.30.41.
+Z$="A"+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A:A$=INPUT$(1,#1) => 55 5
+== Panasonic_FS-A1GT
+'.DAT'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.'                 53  53  56  53  56  53  56  53  56  53  53  56  56  74  53
+'..'                56  56  56  56  56  56  56  56  56  56  56  56  56  74  56
+'.*'                56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'..\\A'             74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'.\\A'              74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'.\\.DAT'           74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'.A B'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A:.DAT'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A:.'               53  53  56  53  56  53  56  53  56  53  53  56  56  74  53
+'A:..\\A'           74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'H:A'               62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:'                62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:.DAT'            62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:ABC.DAT.'        56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:A*B'             62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:A.DATX'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:A\\B'            62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:A?'              62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'Z:A'               62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'NOD\\A'            74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'NOD\\A.DAT.'       56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'NOD\\A..B'         56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'NOD\\*'            74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'NOD\\.DAT'         74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'SUB\\'             53  53  56  53  56  53  56  53   0   0  53  56  56   0  56
+'SUB\\.DAT'         53  53  56  53  56  53  56  53  56  53  53  56  56  56  53
+'ABC.DATX'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'ABC.DAT*'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'ABC.DATX*'         56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'ABC.DAT?'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'ABC.DATXYZ?'       56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'ABCDEFGHIJ*'       53  56  56  56  56  53   0  53   0  53  56  56  56  56  53
+'ABCDEFGH*'         53  56  56  56  56  53   0  53   0  53  56  56  56  56  53
+'ABCDEFGH*.DAT'     56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'AB CD*'            53  56  56  56  56  53   0  53   0  53  56  56  56  56  53
+'AB .DAT*'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'AB.D *'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'AB.DAT *'          53  53   0  53   0  53   0  53   0  53  53   0   0  74  53
+'A.B.C'             56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A.DAT.'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A..B'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+''                  56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A\\'               74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'T.TXT\\X'          74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'A+B'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A=B'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A;B'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A,B'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A/B'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A:B:C'             56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'1:A'               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'AB:C'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'*'                  0  56  56  56  56   0   0   0   0   0  56  56  56  56   0
+'*.*'                0  56  56  56  56  65  65  64  64   0  56  56  56  56  74
+'*A.B'              53  56  56  56  56  53   0  53   0  53  56  56  56  56  53
+'A*B.C?D'           53  56  56  56  56  53   0  53   0  53  56  56  56  56  53
+'?'                 53  56  56  56  56  53  65   0   0   0  56  56  56  56  74
+'T?TXT'             53  56  56  56  56  53  56  53  56  53  56  56  56  56  53
+'H:A..B'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:.*'              62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:..'              62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:.'               62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'Z:.DAT'            62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'Z:A..B'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:NOD\\A..B'       56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:NOD\\.DAT'       62  62  62  62  62  62  62  62  62  62  62  62  62  62  62
+'H:A B.C'           56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:AB.C D'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'H:A+B'             56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'A:.*'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.DATX'             56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.D '               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.D E'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'. '                56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.. '               56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.\\'               74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'..\\'              74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'\\.DAT'            53  53  56  53  56  53  56  53  56  53  53  56  56  56  53
+'\\T.TXT'            0   0   0   0   0  65  56   0  64   0  61   0  65  74  74
+'\\'                 0  53  56  53  56  65  56  64  64   0  53  56  56   0  74
+'A:\\.X'            53  53  56  53  56  53  56  53  56  53  53  56  56  56  53
+'A:'                 0  53  56  53  56  65  56  64  64   0  53  56  56   0  74
+'A.'                53   0   0   0   0  53  65   0   0   0  61   0  65  74  74
+'A .'               53   0   0   0   0  53  65   0   0   0  61   0  65  74  74
+'AB.C.*'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'SUB\\A..B'         56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'SUB\\.*'           53  56  56  56  56  53  56  53  56  53  56  56  56  56  74
+'SUB'               53  73  73  73  73  53  65  53  73   0  73  73  73   0  53
+'SUB\\..\\T.TXT'     0   0   0   0   0  65  56   0  64   0  61   0  65  74  74
+'SUB\\..'           53  73  73  73  73  53  56  53  73   0  73  73  73   0  74
+'NOD\\A B'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'NOD\\A.B C'        56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'N..D\\A'           56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'N.O.D\\A'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'NO D\\A'           56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'NOD\\ABC.DATX'     74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'NOD\\ABC.DAT*'     74  74  74  74  74  74  56  74  74  74  74  74  74  74  74
+'NOD\\A+B'          56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'.SUB\\A'           56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'T.TXT '             0   0   0   0   0  65  65   0  64   0  61   0  65  74  74
+'T .TXT'             0   0   0   0   0  65  65   0  64   0  61   0  65  74  74
+'T.TXTX'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+'T.TXT*'            56  56  56  56  56  56  56  56  56  56  56  56  56  56  56
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : GET#1,2 => 0 2 16 r2
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : GET#1,2) => 2 2 16 r2
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : GET#1) => 2 1 16 r1
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : PUT#1,3 => 0 3 24 r1
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : PUT#1,3) => 2 3 24 r1
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : PUT#1) => 2 1 24 r1
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : PUT#1, => 24 1 24 r1
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : GET#1,0) => 5 1 24 r1
+LFILES"K" A:\ K => 0
+LFILES"K") => 2
+LFILES"K", => 2
+LFILES"K",L A:\ K ----a 4 => 0
+LFILES"K",L) A:\ K ----a 4 => 2
+LFILES"Q") => 2
+KILL"K") => 2 53
+NAME"K"AS"L") => 2 A:\ L
+NAME"K"A S"L" => 0 A:\ L
+NAME"K" A  S "L" => 0 A:\ L
+OPEN"R"AS#1 LEN=8:FIELD#1,8 AS F$:GET#1,1 : FIELD#1,3 A S X$ => 0 r1
+OPEN"A.DAT"AS#1 : OPEN"*.DAT"AS#2 => 54
+OPEN"A.DAT"AS#1 : OPEN"*.DAT"FOR INPUT AS#2 => 54
+OPEN"A.DAT"AS#1 : OPEN"*.DAT"FOR OUTPUT AS#2 => 54
+OPEN"A.DAT"AS#1 : OPEN"?.DAT"FOR APPEND AS#2 => 54
+OPEN"A.DAT"AS#1 : OPEN"B*.DAT"AS#2 => 56
+OPEN"A.DAT"AS#1 : OPEN"*.X"AS#2 => 56
+OPEN"A.DAT"AS#1 : BSAVE"*.DAT",&HC000,&HC001 => 54
+OPEN"A.DAT"AS#1 : BLOAD"*.DAT" => 54
+OPEN"A.DAT"AS#1 : SAVE"*.DAT" => 54
+OPEN"A.DAT"AS#1 : SAVE"Q?.X" => 56
+OPEN"A.DAT"AS#1 : MERGE"*.DAT" => 54
+OPEN"B.DAT"AS#1 : OPEN"*.DAT"AS#2 => 56
+OPEN"B.DAT"AS#1 : OPEN"*.DAT"FOR INPUT AS#2 => 56
+OPEN"B.DAT"AS#1 : OPEN"*.DAT"FOR OUTPUT AS#2 => 56
+OPEN"B.DAT"AS#1 : OPEN"?.DAT"FOR APPEND AS#2 => 56
+OPEN"B.DAT"AS#1 : OPEN"B*.DAT"AS#2 => 54
+OPEN"B.DAT"AS#1 : OPEN"*.X"AS#2 => 56
+OPEN"B.DAT"AS#1 : BSAVE"*.DAT",&HC000,&HC001 => 56
+OPEN"B.DAT"AS#1 : BLOAD"*.DAT" => 56
+OPEN"B.DAT"AS#1 : SAVE"*.DAT" => 56
+OPEN"B.DAT"AS#1 : SAVE"Q?.X" => 56
+OPEN"B.DAT"AS#1 : MERGE"*.DAT" => 56
+OPEN"C.DAT"AS#1 : OPEN"*.DAT"AS#2 => 56
+OPEN"C.DAT"AS#1 : OPEN"*.DAT"FOR INPUT AS#2 => 56
+OPEN"C.DAT"AS#1 : OPEN"*.DAT"FOR OUTPUT AS#2 => 56
+OPEN"C.DAT"AS#1 : OPEN"?.DAT"FOR APPEND AS#2 => 56
+OPEN"C.DAT"AS#1 : OPEN"B*.DAT"AS#2 => 56
+OPEN"C.DAT"AS#1 : OPEN"*.X"AS#2 => 56
+OPEN"C.DAT"AS#1 : BSAVE"*.DAT",&HC000,&HC001 => 56
+OPEN"C.DAT"AS#1 : BLOAD"*.DAT" => 56
+OPEN"C.DAT"AS#1 : SAVE"*.DAT" => 56
+OPEN"C.DAT"AS#1 : SAVE"Q?.X" => 56
+OPEN"C.DAT"AS#1 : MERGE"*.DAT" => 56
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("*") => 0 53
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("D*") => 0 53
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("K*") => 74 A:\D1 . .. A:\D2 . ..
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("K") => 74 A:\D1 . .. A:\D2 . ..
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("D?") => 0 53
+CALL MKDIR("D1"):CALL MKDIR("D2") : CALL RMDIR("Q*") => 53 A:\D1 . .. A:\D2 . ..
+CALL RMDIR("*") => 74
+Z$=CHR$(0)+"AB":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=INPUT$(1,#1) => 0 41.
+Z$=CHR$(0)+"AB":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A$ => 0 41.42.
+Z$=CHR$(0)+"AB":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : LINE INPUT#1,A$ => 0 41.42.
+Z$=CHR$(0)+"AB":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=STR$(EOF(1))+INPUT$(1,#1) => 0 20.30.41.
+Z$=CHR$(0)+"AB":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A:A$=INPUT$(1,#1) => 55 5
+Z$=CHR$(0)+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=INPUT$(1,#1) => 0 0.
+Z$=CHR$(0)+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A$ => 0 43.
+Z$=CHR$(0)+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : LINE INPUT#1,A$ => 0 43.
+Z$=CHR$(0)+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=STR$(EOF(1))+INPUT$(1,#1) => 0 20.30.43.
+Z$=CHR$(0)+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A:A$=INPUT$(1,#1) => 55 5
+Z$="A"+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=INPUT$(1,#1) => 0 41.
+Z$="A"+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A$ => 0 41.43.
+Z$="A"+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : LINE INPUT#1,A$ => 0 41.43.
+Z$="A"+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : A$=STR$(EOF(1))+INPUT$(1,#1) => 0 20.30.41.
+Z$="A"+CHR$(0)+"C":OPEN"Z"FOR OUTPUT AS#1:PRINT#1,Z$;:CLOSE:OPEN"Z"FOR INPUT AS#1 : INPUT#1,A:A$=INPUT$(1,#1) => 55 5

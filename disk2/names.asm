@@ -345,9 +345,7 @@ fn_1:   ld a,(c_attr)
         ld hl,name2
         call blend
 fn_2:
-        ld hl,0
-        ld (u_own),hl
-        call create
+        call creatfree
         jr c,fn_err
         call putfib
         jp dl_end

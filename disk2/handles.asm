@@ -194,13 +194,14 @@ ct_1:   push hl
         call rootdots
         pop hl
         ret c
+        ld a,(p_flags)          ; also one that was cut off the extension
+        bit 5,a
+        jp nz,rn_bad
         bit 4,(hl)
         jr nz,ct_2
         call newhnd
         ret c
-ct_2:   ld hl,0
-        ld (u_own),hl
-        call create
+ct_2:   call creatfree
         ret c
         ld a,(c_attr)
         bit 4,a

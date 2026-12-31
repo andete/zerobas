@@ -354,7 +354,7 @@ nameexp:
         jp raise
 ; DE = a name, A = its length, Z: 0. To (SECBUF), with a 0 behind it. It is read as the 8 and 3 places of a directory entry: blanks behind a short name,
 ; or a point, end the name; blanks at the end go. Behind a full extension the kernels differ, see sn_9 (evidence/dos2names_probe.out). What
-; does not read so is an error, but with a directory in it, or a point in front, it goes to the kernel as it is, without blanks. Keeps HL.
+; does not read so is an error, but with a directory in it, or as . and .., it goes to the kernel as it is, without blanks. Keeps HL.
 setname:
         push hl
         jp z,nameerr
@@ -518,9 +518,27 @@ sn_r2:  pop bc
         ex de,hl
         ld de,(SECBUF)
         ldir
+; The kernel's "parse pathname" looks at it before any drive is touched: what it leaves over is no name.
 sn_end: xor a
         ld (de),a
+        push bc
+        ld de,(SECBUF)
+        ld bc,5Bh
+        call dos
+        ld a,(de)
+        or a
+        jp nz,nameerr
+        ld a,b                  ; bit 0 something, 1 a directory, 3 a main name
+        and 0Bh
+        dec a
+        jr nz,sn_good
+        ld a,c                  ; .DAT alone; a drive that is not there comes first
+        call needdrive
+        jp nameerr
+sn_good:
+        pop bc
         pop hl
+        xor a
         ret
 ; A = a character of the name: to DE. Z: the last place. It does not come back for a \ or a colon.
 sn_chr: cp '\'

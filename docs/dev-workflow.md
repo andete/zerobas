@@ -180,7 +180,7 @@ The recurring jobs and the library each one uses (all in `probes/lib/`):
 | Job | Use |
 |---|---|
 | Run a BASIC program on the references and zerobas, compare | `basrun`: `python3 probes/lib/basrun.py PROGRAM.BAS [refs\|ours\|all\|tape]` |
-| Look for new differences with random BASIC programs | [`random_programs.py`](../probes/programs/random_programs.py): `python3 probes/programs/random_programs.py --hunt KIND 7001-7010`; its recorded programs run on every push. The kinds `mistakes`, `mistakes2` (MSX2) and `mistakes3` (disk) change a character or a word in statements that work and compare the errors |
+| Look for new differences with random BASIC programs | [`random_programs.py`](../probes/programs/random_programs.py): `python3 probes/programs/random_programs.py --hunt KIND 7001-7010`; its recorded programs run on every push. With `--dos2` a hunt compares the MSX-DOS 2 ROM with the original cartridge. The kinds `mistakes`, `mistakes2` (MSX2) and `mistakes3` (disk) change a character or a word in statements that work and compare the errors |
 | The same for `RENUM`, `DELETE`, `MERGE`, `SAVE` and typed lines | [`random_editing.py`](../probes/programs/random_editing.py): `python3 probes/programs/random_editing.py --hunt FIRST-LAST` |
 | The same for lines typed without a number: `RUN`, `CONT`, `GOTO` into a program, traps, open loops | [`random_direct.py`](../probes/programs/random_direct.py): `python3 probes/programs/random_direct.py --hunt FIRST-LAST` |
 | The same for keys in the screen editor | [`random_keys.py`](../probes/programs/random_keys.py): `python3 probes/programs/random_keys.py --hunt FIRST-LAST` |

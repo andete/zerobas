@@ -476,6 +476,10 @@ samefile:
 
 ; Creates pat in d_dir, with the attributes c_attr (bit 7: it must be new). Out: e_..., the place, NC.
 ; Carry, and A = the error; e_... is then the entry that is in the way, for E_FILEX, E_DIRX, E_SYSX, E_FILRO and E_FOPEN.
+; creatfree: the caller has no open file of its own.
+creatfree:
+        ld hl,0
+        ld (u_own),hl
 create: ld hl,c_attr
         bit 3,(hl)
         jr z,cr_1

@@ -119,6 +119,8 @@ A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input rea
 ### In which order a path is looked at
 
 - The directories are looked up first: one that is not there gives D6h. Only then do wrong characters behind it give D9h. CHDIR takes every item for a directory.
+- A directory needs a main name and cannot have `*` or `?`: `.SUB\A` and `S*\A` give D9h.
+- CREATE refuses `*` and `?` with DAh, also where they are cut off: `ABC.DATX?`.
 - "Whole path string" gives the directory that was reached, without a name unless the last item was reached. For a device it gives the name only.
 - CREATE with bit 3 of the attributes set gives CFh, whatever the string is.
 - One difference: after a search for `DIR\|` ours gives `DIR` as the whole path, and 2.20 `DIR\????????.???`.

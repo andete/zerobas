@@ -2763,6 +2763,7 @@ blankname-acceptance: machines
 	python3 -u evidence/stmtcall_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 dos2names-acceptance: machines
 	python3 -u evidence/dos2names_probe.py --check zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
+	python3 -u evidence/dos2nameerr_probe.py --check zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 diskspeed-acceptance: machines $(DISK_TEST_DSK)
 	python3 -u evidence/diskstmtspeed_probe.py --check
 keytrap-acceptance: machines
