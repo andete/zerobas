@@ -31,9 +31,10 @@ import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [os.path.join(ROOT, "probes", "lib"), os.path.join(ROOT, "probes", "disk")]
+sys.path[:0] = [os.path.join(ROOT, "probes", "lib"), os.path.join(ROOT, "probes", "disk"), os.path.join(ROOT, "evidence")]
 import omsx_preflight  # noqa: E402
 import omsx_repl  # noqa: E402
+import dskierr_probe  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 from disk_probe_bdos import fat12_add  # noqa: E402
 
@@ -436,6 +437,11 @@ def sets():
     r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("ENSURE", 0x46, b=1); r("ENSURE again", 0x46, b=1); r("CLOSE", 0x45, b=1); after()
     r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("SEEK 100", 0x4A, b=1, A=0, DE=0, HL=100); r("WRITE 2048", 0x49, b=1, DE=0xC000, HL=2048); r("SEEK +0", 0x4A, b=1, A=1, DE=0, HL=0); r("CLOSE", 0x45, b=1); after()
     r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("WRITE 2048", 0x49, b=1, DE=0xC000, HL=2048); r("SEEK +0", 0x4A, b=1, A=1, DE=0, HL=0); r("CLOSE", 0x45, b=1); after()
+    for name in ("badfat1", "badfat2", "badfat12"):     # the first sector of the first FAT, of the second, of both cannot be read
+        r = new(name)
+        r("ALLOC", 0x1B, E=1, swap=1); r("OPEN A.TXT", 0x43, DE=S("A.TXT"), save=1); r("READ 2048", 0x48, b=1, DE=0xD000, HL=2048); r("CLOSE", 0x45, b=1)
+        r("CREATE N.TXT", 0x44, DE=S("N.TXT"), save=1); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("CLOSE", 0x45, b=1); r("ALLOC", 0x1B, E=1)
+        r("DELETE A.TXT", 0x4D, DE=S("A.TXT")); r("FLUSH and forget", 0x5F, B=0xFF, DE=0xFF00); r("ALLOC", 0x1B, E=1)
     r = new("small")                        # small pieces of a file, one sector after the other; and a read that cannot end, on a file with too short a chain
     r("CREATE N", 0x44, DE=S("N.TXT"), save=1); r("WRITE 600", 0x49, b=1, DE=0xC000, HL=600); r("WRITE 300", 0x49, b=1, DE=0xC000, HL=300); r("WRITE 300", 0x49, b=1, DE=0xC000, HL=300); r("SEEK 0", 0x4A, b=1, A=0, DE=0, HL=0)
     r("READ 10", 0x48, b=1, DE=0xD000, HL=10); r("SEEK 1100", 0x4A, b=1, A=0, DE=0, HL=1100); r("READ 10", 0x48, b=1, DE=0xD000, HL=10); r("WRITE 10", 0x49, b=1, DE=0xC000, HL=10); r("SEEK 500", 0x4A, b=1, A=0, DE=0, HL=500); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100)
@@ -770,6 +776,12 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
                     v = (v & 0xF000 | nxt) if not i & 1 else (v & 0x000F | nxt << 4)
                     img[o], img[o + 1] = v & 255, v >> 8
         open(dsk, "wb").write(img)
+    bad = {"badfat1": {1}, "badfat2": {4}, "badfat12": {1, 4}}.get(which)
+    if bad:                                  # the same disk twice, the second one with sectors that cannot be read
+        img = bytearray(open(dsk, "rb").read())
+        fat12_add(img, "A", "TXT", bytes(range(200)) * 25)
+        open(dsk, "wb").write(img)
+        img, dsk2 = dskierr_probe.dmk(img, bad), dsk2[:-3] + "dmk"
     if which in ("ioerr", "aborts"):         # the same disk twice, the second one write protected
         img = bytearray(open(dsk, "rb").read())
         fat12_add(img, "A", "TXT", bytes(range(200)) * 25)

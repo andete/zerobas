@@ -413,7 +413,9 @@ h_dskf: ei
         ld sp,hl
         pop de
         ld c,1Bh
-        call SYSTEM
+        call dosq               ; A = the sectors of a cluster, or an error: 80h and more
+        or a
+        jp m,dos_e
         call toint
         ld de,0
         jp fnend

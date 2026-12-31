@@ -2861,6 +2861,7 @@ evidence/door_probe.asm	9d6fb2206523				n/a
 evidence/door_probe.py	9d6fb2206523				n/a	
 evidence/dos2fcbmiss.bas	6c11acb10d2b				n/a	
 evidence/dos2fcbmiss.out	6c11acb10d2b	probes/lib/basrun.py	--limit 200 evidence/dos2fcbmiss.bas MACHINE, for each machine below		stated	file
+evidence/dos2k_badfat_220.out		probes/dos2/dos2badfat.py	--record; kernel 2.20, Philips_NMS_8250 with msxdos2		stated	file
 evidence/dos2k_basic_220.out	52e8aa6a466b	probes/dos2/dos2basic.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_boot_probe.out	e72f8ca17d20	evidence/dos2k_boot_probe.py			stated	file
 evidence/dos2k_boot_probe.py	e72f8ca17d20				n/a	

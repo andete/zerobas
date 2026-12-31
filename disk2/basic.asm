@@ -243,7 +243,7 @@ co_1:   inc b
 ; A call of the kernel that must succeed; dosq gives the error in A, NZ, and after a disk error the disk's.
 dos:    call dosq
         ret z
-        call basicerr
+dos_e:  call basicerr
         jr raise
 dosq:   call SYSTEM
         or a
