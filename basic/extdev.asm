@@ -286,7 +286,11 @@ pu_literal:
                 rst     $18
                 inc     hl
                 dec     b
+    IF MODEL_MSX = MODEL_MSXTR
+                jp      pu_half                 ; in the kanji mode with its second half
+    ELSE
                 jp      pu_scan
+    ENDIF
 pu_string:
                 dec     b
 pu_width:

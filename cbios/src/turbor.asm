@@ -314,4 +314,45 @@ tapoof:
 stmotr:
                 ret
 
+;--------------------------------
+; PRINT USING printed A, a character of the format that is no field; HL = the next one, B = how many are left. In the kanji
+; mode the first half of a kanji takes the character behind it along, whatever that is, as on the FS-A1GT.
+; Evidence: probes/basic/answers/kanjiusing.tr.out.
+pu_half:
+                xor     $20             ; $81-$9F and $E0-$FC in one stretch
+                sub     $A1
+                cp      $3C
+                jr      nc,pu_half_none
+                ld      a,b
+                or      a
+                jr      z,pu_half_none
+                push    hl              ; the kanji mode: the second of the 8 bytes in SLTWRK of the sub-ROM's slot
+                ld      a,(EXBRSA)
+                ld      l,a
+                and     3
+                add     a,a
+                add     a,a
+                ld      h,a
+                ld      a,l
+                rrca
+                rrca
+                and     3
+                or      h
+                add     a,a
+                add     a,a
+                add     a,a
+                add     a,(SLTWRK + 1) & $FF
+                ld      l,a
+                ld      h,SLTWRK / 256
+                ld      a,(hl)
+                pop     hl
+                or      a
+                jr      z,pu_half_none
+                ld      a,(hl)
+                rst     $18
+                inc     hl
+                dec     b
+pu_half_none:
+                jp      pu_scan
+
 ; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:

@@ -30,7 +30,7 @@ SKIP = {}
 
 def recorded(name):
     """one program of probes/basic/answers -> the machines that print something else"""
-    which = {".jp": ["1", "2", "2+", "r"], ".msx2": ["2", "2+", "r"], ".msx2p": ["2+", "r"]}.get(os.path.splitext(name)[1], ["1", "2", "2+", "r"])
+    which = {".jp": ["1", "2", "2+", "r"], ".msx2": ["2", "2+", "r"], ".msx2p": ["2+", "r"], ".tr": ["r"]}.get(os.path.splitext(name)[1], ["1", "2", "2+", "r"])
     want = open(os.path.join(answers.DIR, name + ".out")).read()
     return name, {m: t for m, t in answers.run(name, [MACHINES[g] for g in which]).items() if t.rstrip() != want.rstrip()}, want
 

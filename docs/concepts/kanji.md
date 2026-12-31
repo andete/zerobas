@@ -58,6 +58,8 @@ graphics screen the prompt is back in kanji.
 - **File names** can have kanji in them: `SAVE "日本"`. Small letters in a name become capitals, but the byte behind the first half of a kanji stays as it is. A kanji has to fit as a
   whole in the eight characters of the name or the three behind the dot: otherwise a new file is `Too many files`, and an old one `File not found` ([recorded](../../probes/basic/answers/kanjinames.msx2p.out)). After `CALL ANK` the bytes are letters again,
   so such a file may then not be found. The disk ROM knows by the four bytes at [`$F30F`](../../disk/docs/overview/work-area.md).
+- **`PRINT USING` on a turbo R** prints a kanji of the format as it is, also when its second half looks like the sign of a field: `PRINT USING CHR$(&H81)+"##";5` is a first half with its second,
+  then a field of one digit ([recorded](../../probes/basic/answers/kanjiusing.tr.out)). An MSX2+ takes the bytes one by one, as BASIC does without the kanji mode.
 - **A first half without its second.** Any character from 32 on behind a first half counts as the second one; if together they are no kanji, two places stay empty. A
   control character makes it forget the first half.
 - **At the end of a line** a kanji that needs one place more goes to the next line. The place that stays free is no part of the text. When you insert or delete something before it, the editor lays the rest of the line out again: the kanji comes back when there is room for it, and others may go to the next line.
