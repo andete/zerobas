@@ -153,7 +153,8 @@ def with_originals(name, first, last, jobs, record):
 
     def work(seed):
         if hasattr(kind, "unsafe"):         # first a run on ours alone, which has to show that an original may run it
-            why = kind.unsafe(answers(kind, kind.gen(seed, check=True), [OURS[gens[0]]])[OURS[gens[0]]])
+            m = OURS[gens[0]] if "1" in REFS else "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk"      # a machine without any original ROM
+            why = kind.unsafe(answers(kind, kind.gen(seed, check=True), [m])[m])
             if why:
                 raise SystemExit(f"{name} seed {seed}: not run on the originals: {why}")
         program = kind.gen(seed)
