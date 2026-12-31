@@ -794,6 +794,11 @@ foreignbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK)
 	python3 tools/install-foreign-machines.py --disk-rom $(DISK_ROM)
 	python3 probes/disk/foreignbasic_acceptance.py
 
+# our disk ROM in originals of all four generations: the recorded BASIC programs and random tests that use files
+foreigndisk-acceptance: $(DISK_ROM)
+	python3 tools/install-foreign-machines.py --disk-rom $(DISK_ROM)
+	python3 probes/disk/foreigndisk_acceptance.py $(ONLY)
+
 # The Disk-BASIC verbs, every one but the two that boot the MSX-DOS disk; their CF-3300 answers are
 # recorded in tests/recorded/, so this runs on GitHub. ONLY= picks verbs and then nothing is left out.
 DISKBASIC_DOS_VERBS := GET(RDBLK),PUT(WRBLK)

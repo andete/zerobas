@@ -139,10 +139,6 @@ g_ok:
                 ld      b, a
                 or      a
                 ret
-; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
-dta_from_dos:
-                ld      hl, (DOS_DTAPTR)
-                jp      dta_next
 ; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
 ; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
 ; slots of the CF-3300 (oracle; disk/docs/overview/basic-hooks.md).
@@ -552,8 +548,6 @@ fnc_eoc:
 ; SFIRST / SNEXT are the kernel's own root walk, which fills the DTA through the work-area cell $F23D --
 ; the cell the CF-3300's own SETDTA writes from BASIC (evidence/bdos_dtacell.out: $D100), so SETDTA
 ; sets it too. STROUT is the resident '$'-string printer. Anything else: A = $FF.
-bdos_setdta_body:
-                jp      setdta_cache_body   ; ($F23D) := DE; ret
 ; rec_add -- the position WRBLK_REC (24 bits) += BC. Clobbers HL; Cy undefined.
 rec_add:
                 ld      hl, (WRBLK_REC)
@@ -600,10 +594,8 @@ rs_mbuf:
 ; A first byte that is no media ID ($00 on an unformatted disk) fails the mount
 ; after that one read, good BPB or not: Disk I/O error on both references
 ; (evidence/AE_zerodisk.out).
-; write_sector -- one sector from HL to logical sector DE of drive A.
-write_sector:
-                jp      fatprim_write_sector    ; drive 0, Cy = 1 (write), BC = $0100 (media 0: the mounted disk's),
-                                                ; then dskio_calslt: DISKVE's handler on an error, the code in DISKOP_ERR
+; write_sector -- one sector from HL to logical sector DE of drive A: fatprim_write_sector (basic/fat-prim-body.inc).
+write_sector    equ     fatprim_write_sector
 bb_version:
                 ld      hl, $0022           ; MSX-DOS 1 answers version 2.2
                 ld      b, h
@@ -723,6 +715,9 @@ cch_key:
                 or      a
                 ret     nz
                 jr      cch_look            ; it was the key after a Ctrl-S
+dxw_bad:                                    ; disk/runtime.asm's: A = 2, Cy
+                pop     af
+                jp      fsr_no
 ; bin_wr -- NZ: the file in use is written (BSAVE), Z: read (BLOAD). HL := its block.
 bin_wr:
                 ld      hl,(PTRFIL)
@@ -1081,9 +1076,6 @@ dout_part:
                 ld      l,a
                 ld      h,0
                 jp      dout_write
-dxw_bad:
-                pop     af
-                jr      fsr_no
 ; cf_at -- HL = L bytes above the caller's SP less 2, over CALLF's frame; A = the byte there. BC, DE kept.
 cf_at:
                 call    cf_frame
@@ -1100,19 +1092,23 @@ buf_room:
                 dec     h
                 ret     nz                  ; 256 B or more
                 ld      de,(NULBUF)
-                ld      hl,256
+                ld      l,h
+                inc     h                   ; 256
                 ret
+; in_peek -- din_peek for the file at the block HL, with interrupts on (a refill is sector I/O). A file that is not open for input: Bad file
+; mode, raised here, as our BASIC checks it but an original's leaves it to the disk ROM. Evidence: probes/basic/answers/filemodes.out.
+in_peek:
+                ei
+                ld      a,(hl)
+                dec     a
+                jp      nz,filo_mode
+                call    ms_row
+                jp      din_peek
 ; ms_eof -- H.EOF. Contract: disk/docs/hooks/H.EOF.md. The integer goes through MAKINT ($2F99), as the NMS 1200's.
 ; ms_loc / ms_lof -- H.LOC / H.LOF. Contract: disk/docs/hooks/H.LOC.md, H.LOF.md. LOF reads the FCB's size
 ; (+16..19), LOC its random record (+33..35).
 ms_eof:
-                ei                          ; a refill is sector I/O
-                ld      a,(hl)
-                dec     a
-                push    af                  ; [Z: an input file]
-                call    ms_row
-                pop     af
-                call    z,din_peek          ; CF = the end
+                call    in_peek             ; CF = the end; raises 61
                 sbc     a,a
                 ld      l,a
                 ld      h,a

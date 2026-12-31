@@ -163,6 +163,7 @@ msn_open:
                 inc     hl
                 inc     hl
                 inc     hl
+                ld      (hl),0              ; +3: no byte read ahead
                 inc     hl
                 ld      (hl),b              ; +4: the device
                 push    de                  ; [E = the mode asked]
@@ -370,9 +371,7 @@ dpe_8:
 ; ms_inds -- H.INDS, one byte in. Contract: disk/docs/hooks/H.INDS.md. A Ctrl-Z stays in the file: each
 ; read of it answers $1A with CF set again.
 ms_inds:
-                ei                          ; a refill is sector I/O
-                call    ms_row
-                call    din_peek            ; HL = the held byte's cell
+                call    in_peek             ; HL = the held byte's cell; raises 61
                 jr      c,msi_z
                 ld      (hl),0              ; consumed (din_take's work, without a second lookup)
                 jr      msi_out

@@ -192,9 +192,15 @@ hkd_end:
 ; a double is cut toward zero by BASIC's address conversion, which takes -32768 to 65535: the number goes in negative,
 ; and as a single, whose digits are not rounded.
 ms_mki:
+                call    dac_int
+                ld      (FAC+2),hl          ; low byte first: MKI$'s packed form, at DAC+2 as an integer
+                ld      c,2
+                jp      ms_mkstr
+; dac_int -- HL := the number in DAC of any type, cut toward zero: MKI$'s and DSKF's argument. Raises 13 and 6.
+dac_int:
                 call    num_chk
                 ld      hl,(FAC+2)
-                jr      c,hkmi_store        ; an integer: DAC+2
+                ret     c                   ; an integer: DAC+2
                 ld      a,4
                 ld      (FACTYP),a
                 ld      hl,FAC
@@ -204,15 +210,11 @@ ms_mki:
                 call    dac_adr
                 pop     af
                 ex      de,hl               ; HL = -|x|
-                jr      nz,hkmi_store
+                ret     nz
                 call    hl_neg
-                jp      p,hkmi_store
+                ret     p
                 ld      a,6                 ; 32768: Overflow
                 jp      hkd_raise
-hkmi_store:
-                ld      (FAC+2),hl          ; low byte first: MKI$'s packed form, at DAC+2 as an integer
-                ld      c,2
-                jp      ms_mkstr
 ; --- the MSX-DOS devices in FCB calls: CON, AUX, NUL, LST, PRN ---
 ; The CF-3300 (the oracle, read as a black box) opens a device name in FOPEN / FMAKE whatever the extension and drive (CON.TXT, B:CON): A 0, FCB
 ; +20..21 the date, +24 $F8 + the device (CON $FF, AUX $FE, NUL $FD, LST $FC, PRN $FB), +25 the carried
@@ -603,6 +605,10 @@ bios_in:
                 pop     bc
                 pop     de
                 ret
+; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
+dta_from_dos:
+                ld      hl, (DOS_DTAPTR)
+                jp      dta_next
 ; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
 dsm_last:
                 ld      a, (BDOS_SRCHIDX)
@@ -930,11 +936,12 @@ fio_regs:
 ; leaves the slot.
 ; Evidence: evidence/kwt3_dskfchk.py@75c35e018.
 hk_dskf:
-                ; MS-BASIC's convention on any BASIC: the drive comes evaluated in DAC+2 (VALTYP 2; measured on the VG-8020), the
+                ; MS-BASIC's convention on any BASIC: the drive comes evaluated in DAC, a number of any type (measured on the VG-8020), the
                 ; count goes back there, errors through ERROR.
                 ; Evidence: evidence/AE_fbhook1.out.
                 ei                          ; the hook arrives DI (CALSLT); the FAT walk below reads sectors
-                ld      de, (FAC + 2)       ; DAC+2: the drive
+                call    dac_int
+                ex      de, hl              ; the drive
                 ; A byte first, then a drive: on the CF-3300 `DSKF(-1)` / `DSKF(256)` are 5 and `DSKF(9)` is 62 (measured).
                 ; Evidence: evidence/t6enum_b3.out.
                 call    hkd_drv             ; 5 not a byte, 62 no such drive; dsel_bdos prompts for B: (2)

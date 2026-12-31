@@ -27,7 +27,7 @@ None.
 
 ## Our implementation
 
-`bdos_setdta_body` in [disk/kernel.asm](../../kernel.asm).
+`setdta_cache_body` in [disk/kernel.asm](../../kernel.asm).
 
 **Kernel entry:** $5058, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 

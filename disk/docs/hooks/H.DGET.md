@@ -13,7 +13,7 @@ Moves one record of a random file between the disk and the file's buffer.
 
 | | In | Out |
 |---|---|---|
-| A | the mode (4) | 0 |
+| A | the mode | 0 |
 | HL | the block; the text is at the record number's `,` or the statement's end | the text past the record number |
 | the stack | the return address, the text, then a word: high byte $00 for GET, $80 for PUT | — |
 | C | on MSX1 $91 for GET, $06 for PUT; from the MSX2 on the same for both | — |
@@ -32,6 +32,7 @@ GET puts the record in the block from its +9 on, where FIELD's variables point (
 |---|---|
 | something other than `,` after the channel | 2 Syntax error; nothing is read or written |
 | record 0 | 5 Illegal function call |
+| the file is not open as a random file | 61 Bad file mode, before the text is looked at ([every statement on every kind of file](../../../probes/basic/answers/filemodes.out)) |
 
 ## Our implementation
 

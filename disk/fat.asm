@@ -907,6 +907,9 @@ has_q:
 ; is Illegal function call. DE = slot 4 on the way out.
 ms_dget:
                 ei
+                ld      a,(hl)
+                cp      4
+                jp      nz,filo_mode        ; not a random file: Bad file mode (our BASIC has checked it, an original's has not)
                 ld      iy,6
                 call    chd_top             ; IX = past slot 2
                 ld      a,(ix-1)

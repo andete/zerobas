@@ -14,6 +14,8 @@ change the harness fingerprint and discard every cached reference reading. So th
   ZB_NMS_1200            the other direction: zerobas's diskless zerobas machine (zerobas_MSX1_EU, from
                          `make machines`) + the NMS 1200 in its external slot 1; skipped when that machine is
                          not installed. Re-run after a rebuild: it copies the machine's config, ROM paths included.
+  ZB_FOREIGN_MSX2 (Philips NMS 8250), ZB_FOREIGN_MSX2B (Sony HB-F700P), ZB_FOREIGN_MSX2P (Panasonic FS-A1WSX) and
+  ZB_FOREIGN_MSXTR (FS-A1GT): the machine without its own disk interface, zerobas-disk in external slot 1
 
 Both are openMSX's own VG-8020 config with the extension's device element put in primary slot 1 -- the empty
 `<primary external="true" slot="1"/>` that `-ext` fills on that machine (the attribute dropped: openMSX refuses a
@@ -39,6 +41,7 @@ ZBNMS = "ZB_NMS_1200"
 NODISK = "zerobas_MSX1_EU"
 REF = "REF_VG_8020_NMS_1200"
 SLOT = '<primary external="true" slot="1"/>'
+LATER = {"ZB_FOREIGN_MSX2": "Philips_NMS_8250", "ZB_FOREIGN_MSX2B": "Sony_HB-F700P", "ZB_FOREIGN_MSX2P": "Panasonic_FS-A1WSX", "ZB_FOREIGN_MSXTR": "Panasonic_FS-A1GT"}
 
 ZB_DEVICE = """<WD2793 id="zerobas-disk FDC">
           <connectionstyle>National</connectionstyle>
@@ -66,6 +69,14 @@ def compose(machine_xml: str, device: str, name: str) -> str:
     return out.replace("<msxconfig>", f"<msxconfig>\n  <!-- {name}: written by tools/install-foreign-machines.py -->", 1)
 
 
+def without_disk(machine_xml: str) -> str:
+    """the config without the machine's own disk interface, controller and ROM"""
+    out, n = re.subn(r"(?s)<(WD2793|TC8566AF)\b.*?</\1>", "", machine_xml)
+    if n != 1:
+        sys.exit(f"install-foreign-machines: {n} disk interfaces in the machine config")
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--disk-rom", default=os.path.join(os.path.dirname(HERE), "build", "disk.rom"))
@@ -78,6 +89,10 @@ def main() -> int:
     vg = open(os.path.join(share, "machines", "Philips_VG_8020.xml")).read()
     nms = open(os.path.join(share, "extensions", "Philips_NMS_1200.xml")).read()
     cfgs = {ZB: compose(vg, ZB_DEVICE.format(rom=rom), ZB), REF: compose(vg, ext_device(nms), REF)}
+    for name, original in LATER.items():
+        path = os.path.join(share, "machines", original + ".xml")
+        if os.path.isfile(path):
+            cfgs[name] = compose(without_disk(open(path).read()), ZB_DEVICE.format(rom=rom), name)
     nodisk = os.path.join(openmsx_paths.find_user_share(), "machines", NODISK + ".xml")
     if os.path.isfile(nodisk):
         cfgs[ZBNMS] = compose(open(nodisk).read(), ext_device(nms), ZBNMS)

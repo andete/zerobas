@@ -3,5 +3,5 @@
       🤖 **AUTONOMOUS** —
       On the HBD-F1, the NMS 8250 and the HB-F700P thirty characters from 129 to 185 change: ü becomes Ü, é becomes E, ñ becomes Ñ, á becomes A, and so on. The CF-3300, the FS-A1WSX and the
       FS-A1GT change only a to z ([namechars.out](../../evidence/namechars.out)). Ours is one ROM for all countries and does as the Japanese ones.
-      It would have to look at the country in the BIOS (`$002B`) and needs a table, about 55 bytes in all. The disk ROM is full: room first (`tools/placer.py --need`).
+      It would have to look at the country in the BIOS (`$002B`), which under MSX-DOS is not in page 0, and needs a table of 36 bytes (129 to 164; from 176 to 185 the capital is the even one): 60 to 75 bytes in all. The disk ROM is full: room first (`tools/placer.py --need`).
       A BDOS call's own names (FCB) change too, on the way to the disk and in a search; the FCB itself keeps the letter ([fcbname229.out](../../evidence/fcbname229.out), "name 81").

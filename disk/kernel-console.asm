@@ -378,7 +378,7 @@ bdos_tab:
                 dw      fren_wild           ; $17
                 dw      login_body          ; $18
                 dw      curdrv_body         ; $19
-                dw      bdos_setdta_body    ; $1A
+                dw      setdta_cache_body   ; $1A
                 dw      getalloc_body       ; $1B
                 dw      bm_zero             ; $1C
                 dw      bm_zero             ; $1D
