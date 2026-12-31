@@ -2942,9 +2942,9 @@ evidence/dosl_d6_2.out	e29bc40fccdc				unknown
 evidence/dosl_d6_3.out	5d295b775647				unknown	
 evidence/dosl_d7_trunc_ours.out	73fe9010ff74				unknown	
 evidence/dosl_d7_trunc_stock.out	73fe9010ff74				unknown	
-evidence/dosmem.asm					n/a	
-evidence/dosmem_probe.out		evidence/dosmem_probe.py			stated	file
-evidence/dosmem_probe.py					n/a	
+evidence/dosmem.asm	6fc748c3475b				n/a	
+evidence/dosmem_probe.out	6fc748c3475b	evidence/dosmem_probe.py			stated	file
+evidence/dosmem_probe.py	6fc748c3475b				n/a	
 evidence/dosstandin.asm	dfbe4a93af0c				n/a	
 evidence/dosstandin_probe.out	dfbe4a93af0c	evidence/dosstandin_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
 evidence/dosstandin_probe.py	95f62ef9a4e8				n/a	
