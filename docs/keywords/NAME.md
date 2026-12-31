@@ -40,7 +40,8 @@ Both names are string expressions.
 - **`?` and `*` in the new name** take the old name's characters at that place: `NAME "AB.DAT" AS "X*.DAT"` gives `XB.DAT` ([measured](../../probes/basic/answers/file_names2.out)).
 - **A drive without a name is `Bad file name`** (error 56), in both places.
 - **The new name must be free**: renaming onto an existing file is
-  `File already exists` (error 65). The name of a hidden or system file, of a directory and of the disk's label is taken too.
+  `File already exists` (error 65). The name of a hidden or system file, of a directory and of the disk's label is taken too, and
+  so is a device's, whatever its type: `CON`, `NUL.TXT`, `PRN` ([measured](../../probes/basic/answers/renamedevice.bas)).
 
 ### Errors
 

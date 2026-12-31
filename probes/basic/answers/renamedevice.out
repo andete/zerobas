@@ -1,0 +1,46 @@
+CON 65
+
+C 0
+NUL 65
+
+C 0
+PRN 65
+
+C 0
+AUX 65
+
+C 0
+LST 65
+
+C 0
+CON.TXT 65
+
+C 0
+NUL.X 65
+
+C 0
+CON  65
+
+C 0
+CO 0
+ 0
+XCON 0
+ 0
+A:CON 65
+
+C 0
+con 65
+
+C 0
+C          =NUL         255  0
+C          =?UN         0  0
+CUN        =?ON         255  0
+CUN        =CON     TXT 255  0
+CUN        =CONX        0  0
+CONX       =????        255  0
+CONX       =LST?        0  0
+CONX       =??N         255  255
+CONX       =C           255  255
+AUTOEXEC.BAS
+PROGRAM .BAS
+LSTX

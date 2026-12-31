@@ -45,7 +45,6 @@ sf_dev:
                 ret     nz
                 pop     af                  ; the body's return: answered here
                 ld      a, c
-                add     a, $FA
                 push    af                  ; the device code
                 push    hl
                 call    dtag_clr            ; the entry is built over FAT_MBUF

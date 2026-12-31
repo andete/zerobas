@@ -222,33 +222,30 @@ dac_int:
 ; +14..31 zero, no disk access and no file made. A write to a device FCB answers A 0 and HL the count; CON
 ; prints the DTA up to a ^Z, the other devices take the data here. FCLOSE answers 0 (bdos_close: +24's $C0).
 ; Evidence: evidence/DEVNX_run1.out, evidence/DEVNX2_run1.out.
-; dev_name -- Z iff the FCB at DE names a device; then C + $FA is its +24 code and HL its row's end in dev_tab.
+; dev_name -- Z iff the FCB at DE names a device; then C is its +24 code and HL its row's end in dev_tab.
 ; DE kept; trashes A, B, HL.
 dev_name:
                 push    de
-                ld      hl, 4
-                add     hl, de
-                ld      a, (hl)
-                cp      ' '
-                jr      nz, dn_out          ; a 4th name letter: not a device
                 ld      hl, dev_tab
-                ld      c, 5
+                ld      c, $FB              ; PRN's code; the last row's is $FF
 dn_lp:
                 pop     de
                 push    de
                 inc     de                  ; DE = the name
                 ld      b, 3
                 call    nmc_lp
-                jr      z, dn_out
+                jr      z, dn_4th
                 inc     hl
                 djnz    $-1                 ; HL = the next row
-                dec     c
+                inc     c
                 jr      nz, dn_lp
-                inc     c                   ; NZ: no device
-dn_out:
+                db      $F6                 ; no device: or n over the ld, so that A has bit 1 set and the cp says NZ
+dn_4th:
+                ld      a, (de)
+                cp      ' '                 ; NZ: a 4th name letter, not a device
                 pop     de
                 ret
-dev_tab:        db      "CONAUXNULLSTPRN"   ; C = 5 .. 1
+dev_tab:        db      "PRNLSTNULAUXCON"   ; C = $FB .. $FF
 ; dev_open -- FOPEN / FMAKE's first act: IX := DE, the FCB. A device name is answered here, for the body's
 ; caller: the FCB filled as above, A 0, HL 0. Anything else goes on to fcb_drv (the drive select).
 dev_open:
@@ -258,7 +255,6 @@ dev_open:
                 jp      nz, fcb_drv
                 pop     hl                  ; the body's return: answered here
                 ld      a, c
-                add     a, $FA
                 push    af                  ; A = the +24 code
                 push    ix
                 pop     hl

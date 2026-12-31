@@ -521,7 +521,7 @@ ent_ix:
 ; labels and directories skipped; an I/O error answers 2. One pass by entry index (fr_entry), so a renamed entry that still matches is not
 ; visited again. The new name is built where the search for it reads it, SRCH_NAME. Any entry of that name is in the way, a hidden or
 ; system one, a directory and the volume label too, whatever the FCB's drive byte says: that search runs with DK_FCB_DRV bit 7 set.
-; Neither the DTA nor SFIRST / SNEXT's BDOS_SRCHIDX is touched.
+; Neither the DTA nor SFIRST / SNEXT's BDOS_SRCHIDX is touched. Evidence for a device's name: probes/basic/answers/renamedevice.out.
 ; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_1.out.
 fren_wild:
                 call    fcb_mount             ; IX = the FCB, its drive selected
@@ -555,7 +555,11 @@ fw_q1:
                 inc     ix
                 djnz    fw_q
                 pop     ix
-                call    name_e5s
+                call    name_e5s            ; HL = SRCH_NAME
+                ex      de, hl
+                dec     de
+                call    dev_name            ; a device's name is refused as a file that exists
+                jp      z, fw_refuse
                 ld      a, $80
                 ld      (DK_FCB_DRV), a     ; entries of every kind
                 call    ff_built            ; Cy = 0: the built name exists
