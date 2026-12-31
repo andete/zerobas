@@ -159,3 +159,4 @@ basrun  ✅ A TOOL, NOT A SUITE: runs the BASIC program it is given on several m
 fcbchars_probe  ✅ RUN BY HAND: a measurement on original machines of the characters FMAKE refuses in a name (minutes per machine); its answers are in evidence/fcbchars_probe.out and D-FCBCHARS.
 kanjiroma_probe the letters-to-kana table of the machines with a kanji dictionary; ours has no input line yet (D-KANJITYPE), then its --check goes into a make target
 kanjikeys_probe what every key does in the kanji input line of the machines with a dictionary; ours has no input line yet (D-KANJITYPE), then its --check goes into a make target
+evidence/msxje_probe.py  the interface to a kanji dictionary on the originals; zerobas has no dictionary to check yet (D-KANJITYPE)

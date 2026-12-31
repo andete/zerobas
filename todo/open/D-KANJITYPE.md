@@ -30,3 +30,6 @@
       To compare with: the National FS-4500 and FS-4700F have a dictionary chip of their own (106 KB compressed) beside a 32 KB window for the program; the Sony HB-F1XDJ, HB-F1XV and HBI-J1 one ROM with
         switched banks and SRAM in a 64 KB window; the Panasonics the firmware ROM, with SRAM (openMSX's machine descriptions, file sizes).
       The interface between the input line and a dictionary (MSX-JE) is published; described in [MSX-JE](../../docs/concepts/msx-je.md). The four Panasonics have every ability of it, adding words included.
+      The calls of that interface, 51 programs, the same on the four Panasonics ([msxje_probe.out](../../evidence/msxje_probe.out)): the order of the calls, every drawing code, the ends of the lists, the groups, and what an accepted word does.
+        `python3 evidence/msxje_probe.py --check MACHINE` compares ours once there is a dictionary.
+      Next: where the ROM goes and which RAM it uses, measured on the originals; that plan goes to Joost before the dictionary is built.

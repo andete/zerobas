@@ -1,0 +1,267 @@
+# command: python3 evidence/msxje_probe.py --record
+# Panasonic_FS-A1WX, Panasonic_FS-A1WSX, Panasonic_FS-A1ST, Panasonic_FS-A1GT
+== keys: without a key
+start
+status 0 keys left 0
+END
+== keys: one key at a time
+start
+status 1 {<colours 31>ｎ<column 3><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 31>に<column 3><line 1>} keys left 0
+status 1 {<colours 31>ｈ<column 5><line 1>} keys left 0
+status 1 {<column 3><line 1><clear on><colours 31>ほ<column 5><line 1>} keys left 0
+status 1 {<colours 31>ｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓ｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓ｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓ｎ<column 7><line 1>} keys left 0
+status 3 {<column 1><line 1><clear on><column 1><line 1>} text {〓} reading {} keys left 0  | status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>ｎ<column 5><line 1>} keys left 0
+status 3 {<column 1><line 1><clear on><column 1><line 1>} text {〓} reading {} keys left 0  | status 1 {<column 1><line 1><clear on><colours 245>ｎ<colours 31><column 3><line 1>} keys left 0
+END
+== keys: a sentence
+start
+status 1 {<colours 31>ｔ<column 3><line 1>} keys left 11  | status 1 {<column 1><line 1><clear on><colours 31>と<column 3><line 1>} keys left 10  | status 1 {<colours 31>う<column 5><line 1>} keys left 9  | status 1 {<colours 31>ｋ<column 7><line 1>} keys left 8  | status 1 {<colours 31>ｙ<column 9><line 1>} keys left 7  | status 1 {<column 5><line 1><clear on><colours 31>きょ<column 9><line 1>} keys left 6  | status 1 {<colours 31>う<column 11><line 1>} keys left 5  | status 1 {<colours 31>ｎ<column 13><line 1>} keys left 4  | status 1 {<column 11><line 1><clear on><colours 31>に<column 13><line 1>} keys left 3  | status 1 {<colours 31>い<column 15><line 1>} keys left 2  | status 1 {<colours 31>ｋ<column 17><line 1>} keys left 1  | status 1 {<column 15><line 1><clear on><colours 31>く<column 17><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓<column 9><line 1>} keys left 0
+status 3 {<column 1><line 1><clear on><column 1><line 1>} text {〓〓に} reading {} keys left 0  | status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31><column 3><line 1>} keys left 0
+status 7 {<column 1><line 1><clear on><column 1><line 1>} text {〓} reading {} keys left 0  | status 0 keys left 0
+END
+== keys: F keys
+start
+status 1 {<colours 31>ｎ<column 3><line 1>} keys left 4  | status 1 {<column 1><line 1><clear on><colours 31>に<column 3><line 1>} keys left 3  | status 1 {<colours 31>ｈ<column 5><line 1>} keys left 2  | status 1 {<column 3><line 1><clear on><colours 31>ほ<column 5><line 1>} keys left 1  | status 1 {<colours 31>ｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>ニホｎ<colours 31><column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>\C6\CEn<colours 31><column 4><line 1>} keys left 0
+status 128 keys left 0
+status 128 keys left 0
+status 129 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓ｎ<column 7><line 1>} keys left 0
+status 135 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓ｎ} reading {} keys left 0  | status 128 keys left 0
+END
+== keys: F keys without a text
+start
+status 128 keys left 0
+status 128 keys left 0
+status 128 keys left 0
+status 128 keys left 0
+status 135 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {} reading {} keys left 0  | status 128 keys left 0
+END
+== keys: editing
+start
+status 1 {<colours 31>あ<column 3><line 1>} keys left 2  | status 1 {<colours 31>ｂ<column 5><line 1>} keys left 1  | status 1 {<colours 31>ｃ<column 7><line 1>} keys left 0
+status 1 {<column 5><line 1><clear on><column 5><line 1>} keys left 0
+status 0 keys left 0
+status 1 {<column 3><line 1><column 3><line 1>} keys left 0
+status 1 {<column 1><line 1><column 1><line 1>} keys left 0
+status 1 {<colours 31>ｋ<colours 31>あｂ<column 3><line 1><column 3><line 1>} keys left 1  | status 1 {<column 1><line 1><clear on><colours 31>か<colours 31>あｂ<column 3><line 1><column 3><line 1>} keys left 0
+status 1 {<column 5><line 1><column 5><line 1>} keys left 0
+status 0 keys left 0
+status 5 {<column 1><line 1><clear on><column 1><line 1>} keys left 0
+status 1 {<colours 31>ｋ<column 3><line 1>} keys left 2  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 1  | status 1 {<colours 31>ｎ<column 5><line 1>} keys left 0
+status 5 {<column 1><line 1><clear on><column 1><line 1>} keys left 0
+status 1 {<colours 31>ｋ<column 3><line 1>} keys left 1  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31><column 3><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 0
+status 5 {<column 1><line 1><clear on><column 1><line 1>} keys left 0
+END
+== keys: more editing
+start
+status 1 {<colours 31>ｋ<column 3><line 1>} keys left 5  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 4  | status 1 {<colours 31>ｋ<column 5><line 1>} keys left 3  | status 1 {<column 3><line 1><clear on><colours 31>き<column 5><line 1>} keys left 2  | status 1 {<colours 31>ｋ<column 7><line 1>} keys left 1  | status 1 {<column 5><line 1><clear on><colours 31>く<column 7><line 1>} keys left 0
+status 1 {<column 5><line 1><column 5><line 1>} keys left 0
+status 1 {<column 3><line 1><clear on><colours 31>く<column 3><line 1><column 3><line 1>} keys left 0
+status 1 {<clear on><column 3><line 1>} keys left 0
+status 0 keys left 0
+status 0 keys left 0
+status 0 keys left 0
+status 0 keys left 0
+status 1 {<column 1><line 1><column 1><line 1>} keys left 4  | status 0 keys left 3  | status 0 keys left 2  | status 0 keys left 1  | status 0 keys left 0
+status 1 {<column 3><line 1><column 3><line 1>} keys left 4  | status 0 keys left 3  | status 0 keys left 2  | status 0 keys left 1  | status 0 keys left 0
+END
+== keys: arrows
+start
+status 1 {<colours 31>ｎ<column 3><line 1>} keys left 4  | status 1 {<column 1><line 1><clear on><colours 31>に<column 3><line 1>} keys left 3  | status 1 {<colours 31>ｈ<column 5><line 1>} keys left 2  | status 1 {<column 3><line 1><clear on><colours 31>ほ<column 5><line 1>} keys left 1  | status 1 {<colours 31>ｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓ｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>に<colours 31>〓ｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓ｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓ｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 31>にほｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓ｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 31>にほｎ<column 7><line 1>} keys left 0
+END
+== keys: typing on
+start
+status 1 {<colours 31>ｎ<column 3><line 1>} keys left 4  | status 1 {<column 1><line 1><clear on><colours 31>に<column 3><line 1>} keys left 3  | status 1 {<colours 31>ｈ<column 5><line 1>} keys left 2  | status 1 {<column 3><line 1><clear on><colours 31>ほ<column 5><line 1>} keys left 1  | status 1 {<colours 31>ｎ<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓ｎ<column 7><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓ｎ} reading {} keys left 2  | status 1 {<colours 31>ｋ<column 3><line 1>} keys left 1  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {か} reading {} keys left 0  | status 0 keys left 0
+END
+== keys: BS behind a conversion
+start
+status 1 {<colours 31>ｋ<column 3><line 1>} keys left 3  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 2  | status 1 {<colours 31>ｋ<column 5><line 1>} keys left 1  | status 1 {<column 3><line 1><clear on><colours 31>く<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31><column 3><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓} reading {} keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1
+status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1
+END
+== keys: keys without a text
+start
+status 1 {<colours 31>あ<column 3><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {あ} reading {} keys left 0  | status 0 keys left 0
+status 7 {<column 1><line 1>} text {　} reading {} keys left 0  | status 0 keys left 0
+status 1 {<colours 31>−<column 3><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {−} reading {} keys left 0  | status 0 keys left 0
+status 1 {<colours 31>あ<column 3><line 1>} keys left 2  | status 1 {<colours 31>１<column 5><line 1>} keys left 1  | status 1 {<colours 31>！<column 7><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {あ１！} reading {} keys left 0  | status 0 keys left 0
+status 0 keys left 0
+END
+== keys: Return without a text
+start
+status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1
+END
+== keys: ESC without a text
+start
+status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1
+END
+== keys: an arrow without a text
+start
+status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1
+END
+== keys: half-width kana
+start
+status 1 {<colours 31>に<column 3><line 1>} keys left 2  | status 1 {<colours 31>ほ<column 5><line 1>} keys left 1  | status 1 {<colours 31>ふ<column 7><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {にほふ} reading {} keys left 0  | status 0 keys left 0
+END
+== keys: hiragana of the MSX
+start
+status 1 {<colours 31>に<column 3><line 1>} keys left 2  | status 1 {<colours 31>く<column 5><line 1>} keys left 1  | status 1 {<colours 31>り<column 7><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓<column 5><line 1>} keys left 0
+END
+== keys: a long text
+start
+status 1 {<colours 31>あ<column 3><line 1>} keys left 13  | status 1 {<colours 31>あ<column 5><line 1>} keys left 12  | status 1 {<colours 31>あ<column 7><line 1>} keys left 11  | status 1 {<colours 31>あ<column 9><line 1>} keys left 10  | status 1 {<colours 31>あ<column 11><line 1>} keys left 9  | status 1 {<colours 31>あ<column 13><line 1>} keys left 8  | status 1 {<colours 31>あ<column 15><line 1>} keys left 7  | status 1 {<colours 31>あ<column 17><line 1>} keys left 6  | status 1 {<colours 31>あ<column 19><line 1>} keys left 5  | status 1 {<colours 31>あ<column 21><line 1>} keys left 4  | status 1 {<colours 31>あ<column 23><line 1>} keys left 3  | status 1 {<colours 31>あ<column 25><line 1>} keys left 2  | status 1 {<colours 31>あ<column 27><line 1>} keys left 1  | status 1 {<colours 31>あ<column 29><line 1>} keys left 0
+status 0 keys left 13  | status 0 keys left 12  | status 0 keys left 11  | status 0 keys left 10  | status 0 keys left 9  | status 0 keys left 8  | status 0 keys left 7  | status 0 keys left 6  | status 0 keys left 5  | status 0 keys left 4  | status 0 keys left 3  | status 0 keys left 2  | status 0 keys left 1  | status 0 keys left 0
+status 0 keys left 13  | status 0 keys left 12  | status 0 keys left 11  | status 0 keys left 10  | status 0 keys left 9  | status 0 keys left 8  | status 0 keys left 7  | status 0 keys left 6  | status 0 keys left 5  | status 0 keys left 4  | status 0 keys left 3  | status 0 keys left 2  | status 0 keys left 1  | status 0 keys left 0
+status 0 keys left 13  | status 0 keys left 12  | status 0 keys left 11  | status 0 keys left 10  | status 0 keys left 9  | status 0 keys left 8  | status 0 keys left 7  | status 0 keys left 6  | status 0 keys left 5  | status 0 keys left 4  | status 0 keys left 3  | status 0 keys left 2  | status 0 keys left 1  | status 0 keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {ああああああああああああああ} reading {} keys left 0  | status 0 keys left 0
+END
+== sizes, windows, other calls
+sizes 512  512  520
+windows {\01\1C\01}
+call 10, no key 0
+call 10, a letter 97 keys left 1
+call 10, CTRL+E 255 keys left 0
+call 10, F1 255 keys left 1
+0 0
+11 0
+$51 0
+$FF 0
+END
+== word: にほん
+open 5
+candidates with another number than expected 0
+after the last 0 untouched untouched
+again 0
+then the previous one: one less than the last-1
+previous group at the first one: the same-1
+its first candidate 1
+before the first 0 untouched
+the groups go round-1
+previous group from the third: the first-1
+accept the last one: what it showed-1
+asked again: candidates in the first group 1
+the one accepted-1
+the next group has more than one or starts with another-1
+close 0
+after an end and a start in an empty work area: the one accepted-1
+END
+== word: わたし
+open 5
+candidates with another number than expected 0
+after the last 0 untouched untouched
+again 0
+then the previous one: one less than the last-1
+previous group at the first one: the same-1
+its first candidate 1
+before the first 0 untouched
+the groups go round-1
+previous group from the third: the first-1
+accept the last one: what it showed-1
+asked again: candidates in the first group 1
+the one accepted-1
+the next group has more than one or starts with another-1
+close 0
+after an end and a start in an empty work area: the one accepted-1
+END
+== word: とうきょうにいく
+open 5
+candidates with another number than expected 0
+after the last 0 untouched untouched
+again 0
+then the previous one: one less than the last-1
+previous group at the first one: the same-1
+its first candidate 1
+before the first 0 untouched
+the groups go round-1
+previous group from the third: the first-1
+accept the last one: what it showed-1
+asked again: candidates in the first group 1
+the one accepted-1
+the next group has more than one or starts with another-1
+close 0
+after an end and a start in an empty work area: the one accepted-1
+END
+== text: ''
+ 0
+== text: 'A'
+ 0
+== text: ' '
+ 0
+== text: 'abc'
+ 255
+== text: '12'
+ 255
+== text: 'ﾆﾎﾝ'
+ 255
+== text: 'あ い'
+ 255
+== text: 'ａｂｃ'
+one , bytes of the first and of the rest 6  0 , together the text itself-1
+== text: 'ａ'
+one , bytes of the first and of the rest 2  0 , together the text itself-1
+== text: '１２'
+more, bytes of the first and of the rest 4  0 , together the text itself-1
+== text: 'ニホン'
+more, bytes of the first and of the rest 4  0 , together the text itself 0
+== text: '。'
+one , bytes of the first and of the rest 2  0 , together the text itself-1
+== text: 'ー'
+one , bytes of the first and of the rest 2  0 , together the text itself-1
+== text: 'ん'
+one , bytes of the first and of the rest 2  0 , together the text itself-1
+== text: 'っ'
+one , bytes of the first and of the rest 2  0 , together the text itself-1
+== text: 'ゃ'
+one , bytes of the first and of the rest 2  0 , together the text itself-1
+== text: 'を'
+one , bytes of the first and of the rest 2  0 , together the text itself-1
+== text: '亜'
+one , bytes of the first and of the rest 2  0 , together the text itself-1
+== text: 'あ亜'
+more, bytes of the first and of the rest 2  2 , together the text itself-1
+== text: '亜あ'
+one , bytes of the first and of the rest 2  2 , together the text itself-1
+== text: '　'
+one , bytes of the first and of the rest 2  0 , together the text itself-1
+== text: 'あ　い'
+more, bytes of the first and of the rest 2  4 , together the text itself-1
+== text: 'ａい'
+one , bytes of the first and of the rest 2  2 , together the text itself-1
+== text: 'いａ'
+more, bytes of the first and of the rest 2  2 , together the text itself-1
+== text: '１い'
+more, bytes of the first and of the rest 2  2 , together the text itself-1
+== text: '（い）'
+one , bytes of the first and of the rest 2  4 , together the text itself-1
+== text: 'い。'
+more, bytes of the first and of the rest 2  2 , together the text itself-1
+== text: 'きー'
+one , bytes of the first and of the rest 4  0 , together the text itself 0
+== text: '、、、、、、、、、、、、、、、、、、、、、、、、、、、、、、、、'
+one , bytes of the first and of the rest 64  0 , together the text itself-1
+== text: '、、、、、、、、、、、、、、、、、、、、、、、、、、、、、、、、、'
+one , bytes of the first and of the rest 64  0 , together the text itself 0
