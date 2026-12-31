@@ -60,7 +60,7 @@ KANJI_ROM = os.path.join(CBIOS_BIN, "cbios_kanji.rom")
 # C-BIOS's own machine files, by generation and region (CBIOS_CONFIGS); the turbo R's come from the MSX2+'s
 CONFIGS = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
 # the ROM files the machines need from cbios/derived/bin (`make machines` builds them)
-CBIOS_ROMS = ["cbios_music.rom", "cbios_music_cart_64k.rom", "cbios_music_msxtr.rom", "cbios_kanji.rom", "cbios_kanji_driver.rom"]
+CBIOS_ROMS = ["cbios_music.rom", "cbios_music_cart_64k.rom", "cbios_music_msxtr.rom", "cbios_kanji.rom", "cbios_kanji_driver.rom", "cbios_kanji_dict.rom"]
 
 
 def machine_name(gen: str, region: str, disk: bool) -> str:

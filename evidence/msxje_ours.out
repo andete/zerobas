@@ -1,0 +1,152 @@
+# command: python3 evidence/msxje_probe.py --ours MACHINE
+# our dictionary: the rows that are not as on the originals, by their number
+== keys: one key at a time
+7: status 1 {<column 1><line 1><clear on><colours 245>〓〓<colours 31>ｎ<column 7><line 1>} keys left 0
+8: status 1 {<column 1><line 1><clear on><colours 245>〓〓<colours 31>ｎ<column 7><line 1>} keys left 0
+9: status 1 {<column 1><line 1><clear on><colours 245>〓〓<colours 31>ｎ<column 7><line 1>} keys left 0
+10: status 3 {<column 1><line 1><clear on><column 1><line 1>} text {〓〓} reading {} keys left 0  | status 1 {<column 1><line 1><clear on><colours 245>ｎ<colours 31><column 3><line 1>} keys left 0
+11: status 7 {<column 1><line 1><clear on><column 1><line 1>} text {ｎ} reading {} keys left 0  | status 0 keys left 0
+== keys: a sentence
+3: status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 0
+4: status 3 {<column 1><line 1><clear on><column 1><line 1>} text {〓〓に} reading {} keys left 0  | status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0
+5: status 7 {<column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 0  | status 0 keys left 0
+== keys: F keys
+7: status 129 {<column 1><line 1><clear on><colours 245>〓〓<colours 31>ｎ<column 7><line 1>} keys left 0
+== keys: arrows
+3: status 1 {<column 1><line 1><clear on><colours 245>〓〓<colours 31>ｎ<column 7><line 1>} keys left 0
+4: status 1 {<column 1><line 1><clear on><colours 245>〓〓<colours 31>ｎ<column 7><line 1>} keys left 0
+5: status 1 {<column 1><line 1><clear on><colours 245>〓〓<colours 31>ｎ<column 7><line 1>} keys left 0
+6: status 1 {<column 1><line 1><clear on><colours 245>〓〓<colours 31>ｎ<column 7><line 1>} keys left 0
+8: status 1 {<column 1><line 1><clear on><colours 245>〓〓<colours 31>ｎ<column 7><line 1>} keys left 0
+== keys: typing on
+3: status 1 {<column 1><line 1><clear on><colours 245>〓〓<colours 31>ｎ<column 7><line 1>} keys left 0
+== keys: BS behind a conversion
+3: status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0
+4: status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1
+== power off and on
+2: one candidate in the first group 0 
+== word: にほん
+12: asked again: candidates in the first group 6
+13: the one accepted 0
+16: after an end and a start in an empty work area: the one accepted 0
+== word: わたし
+12: asked again: candidates in the first group 11
+13: the one accepted 0
+16: after an end and a start in an empty work area: the one accepted 0
+== word: とうきょうにいく
+12: asked again: candidates in the first group 35
+13: the one accepted 0
+16: after an end and a start in an empty work area: the one accepted 0
+== text: '１２'
+1: one , bytes of the first and of the rest 4  0 , together the text itself-1
+== text: 'ａい'
+1: more, bytes of the first and of the rest 4  0 , together the text itself 0
+== text: '１い'
+1: more, bytes of the first and of the rest 4  0 , together the text itself 0
+== text: 'きー'
+1: more, bytes of the first and of the rest 4  0 , together the text itself 0
+== codes: kana, 2
+10: 1E status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0 status 0 keys left 0
+== codes: kana, 3
+10: 1F status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0 status 0 keys left 0
+== codes: a conversion, 1
+1: 02 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+2: 05 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+3: 08 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+4: 0B status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+5: 0E status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0 status 0 keys left 0
+6: 11 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+7: 14 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+8: 17 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+9: 1A status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+11: 7F status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 0 keys left 0
+13: 0136 status 0 keys left 0
+14: 90 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 1 {<colours 31>ー<column 3><line 1>} keys left 0 status 0 keys left 0
+15: B0 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 1 {<colours 31>ー<column 3><line 1>} keys left 0 status 0 keys left 0
+== codes: a conversion, 2
+1: 03 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+2: 06 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+3: 09 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+4: 0C status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+5: 0F status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+6: 12 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+7: 15 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+8: 18 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+10: 1E status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0 status 0 keys left 0
+13: 0141 status 0 keys left 0
+14: FE status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 1 {<colours 31>゛<column 3><line 1>} keys left 0 status 0 keys left 0
+== codes: a conversion, 3
+1: 04 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+2: 07 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+3: 0A status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+4: 0D status 7 {<column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 0 status 0 keys left 0
+5: 10 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+6: 13 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+7: 16 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+8: 19 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 4 keys left 1
+12: 0135 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 0 status 0 keys left 0
+13: 80 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 0 keys left 0
+14: A1 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1 status 1 {<colours 31>。<column 3><line 1>} keys left 0 status 0 keys left 0
+== codes: two phrases, 1
+1: 02 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+2: 05 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+3: 08 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+4: 0B status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+5: 0E status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 0 status 0 keys left 0
+6: 11 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+7: 14 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+8: 17 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+9: 1A status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+11: 7F status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 0 keys left 0
+13: 0136 status 0 keys left 0
+14: 90 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 1 {<colours 31>ー<column 3><line 1>} keys left 0 status 0 keys left 0
+15: B0 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 1 {<colours 31>ー<column 3><line 1>} keys left 0 status 0 keys left 0
+== codes: two phrases, 2
+1: 03 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+2: 06 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+3: 09 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+4: 0C status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+5: 0F status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+6: 12 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+7: 15 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+8: 18 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+10: 1E status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 0 status 0 keys left 0
+13: 0141 status 0 keys left 0
+14: FE status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 1 {<colours 31>゛<column 3><line 1>} keys left 0 status 0 keys left 0
+== codes: two phrases, 3
+1: 04 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+2: 07 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+3: 0A status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+4: 0D status 3 {<column 1><line 1><clear on><column 1><line 1>} text {〓〓に} reading {} keys left 0 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0 status 0 keys left 0
+5: 10 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+6: 13 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+7: 16 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+8: 19 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 4 keys left 1
+10: 1F status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 0 status 0 keys left 0
+11: 0132 status 1 {<column 1><line 1><clear on><colours 245>トウキョウニ<colours 31>〓く<column 17><line 1>} keys left 0 status 0 keys left 0
+12: 0135 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 0 status 0 keys left 0
+13: 80 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 0 keys left 0
+14: A1 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓〓に〓く} reading {} keys left 1 status 1 {<colours 31>。<column 3><line 1>} keys left 0 status 0 keys left 0
+== codes: a conversion of the front part, 1
+13: 0136 status 0 keys left 0
+== codes: a conversion of the front part, 2
+13: 0141 status 0 keys left 0
+== codes: a conversion of the front part, 3
+10: 1F status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31><colours 31>く<column 3><line 1><column 3><line 1>} keys left 0 status 0 keys left 0
+== rows: two phrases
+1: 746F756B796F756E69696B75200132 status 1 {<colours 31>ｔ<column 3><line 1>} keys left 14 status 1 {<column 1><line 1><clear on><colours 31>と<column 3><line 1>} keys left 13 status 1 {<colours 31>う<column 5><line 1>} keys left 12 status 1 {<colours 31>ｋ<column 7><line 1>} keys left 11 status 1 {<colours 31>ｙ<column 9><line 1>} keys left 10 status 1 {<column 5><line 1><clear on><colours 31>きょ<column 9><line 1>} keys left 9 status 1 {<colours 31>う<column 11><line 1>} keys left 8 status 1 {<colours 31>ｎ<column 13><line 1>} keys left 7 status 1 {<column 11><line 1><clear on><colours 31>に<column 13><line 1>} keys left 6 status 1 {<colours 31>い<column 15><line 1>} keys left 5 status 1 {<colours 31>ｋ<column 17><line 1>} keys left 4 status 1 {<column 15><line 1><clear on><colours 31>く<column 17><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 2 status 1 {<column 1><line 1><clear on><colours 245>トウキョウニ<colours 31>〓く<column 17><line 1>} keys left 0
+2: 746F756B796F756E69696B75200133 status 1 {<colours 31>ｔ<column 3><line 1>} keys left 14 status 1 {<column 1><line 1><clear on><colours 31>と<column 3><line 1>} keys left 13 status 1 {<colours 31>う<column 5><line 1>} keys left 12 status 1 {<colours 31>ｋ<column 7><line 1>} keys left 11 status 1 {<colours 31>ｙ<column 9><line 1>} keys left 10 status 1 {<column 5><line 1><clear on><colours 31>きょ<column 9><line 1>} keys left 9 status 1 {<colours 31>う<column 11><line 1>} keys left 8 status 1 {<colours 31>ｎ<column 13><line 1>} keys left 7 status 1 {<column 11><line 1><clear on><colours 31>に<column 13><line 1>} keys left 6 status 1 {<colours 31>い<column 15><line 1>} keys left 5 status 1 {<colours 31>ｋ<column 17><line 1>} keys left 4 status 1 {<column 15><line 1><clear on><colours 31>く<column 17><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 2 status 1 {<column 1><line 1><clear on><colours 245>\C4\B3\B7\AE\B3\C6\B2\B8<colours 31><column 9><line 1>} keys left 0
+3: 746F756B796F756E69696B75201E status 1 {<colours 31>ｔ<column 3><line 1>} keys left 13 status 1 {<column 1><line 1><clear on><colours 31>と<column 3><line 1>} keys left 12 status 1 {<colours 31>う<column 5><line 1>} keys left 11 status 1 {<colours 31>ｋ<column 7><line 1>} keys left 10 status 1 {<colours 31>ｙ<column 9><line 1>} keys left 9 status 1 {<column 5><line 1><clear on><colours 31>きょ<column 9><line 1>} keys left 8 status 1 {<colours 31>う<column 11><line 1>} keys left 7 status 1 {<colours 31>ｎ<column 13><line 1>} keys left 6 status 1 {<column 11><line 1><clear on><colours 31>に<column 13><line 1>} keys left 5 status 1 {<colours 31>い<column 15><line 1>} keys left 4 status 1 {<colours 31>ｋ<column 17><line 1>} keys left 3 status 1 {<column 15><line 1><clear on><colours 31>く<column 17><line 1>} keys left 2 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 1 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 0
+4: 746F756B796F756E69696B752020201B status 1 {<colours 31>ｔ<column 3><line 1>} keys left 15 status 1 {<column 1><line 1><clear on><colours 31>と<column 3><line 1>} keys left 14 status 1 {<colours 31>う<column 5><line 1>} keys left 13 status 1 {<colours 31>ｋ<column 7><line 1>} keys left 12 status 1 {<colours 31>ｙ<column 9><line 1>} keys left 11 status 1 {<column 5><line 1><clear on><colours 31>きょ<column 9><line 1>} keys left 10 status 1 {<colours 31>う<column 11><line 1>} keys left 9 status 1 {<colours 31>ｎ<column 13><line 1>} keys left 8 status 1 {<column 11><line 1><clear on><colours 31>に<column 13><line 1>} keys left 7 status 1 {<colours 31>い<column 15><line 1>} keys left 6 status 1 {<colours 31>ｋ<column 17><line 1>} keys left 5 status 1 {<column 15><line 1><clear on><colours 31>く<column 17><line 1>} keys left 4 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 2 status 1 {<column 1><line 1><clear on><colours 245>〓〓〓に<colours 31>〓く<column 13><line 1>} keys left 1 status 1 {<column 1><line 1><clear on><colours 31>とうきょうにいく<column 17><line 1>} keys left 0
+5: 746F756B796F756E69696B75200D1B status 1 {<colours 31>ｔ<column 3><line 1>} keys left 14 status 1 {<column 1><line 1><clear on><colours 31>と<column 3><line 1>} keys left 13 status 1 {<colours 31>う<column 5><line 1>} keys left 12 status 1 {<colours 31>ｋ<column 7><line 1>} keys left 11 status 1 {<colours 31>ｙ<column 9><line 1>} keys left 10 status 1 {<column 5><line 1><clear on><colours 31>きょ<column 9><line 1>} keys left 9 status 1 {<colours 31>う<column 11><line 1>} keys left 8 status 1 {<colours 31>ｎ<column 13><line 1>} keys left 7 status 1 {<column 11><line 1><clear on><colours 31>に<column 13><line 1>} keys left 6 status 1 {<colours 31>い<column 15><line 1>} keys left 5 status 1 {<colours 31>ｋ<column 17><line 1>} keys left 4 status 1 {<column 15><line 1><clear on><colours 31>く<column 17><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 2 status 3 {<column 1><line 1><clear on><column 1><line 1>} text {〓〓に} reading {} keys left 1 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 1 status 1 {<column 1><line 1><clear on><colours 31>いく<column 5><line 1>} keys left 0
+6: 746F756B796F756E69696B75200D0D status 1 {<colours 31>ｔ<column 3><line 1>} keys left 14 status 1 {<column 1><line 1><clear on><colours 31>と<column 3><line 1>} keys left 13 status 1 {<colours 31>う<column 5><line 1>} keys left 12 status 1 {<colours 31>ｋ<column 7><line 1>} keys left 11 status 1 {<colours 31>ｙ<column 9><line 1>} keys left 10 status 1 {<column 5><line 1><clear on><colours 31>きょ<column 9><line 1>} keys left 9 status 1 {<colours 31>う<column 11><line 1>} keys left 8 status 1 {<colours 31>ｎ<column 13><line 1>} keys left 7 status 1 {<column 11><line 1><clear on><colours 31>に<column 13><line 1>} keys left 6 status 1 {<colours 31>い<column 15><line 1>} keys left 5 status 1 {<colours 31>ｋ<column 17><line 1>} keys left 4 status 1 {<column 15><line 1><clear on><colours 31>く<column 17><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 2 status 3 {<column 1><line 1><clear on><column 1><line 1>} text {〓〓に} reading {} keys left 1 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 1 status 7 {<column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 0 status 0 keys left 0
+7: 746F756B796F756E69696B752001330D status 1 {<colours 31>ｔ<column 3><line 1>} keys left 15 status 1 {<column 1><line 1><clear on><colours 31>と<column 3><line 1>} keys left 14 status 1 {<colours 31>う<column 5><line 1>} keys left 13 status 1 {<colours 31>ｋ<column 7><line 1>} keys left 12 status 1 {<colours 31>ｙ<column 9><line 1>} keys left 11 status 1 {<column 5><line 1><clear on><colours 31>きょ<column 9><line 1>} keys left 10 status 1 {<colours 31>う<column 11><line 1>} keys left 9 status 1 {<colours 31>ｎ<column 13><line 1>} keys left 8 status 1 {<column 11><line 1><clear on><colours 31>に<column 13><line 1>} keys left 7 status 1 {<colours 31>い<column 15><line 1>} keys left 6 status 1 {<colours 31>ｋ<column 17><line 1>} keys left 5 status 1 {<column 15><line 1><clear on><colours 31>く<column 17><line 1>} keys left 4 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>\C4\B3\B7\AE\B3\C6\B2\B8<colours 31><column 9><line 1>} keys left 1 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {\C4\B3\B7\AE\B3\C6\B2\B8} reading {} keys left 0 status 0 keys left 0
+8: 746F756B796F756E69696B752001320D status 1 {<colours 31>ｔ<column 3><line 1>} keys left 15 status 1 {<column 1><line 1><clear on><colours 31>と<column 3><line 1>} keys left 14 status 1 {<colours 31>う<column 5><line 1>} keys left 13 status 1 {<colours 31>ｋ<column 7><line 1>} keys left 12 status 1 {<colours 31>ｙ<column 9><line 1>} keys left 11 status 1 {<column 5><line 1><clear on><colours 31>きょ<column 9><line 1>} keys left 10 status 1 {<colours 31>う<column 11><line 1>} keys left 9 status 1 {<colours 31>ｎ<column 13><line 1>} keys left 8 status 1 {<column 11><line 1><clear on><colours 31>に<column 13><line 1>} keys left 7 status 1 {<colours 31>い<column 15><line 1>} keys left 6 status 1 {<colours 31>ｋ<column 17><line 1>} keys left 5 status 1 {<column 15><line 1><clear on><colours 31>く<column 17><line 1>} keys left 4 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>トウキョウニ<colours 31>〓く<column 17><line 1>} keys left 1 status 3 {<column 1><line 1><clear on><column 1><line 1>} text {トウキョウニ} reading {} keys left 0 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0
+9: 746F756B796F756E69696B752001320135 status 1 {<colours 31>ｔ<column 3><line 1>} keys left 16 status 1 {<column 1><line 1><clear on><colours 31>と<column 3><line 1>} keys left 15 status 1 {<colours 31>う<column 5><line 1>} keys left 14 status 1 {<colours 31>ｋ<column 7><line 1>} keys left 13 status 1 {<colours 31>ｙ<column 9><line 1>} keys left 12 status 1 {<column 5><line 1><clear on><colours 31>きょ<column 9><line 1>} keys left 11 status 1 {<colours 31>う<column 11><line 1>} keys left 10 status 1 {<colours 31>ｎ<column 13><line 1>} keys left 9 status 1 {<column 11><line 1><clear on><colours 31>に<column 13><line 1>} keys left 8 status 1 {<colours 31>い<column 15><line 1>} keys left 7 status 1 {<colours 31>ｋ<column 17><line 1>} keys left 6 status 1 {<column 15><line 1><clear on><colours 31>く<column 17><line 1>} keys left 5 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 4 status 1 {<column 1><line 1><clear on><colours 245>トウキョウニ<colours 31>〓く<column 17><line 1>} keys left 2 status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {トウキョウニ〓く} reading {} keys left 0 status 0 keys left 0
+10: 746F756B796F756E69696B7520013320 status 1 {<colours 31>ｔ<column 3><line 1>} keys left 15 status 1 {<column 1><line 1><clear on><colours 31>と<column 3><line 1>} keys left 14 status 1 {<colours 31>う<column 5><line 1>} keys left 13 status 1 {<colours 31>ｋ<column 7><line 1>} keys left 12 status 1 {<colours 31>ｙ<column 9><line 1>} keys left 11 status 1 {<column 5><line 1><clear on><colours 31>きょ<column 9><line 1>} keys left 10 status 1 {<colours 31>う<column 11><line 1>} keys left 9 status 1 {<colours 31>ｎ<column 13><line 1>} keys left 8 status 1 {<column 11><line 1><clear on><colours 31>に<column 13><line 1>} keys left 7 status 1 {<colours 31>い<column 15><line 1>} keys left 6 status 1 {<colours 31>ｋ<column 17><line 1>} keys left 5 status 1 {<column 15><line 1><clear on><colours 31>く<column 17><line 1>} keys left 4 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>\C4\B3\B7\AE\B3\C6\B2\B8<colours 31><column 9><line 1>} keys left 1 status 1 {<column 1><line 1><clear on><colours 245>〓〓に<colours 31>〓く<column 11><line 1>} keys left 0
+== rows: voice marks
+7: 6B61FF status 1 {<colours 31>ｋ<column 3><line 1>} keys left 2 status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 1 status 1 {<colours 31>゜<column 5><line 1>} keys left 0
+== rows: behind F2 and F3
+1: 6B616B75013220 status 1 {<colours 31>ｋ<column 3><line 1>} keys left 6 status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 5 status 1 {<colours 31>ｋ<column 5><line 1>} keys left 4 status 1 {<column 3><line 1><clear on><colours 31>く<column 5><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>カク<colours 31><column 5><line 1>} keys left 1 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0
+2: 6B616B7501321E status 1 {<colours 31>ｋ<column 3><line 1>} keys left 6 status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 5 status 1 {<colours 31>ｋ<column 5><line 1>} keys left 4 status 1 {<column 3><line 1><clear on><colours 31>く<column 5><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>カク<colours 31><column 5><line 1>} keys left 1 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0
+3: 6B616B752001321E status 1 {<colours 31>ｋ<column 3><line 1>} keys left 7 status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 6 status 1 {<colours 31>ｋ<column 5><line 1>} keys left 5 status 1 {<column 3><line 1><clear on><colours 31>く<column 5><line 1>} keys left 4 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>カク<colours 31><column 5><line 1>} keys left 1 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0

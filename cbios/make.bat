@@ -28,8 +28,10 @@ cd ..\..\src
 :END
 cd ..
 rem The turbo R's one ROM chip: see the Makefile.
-FOR %%i IN (327680;98304;16384) DO del derived\%%i 2> NUL
-FOR %%i IN (327680;98304;16384) DO fsutil file createnew derived\%%i %%i > NUL
+FOR %%i IN (327680;180224;98304;16384) DO del derived\%%i 2> NUL
+FOR %%i IN (327680;180224;98304;16384) DO fsutil file createnew derived\%%i %%i > NUL
+pasmo src\kanji_dict.asm derived\kanji_dict.bin
+copy /b derived\kanji_dict.bin+src\kanji_words.bin+derived\180224 derived\bin\cbios_kanji_dict.rom > NUL
 FOR %%i IN (msxtr;msxtr_eu;msxtr_jp;msxtr_br) DO copy /b derived\327680+derived\bin\cbios_main_%%i.rom+derived\98304+derived\bin\cbios_sub_msxtr.rom+derived\bin\cbios_kanji_driver.rom+derived\16384 derived\bin\cbios_%%i.rom > NUL
 copy /b derived\bin\cbios_music_cart.rom+derived\bin\cbios_music_cart.rom+derived\bin\cbios_music_cart.rom+derived\bin\cbios_music_cart.rom derived\bin\cbios_music_cart_64k.rom > NUL
 :QUIT

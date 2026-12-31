@@ -581,6 +581,7 @@ CBIOS_ROMS := $(addprefix cbios/derived/bin/,$(shell python3 -c "import sys; sys
 # other's half-written dependency files
 $(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD) $(MAIN_ROM)
 	python3 cbios/tools/kanji_font.py --selftest
+	python3 cbios/tools/kanji_words.py --selftest
 	$(MAKE) -C cbios PASMO="$(PASMO)" $(CBIOS_ROMS:cbios/%=%)
 	@touch $@
 machines: $(BUILD)/machines.stamp

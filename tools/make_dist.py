@@ -33,7 +33,8 @@ import install_machines  # noqa: E402
 BUILD = os.path.join(ROOT, "build")
 DIST = os.path.join(BUILD, "dist")
 ZIP = os.path.join(BUILD, "zerobas-openmsx.zip")
-LICENSES = {"LICENSE": "LICENSE", "LICENSE.C-BIOS": "LICENSE.C-BIOS", "LICENSE.kanji-font": "cbios/src/kanji16-license.txt"}
+LICENSES = {"LICENSE": "LICENSE", "LICENSE.C-BIOS": "LICENSE.C-BIOS", "LICENSE.kanji-font": "cbios/src/kanji16-license.txt",
+            "LICENSE.kanji-words": "cbios/src/kanji_words-license.txt"}
 
 README = """C-BIOS BASIC for openMSX
 ========================

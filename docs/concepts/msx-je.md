@@ -3,7 +3,7 @@
 A Japanese MSX with a dictionary turns kana into kanji. Programs reach that dictionary through one interface, MSX-JE, whatever maker it comes from. ASCII published it
 in the *MSX-Datapack*, volume 2 (1991), part 7, chapter 5; the extended BIOS is in chapter 7. The page numbers below are the book's.
 
-zerobas has no dictionary yet, so nothing on this page works there today.
+zerobas has a dictionary of its own, [kanji_dict.asm](../../cbios/src/kanji_dict.asm), with the words of Pubdic+. It is not finished, and none of our machines has it yet.
 
 ## Finding a dictionary
 
@@ -148,7 +148,18 @@ The FS-A1WX, FS-A1WSX, FS-A1ST and FS-A1GT do all of this in the same way ([meas
 - Letters become full-width at once, and hiragana as soon as they are a syllable. Typed text has colours 31 (1 on 15), the phrase that is being converted 245 (15 on 5). Half-width katakana arrive as hiragana.
 - Without a text, a key that is no character stays in the buffer, with status 4. The program has to take it. A space then gives a full-width space, accepted at once.
 - Return accepts one phrase of a conversion: status 3, and 7 with the last one. Typing on accepts everything, and the new key is handled by the next call. BS after a conversion does too, and then stays in the buffer.
-- After a function key bit 7 of the status is set as well.
+- F1 switches between kana and full-width Latin letters. As long as letters stay letters, bit 7 of the status is set.
+- F2 turns the text, or the first phrase of a conversion, into katakana. F3 turns all of it into half-width katakana. F5 accepts it. F4 does nothing.
+- CTRL+N types a full-width space. In a conversion it goes one candidate back, as the up key does. ESC, left and right go back from a conversion to the kana.
+- With the cursor inside the text, space converts only the part in front of it, and Return accepts only that part.
+
+**Letters to kana**
+
+- A run of letters becomes kana as a whole. When some of it is no syllable, all of it stays: `bdaka` gives ｂｄａｋａ. A digit or mark behind such letters joins the run: `k1a` gives ｋ１ａ.
+- `n` becomes ん before a consonant or a mark, and with `nn` or `n'`. A doubled consonant gives っ, at most twice: `kkka` is っっか, `kkkka` stays.
+- `x` alone gives ー. `lya`, `ltu` and so on give the small kana.
+- BS takes one letter out of the run: `nk`, BS, `a` gives な. Moving the cursor ends the run.
+- `ﾞ` and `ﾟ` join the kana in front of them when that can have them, but う does not.
 - Call 8 gives an empty text. Call 10 gives 0 without a key, `$FF` for a control character, which is then gone, and the character itself for any other.
 - The sizes of call 1 are 512, 512 and 520.
 - None of the calls changes a published cell of BASIC's work area.
@@ -159,8 +170,22 @@ The FS-A1WX, FS-A1WSX, FS-A1ST and FS-A1GT do all of this in the same way ([meas
 - After `$47` the first `$48` gives candidate 1 of the first group. The rest of the sentence arrives converted as well.
 - `$4A` goes round: after the last group comes the first. `$4B` always goes back to the first group.
 - A word that was accepted stands alone in the first group the next time, and `$4A` leads to the others. This also holds with a new work area, and after the power was off.
+- `$40` to `$43` give a place in characters, counted from 1, and put what came before it in the buffer. `$40` leaves a voice mark as a character of its own: ｶﾞ becomes カ゛.
+  `$41` has no half-width form for ヮ, ヰ and ヱ. `$42` and `$43` stop at the first letter of a run that is no syllable.
+- `$44` and `$45` give their own number in `A` and leave other characters as they are.
 - `$47` gives 0 for an empty text and for a single byte, `$FF` for a text with half-width characters. All other characters are allowed. Letters, marks and lone small kana come out as they are.
 - `$48`, `$49`, `$4C` and `$4D` before any `$47` can hang the machine. A number that does not exist gives 0.
+
+**Hangs.** With a `$FF` or `$A0` in the keyboard buffer, or a 1 with nothing behind it, call 6 of these machines does not come back.
+
+## zerobas's dictionary
+
+It gives the same answers to the same calls, except where its words differ ([the rows that do](../../evidence/msxje_ours.out)): another word can come first, and a phrase can end at another place.
+It also differs in these points:
+
+- The bytes that hang the originals do nothing.
+- It does not remember yet which word was accepted, and has no `$4F` and `$50`: its abilities are `$F8`.
+- The work area has 356 bytes for the terminal calls and 512 for the dictionary calls.
 
 The table from Latin letters to kana is in [kanjiroma_probe.out](../../evidence/kanjiroma_probe.out), what each key does on the input line of BASIC in [kanjikeys_probe.out](../../evidence/kanjikeys_probe.out).
 How many candidates a word has, and in which order, is each dictionary's own.

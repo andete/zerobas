@@ -100,6 +100,17 @@ derived/bin/cbios_kanji.rom: src/kanji16.bin
 	@mkdir -p $(@D)
 	@cp $< $@
 
+# The kanji dictionary, pasmo only: the program and behind it the words, filled up to 512 KB. The words are from Pubdic+: see
+# src/kanji_words-license.txt.
+ROMS_FULLPATH+=derived/bin/cbios_kanji_dict.rom
+all: derived/bin/cbios_kanji_dict.rom
+derived/bin/cbios_kanji_dict.rom: src/kanji_dict.asm src/kanji_words.bin
+	@echo "Assembling: $<"
+	@mkdir -p $(@D) derived/dict
+	@$(PASMO) $< derived/dict/kanji_dict.bin derived/dict/kanji_dict.sym
+	@for i in derived/dict/kanji_dict.bin src/kanji_words.bin; do cat $$i; done > derived/dict/both.bin
+	@(cat derived/dict/both.bin; head -c $$((524288 - $$(wc -c < derived/dict/both.bin))) /dev/zero | LC_ALL=C tr '\000' '\377') > $@
+
 # The turbo R's one ROM chip, for each country, in blocks of 8 KB: 40-43 the main ROM, 56-57 the
 # sub-ROM. DRAM mode shows RAM in the place of those blocks. The rest is empty.
 MSXTR_ROMS:=$(patsubst %,derived/bin/cbios_%.rom,msxtr msxtr_eu msxtr_jp msxtr_br)

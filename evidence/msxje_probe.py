@@ -8,7 +8,10 @@ wants drawn, and the accepted text. The dictionary calls: the number of a candid
 on the FS-A1WX, FS-A1WSX, FS-A1ST and FS-A1GT; their answers are in evidence/msxje_probe.out.
 
     python3 evidence/msxje_probe.py --record              the four originals; refuses when they differ
-    python3 evidence/msxje_probe.py --check MACHINE ...   ours against that
+    python3 evidence/msxje_probe.py --check MACHINE ...   ours against that; rows that are in evidence/msxje_ours.out may be as there
+    python3 evidence/msxje_probe.py --ours MACHINE        writes that file: every row where our dictionary answers something else
+
+Our words are others, so a phrase can begin and end at other places and another word can be first. READ evidence/msxje_ours.out after writing it.
 
 CLEAN-ROOM: our own programs, the published calls, and reads of our own buffers and of the work area that we lend to the dictionary, nothing
 else. A few everyday words. A dictionary is its maker's: every kanji in an answer becomes a 〓 before it is shown, and a list of candidates is
@@ -29,6 +32,7 @@ import probe_tmp  # noqa: E402
 
 REFS = ["Panasonic_FS-A1WX", "Panasonic_FS-A1WSX", "Panasonic_FS-A1ST", "Panasonic_FS-A1GT"]
 OUT = ROOT / "evidence/msxje_probe.out"
+OURS = ROOT / "evidence/msxje_ours.out"
 HEAD = r'''
 1 CLEAR 2000,&H9FFF:DEFINT A-Z:BLOAD"JE.BIN":DEFUSR=&HD003:DEFUSR1=&HD000:GOTO 3
 2 D1=D:C1=C:POKE &HD100,F:POKE &HD106,D AND 255:POKE &HD107,(D AND &HFF00)\256 AND 255:POKE &HD108,C AND 255:POKE &HD109,(C AND &HFF00)\256 AND 255:U=USR1(0):A=PEEK(&HD111):RETURN
@@ -42,10 +46,10 @@ TERM = r'''
 50 X=(PEEK(&HD117)-160)*256+PEEK(&HD116):IF X<0 OR X>2300 THEN LPRINT"elsewhere ";:RETURN
 52 LPRINT"{";:Y=0:FOR I=0 TO 250:V=PEEK(&HA000+X):X=X+1:LPRINT RIGHT$("0"+HEX$(V),2);:IF V=0 AND Y<>18 AND Y<>24 THEN I=250
 54 Y=V:NEXT:LPRINT"} ";:RETURN
-60 FOR I=1 TO LEN(K$) STEP 2:POKE &HFBF0+I\2,VAL("&H"+MID$(K$,I,2)):NEXT:POKE &HF3FA,&HF0:POKE &HF3FB,&HFB:POKE &HF3F8,&HF0+LEN(K$)\2:POKE &HF3F9,&HFB:RETURN
+60 FOR I=1 TO LEN(K$) STEP 2:POKE &HFBF0+I\2,VAL("&H"+MID$(K$,I,2)):NEXT:POKE &HF3FA,&HF0:POKE &HF3FB,&HFB:G=240+LEN(K$)\2:POKE &HF3F8,G AND 255:POKE &HF3F9,251-(G>255):RETURN
 70 F=6:D=0:C=0:GOSUB 2:M=A:LPRINT"status";M;:IF M AND 1 THEN GOSUB 50
 72 IF M AND 2 THEN F=7:GOSUB 2:LPRINT"text ";:GOSUB 50:F=8:GOSUB 2:LPRINT"reading ";:GOSUB 50
-74 G=PEEK(&HF3F8)-PEEK(&HF3FA):LPRINT"keys left";G;:RETURN
+74 G=(PEEK(&HF3F8)-PEEK(&HF3FA)) AND 255:LPRINT"keys left";G;:RETURN
 '''
 # 20: W$ (hexadecimal) as a text at $D200; 30: call F with the buffers $D280 and $D300, V$ and R$ from them
 DICT = r'''
@@ -158,7 +162,75 @@ def battery(machine, code):
     return msxrun.session(machine, ["!set power off; set power on", ""], disks={"a": disk}, limit=60, silent=14).printer.decode().split("\r\n")[:-1]
 
 
-JOBS = {**{f"keys: {k}": session(v) for k, v in SESSIONS.items()}, "sizes, windows, other calls": sizes(), "the work area of BASIC": cells(), "power off and on": None, **{f"word: {w}": word(w) for w in WORDS}, **{f"text: '{t}'": text(t) for t in TEXTS}}
+# $40 to $45: letters and kana of other widths and kinds
+WIDTHS = {
+    0x40: ["ABC xyz", "019!~", "!\"#$%&'()", "*+,-./:;<", "=>?@[\\]^_`{|}", "ｱｲｳｴｵ", "ｶﾞｷﾞﾊﾟﾋﾞ", "ｳﾞ", "ｱﾞ", "ﾞ", "ﾟ", "｡｢｣､･ｰ", "ｧｨｩｪｫｬｭｮｯ", "ﾜｦﾝ", "あ", "漢a", "Aア", "", "aｱa"],
+    0x41: ["ＡＢＣ　ｘｙｚ", "０１９！〜", "アイウ", "ガパヴ", "あいう", "がぱ", "ー。「」、・", "ヮヰヱ", "漢", "Ａ漢", "A", "ａ漢ｂ", "", "ゎゐゑ"],
+    0x42: ["ka", "kakiku", "KA", "kya", "n", "nn", "nni", "kk", "kka", "shi", "tsu", "ltu", "xa", "q", "k", "a1", "-", "ｱｲ", "ｶﾞ", "か", "カ", "a", "ｋａ", "", "ba.", "a漢"],
+    0x43: ["ka", "kakiku", "KA", "kya", "n", "nn", "nni", "kk", "kka", "ltu", "vu", "q", "k", "a1", "-", "ｱｲ", "ｶﾞ", "か", "カ", "ｋａ", "ba.", "a漢", ""],
+    0x44: ["アイウ", "ガパヴ", "ヵヶ", "ヮヰヱン", "ー", "あ", "漢", "Ａ", "A", ""],
+    0x45: ["あいう", "がぱ", "ゎゐゑん", "ー", "ア", "漢", "Ａ", "A", ""]}
+
+
+def widths(f):
+    p, n = DICT + f"""100 F=2:D=2560:C=0:GOSUB 2:F=&H46:GOSUB 45:GOTO 110
+102 GOSUB 20:FOR I=0 TO 69:POKE &HD280+I,238:NEXT:F={f}:D=&HD200:C=&HD280:GOSUB 2:LPRINT A;:L=PEEK(&HD280):IF L=238 THEN LPRINT"untouched":RETURN
+104 LPRINT"{{";:IF L>0 AND L<65 THEN FOR I=1 TO L:LPRINT RIGHT$("0"+HEX$(PEEK(&HD280+I)),2);:NEXT
+105 LPRINT"00}}":RETURN
+""", 110
+    for w in WIDTHS[f]:
+        p, n = p + f'{n} W$="{w.encode("shift_jis").hex().upper()}":GOSUB 102\n', n + 10
+    return p + f'{n} LPRINT"END":END\n'
+
+
+# each control code, F key and a few odd codes, in each state. Not asked, as the four hang: $A0, $FF and a 1 alone.
+STATES = {"nothing typed": [], "kana": ["kaku"], "the cursor inside": ["kaku", "\x1d"], "a conversion": ["kaku "], "two phrases": ["toukyouniiku "], "a conversion of the front part": ["kaku", "\x1d", " "]}
+ODD = [f"{c:02X}" for c in (*range(2, 32), 127)] + ["0131", "0132", "0133", "0134", "0135", "0136", "0141", "80", "90", "FE", "A1", "B0"]
+
+
+def codes(state, part):
+    keys = STATES[state]
+    p, n = TERM + """100 DIM S$(9):GOTO 102
+80 F=2:D=2560:C=0:GOSUB 2:F=4:GOSUB 45:FOR QQ=1 TO NS:K$=S$(QQ):GOSUB 60
+81 F=6:D=0:C=0:GOSUB 2:IF PEEK(&HF3F8)<>PEEK(&HF3FA) THEN 81
+82 NEXT:K$=K0$:GOSUB 60:LPRINT K0$;" ";:FOR ZZ=1 TO 4:GOSUB 70:IF M AND 7 THEN IF (M AND 4)=0 OR (M AND 2) THEN NEXT
+83 LPRINT:RETURN
+""" + f"102 NS={len(keys)}" + "".join(f':S$({i + 1})="{h(x)}"' for i, x in enumerate(keys)) + "\n", 110
+    for c in ODD[part::3]:
+        if keys or c != "0B":
+            p, n = p + f'{n} K0$="{c}":GOSUB 80\n', n + 10
+    return p + f'{n} LPRINT"END":END\n'
+
+
+F1, F2, F3, F4, F5, LEFT1 = *(f"\x01{i}" for i in range(1, 6)), "\x1d"
+ROWS = {
+    "the last place": ["a" * 13 + "ka", "a" * 13 + "kya", "a" * 13 + "nka", "a" * 12 + "kya", "a" * 14 + "\x0e", "a" * 14 + LEFT1 + "i", "a" * 14 + "\xde", "a" * 13 + "n1", "a" * 13 + "n'"],
+    "inside a text": ["kakiku\x1d\x1d\x7f", "kakiku\x1d\r", "kakiku\x1d" + F5, "kaku\x1d a", "kaku\x1d" + F2, "kaku\x1d" + F3, "kaku\x1d \r"],
+    "two phrases": ["toukyouniiku " + x for x in (F2, F3, "\x1e", "  \x1b", "\r\x1b", "\r\r", F3 + "\r", F2 + "\r", F2 + F5, F3 + " ")],
+    "signs": [".,/[]<>-*+", "!\"#$%&'()", "=~^\\|@`{}_:;?"],
+    "F1": [F1 + "ka", F1 + F1 + "ka", F4 + "ka", F1 + F4 + "ka", F4 + F1 + "ka", "\x01Aka", "k" + F1 + "a", F1 + "k" + F1 + "a", F1 + "n1.,", F1 + "ka " + F2],
+    "the cursor at the start": ["ka" + LEFT1 + x for x in (" ", F2, F3, "\r", F5, "\x08", "\x0e")],
+    "runs of letters": ["k" + LEFT1 + "\x1ca", "kya" + LEFT1 * 2 + "k\x1ca", "nk\x08a", "ky\x08a", "n\x08a", "ka" + LEFT1 + "na", "ka" + LEFT1 + "nka", "kan" + LEFT1 + "a", "n ", "nka" + LEFT1 + "\x08"],
+    "voice marks": ["ka\xde", "\xb6\xde", "\xca\xdf", "\xca\xde\xdf", "a\xde", "n\xde", "ka\xff", "\xb3\xde", "\x92\xfe"],
+    "behind F2 and F3": ["kaku" + x for x in (F2 + " ", F2 + "\x1e", " " + F2 + "\x1e", F3 + "\r", F3 + F5, F2 + F2, F3 + F2)]}
+LETTERS = """bdaka bdkka ktyaka qaka abka kaqka b1ka b-ka k1a nka1 nqa nqka nkya nnka nnya nna lkya nshi nchi nkka nkq nq1 n.ka n,ka kkq kkka kkkka nnna nnnna ntsu n1 n- nk1 k-a bd1ka
+bd.a bdbda babda kykya kykyaka nky1 nqqa nqaa q1a xqa nxka nlya nltu lltu lya1 kyakya qba. qbaba shsha dhya gyya nyya nyyo nynya cka ckka tcha ttcha nttya nssha Ka kA KA nN Nna k'a kk'a nn'a""".split()
+
+
+def rows(texts, whole=False):
+    """what is drawn and accepted for each text; `whole`: only the text at the end, by F5"""
+    p, n = TERM, 110
+    p += "100 GOTO 110\n80 F=2:D=2560:C=0:GOSUB 2:F=4:GOSUB 45:LPRINT K$;\" \";:GOSUB 60:Z=0:RETURN\n"
+    p += "85 F=6:D=0:C=0:GOSUB 2:M=A:Z=Z+1:IF Z<26 AND PEEK(&HF3F8)<>PEEK(&HF3FA) THEN 85\n86 F=7:GOSUB 2:GOSUB 50:LPRINT:RETURN\n"
+    for t in texts:
+        p += f'{n} K$="{h(t + F5 if whole else t)}":GOSUB 80' + (":GOSUB 85\n" if whole else f"\n{n + 2} GOSUB 70:Z=Z+1:IF Z<26 AND (G>0 OR (M AND 2)) THEN {n + 2}\n{n + 4} LPRINT\n")
+        n += 10
+    return p + f'{n} LPRINT"END":END\n'
+
+
+JOBS = {**{f"keys: {k}": session(v) for k, v in SESSIONS.items()}, "sizes, windows, other calls": sizes(), "the work area of BASIC": cells(), "power off and on": None, **{f"word: {w}": word(w) for w in WORDS},
+        **{f"text: '{t}'": text(t) for t in TEXTS}, **{f"call ${f:02X}": widths(f) for f in WIDTHS}, **{f"codes: {s}, {i + 1}": codes(s, i) for s in STATES for i in range(3)},
+        **{f"rows: {k}": rows(v) for k, v in ROWS.items()}, **{f"letters {i + 1}": rows(LETTERS[i::4], True) for i in range(4)}}
 CODES = {5: "clear on", 8: "back", 12: "clear", 18: "reverse", 23: "window", 24: "column", 25: "line", 26: "colours"}
 
 
@@ -188,12 +260,19 @@ def ask(machines):
     def one(j):
         if JOBS[j[1]] is None:
             return battery(j[0], code)
-        a = basrun.run(HEAD + JOBS[j[1]], [j[0]], files={"JE.BIN": code}, limit=170 if j[1].startswith("the work") else 60)[j[0]]
+        a = basrun.run(HEAD + JOBS[j[1]], [j[0]], files={"JE.BIN": code}, limit=170)[j[0]]
         rows = [re.sub(r"\{([0-9A-F]*)\}", show, x).rstrip() for x in a.printer]
         return rows if rows and not a.error else rows + [f"(stops: {a.error})"]
     with ThreadPoolExecutor(8) as ex:
         got = dict(zip(jobs, ex.map(one, jobs)))
     return {m: {k: got[m, k] for k in JOBS} for m in machines}
+
+
+def parts(file):
+    found = {}
+    for part in file.read_text().split("== ")[1:]:
+        k, *found[k] = part.rstrip("\n").split("\n")
+    return found
 
 
 def main():
@@ -213,16 +292,27 @@ def main():
             OUT.write_text("# command: python3 evidence/msxje_probe.py --record\n# " + ", ".join(REFS) + "\n" + "".join(f"== {k}\n" + "\n".join(v) + "\n" for k, v in first.items()))
             print(f"{len(first)} programs recorded")
         return 1 if bad else 0
-    want, bad = {}, 0
-    for part in OUT.read_text().split("== ")[1:]:
-        k, *rows = part.rstrip("\n").split("\n")
-        want[k] = rows
+    want, ours, bad = parts(OUT), {}, 0
+    if "--ours" in sys.argv:
+        (m, answers), = got.items()
+        stops = [k for k in JOBS if any(r.startswith("(stops") for r in answers[k]) or len(answers[k]) != len(want[k])]
+        if stops:
+            print("not written, these stop or have another number of rows:", *stops, sep="\n   ")
+            return 1
+        rows = {k: [f"{i + 1}: {b}" for i, (a, b) in enumerate(zip(want[k], answers[k])) if a != b] for k in JOBS}
+        OURS.write_text("# command: python3 evidence/msxje_probe.py --ours MACHINE\n# our dictionary: the rows that are not as on the originals, by their number\n"
+                        + "".join(f"== {k}\n" + "\n".join(v) + "\n" for k, v in rows.items() if v))
+        print(sum(map(len, rows.values())), "rows of", sum(map(len, want.values())), "are other than on the originals")
+        return 0
+    if OURS.exists():
+        ours = {(k, int(x.split(":", 1)[0]) - 1): x.split(": ", 1)[1] for k, v in parts(OURS).items() for x in v}
     for m in got:
-        wrong = [k for k in JOBS if got[m][k] != want.get(k)]
+        wrong = {k: [(a, b) for i, (a, b) in enumerate(zip(want[k] + [""] * 20, got[m][k] + [""] * (len(want[k]) + 20 - len(got[m][k])))) if a != b and ours.get((k, i)) != b] for k in JOBS}
+        wrong = {k: v for k, v in wrong.items() if v}
         bad += len(wrong)
-        for k in wrong[:10]:
-            print(f"{m}, {k}", *[f"   original {a}\n   here     {b}" for a, b in zip(want.get(k, []), got[m][k] + [""] * 20) if a != b][:3], sep="\n")
-        print(f"{m}: {len(JOBS) - len(wrong)} of {len(JOBS)} programs as the originals")
+        for k, v in list(wrong.items())[:10]:
+            print(f"{m}, {k}", *[f"   original {a}\n   here     {b}" for a, b in v][:3], sep="\n")
+        print(f"{m}: {len(JOBS) - len(wrong)} of {len(JOBS)} programs as recorded")
     return 1 if bad else 0
 
 
