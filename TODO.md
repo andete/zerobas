@@ -40,7 +40,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 ### TIER 6 (29)
 
-- [ ] **D-KANJISCRMOD — In the kanji text screen SCRMOD and R#9 change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
+- [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
 - [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->

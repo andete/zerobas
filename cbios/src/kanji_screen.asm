@@ -25,7 +25,7 @@
 
 
 ; CALL KANJI shows SCREEN 0 and 1 as a bitmap: letters of 8x16 (or 6x16) dots and kanji of 16x16 (12x16) that take two
-; cells. SCRMOD stays 0 or 1. The measured machines are the FS-A1WX, FS-A1WSX and FS-A1GT (zerobas, evidence/kanjitext_probe.out):
+; cells. SCRMOD is 0, and OLDSCR what it was. The measured machines are the FS-A1WX, FS-A1WSX and FS-A1GT (zerobas, evidence/kanjitext_probe.out):
 ;
 ;   KANJI0  32 to 64 letters on 13 lines          KANJI2  the same on 24 lines, interlaced
 ;   KANJI1  40 to 80 of 6 dots on 13 lines        KANJI3  the same on 24 lines, interlaced
@@ -239,6 +239,8 @@ kt_set_table:
                 ld      a,(OLDSCR)
                 call    B_CHGMOD
                 ei
+                xor     a
+                ld      (SCRMOD),a
                 ret
 kt_set_graph:                           ; a graphics screen stays, with the cursor on its first cell
                 call    kg_begin
@@ -1086,6 +1088,11 @@ kt_chput:                               ; A = the character
                 ld      l,a
                 ld      a,(SCRMOD)
                 cp      2
+                jr      nc,kt_chput_graph
+                xor     a               ; from the first character on it is SCREEN 0, also after SCREEN 1
+                ld      (SCRMOD),a
+                scf
+kt_chput_graph:
                 ld      a,l
                 call    nc,kg_first
                 call    chput

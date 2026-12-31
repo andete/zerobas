@@ -546,7 +546,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | `CALL` | TIER 6 | 🤖 | `CALL SYSTEM` after the system file is deleted | T-0C361A |
 | `COLOR`, `FRE`, `VPOKE` | TIER 6 | 🤖 | nobody writes this (filed 2026-12-26). | T-48A222 |
 | `MKD$`, `PEEK`, `VARPTR` | TIER 6 | 🤖 | 200-digit strings, and bytes only `VARPTR` / `PEEK` / `MKD$` can see. | T-647836 |
-| — | TIER 6 | 🤖 | only a PEEK or VDP() shows it; the screen looks the same. | T-50A561 |
+| — | TIER 6 | 🤖 | only a PEEK or VDP() shows it; the screen looks the same. | T-A31AA0 |
 | — | TIER 6 | 🤖 | one program found; the fault is its own. | T-6D59F1 |
 | — | TIER 6 | 🤖 | no title known to need it. | T-EB718B |
 | — | TIER 6 | 🤖 | no program known to read them. | T-EB649B |

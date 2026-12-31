@@ -34,7 +34,7 @@ PRINT CHR$(&H93)+CHR$(&HFA)+CHR$(&H96)+CHR$(&H7B)
 ```
 
 prints 日本. From here on `PRINT`, `LIST`, `INPUT` and the line editor all know kanji. A kanji takes two places in a line, and the editor's DEL, BS and the
-cursor take it as a whole. The screen is a picture of `SCREEN 5` or 7, but to BASIC it stays `SCREEN 0` or 1: `SCREEN 0` clears it, and after a program's
+cursor take it as a whole. The screen is a picture of `SCREEN 5` or 7, but to BASIC it is `SCREEN 0`, also after `SCREEN 1`, so `PUT SPRITE`, `SPRITE$` and `CLS` are error 5 ([recorded](../../probes/basic/answers/kanjisprite.msx2p.out)): `SCREEN 0` clears it, and after a program's
 graphics screen the prompt is back in kanji.
 
 | Statement | Letters | Rows, with the function keys | Longest line |
