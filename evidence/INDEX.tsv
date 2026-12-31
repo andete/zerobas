@@ -2926,6 +2926,8 @@ evidence/dos2names_probe.py	988d0981efb2				n/a
 evidence/dos2pages.asm	130572e53e91				n/a	
 evidence/dos2pages_probe.out	130572e53e91	evidence/dos2pages_probe.py	--record		stated	file
 evidence/dos2pages_probe.py	130572e53e91				n/a	
+evidence/dos2verify_probe.out		evidence/dos2verify_probe.py	--record		stated	file
+evidence/dos2verify_probe.py					n/a	
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
 evidence/dosbasic_name_gt.out	a5866fea45c4	evidence/dosbasic_name_probe.py	DOS-DISK Panasonic_FS-A1GT, one command per session (its start-up takes longer than the time between two commands)		stated	file
 evidence/dosbasic_name_probe.py	d7873ed2f0ec				n/a	

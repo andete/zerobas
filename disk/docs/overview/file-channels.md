@@ -115,7 +115,7 @@ reads into the free RAM and copies it to VRAM ([the kernel calls](https://github
 | BLOAD ,S, 4 KB | 1.00 s | 1.21 s |
 | LOAD, a 3.5 KB program | 0.97 s | 1.18 - 1.38 s |
 
-The CF-3300 boots with VERIFY on: each of its writes is followed by a read of the same sector.
+The CF-3300 boots with VERIFY on: what it writes is read back, a write's sectors together after the last of them.
 
 ## Evidence
 

@@ -226,16 +226,19 @@ FAR_PART        defl    4
                 include "far.asm"
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured)
-; fdc_read_phys / fdc_write_phys -- one physical sector to / from the buffer HL; fdc_phys the same with the
+; fdc_read_phys -- one physical sector to the buffer HL; fdc_phys the same, or from it, with the
 ; WD2793 command in B (CMD_READ / CMD_WRITE, single record), whose bit 0 is the mark of the second attempt.
 ;   in:  D = track, E = side (0/1), C = sector (1..9), IY = the register base (dskio_route), IX = the frame
 ;   out: Cy = 0 ok; Cy = 1 error, A = DSKIO error code. HL kept
 ; Selects drive A + side + motor, seeks and moves the sector, retrying once via a restore if the first attempt fails
 ; (a stale Track register). A drive that is not ready ends a write at once; a read finds out from its own command.
-fdc_write_phys:
-                ld      b, CMD_WRITE
-                jp      fdc_phys
 ; $4775 is an entry MSX-DOS calls; the pad before it runs as NOPs into k_477D, so it stays empty.
+; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
+; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,
+; ",double track" with no space, CR LF CR LF last.
+choice:
+                ld      hl, choice_txt
+                ret
                 ds      $477D - $, $00      ; pad up to the $477D entry
 k_477D:
                 jr      wrseq_body          ; $477D: BDOS $15 WRSEQ canonical entry

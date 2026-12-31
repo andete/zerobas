@@ -6,7 +6,6 @@
 DATA      equ 8000h
 fn        equ DATA + 0          ; the function being done
 lasterr   equ DATA + 1          ; what function 65h gives
-verify    equ DATA + 2          ; 0 or FFh
 dtaptr    equ DATA + 4
 x_ptr     equ DATA + 6          ; a transfer: the caller's address, bytes to go, bytes done
 x_count   equ DATA + 8

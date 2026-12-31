@@ -61,16 +61,15 @@ bdd_call:
 ; (docs/tier2-m22-cpmver-spec.md §4.1).
 ; vec_call -- HL = a handler vector's cell (DISKVE's or BREAKV's): its handler through bdd_call below, HL = the
 ; handler and DE = the cell + 1, the registers the CF-3300 enters both handlers with. Clobbers DE, HL.
-; dbuf_hold -- the sector DE, written into FAT_DBUF, is held there unwritten: the buffer's header names it (the
-; tag, the drive) and DBUF_HELD := 1, as the CF-3300 (evidence/WSEQHELD_cf.out). Out: Cy = 0; A trashed.
-dbuf_hold:
-                call    srd_tag
-                ld      a, (DSK_CURDRV)
-                ld      (DBUF_DRV), a
-                ld      a, 1
-                ld      (DBUF_HELD), a
-                or      a
-                ret
+; ram_ours -- after a CLEAR to $EC00 or above, this ROM's memory is the program's (BASIC's mem_layout): Disk offline (70),
+; before anything is written there. The originals restart or hang at the first disk statement then. Changes AF.
+; Evidence: evidence/clearhigh_ref.out.
+ram_ours:
+                ld      a, (HIMEM + 1)
+                cp      $EC
+                ret     c
+                ld      a, 70
+                jp      hk_err_exit
 ; bdos_seqread ($14) — read the next 128-byte record into the DTA (BDOS_DTA).
 ; The stream is bounded by the true file size: the final partial record is delivered whole,
 ; n real bytes followed by zeros, with code $00; EOF ($01) comes on the NEXT read.
@@ -164,14 +163,30 @@ img_none:
 ; cluster cache, +24 / +25 -- so the kernel's random and block bodies work on a file opened
 ; from BASIC, as on the CF-3300. IX is clobbered. The body is fopen_fill_body (fat.asm).
 
-; rr_set -- the row's random record := A: the byte the next RDBLK reads first.
-rr_set:
-                ld      (ix+33),a
-                xor     a
-                ld      (ix+34),a
-                ld      (ix+35),a
-                ld      (ix+36),a
-                ret
+; --- const_body - the $543C CONST canonical entry (M22a) -------------------------
+; A = $FF with a key held or waiting, else 0, as the references: a waiting key is TAKEN out of the BIOS buffer
+; (CHGET) into the hold (HOLD_F / HOLD_K, the CF-3300's cells), which every input call serves first; with one
+; held already nothing more is taken. Z iff A = 0. B / C / D / E / HL kept. Console output calls it too
+; (con_chk): any output takes a waiting key into an empty hold, as on the references.
+; Evidence: evidence/HOLDCELL_run.out, evidence/XBCON2_run2.out.
+; CLEAN-ROOM: published CONST contract (map.grauw.nl) + CHSNS / CHGET; the hold measured black-box; no oracle bytes.
+const_body:
+                ld      a, (HOLD_F)
+                or      a
+                ret     nz                  ; one held: $FF, nothing taken
+                call    bios_in
+                call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
+                or      a
+                call    nz, const_take      ; take it: A = $FF (below)
+                jp      dirioin_done
+; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
+; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
+;   out: DE = absolute logical sector number; trashes AF, BC, HL
+rrnd_sector:
+                ld      a, (FAT_CLUSSEC)
+                dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
+                ld      hl, (FAT_CURCLUS)
+                jp      clus_sec            ; DE = the absolute sector
 ; dskio_phy -- the $4010 DSKIO entry, and H.PHYD's through it: dskio_ext, then the registers the CF-3300's DSKIO
 ; leaves (the VG-8020's NMS 1200 the same but C $32 on a good transfer). DE = the entry A / F; a good transfer A 0,
 ; F $42, B 0, C $3C; a failure C 0, B the sectors not transferred, and F (and for a write past the disk B) by the
@@ -210,16 +225,6 @@ dp_hl:
                 pop     af
                 ret
 
-; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
-; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,
-; ",double track" with no space, CR LF CR LF last.
-choice:
-                ld      hl, choice_txt
-                ret
-; g_io -- DSKIO: registers as dio_drv's.
-g_io:
-                call    g_sel
-                jr      dskio
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.
@@ -339,29 +344,24 @@ lpe_loop:
                 inc     de
                 call    ldi2            ; the target
                 jr      lpe_loop
-; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
-; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
-;   out: DE = absolute logical sector number; trashes AF, BC, HL
-rrnd_sector:
-                ld      a, (FAT_CLUSSEC)
-                dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
-                ld      hl, (FAT_CURCLUS)
-                jp      clus_sec            ; DE = the absolute sector
-; ff_endslot -- fat_find's end mark: a free slot too (ff_slot), and where the search stopped; not found. The entry's
-; index is on the stack.
-ff_endslot:
-                pop     de
-                call    ff_slot
-                ld      a, e
-                ld      (DIR_LAST), a
-                scf
+; rr_set -- the row's random record := A: the byte the next RDBLK reads first.
+rr_set:
+                ld      (ix+33),a
+                xor     a
+                ld      (ix+34),a
+                ld      (ix+35),a
+                ld      (ix+36),a
                 ret
 ; dskio — DSKIO, the sector read / write (the $4010 entry and H.PHYD's target). Contract:
 ; disk/docs/bios/DSKIO.md; the MSX2 TH interface, PROVENANCE.md §FDC / §DSKIO interface. One
 ; physical drive: the drive number is not looked at; the media byte sets the seating (below).
+; g_io: the same behind g_sel, registers as dio_drv's.
+g_io:
+                call    g_sel
 dskio:
                 push    iy                  ; the transfer's register base (dskio_route); the caller's back at the end
                 push    ix
+                ld      a, 0                ; no interrupts to give back until fdc_di_save finds them on (Cy kept)
                 push    af                  ; the frame: DF_DIR, and DF_IFF in A's place
                 ; The media byte (C) decides the seating -- bit 0 two sides, bit 1 eight
                 ; sectors a track -- as on both references, which read a single-sided disk
@@ -374,7 +374,8 @@ dskio:
                 push    bc                  ; DF_CNT, DF_MEDIA
                 ld      ix, 0
                 add     ix, sp
-                ld      (ix+DF_IFF), 0      ; no interrupts to give back until fdc_di_save finds them on
+                push    de                  ; the first sector and the count once more, for VERIFY (dskio_write)
+                push    bc
                 ; One setup for both directions; a zero count
                 ; leaves by the loop head's own test.
                 call    gate
@@ -387,9 +388,8 @@ dskio_next:
                 call    dskio_route     ; IY; Cy: through FAT_MBUF
                 jr      nc, dskio_rd
                 ld      hl, (SECBUF)
-                call    fdc_read_phys   ; into FAT_MBUF
+                call    fdc_read_phys   ; into FAT_MBUF; HL kept
                 jr      c, dr_err
-                ld      hl, (SECBUF)
                 ld      e, (ix+DF_DEST)
                 ld      d, (ix+DF_DEST+1)
                 ld      bc, 512

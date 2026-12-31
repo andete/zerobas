@@ -31,6 +31,7 @@ PRTEXT    equ 0F1C9h            ; MSX-DOS 1 calls this for a text that ends in $
 DISKHOOKS equ 0F24Fh            ; the disk system's hooks: 35 of 3 bytes
 DISKHOOKN equ 105
 DOSVER    equ 0F313h            ; the kernel's version, 22h: a disk ROM or a program sees by it that a DOS 2 kernel runs
+VERIFY    equ 0F30Dh            ; 0: a disk driver writes and no more, else it reads back what it wrote: its own cell, on kernel 1 too
 KDSKVEC   equ 0F300h            ; MSXDOS2.SYS puts its own disk error routine and abort routine here (evidence/dos2k_vect.out)
 KABVEC    equ 0F302h
 DATEFMT   equ 0F30Eh            ; how a date is written: 0 year-month-day, 1 month-day-year, 2 day-month-year

@@ -288,10 +288,9 @@ dpb_w:
                 ret
 ; img_flush -- the FAT write-back, as the CF-3300. When the image is dirty (IMG_ST bit 7): for
 ; each FAT copy k < NUMFATS, its SECPERFAT sectors written from the image to FATSTART +
-; k * SECPERFAT, then bit 7 cleared. Read back only with VERIFY on, and then by DSKIO itself, a sector
-; at a time (dskio_verify): with VERIFY off both references write the copies and read nothing back; with
-; it on they read each copy back after it (`W2 W3 W4 R2 R3 R4 W5 W6 W7 R5 R6 R7`, evidence/AE_fatdest.out,
-; a 720 KB COPY; evidence/AE_verifydefault.out) -- the same reads, in another order. Clean: nothing at all, A / F only.
+; k * SECPERFAT, then bit 7 cleared. Read back only with VERIFY on, and then by DSKIO itself, each copy after it
+; (`W2 W3 W4 R2 R3 R4 W5 W6 W7 R5 R6 R7`), as on both references (evidence/AE_fatdest.out, a 720 KB COPY;
+; evidence/AE_verifydefault.out). Clean: nothing at all, A / F only.
 ; A failure -- the write or VERIFY's read-back -- returns Cy = 1 with A / DISKOP_ERR the code
 ; (dc_result; under MSX-DOS bdos_dskio has run DISKVE's handler first). Bit 7 is cleared BEFORE the
 ; write, as the CF-3300: once its FAT write has been tried, whatever the answer, nothing is pending --

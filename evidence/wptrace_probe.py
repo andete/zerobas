@@ -7,7 +7,7 @@ maps bit 6 (ST_WP) to DSKIO code 0 -> 68, so either that read never sees the bit
 or the write never reaches it. This breaks on OUR OWN disk.rom (addresses from
 build/disk.sym) and logs, with the primary-slot register so a hit can be told
 from another ROM's code at the same page-1 address:
-  W  fdc_write_phys entered      (a write reached the drive)
+  W  fdc_phys entered      (a write reached the drive)
   S  just after fdc_wr_status's `ld a,(FDC_STATUS)` -- A = the status byte
 Nothing of the reference's is read.
 
@@ -43,9 +43,9 @@ def main():
     if "--rw" not in sys.argv:
         os.chmod(img, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
     log = tempfile.mkstemp(suffix=".log")[1]
-    w, s = sym("fdc_write_phys"), sym("fdc_wr_status") + 3
+    w, s = sym("fdc_phys"), sym("fdc_wr_status") + 3
     tcl = (f'set ::wl [open "{log}" w]\n'
-           f'debug set_bp 0x{w:04X} {{}} {{ puts $::wl "W [format %02X '
+           f'debug set_bp 0x{w:04X} {{[reg b] & 0x20}} {{ puts $::wl "W [format %02X '
            '[debug read ioports 0xA8]]"; flush $::wl }\n'
            f'debug set_bp 0x{s:04X} {{}} {{ puts $::wl "S [format %02X [reg a]] '
            '[format %02X [debug read ioports 0xA8]]"; flush $::wl }\n')
@@ -67,7 +67,7 @@ def main():
     print("image:", "WRITABLE (control)" if "--rw" in sys.argv else "read-only")
     print("reading:", " ".join(r[-1].split()) if r else "NO READING")
     lines = [l.split() for l in open(log) if l.strip()]
-    print(f"{sum(1 for l in lines if l[0] == 'W')} write(s) reached fdc_write_phys")
+    print(f"{sum(1 for l in lines if l[0] == 'W')} write(s) reached fdc_phys")
     for l in lines:
         if l[0] == "B":
             print(f"  bp {l[1]:22} F={l[2]} A={l[3]} A8={l[4]}")

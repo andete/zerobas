@@ -399,11 +399,11 @@ No quarantined items.
 | WD2793 status → DSKIO error mapping (NOTRDY→2, RNF→8, CRC→4, LOST→12) | — | own mapping; WD2793 DS status bits ↔ MSX2 TH error codes | sourced |
 | Restore-on-error retry (one retry: restore + reseek + reread) | — | own design; recovers a stale Track register after reset (see WD2793 reset row) | sourced |
 
-### DSKIO WRITE path (`dskio_write` / `fdc_write_phys` / `fdc_write_data`)
+### DSKIO WRITE path (`dskio_write` / `fdc_phys` / `fdc_write_data`)
 
 The write direction mirrors the read direction structurally: `dskio_write` loops
 the sector count, converts each logical sector → CHS with the same `div9`, and
-calls `fdc_write_phys` (the twin of `fdc_read_phys`). `fdc_write_phys` latches
+calls `fdc_phys` with the write command (`fdc_read_phys` gives it the read command). `fdc_phys` latches
 drive A + side + motor via `FDC_CTRL` ($7FBC), Type-I-seeks to the track, then
 issues the `$A0` Write Sector command and runs the polled 512-byte transfer
 (`fdc_write_data`): poll `FDC_STATUS` ($7FB8) bit 1 (DRQ) and write each byte to
@@ -422,12 +422,13 @@ write-protected disk is reported up front with **no** retry.
 | WP/write-fault reported up front, no restore-retry | — | own design; a protected medium will not be cured by a recalibrate, so retrying is pointless (and could mask the WP) | sourced |
 | Write status → DSKIO error mapping (WP/fault→0, NOTRDY→2, RNF→8, CRC→4, LOST→12) | — | own mapping; WD2793 DS Type-II status bits ↔ MSX2 TH DSKIO error codes (identical to the read mapping plus the WP/fault→0 row) | sourced |
 | `B` = sectors-not-written on error, like the read path's `dskio_err` | — | MSX2 TH, disk ROM interface (DSKIO output: B = sectors not transferred) | sourced |
+| VERIFY on: a call's sectors are read back together, after they are all written | — | the commands to the disk chip watched on the CF-3300 (`W2 … W5`, 31 sectors, then `R2 … R5`); own loop | oracle-confirmed |
 | WRITE round-trip + persistence + CF-3300 cross-machine read all byte-identical | — | **differential oracle PASS** (`disk_probe_write.py`): our `dskio_write` writes a distinctive 512-byte pattern to a /tmp scratch image, our read path reads it back identical, a fresh reboot reads it identical (persisted to the image file), and the **genuine National CF-3300's own disk ROM** DSKIO-reads the sector **byte-identical** to what we wrote | oracle-confirmed |
 
 > **Single-drive simplification.** The CF-3300 declares `<drives>1</drives>`; the
 > driver always selects drive A (latch bit 0) and ignores the DSKIO drive number
 > and media-descriptor byte. **Write support is now implemented** (`dskio_write` /
-> `fdc_write_phys` / `fdc_write_data`, rows above): a DSKIO write request performs
+> `fdc_phys` / `fdc_write_data`, rows above): a DSKIO write request performs
 > the real WD2793 Write Sector sequence and is differential-confirmed against the
 > CF-3300 reference. A genuinely write-protected medium still returns error code 0
 > (write protected), which is the same code the old stub returned for the now-real

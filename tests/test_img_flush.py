@@ -5,7 +5,7 @@
 The CF-3300 (evidence/AE_m1_fatwb.out, M1; AE_m2_dirty.out, M2): no FAT write per cluster; at the end of a
 WRBLK call / a CLOSE the directory sector is written, then FAT copy 1 (all its sectors), then FAT copy 2. Each copy
 is read back only with VERIFY on (evidence/AE_verifydefault.out: with it off neither reference reads anything back),
-and that read-back is DSKIO's own (dskio_verify), which this harness's dskio trap replaces: probes/disk/
+and that read-back is DSKIO's own (dskio_back), which this harness's dskio trap replaces: probes/disk/
 disk_probe_verify.py gates it. A mount past the 2-second window with a dirty image reads the media sector only and
 KEEPS the image. Drive A only (B writes through).
 

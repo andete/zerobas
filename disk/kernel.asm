@@ -77,19 +77,6 @@ bde_go:
 dwc_end:
                 pop     bc
                 ret
-; dskio_verify -- with VERIFY on (VERIFY_F), read the sector just written back and hand its
-; result to the write, as the CF-3300 does (9 READs to 9 WRITEs measured; the count is what
-; matters, not the order). The data lands in this ROM's own page, so the stores are dropped.
-; Unmeasured: the CF-3300's answer when the read-back fails (here: that read's error).
-; CLEAN-ROOM: the published VERIFY function, the FDC's command register watched; no stock routine read.
-; out: Cy / A = the read's result.
-dskio_verify:
-                ld      a, (VERIFY_F)
-                or      a
-                ret     z               ; off: Cy = 0
-                ld      iy, FDC_STATUS      ; from this ROM, whatever the write used
-                call    dskio_head          ; C / D / E for this sector again
-                ld      hl, $4000           ; into this ROM: the bytes are dropped
 fdc_read_phys:
                 ld      b, CMD_READ
 fdc_phys:
@@ -274,15 +261,16 @@ ed_second:
                 cp      $40
                 ccf
                 ret
-; ram_ours -- after a CLEAR to $EC00 or above, this ROM's memory is the program's (BASIC's mem_layout): Disk offline (70),
-; before anything is written there. The originals restart or hang at the first disk statement then. Changes AF.
-; Evidence: evidence/clearhigh_ref.out.
-ram_ours:
-                ld      a, (HIMEM + 1)
-                cp      $EC
-                ret     c
-                ld      a, 70
-                jp      hk_err_exit
+; dbuf_hold -- the sector DE, written into FAT_DBUF, is held there unwritten: the buffer's header names it (the
+; tag, the drive) and DBUF_HELD := 1, as the CF-3300 (evidence/WSEQHELD_cf.out). Out: Cy = 0; A trashed.
+dbuf_hold:
+                call    srd_tag
+                ld      a, (DSK_CURDRV)
+                ld      (DBUF_DRV), a
+                ld      a, 1
+                ld      (DBUF_HELD), a
+                or      a
+                ret
 ; drv_count -- DRVCNT := the drives of all entries of DRVTBL, and a later disk ROM's DPBs (dpb_far). Clobbers AF, BC, DE, HL.
 drv_count:
                 xor     a
@@ -375,6 +363,15 @@ bdd_drop:                                   ; drop the saved inputs; DE is dskio
                 pop     de
                 pop     de
                 pop     de
+                ret
+; ff_endslot -- fat_find's end mark: a free slot too (ff_slot), and where the search stopped; not found. The entry's
+; index is on the stack.
+ff_endslot:
+                pop     de
+                call    ff_slot
+                ld      a, e
+                ld      (DIR_LAST), a
+                scf
                 ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once

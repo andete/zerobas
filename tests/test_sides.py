@@ -84,7 +84,7 @@ def run():
         used.append(mach.mem[mach.cpu.ix + m.addr("DF_MEDIA")])
         mach.cpu.f &= ~1
     m.trap("fdc_read_phys", phys)
-    m.trap("fdc_write_phys", phys)
+    m.trap("fdc_phys", phys)
     for start, c, want in ((0xF9, 0xF8, 0xF8), (0xF8, 0x00, 0xF8), (0xF8, 0xFD, 0xFD),
                            (0xFD, 0xF7, 0xFD)):
         for drive in (0, 1):

@@ -33,6 +33,7 @@ ki_top: dec l
         djnz ki_top
         xor a
         ld (rd_set),a
+        ld (VERIFY),a
         call segtab          ; what the states leave of the segment is for the environment, processes and sector buffers
 ki_map: ld c,(ix+1)
         call nextmap
@@ -230,7 +231,7 @@ f_verify:                       ; 2Eh
         cp 1
         sbc a,a
         cpl                     ; 0, or FFh
-        ld (verify),a
+        ld (VERIFY),a
         xor a
         ret
 f_getdta:                       ; 57h
@@ -238,7 +239,7 @@ f_getdta:                       ; 57h
         xor a
         ret
 f_getvfy:                       ; 58h
-        ld a,(verify)
+        ld a,(VERIFY)
         ld b,a
         xor a
         ret

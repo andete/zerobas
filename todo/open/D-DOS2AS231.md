@@ -1,6 +1,6 @@
 - [ ] **D-DOS2AS231 — The turbo R's MSX-DOS 2 answers as 2.20 where the FS-A1GT has 2.31**
       🎚️ TIER 4 — reason: VER, DOSVER, VERIFY and CALL RAMDISK show it, and a program can ask for the version.
-      🙋 **NEEDS-JOOST** — a separate MSX-DOS 2 ROM for the turbo R that follows 2.31, with the cartridge staying 2.20? Asked 12-31 with the differences below; no source change before the answer.
+      🤖 **AUTONOMOUS** — Joost 12-31, yes: a separate MSX-DOS 2 ROM for the turbo R that follows 2.31; the cartridge stays 2.20.
       Measured on the FS-A1GT (2.31) and FS-A1ST (2.30) with the recorded sets of [2.20](../../evidence/dos2k_calls_220.out), and 2.20 with four disk drivers, so that a driver's answer is not taken for the kernel's.
       - The kernel's own: DOSVER and the text of `VER`; GETVFY is FFh at the start; 67h with FFh on the RAM disk works, 2.20 gives an error; reading a sector of a drive without a disk hands
         the program's error routine B = 8, sector 1, where 2.20 hands B = 2, sector FFFFh.

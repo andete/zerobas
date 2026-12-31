@@ -19,12 +19,12 @@ dr_bump:
                 call    dskio_bump      ; advance for the next sector
                 jr      dskio_next
 ; dskio_head -- the loop head for both directions. Count left: C = sector, D = track,
-; E = side (lsec_chs), HL = the sector's buffer, return. Count 0: drops the loop's return and leaves
-; DSKIO through dskio_err with A = 0 and F from `or a` on 0 (Z, NC, PE), B = 0.
+; E = side (lsec_chs), HL = the sector's buffer, return. Count 0: leaves DSKIO through dskio_err, which takes
+; the stack from IX, with A = 0 and F from `or a` on 0 (Z, NC, PE), B = 0.
 dskio_head:
                 ld      a, (ix+DF_CNT)
                 or      a
-                jr      z, dh_none
+                jr      z, dskio_err
                 ld      l, (ix+DF_LSEC)
                 ld      h, (ix+DF_LSEC+1)
                 ; lsec_chs: logical sector HL -> CHS
@@ -61,22 +61,6 @@ lc_one:
                 ld      l, (ix+DF_DEST) ; (the track >= 80 test is the read path's)
                 ld      h, (ix+DF_DEST+1)
                 ret
-; --- const_body - the $543C CONST canonical entry (M22a) -------------------------
-; A = $FF with a key held or waiting, else 0, as the references: a waiting key is TAKEN out of the BIOS buffer
-; (CHGET) into the hold (HOLD_F / HOLD_K, the CF-3300's cells), which every input call serves first; with one
-; held already nothing more is taken. Z iff A = 0. B / C / D / E / HL kept. Console output calls it too
-; (con_chk): any output takes a waiting key into an empty hold, as on the references.
-; Evidence: evidence/HOLDCELL_run.out, evidence/XBCON2_run2.out.
-; CLEAN-ROOM: published CONST contract (map.grauw.nl) + CHSNS / CHGET; the hold measured black-box; no oracle bytes.
-const_body:
-                ld      a, (HOLD_F)
-                or      a
-                ret     nz                  ; one held: $FF, nothing taken
-                call    bios_in
-                call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
-                or      a
-                call    nz, const_take      ; take it: A = $FF (below)
-                jp      dirioin_done
 ; dr_err -- a failed READ: record not found (8) answers 2 (NOT READY), as the CF-3300's DSKIO does for a sector
 ; missing from its track, IDs of another cylinder and a cylinder past the disk (sectors 1440 / 2000 of a 720 KB
 ; disk); every other code as the FDC gave it. A WRITE keeps 8, as there. Cy set on the way out.
@@ -87,15 +71,11 @@ dr_err:
                 scf
                 jr      nz, dskio_err
                 ld      a, 2            ; NOT READY (Cy kept)
-                jr      dskio_err
-dh_none:
-                pop     hl              ; drop the loop's return (flags kept): DSKIO ends
-dskio_err:
-                push    af              ; save error code + carry
-                ld      a, MOTOR_FRAMES ; the motor goes off MOTOR_FRAMES interrupts on (ms_timi)
-                ld      (MOTOR_CNT), a
+dskio_err:                          ; the error code and the carry are kept from here on
+                ld      hl, MOTOR_CNT
+                ld      (hl), MOTOR_FRAMES  ; the motor goes off MOTOR_FRAMES interrupts on (ms_timi)
                 ld      b, (ix+DF_CNT)  ; B = sectors not transferred
-                pop     af
+                ld      sp, ix          ; whatever is on the stack above the frame goes
                 pop     hl              ; the frame
                 pop     hl
                 pop     hl
@@ -113,7 +93,7 @@ fdc_iod_x:
                 pop     af
                 ret                     ; Cy still set, A = error code (dh_none: A = 0, NC)
 ; --- write path -------------------------------------------------------------
-; Mirrors the read loop: each logical sector -> CHS via lsec_chs, then fdc_write_phys.
+; Mirrors the read loop: each logical sector -> CHS via lsec_chs, then fdc_phys.
 ; Entered from dskio's shared setup.
 dskio_write:
                 call    dskio_head      ; count 0: leaves DSKIO; else C/D/E = CHS, HL = dest
@@ -125,12 +105,31 @@ dskio_write:
                 call    dskio_head      ; C / D / E again
                 ld      hl, (SECBUF)
 dw_go:
-                call    fdc_write_phys
-                jr      c, dskio_err
-                call    dskio_verify    ; VERIFY on: the sector is read back; Cy its error
+                ld      b, CMD_WRITE
+                call    fdc_phys
                 jr      c, dskio_err
                 call    dskio_bump      ; advance for the next sector
-                jr      dskio_write
+                jr      nz, dskio_write
+; All are written. With VERIFY on (VERIFY_F) they are read back now, the whole stretch at once, as the CF-3300 does:
+; a read behind each write costs a turn of the disk every time. An error of the reading is the write's.
+; Evidence: evidence/dos2verify_probe.py. CLEAN-ROOM: the published VERIFY function, the commands to the disk chip watched.
+                ld      a, (VERIFY_F)
+                or      a
+                jr      z, dskio_err    ; off: done, A = 0 and NC
+                pop     bc              ; the count and the first sector again,
+                pop     hl
+                pop     de              ; into the frame
+                pop     de
+                push    hl
+                push    bc
+dskio_back:
+                call    dskio_head      ; count 0: leaves DSKIO
+                ld      iy, FDC_STATUS  ; from this ROM, whatever the write used
+                ld      h, $40          ; into this ROM: the bytes are dropped
+                call    fdc_read_phys
+                jr      c, dskio_err
+                call    dskio_bump
+                jr      dskio_back
 ; fdc_prep: interrupts masked (fdc_di_save), drive A + side (E bit 0) + motor, no settle
 ; wait (the drive reports ready itself; a wait here costs the next sector's slot), DSKCHG_CNT := DSKCHG_FRAMES. Keeps HL. fdc_seek: seek to track D, wait. fdc_again: A / Cy =
 ; a failed attempt's result; with a try left, recalibrate and return (the caller
@@ -144,7 +143,7 @@ fdc_prep:
 ; an FDC byte -> LOST DATA, an endless restore-retry livelock. fdc_di_save
 ; records the caller's IFF2 then masks; fdc_io_done restores it on every exit,
 ; leaving the result (A = error code, Cy, HL) untouched. (`ld a,i` puts IFF2 in
-; P/V; the entry clobbers A, but fdc_read_phys/fdc_write_phys take no A input.)
+; P/V; the entry clobbers A, but fdc_read_phys/fdc_phys take no A input.)
 ; On an NMOS Z80 (and openMSX) an interrupt accepted during `ld a,i` makes P/V
 ; read 0 although interrupts were on; recording that would leave the CPU masked
 ; for every later sector. A wrong read is only ever a false 0, and by the second
