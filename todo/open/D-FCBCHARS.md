@@ -6,3 +6,5 @@
       SFIRST, FOPEN and FDEL were asked on three originals with a blank first letter and with code 1: they too answer $FF, without touching the disk. Ours looks for the file.
       Not measured: these three with the other characters.
       The ten characters are already in the disk ROM, as `k56_sep`. A check before the drive is chosen takes about 40 bytes; the disk ROM is full, so room first (`tools/placer.py --need`).
+      It also shows in `COPY A% TO "A:"` and `COPY A% TO "A+B"` with an original's BASIC and our disk ROM: a file is made where the maker's disk ROM gives error 67.
+      When it is done, take picname.msx2 and picpath.tr out of SKIP in probes/disk/foreigndisk_acceptance.py.

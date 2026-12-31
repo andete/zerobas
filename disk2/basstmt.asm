@@ -107,7 +107,7 @@ c_chdrv:
         call needdrive
         dec e
         ld c,0Eh
-        call SYSTEM
+        call bsys
         pop hl
         jp stmtend
 cv_bad: ld a,X_DRIVE
@@ -247,7 +247,7 @@ ra_9:   pop de
         jr z,ra_x
         push de
         ld bc,0FF68h
-        call SYSTEM
+        call bsys
         ld l,b
         ld h,0
         add hl,hl
@@ -369,7 +369,7 @@ fo_6:   push af
 fo_e:   ld b,a
         ld de,(SECBUF)
         ld c,66h
-        call SYSTEM
+        call bsys
         ld hl,(SECBUF)
         jr fo_p
 fo_e1:  pop bc
@@ -460,7 +460,7 @@ drvsec: call frmqnt
         ret p
         push de
         ld c,19h
-        call SYSTEM
+        call bsys
         pop de
         ld l,a
         ret
@@ -482,7 +482,7 @@ sector: push af
         ld sp,hl
         ENDIF
         ld c,57h
-        call SYSTEM
+        call bsys
         pop hl
         pop bc
         pop af
@@ -492,7 +492,7 @@ sector: push af
         push af
         ld de,(SECBUF)
         ld c,1Ah
-        call SYSTEM
+        call bsys
         pop af
         pop hl
         pop de
@@ -502,7 +502,7 @@ sector: push af
         pop de
         push af
         ld c,1Ah
-        call SYSTEM
+        call bsys
         pop af
         ret z
         jp raise1
@@ -646,7 +646,7 @@ fi_2:   push hl                 ; [the text]
         jr z,fi_4
         ld de,(SECBUF)
         ld bc,005Bh
-        call SYSTEM             ; without * or ?
+        call bsys             ; without * or ?
         ld a,b
         and 28h
         cp 8                    ; b3 without b5; .. has none of its own
@@ -778,7 +778,7 @@ fi_nam: push ix
         cp '.'
         jr z,fn_dot
         ld c,5Ch
-        call SYSTEM
+        call bsys
         ld b,8
         call fn_1
         ld a,(hl)
@@ -888,7 +888,7 @@ h_name: ei
         ld (ix+FIBLEN + 1),h
         ld de,(SECBUF)
         ld bc,005Bh
-        call SYSTEM
+        call bsys
         ld a,c
         call needdrive          ; a drive that is not there is an error of its own
 nm_1:   ld hl,(SECBUF)

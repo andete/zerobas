@@ -25,7 +25,7 @@ MACHINES = {"1": "ZB_FOREIGN_VG_8020", "2": "ZB_FOREIGN_MSX2B", "2+": "ZB_FOREIG
 KINDS = ["bdos", "files", "memory", "mistakes3", "mix", "mix2", "mix3", "names", "pages", "ramdisk", "rawfile"]
 DISK = re.compile(r"OPEN *\"(?!CRT|LPT|GRP|CAS)|FILES|KILL|NAME|COPY|SAVE|LOAD|DSK|MERGE|F37D", re.I)
 # not for these machines: name -> why
-SKIP = {}
+SKIP = {n: "D-FCBCHARS: our disk ROM's create and open take a name no file can have; an original's COPY of a picture leaves that check to them" for n in ("picname.msx2", "picpath.tr")}
 
 
 def recorded(name):

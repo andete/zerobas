@@ -93,7 +93,7 @@ pa_x:   pop de
         push de
         push bc
         ld c,18h                ; L = a bit for each drive, A: the lowest
-        call SYSTEM
+        call bsys
         pop bc
         ld b,c
         ld a,l
@@ -465,7 +465,7 @@ oc_1:   ld e,(hl)
         add hl,sp
         ex de,hl
         ld c,4Ch
-        call SYSTEM
+        call bsys
         or a
         ld a,b
         pop hl

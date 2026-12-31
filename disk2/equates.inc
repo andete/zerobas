@@ -160,6 +160,7 @@ E_NCOMP   equ 0FFh
 E_UFORM   equ 0F7h
 E_NDOS    equ 0F6h
 E_WDISK   equ 0F5h
+E_VERFY   equ 0FBh
 E_SEEK    equ 0F3h
 E_IFORM   equ 0F0h
 E_NORAM   equ 0DEh

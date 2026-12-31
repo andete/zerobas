@@ -21,11 +21,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (3)
+### TIER 4 (2)
 
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
-- [ ] **D-DOS2BASERR — MSX-DOS 2 in BASIC: a program's own disk call comes back from a disk error** -> [D-DOS2BASERR](todo/open/D-DOS2BASERR.md) <!-- item:open/D-DOS2BASERR -->
 
 ### TIER 5 (8)
 
@@ -38,8 +37,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (30)
+### TIER 6 (31)
 
+- [ ] **D-OPENIOERR — OPEN FOR INPUT or APPEND of a file with an unreadable first sector: the originals keep it open** -> [D-OPENIOERR](todo/open/D-OPENIOERR.md) <!-- item:open/D-OPENIOERR -->
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
@@ -100,8 +100,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (559)
+## Done (560)
 
+- [x] **D-DOS2BASERR — MSX-DOS 2 in BASIC: a program's own disk call comes back from a disk error** -> [D-DOS2BASERR](todo/done/D-DOS2BASERR.md) <!-- item:done/D-DOS2BASERR -->
 - [x] **D-PICNAMES — COPY of a picture file: some odd names are taken in another way than OPEN takes them** -> [D-PICNAMES](todo/done/D-PICNAMES.md) <!-- item:done/D-PICNAMES -->
 - [x] **D-TRMEMORY — Turbo R in MSX-DOS 2: 64 KB of the memory is not offered to programs and the RAM disk** -> [D-TRMEMORY](todo/done/D-TRMEMORY.md) <!-- item:done/D-TRMEMORY -->
 - [x] **D-DOS2AS231 — The turbo R's MSX-DOS 2 answers as 2.20 where the FS-A1GT has 2.31** -> [D-DOS2AS231](todo/done/D-DOS2AS231.md) <!-- item:done/D-DOS2AS231 -->

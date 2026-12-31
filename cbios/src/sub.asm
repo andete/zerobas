@@ -4215,9 +4215,31 @@ blt_io:
 blt_io_handle:
                 ld      a,(BLT_FCB + 1)
                 ld      b,a
-                call    blt_bdos
+                push    hl
+                ld      hl,(BREAKVECT)          ; a disk error would end the program: here it has to come back
+                ld      (BLT_FCB + 5),hl
+                ld      hl,BLT_FCB + 4
+                ld      (hl),$C9                ; a RET, its address, and the place of that for the kernel
+                ld      (BLT_FCB + 2),hl
+                dec     hl
+                dec     hl
+                ld      (BREAKVECT),hl
+                pop     hl
+                call    blt_bdos_bc             ; B = the disk's error after an abort
+                push    hl
+                ld      hl,(BLT_FCB + 5)
+                ld      (BREAKVECT),hl
+                pop     hl
+                cp      $9D
+                jr      z,blt_io_abort
                 pop     bc
                 jr      blt_io_done
+blt_io_abort:
+                call    blt_close               ; keeps BC
+                ld      c,$62                   ; the program's end with the disk's error, for which BASIC has its own
+                call    blt_bdos
+                ld      e,69                    ; a routine of the program's own has come back
+                jr      blt_error
 blt_io_fcb:
         ENDIF
                 push    hl
@@ -4906,6 +4928,8 @@ blt_path_blank:
 
 ; DOSVER: the version of MSX-DOS's kernel, 0 without MSX-DOS 2; there only with a disk ROM
 DOSVER:         equ     $F313
+; BREAKVECT: the address of a word with the address of the routine for a program's end
+BREAKVECT:      equ     $F325
 ; MSX-DOS 2's error codes, and BASIC's error for each
 blt_path_errors:
                 db      $DB,62, $DA,56, $D9,53, $D8,56, $CE,56, $D6,74, $D5,67, $D4,66, $D3,65, $D1,72, $CC,5, $CA,54, 0,0

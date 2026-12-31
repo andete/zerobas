@@ -12,6 +12,7 @@
 
 ; BASIC's own places: published in the MSX2 Technical Handbook, but for the three at the end (disk/inc/disk-equates.inc says how those are known)
 B_ERROR   equ 406Fh             ; the error E
+READYR    equ 409Bh             ; the prompt
 B_NEWSTT  equ 4601h             ; the next statement, from HL
 B_CHRGTR  equ 4666h
 B_FRMEVL  equ 4C64h
@@ -113,6 +114,7 @@ X_DRIVE   equ 62
         jp h_stmt
         jp dbasic
         jp bsl
+        jp h_abort
 
 ; --- the ways back to BASIC ---
 
@@ -228,6 +230,54 @@ raise:  push af
         ld iy,(EXPTBL - 1)
         jp CALSLT
 
+; A program has ended itself (00h, 62h), or its own disk call met a disk error: A = the code, B = the disk's behind "aborted".
+; BASIC gives its error, or goes to its prompt.
+h_abort:
+        ei
+        cp E_ABORT
+        jr nz,ab_1
+        ld a,b
+ab_1:   or a
+        jr z,ab_ready
+        cp E_CTRLC
+        jr z,ab_ready
+        cp E_STOP
+        jr z,ab_ready
+        ld hl,ab_own
+        ld c,(hl)
+ab_2:   inc hl
+        cp (hl)
+        jr z,raise              ; no error of BASIC's: "Unprintable error"
+        dec c
+        jr nz,ab_2
+        call basicerr
+        jr raise
+ab_own: db 5, E_HDEAD,E_IHAND,E_NOPEN,E_NHAND,E_ACCV    ; only statements have an error for these
+ab_ready:
+        ld ix,READYR
+        ld iy,(EXPTBL - 1)
+        jp CALSLT
+
+; A call of the kernel from here: after a disk error it comes back, where a program's own ends the program. Registers as the call's.
+bsys:   push af
+        push hl
+        push de
+        ld a,0C9h
+        call absw
+        pop de
+        pop hl
+        pop af
+        call SYSTEM
+        push af
+        push hl
+        push de
+        ld a,0F7h
+        call absw
+        pop de
+        pop hl
+        pop af
+        ret
+
 ; Closes the handles in CV_H1 and CV_H2. Changes all.
 closeown:
         ld iy,(SECBUF)
@@ -240,14 +290,14 @@ co_1:   inc b
         ret z
         dec b
         ld c,45h
-        jp SYSTEM
+        jp bsys
 
 ; A call of the kernel that must succeed; dosq gives the error in A, NZ, and after a disk error the disk's.
 dos:    call dosq
         ret z
 dos_e:  call basicerr
-        jr raise
-dosq:   call SYSTEM
+        jp raise
+dosq:   call bsys
         or a
         ret z
         cp E_ABORT
@@ -276,8 +326,8 @@ be_2:   ld a,c
         pop hl
         ret
 errtab: db E_NOFIL,53, E_FOPEN,64, E_EOF,55, E_IFNM,56, E_IPATH,56, E_PLONG,56, E_IDRV,62, E_DUPF,65, E_FILEX,65, E_DIRNE,65, E_DKFUL,66, E_DRFUL,67
-        db E_WPROT,68, E_NCOMP,69, E_WRERR,69, E_DISK,69, E_DATA,69, E_RNF,69, E_UFORM,69, E_SEEK,69, E_NDOS,69, E_BADFAT,60, E_NRDY,70, E_WDISK,70, E_WFILE,70
-        db E_FILRO,72, E_DIRX,73, E_NODIR,74, E_RAMDX,75, E_NHAND,67, E_NOPEN,59, E_IHAND,59, E_HDEAD,59, E_NORAM,7, E_DOT,56, E_IATTR,56, E_ACCV,61, 0
+        db E_WPROT,68, E_NCOMP,69, E_WRERR,69, E_DISK,69, E_DATA,69, E_RNF,69, E_UFORM,69, E_SEEK,69, E_NDOS,69, E_BADFAT,60, E_NRDY,70, E_WDISK,69, E_WFILE,69, E_VERFY,69
+        db E_FILRO,72, E_DIRX,73, E_NODIR,74, E_RAMDX,75, E_NHAND,67, E_NOPEN,59, E_IHAND,59, E_HDEAD,59, E_DOT,56, E_ACCV,61, 0BBh,62, 0C8h,60, 0CDh,65, 0
 
 ; --- BASIC's routines ---
 
@@ -631,7 +681,7 @@ needdrive:
         jr nc,nd_no
         push bc
         ld c,18h
-        call SYSTEM
+        call bsys
         pop bc
         ld a,l
 nd_1:   rrca

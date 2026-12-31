@@ -445,7 +445,9 @@ st_dos2:
         ld a,0C9h
         ld (H_RUNC),a           ; who had it before is not called, and the hook is free
         call bascart            ; BASIC sees to it by itself
-        jr nz,st_end
+        jr z,st_dos
+        call absinit
+        jr st_end
 st_dos: ld a,7                  ; the bell, and an empty screen
         rst 18h                 ; OUTDO, as 2.20
         ld a,12

@@ -14,6 +14,8 @@ sysboot:
         ld hl,0FFFFh
         call setstate
         call saveslots
+        ld a,0C9h               ; no BASIC now
+        call absw
         ei
         call endproc
         ld a,(DRIVES)
@@ -74,6 +76,8 @@ boot:   ld a,(DRIVES)
         ld (WARMF),a
         ei
 bo_go:
+        ld a,0C9h
+        call absw
         ld de,BOOTSEC
         ld c,1Ah
         call SYSTEM

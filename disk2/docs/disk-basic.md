@@ -102,6 +102,24 @@ SAVE turns the line addresses that RUN has put behind GOTO back into line number
 The numbers 60 to 75 are Disk BASIC's; `H.ERRP` prints their texts ([baserr.asm](../baserr.asm)). 72 to 75 are new: File write protected, Directory already exists, Directory
 not found, RAM disk already exists. `CALL FORMAT` prints MSX-DOS's own text instead, and is not an error for BASIC.
 
+## A program's own calls
+
+A machine language routine that BASIC starts with `USR` can call `$F37D`. Some calls don't come back to it, but end the BASIC program:
+
+| The call | What BASIC does |
+|---|---|
+| any, and the disk gives an error, as with no disk in the drive | the disk's error: `Disk offline`, `Disk write protected`, `Disk I/O error`. `ON ERROR` gets it |
+| `00h`, and `62h` with B = 0, `9Eh` or `9Fh` | the prompt. Variables and open files stay |
+| `62h` with another code in B | the error that belongs to the code, as `Bad file name` for `DAh`. Codes without one give an error of the same number |
+
+A program that wants to go on has two ways, both described in the MSX-DOS 2 specification:
+
+- its own disk error routine, at `$F323`. When that answers "ignore", the call comes back. When it answers "abort", the program ends all the same.
+- its own abort routine, at `$F325`. When that returns, the call comes back with the code in A: `9Dh` for a disk error, with the disk's own code in B.
+
+`$F323` and `$F325` hold the address of a word, and that word holds the address of the routine. In 40 sessions kernels 2.20 and 2.31 do the same
+([dos2basend_probe.out](../../evidence/dos2basend_probe.out)).
+
 ## Cells
 
 | Address | Content |

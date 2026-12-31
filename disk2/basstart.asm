@@ -8,6 +8,7 @@
 ; nothing: MSX-DOS has used it. The stack is somewhere below HIMEM.
 dbasic: ei
         push af
+        call absinit
         call layout
         ld hl,BUF + 9
         ld (hl),0
