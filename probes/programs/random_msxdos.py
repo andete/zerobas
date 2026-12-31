@@ -102,7 +102,7 @@ def files(img):
 def clean(screen):
     """a screen as one text, without dates, times and rows of blanks"""
     t = re.sub(r"\d?\d[-/]\d\d[-/]\d\d(\d\d)?|\d?\d:\d\d[ap]?", "#", "\n".join(row.rstrip() for row in screen))
-    return re.sub(r" +", " ", t).strip("\n")
+    return re.sub(r" +", " ", t).replace("# #", "#").strip("\n")        # a machine without a clock chip lists no time
 
 
 def run(job):
