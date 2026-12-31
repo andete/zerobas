@@ -104,7 +104,7 @@ dc_pop:
 ; fat_mount — the disk's layout into its drive's DPB, from the media ID in the FAT's
 ; first byte (disk/kernel.asm fat_geom_read, dpb_mnt). dpb_w reads it from there.
 ;   out: Cy = 0 ok (geometry valid, the DPB filled, the FAT image loaded by img_load),
-;        Cy = 1 error (FDC error / no media ID / a FAT of 0 or over 3 sectors)
+;        Cy = 1 error (FDC error / no media ID / neither copy of the FAT can be read)
 ; mnt_keep (disk/kernel.asm) selects the drive (dsel_bdos: the swap prompt, which
 ; invalidates the image). When IMG_ST says A's image is loaded and the last sector
 ; command is under 2 s old (DSKCHG's own rule) it returns Cy = 0: no read at all, and the skip joins at fm_keep. Otherwise
@@ -120,40 +120,41 @@ fat_mount:
                 call    fat_geom_read   ; B = the media ID (disk/kernel.asm)
                 jr      c, fat_mount_bad    ; no media / unreadable: DIR_LAST := $FF too (evidence/MSTATE_cf.out)
                 call    dpb_mnt             ; the mounted drive's DPB, by the media ID (disk/kernel.asm)
-; img_load -- the disk's whole FAT, copy 0, into FAT_IMG at every mount, after the geometry
-; and the DPB. One DSKIO call of SECPERFAT sectors through dskio_calslt (so DISKVE's
-; Retry / Ignore / Abort under MSX-DOS and dc_result's DISKOP_ERR mapping apply); not
-; through read_sector, since no PUT-held sector can be one of these. A FAT of 0 or over 3
-; sectors is refused as a bad geometry. Any failure zeroes FAT_SECPERCLUS, so the paths
-; that skip the mount when the geometry is there (mnt_if, k47b2_seek) mount
-; again rather than use an image that does not hold this disk's FAT (a write-back would
-; put it on the disk).
-; Out: A = 0 / Cy = 0 as fat_mount always returned; Cy = 1 refused / the read failed.
+; img_load -- the disk's whole FAT into FAT_IMG at every mount, after the geometry and the DPB. The first copy is read
+; without a word to anyone: when it has a sector that cannot be read, the second copy is, as on the references
+; (probes/programs/random_baddisk.py), and only that one's failure is an error, through dskio_calslt (so DISKVE's Retry /
+; Ignore / Abort under MSX-DOS and dc_result's DISKOP_ERR mapping apply). Not through read_sector, since no PUT-held sector
+; can be one of these. Every layout of dpb_fill's has its first copy at sector 1, two copies, and 1..3 sectors in each. A
+; failure zeroes FAT_SECPERCLUS, so the paths that skip the mount when the geometry is there (mnt_if, k47b2_seek) mount
+; again rather than use an image that does not hold this disk's FAT (a write-back would put it on the disk).
+; Out: A = 0 / Cy = 0 as fat_mount always returned; Cy = 1 the read failed.
 ; On success IMG_ST bit 0 := 1 (drive A or B), so mnt_keep may skip the next mount within
 ; dsk_aged's window (60 interrupts). Bit 0 is already 0 on entry (mnt_keep cleared it), so
 ; a failure needs no clear of its own.
-; A dirty image (bit 7) is not read over: the geometry is checked, then the read is
-; skipped and the image kept. Only drive A's image is ever dirty (drive B writes
+; A dirty image (bit 7) is not read over. Only drive A's image is ever dirty (drive B writes
 ; through, and a swap flushes and drops it first: img_inval), so the kept image is this
 ; drive's. Bit 0 is SET, not stored, so bit 7 survives.
 img_load:
-                ld      e, DPB_FATSIZ
-                call    dpb_w
-                ld      a, e
-                dec     a                   ; 1..3 -> 0..2
-                cp      3
-                jr      nc, fat_mount_bad   ; 0, or more than 3 sectors
-                inc     a
-                ld      b, a                ; B = SECPERFAT sectors
+                rra                         ; dpb_mnt's A, the root's first sector, 1 + two copies; its Cy = 0
+                ld      b, a                ; B = the sectors of a copy
                 ld      a, (IMG_ST)
                 rla                         ; Cy = bit 7: dirty
                 jr      c, il_kept          ; a dirty image is kept: no read over it
                 call    img_base            ; DE = the current drive's image
                 ex      de, hl              ; HL = the image
-                ld      e, DPB_FIRFAT
-                call    dpb_w               ; DE = the sector, from copy 0's first
+                ld      de, 1               ; the first copy
                 xor     a                   ; drive 0, Cy = 0: read
                 ld      c, a                ; not a media ID: the mounted disk's seating
+                push    bc
+                push    hl
+                call    dskio_any
+                pop     hl
+                pop     bc
+                jr      nc, il_kept
+                ld      d, c                ; the second copy: DE = 1 + B
+                ld      e, b
+                inc     e
+                xor     a
                 call    dskio_calslt        ; Cy, A = 0 / the DISKOP_ERR mapping (dc_result)
                 jr      c, fat_mount_bad
 il_kept:

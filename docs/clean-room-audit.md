@@ -262,6 +262,9 @@ buffer happened to hold, and the program printed a sum of the file. This happene
 printed, and they were not recorded or used. The generator no longer makes such a field. Rule: when a generator reads whole files, its programs go to an
 original only after our own machines have agreed on them (`OURS_FIRST` in `random_programs.py`).
 
+The same hole was in the older kind `files`, found later that day: about one program in some hundred wrote and summed such a record, on the originals too. Again only
+sums, none used for anything; the four recorded programs had none, as ours gave the same answers. Closed in the generator, and `files` has `OURS_FIRST` now.
+
 ### 2026-12-30 — BIOS calls (D-MSX1ON2), INCIDENT (self-caught) — MAPXYC with X above 255 answers from behind its table — CONTAINED, nothing committed
 
 A scratch script called MAPXYC in SCREEN 2 with ten values of X from $0100 on five original machines and printed CMASK. The originals seem to

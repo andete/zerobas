@@ -592,7 +592,7 @@ dw_char:
                 jp      z, conout_body
                 jr      lstout_body
 ; dpb_mnt: fat_mount's success tail: the drive number at +0, the encoding from +1 (dpb_fill), then
-; A = 0 / Cy = 0 as fat_mount always returned. Trashes BC, DE, HL.
+; A = the root's first sector and Cy = 0, which img_load takes. Trashes BC, DE, HL.
 dpb_mnt:
                 call    dpb_ptr
                 ld      (hl), a             ; +0 = the drive (0 / 1)

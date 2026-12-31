@@ -76,8 +76,8 @@ DE is the sector that went wrong, also when several were asked for: the driver t
 an abort in ENSURE the next CLOSE does not try again; after one in WRITE it still writes the directory entry.
 
 When a sector of the first FAT cannot be read, the kernel takes that sector from the second FAT and tells nobody. The next write of that sector
-goes to both FATs. Only when the second FAT's sector cannot be read either comes the error, with the first FAT's sector in DE. MSX-DOS 1 does
-not do this. Measured on 2.20 ([programs in Disk BASIC](../../evidence/dos2k_badfat_220.out); calls: `badfat1`, `badfat2` and `badfat12` in
+goes to both FATs. Only when the second FAT's sector cannot be read either comes the error, with the first FAT's sector in DE. MSX-DOS 1
+reads the whole second FAT then, and its next write puts both right. Measured on 2.20 ([programs in Disk BASIC](../../evidence/dos2k_badfat_220.out); calls: `badfat1`, `badfat2` and `badfat12` in
 [the recording](../../evidence/dos2k_files_220.out)).
 
 A chain of clusters that goes to a cluster the disk does not have gives disk error F2h: DOS 1 code 8Ch, flags 04h, no sector. A chain that ends before the file's size gives C8h.

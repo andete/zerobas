@@ -340,9 +340,8 @@ DOS_DTAPTR      equ     $F23D   ; disk work-area current-DTA cache (word, LE)
 ; writer of FAT_MBUF and a failed read or write through it; trusted only while IMG_ST bit 0 holds.
 ; Evidence: evidence/AE_dirtag.out, evidence/AE_closedir.out.
 DIR_TAG         equ     $F245   ; (1 B) $FF = none
-; FAT_IMG -- the mounted disk's whole FAT (copy 0), read by fat_mount (img_load) at every mount: the CF-3300's
-; drive-A image place, sized for its largest FAT, 3 sectors. A FAT over 3 sectors is refused
-; at the mount (the CF never reads one). Every FAT read and patch is here. A patch marks drive A's image dirty
+; FAT_IMG -- the mounted disk's whole FAT (copy 0, or copy 1 when that cannot be read), read by fat_mount (img_load) at every mount: the CF-3300's
+; drive-A image place, sized for its largest FAT, 3 sectors; no format has more. Every FAT read and patch is here. A patch marks drive A's image dirty
 ; (IMG_ST bit 7) and img_flush writes the whole image to every copy at the
 ; operation's end (the CF-3300's write-back); drive B's patch is still written through, its sector(s)
 ; at once. Drive B's FAT goes to its own image, FAT_IMG_B, as on the CF-3300 (img_base picks by DSK_CURDRV;

@@ -17,6 +17,7 @@ only when it leaves no hole, a FIELD always covers the whole record, and all its
 import random
 
 LINES = 30
+OURS_FIRST = True   # a program that shows what the memory held would differ between ours: the originals don't get it
 LIMIT = 600       # seconds of the machine's time
 HEAD = ["10 MAXFILES=5", "20 CLEAR 1500:MAXFILES=5:ON ERROR GOTO 9000", '30 A$="HELLO":B$="-12.5E3":C$="abc,DEF":E$="":A%=7:C!=3.14159:E#=123456789.012345#']
 TAIL = ["800 IF LEN(X$)>40 THEN 830", '810 FOR Q=1 TO LEN(X$):Q%=ASC(MID$(X$,Q)):IF Q%<33 OR Q%>126 THEN LPRINT"<";MID$(STR$(Q%),2);">"; ELSE LPRINT CHR$(Q%);',
@@ -119,6 +120,8 @@ class T:
             w = left if len(parts) == 3 else min(left, s.c(2, 4, 8, 1, 5, 10, 20, left, left))
             parts.append((v[len(parts)], w))
             left -= w
+        if parts[0][1] == 256:      # that is an error, and PUT would write what the memory held
+            parts = [(v[0], 255), (v[1], 1)]
         if r.random() < .06:
             s.add(f"FIELD#{n},{f[2]} AS A{n}$,{r.randrange(1, 9)} AS B{n}$")
         s.add(f"FIELD {s.c('#', '')}{n}," + ",".join(f"{w} AS {x}" for x, w in parts))

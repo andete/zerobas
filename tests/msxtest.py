@@ -387,6 +387,7 @@ class Machine:
             m.poke(at + 1, bytes([b[21], 0, 2, 15, 4, (spc - 1) & 0xFF, spc.bit_length(), first_fat & 0xFF, first_fat >> 8, fats, root & 0xFF,
                                     first_data & 0xFF, first_data >> 8, (clusters + 1) & 0xFF, (clusters + 1) >> 8 & 0xFF, per_fat & 0xFF,
                                     first_root & 0xFF, first_root >> 8]))
+            m.cpu.a = 1 + 2 * per_fat           # the root's first sector on a real disk, with two copies: img_load takes the size from it
             m.cpu.f &= ~0x01
         self.trap("dpb_mnt", dpb)
 
@@ -446,7 +447,9 @@ class Machine:
         """Run the real img_load (fat_mount's tail) against the test's read_sector
         trap, for a test that gives the layout itself (set_layout) and calls the FAT
         engine without mounting."""
-        cpu = self.call("img_load")
+        at = self.sym["DPBLIST"] + 2 * self.mem[self.sym["DSK_CURDRV"]]
+        per_fat = self.mem[(self.mem[at] | self.mem[at + 1] << 8) + self.sym["DPB_FATSIZ"]]
+        cpu = self.call("img_load", a=1 + 2 * per_fat, f=0)     # dpb_mnt's A: the root's first sector
         assert not cpu.f & 0x01, "img_load refused the seeded geometry / the read failed"
         return cpu
 

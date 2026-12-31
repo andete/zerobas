@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (67)
+## Open (66)
 
 ### TIER 1 (1)
 
@@ -21,11 +21,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (3)
+### TIER 4 (2)
 
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
-- [ ] **D-FATCOPY2 — A bad sector in the first FAT: the originals read the second copy, ours gives error 69** -> [D-FATCOPY2](todo/open/D-FATCOPY2.md) <!-- item:open/D-FATCOPY2 -->
 
 ### TIER 5 (8)
 
@@ -102,8 +101,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (560)
+## Done (561)
 
+- [x] **D-FATCOPY2 — A bad sector in the first FAT: the originals read the second copy, ours gives error 69** -> [D-FATCOPY2](todo/done/D-FATCOPY2.md) <!-- item:done/D-FATCOPY2 -->
 - [x] **D-DOS2BASERR — MSX-DOS 2 in BASIC: a program's own disk call comes back from a disk error** -> [D-DOS2BASERR](todo/done/D-DOS2BASERR.md) <!-- item:done/D-DOS2BASERR -->
 - [x] **D-PICNAMES — COPY of a picture file: some odd names are taken in another way than OPEN takes them** -> [D-PICNAMES](todo/done/D-PICNAMES.md) <!-- item:done/D-PICNAMES -->
 - [x] **D-TRMEMORY — Turbo R in MSX-DOS 2: 64 KB of the memory is not offered to programs and the RAM disk** -> [D-TRMEMORY](todo/done/D-TRMEMORY.md) <!-- item:done/D-TRMEMORY -->

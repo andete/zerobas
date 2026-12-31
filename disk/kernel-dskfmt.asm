@@ -308,7 +308,7 @@ img_flush:
                 ret     nc                  ; clean: nothing to write (Cy = 0)
                 ld      e, DPB_FATSIZ
                 call    dpb_w
-                ld      b, e                ; B = sectors per copy (1..3: img_load's refusal)
+                ld      b, e                ; B = sectors per copy (1..3)
                 inc     hl                  ; FAT_IMG, the whole image
                 ld      de, 0               ; from the FAT's first sector
                 ; falls into img_wr: Cy = 0 written (its `or a`), Cy = 1 failed
