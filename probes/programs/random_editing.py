@@ -120,7 +120,7 @@ def compare(ours, right, seeds):
     bad = 0
     for s in seeds:
         for g, m in OURS.items():
-            wrong = [i for i in range(COMMANDS) if ours[m][f"{s}/{i}"] not in right(g, f"{s}/{i}")]
+            wrong = [i for i in range(COMMANDS) if ours[m][f"{s}/{i}"] not in right(g, f"{s}/{i}") or ours[m][f"{s}/{i}"][0] == "never came back"]
             if wrong:
                 bad += 1
                 i = wrong[0]
@@ -158,6 +158,9 @@ def main(argv):
     for k in got[refs[0]]:
         by = {g: [x for i, x in enumerate(v) if x not in v[:i]] for g, v in ((g, [got[m][k] for m in ms]) for g, ms in REFS.items())}
         answers[k] = {"all": by["1"]} if all(v == by["1"] for v in by.values()) else by
+    lost = [k for k, v in answers.items() if "never came back" in str(v)]
+    if lost:
+        sys.exit(f"random_{NAME}: no answer from an original for {lost[:5]}: nothing recorded")
     with open(record(), "w") as f:
         json.dump({"command": f"python3 probes/programs/random_{NAME}.py --record {argv[1]}", "machines": refs, "programs": stamp(seeds), "seeds": seeds, "answers": answers}, f, indent=0, sort_keys=True)
     print(f"{len(answers)} answers, {sum('all' not in x for x in answers.values())} not the same on all generations")

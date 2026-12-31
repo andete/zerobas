@@ -10,7 +10,7 @@
 
 Each seed is a program that stops, fails or loops half way, and eight typed lines: RUN, CONT, GOTO into it, GOSUB, RESUME, NEXT and RETURN without their other half,
 variables that stay or go, READ from its DATA, an error trap that a typed error meets, lines entered in between. Every program line counts and ends the program at 20,
-so nothing runs for ever."""
+so nothing runs for ever. No INPUT: it would take the lines typed after it, the next cases' too."""
 import random
 import sys
 
@@ -54,7 +54,7 @@ def case(seed):
     for _ in range(base.COMMANDS):
         typed.append(r.choice([
             lambda: "RUN", lambda: f"RUN {n()}", lambda: "CONT", lambda: "CONT", lambda: f"GOTO {n()}", lambda: f'GOSUB {n()}:PRINT"back"', lambda: f"LIST {n()}", lambda: "LIST .", lambda: "CLEAR",
-            lambda: "DEF FNA(X)=X+1", lambda: "INPUT A", lambda: "DATA 8,9", lambda: f"{n()} {COUNT}{statements(r, 2)}", lambda: f"{n()}", lambda: f"DELETE {n()}", lambda: "?A;B;C;A$;B$;C$;I;K", lambda: "?ERR;ERL",
+            lambda: "DEF FNA(X)=X+1", lambda: "DATA 8,9", lambda: f"{n()} {COUNT}{statements(r, 2)}", lambda: f"{n()}", lambda: f"DELETE {n()}", lambda: "?A;B;C;A$;B$;C$;I;K", lambda: "?ERR;ERL",
             lambda: "FOR I=1 TO 3:?I;:NEXT:?I", lambda: "FOR I=1 TO 2:GOSUB 30:NEXT", lambda: "K=0", lambda: "K=0:CONT", lambda: "TRON", lambda: "TROFF", lambda: "REM", lambda: "'x", lambda: "NEW", lambda: '?"a',
             *[lambda: statements(r, 3)] * 14])())
     return prog, typed

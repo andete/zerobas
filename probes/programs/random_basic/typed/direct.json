@@ -66,238 +66,217 @@
 "1/1": {
 "all": [
 [
-"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|RESUME 30:PRINT FNA(3):INTERVAL ON|RESUME without error|Ok"
+"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|K=0|Ok"
 ]
 ]
 },
 "1/2": {
 "all": [
 [
-"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|RESUME 30:PRINT FNA(3):INTERVAL ON|RESUME without error|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Break in 30|Ok"
+"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|K=0|Ok|LIST .|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok"
 ]
 ]
 },
 "1/3": {
 "all": [
 [
-"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|RESUME 30:PRINT FNA(3):INTERVAL ON|RESUME without error|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Break in 30|Ok|DEFSTR C:RESTORE|Ok"
+"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|K=0|Ok|LIST .|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|TROFF|Ok"
 ]
 ]
 },
 "1/4": {
 "all": [
 [
-"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|RESUME 30:PRINT FNA(3):INTERVAL ON|RESUME without error|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Break in 30|Ok|DEFSTR C:RESTORE|Ok|NEW|Ok"
+"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|K=0|Ok|LIST .|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|TROFF|Ok|INTERVAL ON:PRINT 1/0|Division by zero|Ok"
 ]
 ]
 },
 "1/5": {
 "all": [
 [
-"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|RESUME 30:PRINT FNA(3):INTERVAL ON|RESUME without error|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Break in 30|Ok|DEFSTR C:RESTORE|Ok|NEW|Ok|?\"a|a|Ok"
+"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|K=0|Ok|LIST .|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|TROFF|Ok|INTERVAL ON:PRINT 1/0|Division by zero|Ok|PRINT A;B;C:END:RETURN|0  0  0|Ok"
 ]
 ]
 },
 "1/6": {
 "all": [
 [
-"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|RESUME 30:PRINT FNA(3):INTERVAL ON|RESUME without error|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Break in 30|Ok|DEFSTR C:RESTORE|Ok|NEW|Ok|?\"a|a|Ok|DATA 8,9|Ok"
+"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|K=0|Ok|LIST .|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|TROFF|Ok|INTERVAL ON:PRINT 1/0|Division by zero|Ok|PRINT A;B;C:END:RETURN|0  0  0|Ok|'x|Ok"
 ]
 ]
 },
 "1/7": {
 "all": [
 [
-"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|RESUME 30:PRINT FNA(3):INTERVAL ON|RESUME without error|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Break in 30|Ok|DEFSTR C:RESTORE|Ok|NEW|Ok|?\"a|a|Ok|DATA 8,9|Ok|REM|Ok"
+"Ok|LIST 40|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|K=0|Ok|LIST .|40 K=K+1:IF K>20 THEN END ELSE ERROR|23|Ok|TROFF|Ok|INTERVAL ON:PRINT 1/0|Division by zero|Ok|PRINT A;B;C:END:RETURN|0  0  0|Ok|'x|Ok|GOSUB 80:PRINT\"back\"|Ok"
 ]
 ]
 },
 "10/0": {
 "all": [
 [
-"?A;B;C;A$;B$;C$;I;K|0  0  0 A 0  1|Ok|INPUT A|? IF A>B THEN 20 ELSE END|?Redo from start|? 'x|?Redo from start|? GOTO 20:PRINT D(1);D(5)|?Redo from start|? GOSUB 60:PRINT\"back\"|?Redo from start|? PRINT A$;B$;C$:ON 1 GOSUB 20,50|?Redo from start|? NEW|?Redo from start|? LOAD\"P10.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? IF A>B THEN READ A$:PRINT A;B;C ELS|E 30|?Redo from start|?"
+"Ok|IF A>B THEN READ A$:PRINT A;B;C ELSE|30|Illegal function call in 40|Ok"
 ]
 ]
 },
 "10/1": {
 "all": [
 [
-"Ok|INPUT A|? IF A>B THEN 20 ELSE END|?Redo from start|? 'x|?Redo from start|? GOTO 20:PRINT D(1);D(5)|?Redo from start|? GOSUB 60:PRINT\"back\"|?Redo from start|? PRINT A$;B$;C$:ON 1 GOSUB 20,50|?Redo from start|? NEW|?Redo from start|? LOAD\"P10.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? IF A>B THEN READ A$:PRINT A;B;C ELS|E 30|?Redo from start|? GOTO 40:NEXT I|?Redo from start|?"
+"Ok|IF A>B THEN READ A$:PRINT A;B;C ELSE|30|Illegal function call in 40|Ok|GOTO 40:NEXT I|Illegal function call in 40|Ok"
 ]
 ]
 },
 "10/2": {
 "all": [
 [
-"?Redo from start|? 'x|?Redo from start|? GOTO 20:PRINT D(1);D(5)|?Redo from start|? GOSUB 60:PRINT\"back\"|?Redo from start|? PRINT A$;B$;C$:ON 1 GOSUB 20,50|?Redo from start|? NEW|?Redo from start|? LOAD\"P10.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? IF A>B THEN READ A$:PRINT A;B;C ELS|E 30|?Redo from start|? GOTO 40:NEXT I|?Redo from start|? ON INTERVAL=600 GOSUB 60:PRINT A$*2|?Redo from start|?"
+"Ok|IF A>B THEN READ A$:PRINT A;B;C ELSE|30|Illegal function call in 40|Ok|GOTO 40:NEXT I|Illegal function call in 40|Ok|ON INTERVAL=600 GOSUB 60:PRINT A$*2|Type mismatch|Ok"
 ]
 ]
 },
 "10/3": {
 "all": [
 [
-"?Redo from start|? GOTO 20:PRINT D(1);D(5)|?Redo from start|? GOSUB 60:PRINT\"back\"|?Redo from start|? PRINT A$;B$;C$:ON 1 GOSUB 20,50|?Redo from start|? NEW|?Redo from start|? LOAD\"P10.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? IF A>B THEN READ A$:PRINT A;B;C ELS|E 30|?Redo from start|? GOTO 40:NEXT I|?Redo from start|? ON INTERVAL=600 GOSUB 60:PRINT A$*2|?Redo from start|? LIST .|?Redo from start|?"
+"Ok|IF A>B THEN READ A$:PRINT A;B;C ELSE|30|Illegal function call in 40|Ok|GOTO 40:NEXT I|Illegal function call in 40|Ok|ON INTERVAL=600 GOSUB 60:PRINT A$*2|Type mismatch|Ok|LIST .|40 K=K+1:IF K>20 THEN END ELSE ERASE|D:RESUME|Ok"
 ]
 ]
 },
 "10/4": {
 "all": [
 [
-"?Redo from start|? GOSUB 60:PRINT\"back\"|?Redo from start|? PRINT A$;B$;C$:ON 1 GOSUB 20,50|?Redo from start|? NEW|?Redo from start|? LOAD\"P10.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? IF A>B THEN READ A$:PRINT A;B;C ELS|E 30|?Redo from start|? GOTO 40:NEXT I|?Redo from start|? ON INTERVAL=600 GOSUB 60:PRINT A$*2|?Redo from start|? LIST .|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|?"
+"Ok|IF A>B THEN READ A$:PRINT A;B;C ELSE|30|Illegal function call in 40|Ok|GOTO 40:NEXT I|Illegal function call in 40|Ok|ON INTERVAL=600 GOSUB 60:PRINT A$*2|Type mismatch|Ok|LIST .|40 K=K+1:IF K>20 THEN END ELSE ERASE|D:RESUME|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Illegal function call in 40|Ok"
 ]
 ]
 },
 "10/5": {
 "all": [
 [
-"?Redo from start|? PRINT A$;B$;C$:ON 1 GOSUB 20,50|?Redo from start|? NEW|?Redo from start|? LOAD\"P10.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? IF A>B THEN READ A$:PRINT A;B;C ELS|E 30|?Redo from start|? GOTO 40:NEXT I|?Redo from start|? ON INTERVAL=600 GOSUB 60:PRINT A$*2|?Redo from start|? LIST .|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? A=\"x\":RETURN|?Redo from start|?"
+"Ok|IF A>B THEN READ A$:PRINT A;B;C ELSE|30|Illegal function call in 40|Ok|GOTO 40:NEXT I|Illegal function call in 40|Ok|ON INTERVAL=600 GOSUB 60:PRINT A$*2|Type mismatch|Ok|LIST .|40 K=K+1:IF K>20 THEN END ELSE ERASE|D:RESUME|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Illegal function call in 40|Ok|A=\"x\":RETURN|Type mismatch|Ok"
 ]
 ]
 },
 "10/6": {
-"1": [
+"all": [
 [
-"never came back"
-],
-[
-"?Redo from start|? NEW|?Redo from start|? LOAD\"P10.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? IF A>B THEN READ A$:PRINT A;B;C ELS|E 30|?Redo from start|? GOTO 40:NEXT I|?Redo from start|? ON INTERVAL=600 GOSUB 60:PRINT A$*2|?Redo from start|? LIST .|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? A=\"x\":RETURN|?Redo from start|? TROFF|?Redo from start|?"
-]
-],
-"2": [
-[
-"?Redo from start|? NEW|?Redo from start|? LOAD\"P10.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? IF A>B THEN READ A$:PRINT A;B;C ELS|E 30|?Redo from start|? GOTO 40:NEXT I|?Redo from start|? ON INTERVAL=600 GOSUB 60:PRINT A$*2|?Redo from start|? LIST .|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? A=\"x\":RETURN|?Redo from start|? TROFF|?Redo from start|?"
-],
-[
-"never came back"
-]
-],
-"2+": [
-[
-"never came back"
-]
-],
-"r": [
-[
-"never came back"
+"Ok|IF A>B THEN READ A$:PRINT A;B;C ELSE|30|Illegal function call in 40|Ok|GOTO 40:NEXT I|Illegal function call in 40|Ok|ON INTERVAL=600 GOSUB 60:PRINT A$*2|Type mismatch|Ok|LIST .|40 K=K+1:IF K>20 THEN END ELSE ERASE|D:RESUME|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Illegal function call in 40|Ok|A=\"x\":RETURN|Type mismatch|Ok|REM|Ok"
 ]
 ]
 },
 "10/7": {
 "all": [
 [
-"never came back"
+"30|Illegal function call in 40|Ok|GOTO 40:NEXT I|Illegal function call in 40|Ok|ON INTERVAL=600 GOSUB 60:PRINT A$*2|Type mismatch|Ok|LIST .|40 K=K+1:IF K>20 THEN END ELSE ERASE|D:RESUME|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Illegal function call in 40|Ok|A=\"x\":RETURN|Type mismatch|Ok|REM|Ok|TRON|Ok"
 ]
 ]
 },
 "11/0": {
 "all": [
 [
-"never came back"
+"Ok|K=0|Ok"
 ]
 ]
 },
 "11/1": {
 "all": [
 [
-"never came back"
+"Ok|K=0|Ok|RUN 30|Type mismatch in 30|Ok"
 ]
 ]
 },
 "11/2": {
 "all": [
 [
-"never came back"
+"Ok|K=0|Ok|RUN 30|Type mismatch in 30|Ok|PRINT 1/0|Division by zero|Ok"
 ]
 ]
 },
 "11/3": {
 "all": [
 [
-"never came back"
+"Ok|K=0|Ok|RUN 30|Type mismatch in 30|Ok|PRINT 1/0|Division by zero|Ok|RUN 20|Undefined user function in 20|Ok"
 ]
 ]
 },
 "11/4": {
 "all": [
 [
-"never came back"
+"Ok|K=0|Ok|RUN 30|Type mismatch in 30|Ok|PRINT 1/0|Division by zero|Ok|RUN 20|Undefined user function in 20|Ok|DELETE 50|Ok"
 ]
 ]
 },
 "11/5": {
 "all": [
 [
-"never came back"
+"Ok|K=0|Ok|RUN 30|Type mismatch in 30|Ok|PRINT 1/0|Division by zero|Ok|RUN 20|Undefined user function in 20|Ok|DELETE 50|Ok|CONT|Can't CONTINUE|Ok"
 ]
 ]
 },
 "11/6": {
 "all": [
 [
-"never came back"
+"Ok|K=0|Ok|RUN 30|Type mismatch in 30|Ok|PRINT 1/0|Division by zero|Ok|RUN 20|Undefined user function in 20|Ok|DELETE 50|Ok|CONT|Can't CONTINUE|Ok|DIM D(3):RETURN 60|RETURN without GOSUB|Ok"
 ]
 ]
 },
 "11/7": {
 "all": [
 [
-"never came back"
+"Ok|K=0|Ok|RUN 30|Type mismatch in 30|Ok|PRINT 1/0|Division by zero|Ok|RUN 20|Undefined user function in 20|Ok|DELETE 50|Ok|CONT|Can't CONTINUE|Ok|DIM D(3):RETURN 60|RETURN without GOSUB|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Type mismatch in 30|Ok"
 ]
 ]
 },
 "12/0": {
 "all": [
 [
-"Ok|REM|Ok"
+"Ok|'x|Ok"
 ]
 ]
 },
 "12/1": {
 "all": [
 [
-"Ok|REM|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok"
+"Ok|'x|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok"
 ]
 ]
 },
 "12/2": {
 "all": [
 [
-"Ok|REM|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|'x|Ok"
+"Ok|'x|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|NEW|Ok"
 ]
 ]
 },
 "12/3": {
 "all": [
 [
-"Ok|REM|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|'x|Ok|30"
+"Ok|'x|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|NEW|Ok|DELETE 30|Illegal function call|Ok"
 ]
 ]
 },
 "12/4": {
 "all": [
 [
-"Ok|REM|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|'x|Ok|30|TROFF|Ok"
+"Ok|'x|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|NEW|Ok|DELETE 30|Illegal function call|Ok|TROFF|Ok"
 ]
 ]
 },
 "12/5": {
 "all": [
 [
-"Ok|REM|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|'x|Ok|30|TROFF|Ok|WHILE:PRINT A$;B$;C$|Syntax error|Ok"
+"Ok|'x|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|NEW|Ok|DELETE 30|Illegal function call|Ok|TROFF|Ok|WHILE:PRINT A$;B$;C$|Syntax error|Ok"
 ]
 ]
 },
 "12/6": {
 "all": [
 [
-"Ok|REM|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|'x|Ok|30|TROFF|Ok|WHILE:PRINT A$;B$;C$|Syntax error|Ok|REM|Ok"
+"Ok|'x|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|NEW|Ok|DELETE 30|Illegal function call|Ok|TROFF|Ok|WHILE:PRINT A$;B$;C$|Syntax error|Ok|'x|Ok"
 ]
 ]
 },
 "12/7": {
 "all": [
 [
-"Ok|REM|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|'x|Ok|30|TROFF|Ok|WHILE:PRINT A$;B$;C$|Syntax error|Ok|REM|Ok|70"
+"Ok|'x|Ok|C$=LEFT$(B$,2):MID$(A$,1,1)=\"Q\":ON IN|TERVAL=600 GOSUB 60|Illegal function call|Ok|NEW|Ok|DELETE 30|Illegal function call|Ok|TROFF|Ok|WHILE:PRINT A$;B$;C$|Syntax error|Ok|'x|Ok|DELETE 70|Illegal function call|Ok"
 ]
 ]
 },
@@ -311,49 +290,49 @@
 "13/1": {
 "all": [
 [
-"Ok|RETURN|RETURN without GOSUB|Ok|?ERR;ERL|3  65535|Ok"
+"Ok|RETURN|RETURN without GOSUB|Ok|FOR I=1 TO 3:?I;:NEXT:?I|1  2  3  4|Ok"
 ]
 ]
 },
 "13/2": {
 "all": [
 [
-"Ok|RETURN|RETURN without GOSUB|Ok|?ERR;ERL|3  65535|Ok|REM|Ok"
+"Ok|RETURN|RETURN without GOSUB|Ok|FOR I=1 TO 3:?I;:NEXT:?I|1  2  3  4|Ok|'x|Ok"
 ]
 ]
 },
 "13/3": {
 "all": [
 [
-"Ok|RETURN|RETURN without GOSUB|Ok|?ERR;ERL|3  65535|Ok|REM|Ok|END:SWAP A$,B$|Ok"
+"Ok|RETURN|RETURN without GOSUB|Ok|FOR I=1 TO 3:?I;:NEXT:?I|1  2  3  4|Ok|'x|Ok|END:SWAP A$,B$|Ok"
 ]
 ]
 },
 "13/4": {
 "all": [
 [
-"Ok|RETURN|RETURN without GOSUB|Ok|?ERR;ERL|3  65535|Ok|REM|Ok|END:SWAP A$,B$|Ok|IF K<9 THEN 70 ELSE D(1)=A|Type mismatch in 70|Ok"
+"Ok|RETURN|RETURN without GOSUB|Ok|FOR I=1 TO 3:?I;:NEXT:?I|1  2  3  4|Ok|'x|Ok|END:SWAP A$,B$|Ok|IF K<9 THEN 70 ELSE D(1)=A|Type mismatch in 70|Ok"
 ]
 ]
 },
 "13/5": {
 "all": [
 [
-"Ok|RETURN|RETURN without GOSUB|Ok|?ERR;ERL|3  65535|Ok|REM|Ok|END:SWAP A$,B$|Ok|IF K<9 THEN 70 ELSE D(1)=A|Type mismatch in 70|Ok|RESTORE 60:DIM D(12):NEXT:PRINT I|NEXT without FOR|Ok"
+"Ok|RETURN|RETURN without GOSUB|Ok|FOR I=1 TO 3:?I;:NEXT:?I|1  2  3  4|Ok|'x|Ok|END:SWAP A$,B$|Ok|IF K<9 THEN 70 ELSE D(1)=A|Type mismatch in 70|Ok|RESTORE 60:DIM D(12):NEXT:PRINT I|NEXT without FOR|Ok"
 ]
 ]
 },
 "13/6": {
 "all": [
 [
-"Ok|RETURN|RETURN without GOSUB|Ok|?ERR;ERL|3  65535|Ok|REM|Ok|END:SWAP A$,B$|Ok|IF K<9 THEN 70 ELSE D(1)=A|Type mismatch in 70|Ok|RESTORE 60:DIM D(12):NEXT:PRINT I|NEXT without FOR|Ok|CLEAR|Ok"
+"Ok|RETURN|RETURN without GOSUB|Ok|FOR I=1 TO 3:?I;:NEXT:?I|1  2  3  4|Ok|'x|Ok|END:SWAP A$,B$|Ok|IF K<9 THEN 70 ELSE D(1)=A|Type mismatch in 70|Ok|RESTORE 60:DIM D(12):NEXT:PRINT I|NEXT without FOR|Ok|CLEAR|Ok"
 ]
 ]
 },
 "13/7": {
 "all": [
 [
-"Ok|RETURN|RETURN without GOSUB|Ok|?ERR;ERL|3  65535|Ok|REM|Ok|END:SWAP A$,B$|Ok|IF K<9 THEN 70 ELSE D(1)=A|Type mismatch in 70|Ok|RESTORE 60:DIM D(12):NEXT:PRINT I|NEXT without FOR|Ok|CLEAR|Ok|READ A|Ok"
+"Ok|RETURN|RETURN without GOSUB|Ok|FOR I=1 TO 3:?I;:NEXT:?I|1  2  3  4|Ok|'x|Ok|END:SWAP A$,B$|Ok|IF K<9 THEN 70 ELSE D(1)=A|Type mismatch in 70|Ok|RESTORE 60:DIM D(12):NEXT:PRINT I|NEXT without FOR|Ok|CLEAR|Ok|READ A|Ok"
 ]
 ]
 },
@@ -395,151 +374,133 @@
 "14/5": {
 "all": [
 [
-"Ok|LIST 80|80 DATA 5,six,7|Ok|IF A THEN 40 ELSE NEXT J,I|NEXT without FOR|Ok|ON -1 GOTO 40,50:ERASE D|Illegal function call|Ok|END|Ok|FOR J=3 TO 1 STEP-1:ERROR 1|NEXT without FOR|Ok|NEW|Ok"
+"Ok|LIST 80|80 DATA 5,six,7|Ok|IF A THEN 40 ELSE NEXT J,I|NEXT without FOR|Ok|ON -1 GOTO 40,50:ERASE D|Illegal function call|Ok|END|Ok|FOR J=3 TO 1 STEP-1:ERROR 1|NEXT without FOR|Ok|?\"a|a|Ok"
 ]
 ]
 },
 "14/6": {
 "all": [
 [
-"Ok|LIST 80|80 DATA 5,six,7|Ok|IF A THEN 40 ELSE NEXT J,I|NEXT without FOR|Ok|ON -1 GOTO 40,50:ERASE D|Illegal function call|Ok|END|Ok|FOR J=3 TO 1 STEP-1:ERROR 1|NEXT without FOR|Ok|NEW|Ok|DEFINT B|Ok"
+"Ok|LIST 80|80 DATA 5,six,7|Ok|IF A THEN 40 ELSE NEXT J,I|NEXT without FOR|Ok|ON -1 GOTO 40,50:ERASE D|Illegal function call|Ok|END|Ok|FOR J=3 TO 1 STEP-1:ERROR 1|NEXT without FOR|Ok|?\"a|a|Ok|DEFINT B|Ok"
 ]
 ]
 },
 "14/7": {
 "all": [
 [
-"Ok|LIST 80|80 DATA 5,six,7|Ok|IF A THEN 40 ELSE NEXT J,I|NEXT without FOR|Ok|ON -1 GOTO 40,50:ERASE D|Illegal function call|Ok|END|Ok|FOR J=3 TO 1 STEP-1:ERROR 1|NEXT without FOR|Ok|NEW|Ok|DEFINT B|Ok|MID$(A$,1,1)=\"Q\":NEXT:PRINT I|Illegal function call|Ok"
+"Ok|LIST 80|80 DATA 5,six,7|Ok|IF A THEN 40 ELSE NEXT J,I|NEXT without FOR|Ok|ON -1 GOTO 40,50:ERASE D|Illegal function call|Ok|END|Ok|FOR J=3 TO 1 STEP-1:ERROR 1|NEXT without FOR|Ok|?\"a|a|Ok|DEFINT B|Ok|MID$(A$,1,1)=\"Q\":NEXT:PRINT I|Illegal function call|Ok"
 ]
 ]
 },
 "15/0": {
 "all": [
 [
-"Ok|NEW|Ok"
+"Ok|?\"a|a|Ok"
 ]
 ]
 },
 "15/1": {
 "all": [
 [
-"Ok|NEW|Ok|CONT|Can't CONTINUE|Ok"
+"Ok|?\"a|a|Ok|CONT|Can't CONTINUE|Ok"
 ]
 ]
 },
 "15/2": {
 "all": [
 [
-"Ok|NEW|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Undefined line number|Ok"
+"Ok|?\"a|a|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Ok"
 ]
 ]
 },
 "15/3": {
 "all": [
 [
-"Ok|NEW|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Undefined line number|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok"
+"Ok|?\"a|a|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok"
 ]
 ]
 },
 "15/4": {
 "all": [
 [
-"Ok|NEW|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Undefined line number|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok|K=0|Ok"
+"Ok|?\"a|a|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok|K=0:CONT|Ok"
 ]
 ]
 },
 "15/5": {
 "all": [
 [
-"Ok|NEW|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Undefined line number|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok|K=0|Ok|INPUT A|?"
+"Ok|?\"a|a|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok|K=0:CONT|Ok|DATA 8,9|Ok"
 ]
 ]
 },
 "15/6": {
 "all": [
 [
-"Ok|NEW|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Undefined line number|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok|K=0|Ok|INPUT A|? SWAP A,B:PRINT D(1);D(5)|?Redo from start|?"
+"Ok|?\"a|a|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok|K=0:CONT|Ok|DATA 8,9|Ok|TRON|Ok"
 ]
 ]
 },
 "15/7": {
 "all": [
 [
-"Ok|NEW|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Undefined line number|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok|K=0|Ok|INPUT A|? SWAP A,B:PRINT D(1);D(5)|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|?"
+"Ok|?\"a|a|Ok|CONT|Can't CONTINUE|Ok|GOTO 80|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok|K=0:CONT|Ok|DATA 8,9|Ok|TRON|Ok|NEW|Ok"
 ]
 ]
 },
 "16/0": {
 "all": [
 [
-"Can't CONTINUE|Ok|GOTO 80|Undefined line number|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok|K=0|Ok|INPUT A|? SWAP A,B:PRINT D(1);D(5)|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? NEW|?Redo from start|? LOAD\"P16.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? K=0:CONT|?Redo from start|?"
+"Ok|TRON|Ok"
 ]
 ]
 },
 "16/1": {
 "all": [
 [
-"GOTO 80|Undefined line number|Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok|K=0|Ok|INPUT A|? SWAP A,B:PRINT D(1);D(5)|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? NEW|?Redo from start|? LOAD\"P16.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? K=0:CONT|?Redo from start|? TROFF:B=ERL|?Redo from start|?"
+"Ok|TRON|Ok|TROFF:B=ERL|Ok"
 ]
 ]
 },
 "16/2": {
 "all": [
 [
-"Ok|PRINT FNA(3):ON 0 GOTO 40,20|Undefined user function|Ok|K=0|Ok|INPUT A|? SWAP A,B:PRINT D(1);D(5)|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? NEW|?Redo from start|? LOAD\"P16.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? K=0:CONT|?Redo from start|? TROFF:B=ERL|?Redo from start|? GOTO 70|?Redo from start|?"
+"Ok|TRON|Ok|TROFF:B=ERL|Ok|GOTO 70|0  65535  0|Illegal function call in 70|Ok"
 ]
 ]
 },
 "16/3": {
 "all": [
 [
-"Undefined user function|Ok|K=0|Ok|INPUT A|? SWAP A,B:PRINT D(1);D(5)|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? NEW|?Redo from start|? LOAD\"P16.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? K=0:CONT|?Redo from start|? TROFF:B=ERL|?Redo from start|? GOTO 70|?Redo from start|? B$=STR$(A)|?Redo from start|?"
+"Ok|TRON|Ok|TROFF:B=ERL|Ok|GOTO 70|0  65535  0|Illegal function call in 70|Ok|B$=STR$(A)|Ok"
 ]
 ]
 },
 "16/4": {
 "all": [
 [
-"K=0|Ok|INPUT A|? SWAP A,B:PRINT D(1);D(5)|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? NEW|?Redo from start|? LOAD\"P16.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? K=0:CONT|?Redo from start|? TROFF:B=ERL|?Redo from start|? GOTO 70|?Redo from start|? B$=STR$(A)|?Redo from start|? NEW|?Redo from start|?"
+"Ok|TRON|Ok|TROFF:B=ERL|Ok|GOTO 70|0  65535  0|Illegal function call in 70|Ok|B$=STR$(A)|Ok|?\"a|a|Ok"
 ]
 ]
 },
 "16/5": {
 "all": [
 [
-"INPUT A|? SWAP A,B:PRINT D(1);D(5)|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? NEW|?Redo from start|? LOAD\"P16.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? K=0:CONT|?Redo from start|? TROFF:B=ERL|?Redo from start|? GOTO 70|?Redo from start|? B$=STR$(A)|?Redo from start|? NEW|?Redo from start|? REM|?Redo from start|?"
+"Ok|TRON|Ok|TROFF:B=ERL|Ok|GOTO 70|0  65535  0|Illegal function call in 70|Ok|B$=STR$(A)|Ok|?\"a|a|Ok|'x|Ok"
 ]
 ]
 },
 "16/6": {
 "all": [
 [
-"?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? NEW|?Redo from start|? LOAD\"P16.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? K=0:CONT|?Redo from start|? TROFF:B=ERL|?Redo from start|? GOTO 70|?Redo from start|? B$=STR$(A)|?Redo from start|? NEW|?Redo from start|? REM|?Redo from start|? CONT|?Redo from start|?"
+"Ok|TRON|Ok|TROFF:B=ERL|Ok|GOTO 70|0  65535  0|Illegal function call in 70|Ok|B$=STR$(A)|Ok|?\"a|a|Ok|'x|Ok|CONT|Ok"
 ]
 ]
 },
 "16/7": {
-"1": [
+"all": [
 [
-"never came back"
-],
-[
-"?Redo from start|? NEW|?Redo from start|? LOAD\"P16.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? K=0:CONT|?Redo from start|? TROFF:B=ERL|?Redo from start|? GOTO 70|?Redo from start|? B$=STR$(A)|?Redo from start|? NEW|?Redo from start|? REM|?Redo from start|? CONT|?Redo from start|? END|?Redo from start|?"
-]
-],
-"2": [
-[
-"never came back"
-]
-],
-"2+": [
-[
-"never came back"
-]
-],
-"r": [
-[
-"never came back"
+"Ok|TRON|Ok|TROFF:B=ERL|Ok|GOTO 70|0  65535  0|Illegal function call in 70|Ok|B$=STR$(A)|Ok|?\"a|a|Ok|'x|Ok|CONT|Ok|END|Ok"
 ]
 ]
 },
@@ -553,329 +514,329 @@
 "2/1": {
 "all": [
 [
-"Ok|ERASE D|Illegal function call|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok"
+"Ok|ERASE D|Illegal function call|Ok|?ERR;ERL|5  65535|Ok"
 ]
 ]
 },
 "2/2": {
 "all": [
 [
-"Ok|ERASE D|Illegal function call|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok"
+"Ok|ERASE D|Illegal function call|Ok|?ERR;ERL|5  65535|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok"
 ]
 ]
 },
 "2/3": {
 "all": [
 [
-"Ok|ERASE D|Illegal function call|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok"
+"Ok|ERASE D|Illegal function call|Ok|?ERR;ERL|5  65535|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok"
 ]
 ]
 },
 "2/4": {
 "all": [
 [
-"Ok|ERASE D|Illegal function call|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok|INPUT A|?"
+"Ok|ERASE D|Illegal function call|Ok|?ERR;ERL|5  65535|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok|DATA 8,9|Ok"
 ]
 ]
 },
 "2/5": {
 "all": [
 [
-"Ok|ERASE D|Illegal function call|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok|INPUT A|? RESUME:PRINT FNA(3)|?Redo from start|?"
+"Ok|ERASE D|Illegal function call|Ok|?ERR;ERL|5  65535|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok|DATA 8,9|Ok|RESUME:PRINT FNA(3)|RESUME without error|Ok"
 ]
 ]
 },
 "2/6": {
 "all": [
 [
-"Ok|ERASE D|Illegal function call|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok|INPUT A|? RESUME:PRINT FNA(3)|?Redo from start|? DIM D(12):SWAP A$,B$:ON INTERVAL=60|0 GOSUB 60|?Redo from start|?"
+"Ok|ERASE D|Illegal function call|Ok|?ERR;ERL|5  65535|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok|DATA 8,9|Ok|RESUME:PRINT FNA(3)|RESUME without error|Ok|DIM D(12):SWAP A$,B$:ON INTERVAL=600|GOSUB 60|Illegal function call|Ok"
 ]
 ]
 },
 "2/7": {
 "all": [
 [
-"Ok|ERASE D|Illegal function call|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok|INPUT A|? RESUME:PRINT FNA(3)|?Redo from start|? DIM D(12):SWAP A$,B$:ON INTERVAL=60|0 GOSUB 60|?Redo from start|? GOTO 70|?Redo from start|?"
+"ERASE D|Illegal function call|Ok|?ERR;ERL|5  65535|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok|DATA 8,9|Ok|RESUME:PRINT FNA(3)|RESUME without error|Ok|DIM D(12):SWAP A$,B$:ON INTERVAL=600|GOSUB 60|Illegal function call|Ok|GOTO 70|RETURN without GOSUB in 60|Ok"
 ]
 ]
 },
 "3/0": {
 "all": [
 [
-"0  0  0  0  0|Ok|PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok|INPUT A|? RESUME:PRINT FNA(3)|?Redo from start|? DIM D(12):SWAP A$,B$:ON INTERVAL=60|0 GOSUB 60|?Redo from start|? GOTO 70|?Redo from start|? NEW|?Redo from start|? LOAD\"P3.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|?"
+"Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Type mismatch in 70|Ok"
 ]
 ]
 },
 "3/1": {
 "all": [
 [
-"PRINT FNA(3):ERASE D|Undefined user function|Ok|ON 3 GOSUB 70,50:READ A$|Ok|INPUT A|? RESUME:PRINT FNA(3)|?Redo from start|? DIM D(12):SWAP A$,B$:ON INTERVAL=60|0 GOSUB 60|?Redo from start|? GOTO 70|?Redo from start|? NEW|?Redo from start|? LOAD\"P3.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? FOR I=1 TO 2:GOSUB 30:NEXT|?Redo from start|?"
+"Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Type mismatch in 70|Ok|K=0|Ok"
 ]
 ]
 },
 "3/2": {
 "all": [
 [
-"Ok|ON 3 GOSUB 70,50:READ A$|Ok|INPUT A|? RESUME:PRINT FNA(3)|?Redo from start|? DIM D(12):SWAP A$,B$:ON INTERVAL=60|0 GOSUB 60|?Redo from start|? GOTO 70|?Redo from start|? NEW|?Redo from start|? LOAD\"P3.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? FOR I=1 TO 2:GOSUB 30:NEXT|?Redo from start|? LIST .|?Redo from start|?"
+"Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Type mismatch in 70|Ok|K=0|Ok|LIST .|70 K=K+1:IF K>20 THEN END ELSE TROFF:|DEFINT B:A=\"x\"|Ok"
 ]
 ]
 },
 "3/3": {
 "all": [
 [
-"Ok|INPUT A|? RESUME:PRINT FNA(3)|?Redo from start|? DIM D(12):SWAP A$,B$:ON INTERVAL=60|0 GOSUB 60|?Redo from start|? GOTO 70|?Redo from start|? NEW|?Redo from start|? LOAD\"P3.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? FOR I=1 TO 2:GOSUB 30:NEXT|?Redo from start|? LIST .|?Redo from start|? GOTO 80|?Redo from start|?"
+"Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Type mismatch in 70|Ok|K=0|Ok|LIST .|70 K=K+1:IF K>20 THEN END ELSE TROFF:|DEFINT B:A=\"x\"|Ok|GOTO 80|Ok"
 ]
 ]
 },
 "3/4": {
 "all": [
 [
-"?Redo from start|? DIM D(12):SWAP A$,B$:ON INTERVAL=60|0 GOSUB 60|?Redo from start|? GOTO 70|?Redo from start|? NEW|?Redo from start|? LOAD\"P3.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? FOR I=1 TO 2:GOSUB 30:NEXT|?Redo from start|? LIST .|?Redo from start|? GOTO 80|?Redo from start|? IF K<9 THEN PRINT ERR;ERL:FOR J=3 T|O 1 STEP-1 ELSE 20|?Redo from start|?"
+"Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Type mismatch in 70|Ok|K=0|Ok|LIST .|70 K=K+1:IF K>20 THEN END ELSE TROFF:|DEFINT B:A=\"x\"|Ok|GOTO 80|Ok|PRINT ERR;ERL|13  70|Ok"
 ]
 ]
 },
 "3/5": {
 "all": [
 [
-"0 GOSUB 60|?Redo from start|? GOTO 70|?Redo from start|? NEW|?Redo from start|? LOAD\"P3.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? FOR I=1 TO 2:GOSUB 30:NEXT|?Redo from start|? LIST .|?Redo from start|? GOTO 80|?Redo from start|? IF K<9 THEN PRINT ERR;ERL:FOR J=3 T|O 1 STEP-1 ELSE 20|?Redo from start|? IF A THEN ERROR 1:RESUME ELSE 60|?Redo from start|?"
+"Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Type mismatch in 70|Ok|K=0|Ok|LIST .|70 K=K+1:IF K>20 THEN END ELSE TROFF:|DEFINT B:A=\"x\"|Ok|GOTO 80|Ok|PRINT ERR;ERL|13  70|Ok|DEF FNA(X)=X+1|Type mismatch in 70|Ok"
 ]
 ]
 },
 "3/6": {
 "all": [
 [
-"? GOTO 70|?Redo from start|? NEW|?Redo from start|? LOAD\"P3.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? FOR I=1 TO 2:GOSUB 30:NEXT|?Redo from start|? LIST .|?Redo from start|? GOTO 80|?Redo from start|? IF K<9 THEN PRINT ERR;ERL:FOR J=3 T|O 1 STEP-1 ELSE 20|?Redo from start|? IF A THEN ERROR 1:RESUME ELSE 60|?Redo from start|? DEF FNA(X)=X+1|?Redo from start|?"
+"Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Type mismatch in 70|Ok|K=0|Ok|LIST .|70 K=K+1:IF K>20 THEN END ELSE TROFF:|DEFINT B:A=\"x\"|Ok|GOTO 80|Ok|PRINT ERR;ERL|13  70|Ok|DEF FNA(X)=X+1|Type mismatch in 70|Ok|RUN 60|Type mismatch in 70|Ok"
 ]
 ]
 },
 "3/7": {
 "all": [
 [
-"? NEW|?Redo from start|? LOAD\"P3.BAS\"|?Redo from start|? TROFF:CLS|?Redo from start|? FOR I=1 TO 3:?I;:NEXT:?I|?Redo from start|? FOR I=1 TO 2:GOSUB 30:NEXT|?Redo from start|? LIST .|?Redo from start|? GOTO 80|?Redo from start|? IF K<9 THEN PRINT ERR;ERL:FOR J=3 T|O 1 STEP-1 ELSE 20|?Redo from start|? IF A THEN ERROR 1:RESUME ELSE 60|?Redo from start|? DEF FNA(X)=X+1|?Redo from start|? CONT|?Redo from start|?"
+"FOR I=1 TO 2:GOSUB 30:NEXT|Type mismatch in 70|Ok|K=0|Ok|LIST .|70 K=K+1:IF K>20 THEN END ELSE TROFF:|DEFINT B:A=\"x\"|Ok|GOTO 80|Ok|PRINT ERR;ERL|13  70|Ok|DEF FNA(X)=X+1|Type mismatch in 70|Ok|RUN 60|Type mismatch in 70|Ok|WHILE:PRINT A;B;C|Type mismatch in 70|Ok"
 ]
 ]
 },
 "4/0": {
 "all": [
 [
-"never came back"
+"Ok|GOSUB 20:PRINT\"back\"|Undefined line number in 60|Ok"
 ]
 ]
 },
 "4/1": {
 "all": [
 [
-"never came back"
+"Ok|GOSUB 20:PRINT\"back\"|Undefined line number in 60|Ok|ON -1 GOTO 40,70:ON INTERVAL=600 GOSU|B 60:DIM D(3)|Illegal function call|Ok"
 ]
 ]
 },
 "4/2": {
 "all": [
 [
-"never came back"
+"Ok|GOSUB 20:PRINT\"back\"|Undefined line number in 60|Ok|ON -1 GOTO 40,70:ON INTERVAL=600 GOSU|B 60:DIM D(3)|Illegal function call|Ok|D(11)=A:NEXT:PRINT I|Subscript out of range|Ok"
 ]
 ]
 },
 "4/3": {
 "all": [
 [
-"never came back"
+"Ok|GOSUB 20:PRINT\"back\"|Undefined line number in 60|Ok|ON -1 GOTO 40,70:ON INTERVAL=600 GOSU|B 60:DIM D(3)|Illegal function call|Ok|D(11)=A:NEXT:PRINT I|Subscript out of range|Ok|TRON|Ok"
 ]
 ]
 },
 "4/4": {
 "all": [
 [
-"never came back"
+"Ok|GOSUB 20:PRINT\"back\"|Undefined line number in 60|Ok|ON -1 GOTO 40,70:ON INTERVAL=600 GOSU|B 60:DIM D(3)|Illegal function call|Ok|D(11)=A:NEXT:PRINT I|Subscript out of range|Ok|TRON|Ok|LIST 20|20 K=K+1:IF K>20 THEN END ELSE IF K<9|THEN 60 ELSE 60|Ok"
 ]
 ]
 },
 "4/5": {
 "all": [
 [
-"never came back"
+"Ok|GOSUB 20:PRINT\"back\"|Undefined line number in 60|Ok|ON -1 GOTO 40,70:ON INTERVAL=600 GOSU|B 60:DIM D(3)|Illegal function call|Ok|D(11)=A:NEXT:PRINT I|Subscript out of range|Ok|TRON|Ok|LIST 20|20 K=K+1:IF K>20 THEN END ELSE IF K<9|THEN 60 ELSE 60|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  2|Ok"
 ]
 ]
 },
 "4/6": {
 "all": [
 [
-"never came back"
+"Ok|GOSUB 20:PRINT\"back\"|Undefined line number in 60|Ok|ON -1 GOTO 40,70:ON INTERVAL=600 GOSU|B 60:DIM D(3)|Illegal function call|Ok|D(11)=A:NEXT:PRINT I|Subscript out of range|Ok|TRON|Ok|LIST 20|20 K=K+1:IF K>20 THEN END ELSE IF K<9|THEN 60 ELSE 60|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  2|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|[30][80]|Ok"
 ]
 ]
 },
 "4/7": {
 "all": [
 [
-"never came back"
+"Ok|ON -1 GOTO 40,70:ON INTERVAL=600 GOSU|B 60:DIM D(3)|Illegal function call|Ok|D(11)=A:NEXT:PRINT I|Subscript out of range|Ok|TRON|Ok|LIST 20|20 K=K+1:IF K>20 THEN END ELSE IF K<9|THEN 60 ELSE 60|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  2|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|[30][80]|Ok|RESUME 30:ERASE D:ON ERROR GOTO 70|RESUME without error|Ok"
 ]
 ]
 },
 "5/0": {
 "all": [
 [
-"never came back"
+"Ok|IF A>B THEN 40 ELSE 50|RETURN without GOSUB in 50|Ok"
 ]
 ]
 },
 "5/1": {
 "all": [
 [
-"never came back"
+"Ok|IF A>B THEN 40 ELSE 50|RETURN without GOSUB in 50|Ok|20 K=K+1:IF K>20 THEN END ELSE ON ERR|OR GOTO 70:ON 1 GOSUB 20,40"
 ]
 ]
 },
 "5/2": {
 "all": [
 [
-"never came back"
+"Ok|IF A>B THEN 40 ELSE 50|RETURN without GOSUB in 50|Ok|20 K=K+1:IF K>20 THEN END ELSE ON ERR|OR GOTO 70:ON 1 GOSUB 20,40|RUN|Ok"
 ]
 ]
 },
 "5/3": {
 "all": [
 [
-"never came back"
+"Ok|IF A>B THEN 40 ELSE 50|RETURN without GOSUB in 50|Ok|20 K=K+1:IF K>20 THEN END ELSE ON ERR|OR GOTO 70:ON 1 GOSUB 20,40|RUN|Ok|PRINT A$*2|Ok"
 ]
 ]
 },
 "5/4": {
 "all": [
 [
-"never came back"
+"Ok|IF A>B THEN 40 ELSE 50|RETURN without GOSUB in 50|Ok|20 K=K+1:IF K>20 THEN END ELSE ON ERR|OR GOTO 70:ON 1 GOSUB 20,40|RUN|Ok|PRINT A$*2|Ok|30"
 ]
 ]
 },
 "5/5": {
 "all": [
 [
-"never came back"
+"Ok|IF A>B THEN 40 ELSE 50|RETURN without GOSUB in 50|Ok|20 K=K+1:IF K>20 THEN END ELSE ON ERR|OR GOTO 70:ON 1 GOSUB 20,40|RUN|Ok|PRINT A$*2|Ok|30|?ERR;ERL|13  65535|Ok"
 ]
 ]
 },
 "5/6": {
 "all": [
 [
-"never came back"
+"Ok|IF A>B THEN 40 ELSE 50|RETURN without GOSUB in 50|Ok|20 K=K+1:IF K>20 THEN END ELSE ON ERR|OR GOTO 70:ON 1 GOSUB 20,40|RUN|Ok|PRINT A$*2|Ok|30|?ERR;ERL|13  65535|Ok|IF A>B THEN MID$(A$,1,1)=\"Q\":ERASE D|ELSE 40|13  65535|RETURN without GOSUB in 50|Ok"
 ]
 ]
 },
 "5/7": {
 "all": [
 [
-"never came back"
+"Ok|IF A>B THEN 40 ELSE 50|RETURN without GOSUB in 50|Ok|20 K=K+1:IF K>20 THEN END ELSE ON ERR|OR GOTO 70:ON 1 GOSUB 20,40|RUN|Ok|PRINT A$*2|Ok|30|?ERR;ERL|13  65535|Ok|IF A>B THEN MID$(A$,1,1)=\"Q\":ERASE D|ELSE 40|13  65535|RETURN without GOSUB in 50|Ok|DEF FNA(X)=X+1|Illegal direct|Ok"
 ]
 ]
 },
 "6/0": {
 "all": [
 [
-"Ok|TROFF|Ok"
+"Ok|REM|Ok"
 ]
 ]
 },
 "6/1": {
 "all": [
 [
-"Ok|TROFF|Ok|ON INTERVAL=600 GOSUB 60|Ok"
+"Ok|REM|Ok|ON INTERVAL=600 GOSUB 60|Ok"
 ]
 ]
 },
 "6/2": {
 "all": [
 [
-"Ok|TROFF|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok"
+"Ok|REM|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok"
 ]
 ]
 },
 "6/3": {
 "all": [
 [
-"Ok|TROFF|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok|RETURN 60:READ A$:READ A|RETURN without GOSUB|Ok"
+"Ok|REM|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok|RETURN 60:READ A$:READ A|RETURN without GOSUB|Ok"
 ]
 ]
 },
 "6/4": {
 "all": [
 [
-"Ok|TROFF|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok|RETURN 60:READ A$:READ A|RETURN without GOSUB|Ok|NEXT|NEXT without FOR|Ok"
+"Ok|REM|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok|RETURN 60:READ A$:READ A|RETURN without GOSUB|Ok|NEXT|NEXT without FOR|Ok"
 ]
 ]
 },
 "6/5": {
 "all": [
 [
-"Ok|TROFF|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok|RETURN 60:READ A$:READ A|RETURN without GOSUB|Ok|NEXT|NEXT without FOR|Ok|IF K<9 THEN 60 ELSE 20|Undefined user function in 60|Ok"
+"Ok|REM|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok|RETURN 60:READ A$:READ A|RETURN without GOSUB|Ok|NEXT|NEXT without FOR|Ok|IF K<9 THEN 60 ELSE 20|Undefined user function in 60|Ok"
 ]
 ]
 },
 "6/6": {
 "all": [
 [
-"Ok|TROFF|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok|RETURN 60:READ A$:READ A|RETURN without GOSUB|Ok|NEXT|NEXT without FOR|Ok|IF K<9 THEN 60 ELSE 20|Undefined user function in 60|Ok|D(5)=A:DIM D(3)|Redimensioned array|Ok"
+"Ok|REM|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok|RETURN 60:READ A$:READ A|RETURN without GOSUB|Ok|NEXT|NEXT without FOR|Ok|IF K<9 THEN 60 ELSE 20|Undefined user function in 60|Ok|D(5)=A:DIM D(3)|Redimensioned array|Ok"
 ]
 ]
 },
 "6/7": {
 "all": [
 [
-"Ok|TROFF|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok|RETURN 60:READ A$:READ A|RETURN without GOSUB|Ok|NEXT|NEXT without FOR|Ok|IF K<9 THEN 60 ELSE 20|Undefined user function in 60|Ok|D(5)=A:DIM D(3)|Redimensioned array|Ok|FOR I=1 TO 3:?I;:NEXT:?I|1  2  3  4|Ok"
+"Ok|REM|Ok|ON INTERVAL=600 GOSUB 60|Ok|LIST .|80 DATA 1,2,3,4|Ok|RETURN 60:READ A$:READ A|RETURN without GOSUB|Ok|NEXT|NEXT without FOR|Ok|IF K<9 THEN 60 ELSE 20|Undefined user function in 60|Ok|D(5)=A:DIM D(3)|Redimensioned array|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Redimensioned array in 30|Ok"
 ]
 ]
 },
 "7/0": {
 "all": [
 [
-"Ok|REM|Ok"
+"Ok|'x|Ok"
 ]
 ]
 },
 "7/1": {
 "all": [
 [
-"Ok|REM|Ok|K=0|Ok"
+"Ok|'x|Ok|K=0:CONT|Can't CONTINUE|Ok"
 ]
 ]
 },
 "7/2": {
 "all": [
 [
-"Ok|REM|Ok|K=0|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok"
+"Ok|'x|Ok|K=0:CONT|Can't CONTINUE|Ok|?ERR;ERL|17  65535|Ok"
 ]
 ]
 },
 "7/3": {
 "all": [
 [
-"Ok|REM|Ok|K=0|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|DATA 8,9|Ok"
+"Ok|'x|Ok|K=0:CONT|Can't CONTINUE|Ok|?ERR;ERL|17  65535|Ok|50 K=K+1:IF K>20 THEN END ELSE MID$(A|$,1,1)=\"Q\""
 ]
 ]
 },
 "7/4": {
 "all": [
 [
-"Ok|REM|Ok|K=0|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|DATA 8,9|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok"
+"Ok|'x|Ok|K=0:CONT|Can't CONTINUE|Ok|?ERR;ERL|17  65535|Ok|50 K=K+1:IF K>20 THEN END ELSE MID$(A|$,1,1)=\"Q\"|TROFF|Ok"
 ]
 ]
 },
 "7/5": {
 "all": [
 [
-"Ok|REM|Ok|K=0|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|DATA 8,9|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|GOSUB 60:PRINT\"back\"|RETURN without GOSUB in 60|Ok"
+"Ok|'x|Ok|K=0:CONT|Can't CONTINUE|Ok|?ERR;ERL|17  65535|Ok|50 K=K+1:IF K>20 THEN END ELSE MID$(A|$,1,1)=\"Q\"|TROFF|Ok|GOTO 30:NEXT J|1  0|NEXT without FOR in 40|Ok"
 ]
 ]
 },
 "7/6": {
 "all": [
 [
-"Ok|REM|Ok|K=0|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|DATA 8,9|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|GOSUB 60:PRINT\"back\"|RETURN without GOSUB in 60|Ok|IF K<9 THEN 30 ELSE SWAP A$,B$|3  0|NEXT without FOR in 40|Ok"
+"Ok|'x|Ok|K=0:CONT|Can't CONTINUE|Ok|?ERR;ERL|17  65535|Ok|50 K=K+1:IF K>20 THEN END ELSE MID$(A|$,1,1)=\"Q\"|TROFF|Ok|GOTO 30:NEXT J|1  0|NEXT without FOR in 40|Ok|PRINT ERR;ERL:RESUME NEXT|1  40|RESUME without error|Ok"
 ]
 ]
 },
 "7/7": {
 "all": [
 [
-"REM|Ok|K=0|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|DATA 8,9|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|GOSUB 60:PRINT\"back\"|RETURN without GOSUB in 60|Ok|IF K<9 THEN 30 ELSE SWAP A$,B$|3  0|NEXT without FOR in 40|Ok|GOTO 25|Undefined line number|Ok"
+"'x|Ok|K=0:CONT|Can't CONTINUE|Ok|?ERR;ERL|17  65535|Ok|50 K=K+1:IF K>20 THEN END ELSE MID$(A|$,1,1)=\"Q\"|TROFF|Ok|GOTO 30:NEXT J|1  0|NEXT without FOR in 40|Ok|PRINT ERR;ERL:RESUME NEXT|1  40|RESUME without error|Ok|REM|Ok"
 ]
 ]
 },
@@ -889,49 +850,49 @@
 "8/1": {
 "all": [
 [
-"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|TROFF|Ok"
+"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|REM|Ok"
 ]
 ]
 },
 "8/2": {
 "all": [
 [
-"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|TROFF|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok"
+"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|REM|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok"
 ]
 ]
 },
 "8/3": {
 "all": [
 [
-"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|TROFF|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok|TROFF|Ok"
+"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|REM|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok|REM|Ok"
 ]
 ]
 },
 "8/4": {
 "all": [
 [
-"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|TROFF|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok|TROFF|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok"
+"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|REM|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok|REM|Ok|?ERR;ERL|12  65535|Ok"
 ]
 ]
 },
 "8/5": {
 "all": [
 [
-"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|TROFF|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok|TROFF|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|RUN|Illegal function call in 70|Ok"
+"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|REM|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok|REM|Ok|?ERR;ERL|12  65535|Ok|RUN|Illegal function call in 70|Ok"
 ]
 ]
 },
 "8/6": {
 "all": [
 [
-"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|TROFF|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok|TROFF|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|RUN|Illegal function call in 70|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Ok"
+"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|REM|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok|REM|Ok|?ERR;ERL|12  65535|Ok|RUN|Illegal function call in 70|Ok|K=0|Ok"
 ]
 ]
 },
 "8/7": {
 "all": [
 [
-"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|TROFF|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok|TROFF|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0  0  0|Ok|RUN|Illegal function call in 70|Ok|FOR I=1 TO 2:GOSUB 30:NEXT|Ok|TRON|Ok"
+"Ok|DEF FNA(X)=X+1|Illegal direct|Ok|REM|Ok|PRINT ERR;ERL:TROFF|12  65535|Ok|REM|Ok|?ERR;ERL|12  65535|Ok|RUN|Illegal function call in 70|Ok|K=0|Ok|TROFF|Ok"
 ]
 ]
 },
@@ -945,49 +906,49 @@
 "9/1": {
 "all": [
 [
-"Ok|IF A=0 THEN 70 ELSE 20|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0 A 0  1|Ok"
+"Ok|IF A=0 THEN 70 ELSE 20|Ok|?ERR;ERL|5  70|Ok"
 ]
 ]
 },
 "9/2": {
 "all": [
 [
-"Ok|IF A=0 THEN 70 ELSE 20|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0 A 0  1|Ok|INPUT A|?"
+"Ok|IF A=0 THEN 70 ELSE 20|Ok|?ERR;ERL|5  70|Ok|DATA 8,9|Ok"
 ]
 ]
 },
 "9/3": {
 "all": [
 [
-"Ok|IF A=0 THEN 70 ELSE 20|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0 A 0  1|Ok|INPUT A|? IF A>B THEN 20 ELSE END|?Redo from start|?"
+"Ok|IF A=0 THEN 70 ELSE 20|Ok|?ERR;ERL|5  70|Ok|DATA 8,9|Ok|IF A>B THEN 20 ELSE END|Ok"
 ]
 ]
 },
 "9/4": {
 "all": [
 [
-"Ok|IF A=0 THEN 70 ELSE 20|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0 A 0  1|Ok|INPUT A|? IF A>B THEN 20 ELSE END|?Redo from start|? 'x|?Redo from start|?"
+"Ok|IF A=0 THEN 70 ELSE 20|Ok|?ERR;ERL|5  70|Ok|DATA 8,9|Ok|IF A>B THEN 20 ELSE END|Ok|NEW|Ok"
 ]
 ]
 },
 "9/5": {
 "all": [
 [
-"Ok|IF A=0 THEN 70 ELSE 20|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0 A 0  1|Ok|INPUT A|? IF A>B THEN 20 ELSE END|?Redo from start|? 'x|?Redo from start|? GOTO 20:PRINT D(1);D(5)|?Redo from start|?"
+"Ok|IF A=0 THEN 70 ELSE 20|Ok|?ERR;ERL|5  70|Ok|DATA 8,9|Ok|IF A>B THEN 20 ELSE END|Ok|NEW|Ok|GOTO 20:PRINT D(1);D(5)|Undefined line number|Ok"
 ]
 ]
 },
 "9/6": {
 "all": [
 [
-"Ok|IF A=0 THEN 70 ELSE 20|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0 A 0  1|Ok|INPUT A|? IF A>B THEN 20 ELSE END|?Redo from start|? 'x|?Redo from start|? GOTO 20:PRINT D(1);D(5)|?Redo from start|? GOSUB 60:PRINT\"back\"|?Redo from start|?"
+"Ok|IF A=0 THEN 70 ELSE 20|Ok|?ERR;ERL|5  70|Ok|DATA 8,9|Ok|IF A>B THEN 20 ELSE END|Ok|NEW|Ok|GOTO 20:PRINT D(1);D(5)|Undefined line number|Ok|GOSUB 60:PRINT\"back\"|Undefined line number|Ok"
 ]
 ]
 },
 "9/7": {
 "all": [
 [
-"Ok|IF A=0 THEN 70 ELSE 20|Ok|?A;B;C;A$;B$;C$;I;K|0  0  0 A 0  1|Ok|INPUT A|? IF A>B THEN 20 ELSE END|?Redo from start|? 'x|?Redo from start|? GOTO 20:PRINT D(1);D(5)|?Redo from start|? GOSUB 60:PRINT\"back\"|?Redo from start|? PRINT A$;B$;C$:ON 1 GOSUB 20,50|?Redo from start|?"
+"Ok|IF A=0 THEN 70 ELSE 20|Ok|?ERR;ERL|5  70|Ok|DATA 8,9|Ok|IF A>B THEN 20 ELSE END|Ok|NEW|Ok|GOTO 20:PRINT D(1);D(5)|Undefined line number|Ok|GOSUB 60:PRINT\"back\"|Undefined line number|Ok|K=0|Ok"
 ]
 ]
 }
@@ -1001,7 +962,7 @@
 "Panasonic_FS-A1WSX",
 "Panasonic_FS-A1GT"
 ],
-"programs": 818120580,
+"programs": 511070937,
 "seeds": [
 0,
 1,
