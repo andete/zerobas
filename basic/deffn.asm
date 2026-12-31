@@ -100,23 +100,21 @@ dfv_next:
                 jr      dfv_close
 ; $54F7: where MS-BASIC turns the program's line addresses into numbers for a tokenised save; a disk ROM's SAVE calls it.
 ; Ours has done that before H.BINS.
-; et_find: HL = text number A, from 1, of the list whose first 0 HL is at. Clobbers A, B.
-et_find:
-                ld      b,a
-et_skip:
-                ld      a,(hl)
-                inc     hl
-                or      a
-                jr      nz,et_skip
-                djnz    et_skip
+; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
+ni_take:
+                push    hl
+                push    bc
+                call    arl_getbyte
+                pop     bc
+                pop     hl
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    9
-                include "basic/circle.asm"
+MCL_PART        defl    8
+                include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    4
+MCL_PART        defl    31
                 include "basic/mcl.asm"
     ENDIF
                 ds      $54F7 - $, $00
@@ -219,25 +217,56 @@ fn_formal:
                 jr      fn_arg_done
 
 ; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
-; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
-ni_take:
-                push    hl
-                push    bc
-                call    arl_getbyte
-                pop     bc
-                pop     hl
+lg_and:         and     e
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    7
-                include "basic/mcl.asm"
-MCL_PART        defl    29
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    24
-                include "basic/mcl.asm"
-    ENDIF
+lg_or:          or      e
+                ret
+
+; --- sub_first ---------------------------------------------------------------
+; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
+; Evidence: probes/bios/biosl/b5sound.asm.
+sub_first:
+                ld      a,1                 ; key scan on from here
+                ld      (SCNCNT),a
+                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
+                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
+                                            ; boot has scanned by then; ours scans from
+                                            ; here; docs/bios/INITIO.md case XI 1)
+                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
+                out     ($A0),a             ; cartridge starts; its GICINI does not write
+                out     ($A1),a             ; R11, so it is set once, at boot. Register
+                                            ; and value are both 11. No PSG writer runs
+                                            ; from the interrupt yet.
+                ret
+
+; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
+inp_console:
+                push    hl
+                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
+                pop     hl
+                call    inp_prompt
+                push    hl
+                call    inp_question
+                ex      de,hl               ; DE = the comma in front of the line
+                pop     hl
+                jr      z,inp_blank
+                xor     a
+                jp      rdi_start
+; inp_more -- the typed line is used up (data_item): `?? ` and another one.
+inp_more:
+                ld      a,'?'
+                rst     $18
+                call    inp_question
+                jp      nz,di_item
+                pop     hl                  ; data_item's return
+                pop     hl                  ; the target
+                pop     hl                  ; the text cursor
+; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
+inp_blank:
+                ld      c,COLON
+                jp      tok_skip_to
+
                 ds      $5597 - $, $00
                 rst     $28
                 ret

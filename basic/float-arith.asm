@@ -156,17 +156,20 @@ cpy8:                                       ; (DE) := (HL), 8 bytes; HL and DE p
 
 ; $3425 FOUT and $3426 PUFOUT, the math pack's: the number in DAC as text, as PRINT, and as PRINT USING with A, B and C for num_fmt.
 ; Evidence: evidence/cartentry_probe.py.
-lg_and:         and     e
+evabs_float:
+                ld      a,(FAC)
+                and     $7F
+                ld      (FAC),a
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    25
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    5
-                include "basic/mcl.asm"
-    ENDIF
+for_type:                                   ; A = the loop variable's type, from its entry
+                ld      hl,(TEMP)
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      a,(hl)
+                ret
+
                 ds      $3425 - $, $00
                 xor     a
                 jp      pufout

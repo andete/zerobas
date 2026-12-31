@@ -6,125 +6,72 @@
 ; stores ERR), brk_release (waits for Ctrl-STOP to be released), scr_mode (the
 ; MSX1's SCREEN and WIDTH).
 
-evabs_float:
-                ld      a,(FAC)
-                and     $7F
-                ld      (FAC),a
-                ret
-
-; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
-; Evidence: evidence/hooksweep.out.
-fn_chan:
-                add     a,a                 ; an extension finds twice the function's row, as on the references
+; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
+; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
+fn_fpos:
+                add     a,a
                 call    H_SAVD
                 call    get_byte2
-                jp      fch_check           ; 5 / 59 / 52
-
-; --- for_push: the value in hand onto the stack in the loop's type, 2 or 8 bytes. Out: A = its sign in bit 7, Z = it is 0,
-; HL = the text behind it. Clobbers BC, DE.
-for_push:
-                call    for_type
-                cp      2
-                jr      z,fpu_int
-                call    vsf_float_coerce    ; a single variable's loop: the limit and the step are rounded to a single too
-                call    dac_dbl
-                pop     bc
-                ld      hl,DAC+7
-                ld      a,4
-fpu_lp:
-                ld      d,(hl)
-                dec     hl
-                ld      e,(hl)
-                dec     hl
-                push    de
-                dec     a
-                jr      nz,fpu_lp
-                or      e                   ; the lead byte: 0, or the sign in bit 7
-                jr      fpu_end
-fpu_int:
-                call    fac_to_int_strict
-                pop     bc
-                push    de
                 ld      a,d
                 or      e
-                ld      a,d
-fpu_end:
-                push    bc
-                ld      hl,(TEMP2)
-                ret
-
-; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
-; exception for channel 0.
-fch_check:
+                call    nz,fch_check        ; 5 / 52
                 ld      a,e
+                call    ms_blk              ; HL = the block, Z = closed
+                jr      z,fps_hook
+                ld      c,2                 ; ext_fn asks 18 - C
+                call    ext_fn
+fps_hook:
+                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
+                call    set_factyp2
+                call    H_FPOS
+                ld      a,51                ; Internal error
+                jp      raise_error
+
+ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
+                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
+                                            ; 256..: ERR 5); E = N.
+                                            ; ON 0 is a valid no-branch (falls through).
+                ld      a,(hl)
+                ld      d,a
+                cp      GOTO_TOKEN
+                jr      z,eon_list
+                cp      GOSUB_TOKEN
+                jp      nz,err_syntax
+; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
+; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
+eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
+                dec     e
+                jr      z,eon_jump
+                rst     $10
+                call    is_lref
+                call    z,lref_bc           ; an empty place counts too
+                call    skip_comma
+                ret     nz
+                dec     hl
+                jr      eon_list
+eon_jump:
+                ld      a,d
+                jp      es_word
+
+; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.
+skipsp_test:
+                dec     hl
+                rst     $10
                 or      a
-                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
-                                            ; merely not open
-; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
-; of channel 0 themselves. Falls in from fch_check above.
-fch_check_nz:
-                ld      b,a
-                ld      a,(MAXF)
-                cp      b                   ; CF set iff ch > MAXF
-                jp      c,oo_fail_bfn       ; -> ERR 52
-                ld      a,b
                 ret
-
-; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
-; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
-; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
-str_temp_alloc:
-                call    str_room
-str_push:
-                ld      hl,(TEMPPT)
-                ld      bc,-(TEMPBASE-2)
-                add     hl,bc
-                ld      hl,(TEMPPT)
-                jp      c,err_formula
-                push    hl
-                call    sst_put
-                ld      (TEMPPT),hl
-                pop     hl
-                ld      (STRPTR),hl
-                ret
-
-; mid_own: a READ string is in the DATA text, below the variables. MID$ does not write there, as on the VG-8020: a second READ
-; gives the old text, and LIST shows it. So such a string gets a copy in the string space first (no room: Out of string space).
-; DE = the string. Keeps HL.
-mid_own:
-                push    hl
-                push    de
-                ex      de,hl
-                call    desc_in_text
-                pop     de
-                ld      h,d
-                ld      l,e
-                call    z,str_store
-                pop     hl
-                ret
-; ===========================================================================
-; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
-; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per
-; docs/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above; Group B/C
-; are single-byte reserved-word tokens. All are reached through ev_optab.
-;
-; Clean-room: original code. Verb semantics (unsigned-16 HEX$/OCT$ text, STRING$
-; numeric-code-vs-string-first-byte dual form, INSTR 1-based search) are from the
-; public MSX-BASIC language reference, checked black-box on the Philips VG-8020.
-; The STRMAX clamp / negative-length error are zerobas's own design. No
-; disassembly.
-; ===========================================================================
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    10
+CIRCLE_PART     defl    2
                 include "basic/circle.asm"
+MCL_PART        defl    16
+                include "basic/mcl.asm"
+MCL_PART        defl    5
+                include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    2
-                include "basic/mcl.asm"
-MCL_PART        defl    44
-                include "basic/mcl.asm"
-MCL_PART        defl    18
+CIRCLE_PART     defl    2
+                include "basic/circle.asm"
+MCL_PART        defl    46
                 include "basic/mcl.asm"
     ENDIF
 ; brk_release -- return once Ctrl-STOP is up, the whole hold consumed: BREAKX marks the

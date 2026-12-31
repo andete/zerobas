@@ -9,18 +9,45 @@
                 include "basic/numtext.asm"
 ; $325C, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC (a single) times
 ; BC:DE (a single), a double. The body is basic/pubent-math.inc's.
+; --- sgc_vars: the strings of the variables from HL up to (ARYTA2). --- sgc_run: of the descriptors from HL up to there.
+sgcv_other:
+                add     a,l
+                ld      l,a
+                jr      nc,sgc_vars
+                inc     h
+sgc_vars:
+                ld      a,(ARYTA2)
+                cp      l
+                jr      nz,sgcv_one
+                ld      a,(ARYTA2+1)
+                cp      h
+                ret     z
+sgcv_one:
+                ld      a,(hl)              ; the type, which is the value's size
+                inc     hl
+                inc     hl
+                inc     hl
+                cp      3
+                jr      nz,sgcv_other
+                call    sgc_see
+                jr      sgc_vars
+sgc_run:
+                ld      a,(ARYTA2)
+                cp      l
+                jr      nz,sgcr_one
+                ld      a,(ARYTA2+1)
+                cp      h
+                ret     z
+sgcr_one:
+                call    sgc_see
+                jr      sgc_run
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    8
-                include "basic/mcl.asm"
-SCREEN_PART     defl    3
-                include "basic/screenmsx1.asm"
-MCL_PART        defl    35
+MCL_PART        defl    18
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    48
-                include "basic/mcl.asm"
-MCL_PART        defl    3
+MCL_PART        defl    14
                 include "basic/mcl.asm"
     ENDIF
 ; IMOD, the math pack's published entry: HL := the remainder of DE divided by HL, two integers, FACTYP 2, with DE's sign; DE = twice the
@@ -30,29 +57,55 @@ MCL_PART        defl    3
                 ex      de,hl
                 ret
 
-; exec_stmt's: a STOP or CTRL-STOP was pressed
-es_bl:
-                call    skipsp_test         ; CONT goes on at the separator, past the blanks before it
-                call    iscntc
-                jp      es_next             ; no trap test at this boundary
+; --- gfx_mode_gate: a drawing statement needs SCREEN 2 or 3 -----------------
+; (docs/spec-basic-lineerr.md.) The ordering rule:
+;
+;   a graphics statement moves the work area to the point its mandatory
+;   arguments resolve to, and refuses a wrong SCREEN mode immediately after
+;   that -- after every fault the mandatory arguments can raise, and before the
+;   first optional argument is looked at.
+;
+; Measured on the VG-8020 and the CF-3300 at all five verbs that have a precheck:
+; in SCREEN 0 `PSET((Q$<5),21)` is ERR 13 and `PSET(20,21),0*(1/0)` is ERR 5, so
+; the gate lies strictly between the coordinate and the colour; the second also
+; leaves GRPACX/GRPACY and GXPOS/GYPOS on (20,21), so the work-area write lies
+; before the gate. The same holds for LINE, for CIRCLE across its two mandatory
+; arguments (a bad radius is ERR 13, a bad colour ERR 5) and for PAINT.
+;
+; parse_coord and coord_first (basic/pubent-coord.inc) move the work area; the gate is called behind them, and for
+; CIRCLE behind the radius. That site gates on every int request, not just the first: gating twice is the same as
+; gating once (the second test can only pass).
+;
+; BC, DE and HL are all preserved --
+; every caller still holds the cursor in HL, and PSET's caller still needs the
+; point in BC/DE for its own range test. Clobbers A only.
+gfx_mode_gate:
+                call    text_mode               ; carry: SCREEN 0/1
+                ret     nc
+                jp      err_illegal            ; SCREEN 0/1 -> Illegal function call
 
-; --- ptr_get: the variable or array element named at HL, made if it does not exist ---
-; in:  HL = the name's first letter.
-; out: DE = its value (a string: its descriptor), A = its type, HL past the reference and the blanks behind it.
-; Clobbers BC, IX.
-ptr_get:
-                call    vnk_paren           ; BC = the name, (FACTYP) = its type; Z: `(` follows
-                jr      z,ptg_ary
-ptg_scalar:                                 ; FOR's, which takes no element: BC, (FACTYP) as var_name_key leaves them
+; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
+; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
+; Evidence: tools/pin_plan.py.
+eval_addr:
+                call    eval_any            ; a string is refused after H.FRQI, as on the references
                 push    hl
-                call    var_alloc_or_find
-                ex      de,hl
+                call    fac_to_int_addr
                 pop     hl
-                jr      ptg_type
-ptg_ary:
-                call    ary_op0_vt          ; makes the array on its first use
-ptg_type:
-                ld      a,(FACTYP)
+                ret
+
+dskf_hook:
+                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      err_illegal          ; no disk ROM -> Illegal function call
+                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
+                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
+
+; --- is_lref: Z iff A is a line reference token, $0E (a number) or $0D (a
+; pointer); A preserved.
+is_lref:
+                cp      LINENO_TOKEN
+                ret     z
+                cp      LINEADDR_TOKEN
                 ret
 
                 ds      $325C - $, $00
@@ -96,37 +149,30 @@ nf_sign:                                        ; A = '-', '+' if the format wan
 ; $3297 must hold `pop hl / ret` (Punch & Judy and Harry Fox call it, docs/
 ; game-internal-addresses.md): a fixed address (tools/pin_plan.py), placed after an
 ; unconditional `ret`; the `ds` pads up to it.
-ex_lfiles:
-                ld      bc,err_illegal
-                push    bc
-                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
-                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
-                jp      H_FILE
-; ===========================================================================
-; Sequential file channel. Verbs:
-;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
-;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
-;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
-;   LINE INPUT #n, A$                  read one line (to CR) into a string var
-;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
-;                                      string variables
-;   PRINT #n, <items>                  write PRINT-formatted items to the file
-;   CLOSE [#n]                         close the channel
-; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
-; sends to the file PTRFIL names. Every disk channel's
-; bytes live in disk.rom (its FCB, one row per channel).
+; --- run_prog: execute the stored program (RUN) ------------------------------
+; RUN closes the files, clears the variables and the control stacks, then runs lines from the one in HL on.
 ;
-; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
-; read+write model from the public MSX-BASIC language reference and the black-box
-; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
-; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
+; Where a run is, is two cells, as in MS-BASIC (evidence/runcells_probe.out): CURLIN, the number of the line,
+; $FFFF for a typed one, and the place in the text. A place is always a separator: the `:` before a
+; statement, or the end byte of the line before, behind which the next line's link and number follow.
+; The loop goes from line to line by the text alone, not by the links, as MS-BASIC does.
 ;
-; Divergences (own design, quarantined; documented in PROVENANCE.md):
-;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
-;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
-;     267 B of FRE(0) a channel, the reference's figure
-;     (evidence/fcbs12_chancost.out).
-;   * a value longer than STRMAX is truncated (the string layer's own limit).
+; There is one place where a program goes on: go_line for GOTO, GOSUB, a trap and an error handler, go_stmt
+; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at: the stack is taken
+; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (END, a Break,
+; an error) goes to the prompt the same way (repl, basic/repl.asm).
+run_prog:
+                call    ms_runc             ; HL = the end byte before the first line; (RUN <lineno> does not call H.RUNC)
+                inc     hl
+; go_line: HL = the line to go on with (its link field).
+go_line:
+                dec     hl                  ; the end byte before it
+; go_stmt: HL = the place to go on at, a `:` or a line's end byte; CURLIN = the line it is in. A statement that moved
+; SAVSTK ends here too (FOR, the end of a NEXT loop).
+go_stmt:
+                ld      sp,(SAVSTK)
+; STOP, CTRL-STOP and the traps are looked at by exec_stmt, on every separator.
+                jp      exec_stmt
 
                 ds      $3297 - $, $00
 basicint_3297:

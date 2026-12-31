@@ -12,7 +12,8 @@ KIND is a generator in probes/programs/random_basic/. Each has gen(seed) -> the 
 printer. A seed always gives the same program; the record holds its checksum, so a generator that was changed asks for a new recording.
 --check runs each program on two of our generations, a next program on the next two: that is half the time.
 An answer of ours is right when an original of the same generation gives it. The 14th digit of a number may differ, as ours is more exact there.
---hunt keeps programs and answers in scratch/random/. With --dos2 it compares our MSX-DOS 2 ROM with the cartridge of kernel 2.20, both in an NMS 8250. --jobs N: this many openMSX at a time (4)."""
+--hunt keeps programs and answers in scratch/random/. With --dos2 it compares our MSX-DOS 2 ROM with the cartridge of kernel 2.20, both in an NMS 8250; with
+--dos2r our turbo R with the kernel 2.31 of the FS-A1GT. --jobs N: this many openMSX at a time (4)."""
 import concurrent.futures
 import glob
 import importlib
@@ -32,6 +33,7 @@ REFS = {"1": ["Philips_VG_8020+Sony_HBD-F1", "National_CF-3300"], "2": ["Philips
         "1d": ["Philips_NMS_8255", "National_FS-5500F2"], "2d": ["Philips_NMS_8255", "National_FS-5500F2"]}      # two drives
 OURS = {"1": "zerobas_MSX1_EU_DISK", "2": "zerobas_MSX2_EU_DISK", "2+": "zerobas_MSX2P_JP_DISK", "r": "zerobas_MSXTR_JP_DISK",
         "1d": "zerobas_MSX1_EU+zerobas-disk-2drives", "2d": "zerobas_MSX2_EU+zerobas-disk-2drives"}
+VOLUME = []          # not empty: a disk with which a turbo R stays in its MSX-DOS 2 mode
 NUMBER = re.compile(r"-?(?:\d+\.?\d*|\.\d+)(?:E[-+]\d\d)?")
 
 
@@ -61,7 +63,7 @@ def generations(kind):
 
 
 def answers(kind, program, machines):
-    got = basrun.run(program, machines, limit=getattr(kind, "LIMIT", 300), before=getattr(kind, "BEFORE", ""))
+    got = basrun.run(program, machines, limit=getattr(kind, "LIMIT", 300), before=getattr(kind, "BEFORE", ""), volume=bool(VOLUME))
     for m, a in got.items():
         if a.error and not a.printer:
             print(f"{kind.__name__}: {m} gave no answer: {a.error}")
@@ -213,6 +215,13 @@ def main(argv):
         OURS["2"] = "Philips_NMS_8255+zerobas-dos2" if two else "Philips_NMS_8250+zerobas-dos2"
         if argv[:1] != ["--hunt"]:
             sys.exit("--dos2 goes with --hunt")
+    if "--dos2r" in argv:
+        argv = [a for a in argv if a != "--dos2r"]
+        REFS.clear()
+        REFS["r"] = ["Panasonic_FS-A1GT"]
+        VOLUME.append(True)
+        if argv[:1] != ["--hunt"]:
+            sys.exit("--dos2r goes with --hunt")
     if argv[:1] == ["--check"]:
         return check(argv[1:], jobs)
     if len(argv) == 3 and argv[0] in ("--hunt", "--record"):

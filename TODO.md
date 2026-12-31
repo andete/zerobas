@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (64)
+## Open (68)
 
 ### TIER 1 (1)
 
@@ -17,13 +17,17 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
-### TIER 3 (1)
+### TIER 3 (2)
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
+- [ ] **D-DOS2VERIFY — MSX-DOS 2: VERIFY OFF does nothing, every write is read back and takes 8 times as long** -> [D-DOS2VERIFY](todo/open/D-DOS2VERIFY.md) <!-- item:open/D-DOS2VERIFY -->
 
-### TIER 4 (2)
+### TIER 4 (5)
 
+- [ ] **D-VERIFYSPEED — With VERIFY on, the disk ROM reads back sector by sector: a turn of the disk for each** -> [D-VERIFYSPEED](todo/open/D-VERIFYSPEED.md) <!-- item:open/D-VERIFYSPEED -->
+- [ ] **D-TRMEMORY — Turbo R in MSX-DOS 2: 64 KB of the memory is not offered to programs and the RAM disk** -> [D-TRMEMORY](todo/open/D-TRMEMORY.md) <!-- item:open/D-TRMEMORY -->
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
+- [ ] **D-DOS2AS231 — The turbo R's MSX-DOS 2 answers as 2.20 where the FS-A1GT has 2.31** -> [D-DOS2AS231](todo/open/D-DOS2AS231.md) <!-- item:open/D-DOS2AS231 -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
 ### TIER 5 (8)

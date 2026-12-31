@@ -35,6 +35,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 | [`PLAY`](keywords/PLAY.md) after a `PLAY` that failed in its second or third string | fails once more, or plays only voice A | plays what it says | rare; not repaired |
 | [`RENUM`](keywords/RENUM.md) of a line with two numbers and only a space between them, `10 GOTO 57000 30` | leaves the first number and renumbers the second | renumbers both | on the originals the jump then goes to the wrong line |
 | Two mistakes at once in `VDP(`, `BASE(` and `COLOR SPRITE(`, a number out of range and no `)`: `A=BASE(65` | `Illegal function call` | `Syntax error` | |
+| A line that ends in the character 255 (`ÿ` on a European MSX), in a [`REM`](keywords/REM.md), in [`DATA`](keywords/DATA.md) or in a string without its closing quote, when BASIC passes over it | runs on into the next line: `Syntax error` in a line that does not exist | goes on with the next line | inside a line, 255 takes the character behind it along on both, also a closing quote |
 | [`RESUME NEXT`](keywords/RESUME.md) after a line with a number too many, `20 X=(1)10` | `RESUME without error` | goes on in the next line | rare; not repaired |
 | [`PLAY`](keywords/PLAY.md) with computed strings in two or three voices | plays longer than the notes given | plays the notes given | |
 | The start of the music after `PLAY` | after 126 ms, for 24 notes | after 45 ms | zerobas reads the string faster |
