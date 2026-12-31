@@ -80,8 +80,8 @@
         something as not measured, check the spec pages (docs/bdos/, docs/disk/), the `bdos-acceptance` rows and the
         items, open and done: the first batch had called write protect, a full directory and the DTA unmeasured
         while BDOSXW, BDOSX5, BDOSX9 and D-WPFILE had measured them. What is left goes into
-        [D-DOCGAPS](../open/D-DOCGAPS.md), by page.
+        [D-DOCGAPS](D-DOCGAPS.md), by page.
       ✅ **DONE (2026-12-11).** The release's known differences on overview/differences.md and their entry pages
         (H.PARD, H.BINS, H.FIELD), H.TIMI's 60 Hz line, and overview/file-channels.md's "How a channel writes and
         reads" (the record, the held half-sector, CLOSE's order, BLOAD's stream, the speeds). What no measurement
-        covers yet is [D-DOCGAPS](../open/D-DOCGAPS.md), page by page.
+        covers yet is [D-DOCGAPS](D-DOCGAPS.md), page by page.
