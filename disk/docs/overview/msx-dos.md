@@ -62,7 +62,7 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
 - **Drive B: on a machine with one drive.** The first access with the other letter asks `Insert diskette for drive B:` /
   `and strike a key when ready`; further accesses with that letter do not ask, and going back to A: asks for A:'s disk. The key
   has to be typed after the question: what was typed before is thrown away, also a key that the console holds already, such as the Enter behind the `Y` of
-  `Are you sure (Y/N)?` ([swapkey_probe.out](../../../evidence/swapkey_probe.out)). COMMAND.COM looks
+  `Are you sure (Y/N)?` ([swapkey_probe.out](https://github.com/andete/zerobas/blob/c52f9682b2d2/evidence/swapkey_probe.out)). COMMAND.COM looks
   for a program on the current drive, so a command it does not know can bring the question too (six machines:
   [diskphys_probe.py](https://github.com/andete/zerobas/blob/05fe06ab2284/evidence/diskphys_probe.py)).
 - **A sector for page 1.** A read whose destination is in page 1 lands in the RAM there, not in the ROM
