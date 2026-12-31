@@ -98,6 +98,11 @@ bas_illegal:
 bas_missing:
                 ld      e,24
 bas_error:
+                push    de
+                ld      a,(EXPTBL)
+                ld      h,$40
+                call    enaslt                  ; BASIC in page 1, where X-BASIC can be
+                pop     de
                 ld      ix,BAS_ERROR
                 jr      bas_main
 
@@ -1195,55 +1200,15 @@ bas_set_words:
                 db      0
                 dw      bas_syntax
 
-; A = the slot of page 1. Changes: DE, HL, F
-bas_page1:
-                in      a,(PSL_STAT)
-                rrca
-                rrca
-                and     3
-                ld      e,a
-                ld      d,0
-                ld      hl,EXPTBL
-                add     hl,de
-                ld      a,(hl)
-                and     $80
-                or      e
-                ld      e,a
-                ld      a,l
-                add     a,SLTTBL - EXPTBL       ; the same 256 bytes
-                ld      l,a
-                ld      a,(hl)
-                and     $0C                     ; counts only with bit 7
-                or      e
-                ret
-
 ; $266E PAINT for SCREEN 5 and up, not a BIOS call: X-BASIC comes here through EXTROM, with itself in page 1.
-; Input    : BC = X, DE = Y, ATRBYT = the colour, BRDATR = the border's. HL is kept
+; Input    : BC = X, DE = Y, ATRBYT = the colour, BRDATR = the border's: 0 to 255 in every mode. HL is kept
 ; Evidence: evidence/msx2calls_probe.out
                 ds      $266E - $,$C9
 bas_paint_at:
-                push    hl
-                push    bc
-                push    de
-                call    bas_page1
-                pop     de
-                pop     bc
-                push    af
-                push    bc
-                push    de
-                ld      a,(EXPTBL)
-                ld      h,$40
-                call    enaslt                  ; BASIC in page 1
-                pop     de
-                pop     bc
-                ld      ix,$59E3                ; the same for the other modes, in BASIC
-                call    bas_main
-                pop     af
-                ld      h,$40
-                call    enaslt
-                pop     hl
-                ei
-                ret
+                ld      (GXPOS),bc
+                ld      (GYPOS),de
+                ld      a,(BRDATR)
+                jp      bas_paint_from
 
         IF VDP = V9958
 ; SET SCROLL [x][,[y][,[mask][,two pages]]]: x 0-511, y 0-255, the others 0 or 1. What is left out stays. The registers are

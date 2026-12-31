@@ -460,3 +460,21 @@ PAINT, sub-ROM $266E, SCREEN 8: HL, was 1234 1234
    the byte of dot 39,29 02
    the byte of dot 40,30 03
    the byte of dot 41,20 04
+PAINT, sub-ROM $266E, SCREEN 8, a box of 100, the border 100: HL, was 1234 1234
+   the byte of dot 9,20 04
+   the byte of dot 11,20 02
+   the byte of dot 20,11 02
+   the byte of dot 39,29 02
+   the byte of dot 41,20 04
+PAINT, sub-ROM $266E, SCREEN 8, a box of 255, the border 255: HL, was 1234 1234
+   the byte of dot 9,20 04
+   the byte of dot 11,20 02
+   the byte of dot 20,11 02
+   the byte of dot 39,29 02
+   the byte of dot 41,20 04
+PAINT, sub-ROM $266E, SCREEN 5, a box of 5, the border 21: HL, was 1234 1234
+   the byte of dot 9,20 44
+   the byte of dot 11,20 52
+   the byte of dot 20,11 22
+   the byte of dot 39,29 22
+   the byte of dot 41,20 54

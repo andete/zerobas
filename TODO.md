@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (61)
+## Open (60)
 
 ### TIER 1 (1)
 
@@ -21,11 +21,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (3)
+### TIER 4 (2)
 
 - [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
-- [ ] **D-XBASICMORE — X-BASIC (kun): run many more programs, and find the BASIC addresses it calls** -> [D-XBASICMORE](todo/open/D-XBASICMORE.md) <!-- item:open/D-XBASICMORE -->
 
 ### TIER 5 (6)
 
@@ -96,8 +95,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (540)
+## Done (541)
 
+- [x] **D-XBASICMORE — X-BASIC (kun): run many more programs, and find the BASIC addresses it calls** -> [D-XBASICMORE](todo/done/D-XBASICMORE.md) <!-- item:done/D-XBASICMORE -->
 - [x] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)** -> [D-TAPEPHASE](todo/done/D-TAPEPHASE.md) <!-- item:done/D-TAPEPHASE -->
 - [x] **D-DOCGAPS — What the disk ROM's pages list as not yet measured** -> [D-DOCGAPS](todo/done/D-DOCGAPS.md) <!-- item:done/D-DOCGAPS -->
 - [x] **D-NAME229 — A file whose name begins with character 229 (な) is lost as soon as it is closed** -> [D-NAME229](todo/done/D-NAME229.md) <!-- item:done/D-NAME229 -->
