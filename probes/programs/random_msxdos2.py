@@ -8,7 +8,7 @@
     python3 probes/programs/random_msxdos2.py --hunt FIRST-LAST      new sessions, 2.20 and ours side by side; shows what differs
     python3 probes/programs/random_msxdos2.py --record FIRST-LAST    run 2.20 and write probes/programs/random_basic/typed/msxdos2.json
 
-With --swap in front: one drive as A: and B:, and each question gets the disk it asks for (msxdos2w.json); which were asked for is compared too.
+With --turbor in front: our turbo R against the FS-A1GT, whose kernel is 2.31 (msxdos2r.json). With --swap in front: one drive as A: and B:, and each question gets the disk it asks for (msxdos2w.json); which were asked for is compared too.
 
 As random_msxdos.py, with directories, attributes, MOVE, CONCAT, paths, volume names and the environment. The two system files are zerobas-dos's, from its
 build/ ($ZEROBAS_DOS or ~/projects/zerobas-dos)."""
@@ -32,9 +32,11 @@ SYSTEM = os.path.join(os.environ.get("ZEROBAS_DOS") or os.path.expanduser("~/pro
 ANSWERS = os.path.join(HERE, "random_basic", "typed", "msxdos2.json")
 REFS = ["Philips_NMS_8250+msxdos2"]
 OURS = ["Philips_NMS_8250+zerobas-dos2", "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk"]
-SWAP = "--swap" in sys.argv
+SWAP, TURBOR = "--swap" in sys.argv, "--turbor" in sys.argv
+if TURBOR:
+    REFS, OURS, ANSWERS = ["Panasonic_FS-A1GT"], ["zerobas_MSXTR_JP_DISK"] * 2, ANSWERS.replace("msxdos2", "msxdos2r")
 if SWAP:
-    ANSWERS = ANSWERS.replace("msxdos2", "msxdos2w")
+    ANSWERS = ANSWERS.replace(".json", "w.json")
 SETUP = ["MD SUB", "COPY A.TXT SUB\\S1.TXT", "COPY AA.DAT SUB\\S2.DAT", "MD SUB\\DEEP", "COPY B.TXT SUB\\DEEP\\X.Y"]
 NAMES = base.NAMES + ["SUB\\S1.TXT", "SUB\\S2.DAT", "SUB", "NEWD", "SUB\\DEEP\\X.Y"]
 ODD = r"""*.*|*.TXT|?.TXT|A*.*|*|A?.*|..|.|\|\SUB|..\A.TXT|SUB\|SUB\..|SUB\*.*|.\B.TXT|NONE\A|VERYLONGNAME.TXT|A B|NUL|SUB\NUL|A:|A:SUB|A:\|"A.TXT"|A.TXT\X|\\A|SUB\..\A.TXT|?UL.TXT""".split("|")
@@ -98,6 +100,8 @@ def disk(files=base.FILES):
     for k, v in files.items():
         name, _, ext = k.partition(".")
         fat12_add(img, name, ext, v)
+    if TURBOR:
+        img[0x20:0x2B] = b"VOL_ID\0\x12\x34\x56\x78"      # without it the turbo R starts in its MSX-DOS 1 mode
     return bytes(img)
 
 
@@ -116,7 +120,7 @@ def answers(seeds, machines):
 
 
 def main(argv):
-    argv, make = [x for x in argv if x != "--swap"], gen_b if SWAP else gen
+    argv, make = [x for x in argv if x not in ("--swap", "--turbor")], gen_b if SWAP else gen
     if not os.path.exists(os.path.join(SYSTEM, "COMMAND2.COM")):
         print(f"random_msxdos2: no COMMAND2.COM in {SYSTEM}")
         return 2

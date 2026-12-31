@@ -91,6 +91,11 @@ limit: the original disk ROMs keep more of it per drive, and with the fourth int
 **The start drive** is the first drive of a disk ROM, in DRVTBL's order: the first of those with a readable disk whose boot sector begins with EBh or E9h, else A:
 ([dos2k_startdrive_220.out](../../evidence/dos2k_startdrive_220.out)). On an NMS 8255 with one more interface in a lower slot these are A: and C:.
 
+**The screen.** Before the boot sector gets the machine, the kernel calls the main ROM's start-up screen, the routine whose address stands at `$7D2F` there. So MSX-DOS 2
+starts in the screen that `SET SCREEN` has stored in the clock chip, with its width and colours: 80 columns, for example. A Japanese machine with nothing stored starts in
+SCREEN 1. What the boot sector does to the screen stays for MSXDOS2.SYS, and `CALL SYSTEM` keeps the text screen that BASIC had
+([dos2k_screen.out](../../evidence/dos2k_screen.out)).
+
 What such a ROM expects from its master:
 
 - `EXTBIO` and the two calls behind it, DISINT (`$FFCF`) and ENAINT (`$FFD4`), can be called: a RET each.

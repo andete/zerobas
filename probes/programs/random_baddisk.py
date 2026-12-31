@@ -195,8 +195,9 @@ def answers(jobs):
 
 
 def fewer(a, b):
-    """Is b the questions a, without some that go to the other disk and back?"""
-    return a == b or len(a) > len(b) and any(a[i] != a[i + 1] and fewer(a[:i] + a[i + 2:], b) for i in range(len(a) - 1))
+    """Is b the questions a, with some left out?"""
+    rest = iter(a)
+    return all(x in rest for x in b)
 
 
 def same(a, b):

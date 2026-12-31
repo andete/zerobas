@@ -1,0 +1,28 @@
+# command: python3 evidence/dos2screen_probe.py --record
+Philips_NMS_8250+msxdos2: stored, nothing: scr0 w37 colours 15,4,4 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Philips_NMS_8250+msxdos2: stored, 80 columns: scr0 w80 colours 1,7,5 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Philips_NMS_8250+msxdos2: stored, 30 columns: scr0 w30 colours 15,4,4 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Philips_NMS_8250+msxdos2: stored, SCREEN 1: scr1 w20 colours 15,1,1 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-C | lause
+Philips_NMS_8250+msxdos2: boot, HI: scr0 w37 colours 15,4,4 keys 0 | HIMSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Philips_NMS_8250+msxdos2: boot, 60 columns: scr0 w60 colours 15,4,4 keys 0 | HIMSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Philips_NMS_8250+msxdos2: boot, SCREEN 1: scr1 w20 colours 15,4,4 keys 0 | HIMSX-DOS version 2. | 30 | zerobas-dos, BSD-2-C
+Philips_NMS_8250+msxdos2: system, 80 columns: scr0 w80 colours 1,7,5 keys 0 | A>
+Philips_NMS_8250+msxdos2: system, SCREEN 1: scr1 w20 colours 15,4,4 keys 0 | A>
+Panasonic_FS-A1WSX+ram512k+msxdos2: stored, nothing: scr1 w29 colours 15,4,7 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Panasonic_FS-A1WSX+ram512k+msxdos2: stored, 80 columns: scr0 w80 colours 1,7,5 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Panasonic_FS-A1WSX+ram512k+msxdos2: stored, 30 columns: scr0 w30 colours 15,4,7 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Panasonic_FS-A1WSX+ram512k+msxdos2: stored, SCREEN 1: scr1 w20 colours 15,1,1 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-C | lause
+Panasonic_FS-A1WSX+ram512k+msxdos2: boot, HI: scr1 w29 colours 15,4,7 keys 0 | HIMSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Panasonic_FS-A1WSX+ram512k+msxdos2: boot, 60 columns: scr0 w60 colours 15,4,7 keys 0 | HIMSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Panasonic_FS-A1WSX+ram512k+msxdos2: boot, SCREEN 1: scr1 w20 colours 15,4,7 keys 0 | HIMSX-DOS version 2. | 30 | zerobas-dos, BSD-2-C
+Panasonic_FS-A1WSX+ram512k+msxdos2: system, 80 columns: scr0 w80 colours 1,7,5 keys 0 | A>
+Panasonic_FS-A1WSX+ram512k+msxdos2: system, SCREEN 1: scr1 w20 colours 15,4,7 keys 0 | A>
+Panasonic_FS-A1GT: stored, nothing: scr1 w29 colours 15,4,7 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Panasonic_FS-A1GT: stored, 80 columns: scr0 w80 colours 1,7,5 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Panasonic_FS-A1GT: stored, 30 columns: scr0 w30 colours 15,4,7 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Panasonic_FS-A1GT: stored, SCREEN 1: scr1 w20 colours 15,1,1 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-C | lause
+Panasonic_FS-A1GT: boot, HI: scr1 w29 colours 15,4,7 keys 0 | HIMSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Panasonic_FS-A1GT: boot, 60 columns: scr0 w60 colours 15,4,7 keys 0 | HIMSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
+Panasonic_FS-A1GT: boot, SCREEN 1: scr1 w20 colours 15,4,7 keys 0 | HIMSX-DOS version 2. | 30 | zerobas-dos, BSD-2-C
+Panasonic_FS-A1GT: system, 80 columns: scr0 w80 colours 1,7,5 keys 0 | A>
+Panasonic_FS-A1GT: system, SCREEN 1: scr1 w20 colours 15,4,7 keys 0 | A>

@@ -448,10 +448,8 @@ st_dos2:
         jr z,st_dos
         call absinit
         jr st_end
-st_dos: ld a,7                  ; the bell, and an empty screen
+st_dos: ld a,7                  ; the bell
         rst 18h                 ; OUTDO, as 2.20
-        ld a,12
-        rst 18h
         call boot
         ld a,0F3h
         ld (WARMF),a

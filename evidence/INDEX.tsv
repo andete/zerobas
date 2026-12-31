@@ -2908,6 +2908,7 @@ evidence/dos2k_order_220.out	c59c93bf3221	probes/dos2/dos2order.py	--record; -ma
 evidence/dos2k_past_end.out	c59c93bf3221	probes/dos2/dos2calls.py	--sets abssec, on -machine Sony_HB-F700P -ext msxdos2 (kernel 2.20); the two rows with sectors behind the disk's end	Sony_HB-F700P	stated	file
 evidence/dos2k_primary_220.out	ba3b6332ff67	probes/dos2/dos2primary.py	--record; kernel 2.20		stated	file
 evidence/dos2k_ramdisk_220.out	1a3131276db2	probes/dos2/dos2ram.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
+evidence/dos2k_screen.out		evidence/dos2screen_probe.py	--record		stated	file
 evidence/dos2k_second_hbf700p.out	e649d89df411	probes/dos2/dos2second.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
 evidence/dos2k_slave_hbf700p_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
 evidence/dos2k_slave_late_220.out	65dcef768ddf	probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8250 -ext Sony_HBD-F1 -ext msxdos2	Philips_NMS_8250	stated	file
@@ -2930,6 +2931,7 @@ evidence/dos2names_probe.py	988d0981efb2				n/a
 evidence/dos2pages.asm	130572e53e91				n/a	
 evidence/dos2pages_probe.out	130572e53e91	evidence/dos2pages_probe.py	--record		stated	file
 evidence/dos2pages_probe.py	130572e53e91				n/a	
+evidence/dos2screen_probe.py					n/a	
 evidence/dos2verify_probe.out	12db0bed01c3	evidence/dos2verify_probe.py	--record		stated	file
 evidence/dos2verify_probe.py	12db0bed01c3				n/a	
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
@@ -4660,8 +4662,8 @@ evidence/stoppause_run.out	4b6aec3308c7				unknown
 evidence/stoppause_run2.out	4b6aec3308c7				unknown	
 evidence/stoppause_run3.out	4b6aec3308c7				unknown	
 evidence/stoptrap_wp_draft.out	a7ff13895359				unknown	
-evidence/stopwait_probe.out		evidence/stopwait_probe.py	--record		stated	file
-evidence/stopwait_probe.py					n/a	
+evidence/stopwait_probe.out	a3890edfdaf5	evidence/stopwait_probe.py	--record		stated	file
+evidence/stopwait_probe.py	a3890edfdaf5				n/a	
 evidence/storeedge_after.out	062d35f0884a	evidence/storeedge_probe.py			inferred	cite:basic/sysvars.inc
 evidence/storeedge_s3.out	062d35f0884a				unknown	
 evidence/storekeep_probe.out	ad0de9fb0079	evidence/storekeep_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file

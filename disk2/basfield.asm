@@ -58,23 +58,26 @@ fd_field:
         pop bc
         pop ix                  ; the end
         ex (sp),hl              ; HL = the place; [the text]
-        ld a,c
-        ld (de),a
-        inc de
-        ld a,l
-        ld (de),a
-        inc de
-        ld a,h
-        ld (de),a
+        push hl
         ld b,0
         add hl,bc
+        ex (sp),hl              ; [the next place]
+        push de                 ; [the variable]
+        ex de,hl                ; DE = the place
         push ix
-        pop de
-        ex de,hl
+        pop hl
         or a
         sbc hl,de
+        sbc hl,bc
         ld a,X_FIELD
-        jp c,raise
+        jp c,raise              ; before the variable changes
+        pop hl
+        ld (hl),c
+        inc hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        pop de
         pop hl
         push de
         push ix

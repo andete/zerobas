@@ -42,7 +42,7 @@ def sound(job):
     m, cpu, s = job
     t = msxrun.start(m, SCRIPT.replace("@CPU@", str(cpu)).replace("@SOUND@", s), timeout=80).out
     p = [(float(a), int(v), int(tone)) for a, v, tone in re.findall(r"([\d.]+):(\d+)/(\d+)", t if isinstance(t, str) else " ".join(t))]
-    on = [(b[0] - a[0], a[1], a[2]) for a, b in zip(p, p[1:]) if a[1]]
+    on = [(b[0] - a[0], a[1], a[2]) for a, b in zip(p, p[1:]) if a[1] and b[0] - a[0] > .001]      # a shorter one is a look between two writes to the chip
     return round(1000 * sum(x[0] for x in on)), " ".join(f"{v}/{tone}" for _, v, tone in on)
 
 
