@@ -48,6 +48,8 @@ def patches() -> list[str]:
     out = [os.path.join("cbios", "Makefile")]
     for top in ("src", "tools"):
         for d, _, fs in os.walk(os.path.join(REPO, "cbios", top)):
+            if os.path.basename(d) == "__pycache__":
+                continue        # Python's own, left by a test that imports a tool
             out += [os.path.relpath(os.path.join(d, f), REPO) for f in fs if not f.startswith(".")]
     return sorted(out)
 
