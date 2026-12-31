@@ -126,13 +126,7 @@ cp_end: pop de
 cp_read:
         ld a,CV_H1
         call handle
-        ld c,48h
-        call dosq
-        ret z
-        ld hl,0
-        cp E_EOF
-        ret z
-        jp raise1
+        jp rd_48
 
 ; The cell DE of Disk BASIC's own takes the handle B: an error closes it.
 keephandle:

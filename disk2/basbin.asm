@@ -441,6 +441,9 @@ openchk:
         ld de,(SECBUF)
         ld bc,0640h             ; hidden and system files too
         call dosq
+        cp 0F0h                 ; a disk error, also one from what still had to be written: OPEN's
+        jp nc,raise1
+        or a
         jr nz,oc_x
         ld a,(MAXFIL)
         ld b,a

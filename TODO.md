@@ -17,9 +17,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
-### TIER 3 (1)
+### TIER 3 (2)
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
+- [ ] **D-ERRDRIVE — MSX-DOS 1: a disk error on `B:` names drive A in the question** -> [D-ERRDRIVE](todo/open/D-ERRDRIVE.md) <!-- item:open/D-ERRDRIVE -->
 
 ### TIER 4 (2)
 
@@ -37,9 +38,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (32)
+### TIER 6 (31)
 
-- [ ] **D-DOS2PROTREAD — MSX-DOS 2, write-protected disk: the error comes at another statement** -> [D-DOS2PROTREAD](todo/open/D-DOS2PROTREAD.md) <!-- item:open/D-DOS2PROTREAD -->
 - [ ] **D-IGNOREWRITE — MSX-DOS 1: fewer questions for a new file on a protected disk when each is ignored** -> [D-IGNOREWRITE](todo/open/D-IGNOREWRITE.md) <!-- item:open/D-IGNOREWRITE -->
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
@@ -101,8 +101,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (563)
+## Done (564)
 
+- [x] **D-DOS2PROTREAD — MSX-DOS 2, write-protected disk: the error comes at another statement** -> [D-DOS2PROTREAD](todo/done/D-DOS2PROTREAD.md) <!-- item:done/D-DOS2PROTREAD -->
 - [x] **D-DOS2LOSTENT — MSX-DOS 2: CLOSE writes a directory entry that an abort has undone** -> [D-DOS2LOSTENT](todo/done/D-DOS2LOSTENT.md) <!-- item:done/D-DOS2LOSTENT -->
 - [x] **D-OPENIOERR — OPEN FOR INPUT or APPEND of a file with an unreadable first sector: the originals keep it open** -> [D-OPENIOERR](todo/done/D-OPENIOERR.md) <!-- item:done/D-OPENIOERR -->
 - [x] **D-FATCOPY2 — A bad sector in the first FAT: the originals read the second copy, ours gives error 69** -> [D-FATCOPY2](todo/done/D-FATCOPY2.md) <!-- item:done/D-FATCOPY2 -->

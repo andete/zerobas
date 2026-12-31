@@ -194,7 +194,7 @@ readbuf:
         call bufadr
         ex de,hl
         ld b,(ix+1)
-        ld c,48h
+rd_48:  ld c,48h
         call dosq
         ret z
         ld hl,0

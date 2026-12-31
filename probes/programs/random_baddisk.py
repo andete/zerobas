@@ -156,7 +156,7 @@ def compare(pair, want, got):
         if "END" not in a or a == b:
             continue            # the original has not come to the end: no answer
         bad += 1
-        lines, kind = make(seed, "show")[:2]
+        lines, kind = make(seed, "show" + pair)[:2]
         i = next((i for i, (p, q) in enumerate(zip(a, b)) if p != q), min(len(a), len(b)))
         print(f"{pair}, seed {seed}, disk: {kind}")
         for k in range(max(0, i - 3), i + 3):

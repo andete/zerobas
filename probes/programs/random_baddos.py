@@ -9,6 +9,7 @@
     python3 probes/programs/random_baddos.py --record FIRST-LAST    run the originals and write probes/programs/random_basic/typed/baddos.json
 
     --dos2 in front: the same with MSX-DOS 2, against kernel 2.20 (typed/baddos2.json)
+    --two in front: two drives, one of them with the disk that fails; also with --dos2 (typed/baddosb.json, baddos2b.json)
 
 Each seed is eight commands on a disk that is write-protected or full, or has an unreadable sector: in a file, the directory, the FAT or a free
 cluster. `Abort, Retry, Ignore?` gets A or R. I is left out: there ours differs on purpose (docs/known-differences.md). Compared are the screens
@@ -28,8 +29,11 @@ import random_msxdos2  # noqa: E402
 import random_msxdosb  # noqa: E402
 
 DOS2 = "--dos2" in sys.argv
-base.ANSWERS = os.path.join(HERE, "random_basic", "typed", "baddos2.json" if DOS2 else "baddos.json")
-if DOS2:
+TWO = "--two" in sys.argv
+base.ANSWERS = os.path.join(HERE, "random_basic", "typed", "baddos" + "2" * DOS2 + "b" * TWO + ".json")
+if TWO:
+    base.REFS, base.OURS = (["Philips_NMS_8255+msxdos2"], ["zerobas_MSX2_EU+zerobas-dos2+zerobas-disk-2drives"]) if DOS2 else (random_msxdosb.REFS, random_msxdosb.OURS)
+elif DOS2:
     base.REFS, base.OURS = random_msxdos2.REFS, random_msxdos2.OURS[1:]
 FILES = {**base.FILES, "BIG.TXT": b"".join(b"%04d a line of the big file\r\n" % i for i in range(160))}
 NAMES = ["A.TXT", "LONG.DAT", "BIG.TXT", "AA.DAT", "BIG.TXT", "LONG.DAT", "C"]
@@ -41,6 +45,8 @@ ANSWER = """!proc ab_l {} { set s [get_screen]; if {$s ne $::ab_s} { set ::ab_s 
 
 
 def gen(seed, n=8):
+    if TWO:
+        return random_msxdosb.both(seed + 5000, n)
     r = random.Random(seed * 15485863)
     c, out = r.choice, []
     while len(out) < n:
@@ -87,8 +93,16 @@ def run(job):
         f.write(image if bad is None else dskierr_probe.dmk(image, {bad}))
     if kind == "prot":
         os.chmod(path, 0o444)
-    s = msxrun.session(machine, ["", "VERIFY OFF" if DOS2 else "MODE 37", random_msxdosb.CALM, ANSWER % letters, "!diska {%s}" % path] + gen(seed), limit=600, silent=40, disks={"a": image})
-    return [[base.clean(x) for x in s.screens[5:]], base.files(open(path, "rb").read()) if bad is None else 0]
+    lines = ["", "VERIFY OFF" if DOS2 else "MODE 37", random_msxdosb.CALM, ANSWER % letters]
+    if not TWO:
+        s = msxrun.session(machine, lines + ["!diska {%s}" % path] + gen(seed), limit=600, silent=40, disks={"a": image})
+        return [[base.clean(x) for x in s.screens[5:]], base.files(open(path, "rb").read()) if bad is None else 0]
+    drive = "ab"[seed % 2]
+    good = random_msxdos2.disk(dict(random_msxdosb.FILES_B)) if DOS2 else msxrun.disk(dict(random_msxdosb.FILES_B), base=base.DISK)
+    s = msxrun.session(machine, lines + ["!disk%s {%s}" % (drive, path)] + gen(seed), limit=600, silent=40, disks={"a": image if drive == "a" else good, "b": good})
+    b = base.files(s.disks["b" if drive == "a" else "a"])
+    f = base.files(open(path, "rb").read()) if bad is None else [{}]
+    return [[base.clean(x) for x in s.screens[5:]], [{**f[0], **{"good:" + k: v for k, v in b[0].items()}}, *f[1:], *b[1:]]]
 
 
 def answers(seeds, machines):
@@ -100,4 +114,4 @@ def answers(seeds, machines):
 if __name__ == "__main__":
     base.answers, base.gen = answers, gen
     base.compare.__defaults__ = (gen,)
-    sys.exit(base.main([a for a in sys.argv[1:] if a != "--dos2"]))
+    sys.exit(base.main([a for a in sys.argv[1:] if a not in ("--dos2", "--two")]))
