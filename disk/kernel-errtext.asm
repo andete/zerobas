@@ -57,9 +57,8 @@ hr_again:
     ENDIF
                 call    dos_claim           ; the H.RUNC claim: MSX-DOS runs with it
                 call    init_p2             ; MSX-DOS: no return. Otherwise BASIC is next --
-                call    dout_slot0          ; the reserved top + the HIMEM offset (DRVCNT: CTRL at set_ramad) + 25
-                ld      de, -(62 - 37 + DISK_HIMEM - GETWRK_AREA)
-                add     hl, de
+                ld      hl, (RESV_TOP)      ; the reserved top + the HIMEM offset (DRVCNT: CTRL at set_ramad)
+                call    hr_claim            ; (disk/fat.asm)
                 ld      (CLAIM_D), hl       ; $F34B follows BASIC's top: a start program tells by it that CTRL was held
                 ld      de, DISK_HIMEM - GETWRK_AREA
                 add     hl, de              ; HIMEM
@@ -1117,18 +1116,20 @@ set_rr:
                 ld      (ix+33), l
                 ld      (ix+34), h
                 ret
-; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
-; claim being HIMEM as this ROM set it -- the reserved top (RESV_TOP) + the boot's offset, DISK_HIMEM's
-; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
+; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the claim being HIMEM as this ROM set it when BASIC
+; started (CLAIM_D). Not from the reserved top: CALL KANJI, CALL MUSIC and MemMan lower that while BASIC runs. Z: one logical drive
+; (CTRL held at power-on). Clobbers A, DE.
 dout_slot0:
-                ld      hl, (RESV_TOP)
-                ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
-                ld      a, (DRVCNT)
-                dec     a
-                jr      nz, dso_add
-                ld      de, CTRL_HIMEM - CTRL_TOP + 62 - 37
+                ld      hl, (CLAIM_D)
+                ld      de, 62 - 37 + DISK_HIMEM - GETWRK_AREA
+                jr      dso_add
+; hr_claim's first step: HL = the reserved top -> the claim of a machine with two logical drives. Z as dout_slot0.
+hr_claim2:
+                ld      de, GETWRK_AREA - DOS_RESV_TOP
 dso_add:
                 add     hl, de
+                ld      a, (DRVCNT)
+                dec     a
                 ret
                 ds      $782B - $, $00
 ; --- contract bodies (stubs; filled in milestone 4; added as each veneer lands) ---

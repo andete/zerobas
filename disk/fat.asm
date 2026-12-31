@@ -55,6 +55,13 @@ hkd_chk:                                    ; after the sector I/O: CF = failed
                 ret     nc
 hkd_raise:
                 jp      hk_err_exit
+; hr_claim -- HL = the reserved top (RESV_TOP) -> HL = CLAIM_D's value for a BASIC that starts below it. Clobbers A, DE.
+hr_claim:
+                call    hr_claim2           ; (disk/kernel-errtext.asm)
+                ret     nz
+                ld      de, CTRL_HIMEM - CTRL_TOP + DOS_RESV_TOP - DISK_HIMEM
+                add     hl, de
+                ret
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
 ; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published
