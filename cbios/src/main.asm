@@ -1745,12 +1745,13 @@ chsns_buffer:
 ; Function : One character input (waiting)
 ; Output   : A  - ASCII-code of the input character
 ; Registers: AF
-; A STOP pause (INTFLG 4) ends here.
+; A STOP (INTFLG 4), pressed before the call or while it waits, is forgotten when the key comes.
 
 chget:
                 call    H_CHGE
                 push    hl
                 push    de
+chget_stop:
                 ld      hl,INTFLG
                 ld      a,(hl)
                 sub     4
@@ -1775,7 +1776,7 @@ chget_halt:
                 pop     af
                 call    z,chput_undraw_cursor
                 pop     bc
-                jr      chget_wait
+                jr      chget_stop
 chget_char:
                 ld      d,(hl)          ; HL = (GETPNT); the code waits in D
                 call    key_next        ; F stays that of its cp $18

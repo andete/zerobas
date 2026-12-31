@@ -219,6 +219,7 @@ dos2-check-zb: $(DOS2_ROM) machines
 	python3 probes/dos2/dos2fmt.py --rom $(DOS2_ROM) --machine zerobas_MSX2_EU_DISK
 	python3 evidence/dos2pages_probe.py --check
 	python3 probes/programs/random_msxdos2.py --check
+	python3 probes/programs/random_msxdos2.py --swap --check
 	python3 probes/programs/random_baddos.py --dos2 --check
 	python3 probes/programs/random_baddos.py --dos2 --two --check
 	python3 evidence/dos2verify_probe.py --check
@@ -1134,6 +1135,7 @@ fnram-acceptance: machines
 iscntc-acceptance: machines
 	python3 probes/basic/basic_probe_iscntc.py --gate
 	python3 -u evidence/brkcont_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+	python3 -u evidence/stopwait_probe.py --check
 
 # D-BIOSRUNG (2026-11-12): OUTDLP sends to the printer with TAB expanded to the next
 # multiple of 8 of LPTPOS, as the VG-8020 (openMSX's printer logger as the readout).

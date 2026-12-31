@@ -17,6 +17,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 It does not show the character. [CHSNS](CHSNS.md) looks without waiting.
 
+STOP gives no character. When it is pressed before the call or during the wait, it is forgotten once a key comes: `INTFLG` (`$FC9B`) goes from 4 to 0, and the
+BASIC program is not paused after its `INPUT$` ([stopwait_probe.out](../../evidence/stopwait_probe.out)).
+
 ## Differences from the reference
 
 None: every rule holds on zerobas.

@@ -1,0 +1,1941 @@
+{
+"1": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n\n *** Directory not found\n A>CD\n A:\\\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n\n *** Directory not found\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n\n *** Directory not found\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA B:*.*\n\n Insert disk for drive B:\n and strike a key when ready\n Erase all files (Y/N)?",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n\n *** Directory not found\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA B:*.*\n\n Insert disk for drive B:\n and strike a key when ready\n Erase all files (Y/N)? Y\n A>\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n\n *** Directory not found\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA B:*.*\n\n Insert disk for drive B:\n and strike a key when ready\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>",
+" *** Directory not found\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA B:*.*\n\n Insert disk for drive B:\n and strike a key when ready\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* B:A.TXT\\X\n\n Insert disk for drive A:\n and strike a key when ready\n A.TXT -- Invalid drive\n AB.TXT -- Invalid drive\n AA.DAT -- Invalid drive\n A>",
+" A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA B:*.*\n\n Insert disk for drive B:\n and strike a key when ready\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* B:A.TXT\\X\n\n Insert disk for drive A:\n and strike a key when ready\n A.TXT -- Invalid drive\n AB.TXT -- Invalid drive\n AA.DAT -- Invalid drive\n A>COPY F.TXT + NEWD B:NUL\n\n *** File not found\n A>",
+" *** Directory not found\n A>ERA B:*.*\n\n Insert disk for drive B:\n and strike a key when ready\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* B:A.TXT\\X\n\n Insert disk for drive A:\n and strike a key when ready\n A.TXT -- Invalid drive\n AB.TXT -- Invalid drive\n AA.DAT -- Invalid drive\n A>COPY F.TXT + NEWD B:NUL\n\n *** File not found\n A>COPY NONE\\A + A: B:B.TXT\n\n *** Directory not found\n A>",
+" A>ERA B:*.*\n\n Insert disk for drive B:\n and strike a key when ready\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* B:A.TXT\\X\n\n Insert disk for drive A:\n and strike a key when ready\n A.TXT -- Invalid drive\n AB.TXT -- Invalid drive\n AA.DAT -- Invalid drive\n A>COPY F.TXT + NEWD B:NUL\n\n *** File not found\n A>COPY NONE\\A + A: B:B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>",
+" A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* B:A.TXT\\X\n\n Insert disk for drive A:\n and strike a key when ready\n A.TXT -- Invalid drive\n AB.TXT -- Invalid drive\n AA.DAT -- Invalid drive\n A>COPY F.TXT + NEWD B:NUL\n\n *** File not found\n A>COPY NONE\\A + A: B:B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR B:.. SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Invalid pathname\n A>",
+" A>MOVE A?.* B:A.TXT\\X\n\n Insert disk for drive A:\n and strike a key when ready\n A.TXT -- Invalid drive\n AB.TXT -- Invalid drive\n AA.DAT -- Invalid drive\n A>COPY F.TXT + NEWD B:NUL\n\n *** File not found\n A>COPY NONE\\A + A: B:B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR B:.. SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Invalid pathname\n A>TYPE B:SUB\\S1.TXT /H\n\n *** Directory not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+]
+},
+[
+689,
+true
+],
+[
+713,
+true
+],
+"asked for BAB"
+]
+]
+},
+"2": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>COPY B:NEW.TXT + B:VERYLONGNAME.TXT\n B:NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR \\\\A /H\n\n *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>COPY B:NEW.TXT + B:VERYLONGNAME.TXT\n B:NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" *** Invalid pathname\n A>RMDIR A.TXT\n\n *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>COPY B:NEW.TXT + B:VERYLONGNAME.TXT\n B:NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD A:\n A:\\\n A>",
+" *** Directory not found\n A>TYPE NEWD\n\n *** File not found\n A>COPY B:NEW.TXT + B:VERYLONGNAME.TXT\n B:NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD A:\n A:\\\n A>MOVE SUB B:E.BAT\n\n *** File not found\n A>",
+" A>TYPE NEWD\n\n *** File not found\n A>COPY B:NEW.TXT + B:VERYLONGNAME.TXT\n B:NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD A:\n A:\\\n A>MOVE SUB B:E.BAT\n\n *** File not found\n A>MOVE D.X AA.DAT\n D.X -- Directory not found\n A>",
+" *** File not found\n A>COPY B:NEW.TXT + B:VERYLONGNAME.TXT\n B:NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD A:\n A:\\\n A>MOVE SUB B:E.BAT\n\n *** File not found\n A>MOVE D.X AA.DAT\n D.X -- Directory not found\n A>CD\n A:\\\n A>",
+" B:NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR .\\B.TXT + SUB\\S1.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD A:\n A:\\\n A>MOVE SUB B:E.BAT\n\n *** File not found\n A>MOVE D.X AA.DAT\n D.X -- Directory not found\n A>CD\n A:\\\n A>VERIFY\n VERIFY=OFF\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+689,
+true
+],
+[
+706,
+true
+],
+"asked for BA"
+]
+]
+},
+"3": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL B:A.TXT /H\n\n Insert disk for drive B:\n and strike a key when ready\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL B:A.TXT /H\n\n Insert disk for drive B:\n and strike a key when ready\n A>CONCAT .. + B:C B:NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL B:A.TXT /H\n\n Insert disk for drive B:\n and strike a key when ready\n A>CONCAT .. + B:C B:NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>RENAME NONE\\A B:*\n\n *** Directory not found\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL B:A.TXT /H\n\n Insert disk for drive B:\n and strike a key when ready\n A>CONCAT .. + B:C B:NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>RENAME NONE\\A B:*\n\n *** Directory not found\n A>TYPE SUB\\..\\A.TXT\n\n *** Directory not found\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL B:A.TXT /H\n\n Insert disk for drive B:\n and strike a key when ready\n A>CONCAT .. + B:C B:NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>RENAME NONE\\A B:*\n\n *** Directory not found\n A>TYPE SUB\\..\\A.TXT\n\n *** Directory not found\n A>CHDIR B:B.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n A>CONCAT .. + B:C B:NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>RENAME NONE\\A B:*\n\n *** Directory not found\n A>TYPE SUB\\..\\A.TXT\n\n *** Directory not found\n A>CHDIR B:B.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY NEWD B:A B:B\n\n *** Invalid pathname\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR /P B:A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 707K free\n A>",
+" 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR /P B:A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 707K free\n A>RENAME C D.X\n\n Insert disk for drive A:\n and strike a key when ready\n C -- Duplicate filename\n A>",
+" 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR /P B:A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 707K free\n A>RENAME C D.X\n\n Insert disk for drive A:\n and strike a key when ready\n C -- Duplicate filename\n A>DIR SUB\\*.* /W\n\n *** Directory not found\n A>",
+" A>DIR /P B:A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 707K free\n A>RENAME C D.X\n\n Insert disk for drive A:\n and strike a key when ready\n C -- Duplicate filename\n A>DIR SUB\\*.* /W\n\n *** Directory not found\n A>COPY B:AA.DAT ?.TXT /T\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" Directory of B:\\\n\n 0 bytes in 0 files 707K free\n A>RENAME C D.X\n\n Insert disk for drive A:\n and strike a key when ready\n C -- Duplicate filename\n A>DIR SUB\\*.* /W\n\n *** Directory not found\n A>COPY B:AA.DAT ?.TXT /T\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>MKDIR \\\\A\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+689,
+true
+],
+[
+707,
+true
+],
+"asked for BABABABA"
+]
+]
+},
+"4": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RMDIR F.TXT\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RMDIR F.TXT\n\n *** Directory not found\n A>COPY AA.DAT + SUB\\ B:..\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RMDIR F.TXT\n\n *** Directory not found\n A>COPY AA.DAT + SUB\\ B:..\n\n *** Directory not found\n A>TYPE A B /H\n\n *** Too many parameters\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RMDIR F.TXT\n\n *** Directory not found\n A>COPY AA.DAT + SUB\\ B:..\n\n *** Directory not found\n A>TYPE A B /H\n\n *** Too many parameters\n A>REN AB.TXT\n\n *** Missing parameter\n A>",
+" A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RMDIR F.TXT\n\n *** Directory not found\n A>COPY AA.DAT + SUB\\ B:..\n\n *** Directory not found\n A>TYPE A B /H\n\n *** Too many parameters\n A>REN AB.TXT\n\n *** Missing parameter\n A>ATTRIB +H+R B:F.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" *** Directory not found\n A>COPY AA.DAT + SUB\\ B:..\n\n *** Directory not found\n A>TYPE A B /H\n\n *** Too many parameters\n A>REN AB.TXT\n\n *** Missing parameter\n A>ATTRIB +H+R B:F.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>COPY NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>",
+" *** Directory not found\n A>TYPE A B /H\n\n *** Too many parameters\n A>REN AB.TXT\n\n *** Missing parameter\n A>ATTRIB +H+R B:F.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>COPY NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB SUB\\S1.TXT\n\n *** Missing parameter\n A>",
+" A>ATTRIB +H+R B:F.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>COPY NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB SUB\\S1.TXT\n\n *** Missing parameter\n A>DIR B:E.BAT /W\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>",
+" and strike a key when ready\n\n *** File not found\n A>COPY NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB SUB\\S1.TXT\n\n *** Missing parameter\n A>DIR B:E.BAT /W\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>DIR B:SUB\\NUL /H\n\n *** Directory not found\n A>",
+" A>COPY NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB SUB\\S1.TXT\n\n *** Missing parameter\n A>DIR B:E.BAT /W\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>DIR B:SUB\\NUL /H\n\n *** Directory not found\n A>COPY /H B:F.TXT .\n\n *** File not found\n A>",
+" A>ATTRIB SUB\\S1.TXT\n\n *** Missing parameter\n A>DIR B:E.BAT /W\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>DIR B:SUB\\NUL /H\n\n *** Directory not found\n A>COPY /H B:F.TXT .\n\n *** File not found\n A>RNDIR .. AA.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>",
+" *** File not found\n A>RNDIR .. AA.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+689,
+true
+],
+[
+706,
+true
+],
+"asked for BABA"
+]
+]
+},
+"5": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>SUB\\S1\n\n *** Unrecognized command\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>SUB\\S1\n\n *** Unrecognized command\n A>CHDIR B:D.X\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>SUB\\S1\n\n *** Unrecognized command\n A>CHDIR B:D.X\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DIR B:. /W\n Volume in drive B: has no name\n Directory of B:\\\n\n C\n 9 bytes in 1 file 706K free\n A>",
+" A>CHDIR B:D.X\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DIR B:. /W\n Volume in drive B: has no name\n Directory of B:\\\n\n C\n 9 bytes in 1 file 706K free\n A>DIR A?.*\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 689K free\n A>",
+" A>DIR B:. /W\n Volume in drive B: has no name\n Directory of B:\\\n\n C\n 9 bytes in 1 file 706K free\n A>DIR A?.*\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 689K free\n A>REN B:AB.TXT B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" C\n 9 bytes in 1 file 706K free\n A>DIR A?.*\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 689K free\n A>REN B:AB.TXT B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB +H B:D.X\n\n *** File not found\n A>",
+" and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 689K free\n A>REN B:AB.TXT B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB +H B:D.X\n\n *** File not found\n A>CD SUB\\..\\A.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 689K free\n A>REN B:AB.TXT B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB +H B:D.X\n\n *** File not found\n A>CD SUB\\..\\A.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>",
+" 1K in 3 files 689K free\n A>REN B:AB.TXT B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB +H B:D.X\n\n *** File not found\n A>CD SUB\\..\\A.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>COPY AA.DAT B:NEWD\n\n Insert disk for drive B:\n and strike a key when ready\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB +H B:D.X\n\n *** File not found\n A>CD SUB\\..\\A.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>COPY AA.DAT B:NEWD\n\n Insert disk for drive B:\n and strike a key when ready\n A>ATTRIB +R B:D.X\n\n *** File not found\n A>",
+" *** File not found\n A>ATTRIB +H B:D.X\n\n *** File not found\n A>CD SUB\\..\\A.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>COPY AA.DAT B:NEWD\n\n Insert disk for drive B:\n and strike a key when ready\n A>ATTRIB +R B:D.X\n\n *** File not found\n A>DEL B:SUB\\ /H\n\n *** Directory not found\n A>",
+" *** File not found\n A>CD SUB\\..\\A.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE ..\\A.TXT\n\n *** Directory not found\n A>COPY AA.DAT B:NEWD\n\n Insert disk for drive B:\n and strike a key when ready\n A>ATTRIB +R B:D.X\n\n *** File not found\n A>DEL B:SUB\\ /H\n\n *** Directory not found\n A>COPY B:B.TXT\n\n *** File not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+],
+"B:NEWD       ": [
+1024,
+32,
+"d47b127b"
+]
+},
+[
+689,
+true
+],
+[
+705,
+true
+],
+"asked for BABAB"
+]
+]
+},
+"6": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>DIR NONE\\A + B:A.TXT\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>DIR NONE\\A + B:A.TXT\n\n *** Directory not found\n A>MOVE B:NONE\\A\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>DIR NONE\\A + B:A.TXT\n\n *** Directory not found\n A>MOVE B:NONE\\A\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>RNDIR B:\\\\A AB.TXT\n\n *** Invalid pathname\n A>",
+" A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>DIR NONE\\A + B:A.TXT\n\n *** Directory not found\n A>MOVE B:NONE\\A\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>RNDIR B:\\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CD \\\n A>DIR NONE\\A + B:A.TXT\n\n *** Directory not found\n A>MOVE B:NONE\\A\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>RNDIR B:\\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>",
+" A>CD \\\n A>DIR NONE\\A + B:A.TXT\n\n *** Directory not found\n A>MOVE B:NONE\\A\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>RNDIR B:\\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>RNDIR B:\\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>E x y\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 688K free\n no type\n A>",
+" *** Directory not found\n A>RNDIR B:\\\\A AB.TXT\n\n *** Invalid pathname\n A>ERA NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>E x y\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 688K free\n no type\n A>REN B:?.TXT\n\n *** Missing parameter\n A>",
+" *** Invalid pathname\n A>ERA NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>E x y\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 688K free\n no type\n A>REN B:?.TXT\n\n *** Missing parameter\n A>ERASE NONE\\A\n\n *** Directory not found\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>E x y\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 688K free\n no type\n A>REN B:?.TXT\n\n *** Missing parameter\n A>ERASE NONE\\A\n\n *** Directory not found\n A>ATTRIB +H+R SUB\\..\\A.TXT\n\n *** Directory not found\n A>",
+" and strike a key when ready\n\n *** File not found\n A>ATTRIB +R NEWD\n\n *** File not found\n A>COPY B.TXT NEW.TXT /T\n A>E x y\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 688K free\n no type\n A>REN B:?.TXT\n\n *** Missing parameter\n A>ERASE NONE\\A\n\n *** Directory not found\n A>ATTRIB +H+R SUB\\..\\A.TXT\n\n *** Directory not found\n A>ATTRIB +R B.TXT\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+33,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"NEW     TXT": [
+8,
+32,
+"82f5824f"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+688,
+true
+],
+[
+706,
+true
+],
+"asked for BA"
+]
+]
+},
+"7": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME B:AA.DAT B:A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME B:AA.DAT B:A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>CONCAT B:B.TXT B:VERYLONGNAME.TXT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME B:AA.DAT B:A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>CONCAT B:B.TXT B:VERYLONGNAME.TXT\n\n *** File not found\n A>REN B:AA.DAT\n\n *** Missing parameter\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME B:AA.DAT B:A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>CONCAT B:B.TXT B:VERYLONGNAME.TXT\n\n *** File not found\n A>REN B:AA.DAT\n\n *** Missing parameter\n A>CD B:\\\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>RENAME B:AA.DAT B:A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>CONCAT B:B.TXT B:VERYLONGNAME.TXT\n\n *** File not found\n A>REN B:AA.DAT\n\n *** Missing parameter\n A>CD B:\\\n A>DIR B:?UL.TXT + SUB\\S1.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>CONCAT B:B.TXT B:VERYLONGNAME.TXT\n\n *** File not found\n A>REN B:AA.DAT\n\n *** Missing parameter\n A>CD B:\\\n A>DIR B:?UL.TXT + SUB\\S1.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>",
+" A>CONCAT B:B.TXT B:VERYLONGNAME.TXT\n\n *** File not found\n A>REN B:AA.DAT\n\n *** Missing parameter\n A>CD B:\\\n A>DIR B:?UL.TXT + SUB\\S1.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>ATTRIB -R B:C\n\n Insert disk for drive B:\n and strike a key when ready\n A>",
+" A>DIR B:?UL.TXT + SUB\\S1.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>ATTRIB -R B:C\n\n Insert disk for drive B:\n and strike a key when ready\n A>COPY *\n\n Insert disk for drive A:\n and strike a key when ready\n C -- File cannot be copied onto itsel\n f\n 0 files copied\n A>",
+" and strike a key when ready\n\n *** Directory not found\n A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>ATTRIB -R B:C\n\n Insert disk for drive B:\n and strike a key when ready\n A>COPY *\n\n Insert disk for drive A:\n and strike a key when ready\n C -- File cannot be copied onto itsel\n f\n 0 files copied\n A>COPY B:SUB\\S2.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" A>CD SUB\\S1.TXT\n\n *** Directory not found\n A>ATTRIB -R B:C\n\n Insert disk for drive B:\n and strike a key when ready\n A>COPY *\n\n Insert disk for drive A:\n and strike a key when ready\n C -- File cannot be copied onto itsel\n f\n 0 files copied\n A>COPY B:SUB\\S2.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB B:SUB\\DEEP\\X.Y\n\n *** Missing parameter\n A>",
+" A>ATTRIB -R B:C\n\n Insert disk for drive B:\n and strike a key when ready\n A>COPY *\n\n Insert disk for drive A:\n and strike a key when ready\n C -- File cannot be copied onto itsel\n f\n 0 files copied\n A>COPY B:SUB\\S2.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB B:SUB\\DEEP\\X.Y\n\n *** Missing parameter\n A>TYPE * + \"A.TXT\"\n\n *** Missing parameter\n A>",
+" f\n 0 files copied\n A>COPY B:SUB\\S2.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB B:SUB\\DEEP\\X.Y\n\n *** Missing parameter\n A>TYPE * + \"A.TXT\"\n\n *** Missing parameter\n A>DIR LONG.DAT + NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 689K free\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+689,
+true
+],
+[
+706,
+true
+],
+"asked for BABABA"
+]
+]
+},
+"8": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n\n *** File not found\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 689K free\n A>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n\n *** File not found\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 689K free\n A>CONCAT B:B.TXT + A.TXT\\X NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATTRIB +H+R \\SUB\n\n *** File not found\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 689K free\n A>CONCAT B:B.TXT + A.TXT\\X NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR B:NONE\\A /W\n\n *** Directory not found\n A>",
+" *** File not found\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 689K free\n A>CONCAT B:B.TXT + A.TXT\\X NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR B:NONE\\A /W\n\n *** Directory not found\n A>CD *\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>",
+" *** File not found\n A>DIR /P LONG.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 689K free\n A>CONCAT B:B.TXT + A.TXT\\X NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR B:NONE\\A /W\n\n *** Directory not found\n A>CD *\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>ERASE B.TXT\n A>",
+" Directory of A:\\\n\n LONG DAT 1960\n 1K in 1 file 689K free\n A>CONCAT B:B.TXT + A.TXT\\X NEW.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR B:NONE\\A /W\n\n *** Directory not found\n A>CD *\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>ERASE B.TXT\n A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR B:NONE\\A /W\n\n *** Directory not found\n A>CD *\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>ERASE B.TXT\n A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>ATDIR -H B:\\SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" *** Directory not found\n A>CD *\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Invalid pathname\n A>ERASE B.TXT\n A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>ATDIR -H B:\\SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DIR /P B:?UL.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>",
+" *** Invalid pathname\n A>ERASE B.TXT\n A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>ATDIR -H B:\\SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DIR /P B:?UL.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>MKDIR .\\B.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" A>MVDIR NEWD E.BAT\n\n *** Directory not found\n A>ATDIR -H B:\\SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DIR /P B:?UL.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>MKDIR .\\B.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CHDIR LONG.DAT\n\n *** Directory not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+690,
+true
+],
+[
+706,
+true
+],
+"asked for BABA"
+]
+]
+},
+"9": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR B.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n B TXT 8\n 8 bytes in 1 file 689K free\n A>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR B.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n B TXT 8\n 8 bytes in 1 file 689K free\n A>DIR B:A.TXT /W\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n A .TXT\n 15 bytes in 1 file 706K free\n A>",
+" A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR B.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n B TXT 8\n 8 bytes in 1 file 689K free\n A>DIR B:A.TXT /W\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n A .TXT\n 15 bytes in 1 file 706K free\n A>RNDIR SUB\\NUL SUB\\S2.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" A>DIR B:A.TXT /W\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n A .TXT\n 15 bytes in 1 file 706K free\n A>RNDIR SUB\\NUL SUB\\S2.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DIR B:F.TXT /W\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>",
+" A .TXT\n 15 bytes in 1 file 706K free\n A>RNDIR SUB\\NUL SUB\\S2.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DIR B:F.TXT /W\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>DIR NONE\\A /W\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" A .TXT\n 15 bytes in 1 file 706K free\n A>RNDIR SUB\\NUL SUB\\S2.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DIR B:F.TXT /W\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>DIR NONE\\A /W\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>MD NEW.TXT\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DIR B:F.TXT /W\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>DIR NONE\\A /W\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>MD NEW.TXT\n A>ATTRIB B:NEWD\n\n *** Missing parameter\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>DIR NONE\\A /W\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>MD NEW.TXT\n A>ATTRIB B:NEWD\n\n *** Missing parameter\n A>CD B:E.BAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>DIR NONE\\A /W\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>MD NEW.TXT\n A>ATTRIB B:NEWD\n\n *** Missing parameter\n A>CD B:E.BAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY /H B:B.TXT B:NEWD\n\n *** File not found\n A>",
+" A>DIR NONE\\A /W\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>MD NEW.TXT\n A>ATTRIB B:NEWD\n\n *** Missing parameter\n A>CD B:E.BAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY /H B:B.TXT B:NEWD\n\n *** File not found\n A>CD \\\n\n Insert disk for drive A:\n and strike a key when ready\n A>",
+" and strike a key when ready\n\n *** Directory not found\n A>MD NEW.TXT\n A>ATTRIB B:NEWD\n\n *** Missing parameter\n A>CD B:E.BAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY /H B:B.TXT B:NEWD\n\n *** File not found\n A>CD \\\n\n Insert disk for drive A:\n and strike a key when ready\n A>DEL SUB\\DEEP\\X.Y\n\n *** Directory not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"NEW     TXT": [
+0,
+16,
+""
+],
+"NEW     TXT/.          ": [
+0,
+16,
+""
+],
+"NEW     TXT/..         ": [
+0,
+16,
+""
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+688,
+true
+],
+[
+706,
+true
+],
+"asked for BABABA"
+]
+]
+},
+"10": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ERASE SUB\\DEEP\\X.Y\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ERASE SUB\\DEEP\\X.Y\n\n *** Directory not found\n A>MD E.BAT\n\n *** File exists\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ERASE SUB\\DEEP\\X.Y\n\n *** Directory not found\n A>MD E.BAT\n\n *** File exists\n A>ATTRIB +R B:SUB\\DEEP\\X.Y\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ERASE SUB\\DEEP\\X.Y\n\n *** Directory not found\n A>MD E.BAT\n\n *** File exists\n A>ATTRIB +R B:SUB\\DEEP\\X.Y\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY B:VERYLONGNAME.TXT A B\n\n *** Invalid pathname\n A>",
+" A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ERASE SUB\\DEEP\\X.Y\n\n *** Directory not found\n A>MD E.BAT\n\n *** File exists\n A>ATTRIB +R B:SUB\\DEEP\\X.Y\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY B:VERYLONGNAME.TXT A B\n\n *** Invalid pathname\n A>RNDIR B:E.BAT B:B.TXT\n\n *** Directory not found\n A>",
+" A>ERASE SUB\\DEEP\\X.Y\n\n *** Directory not found\n A>MD E.BAT\n\n *** File exists\n A>ATTRIB +R B:SUB\\DEEP\\X.Y\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY B:VERYLONGNAME.TXT A B\n\n *** Invalid pathname\n A>RNDIR B:E.BAT B:B.TXT\n\n *** Directory not found\n A>RENAME AA.DAT B:SUB\\S2.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n AA.DAT -- Invalid filename\n A>",
+" and strike a key when ready\n\n *** Directory not found\n A>COPY B:VERYLONGNAME.TXT A B\n\n *** Invalid pathname\n A>RNDIR B:E.BAT B:B.TXT\n\n *** Directory not found\n A>RENAME AA.DAT B:SUB\\S2.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n AA.DAT -- Invalid filename\n A>DIR /P B:C\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n C 9\n 9 bytes in 1 file 706K free\n A>",
+" A>RNDIR B:E.BAT B:B.TXT\n\n *** Directory not found\n A>RENAME AA.DAT B:SUB\\S2.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n AA.DAT -- Invalid filename\n A>DIR /P B:C\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n C 9\n 9 bytes in 1 file 706K free\n A>ERA ?UL.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>",
+" C 9\n 9 bytes in 1 file 706K free\n A>ERA ?UL.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>",
+" A>ERA ?UL.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>ECHO hi\n hi\n A>",
+" A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>ECHO hi\n hi\n A>TYPE B:B.TXT + A:\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+689,
+true
+],
+[
+706,
+true
+],
+"asked for BABAB"
+]
+]
+},
+"11": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY . + SUB\\DEEP\\X.Y B:E.BAT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY . + SUB\\DEEP\\X.Y B:E.BAT\n\n *** File not found\n A>COPY AB.TXT SUB\\DEEP\\X.Y /T\n AB.TXT -- Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY . + SUB\\DEEP\\X.Y B:E.BAT\n\n *** File not found\n A>COPY AB.TXT SUB\\DEEP\\X.Y /T\n AB.TXT -- Directory not found\n A>CD ..\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY . + SUB\\DEEP\\X.Y B:E.BAT\n\n *** File not found\n A>COPY AB.TXT SUB\\DEEP\\X.Y /T\n AB.TXT -- Directory not found\n A>CD ..\n\n *** Directory not found\n A>COPY \\\\A ?.TXT /T\n\n *** Invalid pathname\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY . + SUB\\DEEP\\X.Y B:E.BAT\n\n *** File not found\n A>COPY AB.TXT SUB\\DEEP\\X.Y /T\n AB.TXT -- Directory not found\n A>CD ..\n\n *** Directory not found\n A>COPY \\\\A ?.TXT /T\n\n *** Invalid pathname\n A>TYPE /B E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY . + SUB\\DEEP\\X.Y B:E.BAT\n\n *** File not found\n A>COPY AB.TXT SUB\\DEEP\\X.Y /T\n AB.TXT -- Directory not found\n A>CD ..\n\n *** Directory not found\n A>COPY \\\\A ?.TXT /T\n\n *** Invalid pathname\n A>TYPE /B E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>MOVE B:B.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" A>CD ..\n\n *** Directory not found\n A>COPY \\\\A ?.TXT /T\n\n *** Invalid pathname\n A>TYPE /B E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>MOVE B:B.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR -H AA.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" *** Invalid pathname\n A>TYPE /B E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>MOVE B:B.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR -H AA.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DIR VERYLONGNAME.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 689K free\n A>",
+" DIR %1*.TXT\n TYPE C\n\n A>MOVE B:B.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR -H AA.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DIR VERYLONGNAME.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 689K free\n A>CHDIR SUB\\S2.DAT\n\n *** Directory not found\n A>",
+" A>MOVE B:B.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR -H AA.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DIR VERYLONGNAME.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 689K free\n A>CHDIR SUB\\S2.DAT\n\n *** Directory not found\n A>COPY SUB SUB\\S1.TXT\n\n *** File not found\n A>",
+" *** File not found\n A>ATDIR -H AA.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DIR VERYLONGNAME.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 689K free\n A>CHDIR SUB\\S2.DAT\n\n *** Directory not found\n A>COPY SUB SUB\\S1.TXT\n\n *** File not found\n A>RENAME B:LONG.DAT \\\\A\n\n Insert disk for drive B:\n and strike a key when ready\n LONG.DAT -- Invalid filename\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DIR VERYLONGNAME.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 689K free\n A>CHDIR SUB\\S2.DAT\n\n *** Directory not found\n A>COPY SUB SUB\\S1.TXT\n\n *** File not found\n A>RENAME B:LONG.DAT \\\\A\n\n Insert disk for drive B:\n and strike a key when ready\n LONG.DAT -- Invalid filename\n A>DEL B:AA.DAT\n\n *** File not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+689,
+true
+],
+[
+706,
+true
+],
+"asked for BAB"
+]
+]
+},
+"12": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY B:SUB\\NUL B:AA.DAT /T\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY B:SUB\\NUL B:AA.DAT /T\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY /H B:NEWD A.TXT\n\n *** File not found\n A>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY B:SUB\\NUL B:AA.DAT /T\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY /H B:NEWD A.TXT\n\n *** File not found\n A>DIR B:C /H\n Volume in drive B: has no name\n Directory of B:\\\n\n C 9\n 9 bytes in 1 file 706K free\n A>",
+" A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY B:SUB\\NUL B:AA.DAT /T\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY /H B:NEWD A.TXT\n\n *** File not found\n A>DIR B:C /H\n Volume in drive B: has no name\n Directory of B:\\\n\n C 9\n 9 bytes in 1 file 706K free\n A>COPY B:NEWD B:SUB\\..\\A.TXT\n\n *** File not found\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY /H B:NEWD A.TXT\n\n *** File not found\n A>DIR B:C /H\n Volume in drive B: has no name\n Directory of B:\\\n\n C 9\n 9 bytes in 1 file 706K free\n A>COPY B:NEWD B:SUB\\..\\A.TXT\n\n *** File not found\n A>ATDIR +H SUB\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" *** File not found\n A>DIR B:C /H\n Volume in drive B: has no name\n Directory of B:\\\n\n C 9\n 9 bytes in 1 file 706K free\n A>COPY B:NEWD B:SUB\\..\\A.TXT\n\n *** File not found\n A>ATDIR +H SUB\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>RENAME B:NONE\\A SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" 9 bytes in 1 file 706K free\n A>COPY B:NEWD B:SUB\\..\\A.TXT\n\n *** File not found\n A>ATDIR +H SUB\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>RENAME B:NONE\\A SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY SUB\\S1.TXT + SUB\\S1.TXT ..\\A.T\n XT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>RENAME B:NONE\\A SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY SUB\\S1.TXT + SUB\\S1.TXT ..\\A.T\n XT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DEL B:A.TXT\\X\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" *** Directory not found\n A>COPY SUB\\S1.TXT + SUB\\S1.TXT ..\\A.T\n XT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DEL B:A.TXT\\X\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DIR B.TXT + B:NUL\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n B TXT 8\n 8 bytes in 1 file 689K free\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DEL B:A.TXT\\X\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DIR B.TXT + B:NUL\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n B TXT 8\n 8 bytes in 1 file 689K free\n A>CD NEW.TXT\n\n *** Directory not found\n A>",
+" and strike a key when ready\n\n *** Directory not found\n A>DEL B:A.TXT\\X\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DIR B.TXT + B:NUL\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n B TXT 8\n 8 bytes in 1 file 689K free\n A>CD NEW.TXT\n\n *** Directory not found\n A>CD\n A:\\\n A>",
+" and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n B TXT 8\n 8 bytes in 1 file 689K free\n A>CD NEW.TXT\n\n *** Directory not found\n A>CD\n A:\\\n A>DIR D.X + B:E.BAT\n Volume in drive A: has no name\n Directory of A:\\\n\n D X 5\n\n Insert disk for drive B:\n and strike a key when ready\n 5 bytes in 1 file\n Insert disk for drive A:\n and strike a key when ready\n 689K free\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+689,
+true
+],
+[
+706,
+true
+],
+"asked for BABABABA"
+]
+]
+},
+"13": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P AB.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n AB TXT 0\n 0 bytes in 1 file 689K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P AB.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n AB TXT 0\n 0 bytes in 1 file 689K free\n A>COPY D.X B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P AB.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n AB TXT 0\n 0 bytes in 1 file 689K free\n A>COPY D.X B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n A>COPY /H B:NEWD ..\\A.TXT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P AB.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n AB TXT 0\n 0 bytes in 1 file 689K free\n A>COPY D.X B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n A>COPY /H B:NEWD ..\\A.TXT\n\n *** File not found\n A>ATTRIB +R B:\\\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P AB.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n AB TXT 0\n 0 bytes in 1 file 689K free\n A>COPY D.X B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n A>COPY /H B:NEWD ..\\A.TXT\n\n *** File not found\n A>ATTRIB +R B:\\\n A>ECHO hi\n hi\n A>",
+" A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P AB.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n AB TXT 0\n 0 bytes in 1 file 689K free\n A>COPY D.X B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n A>COPY /H B:NEWD ..\\A.TXT\n\n *** File not found\n A>ATTRIB +R B:\\\n A>ECHO hi\n hi\n A>DIR /P B:..\\A.TXT\n\n *** Directory not found\n A>",
+" Directory of A:\\\n\n AB TXT 0\n 0 bytes in 1 file 689K free\n A>COPY D.X B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n A>COPY /H B:NEWD ..\\A.TXT\n\n *** File not found\n A>ATTRIB +R B:\\\n A>ECHO hi\n hi\n A>DIR /P B:..\\A.TXT\n\n *** Directory not found\n A>CHDIR NONE\\A\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n A>COPY /H B:NEWD ..\\A.TXT\n\n *** File not found\n A>ATTRIB +R B:\\\n A>ECHO hi\n hi\n A>DIR /P B:..\\A.TXT\n\n *** Directory not found\n A>CHDIR NONE\\A\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>MVDIR B:B.TXT B:B.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>MVDIR B:B.TXT B:B.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE E.BAT + D.X\n\n Insert disk for drive A:\n and strike a key when ready\n E.BAT\n -----\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n D.X\n ---\n x\n A>",
+" *** Directory not found\n A>MVDIR B:B.TXT B:B.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE E.BAT + D.X\n\n Insert disk for drive A:\n and strike a key when ready\n E.BAT\n -----\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n D.X\n ---\n x\n A>DEL A B:B\n\n *** Too many parameters\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE E.BAT + D.X\n\n Insert disk for drive A:\n and strike a key when ready\n E.BAT\n -----\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n D.X\n ---\n x\n A>DEL A B:B\n\n *** Too many parameters\n A>MKDIR AA.DAT\n\n *** File exists\n A>",
+" *** Directory not found\n A>TYPE E.BAT + D.X\n\n Insert disk for drive A:\n and strike a key when ready\n E.BAT\n -----\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n D.X\n ---\n x\n A>DEL A B:B\n\n *** Too many parameters\n A>MKDIR AA.DAT\n\n *** File exists\n A>DIR A B:B + B:SUB\\..\n\n *** Too many parameters\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+33,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+33,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+33,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+33,
+"bdfeae03"
+],
+"B:SUB        ": [
+5,
+33,
+"271c8d85"
+]
+},
+[
+689,
+true
+],
+[
+705,
+true
+],
+"asked for BABA"
+]
+]
+},
+"14": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY SUB\\DEEP\\X.Y B:B.TXT\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY SUB\\DEEP\\X.Y B:B.TXT\n\n *** Directory not found\n A>MOVE B:A.TXT C\n\n Insert disk for drive B:\n and strike a key when ready\n A.TXT -- Directory not found\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY SUB\\DEEP\\X.Y B:B.TXT\n\n *** Directory not found\n A>MOVE B:A.TXT C\n\n Insert disk for drive B:\n and strike a key when ready\n A.TXT -- Directory not found\n A>DIR NEW.TXT + B:B.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n\n Insert disk for drive B:\n and strike a key when ready\n 0 bytes in 0 files\n Insert disk for drive A:\n and strike a key when ready\n 689K free\n A>",
+" *** Directory not found\n A>MOVE B:A.TXT C\n\n Insert disk for drive B:\n and strike a key when ready\n A.TXT -- Directory not found\n A>DIR NEW.TXT + B:B.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n\n Insert disk for drive B:\n and strike a key when ready\n 0 bytes in 0 files\n Insert disk for drive A:\n and strike a key when ready\n 689K free\n A>RD A B:B\n\n *** Too many parameters\n A>",
+" and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n\n Insert disk for drive B:\n and strike a key when ready\n 0 bytes in 0 files\n Insert disk for drive A:\n and strike a key when ready\n 689K free\n A>RD A B:B\n\n *** Too many parameters\n A>DIR /P B:LONG.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 3003\n 2K in 1 file 706K free\n A>",
+" and strike a key when ready\n 0 bytes in 0 files\n Insert disk for drive A:\n and strike a key when ready\n 689K free\n A>RD A B:B\n\n *** Too many parameters\n A>DIR /P B:LONG.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 3003\n 2K in 1 file 706K free\n A>RMDIR NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n 689K free\n A>RD A B:B\n\n *** Too many parameters\n A>DIR /P B:LONG.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 3003\n 2K in 1 file 706K free\n A>RMDIR NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD\n A:\\\n A>",
+" A>RD A B:B\n\n *** Too many parameters\n A>DIR /P B:LONG.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 3003\n 2K in 1 file 706K free\n A>RMDIR NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD\n A:\\\n A>ATDIR +H AB.TXT\n\n *** Directory not found\n A>",
+" A>DIR /P B:LONG.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 3003\n 2K in 1 file 706K free\n A>RMDIR NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD\n A:\\\n A>ATDIR +H AB.TXT\n\n *** Directory not found\n A>COPY SUB B:C\n\n *** File not found\n A>",
+" and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 3003\n 2K in 1 file 706K free\n A>RMDIR NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD\n A:\\\n A>ATDIR +H AB.TXT\n\n *** Directory not found\n A>COPY SUB B:C\n\n *** File not found\n A>TYPE /B SUB\n\n *** File not found\n A>",
+" LONG DAT 3003\n 2K in 1 file 706K free\n A>RMDIR NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD\n A:\\\n A>ATDIR +H AB.TXT\n\n *** Directory not found\n A>COPY SUB B:C\n\n *** File not found\n A>TYPE /B SUB\n\n *** File not found\n A>ERASE B:*.*\n\n Insert disk for drive B:\n and strike a key when ready\n Erase all files (Y/N)?",
+" A>RMDIR NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD\n A:\\\n A>ATDIR +H AB.TXT\n\n *** Directory not found\n A>COPY SUB B:C\n\n *** File not found\n A>TYPE /B SUB\n\n *** File not found\n A>ERASE B:*.*\n\n Insert disk for drive B:\n and strike a key when ready\n Erase all files (Y/N)? N\n A>\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+689,
+true
+],
+[
+706,
+true
+],
+"asked for BABABAB"
+]
+]
+},
+"15": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>REN AB.TXT\n\n *** Missing parameter\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>REN AB.TXT\n\n *** Missing parameter\n A>TYPE B:SUB\\DEEP\\X.Y\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>REN AB.TXT\n\n *** Missing parameter\n A>TYPE B:SUB\\DEEP\\X.Y\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB -R B:LONG.DAT\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>REN AB.TXT\n\n *** Missing parameter\n A>TYPE B:SUB\\DEEP\\X.Y\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB -R B:LONG.DAT\n A>ERASE SUB\\DEEP\\X.Y\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB -R B:LONG.DAT\n A>ERASE SUB\\DEEP\\X.Y\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>DIR F.TXT + B:B.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n\n Insert disk for drive B:\n and strike a key when ready\n 0 bytes in 0 files\n Insert disk for drive A:\n and strike a key when ready\n 689K free\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n 0 bytes in 0 files\n Insert disk for drive A:\n and strike a key when ready\n 689K free\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>",
+" and strike a key when ready\n 0 bytes in 0 files\n Insert disk for drive A:\n and strike a key when ready\n 689K free\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>MVDIR A: B:F.TXT\n\n *** Directory not found\n A>",
+" D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>MVDIR A: B:F.TXT\n\n *** Directory not found\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>",
+" AA DAT 1024\n 17K in 10 files 689K free\n A>MVDIR A: B:F.TXT\n\n *** Directory not found\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>MOVE NEW.TXT B:NEWD\n\n *** File not found\n A>",
+" *** Directory not found\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>MOVE NEW.TXT B:NEWD\n\n *** File not found\n A>CHDIR *\n\n *** Invalid pathname\n A>",
+" Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>MOVE NEW.TXT B:NEWD\n\n *** File not found\n A>CHDIR *\n\n *** Invalid pathname\n A>RD E.BAT\n\n *** Directory not found\n A>",
+" MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>MOVE NEW.TXT B:NEWD\n\n *** File not found\n A>CHDIR *\n\n *** Invalid pathname\n A>RD E.BAT\n\n *** Directory not found\n A>REN VERYLONGNAME.TXT F.TXT\n\n *** File not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+689,
+true
+],
+[
+706,
+true
+],
+"asked for BABA"
+]
+]
+},
+"16": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY AA.DAT .\\B.TXT\n AA.DAT -- Directory not found\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY AA.DAT .\\B.TXT\n AA.DAT -- Directory not found\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n\n *** Directory not found\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n\n *** Directory not found\n A>VERIFY\n VERIFY=OFF\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n\n *** Directory not found\n A>VERIFY\n VERIFY=OFF\n A>ATTRIB +H+R B:D.X\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n\n *** Directory not found\n A>VERIFY\n VERIFY=OFF\n A>ATTRIB +H+R B:D.X\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR +H NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n\n *** Directory not found\n A>VERIFY\n VERIFY=OFF\n A>ATTRIB +H+R B:D.X\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR +H NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB B:SUB\\S2.DAT\n\n *** Missing parameter\n A>",
+" A>VERIFY\n VERIFY=OFF\n A>ATTRIB +H+R B:D.X\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR +H NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB B:SUB\\S2.DAT\n\n *** Missing parameter\n A>ATTRIB +R B:SUB\\DEEP\\X.Y\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR +H NEW.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB B:SUB\\S2.DAT\n\n *** Missing parameter\n A>ATTRIB +R B:SUB\\DEEP\\X.Y\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DEL D.X\n\n Insert disk for drive A:\n and strike a key when ready\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB B:SUB\\S2.DAT\n\n *** Missing parameter\n A>ATTRIB +R B:SUB\\DEEP\\X.Y\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DEL D.X\n\n Insert disk for drive A:\n and strike a key when ready\n A>TYPE /B B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" *** Directory not found\n A>ATTRIB B:SUB\\S2.DAT\n\n *** Missing parameter\n A>ATTRIB +R B:SUB\\DEEP\\X.Y\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DEL D.X\n\n Insert disk for drive A:\n and strike a key when ready\n A>TYPE /B B:SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>COPY /H B:AA.DAT B:NEWD\n\n *** File not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+690,
+true
+],
+[
+706,
+true
+],
+"asked for BABAB"
+]
+]
+},
+"17": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL *\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL *\n A>Y\n\n *** Unrecognized command\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL *\n A>Y\n\n *** Unrecognized command\n A>TYPE B:SUB\\S1.TXT + A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL *\n A>Y\n\n *** Unrecognized command\n A>TYPE B:SUB\\S1.TXT + A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE /B .\\B.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL *\n A>Y\n\n *** Unrecognized command\n A>TYPE B:SUB\\S1.TXT + A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE /B .\\B.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD\n A:\\\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DEL *\n A>Y\n\n *** Unrecognized command\n A>TYPE B:SUB\\S1.TXT + A.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE /B .\\B.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD\n A:\\\n A>ERA B:*.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>TYPE /B .\\B.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD\n A:\\\n A>ERA B:*.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n A>N\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Unrecognized command\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n\n *** Directory not found\n A>CD\n A:\\\n A>ERA B:*.TXT\n\n Insert disk for drive B:\n and strike a key when ready\n A>N\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Unrecognized command\n A>DIR B:SUB\\.. + B:A?.*\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n A>N\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Unrecognized command\n A>DIR B:SUB\\.. + B:A?.*\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DIR /P AB.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n AB TXT 0\n 0 bytes in 1 file 690K free\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n\n *** Unrecognized command\n A>DIR B:SUB\\.. + B:A?.*\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DIR /P AB.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n AB TXT 0\n 0 bytes in 1 file 690K free\n A>ATDIR -H *.TXT\n\n *** Directory not found\n A>",
+" *** Unrecognized command\n A>DIR B:SUB\\.. + B:A?.*\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>DIR /P AB.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n AB TXT 0\n 0 bytes in 1 file 690K free\n A>ATDIR -H *.TXT\n\n *** Directory not found\n A>ATDIR +H B.TXT\n\n *** Directory not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+690,
+true
+],
+[
+709,
+true
+],
+"asked for BABABA"
+]
+]
+},
+"18": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATDIR -H B:*\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATDIR -H B:*\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB +R B:B.TXT\n\n *** File not found\n A>",
+" A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATDIR -H B:*\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB +R B:B.TXT\n\n *** File not found\n A>DIR F.TXT + SUB\\S1.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n\n *** Directory not found\n A>",
+" A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>ATDIR -H B:*\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB +R B:B.TXT\n\n *** File not found\n A>DIR F.TXT + SUB\\S1.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n\n *** Directory not found\n A>MVDIR SUB\\S1.TXT B:F.TXT\n\n *** Directory not found\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB +R B:B.TXT\n\n *** File not found\n A>DIR F.TXT + SUB\\S1.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n\n *** Directory not found\n A>MVDIR SUB\\S1.TXT B:F.TXT\n\n *** Directory not found\n A>REN B:NEWD\n\n *** Missing parameter\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>ATTRIB +R B:B.TXT\n\n *** File not found\n A>DIR F.TXT + SUB\\S1.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n\n *** Directory not found\n A>MVDIR SUB\\S1.TXT B:F.TXT\n\n *** Directory not found\n A>REN B:NEWD\n\n *** Missing parameter\n A>ATTRIB +R E.BAT\n A>",
+" *** Directory not found\n A>ATTRIB +R B:B.TXT\n\n *** File not found\n A>DIR F.TXT + SUB\\S1.TXT\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n\n *** Directory not found\n A>MVDIR SUB\\S1.TXT B:F.TXT\n\n *** Directory not found\n A>REN B:NEWD\n\n *** Missing parameter\n A>ATTRIB +R E.BAT\n A>DIR NONE\\A + B:SUB\\\n\n *** Directory not found\n A>",
+" Volume in drive A: has no name\n Directory of A:\\\n\n\n *** Directory not found\n A>MVDIR SUB\\S1.TXT B:F.TXT\n\n *** Directory not found\n A>REN B:NEWD\n\n *** Missing parameter\n A>ATTRIB +R E.BAT\n A>DIR NONE\\A + B:SUB\\\n\n *** Directory not found\n A>DIR B:AA.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>",
+" A>REN B:NEWD\n\n *** Missing parameter\n A>ATTRIB +R E.BAT\n A>DIR NONE\\A + B:SUB\\\n\n *** Directory not found\n A>DIR B:AA.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 706K free\n A>DIR NEW.TXT /W\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 689K free\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+33,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+689,
+true
+],
+[
+706,
+true
+],
+"asked for BABA"
+]
+]
+},
+"19": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>MOVE B:A B\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>DIR\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>",
+" *** File not found\n A>DIR\n\n Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>RENAME F.TXT ?.TXT\n\n *** File not found\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>RENAME F.TXT ?.TXT\n\n *** File not found\n A>TYPE VERYLONGNAME.TXT /H\n\n *** File not found\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>RENAME F.TXT ?.TXT\n\n *** File not found\n A>TYPE VERYLONGNAME.TXT /H\n\n *** File not found\n A>ATTRIB +R AB.TXT\n A>",
+" COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>RENAME F.TXT ?.TXT\n\n *** File not found\n A>TYPE VERYLONGNAME.TXT /H\n\n *** File not found\n A>ATTRIB +R AB.TXT\n A>ERA B:\\SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" AB TXT 0\n E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>RENAME F.TXT ?.TXT\n\n *** File not found\n A>TYPE VERYLONGNAME.TXT /H\n\n *** File not found\n A>ATTRIB +R AB.TXT\n A>ERA B:\\SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>N\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Unrecognized command\n A>",
+" E BAT 38\n AA DAT 1024\n 17K in 10 files 689K free\n A>RENAME F.TXT ?.TXT\n\n *** File not found\n A>TYPE VERYLONGNAME.TXT /H\n\n *** File not found\n A>ATTRIB +R AB.TXT\n A>ERA B:\\SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>N\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Unrecognized command\n A>ATTRIB +H A*.*\n A>",
+" AA DAT 1024\n 17K in 10 files 689K free\n A>RENAME F.TXT ?.TXT\n\n *** File not found\n A>TYPE VERYLONGNAME.TXT /H\n\n *** File not found\n A>ATTRIB +R AB.TXT\n A>ERA B:\\SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>N\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Unrecognized command\n A>ATTRIB +H A*.*\n A>CD \\\n A>",
+" *** File not found\n A>ATTRIB +R AB.TXT\n A>ERA B:\\SUB\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>N\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Unrecognized command\n A>ATTRIB +H A*.*\n A>CD \\\n A>MVDIR B:A.TXT \"A.TXT\"\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" and strike a key when ready\n\n *** File not found\n A>N\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** Unrecognized command\n A>ATTRIB +H A*.*\n A>CD \\\n A>MVDIR B:A.TXT \"A.TXT\"\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>COPY NEWD\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+34,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+35,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+34,
+"d47b127b"
+],
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+689,
+true
+],
+[
+706,
+true
+],
+"asked for BABABA"
+]
+]
+},
+"20": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CONCAT B:?UL.TXT NEWD\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CONCAT B:?UL.TXT NEWD\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ERA A:\n\n Insert disk for drive A:\n and strike a key when ready\n Erase all files (Y/N)?",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CONCAT B:?UL.TXT NEWD\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ERA A:\n\n Insert disk for drive A:\n and strike a key when ready\n Erase all files (Y/N)? Y\n A>\n A>",
+" A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CONCAT B:?UL.TXT NEWD\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ERA A:\n\n Insert disk for drive A:\n and strike a key when ready\n Erase all files (Y/N)? Y\n A>\n A>ATTRIB +H+R B:SUB\\NUL\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>",
+" A>COPY B.TXT SUB\\DEEP\\X.Y\n A>CONCAT B:?UL.TXT NEWD\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ERA A:\n\n Insert disk for drive A:\n and strike a key when ready\n Erase all files (Y/N)? Y\n A>\n A>ATTRIB +H+R B:SUB\\NUL\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>CD A:\\\n\n Insert disk for drive A:\n and strike a key when ready\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ERA A:\n\n Insert disk for drive A:\n and strike a key when ready\n Erase all files (Y/N)? Y\n A>\n A>ATTRIB +H+R B:SUB\\NUL\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>CD A:\\\n\n Insert disk for drive A:\n and strike a key when ready\n A>ECHO hi\n hi\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n Erase all files (Y/N)? Y\n A>\n A>ATTRIB +H+R B:SUB\\NUL\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>CD A:\\\n\n Insert disk for drive A:\n and strike a key when ready\n A>ECHO hi\n hi\n A>REN B:E.BAT SUB\\S2.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>",
+" Erase all files (Y/N)? Y\n A>\n A>ATTRIB +H+R B:SUB\\NUL\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>CD A:\\\n\n Insert disk for drive A:\n and strike a key when ready\n A>ECHO hi\n hi\n A>REN B:E.BAT SUB\\S2.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR -H B:A.TXT\n\n *** Directory not found\n A>",
+" Insert disk for drive B:\n and strike a key when ready\n\n *** Directory not found\n A>CD A:\\\n\n Insert disk for drive A:\n and strike a key when ready\n A>ECHO hi\n hi\n A>REN B:E.BAT SUB\\S2.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR -H B:A.TXT\n\n *** Directory not found\n A>CD B:SUB\\*.*\n\n *** Directory not found\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n A>ECHO hi\n hi\n A>REN B:E.BAT SUB\\S2.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR -H B:A.TXT\n\n *** Directory not found\n A>CD B:SUB\\*.*\n\n *** Directory not found\n A>REN E.BAT AA.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>",
+" Insert disk for drive A:\n and strike a key when ready\n A>ECHO hi\n hi\n A>REN B:E.BAT SUB\\S2.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR -H B:A.TXT\n\n *** Directory not found\n A>CD B:SUB\\*.*\n\n *** Directory not found\n A>REN E.BAT AA.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>REM x\n A>",
+" hi\n A>REN B:E.BAT SUB\\S2.DAT\n\n Insert disk for drive B:\n and strike a key when ready\n\n *** File not found\n A>ATDIR -H B:A.TXT\n\n *** Directory not found\n A>CD B:SUB\\*.*\n\n *** Directory not found\n A>REN E.BAT AA.DAT\n\n Insert disk for drive A:\n and strike a key when ready\n\n *** File not found\n A>REM x\n A>X.Y\n\n *** Unrecognized command\n A>"
+],
+[
+{
+"B:A       TXT": [
+15,
+32,
+"8a0d68ca"
+],
+"B:C          ": [
+9,
+32,
+"a40290e8"
+],
+"B:Z       TXT": [
+1201,
+32,
+"40de9542"
+],
+"B:LONG    DAT": [
+3003,
+32,
+"bdfeae03"
+]
+},
+[
+713,
+true
+],
+[
+706,
+true
+],
+"asked for BABABA"
+]
+]
+}
+}

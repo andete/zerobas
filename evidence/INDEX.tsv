@@ -4660,6 +4660,8 @@ evidence/stoppause_run.out	4b6aec3308c7				unknown
 evidence/stoppause_run2.out	4b6aec3308c7				unknown	
 evidence/stoppause_run3.out	4b6aec3308c7				unknown	
 evidence/stoptrap_wp_draft.out	a7ff13895359				unknown	
+evidence/stopwait_probe.out		evidence/stopwait_probe.py	--record		stated	file
+evidence/stopwait_probe.py					n/a	
 evidence/storeedge_after.out	062d35f0884a	evidence/storeedge_probe.py			inferred	cite:basic/sysvars.inc
 evidence/storeedge_s3.out	062d35f0884a				unknown	
 evidence/storekeep_probe.out	ad0de9fb0079	evidence/storekeep_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file

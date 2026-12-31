@@ -8,6 +8,8 @@
     python3 probes/programs/random_msxdos2.py --hunt FIRST-LAST      new sessions, 2.20 and ours side by side; shows what differs
     python3 probes/programs/random_msxdos2.py --record FIRST-LAST    run 2.20 and write probes/programs/random_basic/typed/msxdos2.json
 
+With --swap in front: one drive as A: and B:, and each question gets the disk it asks for (msxdos2w.json); which were asked for is compared too.
+
 As random_msxdos.py, with directories, attributes, MOVE, CONCAT, paths, volume names and the environment. The two system files are zerobas-dos's, from its
 build/ ($ZEROBAS_DOS or ~/projects/zerobas-dos)."""
 import json
@@ -21,6 +23,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "lib"), os.path.join(HERE, "..", "disk")]
 import msxrun  # noqa: E402
+import probe_tmp  # noqa: E402
+import random_baddisk  # noqa: E402
 import random_msxdos as base  # noqa: E402
 from disk_probe_bdos import fat12_add  # noqa: E402
 
@@ -28,6 +32,9 @@ SYSTEM = os.path.join(os.environ.get("ZEROBAS_DOS") or os.path.expanduser("~/pro
 ANSWERS = os.path.join(HERE, "random_basic", "typed", "msxdos2.json")
 REFS = ["Philips_NMS_8250+msxdos2"]
 OURS = ["Philips_NMS_8250+zerobas-dos2", "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk"]
+SWAP = "--swap" in sys.argv
+if SWAP:
+    ANSWERS = ANSWERS.replace("msxdos2", "msxdos2w")
 SETUP = ["MD SUB", "COPY A.TXT SUB\\S1.TXT", "COPY AA.DAT SUB\\S2.DAT", "MD SUB\\DEEP", "COPY B.TXT SUB\\DEEP\\X.Y"]
 NAMES = base.NAMES + ["SUB\\S1.TXT", "SUB\\S2.DAT", "SUB", "NEWD", "SUB\\DEEP\\X.Y"]
 ODD = r"""*.*|*.TXT|?.TXT|A*.*|*|A?.*|..|.|\|\SUB|..\A.TXT|SUB\|SUB\..|SUB\*.*|.\B.TXT|NONE\A|VERYLONGNAME.TXT|A B|NUL|SUB\NUL|A:|A:SUB|A:\|"A.TXT"|A.TXT\X|\\A|SUB\..\A.TXT|?UL.TXT""".split("|")
@@ -63,6 +70,27 @@ def gen(seed, n=14):
     return out
 
 
+def gen_b(seed, n=12):
+    """gen, with B: before about two names in five"""
+    r = random.Random(seed * 86028121)
+    words = [line.split(" ") for line in gen(seed, n) if not re.match(r"VOL|ASSIGN|C:|BUFFERS|SET|PATH|CLS", line)]
+    return [" ".join([w[0]] + ["B:" + x if re.match(r"[A-Z.*?\\]", x) and ":" not in x and r.random() < .4 else x for x in w[1:]]) for w in words]
+
+
+def swap(seed, machine):
+    a, b = (probe_tmp.tmp(f"msxdos2w-{d}{seed}{machine.replace('+', '-')}") + ".dsk" for d in "ab")
+    first = disk()
+    for path, image in ((a, first), (b, msxrun.disk({"A.TXT": "file a on b\r\n", "C": "c on b", "Z.TXT": "z\r\n" * 300, "LONG.DAT": "b" * 3000}))):
+        with open(path, "wb") as f:
+            f.write(image)
+    put = "!set ::sw_a {diska {%s}}; set ::sw_b {diska {%s}}; diska {%s}" % (a, b, a)
+    before = [""] + SETUP + [put, "!" + random_baddisk.SWAP]
+    s = msxrun.session(machine, before + gen_b(seed), limit=900, silent=20, disks={"a": first})
+    after = [base.files(open(x, "rb").read()) for x in (a, b)]
+    return [[base.clean(x) for x in s.screens[len(before):]],
+            [{**after[0][0], **{"B:" + k: v for k, v in after[1][0].items()}}, after[0][1:], after[1][1:], "asked for " + re.sub(r"(.)\1+", r"\1", "".join(s.notes.split()))]]
+
+
 def disk(files=base.FILES):
     img = bytearray(open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb").read())
     for f in ("MSXDOS2.SYS", "COMMAND2.COM"):
@@ -75,6 +103,8 @@ def disk(files=base.FILES):
 
 def run(job):
     seed, machine = job
+    if SWAP:
+        return swap(seed, machine)
     s = msxrun.session(machine, [""] + SETUP + gen(seed), disks={"a": disk()}, limit=170, silent=8)
     return [[base.clean(x) for x in s.screens[len(SETUP) + 1:]], base.files(s.disks["a"])]
 
@@ -86,12 +116,13 @@ def answers(seeds, machines):
 
 
 def main(argv):
+    argv, make = [x for x in argv if x != "--swap"], gen_b if SWAP else gen
     if not os.path.exists(os.path.join(SYSTEM, "COMMAND2.COM")):
         print(f"random_msxdos2: no COMMAND2.COM in {SYSTEM}")
         return 2
     if argv[:1] == ["--check"]:
         want = {int(k): v for k, v in json.load(open(ANSWERS)).items()}
-        return base.compare(want, answers(list(want), OURS[1:]), gen)
+        return base.compare(want, answers(list(want), OURS[1:]), make)
     if len(argv) != 2 or argv[0] not in ("--hunt", "--record"):
         print(__doc__)
         return 2
@@ -100,7 +131,7 @@ def main(argv):
     want = {s: {m: got[s][m] for m in REFS} for s in got}
     if argv[0] == "--record":
         json.dump(want, open(ANSWERS, "w"), indent=0)
-    return base.compare(want, {s: {m: got[s][m] for m in OURS} for s in got}, gen)
+    return base.compare(want, {s: {m: got[s][m] for m in OURS} for s in got}, make)
 
 
 if __name__ == "__main__":
