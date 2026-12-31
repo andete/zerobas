@@ -222,6 +222,8 @@ kt_set:
                 call    z,kt_hook
                 ld      a,1
                 call    kt_typed_switch
+                ld      hl,kt_names_on
+                call    kt_names
                 xor     a
                 ld      (ix + KB_SHOWN),a
                 ld      (ix + KB_COLOURS),a     ; the table for 0 on 0
@@ -241,6 +243,7 @@ kt_set_table:
                 ei
                 xor     a
                 ld      (SCRMOD),a
+                ld      (TTYPOS),a
                 ret
 kt_set_graph:                           ; a graphics screen stays, with the cursor on its first cell
                 call    kg_begin
@@ -248,6 +251,21 @@ kt_set_graph:                           ; a graphics screen stays, with the curs
                 xor     a
                 ld      (TTYPOS),a
                 ret
+
+; The disk ROM's table of kanji first halves := the four bytes at HL: in a file name it keeps the byte behind one as it is, no
+; capital. Without a disk ROM the cells are free memory. Clobbers AF, BC, DE, HL. Evidence: probes/basic/answers/kanjinames.msx2p.out.
+kt_names:
+                ld      a,(H_PHYD)
+                cp      $C9
+                ret     z
+                ld      de,KANJ_TAB
+                ld      bc,4
+                ldir
+                ret
+kt_names_on:
+                db      $80,$A0,$E0,$FD         ; $80-$9F and $E0-$FC
+kt_names_off:
+                db      0,0,0,0
 
 ; The statement ends here, or it is a syntax error.
 kt_end:
@@ -288,6 +306,8 @@ kt_off:
 kt_off_keys:
                 xor     a
                 call    kt_typed_switch
+                ld      hl,kt_names_off
+                call    kt_names
                 ld      a,24
                 ld      (CRTCNT),a
                 ld      a,(RG8SAV)      ; sprites on, no interlace

@@ -28,7 +28,15 @@ mfl_n:
                 push    hl
                 call    ms_blk              ; HL = the block; raises 52 / 59
                 push    hl
-                call    mfl_rec             ; HL = the block's record; a device's file has none: 5
+                ; FIELD (disk/kernel-console.asm): HL = a block -> HL = its record.
+                ld      de,4
+                add     hl,de
+                ld      a,(hl)
+                cp      9                   ; a drive is 0 to 8
+                ccf
+                jp      c,fc_if_cy          ; a device's file has no record: Illegal function call
+                inc     de                  ; 9 - 4
+                add     hl,de
                 ex      (sp),hl             ; [the record]
                 ld      a,(hl)
                 cp      4
@@ -67,7 +75,7 @@ mfl_item:
                 or      a
                 sbc     hl,de               ; CF iff it runs past the record: the variable stays as it was
                 ld      a,50                ; Field overflow
-                jr      c,hdg_raise
+                jp      c,hdg_raise
                 ld      (FLD_CUROFF),de
                 pop     de                  ; its place in the record
                 pop     hl
@@ -80,14 +88,6 @@ mfl_item:
                 jr      mfl_item
 mfl_syn:
                 jp      hsy_syn             ; Syntax error
-; --- MSX-DOS-1 kernel LOGIN entry: $504E (disk/docs/bdos/LOGIN.md, Kernel entry) ---
-; The relocated kernel CALLs this page-1 entry while processing BDOS LOGIN ($18), for the
-; online-drive bitmap. Body = login_body.
-; CLEAN-ROOM: published LOGIN online-drive-bitmap contract (map.grauw.nl) +
-; our own DRVCNT cell; no stock routine internals decoded.
-hdl_oom:                                    ; the file does not fit
-                ld      a,7                 ; Out of memory
-                jp      hk_err_exit
 
 ; ms_lset / ms_rset -- H.LSET / H.RSET. Contract: disk/docs/hooks/H.LSET.md, H.RSET.md.
 ms_rset:
@@ -109,7 +109,39 @@ ms_lset:
                 ex      (sp),hl
                 push    hl                  ; [the text] [NZ = RSET]
                 push    de
-                call    own_text            ; a target in the program's own text gets a copy first
+                ; DE = a string variable. When its text lies in the program (below VARTAB), it gets a copy in the string space, so
+                ; that LSET and RSET don't write into the program: STRINI ($6627), as ms_mkstr. DE and DAC kept.
+                ; Evidence: evidence/lsetown_probe.out.
+                push    de                  ; [the variable]
+                ex      de,hl
+                ld      a,(hl)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)              ; DE = its text
+                or      a
+                jr      z,own_end           ; an empty string
+                ld      hl,(VARTAB)
+                scf
+                sbc     hl,de
+                jr      c,own_end
+                push    de
+                ld      ix,$6627            ; A bytes: DE = the new place, DSCTMP = [length, place]
+                call    hkd_calbas
+                pop     bc                  ; the old text
+                pop     hl
+                push    hl
+                inc     hl
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                ld      h,b
+                ld      l,c
+                ld      bc,(DSCTMP)
+                ld      b,0
+                ldir
+own_end:
+                pop     de
                 call    hkd_frestr          ; HL = the source's descriptor, its temporary freed
                 pop     de                  ; DE = the target's descriptor
                 ld      c,(hl)              ; C = the source's length
@@ -137,21 +169,48 @@ mls_copy:
                 inc     hl
                 inc     de
                 jr      mls_copy
-; f83_char -- may the character A = (HL) follow C in a field of a name? Cy = no: f83_chk refuses it, or C is a
-; blank and A is not. A, BC, DE, HL kept.
-f83_char:
-                call    f83_chk
+
+
+; seldsk_set: BDOS $0E SELDSK: E = the drive (0 A:, 1 B:) -> A = the logical-drive count (DRVCNT, $F347). The drive is stored in
+; $F247 (CURDRV_CELL) as on the CF-3300 (measured), so CURDRV answers it. An E past the count leaves $F247
+; alone (not measured on the reference). Every register but A / F kept.
+; Evidence: evidence/XB_stock.out.
+seldsk_set:
+                ld      a, (DRVCNT)
+                cp      e
                 ret     c
-                cp      ' '
-                ret     z                   ; NC
-                ld      a, c
-                call    is_blank            ; Cy = C is a blank
-                ld      a, (hl)
+                ret     z               ; E >= the count: not a drive
+                push    af
+                ld      a, e
+                ld      (CURDRV_CELL), a
+                pop     af
                 ret
 mls_end:
                 call    mls_bl              ; LSET: the blanks after the bytes
                 pop     hl                  ; the text past the statement
                 jp      stmt_ret
+mna_end:
+                jp      nz,msn_fail         ; a failed read (Cy): the block closed, so nothing is written in the wrong place
+mna_back:
+                ld      l,(ix+34)
+                ld      h,(ix+35)
+                ld      a,(ix+33)
+                or      a
+                jr      nz,mna_set
+                or      h
+                or      l
+                jr      z,mna_set           ; an empty file
+                dec     hl                  ; it stood at the next record's start
+mna_set:
+                ld      (ix+35),h
+                ld      h,l
+                ld      l,0
+                call    set_rr
+                call    din_held
+                ld      (hl),$1A
+                call    hl_3
+                ld      (hl),c
+                ret
 ; num_chk -- the value's type (VALTYP): a string is Type mismatch, else CF = an integer. A = the type.
 num_chk:
                 ld      a,(FACTYP)
@@ -431,10 +490,10 @@ dout_pos:
                 ds      $5445 - $, $00  ; entry at $5445
 k_5445:
                 jp      conin_body      ; $5445: BDOS $01 CONIN canonical entry
-hoc_hit:
-                pop     de
-                pop     bc
-                scf
+; bin_wr -- NZ: the file in use is written (BSAVE), Z: read (BLOAD). HL := its block.
+bin_wr:
+                ld      hl,(PTRFIL)
+                bit     1,(hl)
                 ret
                 ds      $544E - $, $00  ; entry at $544E
 k_544E:

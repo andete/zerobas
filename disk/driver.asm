@@ -260,23 +260,7 @@ wroe_link:                                  ; (fac_claim's tail too)
 k56_chk:
                 push    hl
                 ld      hl, k56_sep
-                jr      f83_tab
-f83_chk:
-                push    hl
-                ld      hl, f83_bad
-f83_tab:
-                cp      ' '
-                jr      c, f83_out
-                push    bc
-                ld      bc, 10
-                cpir
-                pop     bc
-                scf
-                jr      z, f83_out
-                or      a
-f83_out:
-                pop     hl
-                ret
+                jp      f83_tab
 ; mls_bl -- B blanks at DE (DE advances; B := 0).
 mls_bl:
                 inc     b
@@ -287,6 +271,10 @@ mbl_lp:
                 ld      (de),a
                 inc     de
                 jr      mbl_lp
+rrnd_eof:
+                ld      hl, 1               ; past the end of the file: A = HL = 1, as the CF-3300
+                ld      a, l
+                jp      rrnd_finish
 ; wrseq_flush -- WRSEQ's fat_flush_data_sector (HL = where its zero fill starts). Cy = 1 comes only from before the
 ; sector is held (no cluster: disk full / the FAT entry): then nothing is held and the tag is stale. Cy kept; A is
 ; bsw_full's to set.
@@ -298,12 +286,6 @@ wrseq_flush:
                 call    dbt_clr
                 pop     af
                 ret
-; g_prm -- the prompt for drive A, in a routine of its own: a kernel of MSX-DOS 2 has its prompt at $F24F, drops one return
-; address and goes back to g_sel. The RET that MSX-DOS 1 has there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
-g_prm:
-                add     a, 'A'
-                call    $F24F
-                jp      dsl_ask
 ; bsv_blk -- BSAVE's block: wr_blk, but a full disk's file ends in a Ctrl-Z, from the record (dwr_fail).
 bsv_blk:
                 call    wr_blk0
@@ -354,17 +336,28 @@ calbak:
                 call    CALSLT
                 ei
                 ret
-; month_len -- A := the length of month B (0 = January) in year 1980 + C.
-; Keeps BC, DE, HL.
-month_len:
-                ld      a, b
-                dec     a
-                jp      z, ml_feb
-                inc     a
-                cp      7                   ; 31 days: the even ones up to July (6), the odd ones from August
-                adc     a, 0                ; bit 0 set for those
-                or      30                  ; 30 or 31
+; chd_top -- IX = the address of the first word BASIC keeps: its entry SP + the frame + IY. AF, DE kept.
+chd_top:
+                push    af
+                push    de
+                ld      ix,6                ; DE, AF, our return
+                add     ix,sp               ; the SP ch_drop is entered with
+                push    iy
+                pop     de
+                add     ix,de
+                call    cf_frame
+                ld      e,a                 ; the frame (D = 0: IY < 256)
+                add     ix,de
+                pop     de
+                pop     af
                 ret
+ms_strfrm:
+                call    hkd_frm             ; FRMEVL
+ms_strchk:
+                ld      a,(FACTYP)
+                cp      3
+                ret     z
+                jp      mls_tm
 ; udb_sng -- DAC := the single at DAC: MS-BASIC's $46FF through CALBAS (ms_udbl, disk/kernel-rdblk.asm).
 udb_sng:
                 ld      ix,$46FF
@@ -692,7 +685,7 @@ cr_end:
 sys_stmt:
                 ld      de,hsy_name         ; "SYSTEM",0
                 call    nm_cmp
-                jr      z,ss_yes
+                jp      z,ss_yes
 sh_no:                                      ; (also disk/fat.asm's `pop hl / scf / ret` exit)
                 pop     hl
                 scf
@@ -717,6 +710,12 @@ ldi2:
                 ldi
                 ldi
                 ret
+; drt_g -- dskio_route behind another disk ROM: HL = the address.
+drt_g:
+                ld      a, h
+                cp      $3E
+                ccf                         ; NC: wholly in page 0. Cy: (SECBUF) = FAT_MBUF, the first disk ROM's own buffer
+                ret
 ; off_sec -- HL := (A with the carry added : HL) >> 9, a byte offset's sector.
 off_sec:
                 adc     a, 0
@@ -727,9 +726,6 @@ hl_shr1:
                 srl     h
                 rr      l
                 ret
-ss_yes:
-                pop     hl                  ; the text after the name
-                jp      hsy_end
 ; med_c -- C := the media ID in the selected drive's DPB when C gives none (below $F8). Clobbers AF.
 med_c:
                 ld      a, c
@@ -791,9 +787,6 @@ bdos_create_body:                       ; [bdos_create, bdos_create_failpop) —
                 ; SEQWRITE derives its state per call (swr_pos): no cursor reset here.
                 xor     a                   ; A = $00 success
                 ret
-dxw_bad:                                    ; disk/runtime.asm's: A = 2, Cy
-                pop     af
-                jp      fsr_no
 ; dout_row -- A = file number -> HL = its FCB slot. There are six, as on the CF-3300: a disk file above #6 is
 ; Bad file number, and a seventh slot would lie in drive B's FAT image. OPEN is the only caller that can come
 ; with a higher number; its block (PTRFIL) is closed again before the error.
@@ -807,17 +800,11 @@ dout_row:
                 ld      a, 52               ; Bad file number
                 jp      nc, msn_fail
                 call    dout_slot0          ; HL = slot 0 (37 below slot 1); Z: one drive -- CTRL held at power-on
-                jr      nz, drb_n
+                jp      nz, drb_n
                 ld      a, b
                 cp      6
-                jr      nz, drb_n
+                jp      nz, drb_n
                 ld      hl, SLOT6_CTRL
-                ret
-drb_n:
-                ld      de, 37
-drb_lp:
-                add     hl, de
-                djnz    drb_lp
                 ret
 fdc_again:
                 push    af
@@ -848,6 +835,24 @@ fdc_wr_loop:
                 bit     0, a            ; BUSY?
                 jr      nz, fdc_wr_loop
                 ret
+
+; rd_blkc -- rd_blk, and an error as rd_chk treats it.
+rd_blkc:
+                call    rd_blk
+; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
+rd_chk:
+                call    derr
+                ret     z
+msn_fail_x:
+                jp      msn_fail
+hoc_hit:
+                pop     de
+                pop     bc
+                scf
+                ret
+ss_yes:
+                pop     hl                  ; the text after the name
+                jp      hsy_end
 
 
 

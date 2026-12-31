@@ -58,7 +58,12 @@ hr_again:
                 call    dos_claim           ; the H.RUNC claim: MSX-DOS runs with it
                 call    init_p2             ; MSX-DOS: no return. Otherwise BASIC is next --
                 ld      hl, (RESV_TOP)      ; the reserved top + the HIMEM offset (DRVCNT: CTRL at set_ramad)
-                call    hr_claim            ; (disk/fat.asm)
+                ; HL = the reserved top (RESV_TOP) -> HL = CLAIM_D's value for a BASIC that starts below it. Clobbers A, DE.
+                call    hr_claim2           ; (disk/kernel-errtext.asm)
+                jr      nz, hr_claim_x
+                ld      de, CTRL_HIMEM - CTRL_TOP + DOS_RESV_TOP - DISK_HIMEM
+                add     hl, de
+hr_claim_x:
                 ld      (CLAIM_D), hl       ; $F34B follows BASIC's top: a start program tells by it that CTRL was held
                 ld      de, DISK_HIMEM - GETWRK_AREA
                 add     hl, de              ; HIMEM
@@ -161,22 +166,6 @@ hkd_ds:
 ram_chr:
                 call    ram_ours
                 ld      a, (hl)
-                ret
-; hkd_drv -- E = the drive (D = 0) into DK_FCB_DRV; else Illegal function call (not a byte) or Bad drive name
-; (one the machine does not have), as on the CF-3300 for DSKF, DSKI$ and DSKO$. Out A = the drive.
-hkd_drv:
-                ld      a, d
-                or      a
-                ld      a, 5                ; (flags kept) not a byte: Illegal function call
-                jp      nz, hkd_raise
-hkd_drvb:                                   ; E is a byte
-                ld      a, (DRVCNT)
-                cp      e                   ; (2 is B:, the swap prompt; 1 drive with CTRL held at power-on)
-                ld      a, 62               ; Bad drive name
-                jp      c, hkd_raise
-hdb_set:
-                ld      a, e
-                ld      (DK_FCB_DRV), a
                 ret
 ; hkd_dse -- hkd_ds, and the statement has to end behind it: DSKO$ writes nothing otherwise.
 hkd_dse:
@@ -304,6 +293,24 @@ dws_set:
                 ld      h, b
                 ld      l, b                ; answer HL = 0
                 jr      dw_out
+; fcb_left -- what the file of the FCB at IX has from the position WRBLK_REC on: Cy = 1 the position is past its end; else
+; HL = the low word, Z = there is no more than that. Clobbers A, DE.
+fcb_left:
+                ld      de, (WRBLK_REC)
+                ld      l, (ix+16)
+                ld      h, (ix+17)
+                or      a
+                sbc     hl, de
+                ld      a, (WRBLK_REC + 2)
+                ld      e, a
+                ld      a, (ix+18)
+                sbc     a, e
+                ld      d, a
+                ld      a, (ix+19)
+                sbc     a, 0
+                ret     c
+                or      d
+                ret
 dev_wr:
                 call    dw_chk
                 call    fcb_rs
@@ -515,7 +522,11 @@ g_sel:
                 call    own_ent             ; C = the drives before ours
                 pop     af
                 add     a, c
-                call    g_prm
+                ; the prompt for drive A, in a routine of its own: a kernel of MSX-DOS 2 has its prompt at $F24F, drops one return
+                ; address and goes back to g_sel. The RET that MSX-DOS 1 has there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
+                add     a, 'A'
+                call    $F24F
+                call    dsl_ask
                 di
                 call    g_x
 gsl_go:
@@ -596,14 +607,6 @@ dsm_last:
                 ld      a, (BDOS_SRCHIDX)
                 ld      (DIR_LAST), a
                 ret
-; bin_len -- HL := HL - DE + 1, the length of DE..HL. A = the letter, `R`, `S` or 0. Out: Cy = the end is below
-; the start, NZ = `S` (video memory), its bit 0.
-bin_len:
-                and     1
-                sbc     hl,de               ; (Cy = 0 from the and)
-                inc     hl
-                bit     0,a
-                ret
 ; ml_feb -- month_len's February (disk/driver.asm): A = its days in year C.
 ml_feb:
                 ld      a, c
@@ -612,6 +615,30 @@ ml_feb:
                 ret     nz
                 inc     a                   ; a leap year
                 ret
+; hkd_drv -- E = the drive (D = 0) into DK_FCB_DRV; else Illegal function call (not a byte) or Bad drive name
+; (one the machine does not have), as on the CF-3300 for DSKF, DSKI$ and DSKO$. Out A = the drive.
+hkd_drv:
+                ld      a, d
+                or      a
+                ld      a, 5                ; (flags kept) not a byte: Illegal function call
+                jp      nz, hkd_raise
+hkd_drvb:                                   ; E is a byte
+                ld      a, (DRVCNT)
+                cp      e                   ; (2 is B:, the swap prompt; 1 drive with CTRL held at power-on)
+                ld      a, 62               ; Bad drive name
+                jp      c, hkd_raise
+hdb_set:
+                ld      a, e
+                ld      (DK_FCB_DRV), a
+                ret
+boot_back:
+                ld      hl, 0
+                ld      (BASENT_REQ), hl
+; page0_ram_out -- the BIOS back in page 0. Where the RAM has a primary slot of its own, page 0's subslot there stays the RAM's, as on
+; the references after a disk's boot code: a program that puts that slot in page 0 by itself finds the RAM. Clobbers A..L.
+; Evidence: evidence/subslot_ref.out.
+page0_ram_out:
+                jp      br_mainin_tmpl
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
@@ -635,7 +662,23 @@ ws_hl:                                      ; (k47b2_at: HL = the sector, out DE
                 ld      (WRBLK_RECSEC), a   ; the sector-in-cluster (spc is a power of two)
                 call    spc_div             ; HL = ci
                 push    hl                  ; [ci]
-                call    ci_cache
+                ; HL = ci, a cluster index; IX = the FCB, whose +28..29 hold the last
+                ; cluster accessed and +30..31 its index. Out Cy = 0: walk HL = ci - that index steps
+                ; from BC = that cluster; Cy = 1: walk from the first cluster (the cache is past ci,
+                ; or holds no real cluster). DE = the cached index; A clobbered.
+                ld      e, (ix+30)
+                ld      d, (ix+31)
+                or      a
+                sbc     hl, de              ; HL = ci - the cached index
+                ld      c, (ix+28)
+                ld      b, (ix+29)          ; BC = the cached cluster
+                jr      c, ci_cache_x                   ; past ci
+                ld      a, b
+                or      a
+                jr      nz, ci_cache_x                  ; Cy = 0: a real cluster
+                ld      a, c
+                cp      2                   ; Cy = 1: 0 or 1, no cluster
+ci_cache_x:
                 jr      nc, ws_in           ; a real cached cluster -> walk from it
 ws_first:
                 pop     hl
@@ -649,7 +692,7 @@ ws_in:
 ws_walk:
                 ld      a, d
                 or      e
-                jr      z, ws_at
+                jp      z, ws_at
                 push    hl                  ; [the cluster]
                 push    de
                 call    fnc_eoc             ; HL := its link; Cy: the end of the chain (clobbers A/BC/DE)
@@ -670,13 +713,19 @@ ws_mul:
                 ld      e, a
                 ld      d, 0
                 add     hl, de
-                jr      ws_tail
+                jp      ws_tail
 
 
 ws_ok:
                 pop     af                  ; drop the saved cluster
                 dec     de
                 jr      ws_walk
+fw_end:
+                pop     hl
+                pop     de                  ; DE = how many renamed
+                ld      a, d
+                or      e                   ; Z: none
+                jp      fw_done
 ; fmake_fcb_fill -- FMAKE's FCB fields as the CF-3300 fills them: +20..21 the date 0821h, +24 40h, +25 the
 ; entry's index in the root directory. in: IX = the FCB, DIR_FREE from fmk_dir.
 fmake_fcb_fill:
@@ -689,16 +738,6 @@ fmake_fcb_fill:
 fcb_dirloc:
                 ld      a, (DIR_LAST)
                 ld      (ix+25), a
-                ret
-ws_at:
-                ld      (FAT_CURCLUS), hl
-                ld      a, (WRBLK_RECSEC)
-                ld      (FAT_CLUSSEC), a
-                ld      hl, 1               ; one step: read the target sector
-ws_tail:
-                pop     de                  ; drop [ci]
-                ld      b, h
-                ld      c, l
                 ret
 
 ; wrblk_fcb_keep -- after a WRBLK, the FCB carries what the CF-3300's does: +28/+30 the cluster last written and its
@@ -748,11 +787,6 @@ gate:
                 dec     c
                 pop     bc
                 pop     hl
-                ret
-; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
-hl_plus_dbuf:
-                ld      de,FAT_DBUF
-                add     hl,de
                 ret
 
 
@@ -814,13 +848,6 @@ k47b2_at:
                 call    set_c28
                 ex      de, hl
                 jr      set_c30
-; at_end -- Z: the statement ends at HL (blanks skipped), A = 0 or `:`. Keeps BC and DE.
-at_end:
-                call    skip_sp
-                or      a
-                ret     z
-                cp      ':'
-                ret
 ; fcb_clear_tail -- FMAKE's FCB +14..31 := 0, the record size too (as both references; FILES.md R-BF-MAKE2).
 ; WRBLK positions from +28/+30 (wrblk_seek), so an FCB reused for a new file would otherwise walk the old
 ; file's clusters.

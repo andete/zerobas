@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (66)
+## Open (65)
 
 ### TIER 1 (1)
 
@@ -22,12 +22,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 - [ ] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: CTRL+SPACE does nothing on ours** -> [D-KANJITYPE](todo/open/D-KANJITYPE.md) <!-- item:open/D-KANJITYPE -->
 
-### TIER 4 (4)
+### TIER 4 (3)
 
 - [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 - [ ] **D-KANJIUSING — Turbo R: PRINT USING in the kanji mode takes both halves of a kanji in the format as text** -> [D-KANJIUSING](todo/open/D-KANJIUSING.md) <!-- item:open/D-KANJIUSING -->
-- [ ] **D-KANJINAMES — In the kanji mode a kanji in a file name loses its second half to the capitals** -> [D-KANJINAMES](todo/open/D-KANJINAMES.md) <!-- item:open/D-KANJINAMES -->
 
 ### TIER 5 (8)
 
@@ -101,8 +100,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (548)
+## Done (549)
 
+- [x] **D-KANJINAMES — In the kanji mode a kanji in a file name loses its second half to the capitals** -> [D-KANJINAMES](todo/done/D-KANJINAMES.md) <!-- item:done/D-KANJINAMES -->
 - [x] **D-KANJIGRAPH — In the kanji mode, PRINT on SCREEN 5 to 8 draws its text on the originals; ours stays invisible** -> [D-KANJIGRAPH](todo/done/D-KANJIGRAPH.md) <!-- item:done/D-KANJIGRAPH -->
 - [x] **D-PRTTAB — CTRL+P in MSX-DOS sends the printer a TAB; the originals send spaces** -> [D-PRTTAB](todo/done/D-PRTTAB.md) <!-- item:done/D-PRTTAB -->
 - [x] **D-RAWPRT — With `$F418` set, OUTDLP still expands a TAB and moves LPTPOS** -> [D-RAWPRT](todo/done/D-RAWPRT.md) <!-- item:done/D-RAWPRT -->

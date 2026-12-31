@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **182** in the MSX standard work area at or above `$F380`.
-* **disk** — 68 declared addresses in this project's own workspace `$E000..$F37F` (63 with a machine-readable width), plus **95** in the MSX standard work area at or above `$F380`.
+* **disk** — 69 declared addresses in this project's own workspace `$E000..$F37F` (64 with a machine-readable width), plus **95** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -85,6 +85,7 @@ second one is the question a per-component map cannot answer.
 | `$F307` | 2 B | `disk` | `SRCH_FCB` | word -> the FCB of the last SFIRST through $F37D, the search SNEXT goes on with (2 B) |  |
 | `$F30B` | 1 B | `disk` | `BDOS_SRCHIDX` | the directory index where SFIRST / SNEXT stopped; the next one goes on behind it ($FF: from the start) (1 B) |  |
 | `$F30D` | 1 B | `disk` | `VERIFY_F` | (1 B) BDOS VERIFY: 0 off, else on, where the references keep it (evidence/doscells.out) -- verify_body |  |
+| `$F30F` | 4 B | `disk` | `KANJ_TAB` | the first halves of a kanji: from one byte up to before the next, twice; zeros but in the kanji mode, where CALL KANJI writes them (4 B) |  |
 | `$F313` | 1 B | `basic` | `DOSVER` | PUBLISHED, DISK-ONLY: the version of the MSX-DOS 2 kernel, 0 without one (1) |  |
 | `$F313` | 1 B | `disk` | `DOSVER` | PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B) |  |
 | `$F31B` | 2 B | `disk` | `BOOT_SP` | the caller's stack pointer while a boot sector runs on the one below it (2 B) |  |

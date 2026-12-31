@@ -818,6 +818,9 @@ dskio_ext:
 db_go:
                 pop     af
                 jp      dskio               ; its B left is the whole count's
+dxw_bad:                                    ; disk/runtime.asm's: A = 2, Cy
+                pop     af
+                jp      fsr_no
                 include "guest.asm"
                 IF (FDC_WIN_HI - $7FC0)
 FDC_WIN_PIN_IS_LITERAL: equ the_pin_below_is_FDC_WIN_HI_spelled_out_for_the_placer_and_the_wall_check
@@ -876,11 +879,11 @@ fw_hl0:                                     ; (fdel_body's and wrrnd_zero's exit
                 ld      h, a
                 ld      l, a                ; HL = 0, as the CF-3300 leaves it (BDOSX3 rec 14)
                 ret
-; drt_g -- dskio_route behind another disk ROM: HL = the address.
-drt_g:
-                ld      a, h
-                cp      $3E
-                ccf                         ; NC: wholly in page 0. Cy: (SECBUF) = FAT_MBUF, the first disk ROM's own buffer
+drb_n:
+                ld      de, 37
+drb_lp:
+                add     hl, de
+                djnz    drb_lp
                 ret
                 ds      $7FD1 - $, $00
 ; conout_body's stub + conout_tab (below the window) reach conout_emit_e by absolute call.

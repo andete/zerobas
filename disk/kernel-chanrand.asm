@@ -48,16 +48,6 @@ ms_row:
                 jp      z,a0_ix
                 call    dout_row            ; A = the file number: HL = its row
                 jp      hl_ix
-; dskio_bump -- the frame moved on by one sector: its buffer, its number, the count left.
-dskio_bump:
-                inc     (ix+DF_DEST+1)
-                inc     (ix+DF_DEST+1)      ; + 512
-                inc     (ix+DF_LSEC)
-                jr      nz, dbp_cnt
-                inc     (ix+DF_LSEC+1)
-dbp_cnt:
-                dec     (ix+DF_CNT)
-                ret
 ; din_fetch -- A = an INPUT channel's next record byte, +6 moved onto it; at the record's last index (255, or
 ; (size - 1) mod 256 once the random record has reached the size: the file's last record) the next record is
 ; loaded first (din_fill, disk/kernel.asm). CF = none (Z and A as din_fill's). In HL = the block's +3 (din_peek's
@@ -115,21 +105,6 @@ copy4:
                 ld      bc, 4
                 ldir
                 ret
-; chd_top -- IX = the address of the first word BASIC keeps: its entry SP + the frame + IY. AF, DE kept.
-chd_top:
-                push    af
-                push    de
-                ld      ix,6                ; DE, AF, our return
-                add     ix,sp               ; the SP ch_drop is entered with
-                push    iy
-                pop     de
-                add     ix,de
-                call    cf_frame
-                ld      e,a                 ; the frame (D = 0: IY < 256)
-                add     ix,de
-                pop     de
-                pop     af
-                ret
 ; (The ROM header's CALL handler, disk/kernel-basent.asm.)
 ; BLOAD: BASIC's $4AFF (H.FINP; A = 0), then its own end of a BLOAD ($6EF4), which closes file 0, calls the loaded code for `,R` and
 ; goes on with the text on the stack. That one is entered by the CALLF's return, with the caller's slots in place: the frame goes one
@@ -178,10 +153,17 @@ fac_free:
                 scf
                 pop     de
                 ret
+wf_count:
+                call    fcf_count           ; DE = the free clusters, counted up to BC (kept), in the FAT image as
+                ex      de, hl              ; FOPEN / FMAKE left it: no mount, as the CF-3300 (no FAT read at a
+                or      a                   ; growing WRBLK, evidence/AE_blkseccache_grow.out); a disk taken out
+                sbc     hl, bc              ; fails at the first sector read instead. CF iff free < needed
+                ret
 ; bde_err -- A = the disk error's code after a call through $F37D (bde_ret; the answer's AF on the stack). While Disk BASIC runs
 ; ($F368 a RET, hrunc_tail's) and no program has put a handler at DISKVE, it is BASIC's error, as on the original machines.
-; Not a full disk (66): that is an answer. Nor in a boot sector or MSX-DOS. Evidence: evidence/bdosprot_probe.out.
+; Not a full disk (66) and no place in the directory (67): these are answers. Nor in a boot sector or MSX-DOS. Evidence: evidence/bdosprot_probe.out, probes/basic/answers/kanjifcb.out.
 bde_err:
+                and     $FE
                 cp      66
                 jr      z, bde_no
                 ld      a, (DISKVE + 1)
@@ -256,7 +238,7 @@ ms_getp:
                 ld      a,(hl)
                 and     a                   ; Z = not open, CF clear: the flags the reference leaves
                 ld      iy,4
-                jr      ch_drop
+                jp      ch_drop
 ; dnb_z -- a ^Z from CON (dnb, disk/runtime.asm): first on its line it is the last byte delivered, the line's
 ; LF echoed (not delivered), and +24 := $BF; after other keys it is an ordinary key. E = its index.
 dnb_z:
@@ -323,6 +305,41 @@ wo_top:
                 ret     z
                 scf
                 ret
+f83_chk:
+                push    hl
+                ld      hl, f83_bad
+f83_tab:
+                cp      ' '
+                jr      c, f83_out
+                push    bc
+                ld      bc, 10
+                cpir
+                pop     bc
+                scf
+                jr      z, f83_out
+                or      a
+f83_out:
+                pop     hl
+                ret
+; ldir_11 -- LDIR of 11 bytes.
+ldir_11:
+                ld      bc,11
+                ldir
+                ret
+; month_len -- A := the length of month B (0 = January) in year 1980 + C.
+; Keeps BC, DE, HL.
+month_len:
+                ld      a, b
+                dec     a
+                jp      z, ml_feb
+                inc     a
+                cp      7                   ; 31 days: the even ones up to July (6), the odd ones from August
+                adc     a, 0                ; bit 0 set for those
+                or      30                  ; 30 or 31
+                ret
+fbp_baddrv:
+                ld      a, 62               ; Bad drive name
+                jp      fbf_raise
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls
@@ -548,6 +565,16 @@ gc_mon:
                 jr      c, gc_mond          ; inside this month
                 inc     b
                 jr      gc_mon
+; dskio_bump -- the frame moved on by one sector: its buffer, its number, the count left.
+dskio_bump:
+                inc     (ix+DF_DEST+1)
+                inc     (ix+DF_DEST+1)      ; + 512
+                inc     (ix+DF_LSEC)
+                jr      nz, dbp_cnt
+                inc     (ix+DF_LSEC+1)
+dbp_cnt:
+                dec     (ix+DF_CNT)
+                ret
 ; spc_a -- A := the mounted drive's sectors per cluster: its DPB's cluster mask (+6) + 1, where the CF-3300 keeps
 ; it (no cell of its own). Keeps BC, DE, HL; trashes F.
 spc_a:
@@ -660,12 +687,6 @@ rr_rec:
                 ld      a, (ix+35)
                 rla
                 ld      (ix+14), a
-                ret
-wf_count:
-                call    fcf_count           ; DE = the free clusters, counted up to BC (kept), in the FAT image as
-                ex      de, hl              ; FOPEN / FMAKE left it: no mount, as the CF-3300 (no FAT read at a
-                or      a                   ; growing WRBLK, evidence/AE_blkseccache_grow.out); a disk taken out
-                sbc     hl, bc              ; fails at the first sector read instead. CF iff free < needed
                 ret
 
 

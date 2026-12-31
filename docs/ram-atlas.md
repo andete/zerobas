@@ -461,7 +461,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F30C-$F30C` | 1 |   | I:D H:D D:D B:D | I:D H:D B:D | I:D H:D D:D B:D | I:D H:D B:D |   |   |   |  |
 | `$F30D-$F30D` | 1 |   | I:D | I:D | I:D | I:D |   | b:D B:D | b:D | VERIFY_F |
 | `$F30E-$F30E` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | H:D | H:D |  |
-| `$F30F-$F312` | 4 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   |   |   |  |
+| `$F30F-$F312` | 4 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   |   |   | KANJ_TAB |
 | `$F313-$F313` | 1 |   | I:D | I:D | I:D | I:D |   | b:D H:D B:D | b:D H:D | DOSVER |
 | `$F314-$F31A` | 7 |   | I:D | I:D | I:D | I:D |   | b:D H:D D:D B:D | b:D H:D B:D |  |
 | `$F31B-$F31C` | 2 |   | I:D | I:D | I:D | I:D |   | H:D | H:D | BOOT_SP |

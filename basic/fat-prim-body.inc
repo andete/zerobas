@@ -171,16 +171,17 @@ fat_mount_bad:
 ; fat_find — search the root directory for an 8.3 file name.
 ;   in:  HL = pointer to an 11-byte name field (8 name + 3 ext, space-padded)
 ;   out: Cy = 0 found  -> HL = the directory entry, in FAT_MBUF; Cy = 1 not found / error
-; Compare is case-insensitive; FAT directories store upper-case 8.3 names.
+; The name is made upper case (name_set), an entry is not: one with small letters is not found, as on the originals.
 ; ff_name: entry that searches for DISK_FCB_NAME.
 ff_name:
                 ld      hl, DISK_FCB_NAME
 fat_find:
-                call    name_set
-; ff_built: entry for a name that is in SRCH_NAME already.
-ff_built:
                 ld      a, $FF              ; no free slot seen yet: ff_slot
                 ld      (DIR_FREE), a       ; keeps the first one the walk passes, for FMAKE (fmk_dir)
+                call    name_set
+                ret     c                   ; no name: not found, and no place for it
+; ff_built: entry for a name that is in SRCH_NAME already (DIR_FREE is of no use then).
+ff_built:
                 ld      hl, 0
 ; The walk: the entry's index is on the stack, so a search that runs off a full root leaves DIR_LAST as it was, as the
 ; references do. A sector is read when the walk enters it.
@@ -222,7 +223,7 @@ ff_next:
                 ld      hl, 32
                 add     hl, de
                 jr      ff_entloop
-; name_cmp — compare a directory entry's 8.3 name with a search name, case-insensitive, and on a match
+; name_cmp — compare a directory entry's 8.3 name with a search name, byte for byte, and on a match
 ; ask attr_hl whether the entry is one the operation sees.
 ;   in:  HL = directory entry name, DE = search name
 ;   out: Z set if equal and seen (then HL = the entry + 11, its attribute); trashes A, BC, DE, HL
@@ -235,7 +236,7 @@ nc_loop:
                 ld      a, (de)
                 cp      '?'                 ; '?' in the pattern (DE) matches ANY entry
                 jr      z, nc_wild          ; char (FILES/KILL wildcard; MSX FCB '?')
-                call    toupper_cmp
+                cp      (hl)
                 ret     nz
 nc_wild:
                 inc     hl                  ; 16-bit inc: leaves flags intact
@@ -262,20 +263,6 @@ attr_hl:
 ; An alias of disk/pageenv.asm's hkn_up (the same body).
 ; Evidence: evidence/diskngram.py@75c35e018.
 toupper         equ     hkn_up
-
-; cpy_up11 -- copy the 11-byte 8.3 name (HL) to DE, upper-cased: what reaches the
-; disk is upper case on the CF-3300 (measured as a black box). Leaves HL / DE past
-; the 11 bytes, as `ld bc,11 / ldir` would. Clobbers A, B.
-cpy_up11:
-                ld      b, 11
-cu11_lp:
-                ld      a, (hl)
-                call    toupper
-                ld      (de), a
-                inc     hl
-                inc     de
-                djnz    cu11_lp
-                ret
 
 ; hoc_cmp -- the open check's compare (OPEN, KILL, NAME, COPY): HL = an open row's
 ; name, DE = DISK_FCB_NAME. Z = equal, byte for byte, with `?` in DE matching any
@@ -643,8 +630,8 @@ fmk_dir:
                 ; Evidence: evidence/fcbcase_run.out.
                 push    hl
                 ex      de, hl              ; DE = dest slot
-                ld      hl, SRCH_NAME       ; (ff_free's search left it)
-                call    cpy_up11            ; name -> entry +0..10, upper-cased
+                ld      hl, SRCH_NAME       ; (ff_free's search left it, upper-cased)
+                call    ldir_11             ; name -> entry +0..10
                 ; +11 = attribute $00 (normal file; matches MSX-DOS Create).
                 ; zero +11 too, then +12..+31 (S1/S2, rec-count, alloc-map, date/time,
                 ; first cluster, size), then stamp the date: one loop of 21 with A = 0

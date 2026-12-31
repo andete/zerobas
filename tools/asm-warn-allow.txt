@@ -9,6 +9,7 @@ disk basic/fat-prim-body.inc unused dc_result
 disk basic/fat-prim-body.inc unused img_load
 disk basic/fat-prim-body.inc unused name_cmp
 disk driver.asm unused fdc_di_save
+disk driver.asm unused fdc_div_done
 disk driver.asm unused fdc_restore
 disk driver.asm unused fdc_wait_ready
 disk driver.asm unused k_436C
@@ -18,7 +19,6 @@ disk driver.asm unused k_461D
 disk equates.inc 3pass -
 disk fat.asm unused BD_LINL40
 disk fat.asm unused BIOS_INITXT
-disk driver.asm unused fdc_div_done
 disk fat.asm unused hkd_xfr
 disk fat.asm unused k_46BA
 disk fat.asm unused k_4720
@@ -40,11 +40,13 @@ disk kernel-append.asm unused cc_brk
 disk kernel-append.asm unused k_5183
 disk kernel-basent.asm unused bb_leave
 disk kernel-basent.asm unused mb_5e10
+disk kernel-basent.asm unused wpe_seek
 disk kernel-binio.asm unused bld_num
 disk kernel-chanrand.asm unused k_5C11
 disk kernel-console.asm unused conout
 disk kernel-console.asm unused conout_not_dispatch
 disk kernel-console.asm unused ctl_echo
+disk kernel-console.asm unused dos_handoff_keep
 disk kernel-console.asm unused k_535D
 disk kernel-console.asm unused k_53A7
 disk kernel-console.asm unused k_543C
@@ -64,6 +66,7 @@ disk kernel-dskfmt.asm unused hke_last
 disk kernel-errtext.asm unused ho_run
 disk kernel-errtext.asm unused hrunc_tail
 disk kernel-errtext.asm unused k_782B
+disk kernel-errtext.asm unused page0_ram_out
 disk kernel-errtext.asm unused ws_first
 disk kernel-filecmd.asm unused hkc_ref
 disk kernel-filecmd.asm unused hkc_to
@@ -71,7 +74,6 @@ disk kernel-hooks.asm unused fb_stmt_end
 disk kernel-hooks.asm unused init
 disk kernel-hooks.asm unused install_basic_hooks
 disk kernel-rdblk.asm unused hook_tab
-disk kernel-wrblk.asm unused wpe_seek
 disk kernel-wrblk.asm unused wroe_read
 disk kernel-wrblk.asm unused wzp_decided
 disk kernel.asm unused conin
@@ -88,11 +90,9 @@ disk kernel.asm unused sfirst
 disk kernel.asm unused snext
 disk pageenv.asm unused bdd_call
 disk pageenv.asm unused cpmver_body
-disk kernel-console.asm unused dos_handoff_keep
 disk pageenv.asm unused dp_out
 disk pageenv.asm unused k_41EF
 disk runtime.asm unused dskio_ext
-disk kernel.asm unused page0_ram_out
 main basic/biosfnk.asm unused BIOS_DOWNC
 main basic/biosfnk.asm unused BIOS_UPC
 main basic/biosfnk.asm unused nsx_px

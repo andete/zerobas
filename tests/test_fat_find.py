@@ -5,7 +5,8 @@
 Two levels, both clean-room (our own routines fat.asm/runtime.asm, our own
 synthetic directory, public FAT/MSX-DOS dir-entry layout — no stock disassembly):
 
-  * name_cmp (+toupper): compare two 11-byte 8.3 name fields case-insensitively;
+  * cpy_up11: a name in capitals, the second half of a kanji kept;
+  * name_cmp: compare two 11-byte 8.3 name fields byte for byte;
     Z set iff equal. Pure in-RAM logic — tested directly, no I/O.
   * fat_find: scan the root directory for a name. Reads each root sector via
     read_sector (MOCKED with a synthetic 1-sector root dir), 16 entries/sector,
@@ -14,7 +15,7 @@ synthetic directory, public FAT/MSX-DOS dir-entry layout — no stock disassembl
 
 The synthetic root sector (entry 0..: COMMAND.COM, a deleted slot, a volume
 label, README.TXT, then the $00 end-marker) exercises every skip path plus the
-found and not-found (hit end-marker) outcomes, and case-insensitive matching.
+found and not-found (hit end-marker) outcomes, and a name typed in small letters.
 """
 
 import os
@@ -90,10 +91,10 @@ def run():
         fails += not ok
         print(f"{'PASS' if ok else 'FAIL'}  {msg}")
 
-    # --- name_cmp / toupper (pure) --------------------------------------------
+    # --- name_cmp (pure) --------------------------------------------
     cases = [
         ("README  TXT", "README  TXT", True,  "exact match"),
-        ("readme  txt", "README  TXT", True,  "case-insensitive match"),
+        ("readme  txt", "README  TXT", False, "an entry in small letters"),
         ("READ12  TXT", "READ12  TXT", True,  "digits/spaces unchanged"),
         ("README  TXT", "READMEXTXT ", False, "mismatch"),
     ]
@@ -102,6 +103,22 @@ def run():
         m.poke(NAME_B, n83(b))
         cpu = m.call("name_cmp", hl=NAME_A, de=NAME_B)
         check(zero(cpu) == want_eq, f"name_cmp {label}: Z={zero(cpu)} (want {want_eq})")
+
+    # --- cpy_up11: KANJ_TAB's two ranges of first halves ----------------------
+    for table, name, want in [
+        (b"\0\0\0\0", b"\x82ab     txt", b"\x82AB     TXT"),
+        (b"\x80\xa0\xe0\xfd", b"\x82ab     txt", b"\x82aB     TXT"),
+        (b"\x80\xa0\xe0\xfd", b"a\xfca\xfdb   \x9fzz", b"A\xfca\xfdB   \x9fzZ"),
+        (b"\x80\xa0\xe0\xfd", b"\x82\x82aa    t\xe0a", b"\x82\x82AA    T\xe0a"),
+        (b"\x80\xa0\xe0\xfd", b"aaaaaaa\x82txt", None),
+        (b"\x80\xa0\xe0\xfd", b"a       tx\x82", None),
+    ]:
+        m.poke(m.sym["KANJ_TAB"], table)
+        m.poke(NAME_A, name)
+        cpu = m.call("cpy_up11", hl=NAME_A, de=NAME_B)
+        got = None if carry(cpu) else bytes(m.peek(NAME_B, 11))
+        check(got == want, f"cpy_up11 {name!r}, table {table.hex()}: {got!r} (want {want!r})")
+    m.poke(m.sym["KANJ_TAB"], b"\0\0\0\0")
 
     # --- fat_find (dir scan, mocked I/O) --------------------------------------
     sector = build_root_sector()
@@ -126,7 +143,7 @@ def run():
         check(fc == 5, f"  the entry's first cluster = {fc} (want 5)")
         check(sz == 1234, f"  the entry's size = {sz} (want 1234)")
 
-    # case-insensitive lookup of the same file
+    # the same file, its name typed in small letters
     check(not carry(find("readme.txt")), "fat_find readme.txt (lowercase) -> found")
 
     # not found: skips deleted/volume, hits the $00 end-marker -> Cy=1

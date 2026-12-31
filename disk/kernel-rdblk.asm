@@ -49,6 +49,30 @@ k47b2_xfer_byteloop:
                 call    dta_put_cnt
                                             ; Evidence: evidence/p1dta_run.out.
                 jr      k47b2_xfer_byteloop
+; fwr_sec -- DE = the absolute sector of the write cursor (FAT_CURCLUS / FAT_CLUSSEC); falls into
+; clus_sec. Also entered by ffds_haveclus (basic/fat-prim-body.inc, disk.rom).
+fwr_sec:
+                ld      hl, (FAT_CURCLUS)
+                ld      a, (FAT_CLUSSEC)
+; clus_sec -- DE = the absolute sector of sector A of cluster HL:
+; FIRSTDATA + (cluster - 2) * secPerClus + A. Clobbers A, B, HL.
+clus_sec:
+                dec     hl
+                dec     hl
+                ex      de, hl              ; DE = cluster - 2 (1 gives -1: the two sectors before the first)
+                ld      l, a
+                ld      h, 0                ; HL = the sector in the cluster
+                call    spc_a
+                ld      b, a
+cs_mul:
+                add     hl, de
+                djnz    cs_mul              ; + (cluster - 2) * secPerClus
+                ld      e, DPB_FIRREC
+                call    dpb_w
+                add     hl, de
+                ex      de, hl
+                or      a                   ; Cy = 0 (cluster 1 passes through -1)
+                ret
 k47b2_xfer_file:
                 jp      m, k47b2_xfer_eofcheck ; CON after its ^Z ($BF): no file behind it, whatever the FCB's size says
                 call    fcb_left
@@ -202,6 +226,13 @@ kr_copy:
                 jp      nz, kc_ldir
                 call    P1_BLIT
                 jp      kc_put
+; fmk_full -- fmk_dir found no slot: Cy = 1, and 67 (Too many files) pending unless reading the directory failed.
+fmk_full:
+                call    din_err
+                ret     nz
+                ld      a,67
+                ld      (DISKOP_ERR),a
+                ret
 
 
 ; kr_whole -- k47b2_run at RS = 1 with nothing buffered (HL = the records owed): the file's next whole sectors are
@@ -309,40 +340,6 @@ swr_gap:
                 pop     de
                 ld      (ix+35), d
                 ret
-; wrrnd_extend: WRRND ($22) past-EOF file-size extension. Called by wrrnd_body right after the record's write_sector
-; succeeds, before the CR side effect: grows the file's recorded size when a random-record write lands past the previous
-; end of file.
-;
-; in:  IX = kernel FCB-copy pointer ($DA40); ix+16..19 = current size (LE), ix+33..34 = the record just written.
-; out: ix+16..19 updated in place if the write extended the file; Cy = 0 (the directory entry is written at FCLOSE).
-; Trashes AF/BC/DE/HL; IX preserved.
-;
-; newsize = max(oldsize, (record + 1) * 128), in 24 bits. Evidence: probes/basic/answers/fcbrandom.out.
-wrrnd_extend:
-                call    get_rr
-                inc     hl                  ; the record behind the written one ...
-                ld      c, h
-                ld      h, l
-                ld      l, 0
-                srl     c
-                rr      h
-                rr      l                   ; ... x 128: C:HL = the size it asks for
-                                            ; dout_write's own size := max(size, HL), then `xor a / ret`: A = 0, Cy = 0 on both exits
-                ; The directory entry is not written here: the CF-3300 leaves it alone until FCLOSE (measured: FSIZE of an open file it
-                ; grew by random writes answers the entry's old size), and FCLOSE writes the size from the FCB.
-                call    msn_txt             ; DE = the old size
-                ex      de, hl
-                or      a
-                sbc     hl, de
-                ld      a, (ix+18)
-                sbc     a, c                ; size - random record, 24 bits
-                jr      nc, dwr_lof         ; the size already reaches it
-                ld      (ix+16), e
-                ld      (ix+17), d
-                ld      (ix+18), c          ; size := the random record
-dwr_lof:
-                xor     a                   ; A = 0, CF = 0
-                ret
 ; bin_end -- the end of BSAVE and BLOAD: the file closed, then back to the statement's caller, machine code or BASIC's loop, the
 ; stack as it was (evidence/bloadcall_probe.out); the text on the stack. bv_done: ,S's file
 ; ended before its count, two words above the text.
@@ -386,15 +383,6 @@ u32_dbl:
                 call    udb_sng             ; DAC := the low word
                 call    $3042
                 jp      $269A               ; DAC += ARG
-
-
-fw_io:
-                pop     hl
-                pop     hl                  ; [idx][cnt]
-fren_ioerr:
-                call    fren_miss           ; clr_f306, Cy = 1 (A $FF, overwritten)
-                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
-                ret
 ; mk_sng -- DAC as a single. For an integer FRCSNG goes on in page 1, where this ROM is, so that one goes there itself.
 mk_sng:
                 call    num_chk
@@ -459,17 +447,6 @@ ram_room:
                 sbc     hl,de               ; the add's CF (always set: SP > 256) takes one byte more -- harmless
                 ret     nc
                 jp      hl_zero
-; mfl_rec -- FIELD (disk/kernel-console.asm): HL = a block -> HL = its record.
-mfl_rec:
-                ld      de,4
-                add     hl,de
-                ld      a,(hl)
-                cp      9                   ; a drive is 0 to 8
-                ccf
-                jr      c,fc_if_cy          ; a device's file has no record: Illegal function call
-                inc     de                  ; 9 - 4
-                add     hl,de
-                ret
 
 ; --- hk_field: FIELD's body, run in the disk ROM -----------------------------
 ; disk/docs/hooks/H.DSKF.md for the hook.

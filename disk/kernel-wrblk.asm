@@ -215,18 +215,6 @@ wf_walk:                                    ; less the ones the chain has
                 ret     z                   ; all of them there: it fits
                 call    fat_next_cluster    ; (BC kept)
                 jr      wf_walk
-wpe_fresh:
-                call    fcb_first
-                call    fat_open_at         ; iterator -> the first cluster, clussec 0
-                ; A file that already has a cluster seeks by clusters from the FCB's running cluster (wrblk_seek, no data reads),
-                ; as the CF-3300; an empty one keeps the head walk, which allocates its first cluster.
-                ld      a, l                ; (HL = the first cluster still: fat_open_at)
-                and     $FE
-                or      h
-                jr      z, wpe_head         ; cluster 0 / 1: empty
-wpe_seek:
-                call    wrblk_seek          ; BC = the wrblk_read_or_extend_sector steps left
-                jr      wpe_walk
 ; put_block -- the bytes behind the call to RAM: `call put_block`, a word (their count), a word (their place), the
 ; bytes; returns behind them. Out BC = 0, DE = past the copy; A and F's carry kept; clobbers HL.
 put_block:
@@ -339,6 +327,13 @@ wrblk_full:                                 ; A 1, HL 0: the CF-3300's answer to
                 ld      hl, 0               ; it answered HL = the request
                 ld      (ix+24), h          ; +24 := 0, the CF-3300's FCB after a refusal; IX = the FCB
                 jp      wrblk_finish        ; copy on every way in (wrblk_body's)
+; at_end -- Z: the statement ends at HL (blanks skipped), A = 0 or `:`. Keeps BC and DE.
+at_end:
+                call    skip_sp
+                or      a
+                ret     z
+                cp      ':'
+                ret
 ; wrblk_read_or_extend_sector: like fat.asm's fat_read_file_sector, but when the chain runs out (cluster < 2: empty
 ; file; cluster >= $0FF8: end of chain) it allocates a new cluster and links it contiguously instead of returning EOF.
 ; The current cluster is saved in WRBLK_PREVCLUS first, so a new cluster links onto the true last cluster, not a stale
@@ -572,7 +567,8 @@ fw_q1:
                 inc     ix
                 djnz    fw_q
                 pop     ix
-                call    name_e5s            ; HL = SRCH_NAME
+                call    name_own            ; HL = SRCH_NAME
+                jp      c, fw_refuse
                 ex      de, hl
                 dec     de
                 call    dev_name            ; a device's name is refused as a file that exists
@@ -589,7 +585,7 @@ fw_q1:
                 jp      c, fw_io
                 ex      de, hl
                 ld      hl, SRCH_NAME
-                call    cpy_up11            ; in capitals, as FMAKE. Evidence: probes/basic/answers/fcbnames.out
+                call    ldir_11             ; in capitals, as FMAKE. Evidence: probes/basic/answers/fcbnames.out
                 pop     hl
                 push    hl
                 ld      a, l

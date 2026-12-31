@@ -55,6 +55,9 @@ graphics screen the prompt is back in kanji.
 - **On the printer** the text is in the code of a kanji printer: `ESC K`, then two bytes for each character, and `ESC H` before the end of the line. A kanji goes as its two bytes in JIS, a letter as 0 and its own code, a
   control character as it is. This holds for `LPRINT`, `LLIST`, a file on `LPT:`, programs that call [LPTOUT](../bios/LPTOUT.md), and MSX-DOS. To send a printer your own bytes, set `$F418` first: `POKE &HF418,1`. `CALL ANK` ends it.
 - **The first `CALL KANJI` clears the variables**, as `CLEAR` does, and takes some memory, which `CALL ANK` does not give back. Later ones, also after `CALL ANK`, clear only the screen. `CALL SYSTEM` keeps the kanji mode: MSX-DOS then ends below that memory, so a program there has a little less.
+- **File names** can have kanji in them: `SAVE "日本"`. Small letters in a name become capitals, but the byte behind the first half of a kanji stays as it is. A kanji has to fit as a
+  whole in the eight characters of the name or the three behind the dot: otherwise a new file is `Too many files`, and an old one `File not found` ([recorded](../../probes/basic/answers/kanjinames.msx2p.out)). After `CALL ANK` the bytes are letters again,
+  so such a file may then not be found. The disk ROM knows by the four bytes at [`$F30F`](../../disk/docs/overview/work-area.md).
 - **A first half without its second.** Any character from 32 on behind a first half counts as the second one; if together they are no kanji, two places stay empty. A
   control character makes it forget the first half.
 - **At the end of a line** a kanji that needs one place more goes to the next line. The place that stays free is no part of the text. When you insert or delete something before it, the editor lays the rest of the line out again: the kanji comes back when there is room for it, and others may go to the next line.

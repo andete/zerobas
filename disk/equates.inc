@@ -254,6 +254,7 @@ DF_DIR          equ     6       ; NOT-A-CELL: bit 0 set: a write (byte)
 DF_IFF          equ     7       ; NOT-A-CELL: 0 the caller had interrupts off, 1 on, more: windows spent (fdc_xfer) (byte)
 DBUF_TAG        equ     $F23F   ; the logical sector SECTOR_BUF holds, set only by SEQREAD's
                                 ; own load; $FFxx = nothing -- the CF-3300's data-buffer tag cell (2 B)
+KANJ_TAB        equ     $F30F   ; the first halves of a kanji: from one byte up to before the next, twice; zeros but in the kanji mode, where CALL KANJI writes them (4 B)
 DOSVER          equ     $F313   ; PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B)
                                 ; programs read it to know whether they have MSX-DOS 2. Evidence: evidence/filecells_probe.py.
 

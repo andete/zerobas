@@ -36,39 +36,28 @@ dnb_ok:
                 or      a                   ; Cy = 0
                 ret
 ; name_set -- SRCH_NAME := the 11 bytes at HL as the directory has them: 229 marks a deleted entry there, so a name that begins
-; with it is stored with 5, as on the originals. Clobbers AF, BC, DE, HL. name_e5s: the same for the name in SRCH_NAME.
+; with it is stored with 5, as on the originals; and in capitals. Cy: no name (cpy_up11). Clobbers AF, BC, DE, HL. name_own: the same for the name in SRCH_NAME.
 ; name_e5 -- (HL) = A: 229 becomes 5 and 5 becomes 229; another byte stays. Keeps BC, DE, HL.
 ; Evidence: evidence/fcbname229.out.
+name_own:
+                ld      hl, SRCH_NAME
 name_set:
                 ld      de, SRCH_NAME
-                call    ldir_11
-name_e5s:
+                call    cpy_up11
+                ret     c
                 ld      hl, SRCH_NAME
                 ld      a, $E5
 name_e5:
-                cp      (hl)
+                xor     (hl)                ; (Cy = 0)
                 ret     nz
+                ld      a, (hl)
                 xor     $E0
                 ld      (hl), a
                 ret
-; ldir_11 -- LDIR of 11 bytes.
-ldir_11:
-                ld      bc,11
-                ldir
-                ret
-; dsel_img -- the drive this operation named, selected (the swap prompt when it is the other one, MSX-DOS too);
-; Cy = the FAT image is loaded and valid (IMG_ST bit 0).
-dsel_img:
-                ld      a, (DK_FCB_DRV)
-                call    dsel_bdos
-                call    img_base
-                ld      a, (de)
-                cp      $F8                 ; not a media ID: a program had this memory (ram_ours), so the image is
-                ld      a, (IMG_ST)         ; no FAT any more and is not written either
-                jr      nc, dsi_out
-                call    img_none
-dsi_out:
-                rrca
+; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
+hl_plus_dbuf:
+                ld      de,FAT_DBUF
+                add     hl,de
                 ret
 rdrnd_body:
                 call    fcb_ix              ; IX = kernel FCB-copy pointer, its drive
@@ -99,6 +88,14 @@ fr_put:
                 dec     c
                 jr      nz, fmt_rle
                 ret
+; hke_pr -- print the 0-ended string at HL through CHPUT; A = 0, HL past the 0.
+hke_pr:
+                ld      a, (hl)
+                inc     hl
+                or      a
+                ret     z
+                call    CHPUT
+                jr      hke_pr
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,
@@ -167,13 +164,6 @@ hl_at:                                      ; HL := the word at HL
                 inc     hl
                 ld      h, (hl)
                 ld      l, a
-                ret
-; fmk_full -- fmk_dir found no slot: Cy = 1, and 67 (Too many files) pending unless reading the directory failed.
-fmk_full:
-                call    din_err
-                ret     nz
-                ld      a,67
-                ld      (DISKOP_ERR),a
                 ret
 ; bld_vram -- BLOAD ,S and BSAVE ,S: HL bytes between VRAM at DE and the file. As the CF-3300 (evidence/
 ; AE_loadregs.out: BLOAD ,S is one RDBLK of the whole length into the free RAM, then the copy; evidence/
@@ -282,42 +272,6 @@ hsy_end:
                 call    boot_back
                 ei
                 jr      hsy_syn
-; fcb_left -- what the file of the FCB at IX has from the position WRBLK_REC on: Cy = 1 the position is past its end; else
-; HL = the low word, Z = there is no more than that. Clobbers A, DE.
-fcb_left:
-                ld      de, (WRBLK_REC)
-                ld      l, (ix+16)
-                ld      h, (ix+17)
-                or      a
-                sbc     hl, de
-                ld      a, (WRBLK_REC + 2)
-                ld      e, a
-                ld      a, (ix+18)
-                sbc     a, e
-                ld      d, a
-                ld      a, (ix+19)
-                sbc     a, 0
-                ret     c
-                or      d
-                ret
-; ci_cache -- HL = ci, a cluster index; IX = the FCB, whose +28..29 hold the last
-; cluster accessed and +30..31 its index. Out Cy = 0: walk HL = ci - that index steps
-; from BC = that cluster; Cy = 1: walk from the first cluster (the cache is past ci,
-; or holds no real cluster). DE = the cached index; A clobbered.
-ci_cache:
-                ld      e, (ix+30)
-                ld      d, (ix+31)
-                or      a
-                sbc     hl, de              ; HL = ci - the cached index
-                ld      c, (ix+28)
-                ld      b, (ix+29)          ; BC = the cached cluster
-                ret     c                   ; past ci
-                ld      a, b
-                or      a
-                ret     nz                  ; Cy = 0: a real cluster
-                ld      a, c
-                cp      2                   ; Cy = 1: 0 or 1, no cluster
-                ret
 ; call_end -- CALL FORMAT's and CALL SYSTEM's name must end the statement: anything else at HL is a Syntax error. Changes A, HL.
 call_end:
                 ld      a,(hl)
@@ -379,7 +333,39 @@ ig_init:
                 ld      de, GETWRK_AREA - CLAIM_NMAX
                 add     hl, de
                 ld      (CLAIM_D), hl       ; GETWRK_AREA - N (disk/equates.inc)
-                call    ig_dpb              ; DPBLIST := the drive-A DPB's address; HL kept
+                ; DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
+                ; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (measured); ours stays put
+                ; and $F355 says where it is.
+                ;   in: HL = GETWRK_AREA - N.   out: HL kept; A, DE clobbered
+                ; A claim past NMAX declines as SHIFT held does (init_gate's ig_out), as the CF-3300 ends up at 474: at its
+                ; BASIC prompt HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive (measured). Its
+                ; HIMEM = SLTWRK = $F1BF - N at 25 s is a transient on the way there, not the end state.
+                ; CLEAN-ROOM: HIMEM, SLTWRK, $F355, DRVINF -- published cells read as RAM on the CF-3300; own code.
+                ; Evidence: evidence/AE_claim473_guard1.out, evidence/AE_claim_dpb.out.
+                push    hl
+                ld      de, -(GETWRK_AREA - CLAIM_NMAX)
+                add     hl, de              ; 0 iff N = NMAX
+                ld      a, h
+                or      l
+                ld      hl, DRVA_DPB
+                jr      nz, igd_put
+                dec     hl
+igd_put:
+                ld      (DPBLIST), hl
+                ; Each DPB's +19..20 names its drive's FAT buffer, and the list's next word is drive B's DPB, 21 bytes
+                ; on: all written here once, disk or not, as the CF-3300's INIT does (evidence/DPBFATPTR_cf.out).
+                ld      de, 19
+                add     hl, de
+                ld      (hl), low FAT_IMG
+                inc     hl
+                ld      (hl), high FAT_IMG
+                inc     hl
+                ld      (DPBLIST + 2), hl
+                add     hl, de
+                ld      (hl), low FAT_IMG_B
+                inc     hl
+                ld      (hl), high FAT_IMG_B
+                pop     hl
                 xor     a
                 ld      (VERIFY_F), a       ; VERIFY starts OFF, as on the VG-8020 + NMS 1200 (the CF-3300 starts with it on)
                 jp      sltwrk_pub          ; publish SLTWRK, then init
@@ -410,11 +396,11 @@ ms_nofo:
                 inc     hl
                 ld      a,(hl)
                 cp      $92
-                jr      nz,hsy_syn          ; Syntax error
+                jp      nz,hsy_syn          ; Syntax error
                 inc     hl
                 call    skip_sp
                 cp      $EF                 ; `=`
-                jr      nz,hsy_syn
+                jp      nz,hsy_syn
                 inc     hl
                 ld      ix,$4756            ; BASIC's 0..32767: DE = it
                 call    hkd_calbas
@@ -423,7 +409,7 @@ ms_nofo:
                 inc     de
                 or      a
                 ld      a,5                 ; Illegal function call
-                jr      nz,hsy_err          ; (hsy_err: jp hk_err_exit)
+                jp      nz,hsy_err          ; (hsy_err: jp hk_err_exit)
 mnf_set:
                 ld      (REC_NEW),de
                 ld      bc,1
@@ -473,6 +459,26 @@ dsk_con:
                 ld      (WRBLK_REC), hl
                 or      a                   ; Cy = 0
                 ret
+; bin_len -- HL := HL - DE + 1, the length of DE..HL. A = the letter, `R`, `S` or 0. Out: Cy = the end is below
+; the start, NZ = `S` (video memory), its bit 0.
+bin_len:
+                and     1
+                sbc     hl,de               ; (Cy = 0 from the and)
+                inc     hl
+                bit     0,a
+                ret
+wpe_fresh:
+                call    fcb_first
+                call    fat_open_at         ; iterator -> the first cluster, clussec 0
+                ; A file that already has a cluster seeks by clusters from the FCB's running cluster (wrblk_seek, no data reads),
+                ; as the CF-3300; an empty one keeps the head walk, which allocates its first cluster.
+                ld      a, l                ; (HL = the first cluster still: fat_open_at)
+                and     $FE
+                or      h
+                jp      z, wpe_head         ; cluster 0 / 1: empty
+wpe_seek:
+                call    wrblk_seek          ; BC = the wrblk_read_or_extend_sector steps left
+                jp      wpe_walk
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---

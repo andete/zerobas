@@ -81,15 +81,17 @@ bin_cls:
                 ld      ix,$6B24
                 jp      hkd_calbas
 
-; rd_blkc -- rd_blk, and an error as rd_chk treats it.
-rd_blkc:
-                call    rd_blk
-; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
-rd_chk:
-                call    derr
-                ret     z
-msn_fail_x:
-                jp      msn_fail
+
+
+; nm_swap -- the name block (drive and name, 12 bytes) at DISK_FCB_NAME-1 and the one at DE change places. HL kept.
+; Clobbers A, BC, DE.
+nm_swap:
+                push    hl
+                ld      hl,DISK_FCB_NAME-1
+                ld      b,12
+                call    gx_lp               ; (disk/driver.asm)
+                pop     hl
+                ret
 ; --- MSX-DOS-1 kernel _SDATE entry: $5552 ---
 ; Measured (oracle) on our own ROM: the first page-1 PC during SDATE is $5552. The entry must hold the jump: zero padding
 ; would NOP-slide into the pinned `jp gtime_body`
@@ -174,18 +176,6 @@ hook_a:
 gty_dbl:
                 or      a
                 ret
-
-
-
-; nm_swap -- the name block (drive and name, 12 bytes) at DISK_FCB_NAME-1 and the one at DE change places. HL kept.
-; Clobbers A, BC, DE.
-nm_swap:
-                push    hl
-                ld      hl,DISK_FCB_NAME-1
-                ld      b,12
-                call    gx_lp               ; (disk/driver.asm)
-                pop     hl
-                ret
 ; dc_unk -- dskchg_body's reading answer (disk/docs/bios/DSKCHG.md): the DPB at HL
 ; brought up to date (getdpb reads the FAT's first byte; DE = the entry HL + 19, getdpb's ldir),
 ; then A = the disk's media byte, C as entered, and B $FF -- CHANGED -- when that media byte
@@ -221,6 +211,13 @@ dc_unk:
                 dec     b                   ; B $FF, changed
                 or      a                   ; Cy = 0 (a media byte is never 0)
                 ret
+hk_dsko:
+                call    hkd_dse             ; DE = the sector, C = the drive, HL at the statement's end
+                push    hl
+                scf                         ; a write
+                call    dsk_phyd
+                pop     hl
+                jp      stmt_ret
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
                                         ; BDOS $2C GTIME entry
@@ -426,13 +423,12 @@ hkc_dk:         inc     hl
                 ld      a,(COPY_DST)
                 call    same_drv
                 jr      nz,hkc_open
-                ld      b,11                ; compare backwards from where hkc_df left HL / DE
-hkc_same:       dec     hl
-                dec     de
-                ld      a,(de)              ; case-folded
-                call    toupper_cmp
+                ld      hl,COPY_DFCB+1      ; compared in capitals, as the directory has them: `COPY "A.TXT" TO "a.txt"` is a
+                ld      de,SRCH_NAME        ; self-copy; it would delete the source and copy from its freed chain
+                call    cpy_up11
+                ld      hl,FND_FCB+1        ; (a plain file's attribute behind it, so nc_ptr says Z)
+                call    nc_ptr
                 jr      nz,hkc_open
-                djnz    hkc_same
                 ld      a,3                 ; all 11 equal: a self-copy, refused -> ERR 5
 hkc_out:
                 pop     hl                  ; (A kept)
@@ -486,31 +482,6 @@ hkc_last:
                 jp      hkc_lp
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
                 jr      hkc_out
-; fdc_seek -- seek to track D, wait. Entered only by `call`.
-fdc_seek:
-                ; No seek when the head is already on track D: with verify, each seek's ID read
-                ; lets the wanted sector pass (about a rotation lost per sector): a 32 KB COPY issued
-                ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
-                ; register costs one failed attempt, which restores and seeks again (fdc_again).
-                ; CLEAN-ROOM: WD2793 datasheet; own code.
-                ; Evidence: evidence/AE_copyslow_fdc32.out.
-                ld      a, (FDC_TRACK)
-                cp      d
-                ret     z               ; on track: nothing to do
-                ld      a, d            ; track number via the Data register
-                ld      (FDC_DATA), a
-                ld      a, CMD_SEEK
-                jp      fdc_cmd         ; fdc_restore's store
-; toupper_cmp -- flags of upper(A) against upper((HL)). Names keep the typed case, and
-; `COPY "a.txt" TO "A.TXT"` is a self-copy: compared byte-wise it would delete the source and copy
-; from its freed chain.
-toupper_cmp:
-                call    toupper
-                ld      c,a
-                ld      a,(hl)
-                call    toupper
-                cp      c
-                ret
 ; dout_blk -- HL = &block+0, the channel block's MODE byte (2 OUTPUT, 4 RANDOM). IX = the row.
 ; The block is the word at FILTAB + 2*n, n the row's own channel (not PTRFIL's: FIELD / GET / PUT
 ; / the open check address other channels' rows). Clobbers A only: DE is saved because callers

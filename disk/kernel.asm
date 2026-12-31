@@ -143,17 +143,6 @@ g_ok:
                 ld      b, a
                 or      a
                 ret
-; hl_x128 / hl_x32 -- HL := HL x 128 / x 32.
-hl_x128:
-                add     hl, hl
-                add     hl, hl
-hl_x32:
-                add     hl, hl
-                add     hl, hl
-                add     hl, hl
-                add     hl, hl
-                add     hl, hl
-                ret
 
 ; hkd_frestr -- FRESTR ($67D0): HL = the string's descriptor, its temporary freed; interrupts on after.
 hkd_frestr:
@@ -177,22 +166,6 @@ dxe_bad:
 dxe_12:
                 ld      a, 12
                 scf
-                ret
-
-
-; seldsk_set: BDOS $0E SELDSK: E = the drive (0 A:, 1 B:) -> A = the logical-drive count (DRVCNT, $F347). The drive is stored in
-; $F247 (CURDRV_CELL) as on the CF-3300 (measured), so CURDRV answers it. An E past the count leaves $F247
-; alone (not measured on the reference). Every register but A / F kept.
-; Evidence: evidence/XB_stock.out.
-seldsk_set:
-                ld      a, (DRVCNT)
-                cp      e
-                ret     c
-                ret     z               ; E >= the count: not a drive
-                push    af
-                ld      a, e
-                ld      (CURDRV_CELL), a
-                pop     af
                 ret
 FAR_PART        defl    1
                 include "far.asm"
@@ -269,41 +242,6 @@ fgr_bad:
 fgr_fail:
                 ld      a, 12               ; no media ID: DSKIO's "other error" (69)
                 jp      dc_fail
-; own_text -- DE = a string variable. When its text lies in the program (below VARTAB), it gets a copy in the string space, so
-; that LSET and RSET don't write into the program: STRINI ($6627), as ms_mkstr. DE and DAC kept.
-; Evidence: evidence/lsetown_probe.out.
-own_text:
-                push    de                  ; [the variable]
-                ex      de,hl
-                ld      a,(hl)
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = its text
-                or      a
-                jr      z,own_end           ; an empty string
-                ld      hl,(VARTAB)
-                scf
-                sbc     hl,de
-                jr      c,own_end
-                push    de
-                ld      ix,$6627            ; A bytes: DE = the new place, DSCTMP = [length, place]
-                call    hkd_calbas
-                pop     bc                  ; the old text
-                pop     hl
-                push    hl
-                inc     hl
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                ld      h,b
-                ld      l,c
-                ld      bc,(DSCTMP)
-                ld      b,0
-                ldir
-own_end:
-                pop     de
-                ret
 ; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
 hkd_chr:
                 ld      ix, $4666
@@ -490,12 +428,6 @@ fmt_bnone:
 fmt_bfcb:
                 db      0, "MSXDOS  SYS"
 FMT_BOOTLEN     equ     $ - fmt_boot
-; rh_init: INIT (disk/init.asm's init_p2), A = 0: no WRSEQ sector held, no MSX-DOS 2 kernel. Keeps A (the 0 is still
-; needed after the call). After FMT_BOOTLEN: not part of the boot template.
-rh_init:
-                ld      (DBUF_HELD), a
-                ld      (DOSVER), a
-                ret
 ; dpb_boot_b: INIT, right after drive A's GETDPB: drive B's DPB at $F1AA from the same mount -- the
 ; CF-3300 has both DPBs built at boot (dpbb_probe.py@75c35e018: B = A's fields, +0 = 1). One physical drive, so B
 ; starts as the disk A just read. Out: DSK_CURDRV = 0 again (A holds the drive).
@@ -541,6 +473,14 @@ fnc_eoc:
                 add     a, 8
                 ld      a, h
                 adc     a, $F0
+                ret
+k1_range:
+                cp      (hl)
+                inc     hl
+                ccf
+                ret     nc
+                cp      (hl)
+                inc     hl
                 ret
                 ds      $4EDE - $, $00  ; pad to the $4EDE kernel veneer
                 ret                     ; $4EDE: a COMMAND.COM-load kernel entry, no body: returns at once
@@ -1042,28 +982,6 @@ ftk_byte:
                 ds      $50E0 - $, $00  ; pinned: CONIN line-routine entry
 conin:
                 jp      conin_line_body ; buffered-line CHGET loop
-mna_end:
-                jp      nz,msn_fail         ; a failed read (Cy): the block closed, so nothing is written in the wrong place
-mna_back:
-                ld      l,(ix+34)
-                ld      h,(ix+35)
-                ld      a,(ix+33)
-                or      a
-                jr      nz,mna_set
-                or      h
-                or      l
-                jr      z,mna_set           ; an empty file
-                dec     hl                  ; it stood at the next record's start
-mna_set:
-                ld      (ix+35),h
-                ld      h,l
-                ld      l,0
-                call    set_rr
-                call    din_held
-                ld      (hl),$1A
-                call    hl_3
-                ld      (hl),c
-                ret
 ; dsl_bcheck -- E = the drive about to be selected, 0 / 1: `Bad drive name` when there are not that many logical
 ; drives; one drive after a CTRL boot, as on the CF-3300. Clobbers A.
 ; Evidence: evidence/bootctrl_run.out.
@@ -1085,15 +1003,6 @@ fca_lp:
                 inc     de
                 djnz    fca_lp
                 ret
-; dout_part -- the FCB at IX's partial last record, if any, to the disk (dout_write; a failure raises).
-dout_part:
-                call    dout_pos
-                ld      a,(hl)
-                or      a
-                ret     z                   ; the record ended exactly: nothing partial
-                ld      l,a
-                ld      h,0
-                jp      dout_write
 ; buf_room -- a buffer for BLOAD ,S, BSAVE ,S and COPY: HL = its size, 256 or more, DE = the buffer: the free RAM, or file 0's.
 buf_room:
                 call    ram_room
@@ -1127,14 +1036,17 @@ ms_eof:
                 ld      h,a
                 call    $2F99               ; MAKINT: DAC := HL, VALTYP 2
                 jr      ms_iy2
-boot_back:
-                ld      hl, 0
-                ld      (BASENT_REQ), hl
-; page0_ram_out -- the BIOS back in page 0. Where the RAM has a primary slot of its own, page 0's subslot there stays the RAM's, as on
-; the references after a disk's boot code: a program that puts that slot in page 0 by itself finds the RAM. Clobbers A..L.
-; Evidence: evidence/subslot_ref.out.
-page0_ram_out:
-                jp      br_mainin_tmpl
+; hl_x128 / hl_x32 -- HL := HL x 128 / x 32.
+hl_x128:
+                add     hl, hl
+                add     hl, hl
+hl_x32:
+                add     hl, hl
+                add     hl, hl
+                add     hl, hl
+                add     hl, hl
+                add     hl, hl
+                ret
 ; fdc_seekrdy -- seek, then the write path's NOT READY test: the write path's and Write Track's first two
 ; steps. Out: Cy and A = 2 when not ready, else NC.
 fdc_seekrdy:
@@ -1162,3 +1074,38 @@ timi_to:
 tk_copy:
                 ldir
                 ret
+
+
+fw_io:
+                pop     hl
+                pop     hl                  ; [idx][cnt]
+fren_ioerr:
+                call    fren_miss           ; clr_f306, Cy = 1 (A $FF, overwritten)
+                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
+                ret
+ms_loc:
+                ld      a,33
+                db      $01                 ; ld bc,nn: skips ms_lof's load (BC is dead on this path)
+ms_lof:
+                ld      a,16
+                push    af
+                call    ms_chn
+                call    ms_blk              ; the file looked up again, as on the references
+                call    ms_row
+                pop     af
+                push    ix
+                pop     hl
+                ld      e,a
+                ld      d,0
+                add     hl,de
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                call    str_at
+                ex      de,hl               ; DE:HL = the value, all 32 bits (LOC after PUT #1,1E9: 999999999)
+                call    u32_dbl
+                ld      a,8
+                ld      (FACTYP),a
+ms_iy2:
+                ld      iy,2                ; BASIC's return word
+                jp      ch_drop

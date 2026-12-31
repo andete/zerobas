@@ -103,6 +103,21 @@ stk_move:
                 ex      de, hl
                 ldir
                 ret
+; fdc_seek -- seek to track D, wait. Entered only by `call`.
+fdc_seek:
+                ; No seek when the head is already on track D: with verify, each seek's ID read
+                ; lets the wanted sector pass (about a rotation lost per sector): a 32 KB COPY issued
+                ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
+                ; register costs one failed attempt, which restores and seeks again (fdc_again).
+                ; CLEAN-ROOM: WD2793 datasheet; own code.
+                ; Evidence: evidence/AE_copyslow_fdc32.out.
+                ld      a, (FDC_TRACK)
+                cp      d
+                ret     z               ; on track: nothing to do
+                ld      a, d            ; track number via the Data register
+                ld      (FDC_DATA), a
+                ld      a, CMD_SEEK
+                jp      fdc_cmd         ; fdc_restore's store
 ; dos_go writes a JP-vector table into those cells pointing at our own
 ; handlers. None may live in page 1: MSX-DOS runs programs with RAM there, and
 ; $0038 fires asynchronously, including after COMMAND.COM reclaims page 1 as the
@@ -205,13 +220,6 @@ choice:
 g_io:
                 call    g_sel
                 jr      dskio
-ms_strfrm:
-                call    hkd_frm             ; FRMEVL
-ms_strchk:
-                ld      a,(FACTYP)
-                cp      3
-                ret     z
-                jp      mls_tm
                 ds      $41EF - $, $00      ; pad
 k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.

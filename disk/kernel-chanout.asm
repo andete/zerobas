@@ -148,7 +148,14 @@ msn_open:
                 push    de
                 ld      a,b                 ; the drive
                 call    nm_take
-                call    msn_nowild          ; a wildcard or a malformed name is Bad file name, in every mode
+                ; 56, Bad file name, when the name in DISK_FCB_NAME has a `?` or begins with a blank, as the VG-8020 + NMS 1200 answers
+                ; OPEN (every mode), SAVE, LOAD, BSAVE and BLOAD of such a name.
+                ; Evidence: evidence/AE_fix3_before.out; probes/disk/foreignbasic_acceptance.py (names).
+                call    f83_done
+                jp      c, fbf_bad
+                ld      hl, DISK_FCB_NAME - 1
+                call    has_q
+                jp      z, fbf_bad
                 ; A file open under another number is 54 in every mode, two INPUTs too (the VG-8020 + NMS 1200).
                 ; Before this block is marked open, so its row's old name is not looked at.
                 call    hkk_open_check      ; CF = an open file has the name
@@ -209,7 +216,7 @@ dlk_z:                                      ; open clears all four in every mode
                 jr      c,msn_io
                 ld      a,e
                 dec     a
-                jr      z,msn_in
+                jp      z,msn_in
                 cp      8-1
                 jr      z,msn_ap
                 cp      4-1
@@ -259,6 +266,23 @@ msn_app:
                 sub     l
                 ld      c,a                 ; C = the Ctrl-Z's place in the record
                 jp      mna_back
+; ms_chn -- A = the file number of the block at HL, Z for file 0. Clobbers BC, DE, HL.
+ms_chn:
+                ex      de,hl
+                ld      hl,(FILTAB)
+                ld      b,0
+msr_lp:
+                ld      a,(hl)
+                inc     hl
+                cp      e
+                ld      a,(hl)
+                inc     hl
+                jr      nz,msr_nx
+                cp      d
+                jp      z,msr_have
+msr_nx:
+                inc     b
+                jr      msr_lp
 ; msn_fopen -- FOPEN of the row's FCB, as the CF-3300's Disk BASIC opens an existing file (a device name is
 ; answered without the disk); then the record size 1 (FOPEN clears +14 and puts its record count in +15).
 ; Out: Z = opened, NZ = no such file. IX = the row.
@@ -383,6 +407,16 @@ msi_z:
 msi_out:
                 ld      iy,8
                 jr      ch_dropall
+ws_at:
+                ld      (FAT_CURCLUS), hl
+                ld      a, (WRBLK_RECSEC)
+                ld      (FAT_CLUSSEC), a
+                ld      hl, 1               ; one step: read the target sector
+ws_tail:
+                pop     de                  ; drop [ci]
+                ld      b, h
+                ld      c, l
+                ret
 ; ms_baku -- H.BAKU, a byte given back. Contract: disk/docs/hooks/H.BAKU.md (held at +3; the return to
 ; $6E41 is written over the hook's return address). BC, DE kept; HL = the held byte's cell.
 ms_baku:
@@ -403,19 +437,21 @@ ms_ntfl:
                 cp      2
                 jr      nz,mnt_rnd
                 ld      (hl),4              ; random first: a flush that fails leaves a random file, whose next CLOSE
-                call    msc_out             ; writes the entry only (the CF-3300; evidence/AE_fix3_before.out)
+                ei
+                call    ms_row
+                ld      a,$1A               ; CP/M text EOF
+                call    dout_put
+                ; the FCB at IX's partial last record, if any, to the disk (dout_write; a failure raises).
+                call    dout_pos
+                ld      a,(hl)
+                or      a
+                jr      z, dout_part_x                   ; the record ended exactly: nothing partial
+                ld      l,a
+                ld      h,0
+                call    dout_write
+dout_part_x:
+                call    msc_ent
                 jr      mnt_cls
-fw_end:
-                pop     hl
-                pop     de                  ; DE = how many renamed
-                ld      a, d
-                or      e                   ; Z: none
-                jp      fw_done
-; bin_wr -- NZ: the file in use is written (BSAVE), Z: read (BLOAD). HL := its block.
-bin_wr:
-                ld      hl,(PTRFIL)
-                bit     1,(hl)
-                ret
 mnt_rnd:
                 cp      4                   ; a random file, and SAVE's in tokens ($80): the entry
                 call    nc,msc_rnd
@@ -428,13 +464,6 @@ chd_hl:
                 ld      l,(ix-2)
                 ld      h,(ix-1)
                 jp      ch_drop
-msc_out:
-                ei
-                call    ms_row
-                ld      a,$1A               ; CP/M text EOF
-                call    dout_put
-                call    dout_part           ; the partial last record (none: the Ctrl-Z filled it)
-                jr      msc_ent
 msc_rnd:
                 ei
                 call    ms_row              ; random: the entry only
@@ -470,40 +499,5 @@ wrrnd_ext:
                 ld      h, 0
                 ld      l, a
                 jp      rrnd_finish
-; ig_dpb -- DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
-; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (measured); ours stays put
-; and $F355 says where it is.
-;   in: HL = GETWRK_AREA - N.   out: HL kept; A, DE clobbered
-; A claim past NMAX declines as SHIFT held does (init_gate's ig_out), as the CF-3300 ends up at 474: at its
-; BASIC prompt HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive (measured). Its
-; HIMEM = SLTWRK = $F1BF - N at 25 s is a transient on the way there, not the end state.
-; CLEAN-ROOM: HIMEM, SLTWRK, $F355, DRVINF -- published cells read as RAM on the CF-3300; own code.
-; Evidence: evidence/AE_claim473_guard1.out, evidence/AE_claim_dpb.out.
-ig_dpb:
-                push    hl
-                ld      de, -(GETWRK_AREA - CLAIM_NMAX)
-                add     hl, de              ; 0 iff N = NMAX
-                ld      a, h
-                or      l
-                ld      hl, DRVA_DPB
-                jr      nz, igd_put
-                dec     hl
-igd_put:
-                ld      (DPBLIST), hl
-                ; Each DPB's +19..20 names its drive's FAT buffer, and the list's next word is drive B's DPB, 21 bytes
-                ; on: all written here once, disk or not, as the CF-3300's INIT does (evidence/DPBFATPTR_cf.out).
-                ld      de, 19
-                add     hl, de
-                ld      (hl), low FAT_IMG
-                inc     hl
-                ld      (hl), high FAT_IMG
-                inc     hl
-                ld      (DPBLIST + 2), hl
-                add     hl, de
-                ld      (hl), low FAT_IMG_B
-                inc     hl
-                ld      (hl), high FAT_IMG_B
-                pop     hl
-                ret
 
 

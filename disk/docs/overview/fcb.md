@@ -91,6 +91,12 @@ high byte of the extent, so it must be 0 for them: a program that used the block
 own clears it first. The random
 record number at +33 counts across the whole file instead, so most programs leave +12 at 0 and use that.
 
+## Kanji in a name
+
+The calls make capitals of the small letters `a` to `z` in a name. The second half of a kanji can look like such a letter, so it stays as it is. Which bytes are first halves is in a small
+table at [$F30F](work-area.md); it is empty but in the kanji mode of `CALL KANJI`. When a first half stands in the last place of the name or of the extension, no call finds such a file, FMAKE
+does not make it and FREN does not give a file that name: A is $FF ([measured on six machines](../../../probes/basic/answers/kanjifcb.out), with the table filled in by hand; [from BASIC](../../../probes/basic/answers/kanjitable.out)).
+
 ## A name that begins with character 229
 
 229 (`$E5`; な on a Japanese machine) in the first byte of a directory entry marks a deleted file. A file whose name begins with it
