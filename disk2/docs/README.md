@@ -10,6 +10,7 @@ with that ROM's drives, sets up the memory mapper support, and does the calls on
 
 | Page | What |
 |---|---|
+| [versions.md](versions.md) | the two ROMs: 2.20 for the cartridge, 2.31 for the turbo R |
 | [start.md](start.md) | how the ROM starts, and what lies where in memory |
 | [mapper-support.md](mapper-support.md) | EXTBIO device 4 and the 16 mapper routines |
 | [files.md](files.md) | drives, files and directories; what happens when the disk is changed |
@@ -22,7 +23,8 @@ with that ROM's drives, sets up the memory mapper support, and does the calls on
 
 ## Building and testing
 
-`make dos2` builds `build/dos2.rom`, 64 KB. `make dos2-check` compares it with the recorded answers of kernel 2.20. In openMSX: `-cart build/dos2.rom -romtype MSXDOS2`.
+`make dos2` builds `build/dos2.rom`, the cartridge, and `build/dos2_msxtr.rom`, the turbo R's, 64 KB each. `make dos2-check` compares the first with the recorded answers of kernel 2.20, `make
+dos2-check-tr` the second with those of 2.31. In openMSX: `-cart build/dos2.rom -romtype MSXDOS2`.
 
 ## Sources
 

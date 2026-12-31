@@ -99,6 +99,7 @@ EXTBIO    equ 0FFCAh
 ; Where another ROM has taken memory, all of it lies as much lower, except what is at $F1C9 and above. build.py assembles with two values of
 ; SHIFT to learn which bytes of the kernel hold such an address.
         include "shift.inc"
+        include "version.inc"     ; KERNEL: 0220h for the cartridge, 0231h for the ROM in a turbo R
 NOTOP     equ 0F380h            ; HIMEM when no ROM has taken memory yet
 INITTOP   equ 0F1C9h            ; HIMEM after our INIT
 DOS2TOP   equ 0E61Ah            ; HIMEM with the kernel in

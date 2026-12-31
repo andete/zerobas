@@ -33,6 +33,9 @@ ki_top: dec l
         djnz ki_top
         xor a
         ld (rd_set),a
+        IF KERNEL = 0231h
+        dec a                   ; it starts with VERIFY on (evidence/dos2k_calls_231.out)
+        ENDIF
         ld (VERIFY),a
         call segtab          ; what the states leave of the segment is for the environment, processes and sector buffers
 ki_map: ld c,(ix+1)
@@ -250,7 +253,7 @@ f_error:                        ; 65h
         ld (hl),a
         ret
 f_dosver:                       ; 6Fh: the kernel's version, and MSXDOS2.SYS's, which is not there
-        ld bc,0220h
+        ld bc,KERNEL
         ld de,0
         xor a
         ret

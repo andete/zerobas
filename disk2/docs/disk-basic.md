@@ -39,7 +39,7 @@ flowchart TD
 | `KILL`, `NAME`, `COPY` | paths. COPY of one file without `TO` copies it to the current directory |
 | `CALL CHDIR("path")`, `MKDIR`, `RMDIR` | |
 | `CALL CHDRV("B:")` | the current drive |
-| `CALL RAMDISK(kilobytes[,variable])` | makes drive H:. The size counts in segments of 16 KB. `CALL RAMDISK(,A)` only gives the size there is |
+| `CALL RAMDISK(kilobytes[,variable])` | makes drive H:. The size counts in segments of 16 KB: [what happens to other numbers](versions.md#the-size-of-the-ram-disk). `CALL RAMDISK(,A)` only gives the size there is |
 | `CALL FORMAT` | asks for the drive and the format. Other keys than those offered do nothing; Ctrl-C ends it with `Aborted` |
 | `DSKF(n)`, `DSKI$`, `DSKO$` | n = 0 is the current drive for DSKF, and A: for the other two. The sector is at the address in `$F351` |
 | `SAVE`, `LOAD`, `RUN`, `MERGE`, `BSAVE`, `BLOAD`, `OPEN` | paths |

@@ -41,10 +41,13 @@ def our_rom(name: str) -> str:
 
 
 DOS2_README = """zerobas's MSX-DOS 2 ROM (BSD-2-Clause, see each file's header), built as
-cbios_dos2.rom: four banks of 16 KB. These files are a verbatim copy of disk2/
-at zerobas tag {tag} ({commit}). Pasmo only.
-places/ is made by zerobas's disk2/build.py: the addresses of the two pieces
-that move to RAM at the start, and the list of the words that hold one.
+cbios_dos2.rom for the cartridge, which does as kernel 2.20, and as
+cbios_dos2_msxtr.rom for the turbo R, as its kernel 2.31: four banks of 16 KB.
+These files are a verbatim copy of disk2/ at zerobas tag {tag} ({commit}).
+Pasmo only.
+places/ and places_msxtr/ are made by zerobas's disk2/build.py: the version,
+the addresses of the two pieces that move to RAM at the start, and the list of
+the words that hold one.
 Changing a source here makes them wrong: change it in zerobas, and copy again.
 """
 
@@ -68,11 +71,12 @@ def disk_sources(tag: str, src: str, out: str, pasmo: str) -> tuple:
         if n.startswith("disk2/"):
             write(os.path.join(out, n), t)              # where build.py works
     write(os.path.join(out, "disk2", "build.py"), git(ROOT, "show", f"{tag}:disk2/build.py"))
-    subprocess.run([sys.executable, os.path.join(out, "disk2", "build.py"), os.path.join(out, "dos2.rom")], check=True, stdout=subprocess.DEVNULL,
-                   env=dict(os.environ, PASMO=pasmo))
-    for n in ("shift.inc", "resident.inc", "resident.rel", "slots.inc", "slots.rel", "kernel.rel"):
-        with open(os.path.join(out, "dos2", "shift0", n), "rb") as f:
-            write(os.path.join(src, "disk2", "places", n), f.read())
+    for kernel, tail in (("220", ""), ("231", "_msxtr")):
+        subprocess.run([sys.executable, os.path.join(out, "disk2", "build.py"), "--kernel", kernel, os.path.join(out, f"dos2{tail}.rom")], check=True,
+                       stdout=subprocess.DEVNULL, env=dict(os.environ, PASMO=pasmo))
+        for n in ("shift.inc", "version.inc", "resident.inc", "resident.rel", "slots.inc", "slots.rel", "kernel.rel"):
+            with open(os.path.join(out, "dos2" + tail, "shift0", n), "rb") as f:
+                write(os.path.join(src, "disk2", "places" + tail, n), f.read())
     return sum(n.startswith("disk/") for n in text), bad
 
 
@@ -113,12 +117,12 @@ def main() -> int:
     subprocess.run(["make", "-C", tree, f"PASMO={pasmo}"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     bin_dir, n = os.path.join(tree, "derived", "bin"), 0
     rom = sha1(os.path.join(bin_dir, "cbios_disk.rom"))
-    for name, mine in (("cbios_disk.rom", "disk.rom"), ("cbios_dos2.rom", "dos2.rom")):
+    for name, mine in (("cbios_disk.rom", "disk.rom"), ("cbios_dos2.rom", "dos2.rom"), ("cbios_dos2_msxtr.rom", "dos2_msxtr.rom")):
         if sha1(os.path.join(bin_dir, name)) != sha1(os.path.join(ROOT, "build", mine)):
             bad.append(f"{name} is not build/{mine}")
     for path in sorted(glob.glob(bin_dir + "/*.rom")):
         name = os.path.basename(path)
-        if name in ("cbios_disk.rom", "cbios_dos2.rom", "cbios_music_cart.rom") or name.startswith(("cbios_main_msxtr", "cbios_sub_msxtr")):
+        if name in ("cbios_disk.rom", "cbios_dos2.rom", "cbios_dos2_msxtr.rom", "cbios_music_cart.rom") or name.startswith(("cbios_main_msxtr", "cbios_sub_msxtr")):
             continue                            # compared above, or as a part of a larger ROM
         n += 1
         if sha1(path) != sha1(our_rom(name)):

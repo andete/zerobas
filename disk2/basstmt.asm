@@ -208,6 +208,16 @@ ra_2:   push af                 ; [the variable's type]
         and l
         inc a
         jr z,ra_9
+        IF KERNEL = 0231h
+        ld de,15                ; kilobytes to segments of 16, upwards
+        add hl,de
+        ld b,4
+ra_3:   srl h
+        rr l
+        djnz ra_3
+        ld a,h
+        or a
+        ELSE
 ; Kilobytes to segments of 16: the number is halved four times. A 1 that falls out on the way makes it as many as there are, but for a number
 ; that has become 0, so 1, 2, 4 and 8 make none. That is what 2.20 does (evidence/dos2k_basic_220.out, ramdisk3).
         ld b,4
@@ -222,6 +232,7 @@ ra_3:   srl h
 ra_4:   djnz ra_3
         ld a,c
         or h
+        ENDIF
         ld a,l
         jr nz,ra_5
         inc l

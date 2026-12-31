@@ -990,7 +990,7 @@ def main():
                 continue
             want = open(path(k)).read().splitlines()[1:]
             if a.machine:                       # another kernel: only what the specification promises
-                want, lines = ([x.split("  | ")[0] for x in v] for v in (want, lines))
+                want, lines = ([re.sub(r"^(57 GETDTA: ).*", r"\1", x) for x in published(v)] for v in (want, lines)) if a.machine.startswith("zerobas_") else ([x.split("  | ")[0] for x in v] for v in (want, lines))
             d = [x for x in difflib.unified_diff(want, lines, "recorded", "now", lineterm="", n=0) if not x.startswith("@@")]
             bad += bool(d)
             print(f"{k}: " + ("the same as recorded" if not d else "\n".join(d)))

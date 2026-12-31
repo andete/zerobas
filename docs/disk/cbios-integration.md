@@ -199,7 +199,7 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 ## Since cbios-disk-rom-9
 
 There is a second ROM now, `dos2.rom` (64 KB, `disk2/`): MSX-DOS 2 with Disk BASIC 2, built in on the turbo R and a cartridge on
-the MSX2 and MSX2+. It has no floppy driver and uses `disk.rom`'s. What follows is `disk.rom`.
+the MSX2 and MSX2+. The turbo R has a build of its own, `dos2_msxtr.rom`. It has no floppy driver and uses `disk.rom`'s. What follows is `disk.rom`.
 
 Drives:
 

@@ -100,9 +100,7 @@ rdmake: call clrboot
         ld de,bootbuf + 0Bh
         ld bc,32
         ldir
-        ld hl,0
-        ld a,1
-        call fm_io
+        call fm_wr0
         ld (iy+D_CALL),0
         call mt_new             ; its record; then the FATs and the directory
         call clrboot

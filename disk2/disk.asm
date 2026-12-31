@@ -205,9 +205,8 @@ mt_cmp: ld a,(de)
         ld a,(mt_path)          ; a call with a path or a drive reads the FAT and the directories again, for it can be a copy with the
         or a                    ; same volume id; one with a handle goes on with what is in the buffers. As on 2.20
         call nz,dropcln
-        ld (iy+D_HINT + 1),0
-        ld (iy+D_HINT),2
-        jp cwdback
+        xor a
+        jp mt_end
 mt_oth: ld a,c
         ld (mt_und),a
         call eachbuf            ; another disk. Is there something that belongs on the one before?
@@ -307,7 +306,7 @@ mt_c4:  djnz mt_c3
         xor a
         ld (iy+D_CWD),a
         ld (iy+D_CWD + 1),a
-        ld (iy+D_HINT + 1),a
+mt_end: ld (iy+D_HINT + 1),a
         ld (iy+D_HINT),2
         ld (iy+D_OK),1
         jr cwdback
@@ -320,10 +319,16 @@ mt_bad: ld (iy+D_OK),0
         jp mt_new
 
 ; Carry: the layout in bootbuf is none, by what kernel 2.20 looks at (evidence/dos2k_format_220.out, bpb-...).
-bpbok:  ld hl,(bootbuf + 0Bh)
-        ld de,512
-        or a
-        sbc hl,de
+bpbok:
+        IF KERNEL = 0231h
+        ld a,(bootbuf + 15h)    ; 2.20 takes every media byte
+        cp 0F8h
+        ret c
+        ENDIF
+        ld hl,(bootbuf + 0Bh)   ; 512 bytes in a sector
+        ld a,h
+        xor 2
+        or l
         jr nz,bo_no
         ld a,(bootbuf + 0Dh)    ; a power of 2
         ld b,a
@@ -496,10 +501,13 @@ undelput:
         ld (hl),a
         jp setdirty
 
-rdboot: ld a,(iy+D_OK)
+; A = D_OK of drive IY, and Z when nothing is known of its disk: then the format is a guess, good for the first track of every format.
+guess:  ld a,(iy+D_OK)
         or a
-        jr nz,rb_1
-        ld (iy+D_MEDIA),0F9h    ; a guess, good for the first track of every format
+        ret nz
+        ld (iy+D_MEDIA),0F9h
+        ret
+rdboot: call guess
 rb_1:   ld hl,0
         ld (io_sec),hl
         ld hl,bootbuf

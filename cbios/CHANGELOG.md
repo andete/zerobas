@@ -14,6 +14,7 @@ date.
 
 ### Changed
 - openMSX: slot 0 of the MSX2+ machines is expanded, with the main ROM in 0-0
+- The turbo R machines have an MSX-DOS 2 ROM of their own, cbios_dos2_msxtr.rom, which does as version 2.31 of the FS-A1GT. The cartridge stays 2.20
 
 ## [0.39] - 2026-12-31
 

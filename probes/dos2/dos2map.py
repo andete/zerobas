@@ -5,6 +5,7 @@
 
     python3 probes/dos2/dos2map.py                   run and compare with evidence/dos2k_map_<case>.out
     python3 probes/dos2/dos2map.py --record          write them
+    python3 probes/dos2/dos2map.py --turbor          our turbo R against 2.31
 Cases: kernels 2.20, 2.30, 2.31; and 2.20 and 2.30 with a second, larger mapper in a cartridge slot (which one becomes the primary?).
 Loading and timing as in dos2calls.py. CLEAN-ROOM: calls of published entries, their registers and the published variable table; the only segments
 read or written are ones the routines gave us.
@@ -162,12 +163,16 @@ def published(x, want):
 
 
 def main():
-    if "--rom" in sys.argv:
-        want = open(os.path.join(ROOT, "evidence", f"dos2k_map_{ZB}.out")).read().splitlines()[1:]
-        now = run(["-machine", "zerobas_MSX2_EU", "-cart", sys.argv[sys.argv.index("--rom") + 1], "-romtype", "MSXDOS2"])
+    if "--rom" in sys.argv or "--turbor" in sys.argv:
+        tr = "--turbor" in sys.argv
+        want = open(os.path.join(ROOT, "evidence", f"dos2k_map_{'231' if tr else ZB}.out")).read().splitlines()[1:]
+        now = run(["-machine", "zerobas_MSXTR_JP_DISK"] if tr else ["-machine", "zerobas_MSX2_EU", "-cart", sys.argv[sys.argv.index("--rom") + 1], "-romtype", "MSXDOS2"])
+        if tr:          # the table lies below what the disk driver takes, which is each machine's own
+            at = [re.search(r"table at (\w+)", v[0]) for v in (want, now)]
+            want, now = ([x.replace(m[1], "(table)") if m else x for x in v] for m, v in zip(at, (want, now)))
         pairs = [(published(w, w), published(n, w)) for w, n in itertools.zip_longest(want, now, fillvalue="")]
         bad = [f"-{w}\n+{n}" for w, n in pairs if w != n]
-        print("\n".join(bad + [f"{len(pairs) - len(bad)} of {len(pairs)} lines as 2.20"]))
+        print("\n".join(bad + [f"{len(pairs) - len(bad)} of {len(pairs)} lines as {'2.31' if tr else '2.20'}"]))
         return 1 if bad else 0
     record, bad = "--record" in sys.argv, 0
     with concurrent.futures.ThreadPoolExecutor(3) as ex:

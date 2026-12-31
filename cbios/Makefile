@@ -76,21 +76,25 @@ derived/bin/cbios_disk.rom: $(wildcard src/disk/* src/disk/basic/*)
 	@mkdir -p $(@D) derived/lst
 	@$(PASMO) -I src/disk src/disk/disk.asm $@ derived/lst/cbios_disk.lst
 
-# zerobas's MSX-DOS 2 ROM, for the turbo R machines and the C-BIOS_MSX-DOS2 cartridge, pasmo only: see src/disk2/README.txt.
+# zerobas's MSX-DOS 2 ROMs, pasmo only: see src/disk2/README.txt. cbios_dos2.rom is the C-BIOS_MSX-DOS2 cartridge, which does
+# as kernel 2.20; cbios_dos2_msxtr.rom is in the turbo R machines, as their 2.31.
 # Four banks of 16 KB. The first one holds two of the other pieces, which move to RAM at the start; src/disk2/places/
-# has their addresses, ready-made.
-ROMS_FULLPATH+=derived/bin/cbios_dos2.rom
-all: derived/bin/cbios_dos2.rom
-DOS2_PIECES:=derived/disk2
-$(DOS2_PIECES)/%.bin: src/disk2/%.asm $(wildcard src/disk2/* src/disk2/places/*)
-	@echo "Assembling: $<"
-	@mkdir -p $(@D)
-	@$(PASMO) -I src/disk2/places -I src/disk2 -I $(DOS2_PIECES) $< $@
-$(DOS2_PIECES)/rom.bin: $(DOS2_PIECES)/resident.bin $(DOS2_PIECES)/slots.bin
-derived/bin/cbios_dos2.rom: $(patsubst %,$(DOS2_PIECES)/%.bin,rom kernel basic dos1sys)
-	@echo "Joining: $@"
-	@mkdir -p $(@D)
-	@for i in $^; do cat $$i; head -c $$((16384 - $$(wc -c < $$i))) /dev/zero | LC_ALL=C tr '\000' '\377'; done > $@
+# has their addresses and the version, ready-made, and places_msxtr/ those of the turbo R's.
+define dos2_rom
+ROMS_FULLPATH+=derived/bin/cbios_dos2$(1).rom
+all: derived/bin/cbios_dos2$(1).rom
+derived/disk2$(1)/%.bin: src/disk2/%.asm $$(wildcard src/disk2/* src/disk2/places$(1)/*)
+	@echo "Assembling: $$< ($$(@D))"
+	@mkdir -p $$(@D)
+	@$$(PASMO) -I src/disk2/places$(1) -I src/disk2 -I derived/disk2$(1) $$< $$@
+derived/disk2$(1)/rom.bin: derived/disk2$(1)/resident.bin derived/disk2$(1)/slots.bin
+derived/bin/cbios_dos2$(1).rom: $(patsubst %,derived/disk2$(1)/%.bin,rom kernel basic dos1sys)
+	@echo "Joining: $$@"
+	@mkdir -p $$(@D)
+	@for i in $$^; do cat $$$$i; head -c $$$$((16384 - $$$$(wc -c < $$$$i))) /dev/zero | LC_ALL=C tr '\000' '\377'; done > $$@
+endef
+$(eval $(call dos2_rom))
+$(eval $(call dos2_rom,_msxtr))
 
 # The kanji font of the Japanese MSX2 and of every MSX2+ and turbo R: see src/kanji16-license.txt.
 ROMS_FULLPATH+=derived/bin/cbios_kanji.rom

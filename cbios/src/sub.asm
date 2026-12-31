@@ -4100,8 +4100,13 @@ blt_close:
 blt_fcb:
                 ld      de,BLT_FCB
 blt_bdos:
-                push    ix
                 push    bc
+                call    blt_bdos_bc
+                pop     bc
+                ret
+; The same, and BC is the function's
+blt_bdos_bc:
+                push    ix
                 exx
                 push    hl
                 push    de
@@ -4114,7 +4119,6 @@ blt_bdos:
                 pop     de
                 pop     hl
                 exx
-                pop     bc
                 pop     ix
                 ret
 
@@ -4266,16 +4270,45 @@ blt_open_call:
                 ld      (BLT_FCB + 14),hl
                 inc     a
                 ret     nz
+        IF TURBO_R = YES
+                ld      a,(DOSVER)
+                cp      $20
+                jr      c,blt_open_dos1
+                push    bc
+                ld      c,$65                   ; MSX-DOS 2 knows why: its error code, to B
+                call    blt_bdos_bc
+                ld      a,b
+                pop     bc
+                ld      hl,blt_open_errors
+blt_open_which:
+                cp      (hl)
+                inc     hl
+                ld      e,(hl)
+                jp      z,blt_error
+                inc     hl
+                inc     (hl)
+                dec     (hl)
+                jr      nz,blt_open_which
+blt_open_dos1:
+        ENDIF
                 ld      a,53
                 bit     0,c
                 jr      nz,blt_open_error
                 ld      a,67
 blt_open_error:
                 ld      e,a
-                jr      blt_error
+                jp      blt_error
 blt_open_bad:
                 ld      a,56
                 jr      blt_open_error
+
+        IF TURBO_R = YES
+; MSX-DOS 2's error codes, and BASIC's error for each
+; DOSVER: the version of MSX-DOS's kernel, 0 without MSX-DOS 2; there only with a disk ROM
+DOSVER:         equ     $F313
+blt_open_errors:
+                db      $DA,56, $D9,56, $D8,56, $D6,74, $D5,67, $D4,66, $D3,65, $D1,72, $CC,5, $CA,54, 0
+        ENDIF
 
 ; Copies up to B characters of a name from DE to HL, as capitals
 ; Output   : DE - the first one not copied, also in A; B - how many fewer

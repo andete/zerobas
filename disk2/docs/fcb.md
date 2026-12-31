@@ -36,7 +36,7 @@ drop one at any time.
 
 A block that was never opened has no volume id, so a read gives disk error F4h, "wrong disk for this file".
 
-Three bugs of 2.20 are not in ours, the first two of the rename (17h):
+Three bugs of 2.20 are not in ours. The first two are of the rename (17h), and 2.31 has them too:
 
 - After a directory was made, a rename right behind it leaves the renamed file empty there.
 - A rename of a file that does not exist can rename the file that was made just before it, and answer 0. Ours answers FFh and changes nothing, as MSX-DOS 1 does

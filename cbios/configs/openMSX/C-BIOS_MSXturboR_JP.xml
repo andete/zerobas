@@ -115,8 +115,8 @@
         <ROM id="C-BIOS MSX-DOS 2">
           <mem base="0x4000" size="0x4000"/>
           <rom>
-            <!--sha1:cbios_dos2.rom-->
-            <filename>cbios_dos2.rom</filename>
+            <!--sha1:cbios_dos2_msxtr.rom-->
+            <filename>cbios_dos2_msxtr.rom</filename>
           </rom>
           <mappertype>MSXDOS2</mappertype>
         </ROM>

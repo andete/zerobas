@@ -51,7 +51,8 @@ BUILD = os.path.join(ROOT, "build")
 MAIN_ROM = os.path.join(BUILD, "zerobas-main-eu.rom")
 LOGO_ROM = os.path.join(BUILD, "cbios_logo_msx1.rom")
 DISK_ROM = os.path.join(BUILD, "disk.rom")
-DOS2_ROM = os.path.join(BUILD, "dos2.rom")
+DOS2_ROM = os.path.join(BUILD, "dos2.rom")                  # the cartridge, as kernel 2.20
+DOS2TR_ROM = os.path.join(BUILD, "dos2_msxtr.rom")          # in the turbo R, as its 2.31
 # the country whose main ROM is main.rom in build/<generation>/; the others are main_<country>.rom (tools/build_main.py --msx2)
 BUILT = {"MSX1": "EU", "MSX2": "EU", "MSX2+": "JP", "MSXTR": "JP"}
 CBIOS_BIN = os.path.join(ROOT, "cbios", "derived", "bin")
@@ -92,6 +93,8 @@ def shipped_name(path: str) -> str:
         return "cbios_disk.rom"
     if path == DOS2_ROM:
         return "cbios_dos2.rom"
+    if path == DOS2TR_ROM:
+        return "cbios_dos2_msxtr.rom"
     if os.path.dirname(path) != CBIOS_BIN:
         raise SystemExit(f"install_machines: no name for {path} in the package")
     return os.path.basename(path)
@@ -118,13 +121,13 @@ def disk_block(sub: int, disk_rom: str, drives: int = 1) -> str:
             '      </secondary>') % (sub, drives, disk_rom)
 
 
-def dos2_block(slot: str) -> str:
+def dos2_block(slot: str, rom: str) -> str:
     """the MSX-DOS 2 ROM (disk2/), which has no drives of its own"""
     return (f'      <secondary slot="{slot}">\n'
             '        <ROM id="zerobas MSX-DOS 2">\n'
             '          <mem base="0x4000" size="0x4000"/>\n'
             '          <rom>\n'
-            f'            <filename>{DOS2_ROM}</filename>\n'
+            f'            <filename>{rom}</filename>\n'
             '          </rom>\n'
             '          <mappertype>MSXDOS2</mappertype>\n'
             '        </ROM>\n'
@@ -344,7 +347,7 @@ def turbor(xml: str, region: str) -> str:
         return f'    <primary slot="{n}">\n\n' + "\n".join(
             f'      <secondary slot="{i}">\n{b}      </secondary>\n' if b else f'      <secondary slot="{i}"/>\n'
             for i, b in enumerate(parts)) + "    </primary>\n"
-    dos2 = dos2_block("2").split("\n", 1)[1].rsplit("      </secondary>\n", 1)[0] if sub.get("3") else ""
+    dos2 = dos2_block("2", DOS2TR_ROM).split("\n", 1)[1].rsplit("      </secondary>\n", 1)[0] if sub.get("3") else ""
     xml = xml.replace(slot["3"].group(0), primary("3", [sub["2"], sub["0"], dos2, sub.get("3", "")]))
     return xml.replace(slot["0"].group(0), primary("0", [sub0["0"], "", sub["1"], sub0["3"]]))
 
@@ -389,7 +392,7 @@ def disk_extension(drives: int = 1) -> str:
 
 
 def dos2_extension() -> str:
-    return extension("zerobas-dos2", "zerobas's MSX-DOS 2 as a cartridge, for a machine with a disk drive and 128 KB of RAM or more.", "OS ROM", dos2_block("any"))
+    return extension("zerobas-dos2", "zerobas's MSX-DOS 2 as a cartridge, for a machine with a disk drive and 128 KB of RAM or more.", "OS ROM", dos2_block("any", DOS2_ROM))
 
 
 def music_extension() -> str:
@@ -443,7 +446,7 @@ def main() -> int:
             ap.error(f"unknown machine(s): {', '.join(sorted(unknown))}")
         out = {k: v for k, v in out.items() if k in only}
 
-    need = [p for p in (LOGO_ROM, DISK_ROM, DOS2_ROM, KANJI_ROM) if not os.path.isfile(p)]
+    need = [p for p in (LOGO_ROM, DISK_ROM, DOS2_ROM, DOS2TR_ROM, KANJI_ROM) if not os.path.isfile(p)]
     need += [p for g in BUILT for r in ("", "EU", "JP", "BR") if not os.path.isfile(p := main_rom_of(g, r))]
     need += [p for g in ("msx2", "msx2+") for f in ("logo.rom", "cbios-sub.rom") if not os.path.isfile(p := os.path.join(BUILD, g, f))]
     need += [os.path.join(CBIOS_BIN, f) for f in CBIOS_ROMS if not os.path.isfile(os.path.join(CBIOS_BIN, f))]

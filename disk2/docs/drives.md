@@ -22,7 +22,7 @@ SPDX-License-Identifier: BSD-2-Clause
 ### A boot sector that makes no sense
 
 The layout in the boot sector counts only when it has 512 bytes per sector, a power of two as sectors per cluster, 1 to 7 FATs and 1 to 12 sectors per FAT. Otherwise the kernel reads
-the media byte in the FAT and asks the driver for that format (GETDPB). MSX-DOS 1 disks without a layout work that way.
+the media byte in the FAT and asks the driver for that format (GETDPB). MSX-DOS 1 disks without a layout work that way. On the turbo R the media byte in the boot sector must be F8h or higher too.
 
 ## The RAM disk (68h)
 
@@ -36,7 +36,7 @@ Drive H: in segments of the memory mapper, 16 KB each. With eight disk drives H:
 | media byte | FFh |
 
 - It takes segments of every mapper in the machine, the primary one first. The kernel looks for up to three others at the start.
-- The volume id is always 01 02 03 04. Two RAM disks one after the other are the same disk to an open handle.
+- The volume id is 01 02 03 04; on the turbo R function 67h can give it another. Two RAM disks one after the other are the same disk to an open handle.
 - Closing a file of a RAM disk that is gone gives no error.
 
 One difference: for a sector beyond its end 2.20 tells the disk error routine that number plus 1. Ours gives the number itself.

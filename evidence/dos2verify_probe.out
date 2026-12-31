@@ -1,6 +1,6 @@
 # command: python3 evidence/dos2verify_probe.py --record
 == zerobas_MSXTR_JP_DISK
-as started: 36 written, 1 read; the longest stretch written 36, read 1
+as started: 36 written, 37 read; the longest stretch written 31, read 31
 VERIFY on: 36 written, 36 read; the longest stretch written 31, read 31
 VERIFY off: 36 written, 0 read; the longest stretch written 36, read 0
 VERIFY on again: 36 written, 36 read; the longest stretch written 31, read 31

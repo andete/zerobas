@@ -616,10 +616,12 @@ ab_1:   ld (x_wr),a
         inc a
         call drvlog
         jr c,ab_bad
-        ld a,(iy+D_OK)          ; only a disk that has never been seen is looked at, and it stays one, as on 2.20
-        ld (x_seen),a
+        call guess
+        ld (x_seen),a           ; a disk that has never been seen stays one, as on 2.20
+        IF KERNEL = 0220h
         or a
-        call z,mount
+        call z,mount            ; 2.20 looks at such a disk first, 2.31 reads it as one of 720 KB (evidence/dos231_probe.out)
+        ENDIF
         call flushall
         pop hl
         pop de

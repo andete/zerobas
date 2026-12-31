@@ -87,7 +87,7 @@ It answers with C: 0 ignore, 1 try again, 2 abort.
 
 ### The version
 
-COMMAND2.COM's `VER` reads the address of a text at `$4038` of this ROM. The text is `MSX-DOS kernel version 2.20` and a 0.
+COMMAND2.COM's `VER` reads the address of a text at `$4038` of this ROM. The text is `MSX-DOS kernel version 2.20` and a 0, or 2.31 on the turbo R ([versions.md](versions.md)).
 
 The cells `$F2FD`, `$F2FE` and `$F34B` were found by changing them on our own kernel and looking where ASCII's file then goes ([dos2k_cells.out](../../evidence/dos2k_cells.out)).
 `$F37A`, `$F300` and `$F302` are in no published document. Their addresses are measured ([dos2k_entry.out](../../evidence/dos2k_entry.out), [dos2k_vect.out](../../evidence/dos2k_vect.out)).

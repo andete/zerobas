@@ -2865,6 +2865,8 @@ evidence/donothing_probe.py	fd1d826f0e07				n/a
 evidence/donothing_run.out	fd1d826f0e07				unknown	
 evidence/door_probe.asm	9d6fb2206523				n/a	
 evidence/door_probe.py	9d6fb2206523				n/a	
+evidence/dos231_probe.out		evidence/dos231_probe.py	--record; -machine Panasonic_FS-A1GT	Panasonic_FS-A1GT	stated	file
+evidence/dos231_probe.py					n/a	
 evidence/dos2fcbmiss.bas	6c11acb10d2b				n/a	
 evidence/dos2fcbmiss.out	6c11acb10d2b	probes/lib/basrun.py	--limit 200 evidence/dos2fcbmiss.bas MACHINE, for each machine below		stated	file
 evidence/dos2k_badfat_220.out	6051354d4b29	probes/dos2/dos2badfat.py	--record; kernel 2.20, Philips_NMS_8250 with msxdos2		stated	file
@@ -2926,8 +2928,8 @@ evidence/dos2names_probe.py	988d0981efb2				n/a
 evidence/dos2pages.asm	130572e53e91				n/a	
 evidence/dos2pages_probe.out	130572e53e91	evidence/dos2pages_probe.py	--record		stated	file
 evidence/dos2pages_probe.py	130572e53e91				n/a	
-evidence/dos2verify_probe.out		evidence/dos2verify_probe.py	--record		stated	file
-evidence/dos2verify_probe.py					n/a	
+evidence/dos2verify_probe.out	12db0bed01c3	evidence/dos2verify_probe.py	--record		stated	file
+evidence/dos2verify_probe.py	12db0bed01c3				n/a	
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
 evidence/dosbasic_name_gt.out	a5866fea45c4	evidence/dosbasic_name_probe.py	DOS-DISK Panasonic_FS-A1GT, one command per session (its start-up takes longer than the time between two commands)		stated	file
 evidence/dosbasic_name_probe.py	d7873ed2f0ec				n/a	

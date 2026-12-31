@@ -384,8 +384,9 @@ st_dev: xor a
         call dos1disk
         jp c,st_dos1
 st_r800:
-        ld a,82h                ; and DOS 2 is for the R800, as 2.30 and 2.31 have it
+        ld a,81h                ; the R800 without its DRAM mode, which hides the last four segments: they are counted
         call CHGCPU
+        di
 st_dos2:
         call pickmap
         ld a,c
@@ -425,6 +426,11 @@ st_dos2:
         pop af
         call tomapper
         call ramslot
+        ld a,(MSXVER)
+        cp 3
+        ld a,82h                ; now with it: DOS 2 is for the R800 in that mode, as 2.30 and 2.31 have it
+        call nc,CHGCPU
+        di
         push bc
         push ix
         call install

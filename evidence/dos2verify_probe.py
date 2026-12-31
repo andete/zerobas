@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """dos2verify_probe -- MSX-DOS 2: does VERIFY reach the disk driver, and in which order does the driver write and read back?
 
-A BASIC program saves 16 KB with BSAVE: at the start, after VERIFY (function 2Eh by $F37D) on, off and on again. The
+A BASIC program saves 16 KB with BSAVE: at the start (VERIFY is on then on a turbo R, as kernel 2.31 has it), after VERIFY (function 2Eh by $F37D) on, off and on again. The
 commands that reach the disk chip are counted between the statements: W a sector written, r one read. Each machine has
 zerobas's disk ROM as its driver; the kernel is zerobas's or, with --reference, 2.20's (the zerobas machine with the
 cartridge `msxdos2`, which holds a maker's ROM).

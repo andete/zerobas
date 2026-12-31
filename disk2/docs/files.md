@@ -46,7 +46,7 @@ flowchart TD
 - Both errors reach the disk error routine with flags 02h, no sector, and DOS 1 code 12. After "abort", CLOSE has closed the handle all the same.
 - A copy of a disk has the same volume id, but its files may be others. So a call with a drive or a path reads the FAT and the directories again. A call on a handle does not, with or without a volume id.
 - An error while the kernel looks at the disk cannot be ignored: after "ignore" it asks again.
-- Functions 2Fh and 30h, for sectors, do not look at a disk that is known already. The next other call does.
+- Functions 2Fh and 30h, for sectors, do not look at a disk that is known already. The next other call does. On the turbo R they never look: [versions.md](versions.md).
 - Without a volume id two disks of one format look the same. 2.20 then writes what it had kept back on the wrong disk. Ours does the same.
 
 ## When a change reaches the disk

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Builds the DOS 2 ROM (64 KB, 4 banks) from disk2/: python3 disk2/build.py build/dos2.rom
+"""Builds the DOS 2 ROM (64 KB, 4 banks) from disk2/: python3 disk2/build.py [--kernel 231] build/dos2.rom
+
+Without --kernel it is the cartridge's, which does as kernel 2.20; 231 is the turbo R's, which does as the FS-A1GT's 2.31 (KERNEL in the sources).
 
 resident.asm first; the addresses in it go to rom.asm and kernel.asm as resident.inc, its code to rom.asm as resident.bin. Both it and the kernel are
 assembled twice, with the page-3 part at two places, which shows where they hold an address that the start must adjust. PASMO and PASMOFLAGS come from
@@ -15,12 +17,14 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 BANK = 0x4000
 STEP = 0x101        # changes both bytes of a word
+KERNEL = "220"
 
 
 def assemble(name, out, shift=0):
     d = os.path.join(out, f"shift{shift}")
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "shift.inc"), "w").write(f"SHIFT equ {shift}\n")
+    open(os.path.join(d, "version.inc"), "w").write(f"KERNEL equ 0{KERNEL}h\n")
     binary, sym = (os.path.join(d, name + x) for x in (".bin", ".sym"))
     p = subprocess.run([os.environ.get("PASMO", "pasmo"), *os.environ.get("PASMOFLAGS", "").split(), "-I", d, "-I", HERE, "--bin",
                         os.path.join(HERE, name + ".asm"), binary, sym], capture_output=True, text=True)
@@ -34,7 +38,7 @@ def movable(name, out):
     """The part assembled at its nominal place, its symbols, and the list of the words that hold a page-3 address (rom.asm, reloc)."""
     code, syms = assemble(name, out)
     if name in ("resident", "slots"):
-        shared = set(re.findall(r"^(\w+)\s+equ", open(os.path.join(HERE, "equates.inc")).read(), re.M)) | {"SHIFT"}
+        shared = set(re.findall(r"^(\w+)\s+equ", open(os.path.join(HERE, "equates.inc")).read(), re.M)) | {"SHIFT", "KERNEL"}
         if name == "slots":
             shared |= set(re.findall(r"^(\w+) equ", open(os.path.join(out, "shift0", "resident.inc")).read(), re.M))
         for s in (0, STEP):
@@ -69,7 +73,14 @@ def movable(name, out):
 
 
 def main():
-    rom = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "build", "dos2.rom")
+    global KERNEL
+    args = sys.argv[1:]
+    if args[:1] == ["--kernel"]:
+        KERNEL = args[1]
+        args = args[2:]
+    if KERNEL not in ("220", "231"):
+        sys.exit("disk2/build.py: --kernel is 220 or 231")
+    rom = args[0] if args else os.path.join(HERE, "..", "build", "dos2.rom")
     out = os.path.splitext(rom)[0]
     resident, syms = movable("resident", out)
     slots, sl = movable("slots", out)

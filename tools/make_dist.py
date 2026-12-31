@@ -154,8 +154,9 @@ def selftest() -> int:
     arm("D3 a ROM's name stands for one ROM", len({(k, v) for r in roms for k, v in r.items()}) == len({k for r in roms for k in r}))
     arm("D4 the disk ROM is in the machines with a drive, and only there",
         all(("cbios_disk.rom" in done[n][1]) == n.endswith("_DISK") for n in ms))
-    arm("D5 the MSX-DOS 2 ROM is in the turbo R machines with a drive, and in its cartridge",
-        {n for n in done if "cbios_dos2.rom" in done[n][1]} == {n for n in ms if "MSXTR" in n and n.endswith("_DISK")} | {"zerobas-dos2"})
+    arm("D5 the MSX-DOS 2 ROM is its cartridge, and the turbo R's own one is in the turbo R machines with a drive",
+        {n for n in done if "cbios_dos2.rom" in done[n][1]} == {"zerobas-dos2"}
+        and {n for n in done if "cbios_dos2_msxtr.rom" in done[n][1]} == {n for n in ms if "MSXTR" in n and n.endswith("_DISK")})
     print("selftest:", "GREEN" if ok else "🔴 RED")
     return 0 if ok else 2
 

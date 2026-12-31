@@ -24,7 +24,12 @@ e_init: call to0
         jp e_place
         ds 4038h - $
         dw vertext              ; COMMAND2.COM's VER takes the text from here, with RDSLT from the slot in $F348
-vertext: db "MSX-DOS kernel version 2.20",0
+vertext: db "MSX-DOS kernel version 2."
+        IF KERNEL = 0231h
+        db "31",0
+        ELSE
+        db "20",0
+        ENDIF
 ; Bank 0 in page 1. Keeps all registers.
 to0:    push af
         xor a

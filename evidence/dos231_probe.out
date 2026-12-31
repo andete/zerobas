@@ -1,0 +1,155 @@
+# command: python3 evidence/dos231_probe.py --record; -machine Panasonic_FS-A1GT
+== no disk, a sector first
+1A SETDTA:
+19 a pause: A=00 L=00
+2F sector 1: A=9D = no number
+DISKVECT x1: A=00 A'=FC B=08 C=02 DE=0001
+BREAKVECT x1: A=9D B=FC
+2F sector 5: A=9D = no number
+DISKVECT x1: A=00 A'=FC B=08 C=02 DE=0005
+BREAKVECT x1: A=9D B=FC
+40 a search: A=9D
+DISKVECT x1: A=00 A'=FC B=02 C=02 DE=FFFF
+BREAKVECT x1: A=9D B=FC
+2F sector 1: A=9D = no number
+DISKVECT x1: A=00 A'=FC B=08 C=02 DE=0001
+BREAKVECT x1: A=9D B=FC
+30 write sector 700: A=9D
+DISKVECT x1: A=00 A'=FC B=09 C=03 DE=02BC
+BREAKVECT x1: A=9D B=FC
+== no disk, a search first
+1A SETDTA:
+19 a pause: A=00 L=00
+40 a search: A=9D
+DISKVECT x1: A=00 A'=FC B=02 C=02 DE=FFFF
+BREAKVECT x1: A=9D B=FC
+2F sector 1: A=9D = no number
+DISKVECT x1: A=00 A'=FC B=08 C=02 DE=0001
+BREAKVECT x1: A=9D B=FC
+30 write sector 700: A=9D
+DISKVECT x1: A=00 A'=FC B=09 C=03 DE=02BC
+BREAKVECT x1: A=9D B=FC
+31 DPARM: A=9D
+buffer = untouched
+DISKVECT x1: A=00 A'=FC B=02 C=02 DE=FFFF
+BREAKVECT x1: A=9D B=FC
+2F sector 3: A=9D = no number
+DISKVECT x1: A=00 A'=FC B=08 C=02 DE=0003
+BREAKVECT x1: A=9D B=FC
+== sectors, media F9, never seen
+1A SETDTA:
+19 a pause: A=00 L=00
+2F sector 15: A=00 = number 0015
+2F sector 300: A=00 = number 0300
+2F sector 700: A=00 = number 0700
+== sectors, media F8, never seen
+1A SETDTA:
+19 a pause: A=00 L=00
+2F sector 15: A=00 = number 0015
+2F sector 300: A=00 = number 0156
+2F sector 700: A=00 = number 0358
+== sectors, media FA, never seen
+1A SETDTA:
+19 a pause: A=00 L=00
+2F sector 15: A=00 = number 0014
+2F sector 300: A=00 = number 0139
+2F sector 700: A=00 = number 0319
+== sectors, media 00, never seen
+1A SETDTA:
+19 a pause: A=00 L=00
+2F sector 15: A=00 = number 0015
+2F sector 300: A=00 = number 0300
+2F sector 700: A=00 = number 0700
+== sectors, media F8, after a search
+1A SETDTA:
+19 a pause: A=00 L=00
+40 a search: A=D7
+2F sector 15: A=00 = number 0015
+2F sector 300: A=00 = number 0300
+2F sector 700: A=00 = number 0700
+== DPARM, media F7 in the boot sector, F8 in the FAT
+19 a pause: A=00 L=00
+31 DPARM: A=00 DE=C1D3
+buffer = 01 00 02 02 01 00 02 70 00 d0 02 f8 02 05 00 0c 00 64 01 00 ff ff ff ff 00 00 00 00 00 00 00 00
+31 DPARM: A=00 DE=C1D3
+buffer = 01 00 02 02 01 00 02 70 00 d0 02 f8 02 05 00 0c 00 64 01 00 ff ff ff ff 00 00 00 00 00 00 00 00
+40 a search: A=D7
+== DPARM, media F0 in the boot sector, F0 in the FAT
+19 a pause: A=00 L=00
+31 DPARM: A=9D
+buffer = untouched
+DISKVECT x1: A=00 A'=F6 B=02 C=12 DE=FFFF
+BREAKVECT x1: A=9D B=F6
+31 DPARM: A=9D
+buffer = untouched
+DISKVECT x1: A=00 A'=F6 B=02 C=12 DE=FFFF
+BREAKVECT x1: A=9D B=F6
+40 a search: A=9D
+DISKVECT x1: A=00 A'=F6 B=02 C=12 DE=FFFF
+BREAKVECT x1: A=9D B=F6
+== DPARM, media 00 in the boot sector, 00 in the FAT
+19 a pause: A=00 L=00
+31 DPARM: A=9D
+buffer = untouched
+DISKVECT x1: A=00 A'=F6 B=02 C=12 DE=FFFF
+BREAKVECT x1: A=9D B=F6
+31 DPARM: A=9D
+buffer = untouched
+DISKVECT x1: A=00 A'=F6 B=02 C=12 DE=FFFF
+BREAKVECT x1: A=9D B=F6
+40 a search: A=9D
+DISKVECT x1: A=00 A'=F6 B=02 C=12 DE=FFFF
+BREAKVECT x1: A=9D B=F6
+== DPARM, media F0 in the boot sector, F9 in the FAT
+19 a pause: A=00 L=00
+31 DPARM: A=00 DE=C1D3
+buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
+31 DPARM: A=00 DE=C1D3
+buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
+40 a search: A=D7
+== 67h on the RAM disk
+68 RAMDISK: A=00 B=04
+31 DPARM: A=00 DE=C1D3
+buffer = 08 00 02 01 01 00 02 50 00 81 00 ff 01 03 00 08 00 7b 00 00 01 02 03 04 00 00 00 00 00 00 00 00
+67 a new boot sector FE: A=00
+67 80: A=00
+31 DPARM: A=00 DE=C1D3
+buffer = 08 00 02 01 01 00 02 50 00 81 00 ff 01 03 00 08 00 7b 00 00 01 02 03 04 00 00 00 00 00 00 00 00
+67 FF: A=00
+31 DPARM: A=00 DE=C1D3
+buffer = 08 00 02 01 01 00 02 50 00 81 00 ff 01 03 00 08 00 7b 00 00 a new id 00 00 00 00 00 00 00 00
+40 a search: A=D7
+67 format 1: A=8B
+67 7F: A=8B
+67 the choice: A=F0
+== CALL RAMDISK
+1 KB gives 16
+8 KB gives 16
+15 KB gives 16
+16 KB gives 16
+17 KB gives 32
+33 KB gives 48
+47 KB gives 48
+48 KB gives 48
+4070 KB gives 352
+4096 KB gives 352
+32767 KB gives 352
+== COPY of an array to a file
+NEW.PIC error 0
+DIR error 5
+DIR\IN.PIC error 0
+NO\X.PIC error 74
+DIR\NO\X error 74
+A*.PIC error 56
+A?.PIC error 56
+A+B.PIC error 56
+DIR\ error 56
+OPEN error 54
+C:X.PIC error 62
+== COPY of a file to an array
+DIR\IN.PIC error 0
+NO.PIC error 53
+NO\X.PIC error 74
+DIR\X error 53
+DIR\ error 53
+C:X.PIC error 62

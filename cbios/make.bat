@@ -18,12 +18,18 @@ FOR %%i IN (main_msx1_br;main_msx2_br;main_msx2+_br;main_msxtr_br) DO call ..\bu
 copy /b kanji16.bin ..\derived\bin\cbios_kanji.rom > NUL
 IF NOT %1.==pasmo. GOTO END
 pasmo -I disk disk\disk.asm ..\derived\bin\cbios_disk.rom
-rem The MSX-DOS 2 ROM: four banks, each filled up to 16 KB. See the Makefile.
+rem The MSX-DOS 2 ROMs, the cartridge's and the turbo R's: four banks, each filled up to 16 KB. See the Makefile.
 mkdir ..\derived\disk2 2> NUL
 FOR %%i IN (resident;slots;rom;kernel;basic;dos1sys) DO pasmo -I disk2\places -I disk2 -I ..\derived\disk2 disk2\%%i.asm ..\derived\disk2\%%i.bin
 cd ..\derived\disk2
 FOR %%i IN (rom;kernel;basic;dos1sys) DO > bank.asm echo  incbin "%%i.bin"&>> bank.asm echo  ds 16384-$, 255&pasmo bank.asm %%i.rom
 copy /b rom.rom+kernel.rom+basic.rom+dos1sys.rom ..\bin\cbios_dos2.rom > NUL
+cd ..\..\src
+mkdir ..\derived\disk2_msxtr 2> NUL
+FOR %%i IN (resident;slots;rom;kernel;basic;dos1sys) DO pasmo -I disk2\places_msxtr -I disk2 -I ..\derived\disk2_msxtr disk2\%%i.asm ..\derived\disk2_msxtr\%%i.bin
+cd ..\derived\disk2_msxtr
+FOR %%i IN (rom;kernel;basic;dos1sys) DO > bank.asm echo  incbin "%%i.bin"&>> bank.asm echo  ds 16384-$, 255&pasmo bank.asm %%i.rom
+copy /b rom.rom+kernel.rom+basic.rom+dos1sys.rom ..\bin\cbios_dos2_msxtr.rom > NUL
 cd ..\..\src
 :END
 cd ..

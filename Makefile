@@ -137,9 +137,13 @@ disk: $(DISK_ROM)
 DOS2_ROM := $(BUILD)/dos2.rom
 $(DOS2_ROM): $(wildcard disk2/*.asm disk2/*.inc) disk2/build.py | $(BUILD)
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 disk2/build.py $(DOS2_ROM)
+# the turbo R's own, which does as its kernel 2.31
+DOS2TR_ROM := $(BUILD)/dos2_msxtr.rom
+$(DOS2TR_ROM): $(wildcard disk2/*.asm disk2/*.inc) disk2/build.py | $(BUILD)
+	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 disk2/build.py --kernel 231 $(DOS2TR_ROM)
 
 .PHONY: dos2 dos2-check dos2-check-fcb dos2-check-fcb-f37a dos2-check-format dos2-check-ramdisk dos2-check-devices dos2-check-console dos2-check-sessions dos2-check-f37a dos2-check-files dos2-check-files-sony dos2-check-kanji dos2-check-drv dos2-check-order dos2-check-2p dos2-check-tr dos2-check-turbor dos2-check-map dos2-check-primary dos2-check-moved dos2-check-larger dos2-check-zb dos2-check-second dos2-check-basic dos2-check-basic-zb dos2-check-original dos2-check-startdrive dos2-check-eight dos2-check-entries dos2-check-motor dos2-check-dos1
-dos2: $(DOS2_ROM)
+dos2: $(DOS2_ROM) $(DOS2TR_ROM)
 
 # Our kernel against the recorded answers of kernel 2.20: the calls on devices on three machines, files and
 # directories on two machines with a disk drive, when the driver is asked for a change, the mapper routines on one.
@@ -178,8 +182,11 @@ dos2-check-order: $(DOS2_ROM)
 	python3 probes/dos2/dos2order.py --rom $(DOS2_ROM)
 dos2-check-2p: $(DOS2_ROM)
 	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM) --machine zerobas_MSX2P_JP
-dos2-check-tr: $(DOS2_ROM)
+dos2-check-tr: $(DOS2_ROM) machines
 	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM) --machine zerobas_MSXTR_JP
+	python3 probes/dos2/dos2calls.py --machine zerobas_MSXTR_JP_DISK --against 231
+	python3 probes/dos2/dos2map.py --turbor
+	python3 evidence/dos231_probe.py --check
 dos2-check-turbor: machines
 	python3 evidence/dos2k_boot_probe.py --turbor
 	python3 evidence/trbasiccpu.py --check zerobas_MSXTR_JP_DISK
@@ -586,7 +593,7 @@ $(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD) $(MAIN_ROM)
 	$(MAKE) -C cbios PASMO="$(PASMO)" $(CBIOS_ROMS:cbios/%=%)
 	@touch $@
 machines: $(BUILD)/machines.stamp
-$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(DOS2_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp tools/install_machines.py \
+$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(DOS2_ROM) $(DOS2TR_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp tools/install_machines.py \
                          tools/check_isr_page0.py tools/openmsx_paths.py $(wildcard cbios/configs/openMSX/*.xml cbios/configs/openMSX/extensions/*.xml)
 	python3 tools/check_isr_page0.py
 	python3 tools/check_isr_page0.py --selftest
@@ -603,7 +610,7 @@ DISK_TEST_DSK := disk/test720.dsk
 dos2-check-motor: $(DOS2_ROM) $(DISK_TEST_DSK)
 	python3 probes/dos2/dos2motor.py --rom $(DOS2_ROM)
 
-DIST_ROMS = $(MAIN_ROM) $(DISK_ROM) $(DOS2_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp $(DISK_TEST_DSK)
+DIST_ROMS = $(MAIN_ROM) $(DISK_ROM) $(DOS2_ROM) $(DOS2TR_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp $(DISK_TEST_DSK)
 dist: all $(DIST_ROMS)
 	python3 tools/make_dist.py
 
