@@ -1,0 +1,25 @@
+a      txt 22  0
+Ab     txt 22  0
+âaa     a  22  0
+aaaaaaatxt 22  0
+a       tx 22  0
+A:\
+AUTOEXEC.BAS PROGRAM .BAS a      .TXT AB     .TXT âaA     .a  AAAAAAA
+A       .TX  a      txt 15  0
+A      txt 15  255
+AB     TXT 15  0
+aaaaaaatxt 15  0
+a      txt 17  0
+A      txt 17  255
+AB     TXT 17  0
+aaaaaaatxt 17  0
+a      TXT 23  0
+?b     TXT 23  255
+b      new 23  255
+A:\
+AUTOEXEC.BAS PROGRAM .BAS b      .NEW AB     .TXT âaA     .a  AAAAAAA
+A       .TX  B      new 19  255
+b      new 19  0
+A:\
+AUTOEXEC.BAS PROGRAM .BAS AB     .TXT âaA     .a  AAAAAAA      A       .TX
+END

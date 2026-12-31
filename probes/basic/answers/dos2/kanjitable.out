@@ -1,0 +1,89 @@
+ 0 error 0
+A:\
+EA      .Q   EB      .Q   EA      .B
+ 1 error 0
+A:\
+EA      .Q   EB      .Q   ZZ     .X
+ 2 error 0
+A:\
+EA      .Q   EB      .Q   ABEAB   .CEC
+ 3 error 0
+A:\
+EA      .Q   EB      .Q   AEEAB
+ 4 error 0
+A:\
+EA      .Q   EB      .Q   AAAAAAEA.B
+ 5 error 0
+A:\
+EA      .Q   EB      .Q   AAAAAAA .B
+ 6 error 0
+A:\
+EA      .Q   EB      .Q   A       .BB
+ 7 error 0
+A:\
+EA      .Q   EB      .Q   A       .BE
+ 8
+error 53
+A:\
+EA      .Q   EB      .Q
+ 9 error 0
+A:\
+EA      .Q   EB      .Q   åA
+ 10 error 0
+A:\
+EA      .Q   EB      .Q   ýA
+ 11 error 0
+A:\
+EA      .Q   EB      .Q   A
+ 12 error 0
+
+A:\
+EA      .Q   EB      .Q
+ 13
+error 53
+A:\
+EA      .Q   EB      .Q
+ 14 error 0
+A:\
+EB      .Q
+ 15
+error 53
+A:\
+EA      .Q   EB      .Q
+ 16
+error 53
+A:\
+EA      .Q   EB      .Q
+ 17 error 0
+A:\
+EB      .R   EB      .Q
+ 18 error 0
+A:\
+AAAAAAA      EB      .Q
+ 19
+error 53
+A:\
+EA      .Q   EB      .Q
+ 20 error 0
+A:\
+EA      .Q   EB      .Q   EC      .R
+ 21 error 0
+A:\
+EA      .Q   EB      .Q   EA      .R
+ 22
+error 53
+A:\
+EA      .Q   EB      .Q
+ 23 error 0
+A:\
+EA      .Q   EB      .Q   AAAAAAA
+ 24 error 0
+A:\
+EA      .Q   EB      .Q   ES
+ 25 error 0
+A:\
+EA      .Q   EB      .Q   ET
+ 26 error 0
+A:\
+EA      .Q   EB      .Q   EA
+END

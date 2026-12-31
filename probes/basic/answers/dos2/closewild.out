@@ -1,0 +1,18 @@
+    FIRST   X   size 13  0  cluster 2
+    SECOND  Y   size 23  0  cluster 3
+  close ?: 0
+    FIRST   X   size 13  0  cluster 2
+    SECOND  Y   size 23  0  cluster 3
+  close F?: 0
+    FIRST   X   size 13  0  cluster 2
+    SECOND  Y   size 23  0  cluster 3
+  close S?: 0
+    FIRST   X   size 13  0  cluster 2
+    SECOND  Y   size 23  0  cluster 3
+  open S?: 0
+  close S?, size 15: 0
+    FIRST   X   size 13  0  cluster 2
+    SECOND  Y   size 23  0  cluster 3
+a name that begins with character 229:
+  search: 0
+    E5 90  size 10
