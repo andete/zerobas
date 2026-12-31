@@ -34,6 +34,7 @@ VG-8020, or a National CF-3300 for disk.
 | [The RAM disk](ram-disk.md) | files in memory on MSX2 and up: `CALL MEMINI`, `MEM:` |
 | [FM music](fm-music.md) | `CALL MUSIC`, `PLAY #2`, voices and drums |
 | [Japanese text](kanji.md) | the kanji text screen, `CALL KANJI`, and kanji in strings: `CALL KLEN`, `KMID`, `AKCNV` and seven more, on MSX2+ and turbo R |
+| [MSX-JE](msx-je.md) | how a program reaches a kanji dictionary |
 | [The turbo R's own statements](turbor-statements.md) | `CALL PAUSE`, `PCMPLAY`, `PCMREC`; no tape |
 | [The screen editor](screen-editor.md) | typing, fixing and re-entering lines |
 | [Screen modes](screen-modes.md) | what each `SCREEN` mode is, from `SCREEN 0` to `12` |

@@ -25,4 +25,4 @@
         a ROM of its own named by device 16; memory use and remembered choices as measured on the originals. The size of the ROM follows from that and is no question for Joost.
       To compare with: the National FS-4500 and FS-4700F have a dictionary chip of their own (106 KB compressed) beside a 32 KB window for the program; the Sony HB-F1XDJ, HB-F1XV and HBI-J1 one ROM with
         switched banks and SRAM in a 64 KB window; the Panasonics the firmware ROM, with SRAM (openMSX's machine descriptions, file sizes).
-      The interface between the input line and a dictionary (MSX-JE) is published: ASCII, MSX-Datapack volume 2, part 7, chapter 5, from page 473.
+      The interface between the input line and a dictionary (MSX-JE) is published; described in [MSX-JE](../../docs/concepts/msx-je.md). The four Panasonics have every ability of it, adding words included.
