@@ -60,7 +60,42 @@ graphics screen the prompt is back in kanji.
 - **At the end of a line** a kanji that needs one place more goes to the next line. The place that stays free is no part of the text. When you insert or delete something before it, the editor lays the rest of the line out again: the kanji comes back when there is room for it, and others may go to the next line.
 - **Half a kanji.** `PRINT` over one half of a kanji leaves the other half on the screen. Typing over it in the editor takes both away. With the cursor on the second half, DEL
   takes the kanji away and BS the character before it.
+- **BS, DEL and cursor left** from the start of a line step over a place that stayed free at the end of the line above.
 - **CTRL+B and CTRL+F** take every kanji as part of a word, a full-width space too, and also the free place at the end of a line.
+
+### On a graphics screen
+
+In the kanji mode `PRINT` also writes on `SCREEN 2` to 12, straight into the picture and without `OPEN "GRP:"`:
+
+```basic
+10 CALL KANJI
+20 SCREEN 5
+30 LINE (0,0)-(255,211),4,BF
+40 COLOR 15,4
+50 LOCATE 8,3:PRINT "SCORE";100
+60 GOTO 60
+```
+
+| Screen | Letters on a line, 8 or 6 dots | Lines | With `KANJI2` and `KANJI3` |
+|---|---|---|---|
+| `SCREEN 5`, 8, 10 to 12 | 32 or 40 | 13 | 24 |
+| `SCREEN 6`, 7 | 64 or 80 | 13 | 24 |
+| `SCREEN 2`, 4 | 32 or 40 | 12 | 12 |
+| `SCREEN 3` | 8 or 10; a dot is a block | 3 | 3 |
+
+- `LOCATE`, `CSRLIN`, `POS`, TAB and the ESC codes work as in the text screen. No cursor shows. `INPUT` goes to the text screen first.
+- A letter is drawn with its background, in the colours of `COLOR`, on the active page of `SET PAGE`. A logical operation such as `XOR` does not count. The picture moved with the
+  vertical scroll register: the letters move along.
+- With `KANJI2` and `KANJI3` the odd lines go into the page after the active one. They show when you display the two pages by turns, with `SCREEN ,,,,,3` and an odd page number in `SET PAGE`.
+- Past the last line the picture itself moves up, by one line of text. `PRINT CHR$(12)` and `CLS` clear it.
+- The first `PRINT` after a change to another `SCREEN` starts at the top left. `CALL KANJI` with another size does that too, and leaves the picture.
+- `WIDTH` is an `Illegal function call`. `KEY ON` and `KEY OFF` draw and clear the last line.
+- `SCREEN 6` has four colours. A background colour above 3 that was set before `SCREEN 6`, such as the 4 at the start, gives fine stripes: set the colours after `SCREEN 6`.
+- In `SCREEN 2` and 4 each group of eight dots has two colours, so a letter changes the colours of all groups it touches. In `SCREEN 10` a letter keeps the lowest three bits of each
+  dot, which are part of the picture's colours.
+
+One thing is different on the original machines: they use the four lines below the picture (212 to 215) for themselves. zerobas leaves them alone. The answers of the original machines are in
+[kanjigraph_probe.out](../../evidence/kanjigraph_probe.out).
 
 ### For machine language
 

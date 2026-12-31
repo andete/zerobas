@@ -3443,6 +3443,11 @@ dosclock-acceptance: machines $(ZEROBAS_DOS_DSK)
 kanjiprint-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/kanjiprint_probe.py --check zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 
+# --- kanjigraph-acceptance: PRINT on the graphics screens in the kanji mode, as on the FS-A1WSX, FS-A1FX and FS-A1GT ----------------
+.PHONY: kanjigraph-acceptance
+kanjigraph-acceptance: machines
+	python3 -u evidence/kanjigraph_probe.py --check zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+
 # --- dosmem-acceptance: memory reserved under BASIC (CALL KANJI, CALL MUSIC, a program's) stays whole in MSX-DOS --------------------
 .PHONY: dosmem-acceptance
 dosmem-acceptance: machines $(ZEROBAS_DOS_DSK)

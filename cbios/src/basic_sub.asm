@@ -747,8 +747,10 @@ bas_argument:
 ;            From 40 to 80 columns or back the mode is set again and the palette becomes the standard one, else the text is cleared.
 bas_width:
         IF VDP = V9958
-                call    kanji_on
+                call    kanji_mode
                 jr      z,bas_width_normal
+                call    kanji_on                ; on a graphics screen the kanji mode has no WIDTH
+                jp      z,bas_illegal
                 push    hl
                 ld      ix,$4016
                 call    kanji_call

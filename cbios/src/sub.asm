@@ -942,14 +942,14 @@ mapxyc:
 dspfnk:
                 ld      a,$FF
                 ld      (CNSDFG),a
-                ld      a,(SCRMOD)
-                cp      2
-                jr      nc,dspfnk_ei
         IF VDP = V9958
-                call    kanji_on
+                call    kanji_mode              ; it draws the line on a graphics screen too
                 ld      ix,$4019
                 jp      nz,kanji_call
         ENDIF
+                ld      a,(SCRMOD)
+                cp      2
+                jr      nc,dspfnk_ei
                 push    hl
                 ld      hl,CSRY
                 ld      a,(CRTCNT)
@@ -1038,9 +1038,20 @@ call_main:
                 ret
 
         IF VDP = V9958
-; NZ: CALL KANJI's text screen is on, and SCRMOD is 0 or 1. The kanji driver is in this ROM's slot, and says so in the
-; second of the slot's 8 bytes in SLTWRK. Changes only F.
+; NZ: CALL KANJI's text screen is on, and SCRMOD is 0 or 1. Changes only F.
 kanji_on:
+                push    hl
+                ld      l,a
+                ld      a,(SCRMOD)
+                cp      2
+                ld      a,l
+                pop     hl
+                jr      c,kanji_mode
+                cp      a               ; Z: a graphics screen
+                ret
+; NZ: the kanji mode is on, on any screen. The kanji driver is in this ROM's slot, and says so in the second of the slot's
+; 8 bytes in SLTWRK. Changes only F.
+kanji_mode:
                 push    hl
                 push    af
                 ld      a,(EXBRSA)
@@ -1060,11 +1071,7 @@ kanji_on:
                 add     a,(SLTWRK + 1) & $FF
                 ld      l,a
                 ld      h,SLTWRK / 256
-                ld      a,(SCRMOD)
-                cp      2
-                sbc     a,a
-                and     (hl)
-                ld      h,a
+                ld      h,(hl)
                 pop     af
                 ld      l,a
                 ld      a,h
@@ -2625,6 +2632,17 @@ chgmod:
 chgmod_valid:
                 ld      (SCRMOD),a
                 ld      e,a
+        IF VDP = V9958
+                call    kanji_mode      ; its text screen has no sprites, and can be interlaced
+                jr      z,chgmod_registers
+                ld      hl,(RG8SAV)
+                res     1,l
+                ld      a,h
+                and     $F3
+                ld      h,a
+                ld      (RG8SAV),hl
+chgmod_registers:
+        ENDIF
                 ld      bc,(RG0SAV - 1) ; R#0 as in its copy before interrupts are
                 ld      c,0             ; let in: a line interrupt switched on
                 call    wrtvdp          ; past the copy would never end

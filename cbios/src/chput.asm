@@ -37,11 +37,11 @@ chput:
         IF DEFINED KANJI_SCREEN
         ELSE
                 call    H_CHPU                  ; call hook
-        ENDIF
 ; Programs that write text in SCREEN 2 come back from H.CHPU five bytes
 ; further on, behind this test.
                 call    text_mode               ; this only works in
                 jr      nc,chput_exit           ; screen modes 0 and 1
+        ENDIF
                 call    chput_remove_cursor
                 pop     af                      ; restore char to put in A
                 push    af
@@ -124,6 +124,7 @@ chput_ctrl_lf:
         IF DEFINED KANJI_SCREEN
                 jp      kt_scroll               ; on the bottom row
         ENDIF
+chput_scroll_up:
                 ld      hl,(CSRY)               ; on the bottom row: scroll
 chput_scroll:
                 push    hl
@@ -203,7 +204,11 @@ chput_ctrl_left:
                 ret     nz
                 call    chput_esc_a             ; the row above
                 ret     z
+        IF DEFINED KANJI_SCREEN
+                call    kt_last_cell            ; not the one a kanji left free
+        ELSE
                 ld      a,(LINLEN)
+        ENDIF
 chput_right_left_ok:
                 ld      (CSRX),a
                 ret

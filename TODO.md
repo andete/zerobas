@@ -17,11 +17,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
-### TIER 3 (3)
+### TIER 3 (2)
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 - [ ] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: CTRL+SPACE does nothing on ours** -> [D-KANJITYPE](todo/open/D-KANJITYPE.md) <!-- item:open/D-KANJITYPE -->
-- [ ] **D-KANJIGRAPH — In the kanji mode, PRINT on SCREEN 5 to 8 draws its text on the originals; ours stays invisible** -> [D-KANJIGRAPH](todo/open/D-KANJIGRAPH.md) <!-- item:open/D-KANJIGRAPH -->
 
 ### TIER 4 (2)
 
@@ -39,8 +38,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (28)
+### TIER 6 (29)
 
+- [ ] **D-KANJISCRMOD — In the kanji text screen SCRMOD and R#9 change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
 - [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
@@ -99,8 +99,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (547)
+## Done (548)
 
+- [x] **D-KANJIGRAPH — In the kanji mode, PRINT on SCREEN 5 to 8 draws its text on the originals; ours stays invisible** -> [D-KANJIGRAPH](todo/done/D-KANJIGRAPH.md) <!-- item:done/D-KANJIGRAPH -->
 - [x] **D-PRTTAB — CTRL+P in MSX-DOS sends the printer a TAB; the originals send spaces** -> [D-PRTTAB](todo/done/D-PRTTAB.md) <!-- item:done/D-PRTTAB -->
 - [x] **D-RAWPRT — With `$F418` set, OUTDLP still expands a TAB and moves LPTPOS** -> [D-RAWPRT](todo/done/D-RAWPRT.md) <!-- item:done/D-RAWPRT -->
 - [x] **D-KANJIAGAIN — Every `CALL KANJI` clears the variables on ours; on the originals only the first one does** -> [D-KANJIAGAIN](todo/done/D-KANJIAGAIN.md) <!-- item:done/D-KANJIAGAIN -->
