@@ -1065,117 +1065,6 @@ inifnk_pad:
                 ERROR "INIFNK's address must begin with $0D"
         ENDIF
 
-chkram_done:
-;----------------------
-; User interface
-;----------------------
-
-                ; The stack starts at STKTOP for HIMEM $F380: a disk ROM's
-                ; INIT claims and clears the RAM above it.
-                ld      sp,$F0A0
-                im      1
-
-                call    init_ram
-        IF MODEL_MSX = MODEL_MSXTR
-                call    cpu_init        ; (does check_expanded first)
-        ELSE
-                call    check_expanded
-        ENDIF
-        IF VDP != TMS99X8
-                call    chksubpos
-        ENDIF
-
-        IF VDP = TMS99X8
-                in      a,(VDP_STAT)    ; reset latch
-                call    init32
-        ELSE
-                call    init_vdp
-        ENDIF
-
-                ei
-
-                call    initio
-        IF LOCALE_KBD = LOCAL_KBD_JP
-                ld      a,$0E           ; the sound chip's bit 6: the order of the kana keys
-                di
-                call    rdpsg
-                ei
-                and     $40
-                ld      (KANAMD),a
-        ENDIF
-                call    inifnk
-        IF VDP != TMS99X8
-                ld      a,LOCALE_CHSET  ; for the clock's defaults
-                ld      ix,SUB_START    ; the clock's settings, the AV port, the size of the video memory
-                call    extrom
-        ENDIF
-
-                ; The logo ROM, when there is one: it starts with "C-BIOS Logo ROM". It shows the logo, waits, and leaves
-                ; the screen and the cells as they were.
-                ld      hl,$8000
-                ld      a,(EXPTBL)
-                call    search_roms_read ; DE = the two bytes
-                ld      hl,'-' * 256 + 'C'
-                rst     $20
-                jr      nz,logo_none
-                ld      ix,$8010
-                ld      iy,(EXPTBL -1)
-                call    calslt
-logo_none:
-                ei
-                call    kilbuf          ; keys typed during the logo are dropped
-                call    init32
-        IF VDP != TMS99X8
-                ld      ix,$0141 ; call INIPLT: its copy in video memory is where the screen mode has it
-                call    extrom
-        ENDIF
-
-; BASIC in this ROM starts here. It looks for the other ROMs itself (search_roms_lp) and never returns.
-                ld      ix,init         ; page 1 still holds the RAM
-                jp      $0159           ; CALBAS brings BASIC there
-
-;----------------------
-; Search for any extension ROMs and initialize them.
-search_roms_lp:
-                push    hl
-                or      (hl)
-search_roms_lp_sub:
-                ld      hl,$4000
-search_roms_page:
-                call    search_roms_check
-                jr      z,search_roms_init
-search_roms_page_done:
-                bit     7,h
-                ld      hl,$8000
-                jr      z,search_roms_page
-                bit     7,a
-                jr      z,search_roms_next_slot
-                add     a,4             ; Select next subslot.
-                bit     4,a
-                jr      z,search_roms_lp_sub
-search_roms_next_slot:
-                pop     hl              ; Select next slot.
-                inc     hl
-                inc     a
-                and     $03
-                jr      nz,search_roms_lp
-                ret
-
-                ; Helper routine to read two bytes from a given slot.
-search_roms_read:
-                call    search_roms_byte
-search_roms_byte:
-                push    de
-                push    af              ; Save the input for RDSLT.
-                call    rdslt
-                inc     hl
-                pop     bc              ; B = input for RDSLT
-                pop     de
-                ld      e,d             ; the byte before this one
-                ld      d,a
-                ld      a,b
-                ret
-
                 ; Check whether the ROM is present or not.
 search_roms_check:
                 push    hl
@@ -1264,6 +1153,53 @@ search_roms_init_variables:
                 ex      de,hl
                 jr      search_roms_page_done
 
+; $0D89
+; Not a documented entry, but Nextor's start calls it, to see which character a key gives. As measured on real MSX:
+; Function : Handles keys of one row as if they were just pressed, the lowest bit first
+; Input    : A  - the keys, 1 = pressed
+;            B  - 11 - the row
+; Registers: AF
+                ds      $0D89 - $
+keys_down:
+                push    bc
+                push    hl
+                ld      c,b
+                ld      b,8
+keys_down_bit:
+                rrca
+                call    c,key_store
+                djnz    keys_down_bit
+                pop     hl
+                pop     bc
+                ret
+
+;----------------------
+; Search for any extension ROMs and initialize them.
+search_roms_lp:
+                push    hl
+                or      (hl)
+search_roms_lp_sub:
+                ld      hl,$4000
+search_roms_page:
+                call    search_roms_check
+                jr      z,search_roms_init
+search_roms_page_done:
+                bit     7,h
+                ld      hl,$8000
+                jr      z,search_roms_page
+                bit     7,a
+                jr      z,search_roms_next_slot
+                add     a,4             ; Select next subslot.
+                bit     4,a
+                jr      z,search_roms_lp_sub
+search_roms_next_slot:
+                pop     hl              ; Select next slot.
+                inc     hl
+                inc     a
+                and     $03
+                jr      nz,search_roms_lp
+                ret
+
                 ; HL = the entry in SLTATR of page 2 of slot A if H is $80 or more, of page 1 otherwise. B = A, which is kept.
 search_roms_entry:
                 ld      b,a             ; A = x000sspp
@@ -1294,6 +1230,75 @@ search_roms_address:
                 ld      a,b             ; correct.
                 pop     bc
                 ret
+
+chkram_done:
+;----------------------
+; User interface
+;----------------------
+
+                ; The stack starts at STKTOP for HIMEM $F380: a disk ROM's
+                ; INIT claims and clears the RAM above it.
+                ld      sp,$F0A0
+                im      1
+
+                call    init_ram
+        IF MODEL_MSX = MODEL_MSXTR
+                call    cpu_init        ; (does check_expanded first)
+        ELSE
+                call    check_expanded
+        ENDIF
+        IF VDP != TMS99X8
+                call    chksubpos
+        ENDIF
+
+        IF VDP = TMS99X8
+                in      a,(VDP_STAT)    ; reset latch
+                call    init32
+        ELSE
+                call    init_vdp
+        ENDIF
+
+                ei
+
+                call    initio
+        IF LOCALE_KBD = LOCAL_KBD_JP
+                ld      a,$0E           ; the sound chip's bit 6: the order of the kana keys
+                di
+                call    rdpsg
+                ei
+                and     $40
+                ld      (KANAMD),a
+        ENDIF
+                call    inifnk
+        IF VDP != TMS99X8
+                ld      a,LOCALE_CHSET  ; for the clock's defaults
+                ld      ix,SUB_START    ; the clock's settings, the AV port, the size of the video memory
+                call    extrom
+        ENDIF
+
+                ; The logo ROM, when there is one: it starts with "C-BIOS Logo ROM". It shows the logo, waits, and leaves
+                ; the screen and the cells as they were.
+                ld      hl,$8000
+                ld      a,(EXPTBL)
+                call    search_roms_read ; DE = the two bytes
+                ld      hl,'-' * 256 + 'C'
+                rst     $20
+                jr      nz,logo_none
+                ld      ix,$8010
+                ld      iy,(EXPTBL -1)
+                call    calslt
+logo_none:
+                ei
+                call    kilbuf          ; keys typed during the logo are dropped
+                call    init32
+        IF VDP != TMS99X8
+                ld      ix,$0141 ; call INIPLT: its copy in video memory is where the screen mode has it
+                call    extrom
+        ENDIF
+
+; BASIC in this ROM starts here. It looks for the other ROMs itself (search_roms_lp) and never returns.
+                ld      ix,init         ; page 1 still holds the RAM
+                jp      $0159           ; CALBAS brings BASIC there
 
 ;------------------------
 ; Initialize RAM
@@ -1373,20 +1378,6 @@ init_ram_keys:
         IF VDP = TMS99X8
                 include "init_cells.asm"        ; just fits in front of $0F36
         ENDIF
-
-;--------------------------------
-; $0020 DCOMPR
-; Function : Compared HL to DE
-; Output   : flags influenced like CP instruction
-;            A = H - D, or L - E if H = D
-; Registers: A
-dcompr:
-                ld      a,h
-                sub     d
-                ret     nz
-                ld      a,l
-                sub     e
-                ret
 
 ;--------------------------------
 ; $0F36
@@ -2894,31 +2885,39 @@ key_in_lp:
 
 key_cmp:
                 ld      de,NEWKEY
-                ld      c,11
+                ld      b,11
 key_chk_lp:
                 ld      hl,OLDKEY - NEWKEY
                 add     hl,de
                 ld      a,(de)
                 cp      (hl)
                 jr      z,key_row_next  ; Row unchanged: no new key.
-                ld      b,a
+                ld      c,a
                 ; Row changed: set the auto-repeat delay.
                 ld      a,KEY_DELAY
                 ld      (REPCNT),a
-                ld      a,b
+                ld      a,c
                 cpl
                 and     (hl)            ; the keys just pressed
-                ld      (hl),b
-                ld      b,$08
-key_bit_lp:
-                rrca
-                call    c,key_store
-                djnz    key_bit_lp
+                ld      (hl),c
+                call    keys_down
 key_row_next:
                 inc     de
-                dec     c
-                jr      nz,key_chk_lp
-                ld      b,c             ; (KSCAN gives B = 0)
+                djnz    key_chk_lp
+                ret                     ; (KSCAN gives B = 0)
+
+;--------------------------------
+; $0020 DCOMPR
+; Function : Compared HL to DE
+; Output   : flags influenced like CP instruction
+;            A = H - D, or L - E if H = D
+; Registers: A
+dcompr:
+                ld      a,h
+                sub     d
+                ret     nz
+                ld      a,l
+                sub     e
                 ret
 
 ; A key was pressed: row 11 - C, bit 8 - B. Keeps AF, BC, DE.
@@ -3586,6 +3585,21 @@ key_next:
                 cp      (KEYBUF + 40) % 256
                 ret     nz
                 ld      hl,KEYBUF
+                ret
+
+; For search_roms_lp: reads two bytes from a given slot.
+search_roms_read:
+                call    search_roms_byte
+search_roms_byte:
+                push    de
+                push    af              ; Save the input for RDSLT.
+                call    rdslt
+                inc     hl
+                pop     bc              ; B = input for RDSLT
+                pop     de
+                ld      e,d             ; the byte before this one
+                ld      d,a
+                ld      a,b
                 ret
 
 ; BASIC has the rest of the ROM, up to $7FFF, and pieces in the padding above.

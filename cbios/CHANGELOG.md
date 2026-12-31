@@ -11,6 +11,7 @@ date.
 ### Added
 - Typing kanji on the MSX2+ and turbo R machines: after CALL KANJI, CTRL+SPACE opens an input line that turns sounds into kanji, with a dictionary that remembers choices. It is a new ROM, cbios_kanji_dict.rom, in slot 0-3, and programs can use it through MSX-JE. The words are from Pubdic+
 - Arabic MSX1 and MSX2 machines: a ROM with joined Arabic letters, text from right to left, typing with the CODE key and 13 CALL statements such as ARB1 and LATIN
+- Keyboard entry at `$0D89`, as in the BIOS of real machines: it handles the keys of one row as if they were just pressed. Nextor calls it and hung at its start ([#28])
 
 ### Changed
 - openMSX: slot 0 of the MSX2+ machines is expanded, with the main ROM in 0-0
@@ -435,3 +436,4 @@ Older releases are described in `doc/cbios.txt` and `doc/changelog-old.txt`.
 [#22]: https://github.com/cbios/cbios/pull/22
 [#23]: https://github.com/cbios/cbios/pull/23
 [#24]: https://github.com/cbios/cbios/pull/24
+[#28]: https://github.com/cbios/cbios/issues/28

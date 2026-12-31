@@ -109,8 +109,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (570)
+## Done (571)
 
+- [x] **D-KEYSDOWN — $0D89 in the main BIOS: Nextor calls it and hung** -> [D-KEYSDOWN](todo/done/D-KEYSDOWN.md) <!-- item:done/D-KEYSDOWN -->
 - [x] **D-HELDOTHERDRIVE — A write error is lost when the waiting sector belongs to the other drive** -> [D-HELDOTHERDRIVE](todo/done/D-HELDOTHERDRIVE.md) <!-- item:done/D-HELDOTHERDRIVE -->
 - [x] **D-DOS2NAMEFLUSH — Disk BASIC 2: a NAME that fails does not write out the other files' changes first** -> [D-DOS2NAMEFLUSH](todo/done/D-DOS2NAMEFLUSH.md) <!-- item:done/D-DOS2NAMEFLUSH -->
 - [x] **D-DOS2FLUSHDRV — MSX-DOS 2: a call about `B:` also writes what waits for `A:`** -> [D-DOS2FLUSHDRV](todo/done/D-DOS2FLUSHDRV.md) <!-- item:done/D-DOS2FLUSHDRV -->

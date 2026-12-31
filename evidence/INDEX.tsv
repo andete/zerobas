@@ -3587,6 +3587,8 @@ evidence/keyrep_after.out	2b3d419f66a0				unknown
 evidence/keyrep_run.out	2b3d419f66a0				unknown	
 evidence/keyrep_run_cf.out	2b3d419f66a0				unknown	
 evidence/keyrepaint_measure.bas	84084f595fb3				n/a	
+evidence/keysdown_probe.out		evidence/keysdown_probe.py	--record		stated	file
+evidence/keysdown_probe.py					n/a	
 evidence/keyshift_probe.py	b2b5ad38cfd1				n/a	
 evidence/keyshift_run.out	b2b5ad38cfd1				unknown	
 evidence/keyshift_wait.out	a173e3ec2060				unknown	

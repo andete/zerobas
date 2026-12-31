@@ -2797,6 +2797,7 @@ diskspeed-acceptance: machines $(DISK_TEST_DSK)
 	python3 -u evidence/diskstmtspeed_probe.py --check
 keytrap-acceptance: machines
 	python3 -u evidence/keytrap_probe.py --check
+	python3 -u evidence/keysdown_probe.py --check
 	python3 -u evidence/traporder_probe.py --check
 	python3 -u evidence/keystates_probe.py --check
 	python3 -u evidence/accentkey_probe.py --check
