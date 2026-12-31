@@ -12,6 +12,7 @@ the letters are never read, and never shown: the printer gets them as pictures, 
 are left out for the same reason. No PEEK of the machine's memory outside the published work area.
 The entries $4010 to $401F of the Arabic ROM are published nowhere. Joost allowed calling them: one value in, in A, and only the registers looked at after the
 return. The other registers point at a buffer of our own, which is not looked at. An answer that is no code we know is counted, not shown.
+Joost also allowed looking at what $401C and $401F send to the printer. Only the size is shown, and whether our own text and a picture command are in it.
 """
 import os
 import re
@@ -110,6 +111,29 @@ def entries(machine):
     return out + [f"${e:04X} gives " + ("no answer" if not a else f"{a[0]:02X} for every value" if len(set(a)) == 1 else f"{len(set(a))} different answers") for e in (0x401C, 0x401F) for a in [call(machine, e, few)]]
 
 
+def sends(machine):
+    """What $401C and $401F send to the printer, with our own text on the screen: sizes, our text, a picture command or not"""
+    out = []
+    for entry in (0x401C, 0x401F):
+        for mode in (0, 1, 2):
+            show = "LINE(0,0)-(255,0)" if mode == 2 else 'LOCATE 3,4:PRINT "HELLO 123"'
+            data = [f"{x:02X}" for x in CALLER]
+            program = ["10 CLEAR 300,&HCFFF:DEFINT B-Z", f'20 FOR I=0 TO {len(CALLER) - 1}:READ B$:POKE &HD000+I,VAL("&H"+B$):NEXT',
+                       f"30 POKE &HD0F0,&H{entry & 255:02X}:POKE &HD0F1,&H{entry >> 8:02X}:POKE &HD0F2,65:POKE &HD0F3,PEEK(&HF91F):DEFUSR=&HD000",
+                       f'40 SCREEN {mode}:{show}:LPRINT "<<";:X=USR(0):LPRINT ">>":CALL MENU', f"900 DATA {','.join(data)}"]
+            r = msxrun.start(machine, "after time 34 {close $::out; exit}\n", disks={"a": msxrun.disk({"AUTOEXEC.BAS": basrun.START, "PROGRAM.BAS": "\n".join(program)})})
+            start, end = r.printer.find(b"<<"), r.printer.rfind(b">>")
+            sent = r.printer[start + 2:end] if 0 <= start < end else None
+            if sent is None:
+                what = "no answer"
+            elif not sent:
+                what = "nothing"
+            else:
+                what = f"{len(sent)} bytes in {sent.count(bytes([10]))} lines, our text {'in it' if b'HELLO 123' in sent else 'not in it'}, {'a' if bytes([27]) + b'S' in sent else 'no'} picture command"
+            out.append(f"${entry:04X} in SCREEN {mode} sends {what}")
+    return out
+
+
 def printer(machine):
     """How a letter goes to the printer: only the kind."""
     program = 'LPRINT "abc";CHR$(229);"abc"'
@@ -127,7 +151,8 @@ def main():
     parts = [("cells, and the free memory with one drive", lambda m: text(m, CELLS)), ("statements", lambda m: text(m, statements())), ("the word on the screen: column=code", lambda m: text(m, LAYOUT)),
              ("letters", lambda m: text(m, JOIN, 170)), ("keys, Arabic mode", typed(False)),
              ("keys, Arabic mode, SHIFT", typed(True)), ("LPRINT of a letter", printer),
-             ("entries of the Arabic ROM: A in, A out", entries)]
+             ("entries of the Arabic ROM: A in, A out", entries),
+             ("entries of the Arabic ROM: what goes to the printer", sends)]
     print("Drives: the machine's own, or a Sony HBD-F1. The AX370 ran with another version of its disk ROM than openMSX's machine file names.")
     with ThreadPoolExecutor(3) as pool:
         for title, part in parts:

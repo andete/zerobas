@@ -52,7 +52,8 @@ The AX230 was only tried briefly.
   | `$4013` | not clear: the value plus 1 on the Bawareth, something else on the AX170 and AX370 |
   | `$4016` | from the code in a string to the code of one of its shapes on the screen |
   | `$4019` | the way back, from that shape to the code in a string |
-  | `$401C`, `$401F` | 0 for each value tried; what else they do is not known |
+  | `$401F` | 0 for each value tried. On the Bawareth it prints the text screen, 24 lines, as codes and not as a picture; in `SCREEN 2` it prints nothing |
+  | `$401C` | 0 for each value tried; it sends nothing to the printer |
 
   The AX170 and AX370 give the same answers in A. The Bawareth differs in `$4013`, for `$E9`, and for three vowel signs in `$4010`.
 - **Differences.** The two Al Alamiah machines agree in all of this but the slot and 17 bytes of free memory. The Bawareth joins two letters differently (`$C6`, `$E9`), has one other
@@ -91,7 +92,7 @@ The published lists of character sets and keyboards in the ID bytes (`$002B`, `$
 
 ## Not found out
 
-- **The entries `$4013`, `$401C` and `$401F` of the Arabic ROM.** No published description of any of the six was found, and the value in A does not show what these three are for.
+- **The entries `$4013` and `$401C` of the Arabic ROM, and `$401F` on the AX170 and AX370**, where it sends nothing to the printer. No published description of any of the six was found.
 - What the ID bytes of these machines are: they are in the ROM, which we do not read.
 - Which memory the Arabic ROM uses besides the published flags.
 - Whether other versions of the Arabic ROM behave as those of the AX170 (1.01) and the AX370 (2.03).
@@ -117,6 +118,6 @@ The work is about that of the [kanji text screen](kanji.md) (a guess): smaller l
 1. **The base:** the ROM with the letters, joining, `PRINT` in both directions and the statements for text. Most BASIC programs then run.
 2. **Typing:** the CODE key, `INPUT` and the line editor with its cursor shapes.
 3. **The rest:** `GPRINT`, the printer, the statements for strings.
-4. **The cartridges:** the entries at `$4010` to `$401F`. Three are clear enough to build; the other three are not.
+4. **The cartridges:** the entries at `$4010` to `$401F`. `$4010`, `$4016` and `$4019` are clear enough to build, and `$401F` as the Bawareth has it; `$4013` and `$401C` are not.
 
 The built-in programs (calendar, drawing, editors) are not part of it. `CALL MENU` then has nothing to show.

@@ -1,5 +1,5 @@
 # command: python3 evidence/arabicmsx_probe.py
-# describe: cbios-handover-3-43-gdb3820199-dirty
+# describe: cbios-handover-3-44-g1cd7726d3-dirty
 # machines: Al_Alamiah_AX170+Sony_HBD-F1,Bawareth_Perfect_MSX1+Sony_HBD-F1,Al_Alamiah_AX370
 # roms: basic-reloc.rom=10892410 cbios_logo_msx1.rom=b5a81b4f disk.rom=4088eaac zerobas-main-eu.rom=b4a4955d
 Drives: the machine's own, or a Sony HBD-F1. The AX370 ran with another version of its disk ROM than openMSX's machine file names.
@@ -153,3 +153,17 @@ Drives: the machine's own, or a Sony HBD-F1. The AX370 ran with another version 
   $4019 gives the letter back for 56 of 57 answers of $4016, not for E9
   $401C gives 00 for every value
   $401F gives 00 for every value
+== entries of the Arabic ROM: what goes to the printer: Al_Alamiah_AX170+Sony_HBD-F1 Al_Alamiah_AX370
+  $401C in SCREEN 0 sends nothing
+  $401C in SCREEN 1 sends nothing
+  $401C in SCREEN 2 sends nothing
+  $401F in SCREEN 0 sends nothing
+  $401F in SCREEN 1 sends nothing
+  $401F in SCREEN 2 sends nothing
+== entries of the Arabic ROM: what goes to the printer: Bawareth_Perfect_MSX1+Sony_HBD-F1
+  $401C in SCREEN 0 sends nothing
+  $401C in SCREEN 1 sends nothing
+  $401C in SCREEN 2 sends nothing
+  $401F in SCREEN 0 sends 1104 bytes in 24 lines, our text in it, no picture command
+  $401F in SCREEN 1 sends 864 bytes in 24 lines, our text in it, no picture command
+  $401F in SCREEN 2 sends nothing
