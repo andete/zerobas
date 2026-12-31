@@ -330,7 +330,7 @@ f_fnew:                         ; 42h: as 40h, but creates it. A ? is filled in 
         call where
         jp c,fibnone
         jr z,fn_1
-        ld a,(c_attr)
+fn_dev: ld a,(c_attr)
         bit 4,a
         ld a,E_IDEV
         ret nz
@@ -344,6 +344,8 @@ fn_1:   ld a,(c_attr)
         call pname
         ld hl,name2
         call blend
+        call isdev              ; `COPY NUL SUB`: the block's name can be a device too
+        jr nc,fn_dev
 fn_2:
         call creatfree
         jr c,fn_err

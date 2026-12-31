@@ -1,4 +1,156 @@
 {
+"0": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>COPY A.TXT+NUL SUB\n A.TXT\n NUL\n 2 files copied\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>COPY A.TXT+NUL SUB\n A.TXT\n NUL\n 2 files copied\n A>COPY NUL SUB\\?.X\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>COPY A.TXT+NUL SUB\n A.TXT\n NUL\n 2 files copied\n A>COPY NUL SUB\\?.X\n A>COPY A.TXT SUB\\NUL\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>COPY A.TXT+NUL SUB\n A.TXT\n NUL\n 2 files copied\n A>COPY NUL SUB\\?.X\n A>COPY A.TXT SUB\\NUL\n A>COPY A.TXT NAL.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>COPY A.TXT+NUL SUB\n A.TXT\n NUL\n 2 files copied\n A>COPY NUL SUB\\?.X\n A>COPY A.TXT SUB\\NUL\n A>COPY A.TXT NAL.TXT\n A>REN NAL.TXT ?UL\n NAL.TXT -- Invalid device operation\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>COPY A.TXT+NUL SUB\n A.TXT\n NUL\n 2 files copied\n A>COPY NUL SUB\\?.X\n A>COPY A.TXT SUB\\NUL\n A>COPY A.TXT NAL.TXT\n A>REN NAL.TXT ?UL\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT ?UL.DAT\n NAL.TXT -- Invalid device operation\n A>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>COPY A.TXT+NUL SUB\n A.TXT\n NUL\n 2 files copied\n A>COPY NUL SUB\\?.X\n A>COPY A.TXT SUB\\NUL\n A>COPY A.TXT NAL.TXT\n A>REN NAL.TXT ?UL\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT ?UL.DAT\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT NUL\n NAL.TXT -- Invalid device operation\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>COPY A.TXT+NUL SUB\n A.TXT\n NUL\n 2 files copied\n A>COPY NUL SUB\\?.X\n A>COPY A.TXT SUB\\NUL\n A>COPY A.TXT NAL.TXT\n A>REN NAL.TXT ?UL\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT ?UL.DAT\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT NUL\n NAL.TXT -- Invalid device operation\n A>MD NAX\n A>",
+" A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>COPY A.TXT+NUL SUB\n A.TXT\n NUL\n 2 files copied\n A>COPY NUL SUB\\?.X\n A>COPY A.TXT SUB\\NUL\n A>COPY A.TXT NAL.TXT\n A>REN NAL.TXT ?UL\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT ?UL.DAT\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT NUL\n NAL.TXT -- Invalid device operation\n A>MD NAX\n A>RNDIR NAX ?UX\n A>",
+" A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>COPY A.TXT+NUL SUB\n A.TXT\n NUL\n 2 files copied\n A>COPY NUL SUB\\?.X\n A>COPY A.TXT SUB\\NUL\n A>COPY A.TXT NAL.TXT\n A>REN NAL.TXT ?UL\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT ?UL.DAT\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT NUL\n NAL.TXT -- Invalid device operation\n A>MD NAX\n A>RNDIR NAX ?UX\n A>RNDIR NUX ??L\n NUX -- Invalid device operation\n A>",
+" A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>COPY NUL SUB\n A>CONCAT SUB\\PRN SUB\n A>COPY A.TXT+NUL SUB\n A.TXT\n NUL\n 2 files copied\n A>COPY NUL SUB\\?.X\n A>COPY A.TXT SUB\\NUL\n A>COPY A.TXT NAL.TXT\n A>REN NAL.TXT ?UL\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT ?UL.DAT\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT NUL\n NAL.TXT -- Invalid device operation\n A>MD NAX\n A>RNDIR NAX ?UX\n A>RNDIR NUX ??L\n NUX -- Invalid device operation\n A>REN A.TXT ?UL\n A>",
+" A>REN NAL.TXT ?UL\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT ?UL.DAT\n NAL.TXT -- Invalid device operation\n A>REN NAL.TXT NUL\n NAL.TXT -- Invalid device operation\n A>MD NAX\n A>RNDIR NAX ?UX\n A>RNDIR NUX ??L\n NUX -- Invalid device operation\n A>REN A.TXT ?UL\n A>DIR SUB\n Volume in drive A: has no name\n Directory of A:\\SUB\n\n . <dir> #\n .. <dir> #\n S1 TXT 17\n S2 DAT 1024\n DEEP <dir> #\n A TXT 17\n N X 0 #\n 1K in 7 files 681K free\n A>",
+" S2 DAT 1024\n DEEP <dir> #\n A TXT 17\n N X 0 #\n 1K in 7 files 681K free\n A>DIR\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n AUL 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n SUB <dir> #\n NAL TXT 17\n NUX <dir> #\n 17K in 13 files 681K free\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"AUL        ": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        ": [
+0,
+16,
+""
+],
+"SUB        /.          ": [
+0,
+16,
+""
+],
+"SUB        /..         ": [
+0,
+16,
+""
+],
+"SUB        /S1      TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"SUB        /S2      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"SUB        /DEEP       ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /.          ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /..         ": [
+0,
+16,
+""
+],
+"SUB        /DEEP       /X       Y  ": [
+8,
+32,
+"82f5824f"
+],
+"SUB        /A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"SUB        /N       X  ": [
+0,
+32,
+"d41d8cd9"
+],
+"NAL     TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"NUX        ": [
+0,
+16,
+""
+],
+"NUX        /.          ": [
+0,
+16,
+""
+],
+"NUX        /..         ": [
+0,
+16,
+""
+]
+},
+681,
+true
+]
+]
+},
 "1": {
 "Philips_NMS_8250+msxdos2": [
 [
@@ -9,13 +161,13 @@
 " MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>",
 " A>\n A>MD SUB\n A>COPY A.TXT SUB\\S1.TXT\n A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>",
 " A>COPY AA.DAT SUB\\S2.DAT\n A>MD SUB\\DEEP\n A>COPY B.TXT SUB\\DEEP\\X.Y\n A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>",
-" A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>",
-" Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>",
-" A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>",
-" A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>TYPE SUB\\S1.TXT /H\n file a\n line 2\n\n A>",
-" A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>TYPE SUB\\S1.TXT /H\n file a\n line 2\n\n A>RMDIR A.TXT\n\n *** Directory not found\n A>",
-" A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>TYPE SUB\\S1.TXT /H\n file a\n line 2\n\n A>RMDIR A.TXT\n\n *** Directory not found\n A>CONCAT AA.DAT A.TXT\n\n *** File not found\n A>",
-" A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>TYPE SUB\\S1.TXT /H\n file a\n line 2\n\n A>RMDIR A.TXT\n\n *** Directory not found\n A>CONCAT AA.DAT A.TXT\n\n *** File not found\n A>ATDIR -H SUB\\S1.TXT\n\n *** Directory not found\n A>"
+" A>DIR /P SUB\\..\\A.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY F.TXT + NEWD NUL\n\n *** File not found\n A>",
+" A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY F.TXT + NEWD NUL\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>",
+" A TXT 17\n 17 bytes in 1 file 684K free\n A>CD\n A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY F.TXT + NEWD NUL\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>",
+" A:\\\n A>RMDIR B.TXT\n\n *** Directory not found\n A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY F.TXT + NEWD NUL\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>",
+" A>ERA *.*\n Erase all files (Y/N)? Y\n A>\n A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY F.TXT + NEWD NUL\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>TYPE SUB\\S1.TXT /H\n file a\n line 2\n\n A>",
+" A>DEL \"A.TXT\"\n\n *** Missing parameter\n A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY F.TXT + NEWD NUL\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>TYPE SUB\\S1.TXT /H\n file a\n line 2\n\n A>RMDIR A.TXT\n\n *** Directory not found\n A>",
+" A>MOVE A?.* A.TXT\\X\n\n *** File not found\n A>COPY F.TXT + NEWD NUL\n\n *** File not found\n A>COPY NONE\\A + A: B.TXT\n\n *** Directory not found\n A>VERIFY ON\n A>RNDIR .. SUB\n\n *** Invalid pathname\n A>TYPE SUB\\S1.TXT /H\n file a\n line 2\n\n A>RMDIR A.TXT\n\n *** Directory not found\n A>CONCAT AA.DAT A.TXT\n\n *** File not found\n A>"
 ],
 [
 {

@@ -802,12 +802,12 @@ rename: call entcopy
         ld a,(hl)
         or a
         jr nz,rn_bad            ; a drive, a path, or characters that cannot be
-        call isdev
+        ld hl,t_ent
+        call blend
+        call isdev              ; also a name that a ? made: NAL to ?UL
         ld a,E_IDEV
         ccf
         ret c
-        ld hl,t_ent
-        call blend
         ld hl,pat
         ld a,(hl)
         cp '.'

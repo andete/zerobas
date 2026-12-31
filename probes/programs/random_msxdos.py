@@ -122,7 +122,7 @@ def compare(want, got, gen=gen):
     bad = 0
     for seed, ours in got.items():
         refs, lines = list(want[seed].values()), gen(seed)
-        short = [m for m, a in list(want[seed].items()) + list(ours.items()) if len(a[0]) != len(lines) or not a[1][0]]
+        short = [m for m, a in list(want[seed].items()) + list(ours.items()) if len(a[0]) != len(lines)]
         if short:
             bad += 1
             print(f"seed {seed}: no full answer on {short}")

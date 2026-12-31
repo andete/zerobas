@@ -41,14 +41,21 @@ KINDS = [(4, ["DIR", "DIR %s", "DIR %s /W", "DIR %s /H", "DIR /P %s", "DIR %s + 
               "BUFFERS", "ASSIGN", "CLS", "X.Y", "SUB\\S1"])]
 
 
+# session 0: a device's name out of a name with a ? or out of the source's, and file names that are nearly one
+DEVICES = ["COPY NUL SUB", "CONCAT SUB\\PRN SUB", "COPY A.TXT+NUL SUB", "COPY NUL SUB\\?.X", "COPY A.TXT SUB\\NUL", "COPY A.TXT NAL.TXT", "REN NAL.TXT ?UL", "REN NAL.TXT ?UL.DAT",
+           "REN NAL.TXT NUL", "MD NAX", "RNDIR NAX ?UX", "RNDIR NUX ??L", "REN A.TXT ?UL", "DIR SUB", "DIR"]
+
+
 def gen(seed, n=14):
+    if seed == 0:
+        return DEVICES
     r = random.Random(seed * 15485863)
     c, out = r.choice, []
     while len(out) < n:
         line = c(r.choices([k[1] for k in KINDS], [k[0] for k in KINDS])[0])
         line = line % tuple(c(NAMES) if r.random() < .65 else c(ODD) for _ in range(line.count("%s")))
         # REN to . or ..: 2.20 has two errors for it, one or the other from file to file. MD with a wildcard: it takes letters of what was found before
-        if re.search(r"^(COPY|TYPE|MOVE).*NUL|^(REN|RENAME|RNDIR) \S+ \.\.?$|^(MD|MKDIR).*[*?]", line):
+        if re.search(r"^(TYPE|MOVE).*NUL|^(REN|RENAME|RNDIR) \S+ \.\.?$|^(MD|MKDIR).*[*?]", line):
             continue
         out.append(line)
         if re.match(r"(DEL|ERASE|ERA) .*(\*|SUB$|\\$|\.$|A:)", line):
