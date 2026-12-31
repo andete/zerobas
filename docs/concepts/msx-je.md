@@ -173,6 +173,9 @@ The FS-A1WX, FS-A1WSX, FS-A1ST and FS-A1GT do all of this in the same way ([meas
 - `$40` to `$43` give a place in characters, counted from 1, and put what came before it in the buffer. `$40` leaves a voice mark as a character of its own: ｶﾞ becomes カ゛.
   `$41` has no half-width form for ヮ, ヰ and ヱ. `$42` and `$43` stop at the first letter of a run that is no syllable.
 - `$44` and `$45` give their own number in `A` and leave other characters as they are.
+- A phrase with a digit in it is not remembered.
+- `$4F` takes a reading of 1 to 31 kana, without ヴ, small ヵ, ヶ and ヮ, and a word of full-width characters of any kind. The newest word stands first. The same word can be added more than once; `$50` takes one of
+  them away, and only with the same kind.
 - `$47` gives 0 for an empty text and for a single byte, `$FF` for a text with half-width characters. All other characters are allowed. Letters, marks and lone small kana come out as they are.
 - `$48`, `$49`, `$4C` and `$4D` before any `$47` can hang the machine. A number that does not exist gives 0.
 
@@ -184,7 +187,8 @@ It gives the same answers to the same calls, except where its words differ ([the
 It also differs in these points:
 
 - The bytes that hang the originals do nothing.
-- It does not remember yet which word was accepted, and has no `$4F` and `$50`: its abilities are `$F8`.
+- A word added with `$4F` stands in the list among the others, in front; on the originals it often stands alone.
+- It remembers in 8 KB of battery memory. When that is full, the oldest quarter of the choices goes; added words stay. When the power goes off in the middle of a write, the memory is empty at the next start.
 - The work area has 356 bytes for the terminal calls and 512 for the dictionary calls.
 
 The table from Latin letters to kana is in [kanjiroma_probe.out](../../evidence/kanjiroma_probe.out), what each key does on the input line of BASIC in [kanjikeys_probe.out](../../evidence/kanjikeys_probe.out).

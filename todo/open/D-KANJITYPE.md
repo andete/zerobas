@@ -48,10 +48,9 @@
       1. The words and the way to choose them: `cbios/tools/kanji_words.py`, which packs the words, reads them back as the ROM will, and converts sentences. 38 of 53 test sentences come out right at once
          (2026-12-31); most others only have another word with the same sound first. A sentence needs 37 lookups on average, 76 at most in the test, and lists that fit in a work area of 512 bytes.
       2. The packed words: `cbios/src/kanji_words.bin` (320 KB) with Pubdic+'s notice. Done.
-      3. The dictionary's ROM, `cbios/src/kanji_dict.asm`, 8 KB. All calls but `$4F` and `$50` work and are found through `EXTBIO`. On our MSX2+ and turbo R with the ROM in slot 0-3 (a trial machine) the 90 programs
-         of [msxje_probe](../../evidence/msxje_probe.out) give the originals' answers, but for 122 of 764 rows, where our words differ or an accepted word should come first ([msxje_ours.out](../../evidence/msxje_ours.out)).
+      3. The dictionary's ROM, `cbios/src/kanji_dict.asm`, 8 KB: done, with remembered choices and added words in the battery memory. On our MSX2+ and turbo R with the ROM in slot 0-3 (a trial machine) the 100 programs
+         of [msxje_probe](../../evidence/msxje_probe.out) give the originals' answers, but for 123 of 911 rows, where our words differ ([msxje_ours.out](../../evidence/msxje_ours.out)).
          Time on the machine: 0.03 s a key (FS-A1WSX 0.046), the space key 0.25 to 0.45 s (0.24 to 0.37), the next candidate the first time up to 0.9 s (0.13), then up to 0.3 (0.3). `tests/test_kanji_dict.py`.
       4. The input line in the kanji driver ROM, compared with `kanjiroma_probe.py` and `kanjikeys_probe.py`.
-      5. Remembered choices and added words in the battery memory.
-      6. The machine files with slot 0-3, on the MSX2+ with slot 0 expanded; then the checks of everything that depends on slots.
+      5. The machine files with slot 0-3, on the MSX2+ with slot 0 expanded; then the checks of everything that depends on slots.
       7. Pages: msx-je.md, kanji.md, known-differences.md.

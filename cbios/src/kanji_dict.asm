@@ -109,10 +109,12 @@ T_MODE:         equ     67              ; what is shown: SHOW_...
 T_GIVEN:        equ     68              ; what was accepted, for call 7: GIVEN_...
 T_LATIN:        equ     69              ; 128: letters stay letters (F1); a bit of the status
 T_SIZE:         equ     70              ; W_MAX for the calls from $40 on
+W_CLASS:        equ     71              ; the class of the last word of the candidate that was written, 255: not one to remember
 W_AT:           equ     72              ; where the last search ended, for one with a kana more: W_I, 255 for nowhere
 W_AT_J:         equ     73              ; W_J
 W_AT_HL:        equ     74              ; the place in the block, 2 bytes
 W_AT_BC:        equ     76              ; kana that are left in that reading, and that are the same: 2 bytes
+W_ALONE:        equ     78              ; 1: the group is one candidate that was accepted before; 2: after that group
 W_KNOWN:        equ     80              ; the last searches, 8 times 4 bytes: W_I * 8 + the length - 1, or 255; HL and what was found; the part
 W_CODES:        equ     112             ; the reading as codes, 0 for what is no kana, and a 0
 ;                                       ; then the reading itself, W_MAX * 2 bytes, then the lists
@@ -148,6 +150,7 @@ M_BEST:         equ     2               ; keep only the cheapest candidate
 
 ; A candidate in the list: cost, number (low, high), sum (low, high). The cost 254 stands for
 ; the reading itself and 255 for the reading in katakana.
+AS_REMEMBERED:  equ     253             ; the cost of a candidate that was accepted before
 AS_IS:          equ     254
 MANY:           equ     8               ; so many nouns of one reading are tried with suffixes
 FEW:            equ     2               ; and so many suffixes with another suffix
@@ -206,6 +209,7 @@ tables:         push    af
                 pop     af
                 ret
 
+code_at_i:      ld      a,(ix+W_I)
 ; A position -> HL = its code
 code_at:        add     a,W_CODES
 ; HL = byte A of the work area
@@ -398,8 +402,7 @@ search_word:    ld      c,(ix+W_LEN)
                 ld      de,WORDS_INDEX
                 add     hl,de
                 ex      de,hl
-                ld      a,(ix+W_I)
-                call    code_at
+                call    code_at_i
                 ld      b,c
 lookup_later:   ld      a,(de)
                 cp      (hl)
@@ -408,8 +411,7 @@ lookup_later:   ld      a,(de)
                 inc     de
                 inc     hl
                 djnz    lookup_later
-lookup1:        ld      a,(ix+W_I)
-                call    code_at
+lookup1:        call    code_at_i
                 ex      de,hl
                 ld      a,W_KEY
                 call    area
@@ -616,9 +618,8 @@ skip_word2:     ld      a,(hl)
                 inc     hl
                 jr      skip_word1
 
-; A = class * 8 + cost of a word from W_I to W_J -> W_STATE, W_FLAGS, A = its cost
-word_cost:      ld      c,a
-                rrca
+; A = class * 8 -> HL = the place of its flags, DE = the class
+flags_of:       rrca
                 rrca
                 rrca
                 and     31
@@ -626,6 +627,10 @@ word_cost:      ld      c,a
                 ld      d,0
                 ld      hl,class_flags
                 add     hl,de
+                ret
+; A = class * 8 + cost of a word from W_I to W_J -> W_STATE, W_FLAGS, A = its cost
+word_cost:      ld      c,a
+                call    flags_of
                 ld      a,(hl)
                 ld      (ix+W_FLAGS),a
                 call    tables
@@ -641,7 +646,10 @@ word_cost:      ld      c,a
                 add     a,a
                 add     a,c
                 add     a,(hl)
-                ld      c,a
+                bit     6,(ix+W_PART)
+                jr      z,word_cost2
+                xor     a               ; one of the user's
+word_cost2:     ld      c,a
                 ld      a,(ix+W_FLAGS)
                 and     VERB + PREFIX + SUFFIX
                 jr      nz,word_cost1
@@ -667,7 +675,8 @@ other_words:    db      27 * 8,1,$FF
                 db      16 * 8,1,$FF
 
 ; W_I is such a character: W_J = behind the last one, at most A; HL = its word
-other:          ld      c,a
+other:          ld      (ix+W_PART),1
+                ld      c,a
                 ld      b,(ix+W_I)
                 call    other_kind
                 ld      e,a
@@ -930,8 +939,7 @@ split_next:     ld      a,(ix+W_I)
                 ld      (ix+W_J),a
                 call    way
 
-                ld      a,(ix+W_I)
-                call    code_at
+                call    code_at_i
                 ld      a,(hl)
                 or      a
                 jr      nz,split_look
@@ -940,7 +948,8 @@ split_next:     ld      a,(ix+W_I)
                 call    split_words
                 jr      split_done
 
-split_look:     call    lookup
+split_look:     call    records_first
+split_look1:    call    lookup
                 or      a
                 jr      z,split_grammar
                 dec     a
@@ -953,19 +962,10 @@ split_look:     call    lookup
                 or      a
                 jr      z,split_grammar
                 inc     (ix+W_J)
-                jr      split_look
+                jr      split_look1
 
-split_grammar:  ld      a,(ix+W_I)
-                inc     a
-                ld      (ix+W_J),a
-                call    tables
-                ld      hl,WORDS_GRAMMAR
-split_gram1:    ld      a,(ix+W_I)
-                push    hl
-                call    code_at
-                ld      a,(hl)
-                pop     hl
-                cp      (hl)
+split_grammar:  call    grammar_first
+split_gram1:    call    grammar_here
                 jr      nz,split_gram2
                 push    hl
                 inc     hl
@@ -1353,8 +1353,7 @@ phrases:        push    iy
                 ld      a,(ix+W_ROOM)
                 ld      (iy+F_ROOM),a
 
-                ld      a,(ix+W_I)
-                call    code_at
+                call    code_at_i
                 ld      a,(hl)
                 or      a
                 jr      nz,phrases_look0
@@ -1362,9 +1361,7 @@ phrases:        push    iy
                 call    other
                 call    phrases_words
                 jr      phrases_done
-phrases_look0:  ld      a,(ix+W_I)
-                inc     a
-                ld      (ix+W_J),a
+phrases_look0:  call    records_first
 phrases_look:   call    lookup
                 or      a
                 jr      z,phrases_gram
@@ -1383,17 +1380,8 @@ phrases_look:   call    lookup
 phrases_gram:   ld      a,(iy+F_LAST)
                 inc     a
                 jr      nz,phrases_done
-                ld      a,(ix+W_I)
-                inc     a
-                ld      (ix+W_J),a
-                call    tables
-                ld      hl,WORDS_GRAMMAR
-phrases_gram1:  ld      a,(ix+W_I)
-                push    hl
-                call    code_at
-                ld      a,(hl)
-                pop     hl
-                cp      (hl)
+                call    grammar_first
+phrases_gram1:  call    grammar_here
                 jr      nz,phrases_gram2
                 push    hl
                 inc     hl
@@ -1415,6 +1403,7 @@ phrases_gram1:  ld      a,(ix+W_I)
                 jr      nz,phrases_gram4
                 ld      hl,gram_come
 phrases_gram4:  call    put_word
+                ld      (ix+W_CLASS),255
                 call    found
                 call    tables
 phrases_gram3:  pop     hl
@@ -1475,14 +1464,7 @@ phrases_word:   ld      a,(hl)
                 ld      (iy+F_WORD),l
                 ld      (iy+F_WORD+1),h
                 ld      b,a             ; class * 8 + cost
-                rrca
-                rrca
-                rrca
-                and     31
-                ld      e,a
-                ld      d,0
-                ld      hl,class_flags
-                add     hl,de
+                call    flags_of
                 ld      c,(hl)          ; what the class can do
 
 ; May it stand here?
@@ -1604,6 +1586,7 @@ phrases_g2:     ld      a,b             ; B = the bit of F_DEAD, 0: none can
                 dec     d
                 push    bc
                 push    de
+                ld      (ix+W_CLASS),e
                 call    z,found
                 pop     de
                 pop     bc
@@ -1892,9 +1875,7 @@ group:          xor     a
                 ld      (ix+W_MORE),a
                 ld      (ix+W_FROM),a
                 ld      (ix+W_MODE),a
-                call    lists
-                ld      (ix+W_LIST),l
-                ld      (ix+W_LIST+1),h
+                call    list_first
                 ld      a,(ix+W_MAX)
                 add     a,a
                 sub     6
@@ -1905,6 +1886,22 @@ group1:         ld      (ix+W_CAP),a
                 ld      a,(ix+W_FIRST)
                 ld      (ix+W_END),a
                 ld      a,(ix+W_LOW)
+                or      (ix+W_ALONE)
+                call    z,remembered
+                jr      z,group6
+                ld      a,(ix+W_LOW)
+                or      (ix+W_ALONE)
+                jr      nz,group6
+                ld      l,(ix+W_LIST)   ; the one that was accepted the last time stands alone
+                ld      h,(ix+W_LIST+1)
+                ld      (hl),AS_REMEMBERED
+                inc     a
+                ld      (ix+W_ALONE),a
+                ld      (ix+W_MORE),a
+                ld      (ix+W_WORDS),a
+                ld      (ix+W_COUNT),a
+                ret
+group6:         ld      a,(ix+W_LOW)
                 or      a
                 ld      a,255
                 jr      nz,group4
@@ -1944,6 +1941,11 @@ group5:         call    nz,group_reading
                 ld      a,(ix+W_CNT)
                 ld      (ix+W_COUNT),a
                 ret
+; The list of candidates is the one at the lists; or at HL
+list_first:     call    lists
+list_at:        ld      (ix+W_LIST),l
+                ld      (ix+W_LIST+1),h
+                ret
 group_reading:  ld      a,AS_IS
                 add     a,d
                 ld      (ix+W_SUM),a
@@ -1970,6 +1972,8 @@ text_end:       res     M_WRITE,(ix+W_MODE)
 ; The candidate that HL points to, from W_FROM to W_END, into the text.
 write:          ld      a,(hl)
                 inc     hl
+                cp      AS_REMEMBERED
+                jr      z,write_remembered
                 cp      AS_IS
                 jr      nc,write_reading
                 inc     a
@@ -2002,8 +2006,28 @@ write1:         ld      l,(ix+W_SINK)
                 pop     iy
                 pop     hl
                 ret
+write_remembered:
+                call    remembered
+                ret     z
+write_known:    ld      (ix+W_CLASS),255
+                set     M_WRITE,(ix+W_MODE)
+                call    put_word
+                ld      b,(ix+W_J)
+                ld      c,(ix+W_END)
+                ld      d,0
+                call    put_reading
+                res     M_WRITE,(ix+W_MODE)
+                ret
 write_reading:  and     1
                 ld      d,a
+                ld      a,1             ; to remember it: katakana is a noun, hiragana a whole phrase
+                jr      nz,write_reading1
+                ld      a,21
+write_reading1: ld      (ix+W_CLASS),a
+                ld      a,(ix+W_FROM)
+                ld      (ix+W_I),a
+                ld      a,(ix+W_END)
+                ld      (ix+W_J),a
                 ld      b,(ix+W_FROM)
                 ld      c,(ix+W_END)
                 set     M_WRITE,(ix+W_MODE)
@@ -2013,16 +2037,14 @@ write_reading:  and     1
 
 ; Candidate A of this group into the text.
 write_number:   push    af
-                call    lists
-                ld      (ix+W_LIST),l
-                ld      (ix+W_LIST+1),h
+                call    list_first
                 pop     af
                 dec     a
                 call    entry_at
                 ld      (ix+W_FROM),0
                 ld      a,(ix+W_FIRST)
                 ld      (ix+W_END),a
-                jr      write
+                jp      write
 
 ; The best candidate of each phrase behind the first one into the text.
 write_rest:     ld      a,(ix+W_FIRST)
@@ -2036,7 +2058,9 @@ write_rest1:    cp      (ix+W_N)
                 jr      write_rest1
 
 ; The best candidate from W_FROM to W_END into the text.
-write_best:     ld      a,(ix+W_FROM)
+write_best:     call    remembered
+                jr      nz,write_known
+                ld      a,(ix+W_FROM)
                 call    cost_at
                 ld      a,(hl)
                 inc     a
@@ -2059,8 +2083,7 @@ write_best1:    ld      (ix+W_DEAR),255
                 push    af
                 ld      a,W_BEST
                 call    area
-                ld      (ix+W_LIST),l
-                ld      (ix+W_LIST+1),h
+                call    list_at
                 ld      (hl),AS_IS      ; when there is none
                 ld      (ix+W_CAP),1
                 set     M_BEST,(ix+W_MODE)
@@ -2188,6 +2211,7 @@ no_low:         xor     a
                 ld      (ix+W_LOW),a
                 ld      (ix+W_LOW+1),a
                 ld      (ix+W_LOW+2),a
+                ld      (ix+W_ALONE),a
                 ret
 
 ; BC = a character -> A = its code: hiragana from $829F to $82F1 are 1 to 83, vu 84, the long
@@ -2281,6 +2305,13 @@ accept:         ld      a,(ix+W_COUNT)
                 call    text_begin
                 pop     af
                 call    write_number
+                ld      a,64
+                sub     (ix+W_ROOM)
+                pop     hl
+                push    hl
+                inc     hl
+                call    learn
+                ld      (ix+W_COUNT),0
                 pop     de
                 or      1
                 ret
@@ -2289,12 +2320,16 @@ accept:         ld      a,(ix+W_COUNT)
 call_group:     ld      a,(ix+W_N)
                 or      a
                 ret     z
-                ld      a,(ix+W_MORE)
+                ld      a,(ix+W_ALONE)
+                dec     a
+                jr      nz,call_group0
+                inc     (ix+W_ALONE)
+                call    group
+                jr      call_group9
+call_group0:    ld      a,(ix+W_MORE)
                 or      a
                 jr      z,call_group1
-                call    lists
-                ld      (ix+W_LIST),l
-                ld      (ix+W_LIST+1),h
+                call    list_first
                 ld      a,(ix+W_WORDS)
                 dec     a
                 call    entry_at
@@ -2323,6 +2358,8 @@ call_group3:    inc     a
                 jr      z,call_group4
                 jr      nc,call_group_back
 call_group4:    ld      (ix+W_FIRST),a
+                call    cost_at0
+                ld      (hl),255        ; that was for another length
                 call    group
                 ld      a,(ix+W_WORDS)
                 or      a
@@ -2386,9 +2423,7 @@ call_text_all:  ld      a,(ix+T_MODE)
 call_text_end:  jr      out_end
 
 ; T_OUT: what is written into it is a text that ends in 0.
-out_begin:      call    lists
-                ld      de,T_OUT
-                add     hl,de
+out_begin:      call    out_at
                 ld      (ix+W_SINK),l
                 ld      (ix+W_SINK+1),h
                 ld      (ix+W_ROOM),T_OUT_SIZE - 2
@@ -2397,9 +2432,7 @@ out_end:        res     M_WRITE,(ix+W_MODE)
                 ld      l,(ix+W_SINK)
                 ld      h,(ix+W_SINK+1)
                 ld      (hl),0
-                call    lists
-                ld      de,T_OUT
-                add     hl,de
+                call    out_at
                 xor     a
                 ret
 give:           set     M_WRITE,(ix+W_MODE)
@@ -2455,6 +2488,7 @@ show_phrase1:   ld      a,(ix+W_NOW)
                 ld      (ix+W_END),a
                 jp      write_best
 
+draw_first:     ld      a,1
 ; Drawing codes. The cursor to column A of the line
 draw_column:    push    af
                 ld      a,24
@@ -2467,6 +2501,7 @@ draw_column:    push    af
                 jp      give
 draw_clear:     ld      a,5
                 jp      give
+draw_line:      ld      a,LINE_COLOURS
 draw_colours:   push    af
                 ld      a,26
                 call    give
@@ -2483,8 +2518,7 @@ draw_tail:      push    af
                 ld      a,(ix+T_CURSOR)
                 cp      (ix+T_N)
                 jr      z,draw_tail1
-                ld      a,LINE_COLOURS
-                call    draw_colours
+                call    draw_line
                 ld      b,(ix+T_CURSOR)
                 call    show_to_end
                 pop     af
@@ -2501,11 +2535,8 @@ drawn1:         push    af
                 ret
 
 ; All that was typed, from the first column
-draw_typed:     ld      a,1
-                call    draw_column
-                call    draw_clear
-                ld      a,LINE_COLOURS
-                call    draw_colours
+draw_typed:     call    draw_empty
+                call    draw_line
                 ld      c,(ix+T_CURSOR)
                 call    show_from
                 call    cursor
@@ -2513,9 +2544,7 @@ draw_typed:     ld      a,1
 
 ; The conversion, from the first column
 draw_words:     call    out_begin
-                ld      a,1
-                call    draw_column
-                call    draw_clear
+                call    draw_empty
                 ld      a,PHRASE_COLOURS
                 call    draw_colours
                 ld      a,(ix+T_N)      ; keep room for what stands behind it
@@ -2532,8 +2561,7 @@ draw_words:     call    out_begin
                 ld      a,(ix+W_ROOM)
                 add     a,2
                 ld      (ix+W_ROOM),a
-                ld      a,LINE_COLOURS
-                call    draw_colours
+                call    draw_line
                 call    show_rest
                 pop     af              ; as many columns as bytes
                 sub     (ix+W_ROOM)
@@ -2545,7 +2573,7 @@ draw_words:     call    out_begin
                 ld      (ix+W_ROOM),a
                 ld      a,b
                 inc     a
-                jp      draw_tail
+                jr      draw_tail
 
 ; The first key that waits -> A, Z: there is none
 key:            ld      hl,(GETPNT)
@@ -2675,11 +2703,8 @@ accept_all:     ld      a,GIVEN_ALL
 ; A = what is accepted
 accepted:       ld      (ix+T_GIVEN),a
                 call    draw_clear
-accepted1:      ld      a,1
-                call    draw_column
-                call    draw_clear
-                ld      a,1
-                call    draw_column
+accepted1:      call    draw_empty
+                call    draw_first
 accepted2:      ld      a,(ix+T_GIVEN)
                 cp      GIVEN_ALL
                 ld      a,3
@@ -2745,18 +2770,14 @@ to_words:       ld      a,(ix+T_CURSOR)
                 or      a
                 jp      z,nothing
                 ld      (ix+T_RUN),0
-again:          ld      a,(ix+T_CURSOR)
-                ld      (ix+W_N),a
-                ld      (ix+T_MODE),SHOW_WORDS
-                call    convert
+again:          call    convert_front
                 ld      a,1
 words_now:      ld      (ix+W_NOW),a
                 jp      draw_words
 key_space1:     call    key_take        ; nothing is typed: a wide space, accepted at once
                 call    space
                 ld      (ix+T_GIVEN),GIVEN_ALL
-                ld      a,1
-                call    draw_column
+                call    draw_first
                 jp      accepted2
 space:          ld      bc,$8140
                 jp      type_plain
@@ -2803,7 +2824,7 @@ words_previous1:
 words_down:     call    key_take
 words_next:     ld      a,(ix+T_MODE)
                 dec     a
-                jp      nz,again
+                jr      nz,again
                 ld      a,(ix+W_COUNT)
                 or      a
                 jr      nz,words_next1
@@ -2855,8 +2876,7 @@ key_character3: ld      c,a
 key_character4: call    type_key
                 jr      nz,typed_changed
 ; one new character in front of the cursor
-typed_new:      ld      a,LINE_COLOURS
-                call    draw_colours
+typed_new:      call    draw_line
                 ld      a,(ix+T_CURSOR)
                 ld      c,a
                 dec     a
@@ -2874,8 +2894,7 @@ typed_changed:  ld      b,a
                 inc     a
                 call    draw_column
                 call    draw_clear
-                ld      a,LINE_COLOURS
-                call    draw_colours
+                call    draw_line
                 pop     bc
                 ld      c,(ix+T_CURSOR)
                 call    show_typed
@@ -2919,8 +2938,7 @@ typed_mark1:    ld      a,(ix+W_I)
                 add     a,a
                 inc     a
                 call    draw_column
-                ld      a,LINE_COLOURS
-                call    draw_colours
+                call    draw_line
                 ld      a,(ix+T_CURSOR)
                 ld      c,a
                 dec     a
@@ -2978,18 +2996,31 @@ typed_delete:   ld      a,(ix+T_CURSOR)
                 jr      typed_back2
 typed_shown1:   jp      typed_shown
 
+; An empty line
+draw_empty:     call    draw_first
+                jp      draw_clear
+; What stands in front of the cursor is converted
+convert_front:  ld      a,(ix+T_CURSOR)
+                ld      (ix+W_N),a
+                ld      (ix+T_MODE),SHOW_WORDS
+                jp      convert
+; HL = the buffer for what is to be drawn
+out_at:         call    lists
+                ld      de,T_OUT
+                add     hl,de
+                ret
 typed_forget:   call    call_forget
                 call    out_begin
-                ld      a,1
-                call    draw_column
-                call    draw_clear
-                ld      a,1
-                call    draw_column
+                call    draw_empty
+                call    draw_first
                 ld      a,5
                 jp      drawn1
 
 ; What was accepted goes -> Z: something is left, and shown as T_MODE says
-given:          ld      c,a
+given:          push    af
+                call    given_learn
+                pop     af
+                ld      c,a
                 ld      (ix+T_GIVEN),0
                 cp      GIVEN_ALL
                 jr      z,given_all
@@ -3016,10 +3047,7 @@ given2:         ld      (ix+T_CURSOR),a
                 ld      a,c
                 cp      GIVEN_TYPED
                 jr      z,given_typed
-                ld      a,(ix+T_CURSOR)
-                ld      (ix+W_N),a
-                ld      (ix+T_MODE),SHOW_WORDS
-                call    convert
+                call    convert_front
                 ld      (ix+W_NOW),1
                 xor     a
                 ret
@@ -3031,9 +3059,539 @@ given_all:      call    call_forget
                 or      1
                 ret
 
-call_add:
-call_delete:    ld      a,$FF
+; The candidate that was chosen for the first phrase and accepted
+given_learn:    dec     a
+                jr      z,given_learn1  ; GIVEN_PHRASE
+                dec     a
+                ret     nz              ; GIVEN_ALL
+given_learn1:   ld      a,(ix+T_MODE)
+                cp      SHOW_WORDS
+                ret     nz
+                ld      a,(ix+W_COUNT)
+                or      a
+                ret     z
+                call    out_begin
+                ld      a,(ix+W_NOW)
+                call    write_number
+                call    out_at
+                ld      a,T_OUT_SIZE - 2
+                sub     (ix+W_ROOM)
+;               jr      learn
+
+; ---------------------------------------------------------------- the words of the user
+
+; The part behind the words is battery memory. In it: MARK, a 0, the free place, and for each kana the newest record that begins with
+; it, 0 for none. Without MARK the memory is empty: so a power cut during a write forgets all and leaves nothing half done. A record: the next older one with that kana; the length of the reading, 0 when it was deleted; its codes; and a list
+; of one word as the others have: class * 8 + the kind it was added with, 0 for a choice that was accepted; the word; $FF.
+RECORDS:        equ     64
+MARK:           equ     $4A
+FREE:           equ     WORDS + 2
+KANAS:          equ     WORDS + 4
+FIRST_RECORD:   equ     WORDS + $B0
+
+; Remember the candidate with the text at HL, A bytes, for the phrase from W_FROM to W_END: its words without the ending.
+learn:          ld      c,a
+                ld      b,(ix+W_CLASS)
+                inc     b
+                ret     z
+                dec     b
+                ld      a,(ix+W_J)
+                sub     (ix+W_END)
+                add     a,a
+                add     a,c
+                ld      c,a
+                ld      a,(ix+W_I)
+                cp      (ix+W_FROM)
+                jr      z,learn1
+                ld      b,1             ; more than one word: a noun
+learn1:         ld      a,b
+                add     a,a
+                add     a,a
+                add     a,a
+                push    hl
+                push    bc
+                push    af
+                call    lists
+                ex      de,hl
+                ld      a,(ix+W_J)
+                sub     (ix+W_FROM)
+                ld      b,a
+                ld      (de),a
+                inc     de
+                ld      a,(ix+W_FROM)
+                call    code_at
+learn2:         ld      a,(hl)
+                inc     hl
+                ld      (de),a
+                inc     de
+                or      a
+                jr      z,learn3        ; digits and so on
+                djnz    learn2
+                pop     af
+                pop     bc
+                pop     hl
+                ld      (de),a
+                inc     de
+                call    encode
+                ret     c
+                call    forget
+                jr      store
+learn3:         pop     af
+                pop     bc
+                pop     hl
                 ret
+
+; $4F: the word at BC, with its kind behind it, for the reading at DE
+call_add:       call    record_of
+                or      a
+                ret     nz
+; The record at the lists into the memory -> A = 0, 1 no room, $FF no memory
+store:          call    records
+                ld      a,$FF
+                ret     nz
+                call    room
+                jr      nc,store1
+                call    make_room
+                call    room
+                ld      a,1
+                ret     c
+store1:         call    unmark          ; the power may go off
+                call    lists
+                call    append
+                call    set_mark
+                xor     a
+                ret
+
+; $50: the newest record like that goes
+call_delete:    call    record_of
+                or      a
+                ret     nz
+; The newest record that is as the one at the lists goes -> A = 0, 1: there is none
+forget:         call    lists
+                inc     hl
+                ld      l,(hl)
+                call    newest1
+forget1:        ld      a,h
+                or      l
+                ld      a,1
+                ret     z
+                push    hl
+                inc     hl
+                inc     hl
+                ex      de,hl
+                call    lists
+forget2:        ld      a,(de)
+                cp      (hl)
+                jr      nz,forget3
+                inc     de
+                inc     hl
+                inc     a
+                jr      nz,forget2
+                pop     de
+                inc     de
+                inc     de
+                xor     a
+                jp      poke
+forget3:        pop     hl
+                call    older
+                jr      forget1
+
+; The reading at DE and the word at BC as a record without its link, at the lists -> A = 0, 4 bad reading, 8 bad word
+record_of:      push    bc
+                call    lists
+                ex      de,hl
+                ld      a,(hl)
+                inc     hl
+                srl     a
+                jr      c,record_of4
+                jr      z,record_of4
+                cp      READING_MAX + 1
+                jr      nc,record_of4
+                ld      (de),a
+                inc     de
+                ld      b,a
+record_of1:     push    bc
+                ld      b,(hl)
+                inc     hl
+                ld      c,(hl)
+                inc     hl
+                ld      a,b
+                cp      $82
+                ld      a,0             ; not in hiragana
+                call    nz,code_of
+                pop     bc
+                or      a
+                jr      z,record_of4
+                cp      78              ; small wa
+                jr      z,record_of4
+                cp      84              ; vu
+                jr      z,record_of4
+                ld      (de),a
+                inc     de
+                djnz    record_of1
+                pop     hl
+                ld      c,(hl)
+                inc     hl
+                ld      a,c
+                cp      65
+                jr      nc,record_of8
+                push    hl
+                add     hl,bc
+                ld      a,(hl)
+                dec     a
+                cp      5
+                jr      nc,record_of7
+                ld      c,a
+                ld      hl,kind_classes
+                add     hl,bc
+                ld      a,(hl)
+                ld      (de),a
+                inc     de
+                pop     hl
+                dec     hl
+                ld      c,(hl)
+                inc     hl
+                call    encode
+                ld      a,8
+                ret     c
+                xor     a
+                ret
+record_of4:     pop     bc
+                ld      a,4
+                ret
+record_of7:     pop     hl
+record_of8:     ld      a,8
+                ret
+READING_MAX:    equ     31
+kind_classes:   db      1 * 8 + 1,16 * 8 + 2,16 * 8 + 3,17 * 8 + 4,2 * 8 + 5
+
+; The text of C bytes at HL as a word of a list, to DE, and $FF. Carry: not a text of full width.
+encode:         srl     c
+                ret     c
+                scf
+                ret     z
+                ld      b,c
+encode1:        ld      a,(hl)
+                inc     hl
+                ld      c,(hl)
+                inc     hl
+                cp      $82
+                jr      nz,encode2
+                ld      a,c
+                sub     $9F
+                cp      83
+                ld      a,$82
+                jr      nc,encode2
+                ld      a,c
+                sub     $9F - $80
+                ld      (de),a
+                inc     de
+                djnz    encode1
+                xor     a
+                ld      (de),a
+                inc     de
+                jr      encode7
+encode2:        sub     $81             ; JIS: two rows for one first byte
+                ret     c
+                cp      $1F
+                jr      c,encode3
+                sub     $40
+                ret     c
+                cp      $2F
+                ccf
+                ret     c
+encode3:        add     a,a
+                add     a,$21
+                ld      (de),a
+                ld      a,c
+                cp      $40
+                ret     c
+                cp      $9F
+                jr      c,encode4
+                ex      de,hl
+                inc     (hl)
+                ex      de,hl
+                sub     $7E
+                jr      encode6
+encode4:        cp      $80
+                jr      c,encode5
+                dec     a
+encode5:        sub     $1F
+encode6:        inc     de
+                ld      (de),a
+                inc     de
+                djnz    encode1
+                ex      de,hl
+                dec     hl
+                set     7,(hl)
+                inc     hl
+                ex      de,hl
+encode7:        ld      a,$FF
+                ld      (de),a
+                or      a
+                ret
+
+; The memory at WORDS. Z: it is there. Changes A.
+records:        ld      a,RECORDS
+                ld      (WORDS_PART),a
+                ld      a,(WORDS)
+                cp      MARK
+                ret
+
+; HL = the newest record that begins with the kana at W_I, 0 for none. Changes DE.
+newest:         call    code_at_i
+                ld      l,(hl)
+newest1:        call    records         ; L = the kana
+                ld      h,0
+                jr      nz,newest0
+                add     hl,hl
+                ld      de,KANAS - 2
+                add     hl,de
+; HL = a record -> HL = the next older one
+older:          ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                ex      de,hl
+                ret
+newest0:        ld      hl,0
+                ret
+
+; From record HL on, the first one whose reading stands at W_I and ends in time -> NZ, HL = it, W_J = its end, DE = its list; or Z
+record_find:    ld      a,h
+                or      l
+                ret     z
+                push    hl
+                inc     hl
+                inc     hl
+                ld      b,(hl)
+                inc     hl
+                ld      a,b
+                or      a
+                jr      z,record_find3
+                ld      c,(ix+W_I)
+                add     a,c
+                ld      (ix+W_J),a
+                ld      e,(ix+W_N)
+                bit     M_WORDS,(ix+W_MODE)
+                jr      z,record_find1
+                ld      e,(ix+W_END)
+record_find1:   dec     a
+                cp      e
+                jr      nc,record_find3
+                ex      de,hl
+                ld      a,c
+                call    code_at
+record_find2:   ld      a,(de)
+                cp      (hl)
+                jr      nz,record_find3
+                inc     de
+                inc     hl
+                djnz    record_find2
+                pop     hl
+                or      a
+                ret
+record_find3:   pop     hl
+                call    older
+                jr      record_find
+
+; W_J one behind W_I, after the words of the user
+records_first:  call    records_words
+one_kana:       ld      a,(ix+W_I)
+                inc     a
+                ld      (ix+W_J),a
+                ret
+; HL = the endings
+grammar_first:  call    one_kana
+                call    tables
+                ld      hl,WORDS_GRAMMAR
+                ret
+; Z: the ending at HL begins with the kana at W_I
+grammar_here:   push    hl
+                call    code_at_i
+                ld      a,(hl)
+                pop     hl
+                cp      (hl)
+                ret
+; The records at W_I as the words of a list: for split_words or phrases_words
+records_words:  call    newest
+records_words1: call    record_find
+                ret     z
+                push    hl
+                ld      (ix+W_PART),RECORDS
+                ex      de,hl
+                bit     M_WORDS,(ix+W_MODE)
+                push    af
+                call    nz,phrases_words
+                pop     af
+                call    z,split_words
+                call    records
+                pop     hl
+                call    older
+                jr      records_words1
+
+; Is the newest record for the phrase from W_FROM to W_END a choice that was accepted? NZ: HL = its word, W_J = its end.
+remembered:     ld      a,(ix+W_FROM)
+                ld      (ix+W_I),a
+                call    code_at
+                ld      a,(hl)
+                or      a
+                ret     z
+                set     M_WORDS,(ix+W_MODE)
+                call    newest
+remembered1:    call    record_find
+                ret     z
+                push    hl
+                push    de
+                ld      a,(de)
+                rrca
+                rrca
+                and     $3E
+                ld      e,a
+                ld      d,0
+                call    tables
+                ld      hl,WORDS_CLASS
+                add     hl,de
+                ld      a,(hl)
+                call    can_end
+                push    af
+                call    records
+                pop     af
+                pop     hl
+                pop     de
+                jr      z,remembered2
+                ld      a,(hl)
+                inc     hl
+                and     7
+                sub     1               ; carry: kind 0
+                sbc     a,a
+                ret
+remembered2:    ex      de,hl
+                call    older
+                jr      remembered1
+
+; Carry: no room for the record at the lists. The end of a record at HL -> HL
+room:           call    lists
+                push    hl
+                call    record_end
+                pop     de
+                or      a
+                sbc     hl,de
+                ld      de,(FREE)
+                add     hl,de
+                ld      de,$8002
+                add     hl,de
+                ret
+record_end:     ld      bc,0
+                ld      a,$FF
+                cpir
+                ret
+
+; The record without link at HL becomes the newest one: the caller takes MARK away meanwhile.
+append:         push    hl
+                inc     hl
+                ld      a,(hl)
+                add     a,a
+                add     a,low (KANAS - 2)
+                ld      l,a
+                ld      h,high (KANAS)
+                ld      de,(FREE)
+                ld      b,d
+                ld      c,e
+                ld      a,(hl)
+                call    poke
+                inc     hl
+                ld      a,(hl)
+                call    poke
+                dec     hl
+                ex      (sp),hl
+append1:        ld      a,(hl)
+                inc     hl
+                call    poke
+                inc     a
+                jr      nz,append1
+                ex      de,hl
+                ld      de,FREE
+                call    poke_hl
+                pop     de
+                ld      h,b
+                ld      l,c
+poke_hl:        ld      a,l
+                call    poke
+                ld      a,h
+; A into the memory at DE, a place at WORDS; DE + 1. It can be written in page 2 only.
+poke:           push    af
+                push    bc
+                push    de
+                push    hl
+                ld      hl,$2000
+                add     hl,de
+                ld      e,a
+                ld      a,RECORDS
+                ld      ($7000),a
+                push    hl
+                call    own_slot
+                pop     hl
+                call    WRSLT
+                ld      a,1
+                ld      ($7000),a
+                ei
+                pop     hl
+                pop     de
+                pop     bc
+                pop     af
+                inc     de
+                ret
+
+; The oldest quarter goes, but for the words that were added
+make_room:      ld      hl,(FREE)
+                push    hl
+                call    no_records
+                ld      hl,FIRST_RECORD
+make_room1:     pop     de
+                push    de
+                or      a
+                sbc     hl,de
+                add     hl,de
+                jr      nc,make_room4
+                inc     hl
+                inc     hl
+                push    hl
+                call    record_end
+                ex      (sp),hl
+                ld      a,(hl)
+                or      a
+                jr      z,make_room3
+                push    hl
+                ld      c,a
+                ld      b,0
+                add     hl,bc
+                inc     hl
+                ld      a,(hl)
+                pop     hl
+                and     7
+                jr      nz,make_room2
+                ld      a,h
+                cp      high (WORDS + $800)
+                jr      c,make_room3
+make_room2:     call    append
+make_room3:     pop     hl
+                jr      make_room1
+make_room4:     pop     de
+set_mark:       ld      a,MARK
+                ld      de,WORDS
+                jr      poke
+unmark:         xor     a
+                ld      de,WORDS
+                jr      poke
+; An empty memory, still without MARK
+no_records:     call    unmark
+                ld      de,KANAS
+                ld      b,FIRST_RECORD - KANAS
+no_records1:    call    poke
+                djnz    no_records1
+                ld      de,FREE
+                ld      hl,FIRST_RECORD
+                jr      poke_hl
 
 ; ---------------------------------------------------------------- half and full width
 
@@ -3153,7 +3711,7 @@ put_half1:      ld      a,(hl)
                 jr      put_half_code
 put_half2:      ld      a,$7F
                 sub     b
-                jp      put_ok
+                jr      put_ok
 put_half_82:    ld      a,c
                 sub     $4F - $30
                 cp      $3A
@@ -3859,7 +4417,7 @@ EXPTBL:         equ     $FCC1
 SLTWRK:         equ     $FD09           ; 8 bytes for each slot: here the hook as it was, and a RET
 WRSLT:          equ     $0014
 DEVICE:         equ     16              ; kanji dictionaries
-ABILITIES:      equ     $F8             ; 0 bits: the terminal calls and the dictionary calls, no adding of words
+ABILITIES:      equ     $F0             ; 0 bits: the terminal calls, the dictionary calls, adding words
 
 ; The BIOS starts this ROM.
 init:           ld      a,1             ; other parts than the first in page 2, so the BIOS does not take that for another ROM
@@ -3874,7 +4432,11 @@ init:           ld      a,1             ; other parts than the first in page 2, 
                 ld      bc,3 * 5 - 1
                 ld      (hl),$C9
                 ldir
-init1:          call    own_slot
+init1:          call    records
+                jr      z,init2
+                call    no_records
+                call    set_mark
+init2:          call    own_slot
                 push    af
                 call    own_work
                 ex      de,hl
