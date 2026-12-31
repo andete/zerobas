@@ -18,7 +18,7 @@ disk driver.asm unused k_461D
 disk equates.inc 3pass -
 disk fat.asm unused BD_LINL40
 disk fat.asm unused BIOS_INITXT
-disk fat.asm unused fdc_div_done
+disk driver.asm unused fdc_div_done
 disk fat.asm unused hkd_xfr
 disk fat.asm unused k_46BA
 disk fat.asm unused k_4720
@@ -88,7 +88,7 @@ disk kernel.asm unused sfirst
 disk kernel.asm unused snext
 disk pageenv.asm unused bdd_call
 disk pageenv.asm unused cpmver_body
-disk pageenv.asm unused dos_handoff_keep
+disk kernel-console.asm unused dos_handoff_keep
 disk pageenv.asm unused dp_out
 disk pageenv.asm unused k_41EF
 disk runtime.asm unused dskio_ext

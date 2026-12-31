@@ -2942,6 +2942,9 @@ evidence/dosl_d6_2.out	e29bc40fccdc				unknown
 evidence/dosl_d6_3.out	5d295b775647				unknown	
 evidence/dosl_d7_trunc_ours.out	73fe9010ff74				unknown	
 evidence/dosl_d7_trunc_stock.out	73fe9010ff74				unknown	
+evidence/dosmem.asm					n/a	
+evidence/dosmem_probe.out		evidence/dosmem_probe.py			stated	file
+evidence/dosmem_probe.py					n/a	
 evidence/dosstandin.asm	dfbe4a93af0c				n/a	
 evidence/dosstandin_probe.out	dfbe4a93af0c	evidence/dosstandin_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
 evidence/dosstandin_probe.py	95f62ef9a4e8				n/a	
@@ -2993,7 +2996,7 @@ evidence/dskchg_ours3.out	dd31ab9a2a2d				unknown
 evidence/dskchg_stock.out	730d81902133				unknown	
 evidence/dskchg_stock2.out	dd31ab9a2a2d	evidence/diskngram.py			inferred	cite:disk/kernel-filecmd.asm
 evidence/dskent_both3.out	53ab1db18f55				unknown	
-evidence/dskent_drvtbl.out	af8a8b85cd89	evidence/dosbasic_name_probe.py			inferred	cite:disk/kernel-errtext.asm
+evidence/dskent_drvtbl.out	af8a8b85cd89	evidence/dosbasic_name_probe.py			inferred	cite:disk/init.asm
 evidence/dskfmt_acc.out	a3d96d015d7d				unknown	
 evidence/dskfmt_stock2.out	6f986d363f91				unknown	
 evidence/dskfopen_probe.out	8cfde0450bb2	evidence/dskfopen_probe.py		National_CF-3300	stated	file

@@ -183,6 +183,11 @@ kt_kanji_go:
                 ld      (hl),d
                 dec     hl
                 ld      (hl),e
+                ld      a,(H_PHYD)
+                cp      $C9
+                jr      z,kt_go_block   ; no disk
+                ld      (RESV_TOP),de   ; MSX-DOS stays below it
+kt_go_block:
                 call    kt_block
                 call    kt_hook_once
 kt_go_set:

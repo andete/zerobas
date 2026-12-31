@@ -104,7 +104,11 @@ wrblk_size_set:
                 ld      de, WRBLK_MULACC
 ; fcb16_de -- the FCB's +16..19 := the 4 bytes at DE. Clobbers BC, DE, HL.
 fcb16_de:
-                call    fcb_16
+                ; HL := the address of the FCB's +16, its size. BC = 16; flags: only Cy = 0.
+                push    ix
+                pop     hl
+                ld      bc, 16
+                add     hl, bc
                 ex      de, hl              ; DE = the FCB's size, +16
 ; copy4 -- (DE) := the 4 bytes at HL. Clobbers BC; HL / DE end past the copy.
 copy4:
@@ -326,25 +330,6 @@ wo_top:
 ; (measured). A bare `ret`, as the other bodiless canonical entries (k_4919 ..). Must stay at $5C11.
 ; Evidence: evidence/k5c11_run2.out, disk/docs/fixed/5C11.md.
 k_5C11:         ret
-; --- dos_clear_screen: blank the SCREEN-1 name table and home the cursor -----
-; (tier2-oi3-spec.md §2) Stock's DOS boot handoff clears the leftover BASIC power-on banner before the DOS
-; sign-on with a direct name-table fill of spaces (characterised black-box: 0 CHPUT form-feeds, no mode
-; switch) and homes the cursor (stock's CSRY/CSRX = $01/$01 at COMMAND.COM $0100), so A> lands at ROW09 as
-; on stock.
-;   (i) FILVRM ($0056): A=byte, BC=length, HL=VRAM addr -> VRAM[$1800..$1AFF] := $20 (768 = 32*24 SCREEN-1
-;       name-table cells; base $1800 as on both machines). Page 0 is still the main BIOS here: INIT calls this
-;       before dos_go maps RAM in.
-;   (ii) cursor-home: CSRY ($F3DC) := 1, CSRX ($F3DD) := 1 (documented work-area sysvars).
-; CLEAN-ROOM: FILVRM $0056 + the $1800/768 SCREEN-1 name-table geometry + CSRY/CSRX
-; $F3DC/$F3DD are all documented MSX BIOS ABI / work-area sysvars (cited, not decoded).
-dos_clear_screen:
-                ld      a, $20              ; A = space
-                ld      bc, $0300           ; BC = 768 = 32*24 name-table cells
-                ld      hl, $1800           ; HL = SCREEN-1 name-table base
-                call    $0056               ; FILVRM: VRAM[$1800..$1AFF] := $20
-                ld      hl, $0101           ; one word store
-                ld      ($F3DC), hl         ; CSRY := 1, CSRX := 1 (home row/col, 1-based)
-                ret
 mdg_ok:
                 ld      hl,0
                 ld      (PTRFIL),hl         ; PTRFIL := 0, A = 0, as the reference leaves them
@@ -516,6 +501,24 @@ abs_ign:
                 ld      ($F306), a          ; dispatcher-flag rule (A = 0 here: the `inc a`
                                             ; above gave Z); clr_f306 inlined
                 dec     a                   ; A = $FF
+                ret
+dsm_end:
+                call    dsm_last            ; the end mark: the search stopped there (FILES on an empty disk:
+                                            ; $00, evidence/MSTATE_cf.out)
+dsm_past:
+                ld      hl, BDOS_SRCHIDX
+                dec     (hl)                ; another SNEXT ends here again
+; ds_none: no (more) matching entry: A $FF, carry set, HL $00FF. Both references set the carry on every $FF
+; answer (disk/docs/bdos/SFIRST.md, Errors); HL $00FF is the CF-3300's after an SFIRST that finds nothing.
+; fren_miss is FOPEN's miss exit (clr_f306, scf, A $FF).
+; Evidence: evidence/AE_carry_sfirst.out.
+ds_none:
+                ld      hl, $00FF
+fren_miss:
+                call     clr_f306   ; dispatcher-flag rule
+                scf
+frm_ff:
+                ld      a, $FF
                 ret
 ; dp_err -- dskio_phy's F for a failure code A: 2 (past the disk) $41, 8 (a write past it) $11, 12 (a media byte
 ; not taken) $89, as both references. A write past the disk also leaves B = the count as entered (H), as the

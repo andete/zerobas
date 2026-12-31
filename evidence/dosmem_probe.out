@@ -1,0 +1,31 @@
+# command: python3 evidence/dosmem_probe.py
+National_CF-3300, nothing: $0006, HIMEM, changed D606 DE77 0000, after BASIC D606 DE77 0000, other files written
+Philips_NMS_8250, nothing: $0006, HIMEM, changed D606 DE79 0000, after BASIC D606 DE79 0000, other files written
+Panasonic_FS-A1WX, nothing: $0006, HIMEM, changed D606 DE67 0000, after BASIC D606 DE67 0000, other files written
+Panasonic_FS-A1WSX, nothing: $0006, HIMEM, changed D606 DE67 0000, after BASIC D606 DE67 0000, other files written
+National_CF-3300, CLEAR: $0006, HIMEM, changed D606 D000 0000, after BASIC D606 DE77 0000, other files written
+Philips_NMS_8250, CLEAR: $0006, HIMEM, changed D606 D000 0000, after BASIC D606 DE79 0000, other files written
+Panasonic_FS-A1WX, CLEAR: $0006, HIMEM, changed D606 D000 0000, after BASIC D606 DE67 0000, other files written
+Panasonic_FS-A1WSX, CLEAR: $0006, HIMEM, changed D606 D000 0000, after BASIC D606 DE67 0000, other files written
+National_CF-3300, reserve DB50: $0006, HIMEM, changed D206 DB50 0000, after BASIC D206 DA34 0000, other files written
+Philips_NMS_8250, reserve DB50: $0006, HIMEM, changed D206 DB50 0000, after BASIC D206 DA34 0000, other files written
+Panasonic_FS-A1WX, reserve DB50: $0006, HIMEM, changed D206 DB50 0000, after BASIC D206 DA34 0000, other files written
+Panasonic_FS-A1WSX, reserve DB50: $0006, HIMEM, changed D206 DB50 0000, after BASIC D206 DA34 0000, other files written
+National_CF-3300, reserve D950: $0006, HIMEM, changed D006 D950 0000, after BASIC D006 D834 0000, other files written
+Philips_NMS_8250, reserve D950: $0006, HIMEM, changed D006 D950 0000, after BASIC D006 D834 0000, other files written
+Panasonic_FS-A1WX, reserve D950: $0006, HIMEM, changed D006 D950 0000, after BASIC D006 D834 0000, other files written
+Panasonic_FS-A1WSX, reserve D950: $0006, HIMEM, changed D006 D950 0000, after BASIC D006 D834 0000, other files written
+Panasonic_FS-A1WX, kanji: $0006, HIMEM, changed D106 DB00 0000, after BASIC D106 D9E4 0000, other files written
+Panasonic_FS-A1WSX, kanji: $0006, HIMEM, changed D106 DAFE 0000, after BASIC D106 D9E2 0000, other files written
+Panasonic_FS-A1WX, kanji, ANK: $0006, HIMEM, changed D106 DB00 0000, after BASIC D106 D9E4 0000, other files written
+Panasonic_FS-A1WSX, kanji, ANK: $0006, HIMEM, changed D106 DAFE 0000, after BASIC D106 D9E2 0000, other files written
+Panasonic_FS-A1WX, CLEAR, kanji: $0006, HIMEM, changed C306 CC99 0000, after BASIC C306 CB7D 0000, other files written
+Panasonic_FS-A1WSX, CLEAR, kanji: $0006, HIMEM, changed C306 CC97 0000, after BASIC C306 CB7B 0000, other files written
+Panasonic_FS-A1WX, music: $0006, HIMEM, changed D206 DB40 0000, after BASIC D206 DA24 0000, other files written
+Panasonic_FS-A1WSX, music: $0006, HIMEM, changed D206 DB40 0000, after BASIC D206 DA24 0000, other files written
+Panasonic_FS-A1WX, kanji, music: $0006, HIMEM, changed CE06 D7D9 0000, after BASIC CE06 D6BD 0000, other files written
+Panasonic_FS-A1WSX, kanji, music: $0006, HIMEM, changed CE06 D7D7 0000, after BASIC CE06 D6BB 0000, other files written
+Panasonic_FS-A1WX, CTRL, kanji: $0006, HIMEM, changed D606 E116 0000, after BASIC D606 DFFA 0000, other files written
+Panasonic_FS-A1WSX, CTRL, kanji: $0006, HIMEM, changed D606 E114 0000, after BASIC D606 DFF8 0000, other files written
+Panasonic_FS-A1WX, CTRL, kanji, music: $0006, HIMEM, changed D406 DDEF 0000, after BASIC D406 DCD3 0000, other files written
+Panasonic_FS-A1WSX, CTRL, kanji, music: $0006, HIMEM, changed D406 DDED 0000, after BASIC D406 DCD1 0000, other files written

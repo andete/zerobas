@@ -16,7 +16,11 @@ hsy_name:       db      "SYSTEM",0          ; (the 0 ends sys_stmt's whole-name 
 mnt_find:
                 call    fat_mount
                 jr      c, mf_miss
-                call    ff_ix               ; the 8.3 name at IX+1
+                ; fat_find on the 8.3 name at IX+1 (an FCB, or its copy).
+                push    ix
+                pop     hl
+                inc     hl
+                call    fat_find
                 ret     nc
 mf_miss:
                 pop     af                  ; (A and the flags are fren_miss's)
@@ -300,23 +304,6 @@ own_text:
 own_end:
                 pop     de
                 ret
-; mul16 -- HL := (HL * DE) & $FFFF, MSB-first shift-and-add. Trashes A, BC, DE.
-mul16:
-                ld      b, h
-                ld      c, l                ; BC = the multiplicand
-                ld      hl, 0
-                ld      a, 16
-wm16_lp:
-                add     hl, hl
-                ex      de, hl
-                add     hl, hl              ; DE <<= 1, CY = its old MSB
-                ex      de, hl
-                jr      nc, wm16_no
-                add     hl, bc
-wm16_no:
-                dec     a
-                jr      nz, wm16_lp
-                ret
 ; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
 hkd_chr:
                 ld      ix, $4666
@@ -358,15 +345,6 @@ ram_ours:
                 ret     c
                 ld      a, 70
                 jp      hk_err_exit
-; root_ix -- A := L - the low byte of the root directory's first sector. BC, DE and HL are kept.
-root_ix:
-                push    de
-                ld      e, DPB_FIRDIR
-                call    dpb_w
-                ld      a, l
-                sub     e
-                pop     de
-                ret
 ; drv_count -- DRVCNT := the drives of all entries of DRVTBL, and a later disk ROM's DPBs (dpb_far). Clobbers AF, BC, DE, HL.
 drv_count:
                 xor     a
@@ -417,6 +395,48 @@ hl_isdata:                                  ; HL kept, DE clobbered
                 ld      de, -$0FF7
                 add     hl, de
                 pop     hl
+                ret
+bdd_retry:
+                pop     af
+                pop     bc
+                pop     de
+                pop     hl
+; bdos_dskio: dskio for the BDOS's own transfers (write_sector, dskio_calslt -> read_sector, RDABS / WRABS; never the
+; published $4010, whose raw codes PHYDIO and Disk BASIC expect). Same interface as dskio. On an error, when a
+; disk-error handler is installed (DISKVE ($F323) names a cell holding its address; init zeroes the high byte under
+; BASIC (install_basic_hooks), MSX-DOS's own leaves $D609) the handler is entered as on the CF-3300 (black box):
+; A = the drive, B = 1, C = DSKIO's code | 1 for a write. Its answer in C: 1 Retry (the same transfer again), 2 Abort (a
+; warm boot: the CF-3300 lands at COMMAND.COM's prompt), 0 Ignore: Cy = 0 with A = $FF (dskio's own success leaves
+; A = 0), so FMAKE carries on and RDABS / WRABS tell the two apart. With no handler: dskio's result, every register
+; as it left it (BASIC's route).
+; Evidence: evidence/AE_fbdrvtbl.out, evidence/AE_fberrp.out, evidence/XE2_ign_stock.out,
+;   evidence/XE3_stock.out, evidence/XE4_scr_stock.out.
+bdos_dskio:
+                push    hl
+                push    de
+                push    bc
+                push    af
+                call    dskio_any
+                jr      nc, bdd_drop
+                push    af
+                ; A failed transfer of a disk that may be another one now (taken out, write-protected): the next mount loads in full,
+                ; not the 2-second skip. After a sector that cannot be read the disk is the same, and the sector buffer stays: a program
+                ; that reads such a sector in small records gets one question, not one for each record (evidence/ignore_probe.out).
+                ; IMG_ST only: the geometry stays, since an Ignore lets the operation carry on with its geometry. A dirty image (bit 7)
+                ; stays dirty (a failed data or directory write leaves the FAT changes pending, as the CF-3300's $50A9 writes them),
+                ; and the full mount keeps it rather than read the disk's older FAT over it. A failed FAT write itself has cleared
+                ; bit 7 first (img_flush).
+                cp      4                   ; 0 write-protected, 2 not ready
+                call    c, mk_full
+                ld      a, (DISKVE + 1)     ; the key: a handler cell outside page 0
+                or      a
+                jp      nz, bdd_hand
+                pop     af
+bdd_drop:                                   ; drop the saved inputs; DE is dskio's scratch
+                pop     de
+                pop     de
+                pop     de
+                pop     de
                 ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
@@ -564,7 +584,13 @@ dir_rd:
 ; Evidence: evidence/AE_dirtag.out, evidence/AE_closedir.out.
 rs_mbuf:
                 ld      l, e
-                call    root_ix             ; A = the sector, counted from the directory's first
+                ; A := L - the low byte of the root directory's first sector. BC, DE and HL are kept.
+                push    de
+                ld      e, DPB_FIRDIR
+                call    dpb_w
+                ld      a, l
+                sub     e
+                pop     de
                 ld      hl, IMG_ST
                 bit     0, (hl)
                 jp      z, rsm_rd           ; no kept mount: read
@@ -703,11 +729,6 @@ cch_key:
                 or      a
                 ret     nz
                 jr      cch_look            ; it was the key after a Ctrl-S
-; bin_wr -- NZ: the file in use is written (BSAVE), Z: read (BLOAD). HL := its block.
-bin_wr:
-                ld      hl,(PTRFIL)
-                bit     1,(hl)
-                ret
 FAR_PART        defl    5
                 include "far.asm"
                 ds      $4FB8 - $, $00  ; pinned: SFIRST entry
@@ -1013,22 +1034,14 @@ innoe_hold:
                 ds      $50D5 - $, $00  ; pinned: SELDSK entry
 seldsk_drv:
                 jp      seldsk_set      ; A = ($F347) drive count
-; fcb_16 -- HL := the address of the FCB's +16, its size. BC = 16; flags: only Cy = 0.
-fcb_16:
-                push    ix
-                pop     hl
-                ld      bc, 16
-                add     hl, bc
-                ret
+ftk_byte:
+                ld      a, (hl)
+                ld      (FDC_DATA), a
+                inc     hl
+                jp      ftk_loop
                 ds      $50E0 - $, $00  ; pinned: CONIN line-routine entry
 conin:
                 jp      conin_line_body ; buffered-line CHGET loop
-; ff_ix -- fat_find on the 8.3 name at IX+1 (an FCB, or its copy).
-ff_ix:
-                push    ix
-                pop     hl
-                inc     hl
-                jp      fat_find
 mna_end:
                 jp      nz,msn_fail         ; a failed read (Cy): the block closed, so nothing is written in the wrong place
 mna_back:
@@ -1061,6 +1074,17 @@ dsl_bcheck:
                 ret     nc
                 ld      a, 62               ; Bad drive name
                 jp      hdg_raise           ; raises; never returns
+; fcb_all -- DISK_FCB_NAME := every file, eleven `?`. Clobbers A, B, DE; HL kept.
+fcb_all:
+                ld      a,'?'
+                ld      de,DISK_FCB_NAME
+                ld      b,11
+; fca_lp -- B bytes from DE := A. Out: B = 0, DE behind them.
+fca_lp:
+                ld      (de),a
+                inc     de
+                djnz    fca_lp
+                ret
 ; dout_part -- the FCB at IX's partial last record, if any, to the disk (dout_write; a failure raises).
 dout_part:
                 call    dout_pos
@@ -1079,12 +1103,6 @@ buf_room:
                 ld      de,(NULBUF)
                 ld      l,h
                 inc     h                   ; 256
-                ret
-; dhl_2 -- DE:HL := 2 x DE:HL, Cy the bit out.
-dhl_2:
-                add     hl, hl
-                rl      e
-                rl      d
                 ret
 ; in_peek -- din_peek for the file at the block HL, with interrupts on (a refill is sector I/O). A file that is not open for input: Bad file
 ; mode, raised here, as our BASIC checks it but an original's leaves it to the disk ROM; so is a

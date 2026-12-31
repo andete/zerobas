@@ -31,7 +31,10 @@ fsize_body:
                 inc     de
 fsize_noc:
                 ; DE:HL >>= 7, as (DE:HL << 1) >> 8; B = 0 from `ld bc, 127`.
-                call    dhl_2
+                ; DE:HL := 2 x DE:HL, Cy the bit out.
+                add     hl, hl
+                rl      e
+                rl      d
                 ld      l, h
                 ld      h, e
                 ld      e, d
@@ -77,12 +80,26 @@ wrblk_body:
                 ld      hl, (WRBLK_REQ)
                 ld      a, h
                 or      l
-                jr      z, wrblk_zero_path
+                jp      z, wrblk_zero_path
                 ; Byte transfer: start = RR * RS, budget = (HL * RS) & $FFFF, one sector a step. WRBLK_REC holds the
                 ; 24-bit byte offset, WRBLK_CNT the bytes still to write. RS = 1 (MSX-DOS1's ordinary block-I/O idiom) takes
                 ; one cluster for 256 bytes, as the CF-3300. Nothing here touches WBUF before the loop.
                 ; Evidence: probes/disk/disk_probe_wrblk_alt.py. DE = RS still.
-                call    mul16               ; HL := (HL * DE) & $FFFF, the byte budget
+                ; HL := (HL * DE) & $FFFF, MSB-first shift-and-add. Trashes A, BC, DE.
+                ld      b, h
+                ld      c, l                ; BC = the multiplicand
+                ld      hl, 0
+                ld      a, 16
+wm16_lp:
+                add     hl, hl
+                ex      de, hl
+                add     hl, hl              ; DE <<= 1, CY = its old MSB
+                ex      de, hl
+                jr      nc, wm16_no
+                add     hl, bc
+wm16_no:
+                dec     a
+                jr      nz, wm16_lp
                 ld      (WRBLK_CNT), hl
                 call    wrblk_fits          ; the whole request is checked before a byte is written
                 jp      c, wrblk_full       ; A 1, HL 0, nothing written, as the CF-3300

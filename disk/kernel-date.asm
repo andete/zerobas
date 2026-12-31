@@ -37,6 +37,12 @@ nmc_lp:
                 inc     de
                 djnz    nmc_lp
                 ret
+fd_ab2:         pop     af
+fd_ab1:         pop     af
+fd_ab0:         pop     bc
+                pop     hl
+                ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
+                jp      fmt_pr
 ; rr_add_bc -- the FCB's random record (IX +33..35, 24 bits) += BC. Out HL = its low word, A = +35. BC, DE kept.
 rr_add_bc:
                 call    get_rr
@@ -52,6 +58,14 @@ ed_lf:
                 call    ed_msg
                 db      13, 10, "$"
                 ret
+; din_held -- HL = &block+3, the read-ahead byte. Clobbers A.
+din_held:
+                call    dout_blk
+hl_3:                                       ; HL += 3
+                inc     hl
+                inc     hl
+                inc     hl
+                ret
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
 ; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;
@@ -61,32 +75,21 @@ ed_lf:
 ; Documented default + black-box return contract; no stock bytes. See disk/docs/bdos/GDATE.md.
 gdate_handler:
                 jp      gdate_body          ; the stored date
-; f365_iord_tmpl -- body for the fixed disk-work-area slot-read stub at $F365. Reads the PPI primary-slot-select
-; register (port $A8) and returns; the disk-ROM work area's own per-char output loop CALLs this fixed address
-; (observed black-box: reader PC = $F365 itself, an executed 2-instruction stub; docs/tier2-m15-spec.md §7.2).
-; Installed at the FIXED address $F365 (the kernel calls it by that absolute address, like WA_JMPTAB) by
-; install_f365.
-; CLEAN-ROOM: IN A,(n) reading port $A8 is the documented i8255 PPI primary-slot-
-; select register (MSX2 TH ch.2 / i8255 PPI datasheet, docs/allowed-sources.md class
-; A) -- our own encoding of a public 2-instruction sequence, not read from the ROM.
-;   in: - ; out: A = primary-slot register; other registers preserved
-; install_f365 -- copies f365_iord_tmpl to $F365. build_resident (init.asm) reaches it by a single 3-byte
-; `call`: an inline copy there overflows that region's canonical-address budget and 3-pass assembly
-; silently emits an empty object file (tier2-m15-spec.md §7.1/§7.2).
-; Evidence: evidence/sdatemem.out.
-install_f365:
-                call    put_block
-                dw      f365_iord_end - f365_iord_tmpl, F365_STUB
-f365_iord_tmpl:
-                in      a, ($A8)
-                ret
-f365_iord_end:
-                ret
 ; bin_cls -- file 0 closed by BASIC's own routine: H.GETP, H.NTFL.
 bin_cls:
                 xor     a
                 ld      ix,$6B24
                 jp      hkd_calbas
+
+; rd_blkc -- rd_blk, and an error as rd_chk treats it.
+rd_blkc:
+                call    rd_blk
+; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
+rd_chk:
+                call    derr
+                ret     z
+msn_fail_x:
+                jp      msn_fail
 ; --- MSX-DOS-1 kernel _SDATE entry: $5552 ---
 ; Measured (oracle) on our own ROM: the first page-1 PC during SDATE is $5552. The entry must hold the jump: zero padding
 ; would NOP-slide into the pinned `jp gtime_body`
@@ -171,14 +174,18 @@ hook_a:
 gty_dbl:
                 or      a
                 ret
-; ho_stack -- the hand-over's stack, BASIC's own from its top (hrunc_tail), and the layout written again: the stack of before may
-; have been where file 0's block and the table are since the last claim, and $7D31 leaves both alone. Clobbers F, BC, DE, HL.
-ho_stack:
-                pop     hl
-                ld      sp, (STKTOP)
+
+
+
+; nm_swap -- the name block (drive and name, 12 bytes) at DISK_FCB_NAME-1 and the one at DE change places. HL kept.
+; Clobbers A, BC, DE.
+nm_swap:
                 push    hl
-                ld      hl, (HIMEM)
-                jp      lr_abs
+                ld      hl,DISK_FCB_NAME-1
+                ld      b,12
+                call    gx_lp               ; (disk/driver.asm)
+                pop     hl
+                ret
 ; dc_unk -- dskchg_body's reading answer (disk/docs/bios/DSKCHG.md): the DPB at HL
 ; brought up to date (getdpb reads the FAT's first byte; DE = the entry HL + 19, getdpb's ldir),
 ; then A = the disk's media byte, C as entered, and B $FF -- CHANGED -- when that media byte
@@ -347,6 +354,19 @@ hkc_done2:
                 jp      nz,hkc_fail
                 pop     af                  ; 0: nothing matched -> 53; 1: copied
                 jr      hkc_dta
+; skip_as -- blanks, then `AS` in either case, blanks inside it too: Z and HL past it; NZ: not there. Clobbers C.
+skip_as:
+                ld      c,'A'
+                call    ska_ch
+                ret     nz
+                ld      c,'S'
+ska_ch:
+                call    skip_sp
+                and     $DF
+                cp      c
+                ret     nz
+                inc     hl
+                ret
 ; --- hkc_body: COPY through the kernel, as the CF-3300's Disk BASIC ---------
 ; Entered by hk_copy's absolute `call` (disk/docs/hooks/H.COPY.md).
 ;
@@ -466,6 +486,21 @@ hkc_last:
                 jp      hkc_lp
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
                 jr      hkc_out
+; fdc_seek -- seek to track D, wait. Entered only by `call`.
+fdc_seek:
+                ; No seek when the head is already on track D: with verify, each seek's ID read
+                ; lets the wanted sector pass (about a rotation lost per sector): a 32 KB COPY issued
+                ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
+                ; register costs one failed attempt, which restores and seeks again (fdc_again).
+                ; CLEAN-ROOM: WD2793 datasheet; own code.
+                ; Evidence: evidence/AE_copyslow_fdc32.out.
+                ld      a, (FDC_TRACK)
+                cp      d
+                ret     z               ; on track: nothing to do
+                ld      a, d            ; track number via the Data register
+                ld      (FDC_DATA), a
+                ld      a, CMD_SEEK
+                jp      fdc_cmd         ; fdc_restore's store
 ; toupper_cmp -- flags of upper(A) against upper((HL)). Names keep the typed case, and
 ; `COPY "a.txt" TO "A.TXT"` is a self-copy: compared byte-wise it would delete the source and copy
 ; from its freed chain.
@@ -541,7 +576,7 @@ hoc_lp:
                 inc     de
                 inc     hl                  ; the FCB's name
                 call    hoc_cmp             ; Z = it matches the pattern
-                jr      z,hoc_hit
+                jp      z,hoc_hit
 hoc_nx:
                 pop     de
                 pop     bc
@@ -555,8 +590,3 @@ wr_sp:
                 add     hl,sp
                 ex      de,hl
                 jr      wr_blk
-hoc_hit:
-                pop     de
-                pop     bc
-                scf
-                ret

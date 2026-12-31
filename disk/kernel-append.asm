@@ -49,13 +49,30 @@ ms_lof:
 ms_iy2:
                 ld      iy,2                ; BASIC's return word
                 jp      ch_drop
-; fmt_basic -- the dialogue from BASIC: the work area is ram_room's.
-fmt_basic:
-                call    ram_room            ; none: DSKFMT answers 14
-                ld      b,h
-                ld      c,l
-                ex      de,hl
-                jp      fmt_dlg
+; fwr_sec -- DE = the absolute sector of the write cursor (FAT_CURCLUS / FAT_CLUSSEC); falls into
+; clus_sec. Also entered by ffds_haveclus (basic/fat-prim-body.inc, disk.rom).
+fwr_sec:
+                ld      hl, (FAT_CURCLUS)
+                ld      a, (FAT_CLUSSEC)
+; clus_sec -- DE = the absolute sector of sector A of cluster HL:
+; FIRSTDATA + (cluster - 2) * secPerClus + A. Clobbers A, B, HL.
+clus_sec:
+                dec     hl
+                dec     hl
+                ex      de, hl              ; DE = cluster - 2 (1 gives -1: the two sectors before the first)
+                ld      l, a
+                ld      h, 0                ; HL = the sector in the cluster
+                call    spc_a
+                ld      b, a
+cs_mul:
+                add     hl, de
+                djnz    cs_mul              ; + (cluster - 2) * secPerClus
+                ld      e, DPB_FIRREC
+                call    dpb_w
+                add     hl, de
+                ex      de, hl
+                or      a                   ; Cy = 0 (cluster 1 passes through -1)
+                ret
 ; ff_slot -- fat_find's free-slot note: the first $E5 or $00 entry its walk passes goes to DIR_FREE, so FMAKE writes
 ; its entry there without a second walk, as both references (evidence/AE_dirkeepdos.out, DKM). E = the entry's index.
 ; Trashes A.

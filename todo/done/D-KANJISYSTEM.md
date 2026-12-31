@@ -1,4 +1,4 @@
-- [ ] **D-KANJISYSTEM — `CALL SYSTEM` in the kanji mode breaks MSX-DOS**
+- [x] **D-KANJISYSTEM — `CALL SYSTEM` in the kanji mode breaks MSX-DOS**
       🎚️ TIER 2 — a normal way into MSX-DOS ends in a machine that no longer works right.
       🤖 **AUTONOMOUS** —
       MSX-DOS, `BASIC`, `CLEAR 200,&HD000`, `CALL KANJI0`, `CALL SYSTEM`, `COPY CON K.TXT`: the FS-A1WX and FS-A1WSX write the file and stay in the kanji mode; our MSX2+ and turbo R with a drive write none. Without `CALL KANJI0` all four write it.
@@ -9,3 +9,4 @@
       1. Disk ROM: the block goes `$A0` above what `$4030` answers, so it is at `$DDAE` as long as nobody lowers the word. Its 26 addresses of itself have to follow: give them high bytes that occur nowhere else in the block, and add the difference to each word that has one, in the block and in page 0's jumps. The test for its own stack may not look at the page alone any more. The two calls at INIT into the ROM's copy go to the RAM copy. About 60 bytes; the ROM is full, so room first.
       2. `CALL KANJI` and `CALL MUSIC`: HIMEM also into `$F349`, when there is a disk ROM.
       3. A lasting check from these measurements, and `make dos2-check-second`, realdisk and foreigndisk: the block works beside other disk ROMs too.
+      ✅ **CLOSED 2026-12-31**: the block follows the reserved top, `CALL KANJI` and `CALL MUSIC` lower it, and the kanji mode, the music, both, and a program's own memory all stay whole in MSX-DOS and through `BASIC` and a second `CALL SYSTEM`, on four of our machines as on four originals ([dosmem_probe.out](../../evidence/dosmem_probe.out), `make dosmem-acceptance`). What is left with CTRL held at power-on: [D-CTRLKANJITOP](../open/D-CTRLKANJITOP.md).

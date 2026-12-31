@@ -53,7 +53,7 @@ ftk_busy:
 ftk_loop:
                 ld      a, (FDC_STATUS)
                 bit     1, a
-                jr      nz, ftk_byte        ; DRQ: the next byte
+                jp      nz, ftk_byte        ; DRQ: the next byte
                 rrca
                 jr      c, ftk_loop         ; still BUSY
                 and     (ST_WP | ST_LOST) >> 1
@@ -67,11 +67,6 @@ ftk_done:
                 pop     de
                 ld      h, (ix+DF_IFF)
                 jp      fdc_io_done
-ftk_byte:
-                ld      a, (hl)
-                ld      (FDC_DATA), a
-                inc     hl
-                jr      ftk_loop
 ; the track: the index gap (80 x $4E), sync, the index mark ($F6 writes C2, then
 ; $FC), gap 1 -- the WD2793 data sheet's Write Track bytes
 fmt_head:

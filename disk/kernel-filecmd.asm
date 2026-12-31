@@ -86,18 +86,6 @@ hk_err_exit:
                 ld      e, a
                 ld      ix, $406F
                 jp      $0159               ; CALBAS
-
-
-
-; nm_swap -- the name block (drive and name, 12 bytes) at DISK_FCB_NAME-1 and the one at DE change places. HL kept.
-; Clobbers A, BC, DE.
-nm_swap:
-                push    hl
-                ld      hl,DISK_FCB_NAME-1
-                ld      b,12
-                call    gx_lp               ; (disk/driver.asm)
-                pop     hl
-                ret
 af_name:        db      "AUTOEXECBAS"
 
 
@@ -218,7 +206,9 @@ de_ext:
                 rst     $18
                 inc     hl
                 djnz    de_ext
-                call    hkf_prt
+                ; NZ: the listing goes to the printer.
+                ld      a,(PRTFLG)
+                or      a
                 jr      nz,de_prt
                 ld      a,(TTYPOS)
                 or      a
@@ -369,7 +359,22 @@ fs_med:
                 push    hl
                 ld      de, 11
                 add     hl, de
-                call    fmd_idx             ; +11 .. +23, the format's BPB
+                ; the BPB fields of format A, 0 to 7, at HL (the boot sector's +11 .. +23). Trashes AF, BC, DE, HL.
+                call    fmd_ent
+                call    fmd_02c             ; +11 $0200 bytes per sector, +13 sectors per cluster
+                ld      (hl), 1
+                inc     hl                  ; +14 reserved sectors, 1
+                call    fmd_02c             ; +15 0 (its high byte), +16 FATs 2, +17 root entries
+                ld      (hl), 0
+                inc     hl                  ; +18 root entries' high byte
+                call    fmd_copy
+                call    fmd_copy            ; +19 total sectors
+                ld      a, c
+                add     a, $F8
+                ld      (hl), a             ; +21 the media ID
+                inc     hl
+                call    fmd_copy            ; +22 sectors per FAT
+                ld      (hl), 0             ; +23
                 pop     hl
                 inc     h
                 inc     h                   ; sector 1: FAT 1

@@ -304,6 +304,7 @@ HOOK_SLOT       equ     $F348   ; our slot byte = DRVTBL+0 itself (INIT copies i
 ; adds this cell. It is the published DRVTBL+3 ($F34B, the same value INIT puts
 ; there), inside the fixed area, which no claim takes from us.
 ; Evidence: evidence/AE_schemeD.md, evidence/AE_wasize.md.
+RESV_TOP        equ     $F349   ; the reserved top = DRVTBL+1 itself: the lowest address the disk system uses; BASIC and MSX-DOS stay below it (2 B)
 CLAIM_D         equ     $F34B   ; $4030's work-area value, GETWRK_AREA - N = DRVTBL+3 itself (2 B)
 VERIFY_F        equ     $F30D   ; (1 B) BDOS VERIFY: 0 off, else on, where the references keep it (evidence/doscells.out) -- verify_body
                                 ; stores E, INIT clears it, DSKIO's write reads each sector back while set

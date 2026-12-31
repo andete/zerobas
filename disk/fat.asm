@@ -26,7 +26,10 @@ bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-di
 dsk_phyd:
                 push    af
                 push    de
-                call    dph_sel
+                ; dsk_phyd's drive C: Bad drive name when there is none such, else selected (B: asks for its disk).
+                ld      e, c
+                call    hkd_drvb
+                call    dsel_bdos           ; DSKIO moves the sector, past fat_mount
                 ld      a, (IMG_ST)
                 add     a, a                ; a FAT waits to be written: no look, the buffer holds DSKO$'s sector
                 ccf
@@ -177,6 +180,11 @@ yr_len:
                 ret     nz
                 inc     de
                 ret
+; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
+ms_node:
+                call    ram_ours
+                xor     a
+                ret
 ; rec_cnt -- A := the records of the first extent of a file whose 4-byte size is at HL: ceil(size / 128), at most 128
 ; (SFIRST's +15: evidence/srchfcb_ref.out: 512 bytes -> 4, 300 -> 3). Clobbers DE, HL.
 rec_cnt:
@@ -199,11 +207,6 @@ rec_cnt:
                 ret
 drc_max:
                 ld      a, 128
-                ret
-; hkf_prt -- NZ: the listing goes to the printer.
-hkf_prt:
-                ld      a,(PRTFLG)
-                or      a
                 ret
 ; a0_ix -- IX = FCB #0 (dout_slot0), channel #0's FCB (ASCII LOAD / MERGE / SAVE ,A).
 ; Clobbers A, DE, HL.
@@ -258,11 +261,6 @@ imf_clean:
                 ret
                 ds      $4793 - $, $00      ; pad up to the $4793 entry
 k_4793:         jp      wrrnd_body          ; $4793: BDOS $22 WRRND canonical entry
-; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
-ms_node:
-                call    ram_ours
-                xor     a
-                ret
 ; key_fresh -- the key of FORMAT's questions and of the swap prompt -> A, no echo: a key the console already holds
 ; (MSX-DOS: any output takes a waiting key into the hold), else the keyboard buffer is emptied (KILBUF) and the next
 ; key typed is it, as on both references: an earlier key does not say "the diskette is in".
@@ -281,8 +279,12 @@ dirioin_done:
 ; Evidence: evidence/hole477_probe.py.
                 pop     hl                  ; H = the caller's $A8
                 push    af
+                push    bc
+                push    de
                 ld      a, h
                 call    br_p0out_tmpl
+                pop     de
+                pop     bc
                 pop     af
                 ei
                 pop     hl
@@ -688,7 +690,7 @@ bd_num:
                 call    bd_two
                 ret     c
                 call    bd_dig
-                jr      nc, bd_dig          ; after a third digit there has to be a fourth
+                jp      nc, bd_dig          ; after a third digit there has to be a fourth
                 ld      a, l
                 ld      bc, 1900
                 cp      80
@@ -697,6 +699,26 @@ bd_num:
 bn_add:
                 add     hl, bc
                 ret
+; init_dev -- INIT: our drives counted (drv_find), DRVTBL and DRVINT emptied behind our entry, and DEVICE = 1, as the
+; references: a later disk ROM adds its drives, puts the H.TIMI it finds at DRVINT + 3 * DEVICE and counts DEVICE up.
+; Each one takes bytes below HIMEM, 50 on the references (8 of its own and a DPB per drive) and 62 for this ROM as the
+; later one (guest.asm): $F119-$F194 has room for two.
+; Evidence: evidence/fardrive_calls.out. Out: HL = 0.
+init_dev:
+                call    drv_find
+                ld      hl, DRVTBL_S + 2
+                xor     a
+                ld      bc, 17
+                call    fill
+                inc     a
+                ld      (DEVICE), a
+hl_zero:
+                ld      hl, 0
+                ret
+; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
+dta_from_dos:
+                ld      hl, (DOS_DTAPTR)
+                jp      dta_next
 ; bd_two -- the same for one or two digits
 bd_two:
                 ld      hl, 0
@@ -704,24 +726,6 @@ bd_two:
                 ret     c                   ; no digit
                 call    bd_dig
                 or      a
-                ret
-; bd_dig -- a digit at DE: HL := HL x 10 + the digit, DE past it, CF = 0; no digit: CF = 1. Trashes A, BC.
-bd_dig:
-                ld      a, (de)
-                sub     '0'
-                cp      10
-                ccf
-                ret     c
-                inc     de
-                ld      b, h
-                ld      c, l
-                add     hl, hl
-                add     hl, hl
-                add     hl, bc
-                add     hl, hl
-                ld      c, a
-                ld      b, 0
-                add     hl, bc
                 ret
 ; ms_blk -- HL = the block of file A, by BASIC's own lookup ($6A6D: H.GETP). Past MAXFILES is Bad file number (52), a closed one
 ; File not open (59).
@@ -1014,42 +1018,17 @@ wrrnd_body:
                 call    wrrnd_extend        ; the size grows when the record ends past it (a size
                                             ; that is not a whole number of records)
 wrrnd_ok:                                   ; (RDRND's and WRZER's success too)
-                call    rdrnd_ex            ; CR / EX from RR, +14 := 0, +28..31 the record's cluster
+                call    rr_rec
+                ; +28..31 = the record's cluster and its index in the chain (record 199 of a
+                ; 200-record file -> $198 / $18 on the CF-3300): rrnd_position left FAT_CURCLUS on the
+                ; record's cluster; the index comes from the record's sector in the file (RR >> 2: four
+                ; 128-byte records a sector), through wrblk_fcb_keep's cluster-cache tail.
+                call    hl_shr1
+                call    hl_shr1
+                ld      (WRBLK_CURSEC), hl
+                call    wfk_cache
 wrrnd_zero:                                 ; (RDRND's success exit too)
                 jp      fw_hl0              ; A = HL = 0, $F306 := 0, an `xor a`'s flags: rrnd_finish's own result for these
-; lsec_chs: logical sector HL -> CHS
-;   in:  HL = logical sector
-;   out: C = sector (1..), D = track, E = side
-lsec_chs:
-                ; Geometry from the frame's media ID: bit 1 set = 8 sectors a track (else 9), bit 0 set =
-                ; two sides (track = q / 2, side = q & 1), clear = one side (track = q, side 0).
-                ; A 16-bit `sbc hl,de` loop with the divisor in DE (free on entry: the tail
-                ; below rewrites D and E). `inc b` keeps the carry, and after a looping `sbc`
-                ; it is 0, so the one `or a` serves every pass; the overshoot is added back.
-                ld      a, (ix+DF_MEDIA)
-                ld      de, 9
-                bit     1, a
-                jr      z, lc_div
-                dec     e                   ; 8 sectors a track
-lc_div:
-                ld      b, $FF
-                or      a
-fdc_div_loop:
-                inc     b
-                sbc     hl, de
-                jr      nc, fdc_div_loop
-                add     hl, de              ; L = remainder, H = 0
-fdc_div_done:                               ; B = q, L = sector - 1
-                inc     l
-                ld      c, l                ; C = sector
-                ld      e, 0
-                rra                         ; bit 0: two sides? (A = the media ID still: nothing above writes A)
-                jr      nc, lc_one
-                srl     b                   ; track = q / 2 ...
-                rl      e                   ; ... side = q & 1
-lc_one:
-                ld      d, b                ; D = track
-                ret
 ; gdp_ext -- the $4016 GETDPB entry: the DPB of the standard format of media byte B, as the references. The disk is not
 ; read. Nothing is this ROM's own memory, so it serves the second disk ROM (guest.asm) as well.
 ;   in:  B = the media byte, HL = the DPB (its drive byte stays)
@@ -1226,7 +1205,9 @@ conin_body:
                 push    de                  ; DE alone: innoe_body keeps BC/DE/HL, conout_body BC/HL
                 call    innoe_body          ; A := char, BIOS paged back out
                 ld      e, a                ; echo: E = char (conout_body's ABI)
-                call    con_echo            ; (disk/fat.asm)
+                ; CONIN's echo of E. A = the character, also for a TAB, after which CONOUT itself answers 0.
+                call    conout_body
+                ld      a, e
                 pop     de
                 ret
 ; own_ent -- our entry in DRVTBL: HL = it, DE = DRVINT's, C = the drives before ours. ent_of: the entry of slot A, 0 the

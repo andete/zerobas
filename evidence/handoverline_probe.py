@@ -6,7 +6,7 @@ HL = BUF + 9. The line is longer than RUN"AUTOEXEC.BAS, as the MSX-DOS 2 cartrid
 FILTAB and NULBUF: $7D31 leaves them alone, for a disk ROM has made its own layout by then.
 
 --check does one thing more, with our own disk ROM: its stack may have run through that table and file 0's block, so rubbish is put there right
-before its hand-over (ho_stack), and LOAD has to work all the same.
+before its hand-over (lr_abs), and LOAD has to work all the same.
 
   python3 evidence/handoverline_probe.py --record     the originals -> evidence/handoverline_probe.out
   python3 evidence/handoverline_probe.py --check [OURS ...]
@@ -62,7 +62,7 @@ def one(machine):
 def own_disk_rom():
     """LOAD after a start of our disk ROM with rubbish in the table of the files' buffers and in file 0's first byte."""
     with open(os.path.join(HERE, "..", "build", "disk.sym")) as f:
-        at = re.search(r"(?m)^ho_stack\s+EQU 0?([0-9A-F]+)H", f.read())[1]
+        at = re.search(r"(?m)^lr_abs\s+EQU 0?([0-9A-F]+)H", f.read())[1]
     spoil = ("debug set_bp 0x" + at + " {} { set t [expr {[debug read memory 0xF860] + 256 * [debug read memory 0xF861]}]\n"
              "for {set i 0} {$i < 5} {incr i} { debug write memory [expr {$t + $i}] 255 }; mr_note spoiled }\n")
     s = msxrun.session("zerobas_MSX1_EU_DISK", ['LOAD"P.BAS"', "RUN"], disks={"a": msxrun.disk({"P.BAS": '10 PRINT "LOADED"\r\n'})},

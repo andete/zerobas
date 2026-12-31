@@ -52,7 +52,7 @@ graphics screen the prompt is back in kanji.
   line. Above 32 or 40 letters the picture is `SCREEN 7`. A shorter line stands in the middle. `WIDTH` always clears the screen here, also with the width it has already.
 - **Kana you type** with the KANA key on, or in Latin letters after SHIFT+KANA, are full-width hiragana in the kanji mode. A program gets them from `INPUT$` and `INKEY$` as two bytes, one at a time.
   Katakana (CAPS on) and the marks `ー`, `゛` and `゜` stay half-width, one byte. GRAPH with a key types nothing. This also holds in a graphics mode, until `CALL ANK`.
-- **`CALL KANJI` clears the variables**, as `CLEAR` does, and the first one takes some memory, which `CALL ANK` does not give back.
+- **`CALL KANJI` clears the variables**, as `CLEAR` does, and the first one takes some memory, which `CALL ANK` does not give back. `CALL SYSTEM` keeps the kanji mode: MSX-DOS then ends below that memory, so a program there has a little less.
 - **A first half without its second.** Any character from 32 on behind a first half counts as the second one; if together they are no kanji, two places stay empty. A
   control character makes it forget the first half.
 - **At the end of a line** a kanji that needs one place more goes to the next line. The place that stays free is no part of the text. When you insert or delete something before it, the editor lays the rest of the line out again: the kanji comes back when there is room for it, and others may go to the next line.

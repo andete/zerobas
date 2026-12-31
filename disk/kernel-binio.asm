@@ -163,7 +163,7 @@ bld_ofs:
 ; leaves it reset; fat_mount and the DTA copy do not read it.
 snx_full:
                 call    fat_mount           ; no image: the full mount
-                jr      c, ds_none          ; disk error -> no entry
+                jp      c, ds_none          ; disk error -> no entry
 snx_go:
                 ; falls through
 
@@ -178,10 +178,10 @@ dirscan_match:
                 ld      hl, (BDOS_SRCHIDX)  ; a byte
                 ld      h, 0
                 call    fr_entry            ; HL = the entry in FAT_MBUF; Cy: past the root, or the read failed
-                jr      c, dsm_past
+                jp      c, dsm_past
                 ld      a, (hl)
                 or      a
-                jr      z, dsm_end          ; $00 = end of directory -> exhausted
+                jp      z, dsm_end          ; $00 = end of directory -> exhausted
                 cp      $E5
                 jr      z, dirscan_match    ; deleted entry -> skip
                 push    hl                  ; Z if the 8.3 name matches the pattern and attr_hl lets the entry
@@ -198,22 +198,4 @@ ms_close:
                 ld      h,a
                 ld      l,a
                 ld      (PTRFIL),hl
-                ret
-dsm_end:
-                call    dsm_last            ; the end mark: the search stopped there (FILES on an empty disk:
-                                            ; $00, evidence/MSTATE_cf.out)
-dsm_past:
-                ld      hl, BDOS_SRCHIDX
-                dec     (hl)                ; another SNEXT ends here again
-; ds_none: no (more) matching entry: A $FF, carry set, HL $00FF. Both references set the carry on every $FF
-; answer (disk/docs/bdos/SFIRST.md, Errors); HL $00FF is the CF-3300's after an SFIRST that finds nothing.
-; fren_miss is FOPEN's miss exit (clr_f306, scf, A $FF).
-; Evidence: evidence/AE_carry_sfirst.out.
-ds_none:
-                ld      hl, $00FF
-fren_miss:
-                call     clr_f306   ; dispatcher-flag rule
-                scf
-frm_ff:
-                ld      a, $FF
                 ret

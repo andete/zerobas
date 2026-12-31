@@ -12,11 +12,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
 
-### TIER 2 (3)
+### TIER 2 (2)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
-- [ ] **D-KANJISYSTEM — `CALL SYSTEM` in the kanji mode breaks MSX-DOS** -> [D-KANJISYSTEM](todo/open/D-KANJISYSTEM.md) <!-- item:open/D-KANJISYSTEM -->
 
 ### TIER 3 (3)
 
@@ -29,8 +28,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (7)
+### TIER 5 (8)
 
+- [ ] **D-CTRLKANJITOP — CTRL at power-on, `CALL KANJI`, `CALL SYSTEM`: 768 bytes less for a program** -> [D-CTRLKANJITOP](todo/open/D-CTRLKANJITOP.md) <!-- item:open/D-CTRLKANJITOP -->
 - [ ] **D-SLOT0MSX1 — MSX1: RDSLT and WRSLT into page 0 of another subslot of slot 0 hang** -> [D-SLOT0MSX1](todo/open/D-SLOT0MSX1.md) <!-- item:open/D-SLOT0MSX1 -->
 - [ ] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
 - [ ] **D-DOS2CTRLRAM — With MSX-DOS 2, CTRL held at the start gives 21 bytes more on the originals, none on ours** -> [D-DOS2CTRLRAM](todo/open/D-DOS2CTRLRAM.md) <!-- item:open/D-DOS2CTRLRAM -->
@@ -99,8 +99,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (542)
+## Done (543)
 
+- [x] **D-KANJISYSTEM — `CALL SYSTEM` in the kanji mode breaks MSX-DOS** -> [D-KANJISYSTEM](todo/done/D-KANJISYSTEM.md) <!-- item:done/D-KANJISYSTEM -->
 - [x] **D-KANJIKANA — In the kanji mode the KANA key types no kana and GRAPH types a bare letter** -> [D-KANJIKANA](todo/done/D-KANJIKANA.md) <!-- item:done/D-KANJIKANA -->
 - [x] **D-XBASICMORE — X-BASIC (kun): run many more programs, and find the BASIC addresses it calls** -> [D-XBASICMORE](todo/done/D-XBASICMORE.md) <!-- item:done/D-XBASICMORE -->
 - [x] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)** -> [D-TAPEPHASE](todo/done/D-TAPEPHASE.md) <!-- item:done/D-TAPEPHASE -->

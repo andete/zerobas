@@ -101,6 +101,15 @@ def make_machine(used_clusters):
     return m, fat, write_calls
 
 
+def way(m):
+    """Where the check for a new cluster goes on: the record's buffering, or disk full."""
+    went = []
+    for name in ("bsw_m34_buffer", "bsw_full"):
+        m.trap(name, lambda mm, name=name: went.append(name))
+    m.call("bsw_m34_needclus")
+    return went
+
+
 def run():
     build()
     fails = 0
@@ -112,8 +121,7 @@ def run():
 
     # --- (a) clusters 2,3,4 used, rest free -> a free cluster exists ----------
     m, fat, writes = make_machine(used_clusters={2, 3, 4})
-    cpu = m.call("fat_have_free_cluster")
-    check(not carry(cpu), "fat_have_free_cluster (2-4 used, rest free) -> Cy=0 (NC, free exists)")
+    check(way(m) == ["bsw_m34_buffer"], "2-4 used, rest free: the record is buffered")
     check(writes["n"] == 0, "  write_sector never called (scan-only, no commit)")
     # cluster 5 must still read back as FREE (the helper must not claim it)
     back = m.call("fat_next_cluster", hl=5).hl & 0xFFFF
@@ -121,8 +129,7 @@ def run():
 
     # --- (b) whole FAT full (2..TOTAL-1 all used) -> no free cluster ----------
     m2, _, writes2 = make_machine(used_clusters=set(range(2, TOTAL)))
-    cpu2 = m2.call("fat_have_free_cluster")
-    check(carry(cpu2), "fat_have_free_cluster (all used) -> Cy=1 (C, none free)")
+    check(way(m2) == ["bsw_full"], "all used: disk full")
     check(writes2["n"] == 0, "  write_sector never called on the disk-full path either")
 
     print()

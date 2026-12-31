@@ -67,7 +67,7 @@ e_place:
         ld (hl),a
         pop de
         pop af
-        ld hl,(DOSLOW)
+        ld hl,(RESV_TOP)
         ret
         ds 4094h - $
         db 0                    ; openMSX takes this byte for the choice of the switch's address: 0 is $7FF0

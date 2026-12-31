@@ -94,12 +94,6 @@ dwr_fail:
 dwf_66:
                 ld      a,66
                 jp      hk_err_exit
-fd_ab2:         pop     af
-fd_ab1:         pop     af
-fd_ab0:         pop     bc
-                pop     hl
-                ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
-                jp      fmt_pr
 ; ms_nulo -- H.NULO, an open. Contract: disk/docs/hooks/H.NULO.md. Mode 4 keeps the file, or makes it when
 ; missing, with H.NOFO's LEN= as its record length; the record (+9) is not touched, as the CF-3300 leaves it.
 ; A device that is no drive (the tape, the printer, a screen, a cartridge's), and a mode other than 1, 2, 4, 8 and $80,
@@ -417,6 +411,11 @@ fw_end:
                 ld      a, d
                 or      e                   ; Z: none
                 jp      fw_done
+; bin_wr -- NZ: the file in use is written (BSAVE), Z: read (BLOAD). HL := its block.
+bin_wr:
+                ld      hl,(PTRFIL)
+                bit     1,(hl)
+                ret
 mnt_rnd:
                 cp      4                   ; a random file, and SAVE's in tokens ($80): the entry
                 call    nc,msc_rnd
@@ -456,24 +455,6 @@ err_pend:                                   ; raise the disk's pending error, or
                 ret     z
 err_pend_x:
                 jp      hk_err_exit
-; fmd_idx -- the BPB fields of format A, 0 to 7, at HL (the boot sector's +11 .. +23). Trashes AF, BC, DE, HL.
-fmd_idx:                                    ; A = the index, HL = the BPB's +11 (dskfmt_body)
-                call    fmd_ent
-                call    fmd_02c             ; +11 $0200 bytes per sector, +13 sectors per cluster
-                ld      (hl), 1
-                inc     hl                  ; +14 reserved sectors, 1
-                call    fmd_02c             ; +15 0 (its high byte), +16 FATs 2, +17 root entries
-                ld      (hl), 0
-                inc     hl                  ; +18 root entries' high byte
-                call    fmd_copy
-                call    fmd_copy            ; +19 total sectors
-                ld      a, c
-                add     a, $F8
-                ld      (hl), a             ; +21 the media ID
-                inc     hl
-                call    fmd_copy            ; +22 sectors per FAT
-                ld      (hl), 0             ; +23
-                ret                         ; CF = 0: nothing after the `sub $F8` sets it
 ; wrrnd_ext: WRRND / WRZER past the end of the file. rrnd_position refuses there, yet the CF-3300 writes it.
 ; WRBLK already grows a file from the FCB's own state (mnt_if / wroe_ext) and leaves the sectors an
 ; extension skips unwritten, which is WRRND's face on the CF-3300 (the disk's bytes kept). So: one record

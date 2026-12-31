@@ -53,7 +53,7 @@ None.
 ## Our implementation
 
 INIT puts the slot and the address of an earlier inter-slot call in DRVINT (`timi_keep`,
-[disk/kernel-hooks.asm](../../kernel-hooks.asm)) and then claims the hook (`hook_tab`'s H_TIMI row,
+[disk/kernel.asm](../../kernel.asm)) and then claims the hook (`hook_tab`'s H_TIMI row,
 [disk/kernel-rdblk.asm](../../kernel-rdblk.asm)). An INIT that finds its own claim there leaves DRVINT as it is: BASENT
 from a running program keeps the hooks and then reruns every cartridge INIT (MemMan's installer does this on a machine with
 no mapper), and a copy of the claim would make `ms_timi` run itself ([TIMIRERUN_run.out](https://github.com/andete/zerobas/blob/96c68a2926ca/evidence/TIMIRERUN_run.out)).

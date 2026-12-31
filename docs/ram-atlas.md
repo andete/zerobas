@@ -211,21 +211,21 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DDA2-$DDA3` | 2 |   | H:R D:R | H:R | H:M D:M B:M | H:M |   | D:M |   |  |
 | `$DDA4-$DDA7` | 4 |   | H:R D:R | H:R | H:M D:M B:M | H:M |   | D:R |   |  |
 | `$DDA8-$DDAD` | 6 |   | H:D | H:D | H:R D:R B:R | H:R |   | D:R |   |  |
-| `$DDAE-$DDD0` | 35 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | INT_H_HIRAM/INT_STK_TOP |
+| `$DDAE-$DDD0` | 35 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | INT_H_HIRAM |
 | `$DDD1-$DDD2` | 2 |   | H:DR D:R | H:DR | H:D | H:D |   | H:D | H:D |  |
-| `$DDD3-$DDD6` | 4 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BR_MAININ |
+| `$DDD3-$DDD6` | 4 |   | H:D | H:D | H:D | H:D |   | H:D | H:D |  |
 | `$DDD7-$DDD8` | 2 |   | H:D | H:D | H:DR D:R B:R | H:DR |   | H:D | H:D |  |
-| `$DDD9-$DE76` | 158 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BR_P0IN, BR_PNIN, BR_CALLF, BR_CALS, BR_P12_JP, BR_WRSLT, BR_RDSLT, BR_GO, BR_TGT, BR_B... |
+| `$DDD9-$DE76` | 158 |   | H:D | H:D | H:D | H:D |   | H:D | H:D |  |
 | `$DE77-$DE77` | 1 |   | H:D | H:D | H:D B:D | H:D B:D |   | H:D | H:D | DISK_HIMEM |
 | `$DE78-$DE8F` | 24 |   | H:D B:D | H:D B:D | H:D B:D | H:D B:D |   | H:D | H:D |  |
 | `$DE90-$DE90` | 1 |   | H:D B:D | H:D B:D | H:D | H:D |   | H:D | H:D |  |
-| `$DE91-$DEB4` | 36 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BR_ENASLT |
+| `$DE91-$DEB4` | 36 |   | H:D | H:D | H:D | H:D |   | H:D | H:D |  |
 | `$DEB5-$DEB5` | 1 |   | H:D | H:D | H:D B:D | H:D B:D |   | H:D B:D | H:D B:D |  |
-| `$DEB6-$DED9` | 36 |   | H:D B:D | H:D B:D | H:D B:D | H:D B:D |   | H:D B:D | H:D B:D | BC_P12 |
+| `$DEB6-$DED9` | 36 |   | H:D B:D | H:D B:D | H:D B:D | H:D B:D |   | H:D B:D | H:D B:D |  |
 | `$DEDA-$DEDA` | 1 |   | H:D B:D | H:D B:D | H:D | H:D |   | H:D | H:D |  |
-| `$DEDB-$DF23` | 73 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BC_SLOT |
-| `$DF24-$DF25` | 2 |   | H:D | H:D | H:D | H:D |   | H:DR | H:D | BC_FIELD |
-| `$DF26-$DF93` | 110 |   | H:D | H:D | H:D | H:D |   |   |   | RAM_TST, BC_JPIX, BC_TMP, DOS_RESV_TOP |
+| `$DEDB-$DF23` | 73 |   | H:D | H:D | H:D | H:D |   | H:D | H:D |  |
+| `$DF24-$DF25` | 2 |   | H:D | H:D | H:D | H:D |   | H:DR | H:D |  |
+| `$DF26-$DF93` | 110 |   | H:D | H:D | H:D | H:D |   |   |   | DOS_RESV_TOP |
 | `$DF94-$DF94` | 1 |   | H:D | H:D |   |   |   |   |   | FAT_IMG_B |
 | `$DF95-$E293` | 767 |   |   |   |   |   |   |   |   | (in FAT_IMG_B) |
 | `$E294-$E29C` | 9 |   |   |   | H:D | H:D |   |   |   | (in FAT_IMG_B) |
@@ -484,7 +484,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F346-$F346` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | H:D D:D | H:D | DOS_F346 |
 | `$F347-$F347` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D H:D B:D | b:D H:D | DRVCNT |
 | `$F348-$F348` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D B:D | b:D | DRVTBL/HOOK_SLOT |
-| `$F349-$F34A` | 2 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D H:D B:D | b:D H:D | (in DRVTBL/HOOK_SLOT) |
+| `$F349-$F34A` | 2 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D H:D B:D | b:D H:D | RESV_TOP |
 | `$F34B-$F34C` | 2 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D B:D | b:D | CLAIM_D |
 | `$F34D-$F350` | 4 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D H:D B:D | b:D H:D | SECBUF |
 | `$F351-$F352` | 2 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D I:D H:D B:D | b:D I:D H:D | DSKBUF_PTR |

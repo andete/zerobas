@@ -43,11 +43,13 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
   ($0024, MSX-DOS's own service) as the CF-3300's do ([PG0SVC_run.out](https://github.com/andete/zerobas/blob/d2a2e7fc2587/evidence/PG0SVC_run.out)).
 - **The slot routines in page 0.** RDSLT ($000C), WRSLT ($0014), CALSLT ($001C), ENASLT ($0024) and the
   `RST $30` call answer as on the CF-3300; ours hand each call to the main BIOS's own routine.
-- **Interrupts on any stack.** Page 0's $0038 jumps to the disk ROM's handler, copied to $DDAE. It saves the
-  program's SP and runs on its own stack, growing down from $DDAE into the work area [$4030](../fixed/4030.md)
+- **Interrupts on any stack.** Page 0's $0038 jumps to the disk ROM's handler, copied to $DDAE, or as much lower as the reserved top ($F349) is
+  when MSX-DOS starts. It saves the program's SP and runs on its own stack, growing down from there into the work area [$4030](../fixed/4030.md)
   returns: the range the CF-3300 and the VG-8020 + HBD-F1 write there while MSX-DOS runs ([RAM atlas](https://github.com/andete/zerobas/blob/8ecbc861af1d/docs/ram-atlas.md)). A program may keep its stack in page 0 or 1,
   which the handler pages away: the main BIOS into page 0 for KEYINT, the disk ROM into page 1 for H.TIMI (the bdos suite's LOWSTK row). zerobas-dos's MSXDOS.SYS
   installs its own handler, so this one serves programs that a disk's boot sector starts.
+- **Reserved memory.** What takes memory below HIMEM under BASIC and lowers the reserved top to it keeps that memory in MSX-DOS: `CALL KANJI`,
+  `CALL MUSIC`, MemMan. MSX-DOS ends below it, and no byte of it changes, as on four reference machines (evidence/dosmem_probe.py).
 - **Interrupts inside an interrupt.** Such a program's timer hook may put its RAM back into page 0 and let interrupts in, as a music
   player does. The handler is then entered again and goes on below itself on the same stack. An interrupt takes 6 bytes of the program's
   own stack; the reference machines take 18 (evidence/intnest_probe.py).

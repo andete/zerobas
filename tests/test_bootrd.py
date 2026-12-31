@@ -116,7 +116,7 @@ def run():
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     sps = []
     m.trap(BOOT_ENTRY, lambda mm: sps.append((mm.cpu.f & 1, mm.cpu.a, mm.cpu.sp)))
-    for name in ("dos_clear_screen", "boot_back"):
+    for name in (0x0056, "boot_back"):              # FILVRM: the screen cleared
         m.trap(name, lambda mm: None)
     m.trap("dos_go", lambda mm: sps.append(("dos_go", mm.cpu.sp)))
     m.trap("bd_step7", lambda mm: None)

@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 4 declared addresses in this project's own workspace `$E000..$F37F` (4 with a machine-readable width), plus **182** in the MSX standard work area at or above `$F380`.
-* **disk** — 67 declared addresses in this project's own workspace `$E000..$F37F` (62 with a machine-readable width), plus **95** in the MSX standard work area at or above `$F380`.
+* **disk** — 68 declared addresses in this project's own workspace `$E000..$F37F` (63 with a machine-readable width), plus **95** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -102,6 +102,7 @@ second one is the question a per-component map cannot answer.
 | `$F346` | 1 B | `disk` | `DOS_F346` | disk work area: MSX-DOS has been booted -- CALL SYSTEM's gate (1 B) |  |
 | `$F347` | 1 B | `disk` | `DRVCNT` | DRVTBL-1: logical-drive count ($02); read by $50D5 (M17) (1 B) |  |
 | `$F348` | 16 B | `disk` | `DRVTBL/HOOK_SLOT` | our slot byte = DRVTBL+0 itself (INIT copies it there) (1) |  |
+| `$F349` | 2 B | `disk` | `RESV_TOP` | the reserved top = DRVTBL+1 itself: the lowest address the disk system uses; BASIC and MSX-DOS stay below it (2 B) |  |
 | `$F34B` | 2 B | `disk` | `CLAIM_D` | $4030's work-area value, GETWRK_AREA - N = DRVTBL+3 itself (2 B) |  |
 | `$F34D` | 2 B | `disk` | `SECBUF` | PUBLISHED: word -> the first disk ROM's sector buffer (ours: FAT_MBUF), a driver's to use (2 B) |  |
 | `$F351` | 2 B | `basic` | `DSKBUF_PTR` | DISK-ONLY: word -> the DSKI$/DSKO$ sector buffer (2) |  |

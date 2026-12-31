@@ -300,6 +300,24 @@ fcb_left:
                 ret     c
                 or      d
                 ret
+; ci_cache -- HL = ci, a cluster index; IX = the FCB, whose +28..29 hold the last
+; cluster accessed and +30..31 its index. Out Cy = 0: walk HL = ci - that index steps
+; from BC = that cluster; Cy = 1: walk from the first cluster (the cache is past ci,
+; or holds no real cluster). DE = the cached index; A clobbered.
+ci_cache:
+                ld      e, (ix+30)
+                ld      d, (ix+31)
+                or      a
+                sbc     hl, de              ; HL = ci - the cached index
+                ld      c, (ix+28)
+                ld      b, (ix+29)          ; BC = the cached cluster
+                ret     c                   ; past ci
+                ld      a, b
+                or      a
+                ret     nz                  ; Cy = 0: a real cluster
+                ld      a, c
+                cp      2                   ; Cy = 1: 0 or 1, no cluster
+                ret
 ; call_end -- CALL FORMAT's and CALL SYSTEM's name must end the statement: anything else at HL is a Syntax error. Changes A, HL.
 call_end:
                 ld      a,(hl)
@@ -415,21 +433,6 @@ mnf_ret:
 
 
 
-; swr_r -- SEQWRITE's record: HL = R, the FCB's EX * 128 + CR (fcb_rec), Cy: it is past the file's end, size >> 7. The size's
-; byte 3 is ignored (a 720 KB disk). In: IX = the FCB. Clobbers A, DE.
-swr_r:
-                call    fcb_rec             ; HL = R
-                push    hl
-                ld      l, (ix+17)
-                ld      h, (ix+18)
-                ld      a, (ix+16)
-                rla
-                adc     hl, hl              ; HL = size >> 7
-                pop     de
-                or      a
-                sbc     hl, de
-                ex      de, hl
-                ret
 ; dev_seek -- RDBLK's positioning (k47b2_body): a file goes to k47b2_seek. CON reads typed lines: the
 ; transfer loop's byte source is dnb (+24 $FF), its position WRBLK_REC the index in the
 ; line held in FAT_MBUF (+1 its length, 0: none yet); no run of buffered bytes (RDBLK_BUFPOS 512).
@@ -616,26 +619,3 @@ FAR_PART        defl    15
 
 ; fdc_entloop_body / fdc_useslot_body -- create's directory-slot scan + claim, reached only by fat.asm's
 ; `fdc_entloop`/`fdc_useslot` veneers. Neither falls through (each ends in an absolute jp).
-; p0_env_tab — the page-0 RST/CALLF/INT vector template, read by lay_page0_env
-; THROUGH the ROM page (`ld hl, p0_env_tab`; pageenv.asm), so it must lie outside the FDC window.
-; The slot entries point at the page-3 bridges (BR_*), $0038 at the high-RAM handler.
-; (cell, handler) pairs; terminated by a 0 cell. No two JP triples overlap.
-p0_env_tab:
-                dw      $000C, BR_RDSLT ; RST 8  RDSLT  -- page-3 bridges to the
-                dw      $0014, BR_WRSLT ; RST 10 WRSLT     main BIOS's own entries
-                dw      $001C, BR_CALS  ; RST 18 CALSLT    (br_cals_tmpl, runtime.asm)
-                dw      $0024, BR_ENASLT ; ENASLT
-                dw      $0030, BR_CALLF ; RST 30 CALLF
-                ; (no $0005 entry: the CF-3300's page 0 has none at the boot code's entry;
-                ;  $F37D's door is a CALLF through the $0030 entry below)
-                dw      $0038, INT_H_HIRAM ; maskable-int vector -> high-RAM handler
-                                           ; (not page-1 int_h: page 1 is reclaimed by the TPA)
-                ; Page 0 is zero (install_dos_env's fill) before these vectors go in, as on the CF-3300 at the
-                ; boot code's entry ($0000-$003F: vectors at $000C/$0014/$001C/$0024/$0030/$0038 only, every
-                ; other byte 0; read black-box). The CF-3300's `jp 0` NOP-slides through the zeros, and
-                ; CALCULUS reads $0006 as its TPA top (0 there; "Not enough TPA-memory" otherwise).
-                ; CLEAN-ROOM: page-0 RAM read as RAM on the CF-3300; own code.
-                ; Evidence: evidence/AE_bootp0_page0.out.
-                dw      WA_JMPTAB, WA_SEG_ROM   ; the $F368 table's two MSX-DOS entries
-                dw      WA_JMPTAB + 3, WA_SEG_RAM
-                dw      0               ; end of table

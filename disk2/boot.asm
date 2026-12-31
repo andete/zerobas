@@ -111,9 +111,9 @@ bo_next:
         call seldrv
         jr bo_basic
 bo_1:   call seldrv
-        ld hl,(DOSLOW)          ; MSX-DOS has the memory up to the kernel's
+        ld hl,(RESV_TOP)          ; MSX-DOS has the memory up to the kernel's
         ld (HIMEM),hl
-        ld (DOSLOW + 2),hl      ; ASCII's MSXDOS2.SYS looks here; 0 until a disk is started, as on 2.20
+        ld (RESV_TOP + 2),hl      ; ASCII's MSXDOS2.SYS looks here; 0 until a disk is started, as on 2.20
         ld sp,BOOTSEC + 200h    ; C1FCh at its first instruction, as on 2.20: two calls
         call txtscr             ; the boot sector finds it already (evidence/dos2k_bootscr.out)
         or a
@@ -224,7 +224,7 @@ bo_4:   call oldslots
 
 ; The 512 bytes below what is reserved in page 3, by the kernel or by a program that starts BASIC again. HL = their address too.
 secplace:
-        ld hl,(DOSLOW)
+        ld hl,(RESV_TOP)
         dec h
         dec h
         ld (SECBUF),hl

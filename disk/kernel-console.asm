@@ -80,13 +80,14 @@ mfl_item:
                 jr      mfl_item
 mfl_syn:
                 jp      hsy_syn             ; Syntax error
-ms_strfrm:
-                call    hkd_frm             ; FRMEVL
-ms_strchk:
-                ld      a,(FACTYP)
-                cp      3
-                ret     z
-                jr      mls_tm
+; --- MSX-DOS-1 kernel LOGIN entry: $504E (disk/docs/bdos/LOGIN.md, Kernel entry) ---
+; The relocated kernel CALLs this page-1 entry while processing BDOS LOGIN ($18), for the
+; online-drive bitmap. Body = login_body.
+; CLEAN-ROOM: published LOGIN online-drive-bitmap contract (map.grauw.nl) +
+; our own DRVCNT cell; no stock routine internals decoded.
+hdl_oom:                                    ; the file does not fit
+                ld      a,7                 ; Out of memory
+                jp      hk_err_exit
 
 ; ms_lset / ms_rset -- H.LSET / H.RSET. Contract: disk/docs/hooks/H.LSET.md, H.RSET.md.
 ms_rset:
@@ -160,16 +161,6 @@ mls_tm:
                 ld      a,13                ; Type mismatch
 hdg_raise:
                 jp      hk_err_exit         ; A = the code; never returns
-rdrnd_ex:
-                call    rr_rec
-                ; +28..31 = the record's cluster and its index in the chain (record 199 of a
-                ; 200-record file -> $198 / $18 on the CF-3300): rrnd_position left FAT_CURCLUS on the
-                ; record's cluster; the index comes from the record's sector in the file (RR >> 2: four
-                ; 128-byte records a sector), through wrblk_fcb_keep's cluster-cache tail.
-                call    hl_shr1
-                call    hl_shr1
-                ld      (WRBLK_CURSEC), hl
-                jp      wfk_cache
 ; drv_ff -- fcb_drv's check: no such drive is answered here, for the body's caller, as a file that is not there.
 drv_ff:
                 call    drv_chk
@@ -271,13 +262,13 @@ drv_cnt:
                 ccf
                 pop     hl
                 ret
-; kr_avail -- k47b2_run's (disk/kernel.asm) first two limits: B := min(B, what the file has left, 512 - RDBLK_BUFPOS).
-kr_avail:
-                call    fcb_left
-                call    z, kr_clip          ; under 64 KB left: n <= it
-                ld      hl, 512
-                ld      de, (RDBLK_BUFPOS)
-                jp      kr_clip_sub
+lpe_end:        ld      ix,(DPBLIST)
+dos_handoff_keep:
+                xor     a
+                ld      ($F23B), a          ; no printer echo
+                ld      ($F237), a          ; the console's column: TAB expansion starts clean
+                scf                         ; Cy = 1 -> step-7 "load the system" entry
+                jp      boot_callc          ; a DOS disk JPs into MSXDOS.SYS (no return), a data disk returns to our caller
 ; conout_tab ($09): emit spaces to the next 8-column stop (at least one). conout_emit_e does
 ; col++ per space and returns A = the new column, so the loop re-tests A & 7. The stop is the
 ; LOGICAL column ($F237), not the screen cursor (§5.3). Exits A=$00 as stock does (§8.1).
@@ -439,11 +430,11 @@ dout_pos:
                 ds      $5445 - $, $00  ; entry at $5445
 k_5445:
                 jp      conin_body      ; $5445: BDOS $01 CONIN canonical entry
-; dout_secread -- FAT_DBUF := the sector at (FAT_CURCLUS, FAT_CLUSSEC). Cy = I/O error. The address
-; arithmetic is clus_sec, shared with the random record engine's chain walk (frnd_locate).
-dout_secread:
-                call    fwr_sec             ; DE = the sector
-                jp      rs_dbuf
+hoc_hit:
+                pop     de
+                pop     bc
+                scf
+                ret
                 ds      $544E - $, $00  ; entry at $544E
 k_544E:
                                         ; $544E: BDOS $08 INNOE canonical entry
@@ -547,17 +538,6 @@ dpb_mnt:
                 ld      (hl), a             ; +0 = the drive (0 / 1)
                 inc     hl
                 jp      dpb_fill
-; dsl_say -- the swap prompt's text (dsel_bdos). CR LF first, at column 1
-; too: the CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
-;   in   A = the new drive's letter. Keeps IX.
-dsl_say:
-                push    af
-                ld      hl,dsl_text_1
-                call    fmt_pr
-                pop     af
-                call    fmt_echo            ; the drive letter
-                ld      hl,dsl_text_2
-                jp      fmt_pr              ; ":" CR LF "and strike a key when ready"
 ; k402d_body -- the $402D entry MSXDOS.SYS calls: this disk ROM's slot, also as the second one: a DOS 2 kernel's
 ; prompt ($F24F) asks for it and comes back to page 1 by it. Out: A = the slot ID, page 1's, with
 ; the flags of `or a`, B = 0, DE kept. In an expanded slot C = $80 + its primary slot and HL = that slot's SLTTBL cell ($FCC5 + it),

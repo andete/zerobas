@@ -410,12 +410,12 @@ st_dos2:
         add hl,de
         or a
         sbc hl,bc
-        ld (DOSLOW),hl
+        ld (RESV_TOP),hl
         ld de,rompage1 - SLOTS
         add hl,de
         ld (ROMPAGE1 + 1),hl    ; from here on `down` works
         ld hl,0
-        ld (DOSLOW + 2),hl
+        ld (RESV_TOP + 2),hl
         ld hl,INITTOP - DOS2TOP
         add hl,bc
         ld b,h
@@ -1391,7 +1391,7 @@ re_2:   push hl
         ld (hl),b
         pop hl
         jr reloc
-; HL = where the page-3 part has what lies at HL nominally: as much lower as the routine behind ROMPAGE1 is than its label. Not by DOSLOW: a
+; HL = where the page-3 part has what lies at HL nominally: as much lower as the routine behind ROMPAGE1 is than its label. Not by RESV_TOP: a
 ; program that keeps memory for itself lowers that. Changes BC and carry.
 down:   ld bc,(ROMPAGE1 + 1)
         add hl,bc

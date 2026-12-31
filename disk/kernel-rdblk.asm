@@ -147,7 +147,12 @@ k47b2_run:
                 jr      z, kr_lim
                 ld      b, a
 kr_lim:
-                call    kr_avail            ; n <= what is left, n <= 512 - RDBLK_BUFPOS
+                ; k47b2_run's (disk/kernel.asm) first two limits: B := min(B, what the file has left, 512 - RDBLK_BUFPOS).
+                call    fcb_left
+                call    z, kr_clip          ; under 64 KB left: n <= it
+                ld      hl, 512
+                ld      de, (RDBLK_BUFPOS)
+                call    kr_clip_sub
                 pop     de
                 pop     hl                  ; the record size, under this routine's return
                 push    hl
@@ -636,7 +641,16 @@ dsb_was:
                 ld      (hl), a
                 add     a, 'A'
 dsl_ask:
-                call    dsl_say
+                ; the swap prompt's text (dsel_bdos). CR LF first, at column 1
+                ; too: the CF-3300's blank row. fmt_pr prints from BASIC and from MSX-DOS alike.
+                ;   in   A = the new drive's letter. Keeps IX.
+                push    af
+                ld      hl,dsl_text_1
+                call    fmt_pr
+                pop     af
+                call    fmt_echo            ; the drive letter
+                ld      hl,dsl_text_2
+                call    fmt_pr              ; ":" CR LF "and strike a key when ready"
                 call    key_fresh
 ; dsb_nl -- CR LF. Out: Cy = 1.
 dsb_nl:

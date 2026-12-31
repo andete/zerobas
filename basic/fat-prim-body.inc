@@ -433,11 +433,6 @@ fac_full:
                 scf                         ; disk full
                 ret
 
-; fat_have_free_cluster -- is there ANY free ($000) cluster? Cy = 0 yes, Cy = 1 none (disk
-; full), nothing claimed. FAT_CURCLUS / CLUSSEC untouched (bdos_seqwrite_body calls it mid-write). Clobbers A, BC, DE, HL.
-fat_have_free_cluster:
-                ld      bc, 1
-                jp      wf_count            ; Cy = fewer than one
 
 ; fat_write_fat_entry — set a cluster's 12-bit value in the FAT (drive A: the image, written
 ; back later; drive B: every FAT copy on disk at once).

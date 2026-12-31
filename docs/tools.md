@@ -108,7 +108,7 @@ Imported or run only by other tools, probes or tests.
 - [spanreader_diff.py](../tools/spanreader_diff.py) -- Do the scratch probes' hand-rolled `[...]` readers actually MISREAD? *called by `tools/check_chokepoints.py`*
 - [stub_scan.py](../tools/stub_scan.py) -- Which published MSX1 BIOS entries are still C-BIOS STUBS in OUR main ROM (D-BIOSRUNG, 2026-11-12). *called by `tools/entry_table.py`; tested by `tests/test_stub_scan.py`*
 - [todo_inventory.py](../tools/todo_inventory.py) -- The DENOMINATOR instrument for a TODO.md sweep. *called by `tools/check_todo_markers.py`, `tools/split_todo_archive.py`, `tools/tier_table.py`, `tools/todo_subject_check.py`*
-- [z80_decode.py](../tools/z80_decode.py) -- Z80 instruction decoder: length, mnemonic, control flow, register/flag effects. *called by `tools/check_diskrom_reach.py`, `tools/check_isr_page0.py`; tested by `tests/test_z80_decode.py`*
+- [z80_decode.py](../tools/z80_decode.py) -- Z80 instruction decoder: length, mnemonic, control flow, register/flag effects. *called by `tools/check_diskrom_reach.py`, `tools/check_isr_page0.py`; tested by `tests/test_bridges.py`, `tests/test_z80_decode.py`*
 
 ## By hand (15)
 

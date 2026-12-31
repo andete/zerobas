@@ -3438,6 +3438,10 @@ dosclock-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/dosclock_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/clockset_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 
+# --- dosmem-acceptance: memory reserved under BASIC (CALL KANJI, CALL MUSIC, a program's) stays whole in MSX-DOS --------------------
+.PHONY: dosmem-acceptance
+dosmem-acceptance: machines $(ZEROBAS_DOS_DSK)
+	python3 -u evidence/dosmem_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 # --- page1dta-acceptance: BDOS calls whose buffer lies in or across page 1, where the disk ROM is ----------------------------------
 .PHONY: page1dta-acceptance
 page1dta-acceptance: machines $(ZEROBAS_DOS_DSK)

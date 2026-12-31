@@ -72,7 +72,12 @@ hr_again:
 ; cleared, BASIC's version line through CALBAS ($7D31), ours under it, then BASIC runs BUF+10 ($4173).
 ; Evidence: evidence/AE_bootgap_vg.out.
 hrunc_tail:
-                call    dos_env_off
+                ; BASIC starts: $F368 / $F36B a RET, the address kept, as the CF-3300 leaves them (their bodies lie in RAM BASIC may
+                ; take with CLEAR); p0_env_tab makes them JPs for MSX-DOS, and by the RET the page-0 routines (br_cals) leave calls to
+                ; page 1 and 2 to the BIOS. Clobbers A.
+                ld      a, $C9
+                ld      (WA_JMPTAB), a
+                ld      (WA_JMPTAB + 3), a
                 call    lr_abs              ; the last claim; DE = FCB #1
                 xor     a
                 ld      (de), a             ; FCB #1's mode := 0 (closed)
@@ -124,7 +129,11 @@ hrt_line:
                 ld      l, a
                 ld      h, a
                 ld      (CURLIN), hl        ; $FFFF: direct mode -- else an error reads "in 0"
-                call    ho_stack            ; the H.RUNC frames abandoned
+                ; the hand-over's stack, BASIC's own from its top (hrunc_tail), and the layout written again: the stack of before may
+                ; have been where file 0's block and the table are since the last claim, and $7D31 leaves both alone. Clobbers F, BC, DE, HL.
+                ld      sp, (STKTOP)
+                ld      hl, (HIMEM)
+                call    lr_abs
                 ld      a, 12
                 rst     $18                 ; OUTDO (published): the screen cleared
                 ld      ix, HO_VERLINE
@@ -170,15 +179,6 @@ hdb_set:
                 ld      a, e
                 ld      (DK_FCB_DRV), a
                 ret
-; hl_neg -- HL := -HL; A = H, the flags of the last borrow.
-hl_neg:
-                xor     a
-                sub     l
-                ld      l, a
-                sbc     a, a
-                sub     h
-                ld      h, a
-                ret
 ; hkd_dse -- hkd_ds, and the statement has to end behind it: DSKO$ writes nothing otherwise.
 hkd_dse:
                 call    hkd_ds              ; (falls through)
@@ -211,7 +211,13 @@ dac_int:
                 pop     af
                 ex      de,hl               ; HL = -|x|
                 ret     nz
-                call    hl_neg
+                ; HL := -HL; A = H, the flags of the last borrow.
+                xor     a
+                sub     l
+                ld      l, a
+                sbc     a, a
+                sub     h
+                ld      h, a
                 ret     p
                 ld      a,6                 ; 32768: Overflow
                 jp      hkd_raise
@@ -285,11 +291,6 @@ dev_wrseq:
                 call    dw_chk
                 call    fcb_next
                 jr      dws_set
-; con_echo -- CONIN's echo of E. A = the character, also for a TAB, after which CONOUT itself answers 0.
-con_echo:
-                call    conout_body
-                ld      a, e
-                ret
 ; clk_mode -- the clock chip's mode register := A: its register block, bit 3 = the clock runs. All registers kept
 ; but A = A.
 clk_mode:
@@ -487,16 +488,6 @@ ee_wipe:
                 call    ed_msg
                 db      8, " ", 8, "$"
                 ret
-; dos_env_off -- BASIC starts: $F368 / $F36B a RET, the address kept, as the CF-3300 leaves them (their bodies lie in RAM BASIC may
-; take with CLEAR); install_dos_env makes them JPs for MSX-DOS. BASIC also writes over the part of the page-0 routines that calls
-; page 1 and 2 with RAM in page 0: `ld a, (nn)` in place of that jump, so the BIOS makes these calls. clobbers A.
-dos_env_off:
-                ld      a, $C9
-                ld      (WA_JMPTAB), a
-                ld      (WA_JMPTAB + 3), a
-                ld      a, $3A
-                ld      (BR_P12_JP), a
-                ret
 ; g_sel -- unit A in the mechanism, with the prompt when the other one was. The cells of the first disk ROM are
 ; exchanged for ours, interrupts off, and the caller returns through g_sel's second half, which undoes both. Every register kept, IY
 ; only at the end; the shadow set is clobbered, as CALSLT does. During the prompt IX and IY are the caller's: the prompt
@@ -601,10 +592,6 @@ bios_in:
                 pop     bc
                 pop     de
                 ret
-; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
-dta_from_dos:
-                ld      hl, (DOS_DTAPTR)
-                jp      dta_next
 ; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
 dsm_last:
                 ld      a, (BDOS_SRCHIDX)
@@ -767,11 +754,6 @@ gate:
 hl_plus_dbuf:
                 ld      de,FAT_DBUF
                 add     hl,de
-                ret
-; ff_none -- the end of fac_free (disk/kernel-chanrand.asm): there is no such cluster.
-ff_none:
-                inc     d                   ; NZ (a disk has not that many clusters)
-                pop     de
                 ret
 
 
@@ -953,16 +935,24 @@ hk_dskf:
 dskf_fac:
                 ld      (FACTYP), a         ; VALTYP 2 (ms_cv: A's type)
                 jp      hk_fn_exit
-
-; rd_blkc -- rd_blk, and an error as rd_chk treats it.
-rd_blkc:
-                call    rd_blk
-; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
-rd_chk:
-                call    derr
-                ret     z
-msn_fail_x:
-                jp      msn_fail
+; bd_dig -- a digit at DE: HL := HL x 10 + the digit, DE past it, CF = 0; no digit: CF = 1. Trashes A, BC.
+bd_dig:
+                ld      a, (de)
+                sub     '0'
+                cp      10
+                ccf
+                ret     c
+                inc     de
+                ld      b, h
+                ld      c, l
+                add     hl, hl
+                add     hl, hl
+                add     hl, bc
+                add     hl, hl
+                ld      c, a
+                ld      b, 0
+                add     hl, bc
+                ret
 ; dnb_line -- CON's next line into FAT_MBUF, as BUFIN reads it (conin_line_body: echo, BS, ^U, ^C), at most 125
 ; keys, then an LF stored after the CR (dnb echoes it when it is delivered): +1 = keys + 2. Out: E = 0,
 ; HL = WRBLK_REC, its low byte 0 (the index in the line).
@@ -1046,11 +1036,6 @@ rnp_flt:
                 cp      8
                 call    nz, $3042           ; to a double
                 jp      rnp_big             ; (disk/kernel-date.asm)
-; blk_pub -- $F36E's address := P1_BLIT. Clobbers HL.
-blk_pub:
-                ld      hl, P1_BLIT
-                ld      (WA_JMPTAB + 7), hl
-                ret
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---
@@ -1133,10 +1118,10 @@ set_rr:
                 ld      (ix+34), h
                 ret
 ; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
-; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
+; claim being HIMEM as this ROM set it -- the reserved top (RESV_TOP) + the boot's offset, DISK_HIMEM's
 ; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
 dout_slot0:
-                ld      hl, (DRVTBL + 1)
+                ld      hl, (RESV_TOP)
                 ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
                 ld      a, (DRVCNT)
                 dec     a
@@ -1171,39 +1156,6 @@ dso_add:
 k_782B:         ret
 
 
-; res_print_tmpl -- body for the resident $-string print routine, relocated to RES_PRINT ($F1C9) by
-; install_res_print (§9.2/§9.3(ii)). The kernel CALLs $F1C9 with DE -> a '$'-terminated string. Emits each
-; char via conout_body (the $5454 CONOUT path) before advancing. conout_body preserves BC/DE/HL/IX/IY, but E
-; is overwritten with the char before the call, so DE (the string pointer) is saved/restored around it.
-; Straight-line + one PC-relative jr, so a plain LDIR relocates it verbatim.
-; CLEAN-ROOM: derives from the published func-9 STROUT contract ('$'-terminated
-; string at DE) + our own conout_body; no stock bytes (docs/tier2-m15-spec.md §5/§9).
-; The RAM part only puts the disk ROM in page 1 ($F368) and jumps to the loop, rp_rom (disk/driver.asm): MSX-DOS's
-; disk-error handler, entered with every page RAM, prints through $F1C9 too, and the CF-3300's $F1C9 returns with
-; the disk ROM in page 1 whichever page 1 it was entered with (black box: the secondary slot register at its entries
-; and at the $F36B / $F368 it calls). Under BASIC $F368 is a RET. The RAM part stays within the 13 bytes the fixed
-; area has always given it: a longer one broke a block-function run (xbblk4.asm, no reading) through bytes past
-; $F1D5 that nothing here declares.
-; Evidence: evidence/DSKERR_ownhandler.out.
-;   in:  DE -> '$'-terminated string ; out: DE past the '$', A=$24, others as Z80 CP; page 1 on the disk ROM
-; install_res_print -- copies res_print_tmpl to RES_PRINT ($F1C9). Reached by a `call` from build_resident
-; (init.asm), as install_f365 is.
-install_res_print:
-                ; DRVINT ($FB21 drives on interface 1, $FB22 its slot): the CF-3300 holds 2 / $87 from the prompt
-                ; on (black-box probe); with C-BIOS's 0 / 0 a program that finds the disk ROM through them would
-                ; call DSKIO / DSKCHG / GETDPB direct, CALSLT slot 0. INIT has stored the count (install_basic_hooks); it stays for
-                ; a restart, where DRVCNT ($F347) holds the drives of the whole machine.
-                ; Evidence: evidence/dskent_drvtbl.out, evidence/dosbasic_name_probe.py.
-                ld      a, (HOOK_SLOT)      ; our slot
-                ld      ($FB22), a
-                call    drv_count           ; and with a later disk ROM's drives, DRVCNT for the whole machine
-                call    put_block
-                dw      res_print_end - res_print_tmpl, RES_PRINT
-res_print_tmpl:
-                call    WA_JMPTAB       ; $F368: page 1 to the disk ROM
-                jp      rp_rom
-res_print_end:
-                ret
 
 ; seldsk_drv_body -- the $50D5 kernel SELDSK-time entry (tier2-m17-spec.md). The relocated kernel CALLs
 ; $50D5 while processing BDOS SELDSK ($0E) to read the logical-drive count. Black-box contract (§2.1, readwatch

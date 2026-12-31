@@ -5,7 +5,7 @@ references do (evidence/bpbrule_p8f.out: a valid single-sided 360 KB disk with
 its program at sector 18 runs on the CF-3300 and the VG-8020 + NMS 1200, and did
 not here -- zerobas seated every sector as 2 sides x 9).
 
-lsec_chs (disk/fat.asm) is run directly for every media ID: bit 1 set = 8 sectors
+dskio_head (disk/driver.asm) is run directly for every media ID: bit 1 set = 8 sectors
 a track (else 9), bit 0 set = two sides. Then dskio's entry: a C of $F8 or more is
 the media ID the transfer goes by; for a smaller C (our own FAT layer's 0) it is the
 one in the selected drive's parameter block.
@@ -54,20 +54,25 @@ def run():
         if not ok or msg.startswith("*"):
             print(f"{'PASS' if ok else 'FAIL'}  {msg.lstrip('*')}")
 
+    def chs_of(n):
+        m.poke(frame + m.addr("DF_CNT"), b"\x01")
+        m.poke(frame + m.addr("DF_LSEC"), bytes([n & 0xFF, n >> 8]))
+        return m.call("dskio_head", ix=frame)
+
     rows = 0
     for media in range(0xF8, 0x100):
         for n in (0, 1, 8, 9, 17, 18, 19, 26, 359, 719, 1439):
             m.poke(cell, bytes([media]))
-            cpu = m.call("lsec_chs", hl=n, ix=frame)
+            cpu = chs_of(n)
             got = (cpu.c, cpu.de >> 8, cpu.de & 0xFF)
             want = chs(media, n)
             check(got == want, f"media {media:02X} sector {n}: (sector, track, side) "
                                f"{got} (want {want})")
             rows += 1
-    check(True, f"*lsec_chs: {rows} (media, sector) rows")
+    check(True, f"*dskio_head: {rows} (media, sector) rows")
     # the single-sided row that separated the machines: sector 18 of a $F8 disk
     m.poke(cell, b"\xF8")
-    cpu = m.call("lsec_chs", hl=18, ix=frame)
+    cpu = chs_of(18)
     check((cpu.c, cpu.de) == (1, 0x0200),
           f"*$F8 sector 18 -> sector {cpu.c}, track {cpu.de >> 8}, side {cpu.de & 0xFF} "
           "(want 1, 2, 0 -- 2 sides x 9 gave track 1, side 0)")

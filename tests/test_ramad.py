@@ -56,7 +56,6 @@ def run():
     ]
     for label, ramad0, hok, prim, exp, sub, more, want, want_hok in rows:
         m = Machine(ROM, SYM, rom_base=DISK_BASE)
-        m.trap("install_res_print", lambda mach: None)
         # SNSMAT (D-BOOTKEYS' CTRL test): row 6 reads $FF, no key held. 🔴 Unstubbed, $0141
         # was a NOP sled into the ROM at $4000, so the run's outcome hung on the disk ROM's
         # LAYOUT -- D-DISKVE's byte moves turned the $FF row RED without touching set_ramad.
@@ -79,8 +78,9 @@ def run():
 
         def ram_tst(mach, ram=ram):                        # Z: slot C has RAM at HL
             mach.cpu.f = mach.cpu.f & ~0x40 | (0x40 if mach.cpu.c in ram else 0)
-        m.trap("RAM_TST", ram_tst)
-        m.trap("BR_ENASLT", lambda mach: None)             # this ROM back into page 1
+        block = m.addr("INT_H_HIRAM") - m.addr("int_h_hiram_tmpl")     # the block's copy in high RAM is what runs
+        m.trap(block + m.addr("ram_tst_tmpl"), ram_tst)
+        m.trap(block + m.addr("br_enaslt_tmpl"), lambda mach: None)             # this ROM back into page 1
         # 🔴 The harness's default SP ($F380) puts the stack ON the $F368 table under test:
         # D-DISKVE's bdos_dskio (8 B more stack on build_resident's failing mount read)
         # pushed over the freshly built table. Run on a stack below the work area.

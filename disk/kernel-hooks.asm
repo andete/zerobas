@@ -6,9 +6,10 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; dos_top -- HL = the end of the memory MSX-DOS may take: the reserved top, $DF93 (- N) or what a program left there. Where CTRL
-; held at power-on has it higher, from $E000 on, less what CTRL added (evidence/ctrltop_ref.out). Clobbers A.
+; held at power-on has it higher, from $E000 on, less what CTRL added (evidence/ctrltop_ref.out): the block of install_bridges, just
+; under it, may not lie on BASIC's stack, which CALL SYSTEM still uses. Clobbers A.
 dos_top:
-                ld      hl, (DRVTBL + 1)
+                ld      hl, (RESV_TOP)
                 ld      a, h
                 cp      $E0
                 ret     c

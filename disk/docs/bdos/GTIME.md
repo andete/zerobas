@@ -32,7 +32,7 @@ None.
 
 ## Our implementation
 
-`gtime_body` in [disk/runtime.asm](../../runtime.asm); `clk_find` there looks for the chip at start-up.
+`gtime_body` in [disk/kernel-date.asm](../../kernel-date.asm); `clk_find` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm) looks for the chip at start-up.
 
 **Kernel entry:** $55DB, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
