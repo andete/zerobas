@@ -1,6 +1,6 @@
 C-BIOS source, a plain copy held and edited by zerobas (BSD-2-Clause, see doc/ and ../LICENSE.C-BIOS).
 
-base: 2bd604b  (C-BIOS 0.38)
+base: 2da6b7c  (C-BIOS 0.39)
 
 Not copied: src/basic/, src/disk/ and src/disk2/ -- C-BIOS's copies of zerobas's own BASIC and disk ROMs; zerobas builds them from ../basic/,
 ../disk/ and ../disk2/.
