@@ -67,7 +67,7 @@ What belongs to one transfer (the sectors left, the sector, the buffer, the medi
 
 | Cells | Our driver's state |
 |---|---|
-| $F30E | the order of a date in MSX-DOS: 0 year first, 1 month first, 2 day first. The disk ROM sets it from the BIOS's $002B as it starts MSX-DOS; COMMAND.COM's DATE and DIR use it ([three orders](../../../evidence/dosdateorder_probe.out)) |
+| $F30E | the order of a date in MSX-DOS: 0 year first, 1 month first, 2 day first. The disk ROM sets it from the BIOS's $002B as it starts MSX-DOS; COMMAND.COM's DATE and DIR use it ([three orders](https://github.com/andete/zerobas/blob/067ecfd861c1/evidence/dosdateorder_probe.out)) |
 | $F33F | the drive last used; with one drive, the letter it stands for |
 | $F1D9–$F208 | the routine that copies between that buffer and page 1, and the two page-1 switches it, $F368 and $F36B use |
 

@@ -22,7 +22,7 @@ Lets the disk ROM read the parts of an OPEN statement BASIC does not, such as `L
 
 ## Behaviour
 
-The mode is only on the stack. Register C holds it too when the file number is a plain integer such as `AS 1`, but not after `AS 1#` or `AS N/5` ([opennumbers.bas](../../../probes/basic/answers/opennumbers.bas)).
+The mode is only on the stack. Register C holds it too when the file number is a plain integer such as `AS 1`, but not after `AS 1#` or `AS N/5` ([opennumbers.bas](https://github.com/andete/zerobas/blob/067ecfd861c1/probes/basic/answers/opennumbers.bas)).
 
 For a random OPEN the handler reads `LEN=n` itself and moves HL past it. When that word on the stack does not name a drive (`CRT:`, `LPT:`),
 it leaves the text alone, and BASIC finds a `Syntax error` ([measured](https://github.com/andete/zerobas/blob/main/probes/basic/answers/filesedges.bas)).
