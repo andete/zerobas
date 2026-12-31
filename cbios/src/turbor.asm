@@ -72,6 +72,7 @@ cpu_start_r800:
 ;--------------------------------
 ; The start-up, once the work area is clear.
 cpu_init:
+                call    check_expanded  ; EXPTBL is read below
                 ld      a,$02           ; the Z80 runs, the turbo LED is off
                 ld      (CHGCPU_LED),a
                 out     (PAUSE_LED),a

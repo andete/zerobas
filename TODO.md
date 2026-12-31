@@ -12,17 +12,17 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
 
-### TIER 2 (2)
+### TIER 2 (3)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
+- [ ] **D-KANJISYSTEM — `CALL SYSTEM` in the kanji mode breaks MSX-DOS** -> [D-KANJISYSTEM](todo/open/D-KANJISYSTEM.md) <!-- item:open/D-KANJISYSTEM -->
 
-### TIER 3 (4)
+### TIER 3 (3)
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 - [ ] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: CTRL+SPACE does nothing on ours** -> [D-KANJITYPE](todo/open/D-KANJITYPE.md) <!-- item:open/D-KANJITYPE -->
 - [ ] **D-KANJIPRINT — In the kanji mode the originals send LPRINT in the code of a kanji printer; ours sends it plain** -> [D-KANJIPRINT](todo/open/D-KANJIPRINT.md) <!-- item:open/D-KANJIPRINT -->
-- [ ] **D-KANJIKANA — In the kanji mode the KANA key types no kana and GRAPH types a bare letter** -> [D-KANJIKANA](todo/open/D-KANJIKANA.md) <!-- item:open/D-KANJIKANA -->
 
 ### TIER 4 (2)
 
@@ -99,8 +99,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (541)
+## Done (542)
 
+- [x] **D-KANJIKANA — In the kanji mode the KANA key types no kana and GRAPH types a bare letter** -> [D-KANJIKANA](todo/done/D-KANJIKANA.md) <!-- item:done/D-KANJIKANA -->
 - [x] **D-XBASICMORE — X-BASIC (kun): run many more programs, and find the BASIC addresses it calls** -> [D-XBASICMORE](todo/done/D-XBASICMORE.md) <!-- item:done/D-XBASICMORE -->
 - [x] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)** -> [D-TAPEPHASE](todo/done/D-TAPEPHASE.md) <!-- item:done/D-TAPEPHASE -->
 - [x] **D-DOCGAPS — What the disk ROM's pages list as not yet measured** -> [D-DOCGAPS](todo/done/D-DOCGAPS.md) <!-- item:done/D-DOCGAPS -->

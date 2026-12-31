@@ -3115,6 +3115,8 @@ trcall-acceptance: machines
 	python3 evidence/kanjidrv_probe.py --check zerobas_MSX2P_JP zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
 	python3 evidence/kanjistr_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/kanjitext_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX2P_EU_DISK zerobas_MSXTR_BR
+	python3 evidence/kanjikana_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 evidence/kanjiplace_probe.py
 # --- fmmusic-acceptance: FM music in BASIC: the answers of its statements and what the chip is told, beside the recorded FS-A1WSX and NMS 8250 ---
 .PHONY: fmmusic-acceptance
 fmmusic-acceptance: machines

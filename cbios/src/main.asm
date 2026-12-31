@@ -1022,6 +1022,15 @@ kscan:
                 ld      c,$FF
                 ret
 
+        IF MODEL_MSX >= MODEL_MSX2P
+; $0D1F, for the kanji mode's part of H.TIMI (kanji_screen.asm), which has the keys scanned before the interrupt does
+key_tick_early:
+                jp      key_tick
+        IF key_tick_early != $0D1F
+                ERROR "kanji_screen.asm calls key_tick_early at $0D1F"
+        ENDIF
+        ENDIF
+
 ;--------------------------------
 ; $003E INIFNK
 ; Function : Writes the ten default function key texts into FNKSTR, each
@@ -1067,9 +1076,10 @@ chkram_done:
                 im      1
 
                 call    init_ram
-                call    check_expanded
         IF MODEL_MSX = MODEL_MSXTR
-                call    cpu_init        ; (reads EXPTBL)
+                call    cpu_init        ; (does check_expanded first)
+        ELSE
+                call    check_expanded
         ENDIF
         IF VDP != TMS99X8
                 call    chksubpos
@@ -2792,7 +2802,11 @@ int_cnt:
                 dec     (hl)
                 jp      nz,int_end
                 ld      (hl),KEY_SCAN
+                ld      hl,int_end      ; at its fixed place, $0D02
+                push    hl
 
+; The triggers and the keys, once every KEY_SCAN interrupts. Changes: AF, BC, DE, HL
+key_tick:
                 ; TRGFLG: bit 0 the space bar, bits 4 and 5 port 1's
                 ; triggers A and B, bits 6 and 7 port 2's; 1 = released.
                 ; Port 2 stays selected, with R15's bit 7 (the kana lamp)
@@ -2836,10 +2850,10 @@ int_strig:
                 ; see if auto-repeating should be started.  The user program
                 ; needs to continuously read characters to allow repetition.
                 call    kscan
-                jp      nz,int_end
+                ret     nz
                 ld      hl,REPCNT
                 dec     (hl)
-                jp      nz,int_end
+                ret     nz
                 ld      hl,OLDKEY
                 ld      bc,$0BFF
 clear_oldkey:
@@ -2852,8 +2866,7 @@ clear_oldkey:
                 call    key_cmp
                 ld      a,KEY_REPEAT
                 ld      (REPCNT),a
-
-                jp      int_end         ; at its fixed place, $0D02
+                ret
 
 ;--------------------------------
 ; 0066h NMI interrupt

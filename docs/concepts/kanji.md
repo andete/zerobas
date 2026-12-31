@@ -50,6 +50,8 @@ graphics screen the prompt is back in kanji.
   `COLOR=(…)`, `COLOR=NEW`, `COLOR=RESTORE` and `COLOR` alone are an `Illegal function call` in the kanji mode. `COLOR 15,4` works, for what is printed after it.
 - **The length of the line** at the start follows from `WIDTH` and the size of the letters, 6 dots in `SCREEN 0` and 8 in `SCREEN 1`: letters of the same size keep `WIDTH`'s number. From `SCREEN 0` to letters of 8 dots it is four fifths of that, rounded down (32 from `WIDTH 40`, 31 from `WIDTH 39`), and from `SCREEN 1` to letters of 6 dots five fourths (40 from `WIDTH 32`). It is never below 26. After it `WIDTH` takes 26 up to the longest
   line. Above 32 or 40 letters the picture is `SCREEN 7`. A shorter line stands in the middle. `WIDTH` always clears the screen here, also with the width it has already.
+- **Kana you type** with the KANA key on, or in Latin letters after SHIFT+KANA, are full-width hiragana in the kanji mode. A program gets them from `INPUT$` and `INKEY$` as two bytes, one at a time.
+  Katakana (CAPS on) and the marks `ー`, `゛` and `゜` stay half-width, one byte. GRAPH with a key types nothing. This also holds in a graphics mode, until `CALL ANK`.
 - **`CALL KANJI` clears the variables**, as `CLEAR` does, and the first one takes some memory, which `CALL ANK` does not give back.
 - **A first half without its second.** Any character from 32 on behind a first half counts as the second one; if together they are no kanji, two places stay empty. A
   control character makes it forget the first half.
@@ -130,7 +132,6 @@ ABC
 ## Differences from the reference
 
 - **No typing of kanji.** The real machines turn sounds you type into kanji with a dictionary in ROM; zerobas shows and edits kanji but has no way to type them.
-- **The KANA and GRAPH keys in the kanji mode**: with KANA on, the real machines type full-width kana; zerobas shows nothing. GRAPH with a key shows a letter, and nothing on the real machines.
 - **`LPRINT` and `LLIST` in the kanji mode** send the text as it is. The real machines send it in the code of a kanji printer (`ESC K`, two bytes for each character in JIS, `ESC H`).
 - **The kanji screen: codes that are no character** stay empty. The font ROMs of the real machines have pictures of their maker at some of them.
 - **The letters** are zerobas's own shapes, and the kanji those of its public-domain font.
