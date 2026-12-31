@@ -2761,6 +2761,7 @@ random-acceptance: machines $(DOS2_ROM) $(ZEROBAS_DOS_DSK)
 	python3 -u probes/programs/random_msxdos.py --check
 	python3 -u probes/programs/random_msxdosb.py --check
 	python3 -u probes/programs/random_msxdosb.py --one --check
+	python3 -u probes/programs/random_msxdosb.py --swap --check
 	python3 -u probes/programs/random_baddisk.py --check
 	python3 -u probes/programs/random_baddos.py --check
 	python3 -u probes/programs/random_baddos.py --two --check
@@ -3063,6 +3064,7 @@ seqwmode-acceptance: machines $(DISK_TEST_DSK)
 .PHONY: dosdrvbx-acceptance
 dosdrvbx-acceptance: machines
 	python3 -u probes/disk/disk_probe_dosdrvbx.py
+	PASMO="$(PASMO)" python3 evidence/swapkey_probe.py --check
 
 # --- ctlout-acceptance: Ctrl-C / Ctrl-S typed while MSX-DOS prints (`TYPE`), against the CF-3300 (D-CTLOUTPUT) ---
 .PHONY: ctlout-acceptance

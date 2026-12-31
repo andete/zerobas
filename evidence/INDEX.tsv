@@ -4710,6 +4710,9 @@ evidence/suite_census.out	618113ee9cfa				unknown
 evidence/suitesweep_knives.out	4ade0ddbcd03				unknown	
 evidence/swap3_after2.out	61d77272646f				unknown	
 evidence/swap3_probe.out	61d77272646f				unknown	
+evidence/swapkey.asm					n/a	
+evidence/swapkey_probe.out		evidence/swapkey_probe.py	--record		stated	file
+evidence/swapkey_probe.py					n/a	
 evidence/swapnew.out	704143743fdb	evidence/swapnew_probe.py			stated	file
 evidence/sweep_paintflood.py	fcd1a874796e				n/a	
 evidence/sweep_tranche1.py	fcd1a874796e				n/a	

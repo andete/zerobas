@@ -646,6 +646,11 @@ fcl_ix:
                 call    fcb_go
                 xor     a
                 ret
+; key_new -- the swap prompt's key: one typed after the question. What waits or is held already is thrown away: the diskette in the drive
+; is still the other one. Out: A = the key. Keeps BC, DE, HL. Evidence: evidence/swapkey_probe.out.
+key_new:
+                call    hold_get
+                jp      key_fresh
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

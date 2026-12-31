@@ -264,7 +264,7 @@ imf_clean:
                 ret
                 ds      $4793 - $, $00      ; pad up to the $4793 entry
 k_4793:         jp      wrrnd_body          ; $4793: BDOS $22 WRRND canonical entry
-; key_fresh -- the key of FORMAT's questions and of the swap prompt -> A, no echo: a key the console already holds
+; key_fresh -- the key of FORMAT's questions -> A, no echo (the swap prompt's is key_new): a key the console already holds
 ; (MSX-DOS: any output takes a waiting key into the hold), else the keyboard buffer is emptied (KILBUF) and the next
 ; key typed is it, as on both references: an earlier key does not say "the diskette is in".
 ; Keeps BC, DE, HL. Evidence: evidence/phydrv.out, evidence/AE_fmtkeys.out.

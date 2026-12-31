@@ -627,7 +627,7 @@ dsl_ask:
                 call    fmt_echo            ; the drive letter
                 ld      hl,dsl_text_2
                 call    fmt_pr              ; ":" CR LF "and strike a key when ready"
-                call    key_fresh
+                call    key_new
 ; dsb_nl -- CR LF. Out: Cy = 1.
 dsb_nl:
                 ld      hl, dsl_text_nl

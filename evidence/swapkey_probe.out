@@ -1,0 +1,5 @@
+# command: python3 evidence/swapkey_probe.py --record
+National_CF-3300: A: waited, KEYS ---; B: waited, KEYS ---; C: waited, KEYS ---; D: waited, KEYS ---; E: waited, KEYS ---; F: waited, KEYS ---; G: waited, KEYS ---
+Philips_VG_8020+Sony_HBD-F1: A: waited, KEYS ---; B: waited, KEYS ---; C: waited, KEYS ---; D: waited, KEYS ---; E: waited, KEYS ---; F: waited, KEYS ---; G: waited, KEYS ---
+Philips_NMS_8250: A: waited, KEYS ---; B: waited, KEYS ---; C: waited, KEYS ---; D: waited, KEYS ---; E: waited, KEYS ---; F: waited, KEYS ---; G: waited, KEYS ---
+Panasonic_FS-A1WSX: A: waited, KEYS ---; B: waited, KEYS ---; C: waited, KEYS ---; D: waited, KEYS ---; E: waited, KEYS ---; F: waited, KEYS ---; G: waited, KEYS ---

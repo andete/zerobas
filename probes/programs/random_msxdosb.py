@@ -11,7 +11,7 @@
 As random_msxdos.py, with A: and B: in the names, copies from one to the other, and B: as the drive that is in use. The disk in B: has some names of A:'s,
 with other bytes.
 With --one as the first word: machines with ONE drive, which serves as A: and as B:; every `Insert diskette` question gets a key, the disk stays in.
-The answers are in msxdos1.json. A bare drive or a blank name on such a machine asks one question too many on ours (D-FCBCHARS): gen leaves those out."""
+The answers are in msxdos1.json. With --swap: one drive, and each question gets the disk it asks for, A: or B: (msxdosw.json); which were asked for is compared too. A bare drive or a blank name on such a machine asks one question too many on ours (D-FCBCHARS): gen leaves those out."""
 import json
 import os
 import random
@@ -22,6 +22,8 @@ from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "lib")]
 import msxrun  # noqa: E402
+import probe_tmp  # noqa: E402
+import random_baddisk  # noqa: E402
 import random_msxdos as base  # noqa: E402
 
 ANSWERS = os.path.join(HERE, "random_basic", "typed", "msxdosb.json")
@@ -35,9 +37,10 @@ KINDS = [(3, ["DIR %s", "DIR %s", "DIR %s/W"]), (8, ["COPY %s %s"] * 6 + ["COPY 
          (2, ["E", "B:E", "A:E x", "B:E A", "VERIFY ON", "B:NONE", "A:C"])]
 
 
-ONE = "--one" in sys.argv
+SWAP = "--swap" in sys.argv
+ONE = "--one" in sys.argv or SWAP
 if ONE:
-    ANSWERS = ANSWERS.replace("msxdosb", "msxdos1")
+    ANSWERS = ANSWERS.replace("msxdosb", "msxdosw" if SWAP else "msxdos1")
     REFS = ["National_CF-3300", "Philips_VG_8020+Sony_HBD-F1", "Philips_NMS_8250"]
     OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2P_JP_DISK"]
 BARE = r"COPY.*[ +][AB]:($|[+ /])|(COPY|TYPE) ([AB]:)?($|[ +/])|COPY .*\+([AB]:)?($|[ /])"
@@ -73,7 +76,23 @@ KEY = """!proc rb_l {} { set s [get_screen]; if {$s ne $::rb_s} { set ::rb_s $s;
  set ::rb_s ""; set ::rb_d ""; set ::rb_t 0; rb_l""".replace("\n", "")
 
 
+def swap(seed, machine):
+    """the same with two disks in one drive"""
+    a, b = (probe_tmp.tmp(f"msxdosw-{d}{seed}{machine.replace('+', '-')}") + ".dsk" for d in "ab")
+    first = msxrun.disk(dict(base.FILES), base=base.DISK)
+    for path, image in ((a, first), (b, msxrun.disk(dict(FILES_B)))):
+        with open(path, "wb") as f:
+            f.write(image)
+    put = "!set ::sw_a {diska {%s}}; set ::sw_b {diska {%s}}; diska {%s}" % (a, b, a)
+    s = msxrun.session(machine, ["", "MODE 37", put, CALM, "!" + random_baddisk.SWAP] + gen(seed), limit=900, silent=20, disks={"a": first})
+    after = [base.files(open(x, "rb").read()) for x in (a, b)]
+    return [[re.sub(r"(?m)^( *[A-Z]>) +", r"\1", base.clean(x)) for x in s.screens[5:]],
+            [{**after[0][0], **{"B:" + k: v for k, v in after[1][0].items()}}, after[0][1:], after[1][1:], "asked for " + re.sub(r"(.)\1+", r"\1", "".join(s.notes.split()))]]     # one question can be seen twice
+
+
 def one(seed, machine):
+    if SWAP:
+        return swap(seed, machine)
     s = msxrun.session(machine, ["", "MODE 37", CALM, KEY] + gen(seed), limit=300, silent=14, disks={"a": msxrun.disk(dict(base.FILES), base=base.DISK)})
     # after a key the originals show the next prompt with or without a blank behind it, from run to run
     return [[re.sub(r"(?m)^( *[A-Z]>) +", r"\1", base.clean(x)) for x in s.screens[4:]], base.files(s.disks["a"])]
@@ -96,7 +115,7 @@ def answers(seeds, machines):
 
 
 def main(argv):
-    argv = [x for x in argv if x != "--one"]
+    argv = [x for x in argv if x not in ("--one", "--swap")]
     if argv[:1] == ["--check"]:
         want = {int(k): v for k, v in json.load(open(ANSWERS)).items()}
         return base.compare(want, answers(list(want), OURS), gen)
