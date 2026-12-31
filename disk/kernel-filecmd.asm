@@ -208,19 +208,13 @@ de_name:
                 rst     $18                 ; keeps HL / DE / BC
                 inc     hl
                 djnz    de_name
-                push    hl                  ; '.' between name and extension -- or a
-                ld      a,(hl)              ; space when the extension is blank: the CF-3300 lists
-                inc     hl                  ; `Q` with no dot, the 12-column field kept
-                or      (hl)                ; Directory
-                ; Evidence: evidence/filesnoext_run.out.
-                inc     hl                  ; bytes are printable, so the OR of the three is
-                or      (hl)                ; exactly ' ' only when all three are spaces
-                cp      ' '
+                ld      a,(hl)              ; '.' between name and extension, or a blank when the extension begins with one:
+                cp      ' '                 ; `Q` is listed without a dot, the field stays 12 columns wide
+                ; Evidence: evidence/filesnoext_run.out, probes/basic/answers/listdot.out.
                 jr      z,de_dot
                 ld      a,'.'
 de_dot:
                 rst     $18
-                pop     hl
                 ld      b,3                 ; 3 extension chars
 de_ext:
                 ld      a,(hl)
