@@ -32,8 +32,6 @@ that a program could see are listed first.
 - **A read from a sequential file that failed, tried again:** the originals go on 256 bytes back for each error, so BASIC gets some lines twice; ours goes on where
   it was. When `OPEN` for INPUT or APPEND can open the file but not
   read it, the file is open after the error, as on the originals; a read then gives `Disk I/O error` again on ours, and what the buffer held on the originals.
-- **One drive as A: and B:, a file on one disk with a sector still to be written:** a statement that reads from the other disk
-  makes the originals ask for that disk, for the first one again to write the sector, and once more for the other. Ours writes the sector before it asks, so it asks once.
 - **Ignore after a sector that cannot be read, under MSX-DOS:** the originals leave out the rest of a big read but count it as read, and hand the disk-error
   handler the number of sectors left in B. Ours reads the rest, and B is always 1.
 - **Accented letters in a file name:** a European disk ROM makes a capital of them, sometimes without the accent (é becomes E); ours keeps the letter, as the Japanese disk ROMs do. A file saved

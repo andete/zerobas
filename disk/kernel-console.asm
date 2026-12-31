@@ -386,15 +386,14 @@ conout_not_dispatch:
                 pop     af                  ; restore caller AF/flags (pushed at entry)
                 ld      a, e                ; return A := E (the emitted char, §5.1)
                 ret
-; fcb_ixn's second half (disk/runtime.asm).
-fcb_drv:
-                call    drv_ff
-                jp      fcb_go
-; msr_have -- A = B, Z when it is 0: a tail of disk/kernel-chanrand.asm's record read.
-msr_have:
-                ld      a,b
-                or      a
-                ret
+; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
+; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
+;   out: DE = absolute logical sector number; trashes AF, BC, HL
+rrnd_sector:
+                ld      a, (FAT_CLUSSEC)
+                dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
+                ld      hl, (FAT_CURCLUS)
+                jp      clus_sec            ; DE = the absolute sector
 ; --- console / info functions at $F37D (oracle; MSX2 TH BDOS) ---
 ; Both references answer these from a BASIC program. Most bodies serve the same functions under
 ; MSX-DOS (the k_ entries); the DOS kernel finishes their registers there, so where the measured

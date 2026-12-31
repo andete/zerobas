@@ -231,7 +231,6 @@ fd_one:
                 pop     hl
                 ld      e,a
                 call    img_inval
-                call    dbt_clr
                 ld      ix,$401C            ; DSKFMT of the disk ROM the drive belongs to
                 call    far_call
                 ld      hl,fmt_t_done
@@ -298,9 +297,9 @@ dpb_w:
 ; transfer has cleared bit 0 too, so the next mount reads the disk's FAT, as the CF-3300 does.
 ;   out: Cy = 0 clean / written, Cy = 1 failed. Trashes AF, BC, DE, HL.
 img_flush:
-                call    dbuf_flush          ; the held WRSEQ sector first (DSKRST and the drive
-                call    c, dbuf_drop        ; (failed: the disk may be another one from here on)
-                ld      hl, IMG_ST          ; swap reach here; the read-back below goes into SECTOR_BUF)
+                call    dbuf_out            ; the held WRSEQ sector first (DSKRST reaches here)
+img_fl2:                                    ; a drive change leaves that one where it is (cur_set)
+                ld      hl, IMG_ST
                 ld      a, (hl)
                 res     7, (hl)             ; clean before the write
                 add     a, a                ; Cy = bit 7, dirty
@@ -387,7 +386,7 @@ dbuf_chk:
                 pop     af                  ; read_sector_nh's return: the buffer holds it already
                 xor     a                   ; A = 0, Cy = 0: DSKIO's success
                 ret
-; dbuf_flush -- write the held sector, if any. Cy = it failed: DBUF_HELD is 2 then, the buffer still holds the sector but nothing is owed, so a
+; dbuf_flush -- write the held sector, if any, to its own drive, and come back to this one. Cy = it failed: DBUF_HELD is 2 then, the buffer still holds the sector but nothing is owed, so a
 ; program that tries again (RESUME) finds its earlier records there, as on the references. Otherwise DBUF_HELD := 0. Keeps DE, HL; clobbers AF, BC.
 ; Evidence: evidence/diskout_probe.out.
 dbuf_flush:
@@ -395,15 +394,25 @@ dbuf_flush:
                 push    de
                 push    bc                  ; WRBLK's loop keeps its chunk in BC across it
                 ld      hl, DBUF_HELD
+                or      a                   ; Cy = 0
                 dec     (hl)
                 jr      nz, dbf_none
                 ld      (hl), 2             ; before the write, which may not come back (DISKVE)
+                ld      a, (DSK_CURDRV)
+                push    af
+                ld      a, (DBUF_DRV)       ; its own drive, and the swap prompt when that one's diskette is not in
+                call    dsel_a
                 ld      de, (DBUF_TAG)
+                res     7, d                ; (img_drop's mark)
                 ld      hl, FAT_DBUF
                 call    write_sector
-                jr      c, dbf_out
+                pop     bc
+                push    af
+                ld      a, b
+                call    dsel_a              ; and back
+                pop     af
 dbf_none:
-                call    dbuf_drop
+                call    nc, dbuf_drop
 dbf_out:
                 pop     bc
                 pop     de

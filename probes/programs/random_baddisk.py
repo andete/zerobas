@@ -13,8 +13,7 @@ or a free cluster. After each statement the error is printed, of a string its le
 text on such disks. A pair is a generation's original and our machine: 1, 2, 2p, and with MSX-DOS 2 220 (version 2.20) and 231 (2.31).
 2b and 220b have two drives: the names get a drive, the failing disk is in B: for an odd seed and in A: for an even one, and the other drive holds a good disk with
 files of other lengths. At the end the names and lengths on both disks are compared, and the clusters in use.
-The pairs with an s have one drive that is A: and B:. At each question for the other disk that one goes in; which disks were asked for is compared too. Ours may
-ask twice less: it writes a sector that waits before the other disk goes in, where the originals ask for the first disk again to write it."""
+The pairs with an s have one drive that is A: and B:. At each question for the other disk that one goes in; which disks were asked for is compared too."""
 import json
 import os
 import random
@@ -39,9 +38,11 @@ PAIRS["2s"] = "Philips_NMS_8250 swap", "zerobas_MSX2_EU+zerobas-disk swap"
 TWO = {m for p in PAIRS if p[-1] in "bs" for m in PAIRS[p]}
 # at `Insert diskette for drive X:` that disk goes in, and a second later a key is pressed; sw_a and sw_b: what the drive then gets.
 # While it waits, the cursor (CSRX, $F3DD) stands behind the text.
-SWAP = """proc sw_l {} { if {!$::sw_d && [peek 0xF3DD] > 2 && [regexp {drive ([AB]):[^!-~]*and strike a key when ready[^!-~]*$} [get_screen] x d]} { set ::sw_d 1;
+# a question is answered once: the screen must have changed since the last answer
+SWAP = """proc sw_l {} { set s [get_screen]; if {!$::sw_d && $s ne $::sw_s && [peek 0xF3DD] > 2 &&
+ [regexp {drive ([AB]):[^!-~]*and strike a key when ready[^!-~]*$} $s x d]} { set ::sw_d 1; set ::sw_s $s;
  mr_note $d; if {$d eq "A"} { eval $::sw_a } else { eval $::sw_b }; after time 1 { __key " " }; after time 1.3 { set ::sw_d 0 } };
- after time 0.2 sw_l }; set ::sw_d 0; sw_l""".replace("\n", "")
+ after time 0.2 sw_l }; set ::sw_d 0; set ::sw_s ""; sw_l""".replace("\n", "")
 TEXT = "0123456789ABCDE\r\n"
 FILES = {"PROG.BAS": "", "SMALL.TXT": TEXT * 20, "BIG.TXT": TEXT * 260, "P.ASC": "10 REM\r\n20 A=1\r\n",
          "D.BIN": b"\xFE\x00\xC0\xFF\xC1\x00\xC0" + b"\x55" * 512, "ONE.TXT": TEXT, "MID.TXT": TEXT * 70}
@@ -194,21 +195,11 @@ def answers(jobs):
         return dict(zip(jobs, ex.map(run, jobs)))
 
 
-def fewer(a, b):
-    """Is b the questions a, with some left out?"""
-    rest = iter(a)
-    return all(x in rest for x in b)
-
-
-def same(a, b):
-    return a == b or a[:-1] == b[:-1] and a[-1].startswith("asked") and b[-1].startswith("asked") and fewer(a[-1][10:], b[-1][10:])
-
-
 def compare(pair, want, got):
     bad = 0
     for seed, a in want.items():
         b = got[seed]
-        if "END" not in a or same(a, b):
+        if "END" not in a or a == b:
             continue            # the original has not come to the end: no answer
         bad += 1
         lines, kind = gen(seed, pair[-1] in "bs")[0], make(seed, "show" + pair)[1]

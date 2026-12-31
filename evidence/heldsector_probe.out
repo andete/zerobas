@@ -1,0 +1,36 @@
+# command: python3 evidence/heldsector_probe.py --record
+# Philips_NMS_8255 and National_FS-5500F2, the same on both
+protected  0 0 68 512 68                  REM
+protected  0 68 68 609 68                 SAVE "A:S1.BAS"
+protected  0 68 68 609 68                 BSAVE "A:S2.BIN",&HC100,&HC110
+protected  0 0 68 512 68                  OPEN "A:S3" FOR OUTPUT AS #2
+protected  0 68 68 609 68                 OPEN "A:S4" FOR OUTPUT AS #2:FOR I=1 TO 9:PRINT#2,STRING$(200,65):NEXT
+protected  0 68 68 609 68                 OPEN "A:MID.TXT" FOR INPUT AS #2:A$=INPUT$(200,#2)
+protected  0 0 68 512 68                  FILES "A:"
+protected  0 0 68 512 68                  KILL "A:SMALL.TXT"
+protected  0 53 68 512 68                 KILL "A:NONE"
+protected  0 68 68 609 68                 COPY "A:ONE.TXT" TO "A:S5"
+protected  0 68 68 609 68                 BLOAD "A:D.BIN"
+protected  0 0 68 512 68                  X=DSKF(1)
+protected  0 0 68 512 68                  X=DSKF(2)
+protected  0 0 68 512 68                  FILES "B:"
+protected  0 68 68 609 68                 OPEN "B:MID.TXT" FOR INPUT AS #2:A$=INPUT$(200,#2)
+protected  0 0 68 512 68                  NAME "A:ONE.TXT" AS "A:ZZ"
+protected  0 68 68 609 68                 OPEN "A:MID.TXT" AS #2 LEN=8:FIELD #2,8 AS A$:GET #2,3
+sector     0 0 69 512 0                   REM
+sector     0 69 0 0                       SAVE "A:S1.BAS"
+sector     0 69 0 0                       BSAVE "A:S2.BIN",&HC100,&HC110
+sector     0 0 69 512 0                   OPEN "A:S3" FOR OUTPUT AS #2
+sector     0 69 0 0                       OPEN "A:S4" FOR OUTPUT AS #2:FOR I=1 TO 9:PRINT#2,STRING$(200,65):NEXT
+sector     0 69 0 0                       OPEN "A:MID.TXT" FOR INPUT AS #2:A$=INPUT$(200,#2)
+sector     0 0 69 512 0                   FILES "A:"
+sector     0 0 69 512 0                   KILL "A:SMALL.TXT"
+sector     0 53 69 512 0                  KILL "A:NONE"
+sector     0 69 0 0                       COPY "A:ONE.TXT" TO "A:S5"
+sector     0 69 0 0                       BLOAD "A:D.BIN"
+sector     0 0 69 512 0                   X=DSKF(1)
+sector     0 0 69 512 0                   X=DSKF(2)
+sector     0 0 69 512 0                   FILES "B:"
+sector     0 69 0 0                       OPEN "B:MID.TXT" FOR INPUT AS #2:A$=INPUT$(200,#2)
+sector     0 0 69 512 0                   NAME "A:ONE.TXT" AS "A:ZZ"
+sector     0 69 0 0                       OPEN "A:MID.TXT" AS #2 LEN=8:FIELD #2,8 AS A$:GET #2,3

@@ -207,7 +207,7 @@ fdx_lp:
                 call    ff_resume           ; the walk goes on past it (disk/kernel.asm)
                 jr      nc, fdx_lp
 ; The end after a deletion: the FAT, every copy, once; then A = HL = 0, or the I/O error.
-                call    img_flush
+                call    img_fl2
 fdx_err:
                 jp      c, fren_ioerr       ; clr_f306, CF, A = 2
                 jp      fw_hl0              ; $F306 := 0, A = HL = 0
@@ -281,28 +281,37 @@ wrseq_flush:
                 call    fat_flush_data_sector
                 ret     nc
                 push    af
-                call    dbuf_drop
-                call    dbt_clr
+                call    dbuf_lose
                 pop     af
                 ret
-; bsv_blk -- BSAVE's block: wr_blk, but a full disk's file ends in a Ctrl-Z, from the record (dwr_fail).
-bsv_blk:
-                call    wr_blk0
-                ret     z
-                ld      a,$1A
-                call    dout_put
-                jp      dwr_fail
-; dta_put -- store A at (RDBLK_DST) and advance it, for CON's bytes and a record's padding: a run of one (kr_copy), so
-; a page-1 DTA goes to the RAM there too. The byte is taken from the stack.
-;   in: A = the byte   clobbers A, BC, DE, HL
-; Evidence: evidence/p1dta_run.out, evidence/starsh2_p1.out.
-dta_put:
-                push    af
-                ld      hl, 1
-                add     hl, sp
-                ld      bc, 1
-                call    kr_copy
-                pop     af
+; fcb_clear_tail -- FMAKE's FCB +14..31 := 0, the record size too (as both references; FILES.md R-BF-MAKE2).
+; WRBLK positions from +28/+30 (wrblk_seek), so an FCB reused for a new file would otherwise walk the old
+; file's clusters.
+;   in: HL = the FCB; out: HL kept; trashes A, B, DE
+fcb_clear_tail:
+                push    hl
+                ld      de, 14
+                add     hl, de
+                ld      b, 18
+fct_lp:
+                ld      (hl), 0
+                inc     hl
+                djnz    fct_lp
+                pop     hl
+                ret
+; dbt_clr: the data buffer's tag := nothing ($FFxx: no logical sector reaches it), unless a sector is held there
+; (DBUF_HELD 1 or 2: a read into the buffer writes it first, dbuf_chk). The tag names the sector SECTOR_BUF holds for
+; fat_read_file_sector (RDBLK, SEQREAD, LOAD's last sector): called by dskio at every transfer, and by bb_mark,
+; which overwrites SECTOR_BUF with the text typed behind it. Trashes AF.
+; dbuf_lose: the same, and the held sector is forgotten.
+dbuf_lose:
+                call    dbuf_drop
+dbt_clr:
+                ld      a, (DBUF_HELD)
+                or      a
+                ret     nz
+                ld      a, $FF
+                ld      (DBUF_TAG + 1), a
                 ret
 ; --- MSX-DOS-1 kernel SETDTA-time entry: $5058 (M19) --------------------------
 ; The relocated kernel CALLs this page-1 entry while processing BDOS SETDTA ($1A), to cache the new
@@ -724,17 +733,22 @@ hl_shr1:
                 srl     h
                 rr      l
                 ret
-; med_c -- C := the media ID in the selected drive's DPB when C gives none (below $F8). Clobbers AF.
-med_c:
-                ld      a, c
-                cp      $F8
-                ret     nc
-                push    de
-                ld      e, DPB_MEDIA
-                call    dpb_w
-                ld      c, e
-                pop     de
-                ret
+; --- const_body - the $543C CONST canonical entry (M22a) -------------------------
+; A = $FF with a key held or waiting, else 0, as the references: a waiting key is TAKEN out of the BIOS buffer
+; (CHGET) into the hold (HOLD_F / HOLD_K, the CF-3300's cells), which every input call serves first; with one
+; held already nothing more is taken. Z iff A = 0. B / C / D / E / HL kept. Console output calls it too
+; (con_chk): any output takes a waiting key into an empty hold, as on the references.
+; Evidence: evidence/HOLDCELL_run.out, evidence/XBCON2_run2.out.
+; CLEAN-ROOM: published CONST contract (map.grauw.nl) + CHSNS / CHGET; the hold measured black-box; no oracle bytes.
+const_body:
+                ld      a, (HOLD_F)
+                or      a
+                ret     nz                  ; one held: $FF, nothing taken
+                call    bios_in
+                call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
+                or      a
+                call    nz, const_take      ; take it: A = $FF (below)
+                jp      dirioin_done
 ; clk_wr2 -- the number A as two digits: the high one to the clock chip's register C, the low one below it; C - 2.
 ; Trashes A, B.
 clk_wr2:

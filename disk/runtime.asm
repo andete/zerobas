@@ -835,11 +835,11 @@ row_is0:
                 or      a
                 sbc     hl,de
                 ret
-; dbuf_drop -- forget the held sector unwritten (BASENT's text overwrites FAT_DBUF; the
-; unclosed file's last sector is lost there, as ruled). HL kept.
-dbuf_drop:
-                xor     a
-                ld      (DBUF_HELD), a
+; dw_dev -- A := the device of the FCB IX: CON 0 (its +24 $FF, or $BF after its read's ^Z), PRN $3C, LST $3D; Z = CON.
+dw_dev:
+                ld      a, (ix+24)
+                inc     a
+                and     $3F
                 ret
 ; The line ends with its CR, so "Invalid date" opens with the LF and stands right under it; the question opens
 ; with CR LF, below the cleared screen's top row as below "Invalid date" (the VG-8020's rows).

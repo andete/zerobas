@@ -336,14 +336,14 @@ dw_out:                                     ; BC = the bytes to send, HL = the a
                 pop     hl
 dw_done:
                 jp      clr_f306            ; A 0, $F306 0
-; ed_at -- HL := ED_LINE + B.
-ed_at:
-                ld      a, b
-                add     a, low ED_LINE
-                ld      l, a
-                adc     a, high ED_LINE
-                sub     l
-                ld      h, a
+; ms_close -- the file at PTRFIL closed: its block's mode := 0, PTRFIL := 0. Out A = 0, HL = 0.
+ms_close:
+                ld      hl,(PTRFIL)
+                xor     a
+                ld      (hl),a
+                ld      h,a
+                ld      l,a
+                ld      (PTRFIL),hl
                 ret
 ; dw_chk -- IX := DE. A file: on to fcb_drv, back to the body. A device: the body's return is dropped and
 ; the entry's own step runs next, its caller's caller waiting.
@@ -771,16 +771,17 @@ set_c30:
                 ld      (ix+30), l
                 ld      (ix+31), h
                 ret
-; dbt_clr: the data buffer's tag := nothing ($FFxx: no logical sector reaches it), unless a sector is held there
-; (DBUF_HELD 1 or 2: a read into the buffer writes it first, dbuf_chk). The tag names the sector SECTOR_BUF holds for
-; fat_read_file_sector (RDBLK, SEQREAD, LOAD's last sector): called by dskio at every transfer, and by bb_mark,
-; which overwrites SECTOR_BUF with the text typed behind it. Trashes AF.
-dbt_clr:
-                ld      a, (DBUF_HELD)
-                or      a
-                ret     nz
-                ld      a, $FF
-                ld      (DBUF_TAG + 1), a
+; dta_put -- store A at (RDBLK_DST) and advance it, for CON's bytes and a record's padding: a run of one (kr_copy), so
+; a page-1 DTA goes to the RAM there too. The byte is taken from the stack.
+;   in: A = the byte   clobbers A, BC, DE, HL
+; Evidence: evidence/p1dta_run.out, evidence/starsh2_p1.out.
+dta_put:
+                push    af
+                ld      hl, 1
+                add     hl, sp
+                ld      bc, 1
+                call    kr_copy
+                pop     af
                 ret
 ; gate -- NZ: another disk ROM came first, or took over (guest.asm): $F348, the first one's slot, is not ours. Every
 ; register and Cy kept.
@@ -860,21 +861,13 @@ k47b2_at:
                 call    set_c28
                 ex      de, hl
                 jr      set_c30
-; fcb_clear_tail -- FMAKE's FCB +14..31 := 0, the record size too (as both references; FILES.md R-BF-MAKE2).
-; WRBLK positions from +28/+30 (wrblk_seek), so an FCB reused for a new file would otherwise walk the old
-; file's clusters.
-;   in: HL = the FCB; out: HL kept; trashes A, B, DE
-fcb_clear_tail:
-                push    hl
-                ld      de, 14
-                add     hl, de
-                ld      b, 18
-fct_lp:
-                ld      (hl), 0
-                inc     hl
-                djnz    fct_lp
-                pop     hl
-                ret
+; bsv_blk -- BSAVE's block: wr_blk, but a full disk's file ends in a Ctrl-Z, from the record (dwr_fail).
+bsv_blk:
+                call    wr_blk0
+                ret     z
+                ld      a,$1A
+                call    dout_put
+                jp      dwr_fail
 ; srd_pos -- SEQREAD's first act (wrseq_rd, IX = the FCB). The CF-3300 reads the record the FCB names,
 ; EX * 128 + CR: after RDRND RR 6 (CR 6) it reads record 6 and leaves CR 7.
 ; Positioned per call from the FCB, as RDBLK: O = R x 128; O at or past the size is end of file with nothing

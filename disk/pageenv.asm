@@ -134,20 +134,24 @@ fdc_seek:
 ; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
 ; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not the geometry cells: Disk BASIC's output channel
 ; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses them at every later PRINT# / CLOSE
-; without a test. Called at every swap prompt (dsel_bdos), by FORMAT (dskfmt_body), WRABS
-; (wrabs_body), DSKO$ (hk_dsk) and a write through the $4010 entry (dskio_ext). (bdos_dskio's failed transfer
+; without a test. Called by FORMAT (dskfmt_body), WRABS (wrabs_body), DSKO$ (hk_dsk) and a write through the $4010 entry (dskio_ext). (bdos_dskio's failed transfer
 ; and mnt_keep's full mount clear bit 0 inline, keeping a dirty image.)
 ; A dirty image is written back first (img_flush), while its disk is still in the drive, and then dropped
 ; whatever the write-back answered. A failed write-back leaves its code pending (DISKOP_ERR; DISKVE's
 ; Retry / Ignore / Abort under MSX-DOS) and the FAT on disk as it was; nothing here returns it (no caller
 ; has an error path at these points).
+; img_drop: the same but for the data buffer's held sector, which stays: a change of the drive (cur_set).
 ;   out: A = 0, Cy = 0. Keeps BC, DE, HL, IX.
 img_inval:
+                call    dbuf_out
+img_drop:
                 push    hl
                 push    de
                 push    bc
                 push    ix
-                call    img_flush
+                call    img_fl2
+                ld      hl, DBUF_TAG + 1
+                set     7, (hl)             ; the buffer's sector is another drive's now: no read matches it
                 pop     ix
                 pop     bc
                 pop     de
@@ -163,30 +167,21 @@ img_none:
 ; cluster cache, +24 / +25 -- so the kernel's random and block bodies work on a file opened
 ; from BASIC, as on the CF-3300. IX is clobbered. The body is fopen_fill_body (fat.asm).
 
-; --- const_body - the $543C CONST canonical entry (M22a) -------------------------
-; A = $FF with a key held or waiting, else 0, as the references: a waiting key is TAKEN out of the BIOS buffer
-; (CHGET) into the hold (HOLD_F / HOLD_K, the CF-3300's cells), which every input call serves first; with one
-; held already nothing more is taken. Z iff A = 0. B / C / D / E / HL kept. Console output calls it too
-; (con_chk): any output takes a waiting key into an empty hold, as on the references.
-; Evidence: evidence/HOLDCELL_run.out, evidence/XBCON2_run2.out.
-; CLEAN-ROOM: published CONST contract (map.grauw.nl) + CHSNS / CHGET; the hold measured black-box; no oracle bytes.
-const_body:
-                ld      a, (HOLD_F)
-                or      a
-                ret     nz                  ; one held: $FF, nothing taken
-                call    bios_in
-                call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
-                or      a
-                call    nz, const_take      ; take it: A = $FF (below)
-                jp      dirioin_done
-; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
-; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).
-;   out: DE = absolute logical sector number; trashes AF, BC, HL
-rrnd_sector:
-                ld      a, (FAT_CLUSSEC)
-                dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
-                ld      hl, (FAT_CURCLUS)
-                jp      clus_sec            ; DE = the absolute sector
+; med_c -- C := the media ID in the selected drive's DPB when C gives none (below $F8). Clobbers AF.
+med_c:
+                ld      a, c
+                cp      $F8
+                ret     nc
+                push    de
+                ld      e, DPB_MEDIA
+                call    dpb_w
+                ld      c, e
+                pop     de
+                ret
+; fcb_ixn's second half (disk/runtime.asm).
+fcb_drv:
+                call    drv_ff
+                jp      fcb_go
 ; dskio_phy -- the $4010 DSKIO entry, and H.PHYD's through it: dskio_ext, then the registers the CF-3300's DSKIO
 ; leaves (the VG-8020's NMS 1200 the same but C $32 on a good transfer). DE = the entry A / F; a good transfer A 0,
 ; F $42, B 0, C $3C; a failure C 0, B the sectors not transferred, and F (and for a write past the disk B) by the

@@ -190,12 +190,12 @@ dirscan_match:
                 jr      nz, dirscan_match
                 call    dsm_last            ; a real entry matched: the search stopped there (DLOC steps 4, 5);
                 jr      dsm_found           ; sf_dev's made-up device entry does not pass here
-; ms_close -- the file at PTRFIL closed: its block's mode := 0, PTRFIL := 0. Out A = 0, HL = 0.
-ms_close:
-                ld      hl,(PTRFIL)
-                xor     a
-                ld      (hl),a
-                ld      h,a
-                ld      l,a
-                ld      (PTRFIL),hl
+; ed_at -- HL := ED_LINE + B.
+ed_at:
+                ld      a, b
+                add     a, low ED_LINE
+                ld      l, a
+                adc     a, high ED_LINE
+                sub     l
+                ld      h, a
                 ret

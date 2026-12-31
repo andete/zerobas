@@ -588,7 +588,7 @@ ffds_haveclus:
 ; Evidence: evidence/AE_rowrite.out.
 fmk_dir:
                 call    ff_free
-                call    nc, img_flush       ; something freed: the FAT out first
+                call    nc, img_fl2         ; something freed: the FAT out first
                 ld      a, (DIR_FREE)       ; the slot ff_free's walk found (the file's own, or the first free
                 ld      l, a                ; one, ff_slot): no second walk, as both references
                 inc     a

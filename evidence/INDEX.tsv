@@ -3416,6 +3416,8 @@ evidence/guardattr_var.out	82817646abc5				unknown
 evidence/handoverline_probe.out	a5ba41222865	evidence/handoverline_probe.py	--record		stated	file
 evidence/handoverline_probe.py	a5ba41222865				n/a	
 evidence/header_cell.out	c58ffa975b90				unknown	
+evidence/heldsector_probe.out		evidence/heldsector_probe.py	--record		stated	file
+evidence/heldsector_probe.py					n/a	
 evidence/herro2_run.out	81097b93629b				unknown	
 evidence/herro3_after.out	25ad7b3b545a				unknown	
 evidence/herro3_run.out	2ff2b42660ed				unknown	

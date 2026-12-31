@@ -3192,10 +3192,11 @@ fardrive-acceptance: machines
 .PHONY: laterdrive-acceptance
 laterdrive-acceptance: machines
 	python3 probes/disk/laterdrive_acceptance.py
-# --- twodrives-acceptance: the disk ROM with two real drives and with one, and its driver's cells, against the recorded FS-5500F2, FS-5500F1 and CF-3300 ---
+# --- twodrives-acceptance: the disk ROM with two real drives and with one, its driver's cells, and a write error on the drive not in use, against the recorded FS-5500F2, FS-5500F1, NMS 8255 and CF-3300 ---
 .PHONY: twodrives-acceptance
 twodrives-acceptance: machines
 	python3 probes/disk/twodrives_acceptance.py
+	python3 evidence/heldsector_probe.py --check
 # --- pad-acceptance: GTPAD with a scripted pen in an openMSX replay: no window, no mouse ---
 pad-acceptance: machines
 	python3 probes/bios/pad_replay.py

@@ -551,7 +551,7 @@ bnr_out:
 ; DSKIO / DSKCHG entries. One physical drive, two logical ones. Addressing the one the drive does not hold prints,
 ; after a CR LF even at a line's start, "Insert diskette for drive B:" / "and strike a key when ready", waits for a
 ; key typed after it (no echo, consumed), prints CR LF and carries on; the same drive again is silent, as the CF-3300. DSK_CURDRV
-; is the drive held now. A swap writes the held sector and a dirty FAT image first and drops the image (cur_set).
+; is the drive held now. A swap writes a dirty FAT image first and drops the image (cur_set).
 ; Text and key go through the console bodies, which page the BIOS in themselves.
 ;   in   A = a drive code (0 the default, 1 A:, 2 B:; bit 7 ignored, attr_hl). The default is $F247 + 1:
 ;        A: under BASIC unless a $F37D SELDSK moved it. Past B: nothing happens.
@@ -565,6 +565,7 @@ dsel_bdos:
                 inc     a
 dsb_named:
                 dec     a
+dsel_a:                                     ; in: A = the drive, 0 = A:
                 cp      2
                 jr      c, dsb_ok
                 ld      hl, DRVCNT
@@ -580,13 +581,14 @@ dsb_ok:
                 call    z, dsl_bcheck
                 ld      a, e
                 ; the old diskette's writes first; keeps A
-; cur_set -- a swap's first act: the held sector and a dirty FAT image written while the old diskette is still
-; the drive's (img_inval), the image dropped (the other disk's FAT is not the image's), then DSK_CURDRV := A.
+; cur_set -- a swap's first act: a dirty FAT image written while the old diskette is still the drive's (img_drop),
+; the image dropped (the other disk's FAT is not the image's), then DSK_CURDRV := A.
 ; The CF-3300 writes the cell after its writes: a two-disk COPY whose pass ends mid-sector keeps that sector
-; on the destination's diskette (evidence/AE_copyab2_twodisks.out). In: HL = DSK_CURDRV. Keeps A, HL.
+; on the destination's diskette (evidence/AE_copyab2_twodisks.out). The data buffer's held sector stays, with its drive
+; (DBUF_DRV): it goes out when the buffer is needed or its file is closed, and that call has the error, as on two
+; references with two drives (evidence/heldsector_probe.out). In: HL = DSK_CURDRV. Keeps A, HL.
                 push    af
-                call    img_inval           ; (A, F only)
-                call    dbt_clr             ; the data buffer's sector is the other drive's: the tag names no drive
+                call    img_drop            ; (A, F only)
                 pop     af
                 ld      e, a
                 or      (hl)                ; C: or D: selected, now or before: they and B: share one image

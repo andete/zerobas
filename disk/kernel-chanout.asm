@@ -270,19 +270,20 @@ msn_app:
 ms_chn:
                 ex      de,hl
                 ld      hl,(FILTAB)
-                ld      b,0
+                ld      b,$FF
 msr_lp:
+                inc     b
                 ld      a,(hl)
                 inc     hl
                 cp      e
                 ld      a,(hl)
                 inc     hl
-                jr      nz,msr_nx
+                jr      nz,msr_lp
                 cp      d
-                jp      z,msr_have
-msr_nx:
-                inc     b
-                jr      msr_lp
+                jr      nz,msr_lp
+                ld      a,b
+                or      a
+                ret
 ; msn_fopen -- FOPEN of the row's FCB, as the CF-3300's Disk BASIC opens an existing file (a device name is
 ; answered without the disk); then the record size 1 (FOPEN clears +14 and puts its record count in +15).
 ; Out: Z = opened, NZ = no such file. IX = the row.

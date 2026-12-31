@@ -113,8 +113,7 @@ mb_5e10:
 ; Evidence: evidence/basent_autoexec.out, evidence/bootdate_run.out.
 basent_body:
                 di
-                call    dbuf_drop           ; the text goes over the held sector
-                call    dbt_clr             ; and over the sector the tag names (RDBLK's and SEQREAD's cache)
+                call    dbuf_lose           ; the text goes over the held sector, and over the one the tag names
                 ld      hl, BASENT_REQ
                 ld      a, (hl)
                 ld      (hl), 'B'
@@ -150,11 +149,15 @@ bb_leave:
                 ld      sp, (STKTOP)
                 ei
                 jp      hr_again            ; H.RUNC's part once more: no INIT runs, and every hook stays
-; dw_dev -- A := the device of the FCB IX: CON 0 (its +24 $FF, or $BF after its read's ^Z), PRN $3C, LST $3D; Z = CON.
-dw_dev:
-                ld      a, (ix+24)
-                inc     a
-                and     $3F
+; dbuf_drop -- forget the held sector unwritten (BASENT's text overwrites FAT_DBUF; the
+; unclosed file's last sector is lost there, as ruled). HL kept.
+; dbuf_out -- the held sector written, and forgotten when that fails too: the disk may be another one from here on.
+dbuf_out:
+                call    dbuf_flush
+                ret     nc
+dbuf_drop:
+                xor     a
+                ld      (DBUF_HELD), a
                 ret
 ; str_at -- HL := the word behind the byte at HL: a string descriptor's address. Clobbers A.
 str_at:
