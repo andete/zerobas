@@ -340,13 +340,6 @@ wrblk_read_or_extend_sector:
 wroe_need_extend:
                 call    wroe_ext            ; HL = new cluster, claimed + linked in the image
                 ret     c                   ; Cy = 1 full / I/O (the FAT image is written back in rrnd_finish)
-                ld      de, (WRBLK_PREVCLUS)
-                ld      a, d
-                or      e
-                jr      nz, wroe_have_new
-                call    set_hl_first        ; the file's first cluster (it was empty)
-wroe_have_new:
-                call    fat_open_at         ; FAT_CURCLUS := HL, FAT_CLUSSEC := 0
 wroe_have_valid:
                 ; The sector is computed and read by the shared body (basic/fat-prim-body.inc frs_sector: firstData + (cluster-2) *
                 ; secPerClus + clussec; SECTOR_BUF and FAT_DBUF are one address in the disk build,
@@ -510,7 +503,20 @@ rrnd_finish:                                ; shared tail: dispatcher-flag rule,
                 ret
 ; wz_out is in disk/kernel-basent.asm.
 
-; fren_wild: BDOS $17 FREN. Contract: disk/docs/bdos/FREN.md (oracle). Entries match through name_cmp, volume
+; ent_ix -- Z: the directory entry at HL has the name of the FCB at IX, and an attribute the call sees (attr_hl). HL and IX kept.
+; Clobbers AF, BC, DE.
+ent_ix:
+                push    hl
+                push    ix
+                pop     hl
+                inc     hl
+                call    name_set
+                pop     hl
+                push    hl
+                call    nc_ptr
+                pop     hl
+                ret
+; fren_wild: BDOS $17 FREN. Contract: disk/docs/bdos/FREN.md (oracle). Entries match through nc_ptr, volume
 ; labels and directories skipped; an I/O error answers 2. One pass by entry index (fr_entry), so a renamed entry that still matches is not
 ; visited again. The new name is built where the search for it reads it, SRCH_NAME. Any entry of that name is in the way, a hidden or
 ; system one, a directory and the volume label too, whatever the FCB's drive byte says: that search runs with DK_FCB_DRV bit 7 set.
@@ -531,12 +537,7 @@ fw_lp:
                 jp      z, fw_end           ; the end mark
                 cp      $E5
                 jr      z, fw_next          ; deleted
-                push    ix
-                pop     de
-                inc     de                  ; DE = the old pattern
-                push    hl
-                call    name_cmp            ; the name, then the attribute (attr_hl)
-                pop     hl                  ; the entry
+                call    ent_ix              ; the old pattern
                 jr      nz, fw_next
                 ld      de, SRCH_NAME
                 push    ix
@@ -553,6 +554,7 @@ fw_q1:
                 inc     ix
                 djnz    fw_q
                 pop     ix
+                call    name_e5s
                 ld      a, $80
                 ld      (DK_FCB_DRV), a     ; entries of every kind
                 call    ff_built            ; Cy = 0: the built name exists

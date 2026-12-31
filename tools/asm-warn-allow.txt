@@ -7,6 +7,7 @@
 disk basic/fat-prim-body.inc unused attr_hl
 disk basic/fat-prim-body.inc unused dc_result
 disk basic/fat-prim-body.inc unused img_load
+disk basic/fat-prim-body.inc unused name_cmp
 disk driver.asm unused fdc_di_save
 disk driver.asm unused fdc_restore
 disk driver.asm unused fdc_wait_ready

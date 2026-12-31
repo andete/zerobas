@@ -595,13 +595,6 @@ basent_pending:
                 ret     z
                 cp      high DOS_TRY
                 ret
-ml_feb:
-                ld      a, c
-                and     3
-                ld      a, 28
-                ret     nz
-                inc     a                   ; a leap year
-                ret
 ; spc_div -- HL = a sector's index in the file -> HL = its cluster's index in the
 ; chain (sectors per cluster is a power of two). Out A = 0, Cy = 1.
 spc_div:

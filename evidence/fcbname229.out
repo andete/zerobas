@@ -1,0 +1,362 @@
+# command: python3 probes/lib/basrun.py --limit 300 evidence/fcbname229.bas refs; the same with ours
+== Philips_VG_8020+Sony_HBD-F1
+printer:
+  name E5
+    make: 0  fcb E5 41
+    close: 0  fcb E5 41
+    open: 0  fcb E5 41
+    search: 0  fcb E5 41
+      dta E5 41
+    size: 255  fcb E5 41
+    search ?: 255  fcb 3F 41
+    make: 0  fcb 5A E5
+    close: 0  fcb 5A E5
+    search: 0  fcb 5A E5
+      dta 5A E5
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 0  fcb 5A 5A
+    new: E5 42
+    search: 0  fcb E5 42
+      dta E5 42
+    rename from: 255  fcb E5 42
+    search: 255  fcb 59 59
+    remove all: 255  fcb E5 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 255  fcb 59 59
+  name 5
+    make: 255  fcb 5 41
+    close: 255  fcb 5 41
+    open: 255  fcb 5 41
+    search: 255  fcb 5 41
+    size: 255  fcb 5 41
+    search ?: 255  fcb 3F 41
+    make: 255  fcb 5A 5
+    close: 255  fcb 5A 5
+    search: 255  fcb 5A 5
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 255  fcb 5A 5A
+    new: 5 42
+    search: 255  fcb 5 42
+    rename from: 255  fcb 5 42
+    search: 255  fcb 59 59
+    remove all: 255  fcb 5 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 255  fcb 59 59
+  name 81
+    make: 0  fcb 81 41
+    close: 0  fcb 81 41
+    open: 0  fcb 81 41
+    search: 0  fcb 81 41
+      dta 9A 41
+    size: 0  fcb 81 41
+    search ?: 0  fcb 3F 41
+      dta 9A 41
+    make: 0  fcb 5A 81
+    close: 0  fcb 5A 81
+    search: 0  fcb 5A 81
+      dta 5A 9A
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 0  fcb 5A 5A
+    new: 81 42
+    search: 0  fcb 81 42
+      dta 9A 42
+    rename from: 0  fcb 81 42
+    search: 0  fcb 59 59
+      dta 59 59
+    remove all: 0  fcb 81 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 0  fcb 59 59
+== National_CF-3300 Panasonic_FS-A1WSX Panasonic_FS-A1GT
+printer:
+  name E5
+    make: 0  fcb E5 41
+    close: 0  fcb E5 41
+    open: 0  fcb E5 41
+    search: 0  fcb E5 41
+      dta E5 41
+    size: 255  fcb E5 41
+    search ?: 255  fcb 3F 41
+    make: 0  fcb 5A E5
+    close: 0  fcb 5A E5
+    search: 0  fcb 5A E5
+      dta 5A E5
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 0  fcb 5A 5A
+    new: E5 42
+    search: 0  fcb E5 42
+      dta E5 42
+    rename from: 255  fcb E5 42
+    search: 255  fcb 59 59
+    remove all: 0  fcb E5 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 255  fcb 59 59
+  name 5
+    make: 255  fcb 5 41
+    close: 255  fcb 5 41
+    open: 255  fcb 5 41
+    search: 255  fcb 5 41
+    size: 255  fcb 5 41
+    search ?: 255  fcb 3F 41
+    make: 255  fcb 5A 5
+    close: 255  fcb 5A 5
+    search: 255  fcb 5A 5
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 255  fcb 5A 5A
+    new: 5 42
+    search: 255  fcb 5 42
+    rename from: 255  fcb 5 42
+    search: 255  fcb 59 59
+    remove all: 255  fcb 5 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 255  fcb 59 59
+  name 81
+    make: 0  fcb 81 41
+    close: 0  fcb 81 41
+    open: 0  fcb 81 41
+    search: 0  fcb 81 41
+      dta 81 41
+    size: 0  fcb 81 41
+    search ?: 0  fcb 3F 41
+      dta 81 41
+    make: 0  fcb 5A 81
+    close: 0  fcb 5A 81
+    search: 0  fcb 5A 81
+      dta 5A 81
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 0  fcb 5A 5A
+    new: 81 42
+    search: 0  fcb 81 42
+      dta 81 42
+    rename from: 0  fcb 81 42
+    search: 0  fcb 59 59
+      dta 59 59
+    remove all: 0  fcb 81 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 0  fcb 59 59
+== Philips_NMS_8250
+printer:
+  name E5
+    make: 0  fcb E5 41
+    close: 0  fcb E5 41
+    open: 0  fcb E5 41
+    search: 0  fcb E5 41
+      dta E5 41
+    size: 255  fcb E5 41
+    search ?: 255  fcb 3F 41
+    make: 0  fcb 5A E5
+    close: 0  fcb 5A E5
+    search: 0  fcb 5A E5
+      dta 5A E5
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 0  fcb 5A 5A
+    new: E5 42
+    search: 0  fcb E5 42
+      dta E5 42
+    rename from: 255  fcb E5 42
+    search: 255  fcb 59 59
+    remove all: 0  fcb E5 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 255  fcb 59 59
+  name 5
+    make: 255  fcb 5 41
+    close: 255  fcb 5 41
+    open: 255  fcb 5 41
+    search: 255  fcb 5 41
+    size: 255  fcb 5 41
+    search ?: 255  fcb 3F 41
+    make: 255  fcb 5A 5
+    close: 255  fcb 5A 5
+    search: 255  fcb 5A 5
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 255  fcb 5A 5A
+    new: 5 42
+    search: 255  fcb 5 42
+    rename from: 255  fcb 5 42
+    search: 255  fcb 59 59
+    remove all: 255  fcb 5 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 255  fcb 59 59
+  name 81
+    make: 0  fcb 81 41
+    close: 0  fcb 81 41
+    open: 0  fcb 81 41
+    search: 0  fcb 81 41
+      dta 9A 41
+    size: 0  fcb 81 41
+    search ?: 0  fcb 3F 41
+      dta 9A 41
+    make: 0  fcb 5A 81
+    close: 0  fcb 5A 81
+    search: 0  fcb 5A 81
+      dta 5A 9A
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 0  fcb 5A 5A
+    new: 81 42
+    search: 0  fcb 81 42
+      dta 9A 42
+    rename from: 0  fcb 81 42
+    search: 0  fcb 59 59
+      dta 59 59
+    remove all: 0  fcb 81 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 0  fcb 59 59
+== Sony_HB-F700P
+printer:
+  name E5
+    make: 0  fcb E5 41
+    close: 0  fcb E5 41
+    open: 0  fcb E5 41
+    search: 0  fcb E5 41
+      dta E5 41
+    size: 0  fcb E5 41
+    search ?: 0  fcb 3F 41
+      dta E5 41
+    make: 0  fcb 5A E5
+    close: 0  fcb 5A E5
+    search: 0  fcb 5A E5
+      dta 5A E5
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 0  fcb 5A 5A
+    new: E5 42
+    search: 0  fcb E5 42
+      dta E5 42
+    rename from: 0  fcb E5 42
+    search: 0  fcb 59 59
+      dta 59 59
+    remove all: 0  fcb E5 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 0  fcb 59 59
+  name 5
+    make: 255  fcb 5 41
+    close: 255  fcb 5 41
+    open: 255  fcb 5 41
+    search: 255  fcb 5 41
+    size: 255  fcb 5 41
+    search ?: 255  fcb 3F 41
+    make: 255  fcb 5A 5
+    close: 255  fcb 5A 5
+    search: 255  fcb 5A 5
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 255  fcb 5A 5A
+    new: 5 42
+    search: 255  fcb 5 42
+    rename from: 255  fcb 5 42
+    search: 255  fcb 59 59
+    remove all: 255  fcb 5 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 255  fcb 59 59
+  name 81
+    make: 0  fcb 81 41
+    close: 0  fcb 81 41
+    open: 0  fcb 81 41
+    search: 0  fcb 81 41
+      dta 9A 41
+    size: 0  fcb 81 41
+    search ?: 0  fcb 3F 41
+      dta 9A 41
+    make: 0  fcb 5A 81
+    close: 0  fcb 5A 81
+    search: 0  fcb 5A 81
+      dta 5A 9A
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 0  fcb 5A 5A
+    new: 81 42
+    search: 0  fcb 81 42
+      dta 9A 42
+    rename from: 0  fcb 81 42
+    search: 0  fcb 59 59
+      dta 59 59
+    remove all: 0  fcb 81 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 0  fcb 59 59
+4 DIFFERENT answers
+== zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+printer:
+  name E5
+    make: 0  fcb E5 41
+    close: 0  fcb E5 41
+    open: 0  fcb E5 41
+    search: 0  fcb E5 41
+      dta E5 41
+    size: 0  fcb E5 41
+    search ?: 0  fcb 3F 41
+      dta E5 41
+    make: 0  fcb 5A E5
+    close: 0  fcb 5A E5
+    search: 0  fcb 5A E5
+      dta 5A E5
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 0  fcb 5A 5A
+    new: E5 42
+    search: 0  fcb E5 42
+      dta E5 42
+    rename from: 0  fcb E5 42
+    search: 0  fcb 59 59
+      dta 59 59
+    remove all: 0  fcb E5 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 0  fcb 59 59
+  name 5
+    make: 0  fcb 5 41
+    close: 0  fcb 5 41
+    open: 0  fcb 5 41
+    search: 0  fcb 5 41
+      dta E5 41
+    size: 0  fcb 5 41
+    search ?: 0  fcb 3F 41
+      dta E5 41
+    make: 0  fcb 5A 5
+    close: 0  fcb 5A 5
+    search: 0  fcb 5A 5
+      dta 5A 5
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 0  fcb 5A 5A
+    new: 5 42
+    search: 0  fcb 5 42
+      dta E5 42
+    rename from: 0  fcb 5 42
+    search: 0  fcb 59 59
+      dta 59 59
+    remove all: 0  fcb 5 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 0  fcb 59 59
+  name 81
+    make: 0  fcb 81 41
+    close: 0  fcb 81 41
+    open: 0  fcb 81 41
+    search: 0  fcb 81 41
+      dta 81 41
+    size: 0  fcb 81 41
+    search ?: 0  fcb 3F 41
+      dta 81 41
+    make: 0  fcb 5A 81
+    close: 0  fcb 5A 81
+    search: 0  fcb 5A 81
+      dta 5A 81
+    make: 0  fcb 5A 5A
+    close: 0  fcb 5A 5A
+    rename to: 0  fcb 5A 5A
+    new: 81 42
+    search: 0  fcb 81 42
+      dta 81 42
+    rename from: 0  fcb 81 42
+    search: 0  fcb 59 59
+      dta 59 59
+    remove all: 0  fcb 81 3F
+    remove all: 0  fcb 5A 3F
+    remove all: 0  fcb 59 59
+SAME on all

@@ -362,9 +362,7 @@ fdc_xfer:
                 ld      b, a
                 ld      a, c
                 ld      (FDC_SECTOR), a     ; C = the sector
-                ld      a, (ix+DF_IFF)
-                and     1                   ; no re-issue yet
-                ld      (ix+DF_IFF), a
+                res     1, (ix+DF_IFF)      ; no re-issue yet
                 ld      a, b
 fx_issue:
                 ld      (FDC_STATUS), a     ; the command
@@ -455,7 +453,7 @@ fwd_nowin:
                 ld      a, 8            ; record not found
                 bit     4, b            ; ST_RNF
                 jr      nz, fwn_e
-                ld      a, 4            ; CRC / data error
+                rrca                    ; 4: CRC / data error
                 bit     3, b            ; ST_CRC
                 jr      nz, fwn_e
                 ld      a, 12           ; lost data / other
@@ -869,10 +867,8 @@ nmf_star:
 msn_nowild:
                 call    f83_done
                 jr      c, fbf_bad
-                ld      hl, DISK_FCB_NAME
-                ld      bc, 11
-                ld      a, '?'
-                cpir
+                ld      hl, DISK_FCB_NAME - 1
+                call    has_q
                 jr      z, fbf_bad
                 ret
 ; drv_pfx -- HL at "X:": Z, A = the drive (1 on, or 0 for `@:`, the default drive), HL past it; "::" raises 56, one past the last
@@ -898,6 +894,13 @@ drv_pfx:
                 inc     hl
                 inc     hl
                 cp      a
+                ret
+; has_q -- Z: there is a `?` in the eleven characters behind HL. Clobbers AF, BC, HL.
+has_q:
+                inc     hl
+                ld      bc, 11
+                ld      a, '?'
+                cpir
                 ret
 ; ms_dget -- H.DGET, GET / PUT. Contract: disk/docs/hooks/H.DGET.md. The verb, bit 7 of slot 2 (set for PUT), is
 ; kept on the stack until the transfer. `,n` is read with FRMEVL, then rnd_parse's domain; none is the next record, LOC + 1; record 0

@@ -603,6 +603,27 @@ bios_in:
                 pop     bc
                 pop     de
                 ret
+; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
+dsm_last:
+                ld      a, (BDOS_SRCHIDX)
+                ld      (DIR_LAST), a
+                ret
+; bin_len -- HL := HL - DE + 1, the length of DE..HL. A = the letter, `R`, `S` or 0. Out: Cy = the end is below
+; the start, NZ = `S` (video memory), its bit 0.
+bin_len:
+                and     1
+                sbc     hl,de               ; (Cy = 0 from the and)
+                inc     hl
+                bit     0,a
+                ret
+; ml_feb -- month_len's February (disk/driver.asm): A = its days in year C.
+ml_feb:
+                ld      a, c
+                and     3
+                ld      a, 28
+                ret     nz
+                inc     a                   ; a leap year
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

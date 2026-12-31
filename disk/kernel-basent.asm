@@ -35,9 +35,22 @@ dnb:
 dnb_ok:
                 or      a                   ; Cy = 0
                 ret
-; name_set -- SRCH_NAME := the 11 bytes at HL. Clobbers BC, DE, HL.
+; name_set -- SRCH_NAME := the 11 bytes at HL as the directory has them: 229 marks a deleted entry there, so a name that begins
+; with it is stored with 5, as on the originals. Clobbers AF, BC, DE, HL. name_e5s: the same for the name in SRCH_NAME.
+; name_e5 -- (HL) = A: 229 becomes 5 and 5 becomes 229; another byte stays. Keeps BC, DE, HL.
+; Evidence: evidence/fcbname229.out.
 name_set:
                 ld      de, SRCH_NAME
+                call    ldir_11
+name_e5s:
+                ld      hl, SRCH_NAME
+                ld      a, $E5
+name_e5:
+                cp      (hl)
+                ret     nz
+                xor     $E0
+                ld      (hl), a
+                ret
 ; ldir_11 -- LDIR of 11 bytes.
 ldir_11:
                 ld      bc,11
@@ -65,14 +78,6 @@ rdrnd_body:
                 jp      wrrnd_ok            ; CR, EX and the cluster fields, as WRRND / WRZER
 
 ; (The record writes' failure, disk/kernel-chanout.asm.)
-; bin_len -- HL := HL - DE + 1, the length of DE..HL. A = the letter, `R`, `S` or 0. Out: Cy = the end is below
-; the start, NZ = `S` (video memory), its bit 0.
-bin_len:
-                and     1
-                sbc     hl,de               ; (Cy = 0 from the and)
-                inc     hl
-                bit     0,a
-                ret
 ; ft_blk -- HL = file A's block, from BASIC's FILTAB list (dbk_have, ms_blk, hkk_open_check). Clobbers A, DE.
 ft_blk:
                 add     a, a

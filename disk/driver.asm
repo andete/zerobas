@@ -287,16 +287,18 @@ dsl_text_nl     equ     disk_crlf
 ; Evidence: evidence/fdclog7_1108.out.
 wroe_ext:
                 ld      hl, (WRBLK_PREVCLUS) ; from the chain's last cluster
-; alloc_link -- a new cluster after HL (0: none, the file's first), linked from HL in the image.
+; alloc_link -- a new cluster after HL (0: none, the file's first), linked from HL in the image; a first one goes into the
+; FCB (IX). The iterator stands at its first sector then.
 ; Out HL = the new cluster, Cy = disk full / drive B's write failed.
 alloc_link:
                 push    hl
                 call    fat_alloc_cluster   ; HL = the new cluster, its EOC in the image
                 pop     de
                 ret     c
+                call    fat_open_at         ; FAT_CURCLUS := HL, FAT_CLUSSEC := 0
                 ld      a, d
                 or      e
-                ret     z                   ; the file's first cluster: nothing to link (Cy = 0)
+                jp      z, set_hl_first     ; the file's first cluster: nothing to link (Cy = 0)
                 push    hl
                 ex      de, hl              ; HL = the previous cluster, DE = the new one
 wroe_link:                                  ; (fac_claim's tail too)
@@ -404,12 +406,6 @@ month_len:
                 adc     a, 0                ; bit 0 set for those
                 or      30                  ; 30 or 31
                 ret
-; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
-dsm_last:
-                ld      a, (BDOS_SRCHIDX)
-                ld      (DIR_LAST), a
-                ret
-                                            ; was before (disk/kernel-date.asm)
 ; ff_ix -- fat_find on the 8.3 name at IX+1 (an FCB, or its copy).
 ff_ix:
                 push    ix
@@ -709,6 +705,11 @@ bdos_close:
                 ld      a, (ix+24)
                 and     $C0                 ; Cy = 0
                 jr      nz, cr_end          ; not written, or a device
+                ld      h, d
+                ld      l, e
+                call    has_q               ; a `?` in the name fits no entry. Evidence: probes/basic/answers/closewild.out
+                scf
+                jr      z, cr_end
                 call    dbuf_flush
                 call    mnt_if              ; a mount if one is due
                 jr      c, cr_end
@@ -718,21 +719,14 @@ bdos_close:
                 pop     hl
                 jr      c, cr_end
                 call    fre_mbuf            ; HL = the entry
-                push    ix
-                pop     de
-                ld      b, 11
-ccd_lp:
-                inc     de
-                ld      a, (de)
-                call    toupper
-                cp      (hl)
-                inc     hl
+                call    ent_ix              ; (disk/kernel-wrblk.asm)
                 scf
                 jr      nz, cr_end          ; another name: not this file's entry
-                djnz    ccd_lp
-                ld      bc, 11
+                ld      bc, 22
                 add     hl, bc
-                ex      de, hl              ; DE = the entry + 22, HL = the FCB + 11
+                ex      de, hl              ; DE = the entry + 22
+                push    ix
+                pop     hl
                 add     hl, bc              ; the FCB + 22
                 call    ldi2                ; the time
                 ld      bc, -4
@@ -842,12 +836,10 @@ bdos_create_body:                       ; [bdos_create, bdos_create_failpop) —
                 pop     hl              ; HL = FCB (pop leaves the flags alone)
                 jr      c, bsw_err      ; A = $FF
                 call    fcb_clear_tail  ; FCB +16..31 := 0 (HL kept)
-                inc     hl              ; HL = FCB+1 = 8.3 name
                 push    hl
-                ld      bc, 11
-                ld      a, '?'
-                cpir
+                call    has_q
                 pop     hl
+                inc     hl              ; HL = FCB+1 = 8.3 name
                 jr      z, bsw_err      ; no file is made with a `?` in its name. Evidence: probes/basic/answers/fcbnames.out
                 call    fmk_dir         ; free an old file's chain, find/make a dir slot, write the entry
                 jr      c, bsw_err                  ; A = $FF

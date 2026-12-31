@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (63)
+## Open (62)
 
 ### TIER 1 (1)
 
@@ -26,12 +26,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (7)
+### TIER 5 (6)
 
 - [ ] **D-SLOT0MSX1 — MSX1: RDSLT and WRSLT into page 0 of another subslot of slot 0 hang** -> [D-SLOT0MSX1](todo/open/D-SLOT0MSX1.md) <!-- item:open/D-SLOT0MSX1 -->
 - [ ] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
 - [ ] **D-DOS2CTRLRAM — With MSX-DOS 2, CTRL held at the start gives 21 bytes more on the originals, none on ours** -> [D-DOS2CTRLRAM](todo/open/D-DOS2CTRLRAM.md) <!-- item:open/D-DOS2CTRLRAM -->
-- [ ] **D-NAME229 — A file whose name begins with character 229 (な) is lost as soon as it is closed** -> [D-NAME229](todo/open/D-NAME229.md) <!-- item:open/D-NAME229 -->
 - [ ] **D-NAMECAPS — European disk ROMs make capitals of accented letters in file names; ours keeps them** -> [D-NAMECAPS](todo/open/D-NAMECAPS.md) <!-- item:open/D-NAMECAPS -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
@@ -98,8 +97,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (537)
+## Done (538)
 
+- [x] **D-NAME229 — A file whose name begins with character 229 (な) is lost as soon as it is closed** -> [D-NAME229](todo/done/D-NAME229.md) <!-- item:done/D-NAME229 -->
 - [x] **The NMS 1200 disk ROM beeps at boot (R0 = $55 at a cartridge's INIT); zerobas's does not** -> [X-THE-NMS-1200-DISK-ROM-BEEPS](todo/done/X-THE-NMS-1200-DISK-ROM-BEEPS.md) <!-- item:done/X-THE-NMS-1200-DISK-ROM-BEEPS -->
 - [x] **D-DATEORDER — The date question at start-up is always month-day-year, whatever the machine's country** -> [D-DATEORDER](todo/done/D-DATEORDER.md) <!-- item:done/D-DATEORDER -->
 - [x] **A BASIC output file and $F37D RDRND / WRRND in one program** -> [X-A-BASIC-OUTPUT-FILE-AND-F37D](todo/done/X-A-BASIC-OUTPUT-FILE-AND-F37D.md) <!-- item:done/X-A-BASIC-OUTPUT-FILE-AND-F37D -->

@@ -88,6 +88,13 @@ high byte of the extent, so it must be 0 for them: a program that used the block
 own clears it first. The random
 record number at +33 counts across the whole file instead, so most programs leave +12 at 0 and use that.
 
+## A name that begins with character 229
+
+229 (`$E5`; な on a Japanese machine) in the first byte of a directory entry marks a deleted file. A file whose name begins with it
+therefore has 5 there on the disk. The FCB and the DTA hold 229: the disk ROM changes the one into the other. On the HB-F700P and
+on ours every file call finds such a file by its name. The HBD-F1, the CF-3300, the NMS 8250, the FS-A1WSX and the FS-A1GT write it in the
+same way, but can take another file for it when they look for it again ([measured](../../../evidence/fcbname229.out)).
+
 ## The DTA
 
 The **Disk Transfer Address** is the memory a call reads from or writes into: a record for the record

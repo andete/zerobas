@@ -33,31 +33,19 @@ printer:
   killed
 3 DIFFERENT answers
 == zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
-  AUTOEXEC.BAS PROGRAM .BAS MIDσ
-  OTHER
+  AUTOEXEC.BAS PROGRAM .BAS σB
+  MIDσ         OTHER
 printer:
-  error 53  30 
-  error 59  30 
-  read:
-  error 53  40 
+  read:first
   named
-  error 53  45 
-  error 59  45 
-  read:
-  error 53  60 
+  read:again
   killed
 == zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
-  AUTOEXEC.BAS PROGRAM .BAS MIDな
-  OTHER
+  AUTOEXEC.BAS PROGRAM .BAS なB
+  MIDな         OTHER
 printer:
-  error 53  30 
-  error 59  30 
-  read:
-  error 53  40 
+  read:first
   named
-  error 53  45 
-  error 59  45 
-  read:
-  error 53  60 
+  read:again
   killed
 2 DIFFERENT answers

@@ -31,7 +31,8 @@ that a program could see are listed first.
   BIOS until the call comes back, so a sector read into page 0 is lost. Five other reference machines hang (evidence/page0basic_probe.py).
 - **Accented letters in a file name:** a European disk ROM makes a capital of them, sometimes without the accent (é becomes E); ours keeps the letter, as the Japanese disk ROMs do. A file saved
   under such a name on a European machine is found on ours when you type the name as `FILES` shows it.
-- **A file name that begins with character 229** (な on a Japanese machine): the originals keep the file, ours loses it, as that character marks a deleted file on the disk.
+- **A control character (1 to 31) in an FCB's name:** the originals answer $FF, ours makes and finds the file
+  ([measured](../../../evidence/fcbname229.out), the part "name 5"). BASIC refuses such a name on both.
 
 ## Per entry
 

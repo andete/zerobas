@@ -618,13 +618,6 @@ ffds_alloc:
                 ; last cluster (0: a new file), on both ways here.
                 call    alloc_link          ; HL = the new cluster, linked from FAT_CURCLUS's
                 ret     c                   ; disk full / I/O
-                ld      de, (FAT_CURCLUS)   ; (fat_alloc_cluster does not write it)
-                ld      a, d
-                or      e
-                jr      nz, ffds_setclus
-                call    set_hl_first        ; the file's first cluster, in its FCB (IX)
-ffds_setclus:
-                call    fat_open_at         ; start at sector 0 of the new cluster
 ffds_haveclus:
                 ; absolute sector = firstData + (cluster-2)*secPerClus + WRSECIDX: clus_sec
                 ; (disk/kernel.asm)
@@ -666,10 +659,7 @@ fmk_dir:
                 ; first cluster, size), then stamp the date: one loop of 21 with A = 0
                 xor     a
                 ld      b, 21               ; +11..+31 is 21 bytes
-fdcr_zero:
-                ld      (de), a
-                inc     de
-                djnz    fdcr_zero
+                call    fca_lp
                 pop     hl                  ; HL = the slot
                 call    dir_stamp_date      ; +22..25 := the time and date
                 ; write the dir sector back.

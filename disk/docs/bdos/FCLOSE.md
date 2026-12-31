@@ -58,6 +58,9 @@ FCLOSE answers 0 in every case measured but a wrong drive and a file that is not
 
 **Kernel entry:** $456F, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
+A name with a `?` in it closes no written file: the answer is $FF and the entry stays as it was, also after an FOPEN that found a
+file with that name ([measured on six machines](../../../probes/basic/answers/closewild.out)).
+
 ## Differences from the reference
 
 The flags other than the carry (zero, sign, parity) differ after FCLOSE. Nothing known reads them.

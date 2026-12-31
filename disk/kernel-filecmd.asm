@@ -98,15 +98,7 @@ nm_swap:
                 push    hl
                 ld      hl,DISK_FCB_NAME-1
                 ld      b,12
-nms_lp:
-                ld      a,(de)
-                ld      c,(hl)
-                ld      (hl),a
-                ld      a,c
-                ld      (de),a
-                inc     hl
-                inc     de
-                djnz    nms_lp
+                call    gx_lp               ; (disk/driver.asm)
                 pop     hl
                 ret
 af_name:        db      "AUTOEXECBAS"

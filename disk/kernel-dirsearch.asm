@@ -54,16 +54,13 @@ sf_dev:
                 xor     a
                 ld      (BDOS_SRCHIDX), a
                 call    fill                ; the entry := 32 zeros
-                ld      hl, FAT_MBUF + 3
+                ld      de, FAT_MBUF + 3
                 ld      b, 8
-sfd_sp:
-                ld      (hl), ' '
-                inc     hl
-                djnz    sfd_sp              ; +3..10 blanks; HL = +11
-                pop     de                  ; DE = the row's end
+                ld      a, ' '
+                call    fca_lp              ; +3..10 blanks; DE = +11
+                pop     hl                  ; the row's end
                 pop     af
-                ld      (hl), a             ; +11 the device code
-                ex      de, hl
+                ld      (de), a             ; +11 the device code
                 dec     hl
                 dec     hl
                 dec     hl
@@ -100,10 +97,12 @@ dsm_top:
                 ld      a, (DSK_CURDRV)
                 inc     a
                 ld      (hl), a
-                ld      c, 12               ; (B = 0)
+                inc     hl
+                ld      a, 5                ; a first character 229 is 5 in the directory (name_set)
+                call    name_e5
+                ld      c, 11               ; (B = 0)
                 add     hl, bc
                 ex      de, hl              ; DE = DTA + 12
-                dec     c
                 add     hl, bc              ; HL = entry + 11
                 xor     a
                 ld      (de), a
@@ -125,6 +124,7 @@ fcb_all:
                 ld      a,'?'
                 ld      de,DISK_FCB_NAME
                 ld      b,11
+; fca_lp -- B bytes from DE := A. Out: B = 0, DE behind them.
 fca_lp:
                 ld      (de),a
                 inc     de
@@ -353,10 +353,8 @@ ms_bins:
                 jp      ms_iy2              ; BASIC's return word: past its own code for a device it lacks
 bsw_first:
                 ld      hl, 0               ; a new file: from cluster 2
-                call    fat_alloc_cluster   ; HL = the cluster, marked end-of-chain
+                call    alloc_link          ; marked end-of-chain, the FCB's first and the iterator's
                 jr      c, bsw_full
-                call    set_hl_first
-                ld      (FAT_CURCLUS), hl
                 ; The writer keeps nothing in the shared buffer between calls: a record buffered here would be
                 ; overwritten by another file's RDBLK (SECTOR_BUF is everyone's). Every record is written
                 ; through; a mid-sector record re-reads the sector as far as it is written (dout_write's
