@@ -1,0 +1,30 @@
+# command: python3 evidence/fcbchars_probe.py National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT zerobas_MSX1_EU_DISK
+# The codes that FMAKE refuses at a place of the name in the FCB.
+National_CF-3300             place 0: 00-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+National_CF-3300             place 1: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+National_CF-3300             place 7: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+National_CF-3300             place 8: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Philips_VG_8020+Sony_HBD-F1  place 0: 00-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Philips_VG_8020+Sony_HBD-F1  place 1: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Philips_VG_8020+Sony_HBD-F1  place 7: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Philips_VG_8020+Sony_HBD-F1  place 8: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Philips_NMS_8250             place 0: 00-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Philips_NMS_8250             place 1: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Philips_NMS_8250             place 7: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Philips_NMS_8250             place 8: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Sony_HB-F700P                place 0: 00-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Sony_HB-F700P                place 1: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Sony_HB-F700P                place 7: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Sony_HB-F700P                place 8: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Panasonic_FS-A1WSX           place 0: 00-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Panasonic_FS-A1WSX           place 1: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Panasonic_FS-A1WSX           place 7: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Panasonic_FS-A1WSX           place 8: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Panasonic_FS-A1GT            place 0: 00-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Panasonic_FS-A1GT            place 1: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Panasonic_FS-A1GT            place 7: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+Panasonic_FS-A1GT            place 8: 00-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+zerobas_MSX1_EU_DISK         place 0: 00 3F
+zerobas_MSX1_EU_DISK         place 1: 3F
+zerobas_MSX1_EU_DISK         place 7: 3F
+zerobas_MSX1_EU_DISK         place 8: 3F

@@ -1,0 +1,999 @@
+{
+"1": {
+"National_CF-3300": [
+[
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>A:\n A>",
+" A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>A:\n A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT",
+" A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>A:\n A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>",
+" and strike a key when ready\n A>A:\n A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>RENAME B:C B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>RENAME B:C B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>COPY B:A.TXT B:AA.DAT/V\n 1 file copied\n A>",
+" Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>RENAME B:C B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>COPY B:A.TXT B:AA.DAT/V\n 1 file copied\n A>DEL B:C\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+0,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+0,
+"01832f75"
+],
+"A       TXT": [
+17,
+0,
+"f9d9e5f0"
+],
+"B       TXT": [
+17,
+0,
+"f9d9e5f0"
+],
+"AA      DAT": [
+17,
+0,
+"f9d9e5f0"
+],
+"C       D  ": [
+7,
+0,
+"8830f700"
+],
+"D       X  ": [
+5,
+0,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+0,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+0,
+"9f6e3d91"
+]
+},
+699,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>A:\n A>",
+" Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>A:\n A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>",
+" A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>A:\n A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>",
+" and strike a key when ready\n A>A:\n A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>RENAME B:C B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>RENAME B:C B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>COPY B:A.TXT B:AA.DAT/V\n 1 file copied\n A>",
+" Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>RENAME B:C B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>COPY B:A.TXT B:AA.DAT/V\n 1 file copied\n A>DEL B:C\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+0,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+0,
+"01832f75"
+],
+"A       TXT": [
+17,
+0,
+"f9d9e5f0"
+],
+"B       TXT": [
+17,
+0,
+"f9d9e5f0"
+],
+"AA      DAT": [
+17,
+0,
+"f9d9e5f0"
+],
+"C       D  ": [
+7,
+0,
+"8830f700"
+],
+"D       X  ": [
+5,
+0,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+0,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+0,
+"9f6e3d91"
+]
+},
+696,
+true
+]
+],
+"Philips_NMS_8250": [
+[
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>",
+" A>TYPE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" and strike a key when ready\n no type\n A>COPY B:A.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN B:A.TXT B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:NEW.TXT B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>A:\n A>",
+" Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>A:\n A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>",
+" A>ERASE LONG.DAT\n A>DEL B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>A:\n A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>",
+" and strike a key when ready\n A>A:\n A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>RENAME B:C B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" A>COPY A:*.*\n\n Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>RENAME B:C B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>COPY B:A.TXT B:AA.DAT/V\n 1 file copied\n A>",
+" Insert diskette for drive A:\n and strike a key when ready\n MSXDOS SYS\n COMMAND COM\n A TXT\n B TXT\n C\n D X\n AB TXT\n E BAT\n 8 files copied\n A>TYPE B.TXT\n file a\n line 2\n\n A>RENAME B:C B:*.D*\n\n Insert diskette for drive B:\n and strike a key when ready\n A>COPY B:A.TXT B:AA.DAT/V\n 1 file copied\n A>DEL B:C\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+0,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+0,
+"01832f75"
+],
+"A       TXT": [
+17,
+0,
+"f9d9e5f0"
+],
+"B       TXT": [
+17,
+0,
+"f9d9e5f0"
+],
+"AA      DAT": [
+17,
+0,
+"f9d9e5f0"
+],
+"C       D  ": [
+7,
+0,
+"8830f700"
+],
+"D       X  ": [
+5,
+0,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+0,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+0,
+"9f6e3d91"
+]
+},
+699,
+true
+]
+]
+},
+"2": {
+"National_CF-3300": [
+[
+" A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY B:*.*+C\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY B:*.*+C\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 711680 bytes free\n A>",
+" 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY B:*.*+C\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 711680 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>",
+" A>COPY B:*.*+C\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 711680 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>REN B:Z.TXT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 711680 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>REN B:Z.TXT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>DEL B:\n File not found\n A>",
+" 1 file copied\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 711680 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>REN B:Z.TXT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>DEL B:\n File not found\n A>Y\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>",
+" and strike a key when ready\n A TXT\n 1 file 711680 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>REN B:Z.TXT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>DEL B:\n File not found\n A>Y\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>REN B:C A:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" 1 file 711680 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>REN B:Z.TXT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>DEL B:\n File not found\n A>Y\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>REN B:C A:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:A.TXT\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+3135,
+0,
+"1080ec7b"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"NEW     TXT": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+]
+},
+698,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY B:*.*+C\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY B:*.*+C\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 712704 bytes free\n A>",
+" 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY B:*.*+C\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 712704 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>",
+" A>COPY B:*.*+C\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 712704 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>REN B:Z.TXT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 712704 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>REN B:Z.TXT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>DEL B:\n File not found\n A>",
+" 1 file copied\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 712704 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>REN B:Z.TXT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>DEL B:\n File not found\n A>Y\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>",
+" and strike a key when ready\n A TXT\n 1 file 712704 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>REN B:Z.TXT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>DEL B:\n File not found\n A>Y\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>REN B:C A:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" 1 file 712704 bytes free\n A>DEL *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A>REN B:Z.TXT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>DEL B:\n File not found\n A>Y\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>REN B:C A:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:A.TXT\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+3135,
+0,
+"1080ec7b"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"NEW     TXT": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+]
+},
+698,
+true
+]
+]
+},
+"3": {
+"National_CF-3300": [
+[
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:*\n no type\n A>",
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:*\n no type\n A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:*\n no type\n A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>",
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:*\n no type\n A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>",
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:*\n no type\n A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>",
+" and strike a key when ready\n A>TYPE B:*\n no type\n A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>COPY B:A.TXT A:LONG.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>COPY B:A.TXT A:LONG.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR A*.*/W\n A TXT AB TXT\n 2 files 713728 bytes free\n A>",
+" 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>COPY B:A.TXT A:LONG.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR A*.*/W\n A TXT AB TXT\n 2 files 713728 bytes free\n A>DEL B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>COPY B:A.TXT A:LONG.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR A*.*/W\n A TXT AB TXT\n 2 files 713728 bytes free\n A>DEL B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>B:NONE\n Bad command or file name\n A>",
+" and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>COPY B:A.TXT A:LONG.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR A*.*/W\n A TXT AB TXT\n 2 files 713728 bytes free\n A>DEL B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>B:NONE\n Bad command or file name\n A>TYPE B:E.BAT\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+17,
+0,
+"f9d9e5f0"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"NEW     TXT": [
+8,
+0,
+"2ae00fe6"
+]
+},
+698,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:*\n no type\n A>",
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:*\n no type\n A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:*\n no type\n A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>",
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:*\n no type\n A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>",
+" A>ERASE B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>TYPE B:*\n no type\n A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>",
+" and strike a key when ready\n A>TYPE B:*\n no type\n A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>COPY B:A.TXT A:LONG.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" A>COPY B:E.BAT E.BAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>COPY B:A.TXT A:LONG.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR A*.*/W\n A TXT AB TXT\n 2 files 713728 bytes free\n A>",
+" 1 file copied\n A>DIR B:?.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>COPY B:A.TXT A:LONG.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR A*.*/W\n A TXT AB TXT\n 2 files 713728 bytes free\n A>DEL B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>COPY B:A.TXT A:LONG.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR A*.*/W\n A TXT AB TXT\n 2 files 713728 bytes free\n A>DEL B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>B:NONE\n Bad command or file name\n A>",
+" and strike a key when ready\n A TXT 17\n B TXT 8\n 2 files 713728 bytes free\n A>A:\n A>COPY B:C/A B:NEW.TXT\n 1 file copied\n A>COPY B:A.TXT A:LONG.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>DIR A*.*/W\n A TXT AB TXT\n 2 files 713728 bytes free\n A>DEL B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n A>B:NONE\n Bad command or file name\n A>TYPE B:E.BAT\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+17,
+0,
+"f9d9e5f0"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"NEW     TXT": [
+8,
+0,
+"2ae00fe6"
+]
+},
+697,
+true
+]
+]
+},
+"4": {
+"National_CF-3300": [
+[
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>",
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>",
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>ERASE B:E.BAT\n A>",
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>ERASE B:E.BAT\n A>COPY B:B.TXT A:E.BAT/V\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>ERASE B:E.BAT\n A>COPY B:B.TXT A:E.BAT/V\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN LONG.DAT B:A.TXT\n Rename error\n A>",
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>ERASE B:E.BAT\n A>COPY B:B.TXT A:E.BAT/V\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN LONG.DAT B:A.TXT\n Rename error\n A>COPY LONG.DAT+A:E.BAT\n 1 file copied\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>ERASE B:E.BAT\n A>COPY B:B.TXT A:E.BAT/V\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN LONG.DAT B:A.TXT\n Rename error\n A>COPY LONG.DAT+A:E.BAT\n 1 file copied\n A>COPY B:E.BAT A:A.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" A>ERASE B:E.BAT\n A>COPY B:B.TXT A:E.BAT/V\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN LONG.DAT B:A.TXT\n Rename error\n A>COPY LONG.DAT+A:E.BAT\n 1 file copied\n A>COPY B:E.BAT A:A.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>ERASE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n A>",
+" A>COPY B:E.BAT A:A.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>ERASE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n A>B:E\n A>file b\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>",
+" Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>ERASE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n A>B:E\n A>file b\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>DEL Z.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>",
+" A>B:E\n A>file b\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>DEL Z.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>COPY B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>DEL Z.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>COPY B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>COPY A:A.TXT\n 1 file copied\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+8,
+0,
+"82f5824f"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1969,
+0,
+"aeb76f1d"
+],
+"NEW        ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+8,
+0,
+"82f5824f"
+],
+"AA      DAT": [
+1024,
+0,
+"d47b127b"
+],
+"NEW     TXT": [
+38,
+0,
+"9f6e3d91"
+]
+},
+695,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>",
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>",
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>ERASE B:E.BAT\n A>",
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>ERASE B:E.BAT\n A>COPY B:B.TXT A:E.BAT/V\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>ERASE B:E.BAT\n A>COPY B:B.TXT A:E.BAT/V\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN LONG.DAT B:A.TXT\n Rename error\n A>",
+" A>COPY B:E.BAT B:NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>ERASE B:E.BAT\n A>COPY B:B.TXT A:E.BAT/V\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN LONG.DAT B:A.TXT\n Rename error\n A>COPY LONG.DAT+A:E.BAT\n 1 file copied\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>REN B:* NEW.*\n A>ERASE B:E.BAT\n A>COPY B:B.TXT A:E.BAT/V\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN LONG.DAT B:A.TXT\n Rename error\n A>COPY LONG.DAT+A:E.BAT\n 1 file copied\n A>COPY B:E.BAT A:A.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" A>ERASE B:E.BAT\n A>COPY B:B.TXT A:E.BAT/V\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>REN LONG.DAT B:A.TXT\n Rename error\n A>COPY LONG.DAT+A:E.BAT\n 1 file copied\n A>COPY B:E.BAT A:A.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>ERASE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n A>",
+" A>COPY B:E.BAT A:A.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>ERASE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n A>B:E\n A>file b\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>",
+" Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>ERASE B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n A>B:E\n A>file b\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>DEL Z.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>",
+" A>B:E\n A>file b\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>DEL Z.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>COPY B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>",
+" Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>DEL Z.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>COPY B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n\n Insert diskette for drive A:\n and strike a key when ready\n 1 file copied\n A>COPY A:A.TXT\n 1 file copied\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+8,
+0,
+"82f5824f"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1969,
+0,
+"aeb76f1d"
+],
+"NEW        ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+8,
+0,
+"82f5824f"
+],
+"AA      DAT": [
+1024,
+0,
+"d47b127b"
+],
+"NEW     TXT": [
+38,
+0,
+"dab07cdc"
+]
+},
+695,
+true
+]
+]
+},
+"5": {
+"National_CF-3300": [
+[
+" A>RENAME B:AA.DAT B:B.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>",
+" A>RENAME B:AA.DAT B:B.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:C B:NEW.*\n\n Insert diskette for drive A:\n and strike a key when ready\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>",
+" A>RENAME B:AA.DAT B:B.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:C B:NEW.*\n\n Insert diskette for drive A:\n and strike a key when ready\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>TYPE NEW.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:C B:NEW.*\n\n Insert diskette for drive A:\n and strike a key when ready\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>TYPE NEW.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 711680 bytes free\n A>",
+" 1 file 711680 bytes free\n A>B:E\n A>REM batch\n A>DIR *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A TXT 17\n B TXT 8\n AB TXT 0\n 3 files 711680 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>",
+" A>B:E\n A>REM batch\n A>DIR *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A TXT 17\n B TXT 8\n AB TXT 0\n 3 files 711680 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>",
+" A>DIR *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A TXT 17\n B TXT 8\n AB TXT 0\n 3 files 711680 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>",
+" Insert diskette for drive A:\n and strike a key when ready\n A TXT 17\n B TXT 8\n AB TXT 0\n 3 files 711680 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>COPY B:NEW.TXT B:*.*\n File not found\n B>",
+" A TXT 17\n B TXT 8\n AB TXT 0\n 3 files 711680 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>COPY B:NEW.TXT B:*.*\n File not found\n B>COPY B:E.BAT B:*\n 1 file copied\n B>",
+" 3 files 711680 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>COPY B:NEW.TXT B:*.*\n File not found\n B>COPY B:E.BAT B:*\n 1 file copied\n B>DIR LONG.DAT\n LONG DAT 1960\n 1 file 710656 bytes free\n B>",
+" Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>COPY B:NEW.TXT B:*.*\n File not found\n B>COPY B:E.BAT B:*\n 1 file copied\n B>DIR LONG.DAT\n LONG DAT 1960\n 1 file 710656 bytes free\n B>A:C\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n B>",
+" Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>COPY B:NEW.TXT B:*.*\n File not found\n B>COPY B:E.BAT B:*\n 1 file copied\n B>DIR LONG.DAT\n LONG DAT 1960\n 1 file 710656 bytes free\n B>A:C\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n B>COPY B:E.BAT+E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n B>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+77,
+0,
+"a652cd05"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"NEW        ": [
+7,
+0,
+"8830f700"
+],
+"E          ": [
+38,
+0,
+"9f6e3d91"
+]
+},
+694,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>RENAME B:AA.DAT B:B.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>",
+" A>RENAME B:AA.DAT B:B.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:C B:NEW.*\n\n Insert diskette for drive A:\n and strike a key when ready\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>",
+" A>RENAME B:AA.DAT B:B.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:C B:NEW.*\n\n Insert diskette for drive A:\n and strike a key when ready\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>TYPE NEW.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>COPY A:C B:NEW.*\n\n Insert diskette for drive A:\n and strike a key when ready\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>TYPE NEW.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>DIR B:A.TXT/W\n\n Insert diskette for drive B:\n and strike a key when ready\n A TXT\n 1 file 711680 bytes free\n A>",
+" 1 file 711680 bytes free\n A>B:E\n A>REM batch\n A>DIR *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A TXT 17\n B TXT 8\n AB TXT 0\n 3 files 712704 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>",
+" A>B:E\n A>REM batch\n A>DIR *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A TXT 17\n B TXT 8\n AB TXT 0\n 3 files 712704 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>",
+" A>DIR *.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n A TXT 17\n B TXT 8\n AB TXT 0\n 3 files 712704 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>",
+" Insert diskette for drive A:\n and strike a key when ready\n A TXT 17\n B TXT 8\n AB TXT 0\n 3 files 712704 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>COPY B:NEW.TXT B:*.*\n File not found\n B>",
+" A TXT 17\n B TXT 8\n AB TXT 0\n 3 files 712704 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>COPY B:NEW.TXT B:*.*\n File not found\n B>COPY B:E.BAT B:*\n 1 file copied\n B>",
+" 3 files 712704 bytes free\n A>\n Insert diskette for drive B:\n and strike a key when ready\n TYPE C\n\n Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>COPY B:NEW.TXT B:*.*\n File not found\n B>COPY B:E.BAT B:*\n 1 file copied\n B>DIR LONG.DAT\n LONG DAT 1960\n 1 file 710656 bytes free\n B>",
+" Insert diskette for drive A:\n and strike a key when ready\n no type\n A>\n Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>COPY B:NEW.TXT B:*.*\n File not found\n B>COPY B:E.BAT B:*\n 1 file copied\n B>DIR LONG.DAT\n LONG DAT 1960\n 1 file 710656 bytes free\n B>A:C\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n B>",
+" Insert diskette for drive B:\n and strike a key when ready\n\n A>B:\n B>C:\n Invalid drive specification\n B>COPY B:NEW.TXT B:*.*\n File not found\n B>COPY B:E.BAT B:*\n 1 file copied\n B>DIR LONG.DAT\n LONG DAT 1960\n 1 file 710656 bytes free\n B>A:C\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n B>COPY B:E.BAT+E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n B>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+77,
+0,
+"a652cd05"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"NEW        ": [
+7,
+0,
+"8830f700"
+],
+"E          ": [
+38,
+0,
+"9f6e3d91"
+]
+},
+694,
+true
+]
+]
+},
+"6": {
+"National_CF-3300": [
+[
+" A>B:NONE\n\n Insert diskette for drive B:\n and strike a key when ready\n Bad command or file name\n A>",
+" A>B:NONE\n\n Insert diskette for drive B:\n and strike a key when ready\n Bad command or file name\n A>COPY A.TXT B:*.D*\n\n Insert diskette for drive A:\n and strike a key when ready\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>",
+" A>B:NONE\n\n Insert diskette for drive B:\n and strike a key when ready\n Bad command or file name\n A>COPY A.TXT B:*.D*\n\n Insert diskette for drive A:\n and strike a key when ready\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>COPY A:Z.TXT+A:?.TXT A:Q.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n Bad command or file name\n A>COPY A.TXT B:*.D*\n\n Insert diskette for drive A:\n and strike a key when ready\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>COPY A:Z.TXT+A:?.TXT A:Q.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>",
+" Bad command or file name\n A>COPY A.TXT B:*.D*\n\n Insert diskette for drive A:\n and strike a key when ready\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>COPY A:Z.TXT+A:?.TXT A:Q.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>REN A:E.BAT A:LONG.DAT\n Rename error\n A>",
+" A>COPY A.TXT B:*.D*\n\n Insert diskette for drive A:\n and strike a key when ready\n\n Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>COPY A:Z.TXT+A:?.TXT A:Q.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>REN A:E.BAT A:LONG.DAT\n Rename error\n A>B:\n B>",
+" Insert diskette for drive B:\n and strike a key when ready\n 1 file copied\n A>COPY A:Z.TXT+A:?.TXT A:Q.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>REN A:E.BAT A:LONG.DAT\n Rename error\n A>B:\n B>ERASE B:NEW.*\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n B>",
+" 1 file copied\n A>COPY A:Z.TXT+A:?.TXT A:Q.DAT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>REN A:E.BAT A:LONG.DAT\n Rename error\n A>B:\n B>ERASE B:NEW.*\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n B>COPY B:NEW.TXT C\n File not found\n B>",
+" Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>REN A:E.BAT A:LONG.DAT\n Rename error\n A>B:\n B>ERASE B:NEW.*\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n B>COPY B:NEW.TXT C\n File not found\n B>DIR LONG.DAT\n LONG DAT 1960\n 1 file 711680 bytes free\n B>",
+" A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>REN A:E.BAT A:LONG.DAT\n Rename error\n A>B:\n B>ERASE B:NEW.*\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n B>COPY B:NEW.TXT C\n File not found\n B>DIR LONG.DAT\n LONG DAT 1960\n 1 file 711680 bytes free\n B>COPY A:NEW.* B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n B>",
+" A>REN A:E.BAT A:LONG.DAT\n Rename error\n A>B:\n B>ERASE B:NEW.*\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n B>COPY B:NEW.TXT C\n File not found\n B>DIR LONG.DAT\n LONG DAT 1960\n 1 file 711680 bytes free\n B>COPY A:NEW.* B.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n B>ERASE NEW.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n B>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"A       DXT": [
+17,
+0,
+"f9d9e5f0"
+]
+},
+695,
+true
+]
+]
+},
+"7": {
+"National_CF-3300": [
+[
+" A>DIR B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n AA DAT 1024\n 1 file 712704 bytes free\n A>",
+" A>DIR B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n AA DAT 1024\n 1 file 712704 bytes free\n A>RENAME B:A.TXT A:NEW.TXT\n A>",
+" A>DIR B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n AA DAT 1024\n 1 file 712704 bytes free\n A>RENAME B:A.TXT A:NEW.TXT\n A>DIR B.TXT/W\n\n Insert diskette for drive A:\n and strike a key when ready\n B TXT\n 1 file 712704 bytes free\n A>",
+" A>DIR B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n AA DAT 1024\n 1 file 712704 bytes free\n A>RENAME B:A.TXT A:NEW.TXT\n A>DIR B.TXT/W\n\n Insert diskette for drive A:\n and strike a key when ready\n B TXT\n 1 file 712704 bytes free\n A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>",
+" A>DIR B:AA.DAT\n\n Insert diskette for drive B:\n and strike a key when ready\n AA DAT 1024\n 1 file 712704 bytes free\n A>RENAME B:A.TXT A:NEW.TXT\n A>DIR B.TXT/W\n\n Insert diskette for drive A:\n and strike a key when ready\n B TXT\n 1 file 712704 bytes free\n A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>TYPE B:B.TXT\n file b\n\n A>",
+" AA DAT 1024\n 1 file 712704 bytes free\n A>RENAME B:A.TXT A:NEW.TXT\n A>DIR B.TXT/W\n\n Insert diskette for drive A:\n and strike a key when ready\n B TXT\n 1 file 712704 bytes free\n A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>TYPE B:B.TXT\n file b\n\n A>DIR A:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>",
+" A>RENAME B:A.TXT A:NEW.TXT\n A>DIR B.TXT/W\n\n Insert diskette for drive A:\n and strike a key when ready\n B TXT\n 1 file 712704 bytes free\n A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>TYPE B:B.TXT\n file b\n\n A>DIR A:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>COPY A.TXT A:*.D*/V\n File not found\n A>",
+" Insert diskette for drive A:\n and strike a key when ready\n B TXT\n 1 file 712704 bytes free\n A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>TYPE B:B.TXT\n file b\n\n A>DIR A:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>COPY A.TXT A:*.D*/V\n File not found\n A>REN A:E.BAT B:C\n Rename error\n A>",
+" Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>TYPE B:B.TXT\n file b\n\n A>DIR A:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>COPY A.TXT A:*.D*/V\n File not found\n A>REN A:E.BAT B:C\n Rename error\n A>DIR B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n E BAT 38\n 1 file 712704 bytes free\n A>",
+" C 7\n 1 file 712704 bytes free\n A>TYPE B:B.TXT\n file b\n\n A>DIR A:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>COPY A.TXT A:*.D*/V\n File not found\n A>REN A:E.BAT B:C\n Rename error\n A>DIR B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n E BAT 38\n 1 file 712704 bytes free\n A>DIR B:E.BAT\n E BAT 38\n 1 file 712704 bytes free\n A>",
+" A>TYPE B:B.TXT\n file b\n\n A>DIR A:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>COPY A.TXT A:*.D*/V\n File not found\n A>REN A:E.BAT B:C\n Rename error\n A>DIR B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n E BAT 38\n 1 file 712704 bytes free\n A>DIR B:E.BAT\n E BAT 38\n 1 file 712704 bytes free\n A>C:\n Invalid drive specification\n A>",
+" A>DIR A:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n File not found\n A>COPY A.TXT A:*.D*/V\n File not found\n A>REN A:E.BAT B:C\n Rename error\n A>DIR B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n E BAT 38\n 1 file 712704 bytes free\n A>DIR B:E.BAT\n E BAT 38\n 1 file 712704 bytes free\n A>C:\n Invalid drive specification\n A>REN B:E.BAT\n Rename error\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"NEW     TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+]
+},
+696,
+true
+]
+]
+},
+"8": {
+"National_CF-3300": [
+[
+" A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>",
+" A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>REN B:LONG.DAT LONG.DAT\n Rename error\n A>",
+" A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>REN B:LONG.DAT LONG.DAT\n Rename error\n A>DIR B:AA.DAT/W\n AA DAT\n 1 file 712704 bytes free\n A>",
+" A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>REN B:LONG.DAT LONG.DAT\n Rename error\n A>DIR B:AA.DAT/W\n AA DAT\n 1 file 712704 bytes free\n A>RENAME B.TXT B:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n Rename error\n A>",
+" A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>REN B:LONG.DAT LONG.DAT\n Rename error\n A>DIR B:AA.DAT/W\n AA DAT\n 1 file 712704 bytes free\n A>RENAME B.TXT B:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n Rename error\n A>A:\n A>",
+" A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>REN B:LONG.DAT LONG.DAT\n Rename error\n A>DIR B:AA.DAT/W\n AA DAT\n 1 file 712704 bytes free\n A>RENAME B.TXT B:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n Rename error\n A>A:\n A>REN A:*.D* B:AA.DAT\n Rename error\n A>",
+" A>DIR B:C\n\n Insert diskette for drive B:\n and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>REN B:LONG.DAT LONG.DAT\n Rename error\n A>DIR B:AA.DAT/W\n AA DAT\n 1 file 712704 bytes free\n A>RENAME B.TXT B:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n Rename error\n A>A:\n A>REN A:*.D* B:AA.DAT\n Rename error\n A>COPY Z.TXT A:Z.TXT\n File not found\n A>",
+" and strike a key when ready\n C 7\n 1 file 712704 bytes free\n A>REN B:LONG.DAT LONG.DAT\n Rename error\n A>DIR B:AA.DAT/W\n AA DAT\n 1 file 712704 bytes free\n A>RENAME B.TXT B:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n Rename error\n A>A:\n A>REN A:*.D* B:AA.DAT\n Rename error\n A>COPY Z.TXT A:Z.TXT\n File not found\n A>COPY B:NEW.TXT B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n A>",
+" C 7\n 1 file 712704 bytes free\n A>REN B:LONG.DAT LONG.DAT\n Rename error\n A>DIR B:AA.DAT/W\n AA DAT\n 1 file 712704 bytes free\n A>RENAME B.TXT B:A.TXT\n\n Insert diskette for drive A:\n and strike a key when ready\n Rename error\n A>A:\n A>REN A:*.D* B:AA.DAT\n Rename error\n A>COPY Z.TXT A:Z.TXT\n File not found\n A>COPY B:NEW.TXT B:E.BAT\n\n Insert diskette for drive B:\n and strike a key when ready\n File not found\n A>REN B:E.BAT B:NEW.*\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>E\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>E\n\n Insert diskette for drive A:\n and strike a key when ready\n Bad command or file name\n A>REN B:*.D* B.TXT\n\n Insert diskette for drive B:\n and strike a key when ready\n Rename error\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"NEW     BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+]
+},
+696,
+true
+]
+]
+}
+}

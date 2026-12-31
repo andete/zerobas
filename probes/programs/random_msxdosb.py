@@ -9,7 +9,9 @@
     python3 probes/programs/random_msxdosb.py --record FIRST-LAST    run the originals and write probes/programs/random_basic/typed/msxdosb.json
 
 As random_msxdos.py, with A: and B: in the names, copies from one to the other, and B: as the drive that is in use. The disk in B: has some names of A:'s,
-with other bytes."""
+with other bytes.
+With --one as the first word: machines with ONE drive, which serves as A: and as B:; every `Insert diskette` question gets a key, the disk stays in.
+The answers are in msxdos1.json. A bare drive or a blank name on such a machine asks one question too many on ours (D-FCBCHARS): gen leaves those out."""
 import json
 import os
 import random
@@ -33,7 +35,20 @@ KINDS = [(3, ["DIR %s", "DIR %s", "DIR %s/W"]), (8, ["COPY %s %s"] * 6 + ["COPY 
          (2, ["E", "B:E", "A:E x", "B:E A", "VERIFY ON", "B:NONE", "A:C"])]
 
 
+ONE = "--one" in sys.argv
+if ONE:
+    ANSWERS = ANSWERS.replace("msxdosb", "msxdos1")
+    REFS = ["National_CF-3300", "Philips_VG_8020+Sony_HBD-F1", "Philips_NMS_8250"]
+    OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2P_JP_DISK"]
+BARE = r"COPY.*[ +][AB]:($|[+ /])|(COPY|TYPE) ([AB]:)?($|[ +/])|COPY .*\+([AB]:)?($|[ /])"
+
+
 def gen(seed, n=12):
+    lines = both(seed, n)
+    return [x for x in lines if not re.match(BARE, x)] if ONE else lines
+
+
+def both(seed, n):
     r = random.Random(seed * 611953)
     c, out = r.choice, []
 
@@ -52,8 +67,22 @@ def gen(seed, n=12):
 CALM = "!rename mr_prompt mr_prompt0; proc mr_prompt {s} {expr {[machine_info time] - $::since >= 1 && [mr_prompt0 $s]}}"
 
 
+# one key for each `strike a key when ready` that has stood on the screen for 0.6 s
+KEY = """!proc rb_l {} { set s [get_screen]; if {$s ne $::rb_s} { set ::rb_s $s; set ::rb_t [machine_info time] } elseif {$s ne $::rb_d
+ && [machine_info time] - $::rb_t > 0.6 && [regexp {strike a key when ready *[^!-~]*$} $s]} { set ::rb_d $s; __key " " }; after time 0.1 rb_l };
+ set ::rb_s ""; set ::rb_d ""; set ::rb_t 0; rb_l""".replace("\n", "")
+
+
+def one(seed, machine):
+    s = msxrun.session(machine, ["", "MODE 37", CALM, KEY] + gen(seed), limit=300, silent=14, disks={"a": msxrun.disk(dict(base.FILES), base=base.DISK)})
+    # after a key the originals show the next prompt with or without a blank behind it, from run to run
+    return [[re.sub(r"(?m)^( *[A-Z]>) +", r"\1", base.clean(x)) for x in s.screens[4:]], base.files(s.disks["a"])]
+
+
 def run(job):
     seed, machine = job
+    if ONE:
+        return one(seed, machine)
     s = msxrun.session(machine, ["", "MODE 37", CALM] + gen(seed), limit=240, silent=14,
                        disks={"a": msxrun.disk(dict(base.FILES), base=base.DISK), "b": msxrun.disk(dict(FILES_B))})
     a, b = (base.files(s.disks[d]) for d in "ab")
@@ -67,6 +96,7 @@ def answers(seeds, machines):
 
 
 def main(argv):
+    argv = [x for x in argv if x != "--one"]
     if argv[:1] == ["--check"]:
         want = {int(k): v for k, v in json.load(open(ANSWERS)).items()}
         return base.compare(want, answers(list(want), OURS), gen)
@@ -76,7 +106,7 @@ def main(argv):
     a, b = (int(x) for x in argv[1].split("-"))
     got = answers(list(range(a, b + 1)), REFS + OURS)
     if argv[0] == "--record":
-        json.dump({s: {REFS[0]: got[s][REFS[0]], **({REFS[1]: got[s][REFS[1]]} if got[s][REFS[1]] != got[s][REFS[0]] else {})} for s in got}, open(ANSWERS, "w"), indent=0)
+        json.dump({s: {m: got[s][m] for i, m in enumerate(REFS) if got[s][m] not in [got[s][k] for k in REFS[:i]]} for s in got}, open(ANSWERS, "w"), indent=0)
     return base.compare({s: {m: got[s][m] for m in REFS} for s in got}, {s: {m: got[s][m] for m in OURS} for s in got}, gen)
 
 

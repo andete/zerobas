@@ -35,8 +35,9 @@ that a program could see are listed first.
   handler the number of sectors left in B. Ours reads the rest, and B is always 1.
 - **Accented letters in a file name:** a European disk ROM makes a capital of them, sometimes without the accent (é becomes E); ours keeps the letter, as the Japanese disk ROMs do. A file saved
   under such a name on a European machine is found on ours when you type the name as `FILES` shows it.
-- **A control character (1 to 31) in an FCB's name:** the originals answer $FF, ours makes and finds the file
-  ([measured](https://github.com/andete/zerobas/blob/ce98ca960bb0/evidence/fcbname229.out), the part "name 5"). BASIC refuses such a name on both.
+- **An impossible name in an FCB:** a control character, one of `" + , . / : ; = [ ]`, or a blank as the first letter. The originals answer $FF without touching the
+  disk; ours looks for the file, or makes it
+  ([measured](../../../evidence/fcbchars_probe.out)). BASIC refuses such a name on both.
 
 ## Per entry
 
