@@ -59,32 +59,29 @@ BASIC_ORG:      equ     $2C15
                 include "basic/fileitem.asm"
                 include "basic/kwpack.inc"
 
-; outdo_dest: OUTDO's ($0018) destination, after its hook. With PRTFLG non-zero
-; OUTDO prints through the printer arm (bios_outdlp, basic/biosfnk.asm), as the
-; VG-8020 (TAB columns tracked in LPTPOS). PRTFLG 0 keeps pchar (the screen, or the
-; file PTRFIL names). AF is restored
-; before either arm.
-; Evidence: evidence/XSCANK_run2.out.
+; outdo_dest: OUTDO's ($0018) destination, after its hook: the file PTRFIL names; else the printer (bios_outdlp,
+; basic/biosfnk.asm, TAB columns tracked in LPTPOS) when PRTFLG is not 0; else the screen. A file comes first: LFILES
+; can leave PRTFLG set, and the PRINT # behind it goes to its file all the same, as on the references.
+; AF is restored before each arm.
+; Evidence: evidence/XSCANK_run2.out, probes/basic/answers/prtflg.out.
 outdo_dest:
                 push    af
-                ld      a,(PRTFLG)
-                or      a
-                jr      z,odd_scr
-                pop     af
-                jp      bios_outdlp
-odd_scr:
-                ; With no file in use the byte goes to CHPUT itself, in page 0, as the VG-8020's
-                ; OUTDO does, with every register and F kept. pchar is main page 1,
-                ; which a cartridge calling RST 18h from its init does not have mapped.
-                ; PTRFIL is only set with BASIC's page 1 in place.
                 push    hl
-                ld      hl,(PTRFIL)
+                ld      hl,(PTRFIL)         ; only set with BASIC's page 1 in place
                 ld      a,h
                 or      l
                 pop     hl
                 jr      nz,odd_chan
+                ld      a,(PRTFLG)
+                or      a
+                jr      nz,odd_prt
                 pop     af
+                ; CHPUT itself, in page 0, as the VG-8020's OUTDO does, with every register and F kept. pchar is main
+                ; page 1, which a cartridge calling RST 18h from its init does not have mapped.
                 jp      CHPUT
+odd_prt:
+                pop     af
+                jp      bios_outdlp
 odd_chan:
                 pop     af
                 jp      pchar

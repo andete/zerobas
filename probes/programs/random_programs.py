@@ -161,7 +161,8 @@ def with_originals(name, first, last, jobs, record):
                 raise SystemExit(f"{name} seed {seed}: not run on the originals: {why}")
         program = kind.gen(seed)
         if getattr(kind, "OURS_FIRST", False):      # what is left in a machine's memory would differ between ours too
-            a = answers(kind, program, [OURS[g] for g in gens])
+            more = [] if "1" in REFS else ["zerobas_MSX2_EU+zerobas-dos2+zerobas-disk-2drives"]
+            a = answers(kind, program, [OURS[g] for g in gens] + more)
             v = list(a.values())
             if any(x != v[0] for x in v):
                 print(f"{name} seed {seed}: not run on the originals: ours differ in {[t for t in v[0] if any(x.get(t) != v[0][t] for x in v)]}")
@@ -207,8 +208,9 @@ def main(argv):
     if "--dos2" in argv:
         argv = [a for a in argv if a != "--dos2"]
         REFS.clear()
-        REFS["2"] = ["Philips_NMS_8250+msxdos2"]
-        OURS["2"] = "Philips_NMS_8250+zerobas-dos2"
+        two = "2d" in getattr(importlib.import_module(argv[1]), "GENERATIONS", []) if len(argv) > 1 else False
+        REFS["2"] = ["Philips_NMS_8255+msxdos2" if two else "Philips_NMS_8250+msxdos2"]
+        OURS["2"] = "Philips_NMS_8255+zerobas-dos2" if two else "Philips_NMS_8250+zerobas-dos2"
         if argv[:1] != ["--hunt"]:
             sys.exit("--dos2 goes with --hunt")
     if argv[:1] == ["--check"]:
