@@ -24,6 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "probes/lib"), str(ROOT / "evidence")]
 import basrun  # noqa: E402
+import msxrun  # noqa: E402
 import probe_tmp  # noqa: E402
 
 REFS = ["Panasonic_FS-A1WX", "Panasonic_FS-A1WSX", "Panasonic_FS-A1ST", "Panasonic_FS-A1GT"]
@@ -134,7 +135,30 @@ def text(w):
 '''
 
 
-JOBS = {**{f"keys: {k}": session(v) for k, v in SESSIONS.items()}, "sizes, windows, other calls": sizes(), **{f"word: {w}": word(w) for w in WORDS}, **{f"text: '{t}'": text(t) for t in TEXTS}}
+def cells():
+    """The published cells of the work area, without the math scratch: what the calls change that a pass of this program itself does not."""
+    ranges = [(0xF39A, 0xF55D), (0xF660, 0xF7C4), (0xF857, 0xF97F), (0xFAF5, 0xFBEF), (0xFC18, 0xFD08)]
+
+    def every(line, what):
+        return f"{line} O=0\n" + "".join(f"{line + 1 + i} FOR I=0 TO {b - a}:{what.replace('@', f'&H{a:X}')}:O=O+1:NEXT\n" for i, (a, b) in enumerate(ranges)) + f"{line + 8} RETURN\n"
+    calls = ["X=1", "F=2:D=2560:C=0:GOSUB 2", "F=4:GOSUB 45", 'K$="61":GOSUB 60:F=6:GOSUB 45', 'K$="20":GOSUB 60:F=6:GOSUB 45', 'K$="0135":GOSUB 60:F=6:GOSUB 45', "F=7:GOSUB 45", "F=3:GOSUB 45"]
+    p = TERM + "100 FOR I=0 TO 1999:POKE &HB800+I,0:NEXT\n"
+    for i, c in enumerate(calls):
+        p += f"{110 + 10 * i} GOSUB 800:{c}\n{115 + 10 * i} E=0:GOSUB {820 if i else 840}" + (f':LPRINT"cells changed by call";F;E' if i else "") + "\n"
+    return (p + '300 LPRINT"END":END\n' + every(800, "POKE &HB000+O,PEEK(@+I)") + every(820, "IF PEEK(@+I)<>PEEK(&HB000+O) THEN E=E+1-PEEK(&HB800+O)")
+            + every(840, "IF PEEK(@+I)<>PEEK(&HB000+O) THEN POKE &HB800+O,1"))
+
+
+def battery(machine, code):
+    """The word is asked for, a choice accepted, the power switched off and on, and the word asked for again."""
+    p = HEAD + DICT + f'''100 F=2:D=2560:C=0:GOSUB 2:F=&H46:GOSUB 45:W$="{WORDS[0].encode("shift_jis").hex().upper()}":GOSUB 20:GOSUB 40:LPRINT"one candidate in the first group";N=1
+110 F=&H4D:D=N:C=&HD300:GOSUB 2:F=&H4E:GOSUB 45:F=3:GOSUB 45:END
+'''
+    disk = msxrun.disk({"AUTOEXEC.BAS": basrun.START, "PROGRAM.BAS": p, "JE.BIN": code})
+    return msxrun.session(machine, ["!set power off; set power on", ""], disks={"a": disk}, limit=60, silent=14).printer.decode().split("\r\n")[:-1]
+
+
+JOBS = {**{f"keys: {k}": session(v) for k, v in SESSIONS.items()}, "sizes, windows, other calls": sizes(), "the work area of BASIC": cells(), "power off and on": None, **{f"word: {w}": word(w) for w in WORDS}, **{f"text: '{t}'": text(t) for t in TEXTS}}
 CODES = {5: "clear on", 8: "back", 12: "clear", 18: "reverse", 23: "window", 24: "column", 25: "line", 26: "colours"}
 
 
@@ -162,7 +186,9 @@ def ask(machines):
     jobs = [(m, k) for m in machines for k in JOBS]
 
     def one(j):
-        a = basrun.run(HEAD + JOBS[j[1]], [j[0]], files={"JE.BIN": code}, limit=60)[j[0]]
+        if JOBS[j[1]] is None:
+            return battery(j[0], code)
+        a = basrun.run(HEAD + JOBS[j[1]], [j[0]], files={"JE.BIN": code}, limit=170 if j[1].startswith("the work") else 60)[j[0]]
         rows = [re.sub(r"\{([0-9A-F]*)\}", show, x).rstrip() for x in a.printer]
         return rows if rows and not a.error else rows + [f"(stops: {a.error})"]
     with ThreadPoolExecutor(8) as ex:

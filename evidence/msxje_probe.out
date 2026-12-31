@@ -151,6 +151,18 @@ call 10, F1 255 keys left 1
 $51 0
 $FF 0
 END
+== the work area of BASIC
+cells changed by call 2  0
+cells changed by call 4  0
+cells changed by call 6  0
+cells changed by call 6  0
+cells changed by call 6  0
+cells changed by call 7  0
+cells changed by call 3  0
+END
+== power off and on
+one candidate in the first group 0 
+one candidate in the first group-1 
 == word: にほん
 open 5
 candidates with another number than expected 0

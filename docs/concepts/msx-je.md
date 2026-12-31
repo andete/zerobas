@@ -151,13 +151,14 @@ The FS-A1WX, FS-A1WSX, FS-A1ST and FS-A1GT do all of this in the same way ([meas
 - After a function key bit 7 of the status is set as well.
 - Call 8 gives an empty text. Call 10 gives 0 without a key, `$FF` for a control character, which is then gone, and the character itself for any other.
 - The sizes of call 1 are 512, 512 and 520.
+- None of the calls changes a published cell of BASIC's work area.
 
 **The dictionary calls**
 
 - Candidates count from 1. `$48` and `$49` give 0 after the last and before the first; the buffers and the place in the list then stay as they are.
 - After `$47` the first `$48` gives candidate 1 of the first group. The rest of the sentence arrives converted as well.
 - `$4A` goes round: after the last group comes the first. `$4B` always goes back to the first group.
-- A word that was accepted stands alone in the first group the next time, and `$4A` leads to the others. This also holds after call 3 and with a new work area.
+- A word that was accepted stands alone in the first group the next time, and `$4A` leads to the others. This also holds with a new work area, and after the power was off.
 - `$47` gives 0 for an empty text and for a single byte, `$FF` for a text with half-width characters. All other characters are allowed. Letters, marks and lone small kana come out as they are.
 - `$48`, `$49`, `$4C` and `$4D` before any `$47` can hang the machine. A number that does not exist gives 0.
 

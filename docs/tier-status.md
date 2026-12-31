@@ -532,7 +532,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 2 | 🔭 | the gate system is rigorous but holds the work back (a scoped gate ~40 min, FULL | T-1D295B |
 | — | TIER 2 | 🔭 | no misbehaviour measured, but the cell is the host's, not ours. | T-B33352 |
 | — | TIER 3 | 🔭 | a simplification on zerobas-dos's side; it would also put the handler on CI's path. | T-952EBB |
-| — | TIER 3 | 🤖 | Japanese users of the MSX2+ and turbo R (Joost 2026-12-31: "yes, start on kanji"). | T-F2F418 |
+| — | TIER 3 | 🙋 | Japanese users of the MSX2+ and turbo R (Joost 2026-12-31: "yes, start on kanji"). | T-F2F418 |
 | — | TIER 4 | 🤖 | an investigation for later (Joost 2026-12-29). | T-93BBE9 |
 | — | TIER 4 | 🔭 | a 360 KB image formatted as 720 KB (choice 2 or 4); no real drive measured. | T-BA451D |
 | `CALL` | TIER 5 | 🤖 | everything works; only the size differs, after a rare start. | T-2A8B45 |

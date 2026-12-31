@@ -1,6 +1,6 @@
 - [ ] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: CTRL+SPACE does nothing on ours**
       🎚️ TIER 3 — Japanese users of the MSX2+ and turbo R (Joost 2026-12-31: "yes, start on kanji").
-      🤖 **AUTONOMOUS** — in this order: measure, look for a dictionary with a licence that fits, tell Joost what it costs. Nothing is built, and nothing downloaded, before he has seen that.
+      🙋 **NEEDS-JOOST** — the plan at the end: slots and RAM. Nothing of the dictionary is built before he has seen it.
       Measured on the FS-A1WX, FS-A1WSX and FS-A1GT, whose screens were the same at every key; the other keys on the FS-A1WSX:
       - CTRL+SPACE after `CALL KANJI` puts an input line in place of the function keys, and a second one takes it away. The cursor of BASIC stays where it is.
       - Letters become hiragana while typing, Latin capitals full-width letters. `nn` is ん, `-` behind a kana is ー. BS, DEL, ESC, left and right edit the line.
@@ -32,4 +32,14 @@
       The interface between the input line and a dictionary (MSX-JE) is published; described in [MSX-JE](../../docs/concepts/msx-je.md). The four Panasonics have every ability of it, adding words included.
       The calls of that interface, 51 programs, the same on the four Panasonics ([msxje_probe.out](../../evidence/msxje_probe.out)): the order of the calls, every drawing code, the ends of the lists, the groups, and what an accepted word does.
         `python3 evidence/msxje_probe.py --check MACHINE` compares ours once there is a dictionary.
-      Next: where the ROM goes and which RAM it uses, measured on the originals; that plan goes to Joost before the dictionary is built.
+      The calls of MSX-JE change none of BASIC's published cells, and a choice that was accepted is still first after power off and on (same file). The Panasonics have 16 or 32 KB of battery memory for all their software.
+
+      **The plan**
+      - **Slot 0-3 for the dictionary**, as on the Sony HB-F1XDJ and HB-F1XV. On our turbo R it is free. On our MSX2+ slot 0 becomes an expanded slot, with the main ROM in 0-0, as on all Sony and Panasonic machines that
+        have a dictionary. Tried with a dummy ROM there: the kanji, printer and MSX-DOS checks pass on both. The Panasonics have it in 3-3, where ours has the disk ROM.
+      - **One ROM with switched banks of 8 KB and 8 KB of battery memory** (openMSX's ASCII8SRAM8, a type that cartridges have too, so the same file also works as a cartridge). It holds the words, the search
+        and the calls of MSX-JE.
+      - **The input line in the kanji driver ROM** (3-0, 22 KB free), as a program that uses MSX-JE. Without a dictionary it does what the FS-A1FX does: letters become full-width, nothing converts.
+      - **RAM: no new fixed address.** The dictionary works in the memory of the program that calls it and in its battery memory. `CALL KANJI` takes 503 bytes now, below HIMEM; with the input line at most the 871 of
+        the FS-A1WX. A machine that never says `CALL KANJI` loses nothing.
+      - **The words** come from Pubdic+, with its notice beside the licence.
