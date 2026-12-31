@@ -25,9 +25,7 @@ ff_fib: call putfib
 fibbad: push af
         ld hl,pat
         ld b,11
-fb_1:   ld (hl),0
-        inc hl
-        djnz fb_1
+        call zfill
         ld h,b
         ld l,b
         ld (d_dir),hl
@@ -38,9 +36,7 @@ fibnone:
         push af
         ld hl,BOUNCE + FIB_DRV
         ld b,64 - FIB_DRV
-fb_2:   ld (hl),0
-        inc hl
-        djnz fb_2
+        call zfill
         ld a,(p_drive)
         call fibpriv
         ld a,0FFh
@@ -71,9 +67,7 @@ devfib: call devent
 devent: ld hl,t_ent
         push hl
         ld b,32
-dv_1:   ld (hl),0
-        inc hl
-        djnz dv_1
+        call zfill
         pop de
         ld hl,pat
         ld bc,8

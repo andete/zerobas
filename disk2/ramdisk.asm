@@ -127,13 +127,6 @@ rmk_4:  sub 1
         pop hl
         jr rmk_3
 
-rdsecs: ld a,(rd_n)             ; HL = the sectors in the segments, 32 in each; A = the segments
-        ld l,a
-        ld h,0
-        ld b,5
-rmk_1:  add hl,hl
-        djnz rmk_1
-        ret
 
 clrboot:                        ; bootbuf and BC = 0
         ld hl,bootbuf
@@ -154,7 +147,12 @@ rdpart: push af
         jr z,rmp_0
         push hl
         push bc
-        call rdsecs
+        ld a,(rd_n)             ; HL = the sectors in the segments, 32 in each; A = the segments
+        ld l,a
+        ld h,0
+        ld b,5
+rmk_1:  add hl,hl
+        djnz rmk_1
         or a
         sbc hl,de
         jr c,rmp_no

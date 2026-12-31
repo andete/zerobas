@@ -64,6 +64,10 @@ STATEMENTS = [
     'SAVE "GRP :"', 'SAVE "QG.BAS CAS:"', 'SAVE "A:QH.BAS B:X"', 'SAVE "Q"', 'SAVE "A:Q"', 'SAVE "A:QI345678 "', 'SAVE "A:QJ345678.B"', 'FILES',
     'KILL " "', 'KILL "\\HELLO.BAS X"',
     'OPEN " GRP:" FOR OUTPUT AS #1:CLOSE', 'OPEN "GRP: X" FOR OUTPUT AS #1:CLOSE', 'OPEN "A GRP:" FOR OUTPUT AS #1:CLOSE', 'SAVE " A:R"',
+    # a name that begins with 229, the byte of a deleted entry: the entry has 5 in its place
+    'A$=CHR$(229)+"AB.X":OPEN A$ FOR OUTPUT AS #1:PRINT #1,1:CLOSE', 'FILES A$', 'OPEN A$ FOR INPUT AS #1:CLOSE', 'NAME A$ AS CHR$(229)+"BC.X"',
+    'FILES "?BC.X"', 'COPY CHR$(229)+"BC.X" TO CHR$(229)', 'KILL CHR$(229)+"BC.X"', 'CALL MKDIR(CHR$(229)+"D")', 'CALL CHDIR(CHR$(229)+"D")', 'FILES',
+    'CALL CHDIR("..")', 'CALL RMDIR(CHR$(229)+"D")', 'FILES', 'KILL CHR$(229)', 'FILES CHR$(229)',
 ]
 
 
@@ -108,7 +112,7 @@ def statements(machine, _):
     for i, t in enumerate(STATEMENTS):
         p += [f'{10 + 10 * i} E=0:LPRINT"@":' + ("L" if t.startswith("FILES") else "") + t, f"{15 + 10 * i} LPRINT E:PRINT E;"]
     out, _ = session(machine, p + ['8000 LPRINT"END":END', "9000 E=ERR:RESUME NEXT"])
-    return [t + " => " + " | ".join(y.strip() for y in b.split("\n") if y.strip()) for t, b in zip(STATEMENTS, out.split("END")[0].split("@")[1:])]
+    return [t + " => " + " | ".join(y.strip().encode("ascii", "backslashreplace").decode() for y in b.split("\n") if y.strip()) for t, b in zip(STATEMENTS, out.split("END")[0].split("@")[1:])]
 
 
 def main(argv):

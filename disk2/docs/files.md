@@ -113,6 +113,7 @@ A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input rea
 - A device name counts in every directory: `SUB\NUL` is NUL. A name that comes from a `?` or from the block at IX counts too: `COPY NUL SUB` makes no file, and renaming `NAL` to `?UL` is error C1h, as for `NUL` itself. A search finds it, with attribute 80h and the time of the clock.
 - In the root `.` gives D7h, `..` D9h, `..\X` D6h.
 - Capitals come from the international character set's table, for the accented letters as well: 84h becomes 8Eh.
+- A name can begin with character 229 (E5h, な on a Japanese machine), which in a directory entry marks a deleted file: the entry then has 05h there, for a volume name too. Every call takes and shows it as 229.
 - A volume name is taken as it is typed, spaces and dots included. `/`, `<`, `>` and `|` cannot be in it.
 - The current directory becomes the root when it, or one above it, is renamed, moved or deleted.
 

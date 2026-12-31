@@ -677,11 +677,7 @@ f_dparm:                        ; 31h: L = the drive, DE = 32 bytes
         pop de
         ret c
         push de
-        ld hl,BOUNCE
-        ld b,32
-dm_1:   ld (hl),0
-        inc hl
-        djnz dm_1
+        call zbounce
         push iy
         pop hl
         ld de,D_FAT             ; what lies in the record as it is wanted here

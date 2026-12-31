@@ -54,7 +54,7 @@ always the end of the file. The end of the file is error `$C7`, with a `$1A` in 
 
 ## Our implementation
 
-[handles.asm](../handles.asm), [device.asm](../device.asm), [path.asm](../path.asm) and [clock.asm](../clock.asm). The input line of CON knows backspace; the other editing keys
-and Ctrl-C, Ctrl-S and Ctrl-P are not there yet.
+[handles.asm](../handles.asm), [device.asm](../device.asm), [path.asm](../path.asm) and [clock.asm](../clock.asm). The input line of CON is that of
+[the other console calls](console.md), with the same keys.
 
 Evidence: 293 calls, [dos2k_devices_220.out](../../evidence/dos2k_devices_220.out), compared by `probes/dos2/dos2calls.py --devices --rom`.

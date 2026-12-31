@@ -192,7 +192,25 @@ fc_2:   push hl
 
 ; HL = a free cluster, the lowest, now the end of a chain. Carry, and A = the error: the disk is full.
 newclus:
-        call undelend
+        ; Clusters are about to be allocated: both FATs are the same again.
+        ld a,(iy+D_UNDEL)
+        or a
+        jr z,undelend_x
+        call flushall
+        xor a
+        call undelput
+        ld b,(iy+D_SPF)
+        ld e,(iy+D_FAT)
+        ld d,(iy+D_FAT + 1)
+ue_1:   call getbuf
+        push ix
+        ld ix,(curbuf)
+        ld (ix+B_FAT),3
+        pop ix
+        call setdirty
+        inc de
+        djnz ue_1
+undelend_x:
         ld l,(iy+D_HINT)
         ld h,(iy+D_HINT + 1)
 nc_1:   call pastmax

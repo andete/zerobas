@@ -133,8 +133,7 @@ fo_1:   ld hl,fcb
         jp c,fc_ff
 fo_got: jr nz,fo_dev
         ld de,fcb + 1
-        ld bc,11
-        ldir
+        call entname
         ld a,(hl)
         ld (fcb + FC_AT),a
         and 1
@@ -254,13 +253,8 @@ f_fclose:                       ; 10h: the entry gets what was written; when not
         call recent1
         jp c,fc_ff
         ld de,fcb + 1           ; is it still the entry of this file?
-        ld b,11
-fx_1:   ld a,(de)
-        cp (hl)
+        call samename
         jp nz,fc_none
-        inc hl
-        inc de
-        djnz fx_1
         call entry
         call nc,ensent          ; not ensure: a program that ignored "wrong disk" would be asked again
         jp c,fc_ff
@@ -271,9 +265,7 @@ fx_1:   ld a,(de)
 fcload: ld ix,fcbrec
         ld hl,fcbrec
         ld b,RECSIZE
-fl_1x:  ld (hl),0
-        inc hl
-        djnz fl_1x
+        call zfill
         ld a,(fcb + FC_IN)
         ld c,a
         ld a,(fcb + FC_CLU + 1)
@@ -632,6 +624,11 @@ zo_1:   call chunk
         ret z
         call give
         jr zo_1
+; B zeros from HL on. Keeps A, C, DE.
+zfill:  ld (hl),0
+        inc hl
+        djnz zfill
+        ret
 zbounce:                        ; BOUNCE := zeros. Keeps BC, DE.
         xor a
 fillb:  push bc                 ; := the byte A
@@ -995,8 +992,7 @@ sf_out: push af                 ; A = the drive, C = the records in the extent
         call zbounce
         ld hl,t_ent
         ld de,BOUNCE + 1
-        ld bc,11
-        ldir
+        call entname
         ld a,(sn_ext)
         ld (de),a
         inc de

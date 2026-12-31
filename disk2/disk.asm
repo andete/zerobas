@@ -410,13 +410,8 @@ cb_2:   call dirget
         jr z,cb_no
         push hl
         ld de,cwdnam
-        ld b,11
-cb_3:   ld a,(de)
-        cp (hl)
+        call samename
         jr nz,cb_4
-        inc hl
-        inc de
-        djnz cb_3
         bit 4,(hl)
         jr z,cb_4
         ld de,26 - 11
@@ -500,26 +495,6 @@ undelput:
         pop af
         ld (hl),a
         jp setdirty
-; Clusters are about to be allocated: both FATs are the same again.
-undelend:
-        ld a,(iy+D_UNDEL)
-        or a
-        ret z
-        call flushall
-        xor a
-        call undelput
-        ld b,(iy+D_SPF)
-        ld e,(iy+D_FAT)
-        ld d,(iy+D_FAT + 1)
-ue_1:   call getbuf
-        push ix
-        ld ix,(curbuf)
-        ld (ix+B_FAT),3
-        pop ix
-        call setdirty
-        inc de
-        djnz ue_1
-        ret
 
 rdboot: ld a,(iy+D_OK)
         or a
