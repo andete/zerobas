@@ -1,0 +1,63 @@
+# command: python3 probes/lib/basrun.py --limit 300 evidence/name229.bas refs; the same with ours
+== Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250
+  AUTOEXEC.BAS PROGRAM .BAS OTHER
+  MIDσ         σB
+printer:
+  read:mid
+  error 65  40 
+  named
+  error 53  45 
+  error 59  45 
+  read:mid
+  error 53  60 
+  killed
+== National_CF-3300 Panasonic_FS-A1WSX Panasonic_FS-A1GT
+  AUTOEXEC.BAS PROGRAM .BAS OTHER
+  MIDな         なB
+printer:
+  read:mid
+  error 65  40 
+  named
+  error 53  45 
+  error 59  45 
+  read:mid
+  error 53  60 
+  killed
+== Sony_HB-F700P
+  AUTOEXEC.BAS PROGRAM .BAS σB
+  MIDσ         OTHER
+printer:
+  read:first
+  named
+  read:again
+  killed
+3 DIFFERENT answers
+== zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+  AUTOEXEC.BAS PROGRAM .BAS MIDσ
+  OTHER
+printer:
+  error 53  30 
+  error 59  30 
+  read:
+  error 53  40 
+  named
+  error 53  45 
+  error 59  45 
+  read:
+  error 53  60 
+  killed
+== zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+  AUTOEXEC.BAS PROGRAM .BAS MIDな
+  OTHER
+printer:
+  error 53  30 
+  error 59  30 
+  read:
+  error 53  40 
+  named
+  error 53  45 
+  error 59  45 
+  read:
+  error 53  60 
+  killed
+2 DIFFERENT answers

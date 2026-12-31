@@ -3957,6 +3957,10 @@ evidence/mtoff4029_probe.py	f62b89c5836d				n/a
 evidence/mulhang_contract.out	b8c58dff7866				unknown	
 evidence/mulhang_reloc.out	b8c58dff7866				unknown	
 evidence/musicf_probe.py	3764e23d7939				n/a	
+evidence/name229.bas					n/a	
+evidence/name229.out		probes/lib/basrun.py	--limit 300 evidence/name229.bas refs; the same with ours		stated	file
+evidence/namechars.bas					n/a	
+evidence/namechars.out		probes/lib/basrun.py	--limit 1500 evidence/namechars.bas refs; the same with ours		stated	file
 evidence/nameexist_run.out	f91f72ea70d1				unknown	
 evidence/narrow_exp_fields.out	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/narrow_exp_fields.rows		stated	file
 evidence/narrow_exp_fields.rows	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/narrow_exp_fields.rows		stated	file
