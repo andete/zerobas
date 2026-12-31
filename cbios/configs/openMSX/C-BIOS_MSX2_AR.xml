@@ -81,7 +81,7 @@
       <key_ghosting>false</key_ghosting>
       <keyboard_type>int</keyboard_type>
       <has_keypad>true</has_keypad>
-      <code_kana_locks>true</code_kana_locks>
+      <code_kana_locks>false</code_kana_locks>
       <graph_locks>false</graph_locks>
     </PPI>
 
