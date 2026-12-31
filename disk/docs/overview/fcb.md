@@ -51,7 +51,7 @@ A disk that is write-protected, missing or unreadable is not an answer in A. Who
 | in a boot sector, before BASIC has started | the call returns |
 
 The handler is asked once for a bad sector, also when a program reads it in records of 128 bytes
-([six machines](../../../evidence/ignore_probe.out)).
+([six machines](https://github.com/andete/zerobas/blob/bbbf058562fc/evidence/ignore_probe.out)).
 
 WRSEQ, WRRND and WRBLK keep a partly written sector in memory. The error for that sector comes when it is written, which can be at
 a later call.

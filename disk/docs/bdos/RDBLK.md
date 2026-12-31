@@ -38,7 +38,7 @@ the current record (+32). A sector that [WRSEQ](WRSEQ.md) still holds is read wi
 | a sector cannot be read, and the [disk-error handler](../overview/fcb.md#when-the-disk-fails) answers Ignore | 0 or 1, as without the error | as without the error |
 
 After Ignore the references leave out everything behind the bad sector in one big read, though HL counts it. Ours reads on: only the
-bad sector is lost ([six machines](../../../evidence/ignore_probe.out)). So `TYPE` and `COPY` give the rest of the file after one Ignore.
+bad sector is lost ([six machines](https://github.com/andete/zerobas/blob/bbbf058562fc/evidence/ignore_probe.out)). So `TYPE` and `COPY` give the rest of the file after one Ignore.
 
 ## Our implementation
 

@@ -3435,9 +3435,9 @@ evidence/iffread_journal_noseed.out	01503928f7c4				unknown
 evidence/iffread_journal_seed.out	01503928f7c4				unknown	
 evidence/ifgoto_after.out	d43b2bd398d6				unknown	
 evidence/ifgoto_run.out	d43b2bd398d6	ifgoto_probe.py			inferred	cite:docs/TODO-done.md
-evidence/ignore_probe.asm					n/a	
-evidence/ignore_probe.out		evidence/ignore_probe.py	--record		stated	file
-evidence/ignore_probe.py					n/a	
+evidence/ignore_probe.asm	bbbf058562fc				n/a	
+evidence/ignore_probe.out	bbbf058562fc	evidence/ignore_probe.py	--record		stated	file
+evidence/ignore_probe.py	bbbf058562fc				n/a	
 evidence/imod_probe.out	3e0568ffe7ef	evidence/idiv_probe.py	--mod		stated	file
 evidence/imult_probe.out	96c752d24eab	evidence/imult_probe.py			stated	file
 evidence/imult_probe.py	96c752d24eab				n/a	
