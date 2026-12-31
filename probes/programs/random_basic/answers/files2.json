@@ -1,0 +1,170 @@
+{
+"1": {
+"program": 2463341949,
+"answers": {
+"100": "E 53 \nA:B.DAT\nE 53 \nA:D.X 13  12  4397 \nB:B.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"101": "E 56 \nE 64 \nNO\n-/ 1 \nA:B.DAT\nE 53 \nA:C\nE 53 \nB:B.DAT 1  1  45 \nB:C\nE 53 \nE 53 ",
+"102": "NO\nA:C\nE 53 \nA:D.X 0  0  0 \nB:C\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"103": "E 56 \nE 59 \nEOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nLOC\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nLOF\nE 59 \nA:A.DAT\nE 53 \nA:D.X\nE 53 \nB:A.DAT\nE 53 \nB:D.X\nE 53 \nE 53 \nE 53 ",
+"104": "E 53 \nE 59 \nEOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nE 59 \nLOF\nE 59 \nEOF\nE 59 \nLOC\nE 59 \nE 59 \nEOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 \nE 53 ",
+"105": "LOF 0 \nA:B.DAT\nE 53 \nA:D.X 0  0  0 \nB:B.DAT 1  0  0 \nB:D.X 267  266  2471930 ",
+"106": "NO\n<32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32>/ 16 \nE 50 \nNO\n2E84b8-3.7Y&c<32><32><32>/ 16 \nA:B.DAT 0  0  0 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"107": "EOF\nE 61 \nLOF 0 \nA:A.DAT 1  0  0 \nA:B.DAT\nE 53 \nB:A.DAT 8  7  1285 \nB:B.DAT 1  0  0 ",
+"108": "E 5 \nE 56 \nLOF 0 \nE 52 \nE 55 \n?/ 1 \nE 55 \nLOF 1 \nLOC 1 \nE 55 \n?/ 1 \nA:A.DAT\nE 53 \nA:B.DAT 1  0  0 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 ",
+"109": "E 2 \nE 59 \nLOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nE 59 \nE 59 \nA:A.DAT\nE 53 \nA:C\nE 53 \nB:A.DAT 0  0  0 \nB:C\nE 53 \nE 53 ",
+"110": "E 62 \nLOC 0 \nEOF\nE 61 \nLOF 0 \nLOF 0 \nE 61 \nE 59 \nA:A.DAT 59  58  95708 \nA:C\nE 53 \nB:A.DAT\nE 53 \nB:C\nE 53 \nE 53 ",
+"111": "NO\n-12.5E3<32><32><32>/ 10 \nLOF 0 \nEOF\nE 61 \nLOC 0 \nLOF 0 \nEOF\nE 61 \nNO\n-12.5E3<32><32><32>/ 10 \nA:B.DAT 0  0  0 \nA:C\nE 53 \nB:B.DAT\nE 53 \nB:C\nE 53 \nE 53 ",
+"112": "A:B.DAT\nE 53 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X 0  0  0 \nE 53 ",
+"113": "E 50 \nNO\n<196><133>&<0>/ 4 \n\"8/ 2 \n<32><32><32>\"<26>\"<9><32><32><32><32><32><32><32><32><32><32><32><32><32>/ 20 \nSUM 842549  229 \n<32><32><32><32><32><32><32><32>,9;aa.4,b;a6/ 20 \nA:A.DAT\nE 53 \nA:B.DAT 0  0  0 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 ",
+"114": "E 59 \nLOF\nE 59 \nLOC\nE 59 \nE 53 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 \nE 53 ",
+"115": "<13><10>6E5<32>0<32><13><10>/ 10 \nE 55 \n?/ 1 \nA:B.DAT 12  11  2105 \nA:C\nE 53 \nB:B.DAT\nE 53 \nB:C\nE 53 \nE 53 "
+}
+},
+"2": {
+"program": 594803990,
+"answers": {
+"100": "E 56 \nE 53 \nE 52 \nA:A.DAT 29  28  19306 \nA:D.X\nE 53 \nB:A.DAT 0  0  0 \nB:D.X\nE 53 ",
+"101": "A:B.DAT\nE 53 \nA:C\nE 53 \nB:B.DAT\nE 53 \nB:C 0  0  0 \nE 53 ",
+"102": "A:B.DAT\nE 53 \nA:C\nE 53 \nB:B.DAT 1  0  0 \nB:C\nE 53 \nE 53 ",
+"103": "SSSSSSSSSSSSSSSSSSSS/ 20 \nSUM 87785  52 \nE 52 \nLOF\nE 59 \nA:B.DAT\nE 53 \nA:D.X 23  22  12847 \nB:B.DAT 117  116  344611 \nB:D.X\nE 53 ",
+"104": "E 5 \nA:C\nE 53 \nA:D.X\nE 53 \nB:C 0  0  0 \nB:D.X\nE 53 \nE 53 ",
+"105": "A:B.DAT\nE 53 \nA:C 0  0  0 \nB:B.DAT\nE 53 \nB:C\nE 53 \nE 53 ",
+"106": "A:A.DAT\nE 53 \nA:D.X\nE 53 \nB:A.DAT 50  50  41198 \nB:D.X\nE 53 \nE 53 ",
+"107": "A:C 20  20  7541 \nA:D.X\nE 53 \nB:C\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"108": "LOC 0 \nLOF 0 \nA:C 0  0  0 \nA:D.X 0  0  0 \nB:C\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"109": "NO\n23c<32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32>/ 20 \nSUM 980353  247 \nJ/ 1 \nNO\nJ/ 1 \nA:C\nE 53 \nA:D.X 0  0  0 \nB:C\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"110": "A:B.DAT\nE 53 \nA:C\nE 53 \nB:B.DAT 0  0  0 \nB:C\nE 53 \nE 53 ",
+"111": "LOF 1 \nE 65 \nA:C\nE 53 \nA:D.X 1  0  0 \nB:C 1  0  0 \nB:D.X\nE 53 ",
+"112": "E 13 \nE 13 \nE 52 \nA:C\nE 53 \nA:D.X\nE 53 \nB:C 57  56  73131 \nB:D.X\nE 53 \nE 53 ",
+"113": "NO\nA:B.DAT\nE 53 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X 0  0  0 \nE 53 ",
+"114": "LOC 1 \nLOF 1 \nEOF-1 \nE 55 \n?/ 1 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT 1  0  0 \nB:B.DAT\nE 53 \nE 53 ",
+"115": "EOF\nE 61 \nA:A.DAT\nE 53 \nA:C 1  0  0 \nB:A.DAT 0  0  0 \nB:C\nE 53 "
+}
+},
+"3": {
+"program": 2794091039,
+"answers": {
+"100": "LOC 1 \nE 55 \n-9 \nE 55 \n?/ 1 \nE 55 \n?/ 1 \nE 55 \n?/ 1 \nLOC 1 \nEOF-1 \nA:A.DAT\nE 53 \nA:C\nE 53 \nB:A.DAT 1  0  0 \nB:C\nE 53 ",
+"101": "A:A.DAT\nE 53 \nA:C\nE 53 \nB:A.DAT 0  0  0 \nB:C\nE 53 \nE 53 ",
+"102": "NO\nLOF 0 \nEOF\nE 61 \nA:A.DAT\nE 53 \nA:D.X 0  0  0 \nB:A.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"103": "NO\n<32>/ 1 \n5/ 1 \nEOF\nE 61 \nLOC 0 \nA:A.DAT\nE 53 \nA:C\nE 53 \nB:A.DAT\nE 53 \nB:C 0  0  0 \nE 53 ",
+"104": "A:A.DAT\nE 53 \nA:D.X 0  0  0 \nB:A.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"105": "LOC 0 \nLOF 0 \nEOF\nE 61 \nLOF 0 \nEOF\nE 61 \nLOC 0 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT\nE 53 \nB:B.DAT 240  239  1878680 \nE 53 ",
+"106": "A:A.DAT\nE 53 \nA:C 0  0  0 \nB:A.DAT\nE 53 \nB:C\nE 53 \nE 53 ",
+"107": "D       .X   \n 713 \nSSSSSSSSSSSSSSSSSSSS/ 20 \nSUM 622749  122 \n 0 \nEOF 0 \nLOC 158 \n0<32>;<32>3.14159<32>;<32>1E-18<32>/ 20 \nA:B.DAT\nE 53 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X 158  157  897132 \nE 53 ",
+"108": " 0 \nNO\nA:B.DAT\nE 53 \nA:C 0  0  0 \nB:B.DAT 1  0  0 \nB:C\nE 53 ",
+"109": "NO\n<32><32><32><32>6;Y/ 7 \nLOF 0 \nEOF\nE 61 \nLOC 0 \nA:C\nE 53 \nA:D.X\nE 53 \nB:C 21  21  11631 \nB:D.X\nE 53 \nE 53 ",
+"110": "E 53 \nE 64 \nE 64 \nE 61 \nA:C\nE 53 \nA:D.X\nE 53 \nB:C 1  0  0 \nB:D.X\nE 53 \nE 53 ",
+"111": "E 50 \nA:A.DAT\nE 53 \nA:B.DAT 0  0  0 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 ",
+"112": "EOF\nE 61 \nLOF 32 \nA:B.DAT\nE 53 \nA:D.X 32  32  28409 \nB:B.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"113": "E 5 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nB       .DAT \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT\nE 53 \nB:B.DAT 0  0  0 \nE 53 ",
+"114": "NO\n<32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32>/ 20 \nSUM 955016  244 \n<7><0>/ 2 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT\nE 53 \nB:B.DAT 0  0  0 \nE 53 ",
+"115": "E 5 \nA:C\nE 53 \nA:D.X\nE 53 \nB:C 0  0  0 \nB:D.X\nE 53 \nE 53 "
+}
+},
+"4": {
+"program": 3265947109,
+"answers": {
+"100": "E 64 \nA:B.DAT\nE 53 \nA:C\nE 53 \nB:B.DAT\nE 53 \nB:C 0  0  0 ",
+"101": "E 56 \nE 59 \nE 59 \nEOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 \nE 53 ",
+"102": "NO\n4<32>ZX566<32>6<32><32><32><32><32><32><32><32><32><32><32>/ 20 \nSUM 631439  198 \n5b/ 2 \nA:C 400  400  2631210 \nA:D.X\nE 53 \nB:C\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"103": "<32>7<32>/ 3 \nB       .DAT \nE 55 \n-9 \nA:A.DAT\nE 53 \nA:B.DAT 6  5  340 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 ",
+"104": "E 13 \nE 55 \nE 71 \nA:C\nE 53 \nA:D.X\nE 53 \nB:C 87  86  203055 \nB:D.X\nE 53 \nE 53 ",
+"105": "A:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT\nE 53 \nB:B.DAT 0  0  0 \nE 53 ",
+"106": " 713 \nE 50 \nA:B.DAT\nE 53 \nA:C 22  21  9135 \nB:B.DAT 0  0  0 \nB:C\nE 53 ",
+"107": "EOF\nE 61 \nA:B.DAT\nE 53 \nA:D.X\nE 53 \nB:B.DAT 0  0  0 \nB:D.X\nE 53 \nE 53 ",
+"108": "NO\n6aa6E&&<32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32>/ 32 \nE 13 \nNO\n6aa6E&&<32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32>/ 32 \nNO\n6aa6E&&<32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32><32>/ 32 \n 713 \nA:A.DAT\nE 53 \nA:B.DAT 0  0  0 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 ",
+"109": "A:B.DAT\nE 53 \nA:D.X 1  0  0 \nB:B.DAT\nE 53 \nB:D.X 1  0  0 ",
+"110": "A:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT 0  0  0 \nB:B.DAT\nE 53 \nE 53 ",
+"111": "A:A.DAT 2  1  27 \nA:B.DAT\nE 53 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 ",
+"112": "E 53 \nD       .X   \nLOF 0 \nE 59 \n 713 \nA:B.DAT\nE 53 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X 23  22  13793 \nE 53 ",
+"113": "NO\n<32><32><32><32><32><32><32><32><32>Y/ 10 \nNO\n<32><32><32><32><32><32><32><32><32>Y/ 10 \nA:B.DAT\nE 53 \nA:C 0  0  0 \nB:B.DAT\nE 53 \nB:C\nE 53 \nE 53 ",
+"114": " 713 \nEOF\nE 61 \nLOC 0 \nLOF 0 \nA:A.DAT\nE 53 \nA:D.X\nE 53 \nB:A.DAT 1  0  0 \nB:D.X 38  37  29646 \nE 53 ",
+"115": "LOF\nE 59 \nEOF\nE 59 \nLOC\nE 59 \nE 59 \nLOC\nE 59 \nE 59 \nLOC\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nA:B.DAT\nE 53 \nA:C\nE 53 \nB:B.DAT\nE 53 \nB:C\nE 53 \nE 53 \nE 53 "
+}
+},
+"5": {
+"program": 1766170784,
+"answers": {
+"100": "NO\nE 59 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT\nE 53 \nB:B.DAT 0  0  0 ",
+"101": "NO\nLOF 1 \nEOF\nE 61 \nNO\n8/ 1 \nLOC 1 \nLOF 1 \nEOF\nE 61 \nA:B.DAT\nE 53 \nA:C 1  1  56 \nB:B.DAT\nE 53 \nB:C\nE 53 \nE 53 ",
+"102": "NO\nDDDDD/ 5 \nNO\nDDDDD/ 5 \nA:B.DAT\nE 53 \nA:D.X 0  0  0 \nB:B.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"103": "A:A.DAT\nE 53 \nA:B.DAT 0  0  0 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 ",
+"104": "E 13 \nA:B.DAT\nE 53 \nA:C\nE 53 \nB:B.DAT\nE 53 \nB:C 96  95  215663 \nE 53 ",
+"105": "E 64 \nHELLO/ 5 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT 271  270  2594810 \nB:B.DAT\nE 53 \nE 53 ",
+"106": "E 64 \nE 5 \nA:A.DAT 400  399  6324200 \nA:C\nE 53 \nB:A.DAT\nE 53 \nB:C\nE 53 \nE 53 ",
+"107": "E 56 \nE 59 \nLOC\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nE 59 \nA:A.DAT\nE 53 \nA:C\nE 53 \nB:A.DAT\nE 53 \nB:C\nE 53 \nE 53 \nE 53 ",
+"108": "A:C 2 \nE 55 \n 2  123 \nA:D.X\nE 53 \nB:C\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"109": "E 56 \nEOF\nE 61 \nA:B.DAT\nE 53 \nA:C 36  35  29113 \nB:B.DAT\nE 53 \nB:C\nE 53 \nE 53 ",
+"110": "E 53 \nLOC\nE 59 \nLOF\nE 59 \nE 59 \nEOF\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nA:C\nE 53 \nA:D.X\nE 53 \nB:C\nE 53 \nB:D.X\nE 53 \nE 53 \nE 53 ",
+"111": "NO\n 3.0202E-33 \n<32><32><32>/ 3 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT 0  0  0 \nB:B.DAT\nE 53 \nE 53 ",
+"112": "E 65 \nEOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nE 59 \nE 53 \nE 59 \nA:B.DAT 1  0  0 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X\nE 53 ",
+"113": " 713 \n 713 \nA:A.DAT 43  42  49421 \nA:B.DAT\nE 53 \nB:A.DAT 0  0  0 \nB:B.DAT 0  0  0 ",
+"114": "E 2 \n 713 \nLOF\nE 59 \nEOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nE 53 \nEOF\nE 59 \nLOF\nE 59 \nA:C\nE 53 \nA:D.X\nE 53 \nB:C\nE 53 \nB:D.X\nE 53 \nE 53 \nE 53 ",
+"115": "E 64 \nE 13 \nA:A.DAT 32  31  24282 \nA:D.X 32  31  24282 \nB:A.DAT\nE 53 \nB:D.X\nE 53 \nE 53 "
+}
+},
+"6": {
+"program": 2054665143,
+"answers": {
+"100": "A:A.DAT\nE 53 \nA:D.X\nE 53 \nB:A.DAT\nE 53 \nB:D.X 0  0  0 ",
+"101": "E 52 \nEOF\nE 59 \nLOF\nE 59 \nEOF\nE 59 \nE 59 \nE 59 \nLOC\nE 52 \nLOC\nE 59 \nEOF\nE 59 \nLOF\nE 59 \nA:C\nE 53 \nA:D.X\nE 53 \nB:C\nE 53 \nB:D.X\nE 53 \nE 53 \nE 53 ",
+"102": "A:C\nE 53 \nA:D.X\nE 53 \nB:C 0  0  0 \nB:D.X\nE 53 \nE 53 ",
+"103": "A:B.DAT\nE 53 \nA:D.X 0  0  0 \nB:B.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"104": "LOF 0 \nA:B.DAT\nE 53 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X 284  283  3120800 \nE 53 ",
+"105": "LOC 0 \nLOF 0 \nE 64 \n 713 \nE 64 \nLOC 61 \nEOF 0 \nA:A.DAT\nE 53 \nA:C\nE 53 \nB:A.DAT\nE 53 \nB:C 61  60  77400 \nE 53 ",
+"106": "A:A.DAT\nE 53 \nA:D.X 0  0  0 \nB:A.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"107": " 713 \nLOC 0 \nA:C\nE 53 \nA:D.X 0  0  0 \nB:C\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"108": "E 52 \nNO\n\"<32>VVV/ 5 \n\"<32>Y.ccc,E92,5\"<32><32><32><32><32><32>/ 20 \nSUM 1006760  250 \nA:B.DAT\nE 53 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X 0  0  0 \nE 53 ",
+"109": "E 53 \nE 64 \nE 56 \n 713 \nLOC 0 \nEOF\nE 61 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT 70  69  126525 \nB:B.DAT\nE 53 \nE 53 ",
+"110": " 713 \nE 59 \nA:B.DAT\nE 53 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X\nE 53 \nE 53 \nE 53 ",
+"111": "A:B.DAT\nE 53 \nA:D.X\nE 53 \nB:B.DAT 0  0  0 \nB:D.X\nE 53 \nE 53 ",
+"112": "E 55 \n?/ 1 \nE 55 \n-9 \nC            \nC            \nE 56 \n 712 \nA:C 1  0  0 \nA:D.X\nE 53 \nB:C 1  0  0 \nB:D.X\nE 53 ",
+"113": "NO\nZ/ 1 \nNO\nLOC 0 \nEOF\nE 61 \nLOF 0 \nA:A.DAT\nE 53 \nA:D.X\nE 53 \nB:A.DAT 0  0  0 \nB:D.X\nE 53 \nE 53 ",
+"114": "E 56 \nE 59 \nLOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nE 59 \nA:B.DAT\nE 53 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X 0  0  0 \nE 53 ",
+"115": "E 5 \nEOF-1 \nE 55 \n-9 \nE 62 \nE 59 \nA:B.DAT 11  10  2084 \nA:D.X\nE 53 \nB:B.DAT 1  0  0 \nB:D.X\nE 53 "
+}
+},
+"7": {
+"program": 2736144090,
+"answers": {
+"100": " 713 \nLOC 0 \nA:B.DAT\nE 53 \nA:D.X 49  48  58761 \nB:B.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"101": "LOC 0 \nLOF 0 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT\nE 53 \nB:B.DAT 16  15  4381 \nE 53 ",
+"102": "A:B.DAT 0  0  0 \nA:C\nE 53 \nB:B.DAT 16  15  4627 \nB:C\nE 53 ",
+"103": "A:C\nE 53 \nA:D.X\nE 53 \nB:C\nE 53 \nB:D.X 0  0  0 \nE 53 ",
+"104": "E 5 \nLOC\nE 59 \nE 59 \nA:B.DAT 49  48  56530 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"105": "E 53 \nEOF\nE 59 \nLOC\nE 59 \nA:C\nE 53 \nA:D.X\nE 53 \nB:C 0  0  0 \nB:D.X\nE 53 \nE 53 ",
+"106": "NO\n1/ 1 \nNO\n&/ 1 \nA:B.DAT\nE 53 \nA:C 0  0  0 \nB:B.DAT\nE 53 \nB:C\nE 53 \nE 53 ",
+"107": "E 64 \nNO\nabc,DEF/ 7 \nA:A.DAT\nE 53 \nA:B.DAT 7  7  2010 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 ",
+"108": "A:A.DAT\nE 53 \nA:D.X 0  0  0 \nB:A.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"109": "LOF 0 \nEOF\nE 61 \nA:A.DAT\nE 53 \nA:D.X 94  93  259625 \nB:A.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"110": "A:A.DAT\nE 53 \nA:D.X\nE 53 \nB:A.DAT\nE 53 \nB:D.X 0  0  0 \nE 53 ",
+"111": "NO\nA:A.DAT\nE 53 \nA:C\nE 53 \nB:A.DAT 0  0  0 \nB:C\nE 53 \nE 53 ",
+"112": "A:A.DAT\nE 53 \nA:D.X\nE 53 \nB:A.DAT 0  0  0 \nB:D.X\nE 53 \nE 53 ",
+"113": "E 53 \nE 59 \nE 59 \nE 59 \nLOF\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nLOF\nE 59 \nLOC\nE 59 \nLOC\nE 59 \nLOC\nE 59 \nEOF\nE 59 \nLOF\nE 59 \nA:A.DAT\nE 53 \nA:C\nE 53 \nB:A.DAT\nE 53 \nB:C\nE 53 \nE 53 \nE 53 ",
+"114": "E 56 \n 713 \nE 53 \nLOC\nE 59 \nEOF\nE 59 \nLOF\nE 59 \nA:A.DAT\nE 53 \nA:C\nE 53 \nB:A.DAT\nE 53 \nB:C 31  30  19606 \nE 53 ",
+"115": "A:A.DAT 0  0  0 \nA:C\nE 53 \nB:A.DAT\nE 53 \nB:C\nE 53 \nE 53 "
+}
+},
+"8": {
+"program": 852284418,
+"answers": {
+"100": "A:A.DAT\nE 53 \nA:D.X 1  0  0 \nB:A.DAT 1  1  34 \nB:D.X\nE 53 ",
+"101": "E 56 \nE 52 \nLOF 0 \nEOF\nE 61 \nE 53 \nE 13 \nLOF 58 \nEOF\nE 61 \nLOC 0 \nA:B.DAT 59 \nE 55 \n 58  70341 \nA:C\nE 53 \nB:B.DAT\nE 53 \nB:C\nE 53 \nE 53 ",
+"102": "E 52 \nA:C\nE 53 \nA:D.X\nE 53 \nB:C 64  63  112718 \nB:D.X\nE 53 \nE 53 ",
+"103": " 712 \nEOF\nE 59 \nLOC\nE 59 \nLOF\nE 59 \nE 71 \nLOC\nE 59 \nA:B.DAT 31  30  26203 \nA:D.X\nE 53 \nB:B.DAT\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"104": "A:C\nE 53 \nA:D.X 0  0  0 \nB:C\nE 53 \nB:D.X\nE 53 \nE 53 ",
+"105": "E 53 \nEOF\nE 61 \n0<32>/ 2 \nE 55 \n-9 \nE 55 \n-9 -9 \n?/ 1 \nLOF 6 \nLOC 6 \nA:B.DAT\nE 53 \nA:C\nE 53 \nB:B.DAT 6  5  326 \nB:C\nE 53 \nE 53 ",
+"106": "A:C\nE 53 \nA:D.X\nE 53 \nB:C 1  0  0 \nB:D.X 1  0  0 \nE 53 ",
+"107": "A:A.DAT\nE 53 \nA:B.DAT 0  0  0 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 ",
+"108": "A:A.DAT\nE 53 \nA:B.DAT 0  0  0 \nB:A.DAT\nE 53 \nB:B.DAT\nE 53 \nE 53 ",
+"109": "E 52 \nLOF 1 \nEOF-1 \nA:B.DAT\nE 53 \nA:C\nE 53 \nB:B.DAT\nE 53 \nB:C 1  0  0 \nE 53 ",
+"110": "E 5 \nE 59 \nE 52 \nEOF\nE 61 \nA:A.DAT\nE 53 \nA:D.X\nE 53 \nB:A.DAT 22  21  12013 \nB:D.X\nE 53 \nE 53 ",
+"111": "A:A.DAT\nE 53 \nA:D.X\nE 53 \nB:A.DAT 0  0  0 \nB:D.X\nE 53 \nE 53 ",
+"112": "LOC 0 \nE 55 \n-9 \nE 55 \n?/ 1 \nA:A.DAT\nE 53 \nA:B.DAT\nE 53 \nB:A.DAT\nE 53 \nB:B.DAT 0  0  0 \nE 53 ",
+"113": " 713 \n<32>-0.50/ 6 \nE 55 \n-9 -9 \n?/ 1 \nE 55 \n?/ 1 \nA:A.DAT\nE 53 \nA:D.X 1  0  0 \nB:A.DAT 9  8  1174 \nB:D.X\nE 53 ",
+"114": "NO\nA:B.DAT\nE 53 \nA:C\nE 53 \nB:B.DAT 0  0  0 \nB:C\nE 53 \nE 53 ",
+"115": "E 59 \n\"-12.5E3\"ZYE10E2<32>b76/ 20 \nSUM 75933  47 \nA:A.DAT 135  134  456089 \nA:D.X\nE 53 \nB:A.DAT\nE 53 \nB:D.X\nE 53 \nE 53 "
+}
+}
+}

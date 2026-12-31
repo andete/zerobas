@@ -28,8 +28,10 @@ GEN = os.path.join(HERE, "random_basic")
 sys.path[:0] = [os.path.join(ROOT, "probes", "lib"), GEN]
 import basrun  # noqa: E402
 
-REFS = {"1": ["Philips_VG_8020+Sony_HBD-F1", "National_CF-3300"], "2": ["Philips_NMS_8250", "Sony_HB-F700P"], "2+": ["Panasonic_FS-A1WSX"], "r": ["Panasonic_FS-A1GT"]}
-OURS = {"1": "zerobas_MSX1_EU_DISK", "2": "zerobas_MSX2_EU_DISK", "2+": "zerobas_MSX2P_JP_DISK", "r": "zerobas_MSXTR_JP_DISK"}
+REFS = {"1": ["Philips_VG_8020+Sony_HBD-F1", "National_CF-3300"], "2": ["Philips_NMS_8250", "Sony_HB-F700P"], "2+": ["Panasonic_FS-A1WSX"], "r": ["Panasonic_FS-A1GT"],
+        "1d": ["Philips_NMS_8255", "National_FS-5500F2"], "2d": ["Philips_NMS_8255", "National_FS-5500F2"]}      # two drives
+OURS = {"1": "zerobas_MSX1_EU_DISK", "2": "zerobas_MSX2_EU_DISK", "2+": "zerobas_MSX2P_JP_DISK", "r": "zerobas_MSXTR_JP_DISK",
+        "1d": "zerobas_MSX1_EU+zerobas-disk-2drives", "2d": "zerobas_MSX2_EU+zerobas-disk-2drives"}
 NUMBER = re.compile(r"-?(?:\d+\.?\d*|\.\d+)(?:E[-+]\d\d)?")
 
 
@@ -55,7 +57,7 @@ def generations(kind):
         return ["2+", "r"]
     if hasattr(kind, "GENERATIONS"):
         return kind.GENERATIONS
-    return [g for g in REFS if g != "1" or not getattr(kind, "MSX2", False)]
+    return [g for g in ("1", "2", "2+", "r") if g != "1" or not getattr(kind, "MSX2", False)]
 
 
 def answers(kind, program, machines):
@@ -147,7 +149,7 @@ def check(kinds, jobs):
 def with_originals(name, first, last, jobs, record):
     kind = importlib.import_module(name)
     gens = generations(kind)
-    refs = [m for g in gens for m in REFS[g]]
+    refs = list(dict.fromkeys(m for g in gens for m in REFS[g]))
     keep = os.path.join(ROOT, "scratch", "random" if "1" in REFS else "random2")
     os.makedirs(keep, exist_ok=True)
 
@@ -158,6 +160,13 @@ def with_originals(name, first, last, jobs, record):
             if why:
                 raise SystemExit(f"{name} seed {seed}: not run on the originals: {why}")
         program = kind.gen(seed)
+        if getattr(kind, "OURS_FIRST", False):      # what is left in a machine's memory would differ between ours too
+            a = answers(kind, program, [OURS[g] for g in gens])
+            v = list(a.values())
+            if any(x != v[0] for x in v):
+                print(f"{name} seed {seed}: not run on the originals: ours differ in {[t for t in v[0] if any(x.get(t) != v[0][t] for x in v)]}")
+                return seed, program, {m: {} for m in refs + list(a)}
+            return seed, program, {**answers(kind, program, refs), **a}
         return seed, program, answers(kind, program, refs + [OURS[g] for g in gens])
 
     tests = red = 0
