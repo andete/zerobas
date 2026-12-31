@@ -22,6 +22,7 @@ date.
 - MSX-DOS 2 on the turbo R: DSKI$ and DSKO$ on a disk without a format give Disk I/O error
 - After a SAVE as text that fails in a program, RESUME NEXT goes on with the next statement
 - Disk ROM: a disk with an unreadable sector in the first copy of its FAT works, from the second copy
+- After a Disk I/O error in OPEN for INPUT or APPEND the file is open, as on real machines, so the file has to be closed
 
 ## [0.39] - 2026-12-31
 

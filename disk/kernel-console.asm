@@ -190,7 +190,7 @@ mls_end:
                 pop     hl                  ; the text past the statement
                 jp      stmt_ret
 mna_end:
-                jp      nz,msn_fail         ; a failed read (Cy): the block closed, so nothing is written in the wrong place
+                jp      nz,msn_rdf          ; a failed read (Cy)
 mna_back:
                 ld      l,(ix+34)
                 ld      h,(ix+35)

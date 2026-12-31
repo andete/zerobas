@@ -113,8 +113,6 @@ nu_open:
         ld a,E_NOFIL
         jp raise1
 nu_got: ld (ix+1),b
-        ld de,CV_H1             ; until all is well
-        call keephandle
         xor a
         ld (ix+3),a
         ld (ix+5),a
@@ -124,6 +122,12 @@ nu_got: ld (ix+1),b
         ld iy,(SECBUF)
         ld a,(iy-NV_RL)
         ld (ix+2),a
+        call isown
+        jr z,nu_own             ; file 0: an error in what follows closes the handle
+        ld (ix+0),1             ; another file stays open then, for input, also with APPEND
+        ld b,0FFh
+nu_own: ld de,CV_H1
+        call keephandle
         pop af
         push af
         cp 8

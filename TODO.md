@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (66)
+## Open (65)
 
 ### TIER 1 (1)
 
@@ -37,9 +37,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (32)
+### TIER 6 (31)
 
-- [ ] **D-OPENIOERR — OPEN FOR INPUT or APPEND of a file with an unreadable first sector: the originals keep it open** -> [D-OPENIOERR](todo/open/D-OPENIOERR.md) <!-- item:open/D-OPENIOERR -->
 - [ ] **D-DOS2PROTREAD — MSX-DOS 2, write-protected disk: the error comes at another statement** -> [D-DOS2PROTREAD](todo/open/D-DOS2PROTREAD.md) <!-- item:open/D-DOS2PROTREAD -->
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
@@ -101,8 +100,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (561)
+## Done (562)
 
+- [x] **D-OPENIOERR — OPEN FOR INPUT or APPEND of a file with an unreadable first sector: the originals keep it open** -> [D-OPENIOERR](todo/done/D-OPENIOERR.md) <!-- item:done/D-OPENIOERR -->
 - [x] **D-FATCOPY2 — A bad sector in the first FAT: the originals read the second copy, ours gives error 69** -> [D-FATCOPY2](todo/done/D-FATCOPY2.md) <!-- item:done/D-FATCOPY2 -->
 - [x] **D-DOS2BASERR — MSX-DOS 2 in BASIC: a program's own disk call comes back from a disk error** -> [D-DOS2BASERR](todo/done/D-DOS2BASERR.md) <!-- item:done/D-DOS2BASERR -->
 - [x] **D-PICNAMES — COPY of a picture file: some odd names are taken in another way than OPEN takes them** -> [D-PICNAMES](todo/done/D-PICNAMES.md) <!-- item:done/D-PICNAMES -->

@@ -85,10 +85,14 @@ def gen(seed):
     r = random.Random(seed * 7919 + 5)
     lines = ["1 CLEAR 1500,&HBFFF:MAXFILES=2:ON ERROR GOTO 900", '2 T$="0123456789ABCDE"', "5 FOR I=&HC000 TO &HC9FF STEP 16:POKE I,85:NEXT"]
     for i in range(r.randrange(8, 17)):
-        lines.append(f"{100 + 10 * i} K={i + 1}:{stmt(r)}:GOSUB 800")
+        s = stmt(r)
+        lines.append(f"{100 + 10 * i} K={i + 1}:{s}:GOSUB 800")
+        if s.startswith("OPEN"):        # an OPEN that cannot read the file: it is open, but what a read gives is what the memory held
+            n = s.split("#")[1][0]
+            lines.append(f'{101 + 10 * i} IF F=69 THEN LPRINT LOF({n});:GOSUB 800:PRINT#{n},"A":GOSUB 800:CLOSE#{n}:GOSUB 800')
     lines += ['600 CLOSE:K=99:GOSUB 800:END',
               '705 W=1:FOR I=1 TO LEN(A$):IF INSTR(T$+CHR$(13)+CHR$(10)+"QABCZ ",MID$(A$,I,1))=0 THEN W=0', '710 NEXT:LPRINT "(";LEN(A$);W;")";:RETURN',
-              '800 LPRINT K;"e";E:E=0:RETURN', "900 E=ERR:RESUME NEXT"]
+              '800 LPRINT K;"e";E:F=E:E=0:RETURN', "900 E=ERR:RESUME NEXT"]
     lines.insert(-4, "700 REM")
     return lines, r.choice(("prot", "bad", "bad", "bad", "none", "full", "fullbad")), r
 

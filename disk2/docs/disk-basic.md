@@ -149,4 +149,3 @@ One hook gets other registers from MS-BASIC 1 than from 2.0 and later. Ours hand
   machine's country only.
 - In a file's block (`VARPTR(#n)`) the last character read (+3) and the place in the buffer (+6) can differ after OPEN for INPUT and APPEND: 2.20 puts the end of a file against
   the end of the buffer. `BLOAD`, `BSAVE` and `SAVE` use the buffer of file 0 on ours and leave it alone on 2.20.
-- After an `OPEN` for APPEND that met a bad sector, `PRINT #` gives `File not open`: the channel is closed. On 2.20 it gives `Bad file number`.

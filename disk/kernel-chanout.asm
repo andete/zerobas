@@ -41,17 +41,22 @@ dout_put:
                 call    dout_pos
                 ld      e,(hl)              ; E = the position
                 inc     (hl)                ; Z iff the record is now full
-                pop     bc                  ; B = the byte
-                push    af                  ; [the full flag]
+                pop     bc                  ; B = the byte; Z stays until the `ret nz`
                 ld      d,0
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL = the record
                 add     hl,de
                 ld      (hl),b
-                pop     af
                 ret     nz
-                ld      hl,256              ; falls into dout_write
+                ld      hl,256
+                jr      dout_write
+; dout_part -- the first A bytes of the record out, when A is not 0; as dout_write.
+dout_part:
+                or      a
+                ret     z
+                ld      l,a
+                ld      h,0                 ; falls into dout_write
 
 ; dout_write -- the record out through the kernel's WRBLK, as the CF-3300's Disk BASIC writes its buffer: the
 ; DTA := the record (block+9), DE := the channel's FCB (record size 1), HL (1..256) its fill. WRBLK writes the
@@ -84,13 +89,9 @@ dwr_fail:
                 call    dout_pos
                 ld      a,(hl)
                 ld      (hl),0              ; emptied first: a write that fails again lands here with nothing
-                or      a
-                ld      l,a
-                ld      h,0
-                call    nz,dout_write       ; what the record holds: BSAVE's Ctrl-Z (wr_head)
+                call    dout_part           ; what the record holds: BSAVE's Ctrl-Z (wr_head)
                 call    ix_close            ; (its DSKIO clears the code)
-                ld      hl,(PTRFIL)
-                ld      (hl),0              ; and #0 is closed: the next SAVE opens it. Evidence: evidence/bdosprot_probe.out
+                call    ms_close            ; and #0 is closed: the next SAVE opens it. Evidence: evidence/bdosprot_probe.out
 dwf_66:
                 ld      a,66
                 jp      hk_err_exit
@@ -109,10 +110,6 @@ ms_nulo:
                 ld      a,e
                 and     $8F                 ; 1 input, 2 output, 4 random, 8 append, $80 SAVE (ms_bins)
                 ret     z                   ; 0, $10, $20, $40
-                cp      8
-                jr      nz,msn_go
-                ld      a,2                 ; APPEND opens as an output file
-msn_go:
                 call    msn_open
                 ld      iy,6
                 jp      ch_drophl
@@ -137,13 +134,12 @@ swr_pos:
                 ld      c, l
                 ld      (WRBLK_CURSEC), hl  ; for the write-back's +30 (no WRBLK runs between)
                 jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
-; msn_open -- ms_nulo's open, callable: HL = the block, B = the device, A = the mode it gets (1, 2, $80, 4),
-; E = the mode asked (8 for APPEND). Out: PTRFIL = the block, IX = its FCB row; mode 1: B = the first byte,
+; msn_open -- ms_nulo's open, callable: HL = the block, B = the device, E = the mode asked (1, 2, 4,
+; 8 for APPEND, $80). Out: PTRFIL = the block, IX = its FCB row; mode 1: B = the first byte,
 ; DE = the length. Raises on a failure.
 msn_open:
                 ei
                 push    hl
-                push    af
                 push    bc
                 push    de
                 ld      a,b                 ; the drive
@@ -163,9 +159,13 @@ msn_open:
                 jp      c,hk_err_exit
                 pop     de
                 pop     bc
-                pop     af
                 pop     hl
                 ld      (PTRFIL),hl
+                ld      a,e
+                cp      8
+                jr      nz,msn_mode
+                ld      a,2                 ; APPEND opens as an output file
+msn_mode:
                 ld      (hl),a              ; +0: the mode
                 inc     hl
                 inc     hl
@@ -307,7 +307,14 @@ msn_fail:
                 push    af
                 call    ms_close            ; mode := 0, PTRFIL := 0
                 pop     af
+mnf_err:
                 jp      hk_err_exit
+; msn_rdf -- the open went well, but APPEND's reading did not (A = the error): the file stays open for input, so CLOSE
+; writes nothing.
+msn_rdf:
+                ld      hl,(PTRFIL)
+                ld      (hl),1
+                jr      mnf_err
 mdg_get:
                 call    k47b2_body          ; A = 0 read, 1 nothing there
                 ld      c,55                ; Input past end
@@ -316,9 +323,9 @@ mdg_fin:
                 or      a
                 jp      z,mdg_ok
                 call    derr
-                jr      nz,mdg_raise        ; a disk error is pending
+                jr      nz,mnf_err          ; a disk error is pending
                 ld      a,c
-mdg_raise:      jp      hk_err_exit
+                jr      mnf_err
 msn_in:
                 call    msn_fopen
                 jr      nz,msn_nf
@@ -344,7 +351,8 @@ msn_in:
                 call    rr_set
 msn_ahead:
                 call    din_open_fcb        ; +3 := the first byte (FOPEN filled the size and the chain)
-                call    rd_chk              ; a failed read-ahead is the OPEN's error, as the CF-3300's
+                call    derr
+                jr      nz,mnf_err          ; a failed read-ahead is the OPEN's error, and the file stays open, as on the CF-3300
 msn_mark:
                 ld      b,(hl)              ; (an empty file or a Ctrl-Z first is none)
                 call    hl_3
@@ -444,12 +452,7 @@ ms_ntfl:
                 ; the FCB at IX's partial last record, if any, to the disk (dout_write; a failure raises).
                 call    dout_pos
                 ld      a,(hl)
-                or      a
-                jr      z, dout_part_x                   ; the record ended exactly: nothing partial
-                ld      l,a
-                ld      h,0
-                call    dout_write
-dout_part_x:
+                call    dout_part
                 call    msc_ent
                 jr      mnt_cls
 mnt_rnd:
