@@ -71,7 +71,7 @@ KB_SEEN:        equ     40              ; a graphics screen: SCRMOD at the last 
 KB_FREE:        equ     41              ; and a bit for each of the 24 rows: its last cell stayed free
 KB_TABLE:       equ     64              ; on a multiple of 32, as the work area is, but not at $xxE0: what the VDP gets for four dots
 KB_HOOKS:       equ     KB_TABLE + 32   ; the hooks as they were
-KT_HOOKS:       equ     8
+KT_HOOKS:       equ     9
 KB_DOTS:        equ     KB_HOOKS + 5 * KT_HOOKS ; a letter's or a kanji's 16 lines
 KB_LINE:        equ     KB_DOTS + 32    ; a row of text
 KB_CODE:        equ     KB_LINE + 82    ; kt_stubs
@@ -203,6 +203,8 @@ kt_go_block:
                 ld      (ix + KB_HALF),a
                 ld      (ix + KB_KANJI),a
                 ld      (ix + KB_PLAIN),a
+                ld      (ix + KL_FLAGS),a
+                ld      (ix + KL_PASS),a
                 call    kt_hook_once
                 pop     bc
                 call    kt_set
@@ -293,6 +295,8 @@ kt_off:
                 ret     z
                 ld      (hl),0
                 call    kt_block
+                bit     KL_OPEN,(ix + KL_FLAGS)
+                call    nz,kl_close
                 call    kt_unhook
                 ; A line of kanji on the printer ends: CR, ESC H. LPTPOS and KB_KANJI stay as they are, as on the originals.
                 bit     0,(ix + KB_KANJI)
@@ -620,6 +624,7 @@ kt_hooks:
                 dw      H_INLI, kt_stub_inli - kt_stubs + KB_CODE
                 dw      H_PINL, kt_stub_pinl - kt_stubs + KB_CODE
                 dw      H_LPTO, kt_stub_lpto - kt_stubs + KB_CODE
+                dw      H_CHGE, kt_stub_chge - kt_stubs + KB_CODE
 
 ; In SCREEN 2 and up all but CHPUT and the printer do nothing. Else the BIOS routine is left: its return address and what CHPUT
 ; has on the stack go.
@@ -638,80 +643,58 @@ kt_stub_chput:
                 pop     de
                 pop     hl
                 ret
+; These come in place of the BIOS routine, and in SCREEN 2 and up do nothing. kt_text leaves IX, IY on the stack; the piece at the
+; end takes them.
 kt_stub_dspc:
-                ld      a,(SCRMOD)
-                cp      2
-                ret     nc
-                inc     sp
-                inc     sp
-                push    ix
-                push    iy
+                call    kt_text
                 db      $F7,0
                 dw      kt_do_dspc
-                pop     iy
-                pop     ix
-                ret
+                jr      kt_text_end
 kt_stub_erac:
-                ld      a,(SCRMOD)
-                cp      2
-                ret     nc
-                inc     sp
-                inc     sp
-                push    ix
-                push    iy
+                call    kt_text
                 db      $F7,0
                 dw      kt_do_erac
-                pop     iy
-                pop     ix
-                ret
-kt_stub_eraf:                           ; on a graphics screen too
-                inc     sp
-                inc     sp
-                push    ix
-                push    iy
-                db      $F7,0
-                dw      kt_do_eraf
-                pop     iy
-                pop     ix
-                ret
+                jr      kt_text_end
 kt_stub_qinl:
-                ld      a,(SCRMOD)
-                cp      2
-                ret     nc
-                inc     sp
-                inc     sp
-                push    ix
-                push    iy
+                call    kt_text
                 db      $F7,0
                 dw      kt_do_qinl
-                pop     iy
-                pop     ix
-                ret
+                jr      kt_text_end
 kt_stub_inli:
-                ld      a,(SCRMOD)
-                cp      2
-                ret     nc
-                inc     sp
-                inc     sp
-                push    ix
-                push    iy
+                call    kt_text
                 db      $F7,0
                 dw      kt_do_inli
-                pop     iy
-                pop     ix
-                ret
+                jr      kt_text_end
 kt_stub_pinl:
-                ld      a,(SCRMOD)
-                cp      2
-                ret     nc
-                inc     sp
-                inc     sp
+                call    kt_text
+                db      $F7,0
+                dw      kt_do_pinl
+                jr      kt_text_end
+kt_stub_eraf:                           ; on a graphics screen too
+                call    kt_any
+                db      $F7,0
+                dw      kt_do_eraf
+                jr      kt_text_end
+kt_stub_chge:
                 push    ix
                 push    iy
                 db      $F7,0
-                dw      kt_do_pinl
+                dw      kt_chge
+kt_text_end:
                 pop     iy
                 pop     ix
+                ret
+kt_text:
+                ld      a,(SCRMOD)
+                cp      2
+                jr      c,kt_any
+                pop     af
+                ret
+kt_any:
+                pop     af
+                ex      (sp),ix         ; the return address into the BIOS goes
+                push    iy
+                push    af
                 ret
 kt_stub_lpto:
                 push    ix
@@ -779,7 +762,8 @@ kt_stub_extbio_slot:
 kt_stub_extbio_not:
                 pop     af
 kt_stub_extbio_old:                     ; the hook as it was, and a RET
-KB_SIZE:        equ     KB_CODE + kt_stub_extbio_old - kt_stubs + 6
+KB_WORK:        equ     KB_CODE + kt_stub_extbio_old - kt_stubs + 6     ; the dictionary's
+KB_SIZE:        equ     KB_WORK + KL_WORK
 
 ; Puts the code in the work area and the hooks onto it.
 kt_hook:
@@ -829,6 +813,25 @@ kt_hook_lp:
                 ld      a,h
                 ld      (bc),a
                 ei
+                ld      a,(hl)
+                cp      $CD             ; CALL: the address in the work area
+                jr      nz,kt_hook_slot
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                push    hl
+                ld      hl,KB_CODE - kt_stubs
+                add     hl,de
+                ex      de,hl
+                call    kt_place
+                ex      de,hl
+                pop     hl
+                ld      (hl),d
+                dec     hl
+                ld      (hl),e
+                inc     hl
+                inc     hl
 kt_hook_slot:                           ; the slot behind its RST $30
                 ld      a,(hl)
                 inc     hl
@@ -981,13 +984,15 @@ kt_typed:
                 cpl
                 and     c
                 and     $E0             ; F1, F2, F3 just pressed
-                ret     nz
+                jp      nz,kl_function
                 inc     hl
                 ld      a,(hl)
                 cpl
                 and     b
                 and     $03             ; F4, F5
-                ret     nz
+                jp      nz,kl_function
+                call    kl_repeats
+                jp      nz,kl_function
                 ld      hl,-KT_KEYBUF
                 add     hl,sp
                 ld      sp,hl
@@ -1101,6 +1106,7 @@ kt_typed_codes:
                 db      $A9,$AB,$AD,$AF,$B1,$B3,$B5,$B7,$B9,$BB
                 db      $BD,$BF,$C2,$C4,$C6,$C8,$C9,$CA,$CB,$CC,$CD,$D0,$D3,$D6,$D9,$DC
                 db      $DD,$DE,$DF,$E0,$E2,$E4,$E6,$E7,$E8,$E9,$EA,$EB,$ED,$F1
+kt_typed_codes_end:
 
 kt_chput:                               ; A = the character
                 call    kt_block
@@ -1447,6 +1453,19 @@ kt_keys:
                 call    kt_block
                 call    kg_keys
                 ret     c               ; CNSDFG is on already
+                bit     KL_OPEN,(ix + KL_FLAGS)
+                jr      z,kt_keys_all
+                ld      hl,FNKSWI       ; only SHIFT went down or up: the input line stays
+                ld      a,(NEWKEY + 6)
+                and     1
+                cp      (hl)
+                ld      (hl),a
+                ret     nz
+kt_keys_all:
+                call    kt_keys_place
+                jr      kt_draw_keys
+; Room for the line: its row is free.
+kt_keys_place:
                 ld      hl,(CSRY)
                 ld      a,(CRTCNT)
                 cp      l
@@ -1463,8 +1482,11 @@ kt_keys_on:
                 ld      a,(ix + KB_GRAPH)
                 or      a
                 call    nz,kt_key_row   ; up to the right edge
+                ret
 ; Draws it. The five labels, each in (LINLEN + 1) / 5 cells and cut to one less, are made in KB_LINE.
 kt_draw_keys:
+                bit     KL_OPEN,(ix + KL_FLAGS)
+                jp      nz,kl_show
                 ld      de,KB_LINE
                 call    kt_place
                 push    hl
@@ -1997,9 +2019,7 @@ kt_insert:
                 ld      a,l
                 cp      e
                 jr      nz,kt_insert_last
-                ld      a,h             ; up to the line's end: a new row
-                add     a,b
-                dec     a
+                ld      a,h             ; on the line's last cell: a new row
                 ld      hl,LINLEN
                 cp      (hl)
                 jr      nc,kt_insert_row
@@ -2013,11 +2033,51 @@ kt_insert_row:
                 call    kt_row
 kt_insert_lay:
                 ld      hl,(KT_AT)
-                jr      kt_lay_from
+                jp      kt_lay_from
 
-; DEL: the character at the cursor goes, or the one behind a free cell.
+; The control character A as a key. Z: it was cursor left in column 1, and is done: the key also stops in a cell that a
+; kanji left free, where a printed one passes it.
+kt_left:
+                cp      $1D
+                ret     nz
+                ld      a,(ix + KB_GRAPH)
+                or      a
+                ld      a,$1D
+                ret     nz
+                ld      hl,(CSRY)
+                dec     h
+                ret     nz
+                dec     l
+                jr      z,kt_left_top
+                push    af
+                call    inlin_lastcol
+                pop     af
+                cp      a
+                ret
+kt_left_top:
+                or      a               ; NZ
+                ret
+
+; DEL: the character at the cursor goes, or the one behind a free cell. When it was a kanji and the next one fits into a free
+; cell in front of the cursor, the cursor goes there. From a free cell that is still free it goes on to the next row.
 kt_del:
                 call    kt_onto
+                call    rd_curs
+                ld      hl,(CSRY)
+                push    hl
+                push    af
+                call    kt_del_at
+                call    rd_curs
+                pop     hl              ; H = what was there
+                or      a
+                ld      a,h
+                pop     hl
+                ret     nz
+                ld      (CSRY),hl
+                or      a
+                call    z,inlin_next
+                ret
+kt_del_at:
                 ld      hl,(CSRY)
                 ld      (KT_AT),hl
                 call    inlin_lastrow_cur
@@ -2030,12 +2090,35 @@ kt_del_free:
                 jr      nz,kt_del_free
 kt_del_char:
                 call    kt_kind
-                dec     a
+                dec     a               ; Z: a kanji
+                push    af
                 call    z,inlin_next
                 call    inlin_next
                 ld      hl,(CSRY)
-                jr      nz,kt_lay_from
+                jr      nz,kt_del_rest
                 ld      l,0
+kt_del_rest:
+                pop     af
+                jr      nz,kt_lay_from
+                push    hl
+                ld      hl,(KT_AT)
+                dec     h
+                jr      nz,kt_del_lay
+                dec     l
+                jr      z,kt_del_lay
+                ld      a,l
+                push    hl
+                call    inlin_linttb
+                pop     hl
+                jr      nz,kt_del_lay   ; a line starts here
+                call    inlin_lastcol
+                call    rd_curs
+                or      a
+                jr      nz,kt_del_lay
+                ld      hl,(CSRY)
+                ld      (KT_AT),hl
+kt_del_lay:
+                pop     hl
 kt_lay_from:
                 ld      (KT_SRC),hl
                 ld      hl,(KT_AT)
@@ -2336,7 +2419,7 @@ kt_erase:
                 jp      kt_run
 
 ;--------------------------------
-; The cursor: foreground and background change places in its cell, or in both cells of a kanji; the low lines for insert mode.
+; The cursor: foreground and background change places in its cell, on the first cell of a kanji in both; the low lines for insert mode.
 kt_draw_cursor:
                 push    hl
                 push    de
@@ -2346,15 +2429,11 @@ kt_draw_cursor:
                 jr      nz,kt_cursor_done
                 call    kt_kind
                 ld      b,1
-                ld      hl,CSRX
-                or      a
-                jr      z,kt_cursor_cell
-                inc     b
                 dec     a
+                jr      nz,kt_cursor_cell
+                inc     b
 kt_cursor_cell:
-                ld      c,a
-                ld      a,(hl)
-                sub     c
+                ld      a,(CSRX)
                 call    kt_rect
                 ld      a,(CSTYLE)
                 or      a
@@ -3173,5 +3252,6 @@ kt_letters:
 
 KANJI_SCREEN:   equ     1
                 include "kanji_graph.asm"
+                include "kanji_line.asm"
                 include "chput.asm"
                 include "inlin.asm"

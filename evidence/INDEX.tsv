@@ -2155,8 +2155,8 @@ evidence/append_probe.py	80593977b3de				n/a
 evidence/applof_run.out	ed213e5c33c5				unknown	
 evidence/arabicmsx_probe.out	db3820199567	evidence/arabicmsx_probe.py		Al_Alamiah_AX170+Sony_HBD-F1,Bawareth_Perfect_MSX1+Sony_HBD-F1,Al_Alamiah_AX370	stated	file
 evidence/arabicmsx_probe.py	db3820199567				n/a	
-evidence/arabictext_probe.out		evidence/arabictext_probe.py		Al_Alamiah_AX170+Sony_HBD-F1,Yamaha_AX500,Bawareth_Perfect_MSX1+Sony_HBD-F1	stated	file
-evidence/arabictext_probe.py					n/a	
+evidence/arabictext_probe.out	77a20a95b294	evidence/arabictext_probe.py		Al_Alamiah_AX170+Sony_HBD-F1,Yamaha_AX500,Bawareth_Perfect_MSX1+Sony_HBD-F1	stated	file
+evidence/arabictext_probe.py	77a20a95b294				n/a	
 evidence/arcmask_asmsim2.py	b3bfe72dfb27				n/a	
 evidence/arcmask_fine.json	a294323c6181	evidence/arcmask_fine.py			inferred	name
 evidence/arcmask_fine.py	a294323c6181				n/a	
@@ -2921,7 +2921,7 @@ evidence/dos2k_writes_220.out	5c65bafc5cc8	probes/dos2/dos2kwrites.py	; which ad
 evidence/dos2nameerr_probe.out	82ff74bf8d05	evidence/dos2nameerr_probe.py	--record Philips_NMS_8250+msxdos2 Panasonic_FS-A1GT		stated	file
 evidence/dos2nameerr_probe.py	82ff74bf8d05				n/a	
 evidence/dos2names_220.out	fd33ed713c56	evidence/dos2names_probe.py	Philips_NMS_8250+msxdos2		stated	file
-evidence/dos2names_probe.out	988d0981efb2	evidence/dos2names_probe.py	Panasonic_FS-A1GT Panasonic_FS-A1ST		stated	file
+evidence/dos2names_probe.out	988d0981efb2	evidence/dos2names_probe.py	Panasonic_FS-A1GT		stated	file
 evidence/dos2names_probe.py	988d0981efb2				n/a	
 evidence/dos2pages.asm	130572e53e91				n/a	
 evidence/dos2pages_probe.out	130572e53e91	evidence/dos2pages_probe.py	--record		stated	file
@@ -3541,8 +3541,11 @@ evidence/kanjigraph_probe.out	5a48314d9c38	evidence/kanjigraph_probe.py	--record
 evidence/kanjigraph_probe.py	5a48314d9c38				n/a	
 evidence/kanjikana_probe.out	b661c1ef0063	evidence/kanjikana_probe.py	--record		stated	file
 evidence/kanjikana_probe.py	b661c1ef0063				n/a	
+evidence/kanjikeys_ours.out		evidence/kanjikeys_probe.py	--ours zerobas_MSXTR_JP		stated	file
 evidence/kanjikeys_probe.out	0f5df466e47b	evidence/kanjikeys_probe.py	Panasonic_FS-A1WSX		stated	file
 evidence/kanjikeys_probe.py	0f5df466e47b				n/a	
+evidence/kanjiline_probe.out		evidence/kanjiline_probe.py	--record		stated	file
+evidence/kanjiline_probe.py					n/a	
 evidence/kanjimem.bas	e325ae61c17d				n/a	
 evidence/kanjimem.out	e325ae61c17d				unknown	
 evidence/kanjimode_probe.out	391bbd1f2d87	evidence/kanjimode_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file

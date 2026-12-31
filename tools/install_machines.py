@@ -338,7 +338,7 @@ def turbor(xml: str, region: str) -> str:
     # 3-0, the sub-ROM in 3-1, their one disk ROM in 3-2: here the MSX-DOS 2 ROM, which has to come before the disk ROM, in 3-3
     slot = {n: re.search(rf'    <primary slot="{n}">\n(.*?)    </primary>\n', xml, re.S) for n in "03"}
     sub = dict(re.findall(r'      <secondary slot="(\d)">\n(.*?)      </secondary>\n', slot["3"].group(1), re.S))
-    main_rom = re.sub(r"^(?=.)", "  ", slot["0"].group(1), flags=re.M)
+    sub0 = dict(re.findall(r'      <secondary slot="(\d)">\n(.*?)      </secondary>\n', slot["0"].group(1), re.S))
 
     def primary(n: str, parts: list[str]) -> str:
         return f'    <primary slot="{n}">\n\n' + "\n".join(
@@ -346,7 +346,7 @@ def turbor(xml: str, region: str) -> str:
             for i, b in enumerate(parts)) + "    </primary>\n"
     dos2 = dos2_block("2").split("\n", 1)[1].rsplit("      </secondary>\n", 1)[0] if sub.get("3") else ""
     xml = xml.replace(slot["3"].group(0), primary("3", [sub["2"], sub["0"], dos2, sub.get("3", "")]))
-    return xml.replace(slot["0"].group(0), primary("0", [main_rom, "", sub["1"], ""]))
+    return xml.replace(slot["0"].group(0), primary("0", [sub0["0"], "", sub["1"], sub0["3"]]))
 
 
 def cf3300_rig(share_machines: str) -> str:

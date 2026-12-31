@@ -505,7 +505,24 @@ sn_r1:  ld a,(hl)
         push bc
         ld a,'\'
         jr z,sn_r2
-        cpir
+sn_r3:  ld a,(hl)               ; a \ that is no half of a kanji
+        call sn_lead
+        jr nc,sn_r4
+        inc hl
+        dec bc
+        ld a,b
+        or c
+        jr z,sn_r5
+        ld a,(hl)
+        jr sn_r6
+sn_r4:  cp '\'
+        jr z,sn_r2
+sn_r6:  inc hl
+        dec bc
+        ld a,b
+        or c
+        jr nz,sn_r3
+sn_r5:  dec a                   ; NZ: none
 sn_r2:  pop bc
         jp nz,nameerr
         ld h,d
@@ -541,7 +558,25 @@ sn_good:
         xor a
         ret
 ; A = a character of the name: to DE. Z: the last place. It does not come back for a \ or a colon.
-sn_chr: cp '\'
+; Of a kanji both bytes go, whatever the second one is. In the last place there is none: its first byte is left out, and the second one counts by itself.
+sn_chr: call sn_lead
+        jr nc,sn_one
+        ld a,c
+        dec a
+        jr z,sn_skip
+        ld a,b
+        dec a
+        ld a,(hl)
+        jr z,sn_put             ; nothing behind it
+        call sn_put
+        ld a,(hl)
+        jr sn_put
+sn_skip:
+        inc hl
+        dec b
+        dec c
+        ret
+sn_one: cp '\'
         jr z,sn_no
         cp ':'
         jr z,sn_no
@@ -552,7 +587,21 @@ sn_put: ld (de),a
         dec c
         ret
 sn_no:  pop af
-        jr sn_raw
+        jp sn_raw
+; Carry: A is the first byte of a kanji, on a Japanese machine. Keeps the registers.
+sn_lead:
+        push bc
+        ld b,a
+        ld a,(BASRVN)
+        and 0Fh
+        jr nz,sn_l1             ; NC
+        ld a,b
+        xor 20h                 ; 80h-9Fh and E0h-FCh
+        sub 0A0h
+        cp 3Dh
+sn_l1:  ld a,b
+        pop bc
+        ret
 sn_bad: jp nameerr
 
 ; ( a file name ) and the statement's end, for the CALL statements.

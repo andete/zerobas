@@ -1,4 +1,4 @@
-- [ ] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: CTRL+SPACE does nothing on ours**
+- [x] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: done but for the last checks**
       🎚️ TIER 3 — Japanese users of the MSX2+ and turbo R (Joost 2026-12-31: "yes, start on kanji").
       🤖 **AUTONOMOUS** — Joost said yes to the plan at the end (2026-12-31): slot 0-3, slot 0 expanded on our MSX2+, `CALL KANJI` up to 871 bytes.
       Measured on the FS-A1WX, FS-A1WSX and FS-A1GT, whose screens were the same at every key; the other keys on the FS-A1WSX:
@@ -48,10 +48,12 @@
       1. The words and the way to choose them: `cbios/tools/kanji_words.py`, which packs the words, reads them back as the ROM will, and converts sentences. 38 of 53 test sentences come out right at once
          (2026-12-31); most others only have another word with the same sound first. A sentence needs 37 lookups on average, 76 at most in the test, and lists that fit in a work area of 512 bytes.
       2. The packed words: `cbios/src/kanji_words.bin` (320 KB) with Pubdic+'s notice. Done.
-      3. The dictionary's ROM, `cbios/src/kanji_dict.asm`, 8 KB. All calls but `$4F` and `$50` work and are found through `EXTBIO`. On our MSX2+ and turbo R with the ROM in slot 0-3 (a trial machine) the 90 programs
-         of [msxje_probe](../../evidence/msxje_probe.out) give the originals' answers, but for 122 of 764 rows, where our words differ or an accepted word should come first ([msxje_ours.out](../../evidence/msxje_ours.out)).
+      3. The dictionary's ROM, `cbios/src/kanji_dict.asm`, 8 KB: done, with remembered choices and added words in the battery memory. On our MSX2+ and turbo R with the ROM in slot 0-3 (a trial machine) the 100 programs
+         of [msxje_probe](../../evidence/msxje_probe.out) give the originals' answers, but for 123 of 911 rows, where our words differ ([msxje_ours.out](../../evidence/msxje_ours.out)).
          Time on the machine: 0.03 s a key (FS-A1WSX 0.046), the space key 0.25 to 0.45 s (0.24 to 0.37), the next candidate the first time up to 0.9 s (0.13), then up to 0.3 (0.3). `tests/test_kanji_dict.py`.
-      4. The input line in the kanji driver ROM, compared with `kanjiroma_probe.py` and `kanjikeys_probe.py`.
-      5. Remembered choices and added words in the battery memory.
-      6. The machine files with slot 0-3, on the MSX2+ with slot 0 expanded; then the checks of everything that depends on slots.
-      7. Pages: msx-je.md, kanji.md, known-differences.md.
+      4. The input line in the kanji driver ROM, `cbios/src/kanji_line.asm`: done. The same 217 situations as the FS-A1WSX and the FS-A1GT ([kanjiline_probe](../../evidence/kanjiline_probe.out)): programs that clear
+         the screen, switch the keys or the mode, or read slowly, and the colours of its row. Of 5,432 key presses 205 differ on the turbo R: rare combinations of SHIFT with CTRL or GRAPH, and other words
+         of our dictionary. `CALL KANJI` takes 832 bytes on the MSX2+.
+      5. The machine files with slot 0-3, on the MSX2+ with slot 0 expanded: done, also C-BIOS's own openMSX files; `make kanjitype-acceptance`. Not in the blueMSX and RuMSX files: those can't be tried here.
+      6. Pages: msx-je.md, kanji.md, known-differences.md: done.
+      ✅ **CLOSED 2026-12-31**: kanji can be typed on the MSX2+ and turbo R, all suites green on GitHub and here. Differences that stay: [kanji.md](../../docs/concepts/kanji.md).

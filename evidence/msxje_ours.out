@@ -23,20 +23,6 @@
 == keys: BS behind a conversion
 3: status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0
 4: status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {〓く} reading {} keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1
-== power off and on
-2: one candidate in the first group 0 
-== word: にほん
-12: asked again: candidates in the first group 6
-13: the one accepted 0
-16: after an end and a start in an empty work area: the one accepted 0
-== word: わたし
-12: asked again: candidates in the first group 11
-13: the one accepted 0
-16: after an end and a start in an empty work area: the one accepted 0
-== word: とうきょうにいく
-12: asked again: candidates in the first group 35
-13: the one accepted 0
-16: after an end and a start in an empty work area: the one accepted 0
 == text: '１２'
 1: one , bytes of the first and of the rest 4  0 , together the text itself-1
 == text: 'ａい'
@@ -150,3 +136,18 @@
 1: 6B616B75013220 status 1 {<colours 31>ｋ<column 3><line 1>} keys left 6 status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 5 status 1 {<colours 31>ｋ<column 5><line 1>} keys left 4 status 1 {<column 3><line 1><clear on><colours 31>く<column 5><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>カク<colours 31><column 5><line 1>} keys left 1 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0
 2: 6B616B7501321E status 1 {<colours 31>ｋ<column 3><line 1>} keys left 6 status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 5 status 1 {<colours 31>ｋ<column 5><line 1>} keys left 4 status 1 {<column 3><line 1><clear on><colours 31>く<column 5><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>カク<colours 31><column 5><line 1>} keys left 1 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0
 3: 6B616B752001321E status 1 {<colours 31>ｋ<column 3><line 1>} keys left 7 status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 6 status 1 {<colours 31>ｋ<column 5><line 1>} keys left 5 status 1 {<column 3><line 1><clear on><colours 31>く<column 5><line 1>} keys left 4 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 3 status 1 {<column 1><line 1><clear on><colours 245>カク<colours 31><column 5><line 1>} keys left 1 status 1 {<column 1><line 1><clear on><colours 245>〓く<colours 31><column 5><line 1>} keys left 0
+== own words: one word
+3: ? ぬねぬね 亜亜 -> the first, more candidates
+7: ? ぬねぬね 亜亜 -> the first, more candidates
+== own words: delete kind
+7: ? ぬねぬね 亜亜 -> the first, more candidates
+== own words: endings
+2: ? ぬねぬねは 亜亜は -> the first, more candidates
+3: ? ぬねぬねさん 亜亜さん -> the first, more candidates
+6: ? ぬねぬねする 唖唖する -> the first, more candidates
+9: ? ぬねぬねさん 娃娃さん -> the first, more candidates
+11: ? ぬねぬねし 阿阿市 -> there, more candidates
+== digits
+1: ２かい -> its length 6 , not alone, another
+2: ５ふん -> its length 6 , not alone, another
+3: ３にん -> its length 6 , not alone, another

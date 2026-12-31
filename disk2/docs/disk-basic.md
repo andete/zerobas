@@ -58,6 +58,9 @@ A file name is read as 8 and 3 places ([turbo R](../../evidence/dos2names_probe.
   | `HELLO.BASIC` | `Bad file name` | `HELLO.BAS` |
 
 - A blank inside a short extension is `Bad file name`: `HELLO.B FOO`.
+- On a Japanese machine a kanji is one character of two places, as on kernel 2.31. Its second byte can be the one of `\`, as in `表.TXT`: that is no directory. When only one
+  place is left, the first byte is left out and the second one counts by itself. With a blank, a point or a `:` as the second
+  byte, which no kanji has, zerobas can answer `Bad file name` where the original does not, or the other way round.
 - With a directory the name goes to the kernel as it is, and a blank in it is `Bad file name`. The kernel cuts long parts off: `D\HELLO.BASIC` is `HELLO.BAS` in `D`.
 
 ### Which error comes first

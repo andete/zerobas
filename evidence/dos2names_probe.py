@@ -10,6 +10,7 @@ A row of the first part: the name, then the file that OPEN ... FOR OUTPUT made w
 disk: each statement, then what it printed and the error's number, 0 for none.
 The name is read as 8 and 3 places. Blanks behind a short name end it, as a point does. Behind a full extension the kernels differ: on a turbo R a
 blank ends it all, whatever follows, and a letter is an error; kernel 2.20 cuts letters off, and a blank is the error.
+A Japanese machine reads a kanji as one character of two bytes. In the last place its first byte is left out, and the second one counts by itself.
 A turbo R started with a disk of 720 KB in the drive takes its MSX-DOS 1 mode, so the disk goes in after the start.
 
 CLEAN-ROOM: our own BASIC program in, the printer's output and the disk's image out. No ROM byte is read.
@@ -49,6 +50,15 @@ NAMES = [
         'QV                                                                      X', 'QW.BAS X\\Y\\Z', 'QX.BAS ..\\QX', '..\\QY', '.\\QZ',
         'D\\..\\R1', 'D\\.\\R2', 'D\\', 'R3/A', 'R4;A', 'R5.BAS/A', 'A:R6345678X', 'A:R7345678 X', 'R8.BAS:X', 'R9.B:X', 'D\\SA:X', 'D\\SB.BAS X:Y',
         'AB:SC', 'A:SD.BAS X:Y',
+    ], [   # kanji: \x95\\ is one, \x88\x9f too; \x82 is a first half
+        '\x95\\.TXT', '\x95\\', '\x95\\A.B', 'B\x95\\.B', '\x95\\\x95\\\x95\\\x95\\.C', '\x95\\\x95\\\x95\\\x95\\', 'CCCCCC\x95\\.C', 'DDDDDD\x95\\',
+        'EEEEEEE\x95\\.C', 'FFFFFFF\x95\\', '\x95\\ G', 'GGGGGG\x95\\H', 'H.\x95\\', 'I.\x95\\A', 'J.A\x95\\', 'K.AB\x95\\', 'L.ABC\x95\\', 'D\\\x95\\',
+        'D\\\x95\\.B', 'D\\MMMMMMM\x95\\', 'D\\\x95\\N.B', '\\\x95\\O', 'A:\x95\\P', 'A:QQQQQQ\x95\\.Q', '\x95\\\x95\\\x95\\RRR', 'SSSSSSS\x88\x9f.B',
+        'TTTTTTT\x88\x9f', 'UUUUUU\x88\x9fUUU',
+    ], [
+        'VVVVVVV\x82.B', 'WWWWWWW\x82', 'XXXXXXX\x82\\B', 'YYYYYYY\x82 B', 'ZZZZZZZ\x82.', 'BB\x82.B', 'CC\x82', 'DD\x82\\B', 'EE.B\x82', 'FF.BB\x82', 'GG.BB\x82 ',
+        'A:HHHHHHH\x82.B', 'D\\IIIIIII\x82.B', 'JJJJJJJ\x82.BBB', 'KKKKKKK\x82..B', 'LLLLLLL\x82  .B', 'MMMMMMM\x82\x82.B', 'NNNNNNN\xe5.B', 'OOOOOOO\xe0.B', 'PPPPPPP\x9f.B',
+        'QQQQQQQ\xa0.B', 'RRRRRRR\xfc.B', 'SSSSSSS\xfd.B', 'T.BB\x82\\A', 'U\x82 .B', 'V\x82*.B', 'W\x82?',
     ]]
 STATEMENTS = [
     'FILES "HELLO.BAS FOO"', 'FILES "HELLO.BAS"', 'FILES "A:"', 'FILES "D\\"', 'FILES "D"', 'FILES "D FOO"', 'FILES "D\\ "', 'FILES ".."',
@@ -103,7 +113,7 @@ def names(machine, part):
             if z[11] & 16:
                 todo.append((where + name + "\\", d[at:at + 1024]))
             elif d[at:at + 1] == b"#":
-                made[int(d[at + 1:at + 8].split()[0])] = where + name
+                made[int(d[at + 1:at + 8].split()[0])] = (where + name).encode("ascii", "backslashreplace").decode()
     return [f"{ascii(n)[:40]:42}{err[i] or made.get(i, '-')}" for i, n in enumerate(part, 1)]
 
 

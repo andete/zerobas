@@ -4,7 +4,8 @@
 """MSX-JE, the interface to a kanji dictionary: what the published description leaves open.
 
 A BASIC program finds the dictionary and calls it. The terminal calls: keys go into the key buffer; the answer is the status of call 6, what it
-wants drawn, and the accepted text. The dictionary calls: the number of a candidate at both ends, the groups, accepting, odd texts. The same
+wants drawn, and the accepted text. The dictionary calls: the number of a candidate at both ends, the groups, accepting, odd texts, adding and
+deleting words that do not exist. The same
 on the FS-A1WX, FS-A1WSX, FS-A1ST and FS-A1GT; their answers are in evidence/msxje_probe.out.
 
     python3 evidence/msxje_probe.py --record              the four originals; refuses when they differ
@@ -87,6 +88,8 @@ SESSIONS = {
     "keys without a text": [h("a"), h("\r"), h(" "), h("-"), h("\r"), h("A1!"), h("\r"), DEL],
     "Return without a text": [h("\r")], "ESC without a text": [ESC], "an arrow without a text": [DOWN],
     "half-width kana": ["C6CECC", h("\r")], "hiragana of the MSX": ["E698F8", h(" ")],
+    "the code 01 3F": [h("ka"), h("ki"), "013F", h("kan"), h(" "), "013F", "013F", h("\r"), h("ka"), "0132", "013F", h("\r")],
+    "kana of a phrase, twice": [h("kan"), h(" "), F(2), F(2), "013F", F(2), F(3), F(2), h("\r"), h("\r")],
     "a long text": [h("a" * 14), h("i" * 14), h("u" * 14), h("e" * 14), h("\r")],
 }
 WORDS = ["にほん", "わたし", "とうきょうにいく"]
@@ -228,9 +231,73 @@ def rows(texts, whole=False):
     return p + f'{n} LPRINT"END":END\n'
 
 
+NU, nu = "ヌネヌネ", "ぬねぬね"
+
+
+def many(op, readings, words, kinds):
+    return [(op, r, w, k) for r in readings for w in words for k in kinds]
+
+
+# words of our own: + add, - delete: reading, word, kind; ? convert: a reading, and the text of ours that is looked for among the candidates of the first group
+OWN = {
+    "one word": [("?", nu, "亜亜"), ("+", NU, "亜亜", 1), ("?", nu, "亜亜"), ("+", NU, "亜亜", 1), ("?", nu, "亜亜"), ("-", NU, "亜亜", 1), ("?", nu, "亜亜"), ("-", NU, "亜亜", 1)],
+    "kinds": many("+", [NU], ["亜亜"], [0, 1, 2, 3, 4, 5, 6, 255]) + many("-", [NU], ["亜亜"], range(7)),
+    "delete kind": [("+", NU, "亜亜", 1), ("-", NU, "亜亜", 2), ("-", NU, "亜亜", 1), ("+", NU, "亜亜", 1), ("+", NU, "亜亜", 2), ("-", NU, "亜亜", 2), ("?", nu, "亜亜"),
+                    ("-", NU, "亜亜", 1), ("?", nu, "亜亜")],
+    "readings": many("+", ["", "ヌ", "ヌネ", *("ヌ" * n for n in (8, 16, 17, 24, 25, 28, 31, 32)), nu, "ＡＢ", "ヌー", "ーヌ", "ンヌ", "ヌ亜", "AB", "ﾇﾈ", "ヴヌ", "ヶヌ", "ヮヌ", "ッヌ", "ヌ　ネ"],
+                     ["亜亜"], [1]),
+    "words": many("+", [NU], ["", "亜", *("亜" * n for n in (4, 8, 10, 12, 14, 16, 17, 24, 31)), nu, NU, "ＡＢ", "AB", "ab亜", "亜　亜", "。", "亜a"], [1]),
+    "order": [("+", NU, "亜", 1), ("+", NU, "唖", 1), ("?", nu, "亜"), ("?", nu, "唖"), ("+", NU, "娃", 1), ("?", nu, "娃"), ("?", nu, "亜"), ("-", NU, "亜", 1), ("?", nu, "亜"),
+              ("?", nu, "唖"), ("?", nu, "娃")],
+    "endings": [("+", NU, "亜亜", 1), ("?", nu + "は", "亜亜は"), ("?", nu + "さん", "亜亜さん"), ("?", nu + "する", "亜亜する"), ("+", NU, "唖唖", 5), ("?", nu + "する", "唖唖する"),
+                ("?", nu + "は", "唖唖は"), ("+", NU, "娃娃", 2), ("?", nu + "さん", "娃娃さん"), ("+", NU, "阿阿", 4), ("?", nu + "し", "阿阿市")],
+    "common words": [("+", "ニホン", "亜亜", 1), ("?", "にほん", "亜亜"), ("+", "カ", "亜", 1), ("?", "か", "亜")],
+    "thirty words": many("+", [NU], "亜唖娃阿哀愛挨姶逢葵茜穐悪握渥旭葦芦鯵梓圧斡扱宛姐虻飴絢綾鮎", [1]),
+}
+DIGITS = ["２かい", "５ふん", "３にん", "かい", "あ２", "お金"]
+
+
+def sj(t):
+    return t.encode("shift_jis").hex().upper()
+
+
+def own(ops):
+    p = DICT + r'''
+100 F=2:D=2560:C=0:GOSUB 2:F=&H46:GOSUB 45:GOTO 110
+102 X$="":IF LEN(Y$)>0 THEN FOR I=1 TO LEN(Y$) STEP 2:X$=X$+CHR$(VAL("&H"+MID$(Y$,I,2))):NEXT
+103 POKE &HD240,LEN(X$)+(KN>=0):IF LEN(X$)>0 THEN FOR I=1 TO LEN(X$):POKE &HD240+I,ASC(MID$(X$,I,1)):NEXT
+104 RETURN
+105 GOSUB 20:GOSUB 102:F=FF:D=&HD200:C=&HD240:GOSUB 2:LPRINT A:RETURN
+106 GOSUB 20:KN=-1:GOSUB 102:GOSUB 40:NN=N:P0=0:IF N=0 OR N=255 THEN LPRINT N:RETURN
+107 FOR J=1 TO NN:F=&H48:GOSUB 30:IF V$=X$ AND P0=0 THEN P0=J
+108 NEXT:IF P0=0 THEN LPRINT"not there":RETURN ELSE IF P0=1 THEN LPRINT"the first"; ELSE LPRINT"there";
+109 IF NN=1 THEN LPRINT", one candidate":RETURN ELSE LPRINT", more candidates":RETURN
+'''
+    n = 110
+    for o in ops:
+        p += f'{n} W$="{sj(o[1])}":Y$="{sj(o[2])}' + ('":GOSUB 106\n' if o[0] == "?" else f'{o[3]:02X}":KN={o[3]}:FF={0x4F if o[0] == "+" else 0x50}:GOSUB 105\n')
+        n += 10
+    return p + f'{n} LPRINT"END":END\n'
+
+
+def digits():
+    """the second candidate for the first phrase is accepted: does it stand alone the next time?"""
+    p = DICT + r'''
+100 F=2:D=2560:C=0:GOSUB 2:F=&H46:GOSUB 45:GOTO 200
+120 GOSUB 20:GOSUB 40:F=&H48:GOSUB 30:GOSUB 30:Z$=V$:F=&H4D:D=2:C=&HD240:GOSUB 2:LPRINT"its length";A;
+130 GOSUB 20:GOSUB 40:IF N=1 THEN LPRINT", alone";:ELSE LPRINT", not alone";
+140 F=&H48:GOSUB 30:IF V$=Z$ THEN LPRINT", the same":RETURN ELSE LPRINT", another":RETURN
+'''
+    for i, t in enumerate(DIGITS):
+        p += f'{200 + 10 * i} W$="{sj(t)}":GOSUB 120\n'
+    return p + '300 LPRINT"END":END\n'
+
+
 JOBS = {**{f"keys: {k}": session(v) for k, v in SESSIONS.items()}, "sizes, windows, other calls": sizes(), "the work area of BASIC": cells(), "power off and on": None, **{f"word: {w}": word(w) for w in WORDS},
         **{f"text: '{t}'": text(t) for t in TEXTS}, **{f"call ${f:02X}": widths(f) for f in WIDTHS}, **{f"codes: {s}, {i + 1}": codes(s, i) for s in STATES for i in range(3)},
-        **{f"rows: {k}": rows(v) for k, v in ROWS.items()}, **{f"letters {i + 1}": rows(LETTERS[i::4], True) for i in range(4)}}
+        **{f"rows: {k}": rows(v) for k, v in ROWS.items()}, **{f"letters {i + 1}": rows(LETTERS[i::4], True) for i in range(4)},
+        **{f"own words: {k}": own(v) for k, v in OWN.items()}, "digits": digits()}
+LABELS = {**{f"own words: {k}": [" ".join(map(str, o)) for o in v] for k, v in OWN.items()}, "digits": DIGITS}
 CODES = {5: "clear on", 8: "back", 12: "clear", 18: "reverse", 23: "window", 24: "column", 25: "line", 26: "colours"}
 
 
@@ -262,6 +329,8 @@ def ask(machines):
             return battery(j[0], code)
         a = basrun.run(HEAD + JOBS[j[1]], [j[0]], files={"JE.BIN": code}, limit=170)[j[0]]
         rows = [re.sub(r"\{([0-9A-F]*)\}", show, x).rstrip() for x in a.printer]
+        labels = LABELS.get(j[1], [])
+        rows = [f"{labels[i]} -> {r.strip()}" if i < len(labels) else r for i, r in enumerate(rows)]
         return rows if rows and not a.error else rows + [f"(stops: {a.error})"]
     with ThreadPoolExecutor(8) as ex:
         got = dict(zip(jobs, ex.map(one, jobs)))

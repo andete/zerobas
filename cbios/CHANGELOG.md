@@ -9,7 +9,11 @@ date.
 ## [Unreleased]
 
 ### Added
+- Typing kanji on the MSX2+ and turbo R machines: after CALL KANJI, CTRL+SPACE opens an input line that turns sounds into kanji, with a dictionary that remembers choices. It is a new ROM, cbios_kanji_dict.rom, in slot 0-3, and programs can use it through MSX-JE. The words are from Pubdic+
 - Arabic MSX1 and MSX2 machines: a ROM with joined Arabic letters, text from right to left, typing with the CODE key and 13 CALL statements such as ARB1 and LATIN
+
+### Changed
+- openMSX: slot 0 of the MSX2+ machines is expanded, with the main ROM in 0-0
 
 ## [0.39] - 2026-12-31
 

@@ -131,6 +131,34 @@ start
 status 1 {<colours 31>に<column 3><line 1>} keys left 2  | status 1 {<colours 31>く<column 5><line 1>} keys left 1  | status 1 {<colours 31>り<column 7><line 1>} keys left 0
 status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓<column 5><line 1>} keys left 0
 END
+== keys: the code 01 3F
+start
+status 1 {<colours 31>ｋ<column 3><line 1>} keys left 1  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 0
+status 1 {<colours 31>ｋ<column 5><line 1>} keys left 1  | status 1 {<column 3><line 1><clear on><colours 31>き<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>かき<colours 31><column 5><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {かき} reading {} keys left 3  | status 1 {<colours 31>ｋ<column 3><line 1>} keys left 2  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 1  | status 1 {<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>か<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>か<colours 31>ｎ<column 5><line 1>} keys left 0
+status 3 {<column 1><line 1><clear on><column 1><line 1>} text {か} reading {} keys left 0  | status 1 {<column 1><line 1><clear on><colours 245>ｎ<colours 31><column 3><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {ｎ} reading {} keys left 2  | status 1 {<colours 31>ｋ<column 3><line 1>} keys left 1  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>カ<colours 31><column 3><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>か<colours 31><column 3><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {か} reading {} keys left 0  | status 0 keys left 0
+END
+== keys: kana of a phrase, twice
+start
+status 1 {<colours 31>ｋ<column 3><line 1>} keys left 2  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 1  | status 1 {<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>カ<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>カ<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>か<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>カ<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>\B6n<colours 31><column 3><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>カｎ<colours 31><column 5><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {カｎ} reading {} keys left 0  | status 0 keys left 0
+status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1
+END
 == keys: a long text
 start
 status 1 {<colours 31>あ<column 3><line 1>} keys left 13  | status 1 {<colours 31>あ<column 5><line 1>} keys left 12  | status 1 {<colours 31>あ<column 7><line 1>} keys left 11  | status 1 {<colours 31>あ<column 9><line 1>} keys left 10  | status 1 {<colours 31>あ<column 11><line 1>} keys left 9  | status 1 {<colours 31>あ<column 13><line 1>} keys left 8  | status 1 {<colours 31>あ<column 15><line 1>} keys left 7  | status 1 {<colours 31>あ<column 17><line 1>} keys left 6  | status 1 {<colours 31>あ<column 19><line 1>} keys left 5  | status 1 {<colours 31>あ<column 21><line 1>} keys left 4  | status 1 {<colours 31>あ<column 23><line 1>} keys left 3  | status 1 {<colours 31>あ<column 25><line 1>} keys left 2  | status 1 {<colours 31>あ<column 27><line 1>} keys left 1  | status 1 {<colours 31>あ<column 29><line 1>} keys left 0
@@ -853,4 +881,161 @@ END
 6E747479610135 {んっちゃ}
 4B410135 {か}
 6B6B27610135 {ｋｋ’ａ}
+END
+== own words: one word
+? ぬねぬね 亜亜 -> not there
++ ヌネヌネ 亜亜 1 -> 0
+? ぬねぬね 亜亜 -> the first, one candidate
++ ヌネヌネ 亜亜 1 -> 0
+? ぬねぬね 亜亜 -> the first, more candidates
+- ヌネヌネ 亜亜 1 -> 0
+? ぬねぬね 亜亜 -> the first, one candidate
+- ヌネヌネ 亜亜 1 -> 0
+END
+== own words: kinds
++ ヌネヌネ 亜亜 0 -> 8
++ ヌネヌネ 亜亜 1 -> 0
++ ヌネヌネ 亜亜 2 -> 0
++ ヌネヌネ 亜亜 3 -> 0
++ ヌネヌネ 亜亜 4 -> 0
++ ヌネヌネ 亜亜 5 -> 0
++ ヌネヌネ 亜亜 6 -> 8
++ ヌネヌネ 亜亜 255 -> 8
+- ヌネヌネ 亜亜 0 -> 8
+- ヌネヌネ 亜亜 1 -> 0
+- ヌネヌネ 亜亜 2 -> 0
+- ヌネヌネ 亜亜 3 -> 0
+- ヌネヌネ 亜亜 4 -> 0
+- ヌネヌネ 亜亜 5 -> 0
+- ヌネヌネ 亜亜 6 -> 8
+END
+== own words: delete kind
++ ヌネヌネ 亜亜 1 -> 0
+- ヌネヌネ 亜亜 2 -> 1
+- ヌネヌネ 亜亜 1 -> 0
++ ヌネヌネ 亜亜 1 -> 0
++ ヌネヌネ 亜亜 2 -> 0
+- ヌネヌネ 亜亜 2 -> 0
+? ぬねぬね 亜亜 -> the first, one candidate
+- ヌネヌネ 亜亜 1 -> 0
+? ぬねぬね 亜亜 -> not there
+END
+== own words: readings
++  亜亜 1 -> 4
++ ヌ 亜亜 1 -> 0
++ ヌネ 亜亜 1 -> 0
++ ヌヌヌヌヌヌヌヌ 亜亜 1 -> 0
++ ヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌ 亜亜 1 -> 0
++ ヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌ 亜亜 1 -> 0
++ ヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌ 亜亜 1 -> 0
++ ヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌ 亜亜 1 -> 0
++ ヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌ 亜亜 1 -> 0
++ ヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌ 亜亜 1 -> 0
++ ヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌヌ 亜亜 1 -> 4
++ ぬねぬね 亜亜 1 -> 4
++ ＡＢ 亜亜 1 -> 4
++ ヌー 亜亜 1 -> 0
++ ーヌ 亜亜 1 -> 0
++ ンヌ 亜亜 1 -> 0
++ ヌ亜 亜亜 1 -> 4
++ AB 亜亜 1 -> 4
++ ﾇﾈ 亜亜 1 -> 4
++ ヴヌ 亜亜 1 -> 4
++ ヶヌ 亜亜 1 -> 4
++ ヮヌ 亜亜 1 -> 4
++ ッヌ 亜亜 1 -> 0
++ ヌ　ネ 亜亜 1 -> 4
+END
+== own words: words
++ ヌネヌネ  1 -> 8
++ ヌネヌネ 亜 1 -> 0
++ ヌネヌネ 亜亜亜亜 1 -> 0
++ ヌネヌネ 亜亜亜亜亜亜亜亜 1 -> 0
++ ヌネヌネ 亜亜亜亜亜亜亜亜亜亜 1 -> 0
++ ヌネヌネ 亜亜亜亜亜亜亜亜亜亜亜亜 1 -> 0
++ ヌネヌネ 亜亜亜亜亜亜亜亜亜亜亜亜亜亜 1 -> 0
++ ヌネヌネ 亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜 1 -> 0
++ ヌネヌネ 亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜 1 -> 0
++ ヌネヌネ 亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜 1 -> 0
++ ヌネヌネ 亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜亜 1 -> 0
++ ヌネヌネ ぬねぬね 1 -> 0
++ ヌネヌネ ヌネヌネ 1 -> 0
++ ヌネヌネ ＡＢ 1 -> 0
++ ヌネヌネ AB 1 -> 8
++ ヌネヌネ ab亜 1 -> 8
++ ヌネヌネ 亜　亜 1 -> 0
++ ヌネヌネ 。 1 -> 0
++ ヌネヌネ 亜a 1 -> 8
+END
+== own words: order
++ ヌネヌネ 亜 1 -> 0
++ ヌネヌネ 唖 1 -> 0
+? ぬねぬね 亜 -> there, more candidates
+? ぬねぬね 唖 -> the first, more candidates
++ ヌネヌネ 娃 1 -> 0
+? ぬねぬね 娃 -> the first, more candidates
+? ぬねぬね 亜 -> there, more candidates
+- ヌネヌネ 亜 1 -> 0
+? ぬねぬね 亜 -> not there
+? ぬねぬね 唖 -> there, more candidates
+? ぬねぬね 娃 -> the first, more candidates
+END
+== own words: endings
++ ヌネヌネ 亜亜 1 -> 0
+? ぬねぬねは 亜亜は -> the first, one candidate
+? ぬねぬねさん 亜亜さん -> not there
+? ぬねぬねする 亜亜する -> not there
++ ヌネヌネ 唖唖 5 -> 0
+? ぬねぬねする 唖唖する -> the first, one candidate
+? ぬねぬねは 唖唖は -> the first, more candidates
++ ヌネヌネ 娃娃 2 -> 0
+? ぬねぬねさん 娃娃さん -> not there
++ ヌネヌネ 阿阿 4 -> 0
+? ぬねぬねし 阿阿市 -> not there
+END
+== own words: common words
++ ニホン 亜亜 1 -> 0
+? にほん 亜亜 -> the first, more candidates
++ カ 亜 1 -> 0
+? か 亜 -> the first, more candidates
+END
+== own words: thirty words
++ ヌネヌネ 亜 1 -> 0
++ ヌネヌネ 唖 1 -> 0
++ ヌネヌネ 娃 1 -> 0
++ ヌネヌネ 阿 1 -> 0
++ ヌネヌネ 哀 1 -> 0
++ ヌネヌネ 愛 1 -> 0
++ ヌネヌネ 挨 1 -> 0
++ ヌネヌネ 姶 1 -> 0
++ ヌネヌネ 逢 1 -> 0
++ ヌネヌネ 葵 1 -> 0
++ ヌネヌネ 茜 1 -> 0
++ ヌネヌネ 穐 1 -> 0
++ ヌネヌネ 悪 1 -> 0
++ ヌネヌネ 握 1 -> 0
++ ヌネヌネ 渥 1 -> 0
++ ヌネヌネ 旭 1 -> 0
++ ヌネヌネ 葦 1 -> 0
++ ヌネヌネ 芦 1 -> 0
++ ヌネヌネ 鯵 1 -> 0
++ ヌネヌネ 梓 1 -> 0
++ ヌネヌネ 圧 1 -> 0
++ ヌネヌネ 斡 1 -> 0
++ ヌネヌネ 扱 1 -> 0
++ ヌネヌネ 宛 1 -> 0
++ ヌネヌネ 姐 1 -> 0
++ ヌネヌネ 虻 1 -> 0
++ ヌネヌネ 飴 1 -> 0
++ ヌネヌネ 絢 1 -> 0
++ ヌネヌネ 綾 1 -> 0
++ ヌネヌネ 鮎 1 -> 0
+END
+== digits
+２かい -> its length 2 , not alone, another
+５ふん -> its length 2 , not alone, another
+３にん -> its length 2 , not alone, another
+かい -> its length 4 , alone, the same
+あ２ -> its length 2 , alone, the same
+お金 -> its length 2 , alone, the same
 END

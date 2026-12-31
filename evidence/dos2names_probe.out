@@ -1,4 +1,5 @@
-# command: python3 evidence/dos2names_probe.py Panasonic_FS-A1GT Panasonic_FS-A1ST
+# command: python3 evidence/dos2names_probe.py Panasonic_FS-A1GT
+# The FS-A1ST gives the same but for names with bytes from $80 on: its kernel 2.30 knows no kanji.
 'Q1.BAS FOO'                              Q1.BAS
 'Q2 .BAS'                                 Q2.BAS
 'Q3 FOO'                                  Q3.FOO
@@ -162,6 +163,61 @@
 'D\\SB.BAS X:Y'                           56
 'AB:SC'                                   56
 'A:SD.BAS X:Y'                            SD.BAS
+'\x95\\.TXT'                              \x95\.TXT
+'\x95\\'                                  \x95\.
+'\x95\\A.B'                               \x95\A.B
+'B\x95\\.B'                               B\x95\.B
+'\x95\\\x95\\\x95\\\x95\\.C'              \x95\\x95\\x95\\x95\.C
+'\x95\\\x95\\\x95\\\x95\\'                \x95\\x95\\x95\\x95\.
+'CCCCCC\x95\\.C'                          CCCCCC\x95\.C
+'DDDDDD\x95\\'                            DDDDDD\x95\.
+'EEEEEEE\x95\\.C'                         56
+'FFFFFFF\x95\\'                           56
+'\x95\\ G'                                \x95\.G
+'GGGGGG\x95\\H'                           GGGGGG\x95\.H
+'H.\x95\\'                                H.\x95\
+'I.\x95\\A'                               I.\x95\A
+'J.A\x95\\'                               J.A\x95\
+'K.AB\x95\\'                              56
+'L.ABC\x95\\'                             56
+'D\\\x95\\'                               D.\\x95\.
+'D\\\x95\\.B'                             D.\\x95\.B
+'D\\MMMMMMM\x95\\'                        D.\MMMMMMM.
+'D\\\x95\\N.B'                            D.\\x95\N.B
+'\\\x95\\O'                               \x95\O.
+'A:\x95\\P'                               \x95\P.
+'A:QQQQQQ\x95\\.Q'                        QQQQQQ\x95\.Q
+'\x95\\\x95\\\x95\\RRR'                   \x95\\x95\\x95\RR.R
+'SSSSSSS\x88\x9f.B'                       56
+'TTTTTTT\x88\x9f'                         TTTTTTT.\x9f
+'UUUUUU\x88\x9fUUU'                       UUUUUU\x88\x9f.UUU
+'VVVVVVV\x82.B'                           VVVVVVV.B
+'WWWWWWW\x82'                             WWWWWWW.
+'XXXXXXX\x82\\B'                          56
+'YYYYYYY\x82 B'                           56
+'ZZZZZZZ\x82.'                            ZZZZZZZ.
+'BB\x82.B'                                BB\x82.B.
+'CC\x82'                                  CC\x82.
+'DD\x82\\B'                               DD\x82\B.
+'EE.B\x82'                                EE.B\x82
+'FF.BB\x82'                               FF.BB
+'GG.BB\x82 '                              GG.BB
+'A:HHHHHHH\x82.B'                         HHHHHHH.B
+'D\\IIIIIII\x82.B'                        D.\IIIIIII.
+'JJJJJJJ\x82.BBB'                         JJJJJJJ.BBB
+'KKKKKKK\x82..B'                          56
+'LLLLLLL\x82  .B'                         56
+'MMMMMMM\x82\x82.B'                       56
+'NNNNNNN\xe5.B'                           NNNNNNN.B
+'OOOOOOO\xe0.B'                           OOOOOOO.B
+'PPPPPPP\x9f.B'                           PPPPPPP.B
+'QQQQQQQ\xa0.B'                           QQQQQQQ.B
+'RRRRRRR\xfc.B'                           RRRRRRR.B
+'SSSSSSS\xfd.B'                           SSSSSSS\xfd.B
+'T.BB\x82\\A'                             56
+'U\x82 .B'                                U\x82.B
+'V\x82*.B'                                V\x82*.B
+'W\x82?'                                  W\x82?.
 FILES "HELLO.BAS FOO" => A:\ | HELLO   .BAS  0
 FILES "HELLO.BAS" => A:\ | HELLO   .BAS  0
 FILES "A:" => A:\ | T       .BAS D            HELLO   .BAS  0

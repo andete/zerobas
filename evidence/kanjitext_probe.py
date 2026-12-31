@@ -100,9 +100,12 @@ TCL = r"""
 set save_settings_on_exit false
 set throttle off
 set ::f [open {%s} w]; set ::i 0
+# a kanji's bytes go into the key buffer in the middle of a picture: while the interrupt scans the keys they would be taken for keys
+proc keys {s} { set l [machine_info VDP_line_in_frame]
+  if {[regexp {[^\x01-\x7f]} $s] && ($l < 30 || $l > 180)} { after time 0.0005 [list keys $s] } else { __key $s } }
 proc go {k} { set c [lindex $::c $::i]
   if {$k >= [llength $c]} { after time 0.8 done; return }
-  set s {}; foreach b [lindex $c $k] { append s [format %%c $b] }; if {[string length $s]} { __key $s }; after time 1.2 "go [expr {$k + 1}]" }
+  set s {}; foreach b [lindex $c $k] { append s [format %%c $b] }; if {[string length $s]} { keys $s }; after time 1.2 "go [expr {$k + 1}]" }
 proc hex {d a n} { binary scan [debug read_block $d $a $n] H* h; return $h }
 proc done {} { set n [debug size {physical VRAM}]; set v [open "%s$::i" wb]; fconfigure $v -translation binary; puts -nonewline $v [debug read_block {physical VRAM} 0 $n]; close $v
   set p -; catch { set p [hex {VDP palette} 0 32] }

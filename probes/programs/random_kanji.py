@@ -6,9 +6,10 @@
 
     python3 probes/programs/random_kanji.py --check                ours against the recorded answers
     python3 probes/programs/random_kanji.py --hunt FIRST-LAST      new cases, the originals and ours side by side; shows what differs
-    python3 probes/programs/random_kanji.py --record FIRST-LAST    run the originals and write probes/programs/random_basic/typed/kanji.json
+    python3 probes/programs/random_kanji.py --record A-B,C-D       run the originals and write probes/programs/random_basic/typed/kanji.json
 
 Each seed is one screen: a kanji mode, sometimes a width and colours, and then PRINT with kanji, control characters and ESC sequences, and typed edits over it.
+From seed 10000 on it is one long line with kanji, and keys that change it around the end of its row.
 Left out: CTRL+F and CTRL+B on the wide screens, where the originals stop at places that look empty."""
 import concurrent.futures
 import json
@@ -24,10 +25,35 @@ import kanjitext_probe as kt  # noqa: E402
 RECORD = os.path.join(HERE, "random_basic", "typed", "kanji.json")
 REFS, OURS = ["Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"], ["zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]
 KANJI = ["\x88\x9f", "\x93\xfa", "\x96\x7b", "\x82\xa0"]
+EDITS = 10000             # from this seed on: a long line typed and edited around the end of its row
 WIDTHS = {0: (20, 32), 1: (20, 40), 2: (30, 64), 3: (40, 80)}
 
 
+def edits(seed):
+    r = random.Random(seed * 7919)
+    mode = r.randrange(4)
+    most = WIDTHS[mode][1]
+    w = most if r.random() < .5 else r.randrange(WIDTHS[mode][0], most + 1)
+    out = [f"CALL KANJI{mode}\r"] + [f"WIDTH {w}\r"] * (w < most)
+    # a line that fills its row to about the last place, then letters and kanji by turns
+    line, room = [], w - r.randrange(0, 6)
+    while room > 0:
+        line.append(r.choice(KANJI) if r.random() < .1 else r.choice("abcdefgh"))
+        room -= len(line[-1])
+    line += [r.choice(KANJI + ["x", "y"]) for _ in range(r.randrange(2, 9))]
+    keys = ["".join(line[i:i + 8]) for i in range(0, len(line), 8)] + ["\x1d" * r.randrange(0, 9)]
+    one = {"\x1d": 7, kt.RIGHT: 5, "\x1e": 1, "\x1f": 1, kt.BS: 5, kt.DEL: 5, kt.INS: 2, "\x05": .4, "\x15": .1, "X": 2, "YZ": 1, "*": 4}
+    if mode < 2:
+        one |= {"\x06": .5, "\x02": .5}
+    for _ in range(r.randrange(4, 14)):
+        k = r.choices(list(one), list(one.values()))[0]
+        keys.append(r.choice(KANJI) if k == "*" else k)
+    return out + [k for k in keys if k]
+
+
 def case(seed):
+    if seed >= EDITS:
+        return edits(seed)
     r = random.Random(seed * 7919)
     mode = r.randrange(4)
     most = WIDTHS[mode][1]
@@ -121,8 +147,7 @@ def main(argv):
         return bool(compare(run(OURS, rec["seeds"]), lambda ref, s: rec["answers"][s].get(ref) or rec["answers"][s]["all"], rec["seeds"]))
     if len(argv) != 2 or argv[0] not in ("--hunt", "--record"):
         sys.exit(__doc__)
-    first, last = map(int, argv[1].split("-"))
-    seeds = list(range(first, last + 1))
+    seeds = [s for part in argv[1].split(",") for first, last in [map(int, part.split("-"))] for s in range(first, last + 1)]
     if argv[0] == "--hunt":
         got = run(REFS + OURS, seeds)
         print(f"the originals differ from each other in {sum(got[REFS[0]].get(str(s)) != got[REFS[1]].get(str(s)) for s in seeds)}")
