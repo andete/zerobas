@@ -162,6 +162,61 @@
 'D\\SB.BAS X:Y'                           56
 'AB:SC'                                   56
 'A:SD.BAS X:Y'                            56
+'\x95\\.TXT'                              74
+'\x95\\'                                  74
+'\x95\\A.B'                               74
+'B\x95\\.B'                               74
+'\x95\\\x95\\\x95\\\x95\\.C'              74
+'\x95\\\x95\\\x95\\\x95\\'                74
+'CCCCCC\x95\\.C'                          74
+'DDDDDD\x95\\'                            74
+'EEEEEEE\x95\\.C'                         74
+'FFFFFFF\x95\\'                           74
+'\x95\\ G'                                56
+'GGGGGG\x95\\H'                           74
+'H.\x95\\'                                74
+'I.\x95\\A'                               74
+'J.A\x95\\'                               74
+'K.AB\x95\\'                              74
+'L.ABC\x95\\'                             74
+'D\\\x95\\'                               74
+'D\\\x95\\.B'                             74
+'D\\MMMMMMM\x95\\'                        74
+'D\\\x95\\N.B'                            74
+'\\\x95\\O'                               74
+'A:\x95\\P'                               74
+'A:QQQQQQ\x95\\.Q'                        74
+'\x95\\\x95\\\x95\\RRR'                   74
+'SSSSSSS\x88\x9f.B'                       56
+'TTTTTTT\x88\x9f'                         TTTTTTTE.\x9f
+'UUUUUU\x88\x9fUUU'                       UUUUUUE\x9f.UUU
+'VVVVVVV\x82.B'                           VVVVVVVE.B
+'WWWWWWW\x82'                             WWWWWWWE.
+'XXXXXXX\x82\\B'                          74
+'YYYYYYY\x82 B'                           56
+'ZZZZZZZ\x82.'                            ZZZZZZZE.
+'BB\x82.B'                                BBE.B
+'CC\x82'                                  CCE.
+'DD\x82\\B'                               74
+'EE.B\x82'                                EE.BE
+'FF.BB\x82'                               FF.BBE
+'GG.BB\x82 '                              GG.BBE
+'A:HHHHHHH\x82.B'                         HHHHHHHE.B
+'D\\IIIIIII\x82.B'                        D.\IIIIIIIE.B
+'JJJJJJJ\x82.BBB'                         JJJJJJJE.BBB
+'KKKKKKK\x82..B'                          56
+'LLLLLLL\x82  .B'                         56
+'MMMMMMM\x82\x82.B'                       56
+'NNNNNNN\xe5.B'                           NNNNNNN\xe5.B
+'OOOOOOO\xe0.B'                           OOOOOOO\xe0.B
+'PPPPPPP\x9f.B'                           PPPPPPP\x9f.B
+'QQQQQQQ\xa0.B'                           QQQQQQQA.B
+'RRRRRRR\xfc.B'                           RRRRRRR\xfc.B
+'SSSSSSS\xfd.B'                           SSSSSSS\xfd.B
+'T.BB\x82\\A'                             74
+'U\x82 .B'                                UE.B
+'V\x82*.B'                                56
+'W\x82?'                                  56
 FILES "HELLO.BAS FOO" => 56
 FILES "HELLO.BAS" => A:\ | HELLO   .BAS  0
 FILES "A:" => A:\ | T       .BAS D            HELLO   .BAS  0

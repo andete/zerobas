@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (66)
+## Open (65)
 
 ### TIER 1 (1)
 
@@ -38,11 +38,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (31)
+### TIER 6 (30)
 
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
-- [ ] **D-KANJINAMEDOS2 — MSX-DOS 2: a file name of eight characters that ends in half a kanji** -> [D-KANJINAMEDOS2](todo/open/D-KANJINAMEDOS2.md) <!-- item:open/D-KANJINAMEDOS2 -->
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
 - [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
@@ -101,8 +100,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (551)
+## Done (552)
 
+- [x] **D-KANJINAMEDOS2 — MSX-DOS 2: a file name of eight characters that ends in half a kanji** -> [D-KANJINAMEDOS2](todo/done/D-KANJINAMEDOS2.md) <!-- item:done/D-KANJINAMEDOS2 -->
 - [x] **D-DOS2NAME229 — MSX-DOS 2: a file whose name begins with character 229 is lost as soon as it is made** -> [D-DOS2NAME229](todo/done/D-DOS2NAME229.md) <!-- item:done/D-DOS2NAME229 -->
 - [x] **D-KANJIUSING — Turbo R: PRINT USING in the kanji mode takes both halves of a kanji in the format as text** -> [D-KANJIUSING](todo/done/D-KANJIUSING.md) <!-- item:done/D-KANJIUSING -->
 - [x] **D-KANJINAMES — In the kanji mode a kanji in a file name loses its second half to the capitals** -> [D-KANJINAMES](todo/done/D-KANJINAMES.md) <!-- item:done/D-KANJINAMES -->
