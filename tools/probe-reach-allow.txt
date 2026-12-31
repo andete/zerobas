@@ -158,3 +158,4 @@ build_crlfx_disk  ⚠️ RUN BY bdos-acceptance (its EXERCISERS list, row CRLFX:
 basrun  ✅ A TOOL, NOT A SUITE: runs the BASIC program it is given on several machines and compares the answers (docs/dev-workflow.md), by hand or through run(). Its refusals and its comparison are tested by tests/test_basrun.py in unit-test.
 fcbchars_probe  ✅ RUN BY HAND: a measurement on original machines of the characters FMAKE refuses in a name (minutes per machine); its answers are in evidence/fcbchars_probe.out and D-FCBCHARS.
 kanjiroma_probe the letters-to-kana table of the machines with a kanji dictionary; ours has no input line yet (D-KANJITYPE), then its --check goes into a make target
+kanjikeys_probe what every key does in the kanji input line of the machines with a dictionary; ours has no input line yet (D-KANJITYPE), then its --check goes into a make target

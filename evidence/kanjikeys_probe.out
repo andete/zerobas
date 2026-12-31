@@ -1,0 +1,1272 @@
+# command: python3 evidence/kanjikeys_probe.py Panasonic_FS-A1WSX
+== off: 679 tests
+1,2 Ok/{_}///////////color auto  goto  list  run	none _ ESC STOP BS SELECT DEL YES NO SHIFT+0 SHIFT+ESC SHIFT+STOP SHIFT+BS SHIFT+SELECT SHIFT+DEL SHIFT+YES SHIFT+NO CTRL+@ CTRL+[ CTRL+_ CTRL+a CTRL+d CTRL+e CTRL+g CTRL+h CTRL+n CTRL+o CTRL+p CTRL+q CTRL+s CTRL+t CTRL+u CTRL+v CTRL+w CTRL+x CTRL+y CTRL+z CTRL+ESC CTRL+BS CTRL+SELECT CTRL+DEL CTRL+YES CTRL+NO GRAPH+0 GRAPH+1 GRAPH+2 GRAPH+3 GRAPH+4 GRAPH+5 GRAPH+6 GRAPH+7 GRAPH+8 GRAPH+9 GRAPH+- GRAPH+^ GRAPH+yen GRAPH+@ GRAPH+[ GRAPH+; GRAPH+: GRAPH+] GRAPH+, GRAPH+. GRAPH+/ GRAPH+_ GRAPH+a GRAPH+b GRAPH+c GRAPH+d GRAPH+e GRAPH+f GRAPH+g GRAPH+h GRAPH+i GRAPH+j GRAPH+k GRAPH+l GRAPH+m GRAPH+n GRAPH+o GRAPH+p GRAPH+q GRAPH+r GRAPH+s GRAPH+t GRAPH+u GRAPH+v GRAPH+w GRAPH+x GRAPH+y GRAPH+z GRAPH+ESC GRAPH+STOP GRAPH+BS GRAPH+DEL GRAPH+YES GRAPH+NO SHIFT+CTRL+@ SHIFT+CTRL+[ SHIFT+CTRL+a SHIFT+CTRL+e SHIFT+CTRL+g SHIFT+CTRL+h SHIFT+CTRL+n SHIFT+CTRL+o SHIFT+CTRL+p SHIFT+CTRL+q SHIFT+CTRL+s SHIFT+CTRL+t SHIFT+CTRL+u SHIFT+CTRL+v SHIFT+CTRL+w SHIFT+CTRL+x SHIFT+CTRL+y SHIFT+CTRL+z SHIFT+CTRL+ESC SHIFT+CTRL+BS SHIFT+CTRL+SELECT SHIFT+CTRL+DEL SHIFT+CTRL+YES SHIFT+CTRL+NO SHIFT+GRAPH+0 SHIFT+GRAPH+1 SHIFT+GRAPH+2 SHIFT+GRAPH+3 SHIFT+GRAPH+4 SHIFT+GRAPH+5 SHIFT+GRAPH+6 SHIFT+GRAPH+7 SHIFT+GRAPH+8 SHIFT+GRAPH+9 SHIFT+GRAPH+- SHIFT+GRAPH+^ SHIFT+GRAPH+yen SHIFT+GRAPH+@ SHIFT+GRAPH+[ SHIFT+GRAPH+; SHIFT+GRAPH+: SHIFT+GRAPH+] SHIFT+GRAPH+, SHIFT+GRAPH+. SHIFT+GRAPH+/ SHIFT+GRAPH+_ SHIFT+GRAPH+a SHIFT+GRAPH+b SHIFT+GRAPH+c SHIFT+GRAPH+d SHIFT+GRAPH+e SHIFT+GRAPH+f SHIFT+GRAPH+g SHIFT+GRAPH+h SHIFT+GRAPH+i SHIFT+GRAPH+j SHIFT+GRAPH+k SHIFT+GRAPH+l SHIFT+GRAPH+m SHIFT+GRAPH+n SHIFT+GRAPH+o SHIFT+GRAPH+p SHIFT+GRAPH+q SHIFT+GRAPH+r SHIFT+GRAPH+s SHIFT+GRAPH+t SHIFT+GRAPH+u SHIFT+GRAPH+v SHIFT+GRAPH+w SHIFT+GRAPH+x SHIFT+GRAPH+y SHIFT+GRAPH+z SHIFT+GRAPH+STOP SHIFT+GRAPH+BS SHIFT+GRAPH+DEL SHIFT+GRAPH+YES SHIFT+GRAPH+NO KANA+ESC KANA+STOP KANA+BS KANA+SELECT KANA+DEL KANA+YES KANA+NO CAPS+_ CAPS+ESC CAPS+STOP CAPS+BS CAPS+SELECT CAPS+DEL CAPS+YES CAPS+NO
+2,2 Ok/0{_}///////////color auto  goto  list  run	0 n0 SHIFT+n0 CTRL+0 CTRL+n0 GRAPH+n0 SHIFT+CTRL+n0 SHIFT+GRAPH+n0 KANA+n0 CAPS+0 CAPS+n0
+2,2 Ok/1{_}///////////color auto  goto  list  run	1 n1 SHIFT+n1 CTRL+1 CTRL+n1 GRAPH+n1 SHIFT+CTRL+n1 SHIFT+GRAPH+n1 KANA+n1 CAPS+1 CAPS+n1
+2,2 Ok/2{_}///////////color auto  goto  list  run	2 n2 SHIFT+n2 CTRL+2 CTRL+n2 GRAPH+n2 SHIFT+CTRL+n2 SHIFT+GRAPH+n2 KANA+n2 CAPS+2 CAPS+n2
+2,2 Ok/3{_}///////////color auto  goto  list  run	3 n3 SHIFT+n3 CTRL+3 CTRL+n3 GRAPH+n3 SHIFT+CTRL+n3 SHIFT+GRAPH+n3 KANA+n3 CAPS+3 CAPS+n3
+2,2 Ok/4{_}///////////color auto  goto  list  run	4 n4 SHIFT+n4 CTRL+4 CTRL+n4 GRAPH+n4 SHIFT+CTRL+n4 SHIFT+GRAPH+n4 KANA+n4 CAPS+4 CAPS+n4
+2,2 Ok/5{_}///////////color auto  goto  list  run	5 n5 SHIFT+n5 CTRL+5 CTRL+n5 GRAPH+n5 KANA+n5 CAPS+5 CAPS+n5
+2,2 Ok/6{_}///////////color auto  goto  list  run	6 n6 SHIFT+n6 CTRL+6 CTRL+n6 GRAPH+n6 SHIFT+GRAPH+n6 KANA+n6 CAPS+6 CAPS+n6
+2,2 Ok/7{_}///////////color auto  goto  list  run	7 n7 SHIFT+n7 CTRL+7 CTRL+n7 GRAPH+n7 SHIFT+CTRL+n7 KANA+n7 CAPS+7 CAPS+n7
+2,2 Ok/8{_}///////////color auto  goto  list  run	8 n8 SHIFT+n8 CTRL+8 CTRL+n8 GRAPH+n8 SHIFT+CTRL+n8 SHIFT+GRAPH+n8 KANA+n8 CAPS+8 CAPS+n8
+2,2 Ok/9{_}///////////color auto  goto  list  run	9 n9 SHIFT+n9 CTRL+9 CTRL+n9 GRAPH+n9 SHIFT+CTRL+n9 SHIFT+GRAPH+n9 KANA+n9 CAPS+9 CAPS+n9
+2,2 Ok/-{_}///////////color auto  goto  list  run	- n- SHIFT+n- CTRL+- CTRL+n- GRAPH+n- SHIFT+CTRL+n- SHIFT+GRAPH+n- KANA+n- CAPS+- CAPS+n-
+2,2 Ok/^{_}///////////color auto  goto  list  run	^ CAPS+^
+2,2 Ok/\{_}///////////color auto  goto  list  run	yen CAPS+yen
+2,2 Ok/@{_}///////////color auto  goto  list  run	@ CAPS+@
+2,2 Ok/[{_}///////////color auto  goto  list  run	[ CAPS+[
+2,2 Ok/;{_}///////////color auto  goto  list  run	; CTRL+; CAPS+;
+2,2 Ok/:{_}///////////color auto  goto  list  run	: CTRL+: CAPS+:
+2,2 Ok/]{_}///////////color auto  goto  list  run	] CAPS+]
+2,2 Ok/,{_}///////////color auto  goto  list  run	, n, SHIFT+n, CTRL+, CTRL+n, GRAPH+n, SHIFT+CTRL+n, SHIFT+GRAPH+n, KANA+n, CAPS+, CAPS+n,
+2,2 Ok/.{_}///////////color auto  goto  list  run	. n. SHIFT+n. CTRL+. CTRL+n. GRAPH+n. SHIFT+CTRL+n. SHIFT+GRAPH+n. KANA+n. CAPS+. CAPS+n.
+2,2 Ok//{_}///////////color auto  goto  list  run	/ n/ SHIFT+n/ CTRL+/ CTRL+n/ GRAPH+n/ SHIFT+CTRL+n/ KANA+n/ CAPS+/ CAPS+n/
+2,2 Ok/a{_}///////////color auto  goto  list  run	a
+2,2 Ok/b{_}///////////color auto  goto  list  run	b
+2,2 Ok/c{_}///////////color auto  goto  list  run	c
+2,2 Ok/d{_}///////////color auto  goto  list  run	d
+2,2 Ok/e{_}///////////color auto  goto  list  run	e
+2,2 Ok/f{_}///////////color auto  goto  list  run	f
+2,2 Ok/g{_}///////////color auto  goto  list  run	g
+2,2 Ok/h{_}///////////color auto  goto  list  run	h
+2,2 Ok/i{_}///////////color auto  goto  list  run	i
+2,2 Ok/j{_}///////////color auto  goto  list  run	j
+2,2 Ok/k{_}///////////color auto  goto  list  run	k
+2,2 Ok/l{_}///////////color auto  goto  list  run	l
+2,2 Ok/m{_}///////////color auto  goto  list  run	m
+2,2 Ok/n{_}///////////color auto  goto  list  run	n
+2,2 Ok/o{_}///////////color auto  goto  list  run	o
+2,2 Ok/p{_}///////////color auto  goto  list  run	p
+2,2 Ok/q{_}///////////color auto  goto  list  run	q
+2,2 Ok/r{_}///////////color auto  goto  list  run	r
+2,2 Ok/s{_}///////////color auto  goto  list  run	s
+2,2 Ok/t{_}///////////color auto  goto  list  run	t
+2,2 Ok/u{_}///////////color auto  goto  list  run	u
+2,2 Ok/v{_}///////////color auto  goto  list  run	v
+2,2 Ok/w{_}///////////color auto  goto  list  run	w
+2,2 Ok/x{_}///////////color auto  goto  list  run	x
+2,2 Ok/y{_}///////////color auto  goto  list  run	y
+2,2 Ok/z{_}///////////color auto  goto  list  run	z
+6,2 Ok/list {_}///////////color auto  goto  list  run	F4 GRAPH+F4 KANA+F4 CAPS+F4
+1,4 Ok/run/Ok/{_}/////////color auto  goto  list  run	F5 CTRL+F5 GRAPH+F5 KANA+F5 CAPS+F5
+9,2 Ok/        {_}///////////color auto  goto  list  run	TAB SHIFT+TAB CTRL+i CTRL+TAB GRAPH+TAB SHIFT+CTRL+i SHIFT+CTRL+TAB SHIFT+GRAPH+TAB KANA+TAB CAPS+TAB
+1,3 Ok//{_}//////////color auto  goto  list  run	RET DOWN SHIFT+RET SHIFT+DOWN CTRL+c CTRL+j CTRL+m CTRL+STOP CTRL+RET CTRL+DOWN GRAPH+RET GRAPH+DOWN SHIFT+CTRL+_ SHIFT+CTRL+c SHIFT+CTRL+d SHIFT+CTRL+j SHIFT+CTRL+m SHIFT+CTRL+STOP SHIFT+CTRL+RET SHIFT+CTRL+DOWN SHIFT+GRAPH+RET SHIFT+GRAPH+DOWN KANA+RET KANA+DOWN CAPS+RET CAPS+DOWN
+2,2 Ok/ {_}///////////color auto  goto  list  run	SPACE RIGHT SHIFT+SPACE SHIFT+RIGHT CTRL+yen CTRL+RIGHT GRAPH+SPACE GRAPH+RIGHT SHIFT+CTRL+yen SHIFT+CTRL+RIGHT SHIFT+GRAPH+RIGHT KANA+SPACE KANA+RIGHT CAPS+SPACE CAPS+RIGHT
+1,1 Ok////////////color auto  goto  list  run	HOME UP SHIFT+UP CTRL+^ CTRL+b CTRL+k CTRL+HOME CTRL+UP GRAPH+HOME GRAPH+UP SHIFT+CTRL+^ SHIFT+CTRL+b SHIFT+CTRL+UP SHIFT+GRAPH+UP KANA+HOME KANA+UP CAPS+HOME CAPS+UP
+1,2 Ok/▁///////////color auto  goto  list  run	INS SHIFT+INS CTRL+r CTRL+INS GRAPH+INS SHIFT+CTRL+r SHIFT+CTRL+INS KANA+INS CAPS+INS
+32,1 Ok                             {_}////////////color auto  goto  list  run	LEFT SHIFT+LEFT CTRL+] CTRL+LEFT GRAPH+LEFT SHIFT+CTRL+LEFT SHIFT+GRAPH+LEFT KANA+LEFT CAPS+LEFT
+2,2 Ok/*{_}///////////color auto  goto  list  run	n* SHIFT+: SHIFT+n* CTRL+n* GRAPH+n* KANA+n* CAPS+n*
+2,2 Ok/+{_}///////////color auto  goto  list  run	n+ SHIFT+; SHIFT+n+ CTRL+n+ GRAPH+n+ SHIFT+CTRL+; SHIFT+GRAPH+n+ KANA+n+ CAPS+n+
+7,2 Ok/color {_}///////////color auto  goto  list  run	F1 GRAPH+F1 KANA+F1 CAPS+F1
+6,2 Ok/auto {_}///////////color auto  goto  list  run	F2 GRAPH+F2 KANA+F2 CAPS+F2
+6,2 Ok/goto {_}///////////color auto  goto  list  run	F3 GRAPH+F3 KANA+F3 CAPS+F3
+2,2 Ok/!{_}///////////color auto  goto  list  run	SHIFT+1 SHIFT+CTRL+0 SHIFT+CTRL+1
+2,2 Ok/"{_}///////////color auto  goto  list  run	SHIFT+2 SHIFT+CTRL+2
+2,2 Ok/#{_}///////////color auto  goto  list  run	SHIFT+3 SHIFT+CTRL+3
+2,2 Ok/${_}///////////color auto  goto  list  run	SHIFT+4 SHIFT+CTRL+4
+2,2 Ok/%{_}///////////color auto  goto  list  run	SHIFT+5 SHIFT+CTRL+5
+2,2 Ok/&{_}///////////color auto  goto  list  run	SHIFT+6 SHIFT+CTRL+6
+2,2 Ok/'{_}///////////color auto  goto  list  run	SHIFT+7 SHIFT+CTRL+7
+2,2 Ok/({_}///////////color auto  goto  list  run	SHIFT+8
+2,2 Ok/){_}///////////color auto  goto  list  run	SHIFT+9
+2,2 Ok/={_}///////////color auto  goto  list  run	SHIFT+- SHIFT+CTRL+-
+2,2 Ok/~{_}///////////color auto  goto  list  run	SHIFT+^
+2,2 Ok/|{_}///////////color auto  goto  list  run	SHIFT+yen
+2,2 Ok/`{_}///////////color auto  goto  list  run	SHIFT+@
+2,2 Ok/{{_}///////////color auto  goto  list  run	SHIFT+[
+2,2 Ok/}{_}///////////color auto  goto  list  run	SHIFT+]
+2,2 Ok/<{_}///////////color auto  goto  list  run	SHIFT+, SHIFT+CTRL+,
+2,2 Ok/>{_}///////////color auto  goto  list  run	SHIFT+. SHIFT+CTRL+.
+2,2 Ok/?{_}///////////color auto  goto  list  run	SHIFT+/ SHIFT+CTRL+/
+2,2 Ok/_{_}///////////color auto  goto  list  run	SHIFT+_
+2,2 Ok/A{_}///////////color auto  goto  list  run	SHIFT+a CAPS+a
+2,2 Ok/B{_}///////////color auto  goto  list  run	SHIFT+b CAPS+b
+2,2 Ok/C{_}///////////color auto  goto  list  run	SHIFT+c CAPS+c
+2,2 Ok/D{_}///////////color auto  goto  list  run	SHIFT+d CAPS+d
+2,2 Ok/E{_}///////////color auto  goto  list  run	SHIFT+e CAPS+e
+2,2 Ok/F{_}///////////color auto  goto  list  run	SHIFT+f CAPS+f
+2,2 Ok/G{_}///////////color auto  goto  list  run	SHIFT+g CAPS+g
+2,2 Ok/H{_}///////////color auto  goto  list  run	SHIFT+h CAPS+h
+2,2 Ok/I{_}///////////color auto  goto  list  run	SHIFT+i CAPS+i
+2,2 Ok/J{_}///////////color auto  goto  list  run	SHIFT+j CAPS+j
+2,2 Ok/K{_}///////////color auto  goto  list  run	SHIFT+k CAPS+k
+2,2 Ok/L{_}///////////color auto  goto  list  run	SHIFT+l CAPS+l
+2,2 Ok/M{_}///////////color auto  goto  list  run	SHIFT+m CAPS+m
+2,2 Ok/N{_}///////////color auto  goto  list  run	SHIFT+n CAPS+n
+2,2 Ok/O{_}///////////color auto  goto  list  run	SHIFT+o CAPS+o
+2,2 Ok/P{_}///////////color auto  goto  list  run	SHIFT+p CAPS+p
+2,2 Ok/Q{_}///////////color auto  goto  list  run	SHIFT+q CAPS+q
+2,2 Ok/R{_}///////////color auto  goto  list  run	SHIFT+r CAPS+r
+2,2 Ok/S{_}///////////color auto  goto  list  run	SHIFT+s CAPS+s
+2,2 Ok/T{_}///////////color auto  goto  list  run	SHIFT+t CAPS+t
+2,2 Ok/U{_}///////////color auto  goto  list  run	SHIFT+u CAPS+u
+2,2 Ok/V{_}///////////color auto  goto  list  run	SHIFT+v CAPS+v
+2,2 Ok/W{_}///////////color auto  goto  list  run	SHIFT+w CAPS+w
+2,2 Ok/X{_}///////////color auto  goto  list  run	SHIFT+x CAPS+x
+2,2 Ok/Y{_}///////////color auto  goto  list  run	SHIFT+y CAPS+y
+2,2 Ok/Z{_}///////////color auto  goto  list  run	SHIFT+z CAPS+z
+1,2 Ok/list./Ok//////////color auto  goto  list  run	SHIFT+F4 SHIFT+GRAPH+F4 SHIFT+GRAPH+ESC
+1,3 run/Ok/{_}//////////color auto  goto  list  run	SHIFT+F5 SHIFT+CTRL+F4 SHIFT+CTRL+F5 SHIFT+GRAPH+F5
+1,1 {_}////////////color auto  goto  list  run	SHIFT+HOME CTRL+l SHIFT+CTRL+k SHIFT+CTRL+l SHIFT+GRAPH+HOME
+1,4 Ok/color 15,4,7/Ok/{_}/////////color auto  goto  list  run	SHIFT+F1
+6,2 Ok/load"{_}///////////color auto  goto  list  run	SHIFT+F2 SHIFT+CTRL+F2 SHIFT+GRAPH+F2
+1,5 Ok/cont/Can't CONTINUE/Ok/{_}////////color auto  goto  list  run	SHIFT+F3 SHIFT+CTRL+F3 SHIFT+GRAPH+F3
+32,12 Ok///////////                               {_}/color auto  goto  list  run	CTRL+f SHIFT+CTRL+f
+5,2 Ok/list{_}///////////{_}	CTRL+F4
+1,2 Ok/{_}///////////{_}	CTRL+SPACE GRAPH+SELECT SHIFT+CTRL+SPACE SHIFT+CTRL+HOME SHIFT+GRAPH+SELECT
+6,2 Ok/color{_}///////////{_}	CTRL+F1
+5,2 Ok/auto{_}///////////{_}	CTRL+F2
+5,2 Ok/goto{_}///////////{_}	CTRL+F3
+3,2 Ok/(){_}///////////color auto  goto  list  run	SHIFT+CTRL+8 SHIFT+CTRL+9
+1,2 Ok/*///////////color auto  goto  list  run	SHIFT+CTRL+: SHIFT+CTRL+]
+3,2 Ok/*+{_}///////////color auto  goto  list  run	SHIFT+CTRL+n* SHIFT+CTRL+n+
+3,2 Ok/56{_}///////////color auto  goto  list  run	SHIFT+CTRL+n5 SHIFT+CTRL+n6
+2,2 Ok/ ▁///////////color auto  goto  list  run	SHIFT+GRAPH+SPACE SHIFT+GRAPH+INS
+3,2 Ok/*/{_}///////////color auto  goto  list  run	SHIFT+GRAPH+n* SHIFT+GRAPH+n/
+3,2 Ok/57{_}///////////color auto  goto  list  run	SHIFT+GRAPH+n5 SHIFT+GRAPH+n7
+3,2 Ok/わ{_}///////////color auto  goto  list  run	KANA+0
+3,2 Ok/ぬ{_}///////////color auto  goto  list  run	KANA+1
+3,2 Ok/ふ{_}///////////color auto  goto  list  run	KANA+2
+3,2 Ok/あ{_}///////////color auto  goto  list  run	KANA+3
+3,2 Ok/う{_}///////////color auto  goto  list  run	KANA+4
+3,2 Ok/え{_}///////////color auto  goto  list  run	KANA+5
+3,2 Ok/お{_}///////////color auto  goto  list  run	KANA+6
+3,2 Ok/や{_}///////////color auto  goto  list  run	KANA+7
+3,2 Ok/ゆ{_}///////////color auto  goto  list  run	KANA+8
+3,2 Ok/よ{_}///////////color auto  goto  list  run	KANA+9
+3,2 Ok/ほ{_}///////////color auto  goto  list  run	KANA+-
+3,2 Ok/へ{_}///////////color auto  goto  list  run	KANA+^
+2,2 Ok/ｰ{_}///////////color auto  goto  list  run	KANA+yen
+2,2 Ok/ﾞ{_}///////////color auto  goto  list  run	KANA+@
+2,2 Ok/ﾟ{_}///////////color auto  goto  list  run	KANA+[
+3,2 Ok/れ{_}///////////color auto  goto  list  run	KANA+;
+3,2 Ok/け{_}///////////color auto  goto  list  run	KANA+:
+3,2 Ok/む{_}///////////color auto  goto  list  run	KANA+]
+3,2 Ok/ね{_}///////////color auto  goto  list  run	KANA+,
+3,2 Ok/る{_}///////////color auto  goto  list  run	KANA+.
+3,2 Ok/め{_}///////////color auto  goto  list  run	KANA+/
+3,2 Ok/ろ{_}///////////color auto  goto  list  run	KANA+_
+3,2 Ok/ち{_}///////////color auto  goto  list  run	KANA+a
+3,2 Ok/こ{_}///////////color auto  goto  list  run	KANA+b
+3,2 Ok/そ{_}///////////color auto  goto  list  run	KANA+c
+3,2 Ok/し{_}///////////color auto  goto  list  run	KANA+d
+3,2 Ok/い{_}///////////color auto  goto  list  run	KANA+e
+3,2 Ok/は{_}///////////color auto  goto  list  run	KANA+f
+3,2 Ok/き{_}///////////color auto  goto  list  run	KANA+g
+3,2 Ok/く{_}///////////color auto  goto  list  run	KANA+h
+3,2 Ok/に{_}///////////color auto  goto  list  run	KANA+i
+3,2 Ok/ま{_}///////////color auto  goto  list  run	KANA+j
+3,2 Ok/の{_}///////////color auto  goto  list  run	KANA+k
+3,2 Ok/り{_}///////////color auto  goto  list  run	KANA+l
+3,2 Ok/も{_}///////////color auto  goto  list  run	KANA+m
+3,2 Ok/み{_}///////////color auto  goto  list  run	KANA+n
+3,2 Ok/ら{_}///////////color auto  goto  list  run	KANA+o
+3,2 Ok/せ{_}///////////color auto  goto  list  run	KANA+p
+3,2 Ok/た{_}///////////color auto  goto  list  run	KANA+q
+3,2 Ok/す{_}///////////color auto  goto  list  run	KANA+r
+3,2 Ok/と{_}///////////color auto  goto  list  run	KANA+s
+3,2 Ok/か{_}///////////color auto  goto  list  run	KANA+t
+3,2 Ok/な{_}///////////color auto  goto  list  run	KANA+u
+3,2 Ok/ひ{_}///////////color auto  goto  list  run	KANA+v
+3,2 Ok/て{_}///////////color auto  goto  list  run	KANA+w
+3,2 Ok/さ{_}///////////color auto  goto  list  run	KANA+x
+3,2 Ok/ん{_}///////////color auto  goto  list  run	KANA+y
+3,2 Ok/つ{_}///////////color auto  goto  list  run	KANA+z
+== empty: 679 tests
+1,2 Ok/{_}///////////{_}	none _ F4 F5 ESC STOP BS SELECT DEL F1 F2 F3 YES NO SHIFT+0 SHIFT+ESC SHIFT+STOP SHIFT+BS SHIFT+SELECT SHIFT+DEL SHIFT+YES SHIFT+NO CTRL+@ CTRL+[ CTRL+_ CTRL+d CTRL+e CTRL+g CTRL+h CTRL+n CTRL+o CTRL+p CTRL+q CTRL+s CTRL+t CTRL+u CTRL+v CTRL+w CTRL+x CTRL+y CTRL+z CTRL+F4 CTRL+F5 CTRL+ESC CTRL+BS CTRL+SELECT CTRL+DEL CTRL+F1 CTRL+F2 CTRL+F3 CTRL+YES CTRL+NO GRAPH+0 GRAPH+1 GRAPH+2 GRAPH+3 GRAPH+4 GRAPH+5 GRAPH+6 GRAPH+7 GRAPH+8 GRAPH+9 GRAPH+- GRAPH+^ GRAPH+yen GRAPH+@ GRAPH+[ GRAPH+; GRAPH+: GRAPH+] GRAPH+, GRAPH+. GRAPH+/ GRAPH+_ GRAPH+a GRAPH+b GRAPH+c GRAPH+d GRAPH+e GRAPH+f GRAPH+g GRAPH+h GRAPH+i GRAPH+j GRAPH+k GRAPH+l GRAPH+m GRAPH+n GRAPH+o GRAPH+p GRAPH+q GRAPH+r GRAPH+s GRAPH+t GRAPH+u GRAPH+v GRAPH+w GRAPH+x GRAPH+y GRAPH+z GRAPH+F4 GRAPH+F5 GRAPH+ESC GRAPH+STOP GRAPH+BS GRAPH+DEL GRAPH+F1 GRAPH+F2 GRAPH+F3 GRAPH+YES GRAPH+NO SHIFT+CTRL+@ SHIFT+CTRL+[ SHIFT+CTRL+e SHIFT+CTRL+g SHIFT+CTRL+h SHIFT+CTRL+n SHIFT+CTRL+o SHIFT+CTRL+p SHIFT+CTRL+q SHIFT+CTRL+s SHIFT+CTRL+t SHIFT+CTRL+u SHIFT+CTRL+v SHIFT+CTRL+w SHIFT+CTRL+x SHIFT+CTRL+y SHIFT+CTRL+z SHIFT+CTRL+ESC SHIFT+CTRL+BS SHIFT+CTRL+SELECT SHIFT+CTRL+DEL SHIFT+CTRL+YES SHIFT+CTRL+NO SHIFT+GRAPH+0 SHIFT+GRAPH+1 SHIFT+GRAPH+2 SHIFT+GRAPH+3 SHIFT+GRAPH+4 SHIFT+GRAPH+5 SHIFT+GRAPH+6 SHIFT+GRAPH+7 SHIFT+GRAPH+8 SHIFT+GRAPH+9 SHIFT+GRAPH+- SHIFT+GRAPH+^ SHIFT+GRAPH+yen SHIFT+GRAPH+@ SHIFT+GRAPH+[ SHIFT+GRAPH+; SHIFT+GRAPH+: SHIFT+GRAPH+] SHIFT+GRAPH+, SHIFT+GRAPH+. SHIFT+GRAPH+/ SHIFT+GRAPH+_ SHIFT+GRAPH+a SHIFT+GRAPH+b SHIFT+GRAPH+c SHIFT+GRAPH+d SHIFT+GRAPH+e SHIFT+GRAPH+f SHIFT+GRAPH+g SHIFT+GRAPH+h SHIFT+GRAPH+i SHIFT+GRAPH+j SHIFT+GRAPH+k SHIFT+GRAPH+l SHIFT+GRAPH+m SHIFT+GRAPH+n SHIFT+GRAPH+o SHIFT+GRAPH+p SHIFT+GRAPH+q SHIFT+GRAPH+r SHIFT+GRAPH+s SHIFT+GRAPH+t SHIFT+GRAPH+u SHIFT+GRAPH+v SHIFT+GRAPH+w SHIFT+GRAPH+x SHIFT+GRAPH+y SHIFT+GRAPH+z SHIFT+GRAPH+STOP SHIFT+GRAPH+BS SHIFT+GRAPH+DEL SHIFT+GRAPH+YES SHIFT+GRAPH+NO KANA+F4 KANA+F5 KANA+ESC KANA+STOP KANA+BS KANA+SELECT KANA+DEL KANA+F1 KANA+F2 KANA+F3 KANA+YES KANA+NO CAPS+_ CAPS+F4 CAPS+F5 CAPS+ESC CAPS+STOP CAPS+BS CAPS+SELECT CAPS+DEL CAPS+F1 CAPS+F2 CAPS+F3 CAPS+YES CAPS+NO
+1,2 Ok/{_}///////////{０_}	0 n0 SHIFT+n0 CTRL+0 CTRL+n0 GRAPH+n0 SHIFT+CTRL+n0 SHIFT+GRAPH+n0 KANA+n0 CAPS+0 CAPS+n0
+1,2 Ok/{_}///////////{１_}	1 n1 SHIFT+n1 CTRL+1 CTRL+n1 GRAPH+n1 SHIFT+CTRL+n1 SHIFT+GRAPH+n1 KANA+n1 CAPS+1 CAPS+n1
+1,2 Ok/{_}///////////{２_}	2 n2 SHIFT+n2 CTRL+2 CTRL+n2 GRAPH+n2 SHIFT+CTRL+n2 SHIFT+GRAPH+n2 KANA+n2 CAPS+2 CAPS+n2
+1,2 Ok/{_}///////////{３_}	3 n3 SHIFT+n3 CTRL+3 CTRL+n3 GRAPH+n3 SHIFT+CTRL+n3 SHIFT+GRAPH+n3 KANA+n3 CAPS+3 CAPS+n3
+1,2 Ok/{_}///////////{４_}	4 n4 SHIFT+n4 CTRL+4 CTRL+n4 GRAPH+n4 SHIFT+CTRL+n4 SHIFT+GRAPH+n4 KANA+n4 CAPS+4 CAPS+n4
+1,2 Ok/{_}///////////{５_}	5 n5 SHIFT+n5 CTRL+5 CTRL+n5 GRAPH+n5 KANA+n5 CAPS+5 CAPS+n5
+1,2 Ok/{_}///////////{６_}	6 n6 SHIFT+n6 CTRL+6 CTRL+n6 GRAPH+n6 SHIFT+GRAPH+n6 KANA+n6 CAPS+6 CAPS+n6
+1,2 Ok/{_}///////////{７_}	7 n7 SHIFT+n7 CTRL+7 CTRL+n7 GRAPH+n7 SHIFT+CTRL+n7 KANA+n7 CAPS+7 CAPS+n7
+1,2 Ok/{_}///////////{８_}	8 n8 SHIFT+n8 CTRL+8 CTRL+n8 GRAPH+n8 SHIFT+CTRL+n8 SHIFT+GRAPH+n8 KANA+n8 CAPS+8 CAPS+n8
+1,2 Ok/{_}///////////{９_}	9 n9 SHIFT+n9 CTRL+9 CTRL+n9 GRAPH+n9 SHIFT+CTRL+n9 SHIFT+GRAPH+n9 KANA+n9 CAPS+9 CAPS+n9
+1,2 Ok/{_}///////////{−_}	- n- SHIFT+n- CTRL+- CTRL+n- GRAPH+n- SHIFT+CTRL+n- SHIFT+GRAPH+n- KANA+n- CAPS+- CAPS+n-
+1,2 Ok/{_}///////////{＾_}	^ CAPS+^
+1,2 Ok/{_}///////////{￥_}	yen CAPS+yen
+1,2 Ok/{_}///////////{＠_}	@ CAPS+@
+1,2 Ok/{_}///////////{_〓}	[ SHIFT+8 SHIFT+@ SHIFT+[ CAPS+[
+1,2 Ok/{_}///////////{；_}	; CTRL+; CAPS+;
+1,2 Ok/{_}///////////{：_}	: CTRL+: CAPS+:
+1,2 Ok/{_}///////////{」_}	] CAPS+]
+1,2 Ok/{_}///////////{、_}	, n, SHIFT+n, CTRL+, CTRL+n, GRAPH+n, SHIFT+CTRL+n, SHIFT+GRAPH+n, KANA+n, CAPS+, CAPS+n,
+1,2 Ok/{_}///////////{。_}	. n. SHIFT+n. CTRL+. CTRL+n. GRAPH+n. SHIFT+CTRL+n. SHIFT+GRAPH+n. KANA+n. CAPS+. CAPS+n.
+1,2 Ok/{_}///////////{・_}	/ n/ SHIFT+n/ CTRL+/ CTRL+n/ GRAPH+n/ SHIFT+CTRL+n/ KANA+n/ CAPS+/ CAPS+n/
+1,2 Ok/{_}///////////{あ_}	a SHIFT+a KANA+3 CAPS+a
+1,2 Ok/{_}///////////{ｂ_}	b
+1,2 Ok/{_}///////////{ｃ_}	c
+1,2 Ok/{_}///////////{ｄ_}	d
+1,2 Ok/{_}///////////{え_}	e SHIFT+e KANA+5 CAPS+e
+1,2 Ok/{_}///////////{ｆ_}	f
+1,2 Ok/{_}///////////{ｇ_}	g
+1,2 Ok/{_}///////////{ｈ_}	h
+1,2 Ok/{_}///////////{い_}	i SHIFT+i KANA+e CAPS+i
+1,2 Ok/{_}///////////{ｊ_}	j
+1,2 Ok/{_}///////////{ｋ_}	k
+1,2 Ok/{_}///////////{ｌ_}	l
+1,2 Ok/{_}///////////{ｍ_}	m
+1,2 Ok/{_}///////////{ｎ_}	n
+1,2 Ok/{_}///////////{お_}	o SHIFT+o KANA+6 CAPS+o
+1,2 Ok/{_}///////////{ｐ_}	p
+1,2 Ok/{_}///////////{ｑ_}	q
+1,2 Ok/{_}///////////{ｒ_}	r
+1,2 Ok/{_}///////////{ｓ_}	s
+1,2 Ok/{_}///////////{ｔ_}	t
+1,2 Ok/{_}///////////{う_}	u SHIFT+u KANA+4 CAPS+u
+1,2 Ok/{_}///////////{ｖ_}	v
+1,2 Ok/{_}///////////{ｗ_}	w
+1,2 Ok/{_}///////////{ー_}	x SHIFT+x KANA+yen CAPS+x
+1,2 Ok/{_}///////////{ｙ_}	y
+1,2 Ok/{_}///////////{ｚ_}	z
+9,2 Ok/        {_}///////////{_}	TAB SHIFT+TAB CTRL+i CTRL+TAB GRAPH+TAB SHIFT+CTRL+i SHIFT+CTRL+TAB SHIFT+GRAPH+TAB KANA+TAB CAPS+TAB
+1,3 Ok//{_}//////////{_}	RET DOWN SHIFT+RET SHIFT+DOWN CTRL+c CTRL+j CTRL+m CTRL+STOP CTRL+RET CTRL+DOWN GRAPH+RET GRAPH+DOWN SHIFT+CTRL+_ SHIFT+CTRL+c SHIFT+CTRL+d SHIFT+CTRL+j SHIFT+CTRL+m SHIFT+CTRL+STOP SHIFT+CTRL+RET SHIFT+CTRL+DOWN SHIFT+GRAPH+RET SHIFT+GRAPH+DOWN KANA+RET KANA+DOWN CAPS+RET CAPS+DOWN
+3,2 Ok/  {_}///////////{_}	SPACE GRAPH+SPACE KANA+SPACE CAPS+SPACE
+1,1 Ok////////////{_}	HOME UP SHIFT+UP CTRL+^ CTRL+b CTRL+k CTRL+HOME CTRL+UP GRAPH+HOME GRAPH+UP SHIFT+CTRL+^ SHIFT+CTRL+b SHIFT+CTRL+UP SHIFT+GRAPH+UP KANA+HOME KANA+UP CAPS+HOME CAPS+UP
+1,2 Ok/▁///////////{_}	INS SHIFT+INS CTRL+r CTRL+INS GRAPH+INS SHIFT+CTRL+r SHIFT+CTRL+INS KANA+INS CAPS+INS
+32,1 Ok                             {_}////////////{_}	LEFT SHIFT+LEFT CTRL+] CTRL+LEFT GRAPH+LEFT SHIFT+CTRL+LEFT SHIFT+GRAPH+LEFT KANA+LEFT CAPS+LEFT
+2,2 Ok/ {_}///////////{_}	RIGHT SHIFT+RIGHT CTRL+yen CTRL+RIGHT GRAPH+RIGHT SHIFT+CTRL+yen SHIFT+CTRL+RIGHT SHIFT+GRAPH+RIGHT KANA+RIGHT CAPS+RIGHT
+1,2 Ok/{_}///////////{＊_}	n* SHIFT+: SHIFT+n* CTRL+n* GRAPH+n* KANA+n* CAPS+n*
+1,2 Ok/{_}///////////{＋_}	n+ SHIFT+; SHIFT+n+ CTRL+n+ GRAPH+n+ SHIFT+CTRL+; SHIFT+GRAPH+n+ KANA+n+ CAPS+n+
+1,2 Ok/{_}///////////{！_}	SHIFT+1 SHIFT+CTRL+0 SHIFT+CTRL+1
+1,2 Ok/{_}///////////{”_}	SHIFT+2 SHIFT+CTRL+2
+1,2 Ok/{_}///////////{＃_}	SHIFT+3 SHIFT+CTRL+3
+1,2 Ok/{_}///////////{＄_}	SHIFT+4 SHIFT+CTRL+4
+1,2 Ok/{_}///////////{％_}	SHIFT+5 SHIFT+CTRL+5
+1,2 Ok/{_}///////////{＆_}	SHIFT+6 SHIFT+CTRL+6
+1,2 Ok/{_}///////////{’_}	SHIFT+7 SHIFT+CTRL+7
+1,2 Ok/{_}///////////{）_}	SHIFT+9
+1,2 Ok/{_}///////////{＝_}	SHIFT+- SHIFT+CTRL+-
+1,2 Ok/{_}///////////{〜_}	SHIFT+^
+1,2 Ok/{_}///////////{｜_}	SHIFT+yen
+1,2 Ok/{_}///////////{｝_}	SHIFT+]
+1,2 Ok/{_}///////////{，_}	SHIFT+, SHIFT+CTRL+,
+1,2 Ok/{_}///////////{．_}	SHIFT+. SHIFT+CTRL+.
+1,2 Ok/{_}///////////{？_}	SHIFT+/ SHIFT+CTRL+/
+1,2 Ok/{_}///////////▁{__}	SHIFT+_
+1,2 Ok/{_}///////////{Ｂ_}	SHIFT+b CAPS+b
+1,2 Ok/{_}///////////{Ｃ_}	SHIFT+c CAPS+c
+1,2 Ok/{_}///////////{Ｄ_}	SHIFT+d CAPS+d
+1,2 Ok/{_}///////////{Ｆ_}	SHIFT+f CAPS+f
+1,2 Ok/{_}///////////{Ｇ_}	SHIFT+g CAPS+g
+1,2 Ok/{_}///////////{Ｈ_}	SHIFT+h CAPS+h
+1,2 Ok/{_}///////////{Ｊ_}	SHIFT+j CAPS+j
+1,2 Ok/{_}///////////{Ｋ_}	SHIFT+k CAPS+k
+1,2 Ok/{_}///////////{Ｌ_}	SHIFT+l CAPS+l
+1,2 Ok/{_}///////////{Ｍ_}	SHIFT+m CAPS+m
+1,2 Ok/{_}///////////{Ｎ_}	SHIFT+n CAPS+n
+1,2 Ok/{_}///////////{Ｐ_}	SHIFT+p CAPS+p
+1,2 Ok/{_}///////////{Ｑ_}	SHIFT+q CAPS+q
+1,2 Ok/{_}///////////{Ｒ_}	SHIFT+r CAPS+r
+1,2 Ok/{_}///////////{Ｓ_}	SHIFT+s CAPS+s
+1,2 Ok/{_}///////////{Ｔ_}	SHIFT+t CAPS+t
+1,2 Ok/{_}///////////{Ｖ_}	SHIFT+v CAPS+v
+1,2 Ok/{_}///////////{Ｗ_}	SHIFT+w CAPS+w
+1,2 Ok/{_}///////////{Ｙ_}	SHIFT+y CAPS+y
+1,2 Ok/{_}///////////{Ｚ_}	SHIFT+z CAPS+z
+9,1 Ok      {_}/ぃｓｔ．///////////{_}	SHIFT+F4 SHIFT+GRAPH+F4 SHIFT+GRAPH+ESC
+5,1 るｎ{_}////////////{_}	SHIFT+F5 SHIFT+CTRL+F4 SHIFT+CTRL+F5 SHIFT+GRAPH+F5
+1,2 Ok/{_}///////////{___}	SHIFT+SPACE SHIFT+GRAPH+SPACE SHIFT+GRAPH+INS
+1,1 {_}////////////{_}	SHIFT+HOME CTRL+l SHIFT+CTRL+k SHIFT+CTRL+l SHIFT+GRAPH+HOME
+25,2 Ok/ｃｏｌｏｒ  １５，４，７{_}///////////{_}	SHIFT+F1
+1,2 Ok/{_}///////////{ぉあｄ”_}	SHIFT+F2 SHIFT+CTRL+F2 SHIFT+GRAPH+F2
+9,2 Ok/ｃｏｎｔ{_}///////////{_}	SHIFT+F3 SHIFT+CTRL+F3 SHIFT+GRAPH+F3
+1,2 Ok////////////{_}	CTRL+a SHIFT+CTRL+a
+32,12 Ok///////////                               {_}/{_}	CTRL+f SHIFT+CTRL+f
+1,2 Ok/{_}///////////color auto  goto  list  run	CTRL+SPACE GRAPH+SELECT SHIFT+CTRL+SPACE SHIFT+CTRL+HOME SHIFT+GRAPH+SELECT
+1,2 Ok/{_}///////////{_〓__}	SHIFT+CTRL+8 SHIFT+CTRL+9
+1,2 Ok/{_}///////////＊	SHIFT+CTRL+: SHIFT+CTRL+]
+1,2 Ok/{_}///////////{＊＋_}	SHIFT+CTRL+n* SHIFT+CTRL+n+
+1,2 Ok/{_}///////////{５６_}	SHIFT+CTRL+n5 SHIFT+CTRL+n6
+1,2 Ok/{_}///////////{＊・_}	SHIFT+GRAPH+n* SHIFT+GRAPH+n/
+1,2 Ok/{_}///////////{５７_}	SHIFT+GRAPH+n5 SHIFT+GRAPH+n7
+1,2 Ok/{_}///////////{わ_}	KANA+0
+1,2 Ok/{_}///////////{ぬ_}	KANA+1
+1,2 Ok/{_}///////////{ふ_}	KANA+2
+1,2 Ok/{_}///////////{や_}	KANA+7
+1,2 Ok/{_}///////////{ゆ_}	KANA+8
+1,2 Ok/{_}///////////{よ_}	KANA+9
+1,2 Ok/{_}///////////{ほ_}	KANA+-
+1,2 Ok/{_}///////////{へ_}	KANA+^
+1,2 Ok/{_}///////////{゛_}	KANA+@
+1,2 Ok/{_}///////////{゜_}	KANA+[
+1,2 Ok/{_}///////////{れ_}	KANA+;
+1,2 Ok/{_}///////////{け_}	KANA+:
+1,2 Ok/{_}///////////{む_}	KANA+]
+1,2 Ok/{_}///////////{ね_}	KANA+,
+1,2 Ok/{_}///////////{る_}	KANA+.
+1,2 Ok/{_}///////////{め_}	KANA+/
+1,2 Ok/{_}///////////{ろ_}	KANA+_
+1,2 Ok/{_}///////////{ち_}	KANA+a
+1,2 Ok/{_}///////////{こ_}	KANA+b
+1,2 Ok/{_}///////////{そ_}	KANA+c
+1,2 Ok/{_}///////////{し_}	KANA+d
+1,2 Ok/{_}///////////{は_}	KANA+f
+1,2 Ok/{_}///////////{き_}	KANA+g
+1,2 Ok/{_}///////////{く_}	KANA+h
+1,2 Ok/{_}///////////{に_}	KANA+i
+1,2 Ok/{_}///////////{ま_}	KANA+j
+1,2 Ok/{_}///////////{の_}	KANA+k
+1,2 Ok/{_}///////////{り_}	KANA+l
+1,2 Ok/{_}///////////{も_}	KANA+m
+1,2 Ok/{_}///////////{み_}	KANA+n
+1,2 Ok/{_}///////////{ら_}	KANA+o
+1,2 Ok/{_}///////////{せ_}	KANA+p
+1,2 Ok/{_}///////////{た_}	KANA+q
+1,2 Ok/{_}///////////{す_}	KANA+r
+1,2 Ok/{_}///////////{と_}	KANA+s
+1,2 Ok/{_}///////////{か_}	KANA+t
+1,2 Ok/{_}///////////{な_}	KANA+u
+1,2 Ok/{_}///////////{ひ_}	KANA+v
+1,2 Ok/{_}///////////{て_}	KANA+w
+1,2 Ok/{_}///////////{さ_}	KANA+x
+1,2 Ok/{_}///////////{ん_}	KANA+y
+1,2 Ok/{_}///////////{つ_}	KANA+z
+== kana: 679 tests
+1,2 Ok/{_}///////////{かんじ_}	none _ F4 TAB STOP SELECT HOME INS DEL RIGHT F1 YES NO SHIFT+0 SHIFT+TAB SHIFT+STOP SHIFT+SELECT SHIFT+HOME SHIFT+INS SHIFT+DEL SHIFT+RIGHT SHIFT+YES SHIFT+NO CTRL+yen CTRL+@ CTRL+_ CTRL+b CTRL+c CTRL+d CTRL+e CTRL+f CTRL+i CTRL+j CTRL+k CTRL+l CTRL+o CTRL+p CTRL+q CTRL+r CTRL+s CTRL+t CTRL+u CTRL+v CTRL+w CTRL+x CTRL+y CTRL+z CTRL+F4 CTRL+TAB CTRL+SELECT CTRL+HOME CTRL+INS CTRL+DEL CTRL+RIGHT CTRL+F1 CTRL+YES CTRL+NO GRAPH+0 GRAPH+1 GRAPH+2 GRAPH+3 GRAPH+4 GRAPH+5 GRAPH+6 GRAPH+7 GRAPH+8 GRAPH+9 GRAPH+- GRAPH+^ GRAPH+yen GRAPH+@ GRAPH+[ GRAPH+; GRAPH+: GRAPH+] GRAPH+, GRAPH+. GRAPH+/ GRAPH+_ GRAPH+a GRAPH+b GRAPH+c GRAPH+d GRAPH+e GRAPH+f GRAPH+g GRAPH+h GRAPH+i GRAPH+j GRAPH+k GRAPH+l GRAPH+m GRAPH+n GRAPH+o GRAPH+p GRAPH+q GRAPH+r GRAPH+s GRAPH+t GRAPH+u GRAPH+v GRAPH+w GRAPH+x GRAPH+y GRAPH+z GRAPH+F4 GRAPH+TAB GRAPH+STOP GRAPH+SELECT GRAPH+HOME GRAPH+INS GRAPH+DEL GRAPH+RIGHT GRAPH+F1 GRAPH+YES GRAPH+NO SHIFT+CTRL+yen SHIFT+CTRL+@ SHIFT+CTRL+b SHIFT+CTRL+c SHIFT+CTRL+d SHIFT+CTRL+e SHIFT+CTRL+f SHIFT+CTRL+i SHIFT+CTRL+j SHIFT+CTRL+k SHIFT+CTRL+l SHIFT+CTRL+o SHIFT+CTRL+p SHIFT+CTRL+q SHIFT+CTRL+r SHIFT+CTRL+s SHIFT+CTRL+t SHIFT+CTRL+u SHIFT+CTRL+v SHIFT+CTRL+w SHIFT+CTRL+x SHIFT+CTRL+y SHIFT+CTRL+z SHIFT+CTRL+TAB SHIFT+CTRL+SELECT SHIFT+CTRL+INS SHIFT+CTRL+DEL SHIFT+CTRL+RIGHT SHIFT+CTRL+YES SHIFT+CTRL+NO SHIFT+GRAPH+0 SHIFT+GRAPH+1 SHIFT+GRAPH+2 SHIFT+GRAPH+3 SHIFT+GRAPH+4 SHIFT+GRAPH+5 SHIFT+GRAPH+6 SHIFT+GRAPH+7 SHIFT+GRAPH+8 SHIFT+GRAPH+9 SHIFT+GRAPH+- SHIFT+GRAPH+^ SHIFT+GRAPH+yen SHIFT+GRAPH+@ SHIFT+GRAPH+[ SHIFT+GRAPH+; SHIFT+GRAPH+: SHIFT+GRAPH+] SHIFT+GRAPH+, SHIFT+GRAPH+. SHIFT+GRAPH+/ SHIFT+GRAPH+_ SHIFT+GRAPH+a SHIFT+GRAPH+b SHIFT+GRAPH+c SHIFT+GRAPH+d SHIFT+GRAPH+e SHIFT+GRAPH+f SHIFT+GRAPH+g SHIFT+GRAPH+h SHIFT+GRAPH+i SHIFT+GRAPH+j SHIFT+GRAPH+k SHIFT+GRAPH+l SHIFT+GRAPH+m SHIFT+GRAPH+n SHIFT+GRAPH+o SHIFT+GRAPH+p SHIFT+GRAPH+q SHIFT+GRAPH+r SHIFT+GRAPH+s SHIFT+GRAPH+t SHIFT+GRAPH+u SHIFT+GRAPH+v SHIFT+GRAPH+w SHIFT+GRAPH+x SHIFT+GRAPH+y SHIFT+GRAPH+z SHIFT+GRAPH+TAB SHIFT+GRAPH+STOP SHIFT+GRAPH+SELECT SHIFT+GRAPH+HOME SHIFT+GRAPH+DEL SHIFT+GRAPH+RIGHT SHIFT+GRAPH+YES SHIFT+GRAPH+NO KANA+F4 KANA+TAB KANA+STOP KANA+SELECT KANA+HOME KANA+INS KANA+DEL KANA+RIGHT KANA+F1 KANA+YES KANA+NO CAPS+_ CAPS+F4 CAPS+TAB CAPS+STOP CAPS+SELECT CAPS+HOME CAPS+INS CAPS+DEL CAPS+RIGHT CAPS+F1 CAPS+YES CAPS+NO
+1,2 Ok/{_}///////////{かんじ０_}	0 n0 SHIFT+n0 CTRL+0 CTRL+n0 GRAPH+n0 SHIFT+CTRL+n0 SHIFT+GRAPH+n0 KANA+n0 CAPS+0 CAPS+n0
+1,2 Ok/{_}///////////{かんじ１_}	1 n1 SHIFT+n1 CTRL+1 CTRL+n1 GRAPH+n1 SHIFT+CTRL+n1 SHIFT+GRAPH+n1 KANA+n1 CAPS+1 CAPS+n1
+1,2 Ok/{_}///////////{かんじ２_}	2 n2 SHIFT+n2 CTRL+2 CTRL+n2 GRAPH+n2 SHIFT+CTRL+n2 SHIFT+GRAPH+n2 KANA+n2 CAPS+2 CAPS+n2
+1,2 Ok/{_}///////////{かんじ３_}	3 n3 SHIFT+n3 CTRL+3 CTRL+n3 GRAPH+n3 SHIFT+CTRL+n3 SHIFT+GRAPH+n3 KANA+n3 CAPS+3 CAPS+n3
+1,2 Ok/{_}///////////{かんじ４_}	4 n4 SHIFT+n4 CTRL+4 CTRL+n4 GRAPH+n4 SHIFT+CTRL+n4 SHIFT+GRAPH+n4 KANA+n4 CAPS+4 CAPS+n4
+1,2 Ok/{_}///////////{かんじ５_}	5 n5 SHIFT+n5 CTRL+5 CTRL+n5 GRAPH+n5 KANA+n5 CAPS+5 CAPS+n5
+1,2 Ok/{_}///////////{かんじ６_}	6 n6 SHIFT+n6 CTRL+6 CTRL+n6 GRAPH+n6 SHIFT+GRAPH+n6 KANA+n6 CAPS+6 CAPS+n6
+1,2 Ok/{_}///////////{かんじ７_}	7 n7 SHIFT+n7 CTRL+7 CTRL+n7 GRAPH+n7 SHIFT+CTRL+n7 KANA+n7 CAPS+7 CAPS+n7
+1,2 Ok/{_}///////////{かんじ８_}	8 n8 SHIFT+n8 CTRL+8 CTRL+n8 GRAPH+n8 SHIFT+CTRL+n8 SHIFT+GRAPH+n8 KANA+n8 CAPS+8 CAPS+n8
+1,2 Ok/{_}///////////{かんじ９_}	9 n9 SHIFT+n9 CTRL+9 CTRL+n9 GRAPH+n9 SHIFT+CTRL+n9 SHIFT+GRAPH+n9 KANA+n9 CAPS+9 CAPS+n9
+1,2 Ok/{_}///////////{かんじ−_}	- n- SHIFT+n- CTRL+- CTRL+n- GRAPH+n- SHIFT+CTRL+n- SHIFT+GRAPH+n- KANA+n- CAPS+- CAPS+n-
+1,2 Ok/{_}///////////{かんじ＾_}	^ CAPS+^
+1,2 Ok/{_}///////////{かんじ￥_}	yen CAPS+yen
+1,2 Ok/{_}///////////{かんじ＠_}	@ CAPS+@
+1,2 Ok/{_}///////////{かんじ_〓}	[ SHIFT+8 SHIFT+@ SHIFT+[ CAPS+[
+1,2 Ok/{_}///////////{かんじ；_}	; CTRL+; CAPS+;
+1,2 Ok/{_}///////////{かんじ：_}	: CTRL+: CAPS+:
+1,2 Ok/{_}///////////{かんじ」_}	] CAPS+]
+1,2 Ok/{_}///////////{かんじ、_}	, n, SHIFT+n, CTRL+, CTRL+n, GRAPH+n, SHIFT+CTRL+n, SHIFT+GRAPH+n, KANA+n, CAPS+, CAPS+n,
+1,2 Ok/{_}///////////{かんじ。_}	. n. SHIFT+n. CTRL+. CTRL+n. GRAPH+n. SHIFT+CTRL+n. SHIFT+GRAPH+n. KANA+n. CAPS+. CAPS+n.
+1,2 Ok/{_}///////////{かんじ・_}	/ n/ SHIFT+n/ CTRL+/ CTRL+n/ GRAPH+n/ SHIFT+CTRL+n/ KANA+n/ CAPS+/ CAPS+n/
+1,2 Ok/{_}///////////{かんじあ_}	a SHIFT+a KANA+3 CAPS+a
+1,2 Ok/{_}///////////{かんじｂ_}	b
+1,2 Ok/{_}///////////{かんじｃ_}	c
+1,2 Ok/{_}///////////{かんじｄ_}	d
+1,2 Ok/{_}///////////{かんじえ_}	e SHIFT+e KANA+5 CAPS+e
+1,2 Ok/{_}///////////{かんじｆ_}	f
+1,2 Ok/{_}///////////{かんじｇ_}	g
+1,2 Ok/{_}///////////{かんじｈ_}	h
+1,2 Ok/{_}///////////{かんじい_}	i SHIFT+i KANA+e CAPS+i
+1,2 Ok/{_}///////////{かんじｊ_}	j
+1,2 Ok/{_}///////////{かんじｋ_}	k
+1,2 Ok/{_}///////////{かんじｌ_}	l
+1,2 Ok/{_}///////////{かんじｍ_}	m
+1,2 Ok/{_}///////////{かんじｎ_}	n
+1,2 Ok/{_}///////////{かんじお_}	o SHIFT+o KANA+6 CAPS+o
+1,2 Ok/{_}///////////{かんじｐ_}	p
+1,2 Ok/{_}///////////{かんじｑ_}	q
+1,2 Ok/{_}///////////{かんじｒ_}	r
+1,2 Ok/{_}///////////{かんじｓ_}	s
+1,2 Ok/{_}///////////{かんじｔ_}	t
+1,2 Ok/{_}///////////{かんじう_}	u SHIFT+u KANA+4 CAPS+u
+1,2 Ok/{_}///////////{かんじｖ_}	v
+1,2 Ok/{_}///////////{かんじｗ_}	w
+1,2 Ok/{_}///////////{かんじー_}	x SHIFT+x KANA+yen CAPS+x
+1,2 Ok/{_}///////////{かんじｙ_}	y
+1,2 Ok/{_}///////////{かんじｚ_}	z
+7,2 Ok/かんじ{_}///////////{_}	F5 RET SHIFT+RET CTRL+m CTRL+STOP CTRL+RET GRAPH+F5 GRAPH+RET SHIFT+CTRL+m SHIFT+CTRL+STOP SHIFT+CTRL+RET SHIFT+GRAPH+RET KANA+F5 KANA+RET CAPS+F5 CAPS+RET
+1,2 Ok/{_}///////////{_}	ESC SHIFT+ESC CTRL+[ CTRL+ESC GRAPH+ESC SHIFT+CTRL+[ SHIFT+CTRL+ESC KANA+ESC CAPS+ESC
+1,2 Ok/{_}///////////{かん_}	BS SHIFT+BS CTRL+h CTRL+BS GRAPH+BS SHIFT+CTRL+h SHIFT+CTRL+BS SHIFT+GRAPH+BS KANA+BS CAPS+BS
+1,2 Ok/{_}///////////[〓〓_]	SPACE UP DOWN SHIFT+UP SHIFT+DOWN CTRL+^ CTRL+SPACE CTRL+UP CTRL+DOWN GRAPH+SPACE GRAPH+UP GRAPH+DOWN SHIFT+CTRL+^ SHIFT+CTRL+_ SHIFT+CTRL+UP SHIFT+CTRL+DOWN SHIFT+GRAPH+UP SHIFT+GRAPH+DOWN KANA+SPACE KANA+UP KANA+DOWN CAPS+SPACE CAPS+UP CAPS+DOWN
+1,2 Ok/{_}///////////{かん}じ	LEFT CTRL+] CTRL+LEFT GRAPH+LEFT KANA+LEFT CAPS+LEFT
+1,2 Ok/{_}///////////{かんじ＊_}	n* SHIFT+: SHIFT+n* CTRL+n* GRAPH+n* KANA+n* CAPS+n*
+1,2 Ok/{_}///////////{かんじ＋_}	n+ SHIFT+; SHIFT+n+ CTRL+n+ GRAPH+n+ SHIFT+CTRL+; SHIFT+GRAPH+n+ KANA+n+ CAPS+n+
+1,2 Ok/{_}///////////[カンジ_]	F2 CTRL+F2 GRAPH+F2 KANA+F2 CAPS+F2
+1,2 Ok/{_}///////////[ｶﾝｼﾞ_]	F3 CTRL+F3 GRAPH+F3 KANA+F3 CAPS+F3
+1,2 Ok/{_}///////////{かんじ！_}	SHIFT+1 SHIFT+CTRL+0 SHIFT+CTRL+1
+1,2 Ok/{_}///////////{かんじ”_}	SHIFT+2 SHIFT+CTRL+2
+1,2 Ok/{_}///////////{かんじ＃_}	SHIFT+3 SHIFT+CTRL+3
+1,2 Ok/{_}///////////{かんじ＄_}	SHIFT+4 SHIFT+CTRL+4
+1,2 Ok/{_}///////////{かんじ％_}	SHIFT+5 SHIFT+CTRL+5
+1,2 Ok/{_}///////////{かんじ＆_}	SHIFT+6 SHIFT+CTRL+6
+1,2 Ok/{_}///////////{かんじ’_}	SHIFT+7 SHIFT+CTRL+7
+1,2 Ok/{_}///////////{かんじ）_}	SHIFT+9
+1,2 Ok/{_}///////////{かんじ＝_}	SHIFT+- SHIFT+CTRL+-
+1,2 Ok/{_}///////////{かんじ〜_}	SHIFT+^
+1,2 Ok/{_}///////////{かんじ｜_}	SHIFT+yen
+1,2 Ok/{_}///////////{かんじ｝_}	SHIFT+]
+1,2 Ok/{_}///////////{かんじ，_}	SHIFT+, SHIFT+CTRL+,
+1,2 Ok/{_}///////////{かんじ．_}	SHIFT+. SHIFT+CTRL+.
+1,2 Ok/{_}///////////{かんじ？_}	SHIFT+/ SHIFT+CTRL+/
+1,2 Ok/{_}///////////{かんじ▁__}	SHIFT+_
+1,2 Ok/{_}///////////{かんじＢ_}	SHIFT+b CAPS+b
+1,2 Ok/{_}///////////{かんじＣ_}	SHIFT+c CAPS+c
+1,2 Ok/{_}///////////{かんじＤ_}	SHIFT+d CAPS+d
+1,2 Ok/{_}///////////{かんじＦ_}	SHIFT+f CAPS+f
+1,2 Ok/{_}///////////{かんじＧ_}	SHIFT+g CAPS+g
+1,2 Ok/{_}///////////{かんじＨ_}	SHIFT+h CAPS+h
+1,2 Ok/{_}///////////{かんじＪ_}	SHIFT+j CAPS+j
+1,2 Ok/{_}///////////{かんじＫ_}	SHIFT+k CAPS+k
+1,2 Ok/{_}///////////{かんじＬ_}	SHIFT+l CAPS+l
+1,2 Ok/{_}///////////{かんじＭ_}	SHIFT+m CAPS+m
+1,2 Ok/{_}///////////{かんじＮ_}	SHIFT+n CAPS+n
+1,2 Ok/{_}///////////{かんじＰ_}	SHIFT+p CAPS+p
+1,2 Ok/{_}///////////{かんじＱ_}	SHIFT+q CAPS+q
+1,2 Ok/{_}///////////{かんじＲ_}	SHIFT+r CAPS+r
+1,2 Ok/{_}///////////{かんじＳ_}	SHIFT+s CAPS+s
+1,2 Ok/{_}///////////{かんじＴ_}	SHIFT+t CAPS+t
+1,2 Ok/{_}///////////{かんじＶ_}	SHIFT+v CAPS+v
+1,2 Ok/{_}///////////{かんじＷ_}	SHIFT+w CAPS+w
+1,2 Ok/{_}///////////{かんじＹ_}	SHIFT+y CAPS+y
+1,2 Ok/{_}///////////{かんじＺ_}	SHIFT+z CAPS+z
+15,1 Ok            {_}/かんじぃｓｔ．///////////{_}	SHIFT+F4 SHIFT+GRAPH+F4 SHIFT+GRAPH+ESC
+11,2 Ok/かんじるｎ{_}///////////{_}	SHIFT+F5 SHIFT+GRAPH+F5
+1,2 Ok/{_}///////////{かんじ___}	SHIFT+SPACE CTRL+n SHIFT+CTRL+n SHIFT+CTRL+SPACE SHIFT+CTRL+HOME SHIFT+GRAPH+SPACE SHIFT+GRAPH+INS
+1,2 Ok/{_}///////////か{んじ}	SHIFT+LEFT CTRL+g SHIFT+CTRL+g SHIFT+CTRL+LEFT SHIFT+GRAPH+LEFT
+29,2 Ok/かんじｃｏｌｏｒ  １５，４，{_}///////////{_}	SHIFT+F1
+1,2 Ok/{_}///////////{かんじぉあｄ”_}	SHIFT+F2 SHIFT+CTRL+F2 SHIFT+GRAPH+F2
+15,2 Ok/かんじｃｏｎｔ{_}///////////{_}	SHIFT+F3 SHIFT+CTRL+F3 SHIFT+GRAPH+F3
+1,2 Ok////////////{かんじ_}	CTRL+a SHIFT+CTRL+a
+1,2 Ok/{_}///////////[かんじ_]	CTRL+F5
+1,2 Ok/{_}///////////{かんじ_〓__}	SHIFT+CTRL+8 SHIFT+CTRL+9
+1,2 Ok/{_}///////////か{んじ＊}	SHIFT+CTRL+: SHIFT+CTRL+]
+5,1 るｎ{_}////////////{_}	SHIFT+CTRL+F4 SHIFT+CTRL+F5
+1,2 Ok/{_}///////////{かんじ＊＋_}	SHIFT+CTRL+n* SHIFT+CTRL+n+
+1,2 Ok/{_}///////////{かんじ５６_}	SHIFT+CTRL+n5 SHIFT+CTRL+n6
+1,2 Ok/{_}///////////{かんじ＊・_}	SHIFT+GRAPH+n* SHIFT+GRAPH+n/
+1,2 Ok/{_}///////////{かんじ５７_}	SHIFT+GRAPH+n5 SHIFT+GRAPH+n7
+1,2 Ok/{_}///////////{かんじわ_}	KANA+0
+1,2 Ok/{_}///////////{かんじぬ_}	KANA+1
+1,2 Ok/{_}///////////{かんじふ_}	KANA+2
+1,2 Ok/{_}///////////{かんじや_}	KANA+7
+1,2 Ok/{_}///////////{かんじゆ_}	KANA+8
+1,2 Ok/{_}///////////{かんじよ_}	KANA+9
+1,2 Ok/{_}///////////{かんじほ_}	KANA+-
+1,2 Ok/{_}///////////{かんじへ_}	KANA+^
+1,2 Ok/{_}///////////{かんじ゛_}	KANA+@
+1,2 Ok/{_}///////////{かんじ゜_}	KANA+[
+1,2 Ok/{_}///////////{かんじれ_}	KANA+;
+1,2 Ok/{_}///////////{かんじけ_}	KANA+:
+1,2 Ok/{_}///////////{かんじむ_}	KANA+]
+1,2 Ok/{_}///////////{かんじね_}	KANA+,
+1,2 Ok/{_}///////////{かんじる_}	KANA+.
+1,2 Ok/{_}///////////{かんじめ_}	KANA+/
+1,2 Ok/{_}///////////{かんじろ_}	KANA+_
+1,2 Ok/{_}///////////{かんじち_}	KANA+a
+1,2 Ok/{_}///////////{かんじこ_}	KANA+b
+1,2 Ok/{_}///////////{かんじそ_}	KANA+c
+1,2 Ok/{_}///////////{かんじし_}	KANA+d
+1,2 Ok/{_}///////////{かんじは_}	KANA+f
+1,2 Ok/{_}///////////{かんじき_}	KANA+g
+1,2 Ok/{_}///////////{かんじく_}	KANA+h
+1,2 Ok/{_}///////////{かんじに_}	KANA+i
+1,2 Ok/{_}///////////{かんじま_}	KANA+j
+1,2 Ok/{_}///////////{かんじの_}	KANA+k
+1,2 Ok/{_}///////////{かんじり_}	KANA+l
+1,2 Ok/{_}///////////{かんじも_}	KANA+m
+1,2 Ok/{_}///////////{かんじみ_}	KANA+n
+1,2 Ok/{_}///////////{かんじら_}	KANA+o
+1,2 Ok/{_}///////////{かんじせ_}	KANA+p
+1,2 Ok/{_}///////////{かんじた_}	KANA+q
+1,2 Ok/{_}///////////{かんじす_}	KANA+r
+1,2 Ok/{_}///////////{かんじと_}	KANA+s
+1,2 Ok/{_}///////////{かんじか_}	KANA+t
+1,2 Ok/{_}///////////{かんじな_}	KANA+u
+1,2 Ok/{_}///////////{かんじひ_}	KANA+v
+1,2 Ok/{_}///////////{かんじて_}	KANA+w
+1,2 Ok/{_}///////////{かんじさ_}	KANA+x
+1,2 Ok/{_}///////////{かんじん_}	KANA+y
+1,2 Ok/{_}///////////{かんじつ_}	KANA+z
+== middle: 679 tests
+1,2 Ok/{_}///////////{かん}じ	none _ F4 TAB STOP SELECT HOME INS F1 YES NO SHIFT+0 SHIFT+TAB SHIFT+STOP SHIFT+SELECT SHIFT+HOME SHIFT+INS SHIFT+YES SHIFT+NO CTRL+@ CTRL+_ CTRL+b CTRL+c CTRL+d CTRL+e CTRL+i CTRL+j CTRL+k CTRL+l CTRL+o CTRL+p CTRL+q CTRL+r CTRL+s CTRL+t CTRL+u CTRL+v CTRL+w CTRL+x CTRL+y CTRL+z CTRL+F4 CTRL+TAB CTRL+SELECT CTRL+HOME CTRL+INS CTRL+F1 CTRL+YES CTRL+NO GRAPH+0 GRAPH+1 GRAPH+2 GRAPH+3 GRAPH+4 GRAPH+5 GRAPH+6 GRAPH+7 GRAPH+8 GRAPH+9 GRAPH+- GRAPH+^ GRAPH+yen GRAPH+@ GRAPH+[ GRAPH+; GRAPH+: GRAPH+] GRAPH+, GRAPH+. GRAPH+/ GRAPH+_ GRAPH+a GRAPH+b GRAPH+c GRAPH+d GRAPH+e GRAPH+f GRAPH+g GRAPH+h GRAPH+i GRAPH+j GRAPH+k GRAPH+l GRAPH+m GRAPH+n GRAPH+o GRAPH+p GRAPH+q GRAPH+r GRAPH+s GRAPH+t GRAPH+u GRAPH+v GRAPH+w GRAPH+x GRAPH+y GRAPH+z GRAPH+F4 GRAPH+TAB GRAPH+STOP GRAPH+SELECT GRAPH+HOME GRAPH+INS GRAPH+F1 GRAPH+YES GRAPH+NO SHIFT+CTRL+@ SHIFT+CTRL+b SHIFT+CTRL+c SHIFT+CTRL+d SHIFT+CTRL+e SHIFT+CTRL+i SHIFT+CTRL+j SHIFT+CTRL+k SHIFT+CTRL+l SHIFT+CTRL+o SHIFT+CTRL+p SHIFT+CTRL+q SHIFT+CTRL+r SHIFT+CTRL+s SHIFT+CTRL+t SHIFT+CTRL+u SHIFT+CTRL+v SHIFT+CTRL+w SHIFT+CTRL+x SHIFT+CTRL+y SHIFT+CTRL+z SHIFT+CTRL+TAB SHIFT+CTRL+SELECT SHIFT+CTRL+INS SHIFT+CTRL+YES SHIFT+CTRL+NO SHIFT+GRAPH+0 SHIFT+GRAPH+1 SHIFT+GRAPH+2 SHIFT+GRAPH+3 SHIFT+GRAPH+4 SHIFT+GRAPH+5 SHIFT+GRAPH+6 SHIFT+GRAPH+7 SHIFT+GRAPH+8 SHIFT+GRAPH+9 SHIFT+GRAPH+- SHIFT+GRAPH+^ SHIFT+GRAPH+yen SHIFT+GRAPH+@ SHIFT+GRAPH+[ SHIFT+GRAPH+; SHIFT+GRAPH+: SHIFT+GRAPH+] SHIFT+GRAPH+, SHIFT+GRAPH+. SHIFT+GRAPH+/ SHIFT+GRAPH+_ SHIFT+GRAPH+a SHIFT+GRAPH+b SHIFT+GRAPH+c SHIFT+GRAPH+d SHIFT+GRAPH+e SHIFT+GRAPH+f SHIFT+GRAPH+g SHIFT+GRAPH+h SHIFT+GRAPH+i SHIFT+GRAPH+j SHIFT+GRAPH+k SHIFT+GRAPH+l SHIFT+GRAPH+m SHIFT+GRAPH+n SHIFT+GRAPH+o SHIFT+GRAPH+p SHIFT+GRAPH+q SHIFT+GRAPH+r SHIFT+GRAPH+s SHIFT+GRAPH+t SHIFT+GRAPH+u SHIFT+GRAPH+v SHIFT+GRAPH+w SHIFT+GRAPH+x SHIFT+GRAPH+y SHIFT+GRAPH+z SHIFT+GRAPH+TAB SHIFT+GRAPH+STOP SHIFT+GRAPH+SELECT SHIFT+GRAPH+HOME SHIFT+GRAPH+YES SHIFT+GRAPH+NO KANA+F4 KANA+TAB KANA+STOP KANA+SELECT KANA+HOME KANA+INS KANA+F1 KANA+YES KANA+NO CAPS+_ CAPS+F4 CAPS+TAB CAPS+STOP CAPS+SELECT CAPS+HOME CAPS+INS CAPS+F1 CAPS+YES CAPS+NO
+1,2 Ok/{_}///////////{かん０}じ	0 n0 SHIFT+n0 CTRL+0 CTRL+n0 GRAPH+n0 SHIFT+CTRL+n0 SHIFT+GRAPH+n0 KANA+n0 CAPS+0 CAPS+n0
+1,2 Ok/{_}///////////{かん１}じ	1 n1 SHIFT+n1 CTRL+1 CTRL+n1 GRAPH+n1 SHIFT+CTRL+n1 SHIFT+GRAPH+n1 KANA+n1 CAPS+1 CAPS+n1
+1,2 Ok/{_}///////////{かん２}じ	2 n2 SHIFT+n2 CTRL+2 CTRL+n2 GRAPH+n2 SHIFT+CTRL+n2 SHIFT+GRAPH+n2 KANA+n2 CAPS+2 CAPS+n2
+1,2 Ok/{_}///////////{かん３}じ	3 n3 SHIFT+n3 CTRL+3 CTRL+n3 GRAPH+n3 SHIFT+CTRL+n3 SHIFT+GRAPH+n3 KANA+n3 CAPS+3 CAPS+n3
+1,2 Ok/{_}///////////{かん４}じ	4 n4 SHIFT+n4 CTRL+4 CTRL+n4 GRAPH+n4 SHIFT+CTRL+n4 SHIFT+GRAPH+n4 KANA+n4 CAPS+4 CAPS+n4
+1,2 Ok/{_}///////////{かん５}じ	5 n5 SHIFT+n5 CTRL+5 CTRL+n5 GRAPH+n5 KANA+n5 CAPS+5 CAPS+n5
+1,2 Ok/{_}///////////{かん６}じ	6 n6 SHIFT+n6 CTRL+6 CTRL+n6 GRAPH+n6 SHIFT+GRAPH+n6 KANA+n6 CAPS+6 CAPS+n6
+1,2 Ok/{_}///////////{かん７}じ	7 n7 SHIFT+n7 CTRL+7 CTRL+n7 GRAPH+n7 SHIFT+CTRL+n7 KANA+n7 CAPS+7 CAPS+n7
+1,2 Ok/{_}///////////{かん８}じ	8 n8 SHIFT+n8 CTRL+8 CTRL+n8 GRAPH+n8 SHIFT+CTRL+n8 SHIFT+GRAPH+n8 KANA+n8 CAPS+8 CAPS+n8
+1,2 Ok/{_}///////////{かん９}じ	9 n9 SHIFT+n9 CTRL+9 CTRL+n9 GRAPH+n9 SHIFT+CTRL+n9 SHIFT+GRAPH+n9 KANA+n9 CAPS+9 CAPS+n9
+1,2 Ok/{_}///////////{かん−}じ	- n- SHIFT+n- CTRL+- CTRL+n- GRAPH+n- SHIFT+CTRL+n- SHIFT+GRAPH+n- KANA+n- CAPS+- CAPS+n-
+1,2 Ok/{_}///////////{かん＾}じ	^ CAPS+^
+1,2 Ok/{_}///////////{かん￥}じ	yen CAPS+yen
+1,2 Ok/{_}///////////{かん＠}じ	@ CAPS+@
+1,2 Ok/{_}///////////{かん_〓〓}	[ SHIFT+8 SHIFT+@ SHIFT+[ CAPS+[
+1,2 Ok/{_}///////////{かん；}じ	; CTRL+; CAPS+;
+1,2 Ok/{_}///////////{かん：}じ	: CTRL+: CAPS+:
+1,2 Ok/{_}///////////{かん」}じ	] CAPS+]
+1,2 Ok/{_}///////////{かん、}じ	, n, SHIFT+n, CTRL+, CTRL+n, GRAPH+n, SHIFT+CTRL+n, SHIFT+GRAPH+n, KANA+n, CAPS+, CAPS+n,
+1,2 Ok/{_}///////////{かん。}じ	. n. SHIFT+n. CTRL+. CTRL+n. GRAPH+n. SHIFT+CTRL+n. SHIFT+GRAPH+n. KANA+n. CAPS+. CAPS+n.
+1,2 Ok/{_}///////////{かん・}じ	/ n/ SHIFT+n/ CTRL+/ CTRL+n/ GRAPH+n/ SHIFT+CTRL+n/ KANA+n/ CAPS+/ CAPS+n/
+1,2 Ok/{_}///////////{かんあ}じ	a SHIFT+a KANA+3 CAPS+a
+1,2 Ok/{_}///////////{かんｂ}じ	b
+1,2 Ok/{_}///////////{かんｃ}じ	c
+1,2 Ok/{_}///////////{かんｄ}じ	d
+1,2 Ok/{_}///////////{かんえ}じ	e SHIFT+e KANA+5 CAPS+e
+1,2 Ok/{_}///////////{かんｆ}じ	f
+1,2 Ok/{_}///////////{かんｇ}じ	g
+1,2 Ok/{_}///////////{かんｈ}じ	h
+1,2 Ok/{_}///////////{かんい}じ	i SHIFT+i KANA+e CAPS+i
+1,2 Ok/{_}///////////{かんｊ}じ	j
+1,2 Ok/{_}///////////{かんｋ}じ	k
+1,2 Ok/{_}///////////{かんｌ}じ	l
+1,2 Ok/{_}///////////{かんｍ}じ	m
+1,2 Ok/{_}///////////{かんｎ}じ	n
+1,2 Ok/{_}///////////{かんお}じ	o SHIFT+o KANA+6 CAPS+o
+1,2 Ok/{_}///////////{かんｐ}じ	p
+1,2 Ok/{_}///////////{かんｑ}じ	q
+1,2 Ok/{_}///////////{かんｒ}じ	r
+1,2 Ok/{_}///////////{かんｓ}じ	s
+1,2 Ok/{_}///////////{かんｔ}じ	t
+1,2 Ok/{_}///////////{かんう}じ	u SHIFT+u KANA+4 CAPS+u
+1,2 Ok/{_}///////////{かんｖ}じ	v
+1,2 Ok/{_}///////////{かんｗ}じ	w
+1,2 Ok/{_}///////////{かんー}じ	x SHIFT+x KANA+yen CAPS+x
+1,2 Ok/{_}///////////{かんｙ}じ	y
+1,2 Ok/{_}///////////{かんｚ}じ	z
+5,2 Ok/かん{_}///////////{じ_}	F5 RET SHIFT+RET CTRL+m CTRL+RET GRAPH+F5 GRAPH+RET SHIFT+CTRL+m SHIFT+CTRL+RET SHIFT+GRAPH+RET KANA+F5 KANA+RET CAPS+F5 CAPS+RET
+1,2 Ok/{_}///////////{_}	ESC SHIFT+ESC CTRL+[ CTRL+ESC GRAPH+ESC SHIFT+CTRL+[ SHIFT+CTRL+ESC KANA+ESC CAPS+ESC
+1,2 Ok/{_}///////////{か}じ	BS SHIFT+BS CTRL+h CTRL+BS GRAPH+BS SHIFT+CTRL+h SHIFT+CTRL+BS SHIFT+GRAPH+BS KANA+BS CAPS+BS
+1,2 Ok/{_}///////////[〓]じ	SPACE UP DOWN SHIFT+UP SHIFT+DOWN CTRL+^ CTRL+SPACE CTRL+UP CTRL+DOWN GRAPH+SPACE GRAPH+UP GRAPH+DOWN SHIFT+CTRL+^ SHIFT+CTRL+_ SHIFT+CTRL+UP SHIFT+CTRL+DOWN SHIFT+GRAPH+UP SHIFT+GRAPH+DOWN KANA+SPACE KANA+UP KANA+DOWN CAPS+SPACE CAPS+UP CAPS+DOWN
+1,2 Ok/{_}///////////{かん_}	DEL SHIFT+DEL CTRL+DEL GRAPH+DEL SHIFT+CTRL+DEL SHIFT+GRAPH+DEL KANA+DEL CAPS+DEL
+1,2 Ok/{_}///////////{か}ん{じ}	LEFT CTRL+] CTRL+LEFT GRAPH+LEFT KANA+LEFT CAPS+LEFT
+1,2 Ok/{_}///////////{かんじ_}	RIGHT SHIFT+RIGHT CTRL+yen CTRL+f CTRL+RIGHT GRAPH+RIGHT SHIFT+CTRL+yen SHIFT+CTRL+f SHIFT+CTRL+RIGHT SHIFT+GRAPH+RIGHT KANA+RIGHT CAPS+RIGHT
+1,2 Ok/{_}///////////{かん＊}じ	n* SHIFT+: SHIFT+n* CTRL+n* GRAPH+n* KANA+n* CAPS+n*
+1,2 Ok/{_}///////////{かん＋}じ	n+ SHIFT+; SHIFT+n+ CTRL+n+ GRAPH+n+ SHIFT+CTRL+; SHIFT+GRAPH+n+ KANA+n+ CAPS+n+
+1,2 Ok/{_}///////////[カン]じ	F2 CTRL+F2 GRAPH+F2 KANA+F2 CAPS+F2
+1,2 Ok/{_}///////////[ｶﾝ]じ	F3 CTRL+F3 GRAPH+F3 KANA+F3 CAPS+F3
+1,2 Ok/{_}///////////{かん！}じ	SHIFT+1 SHIFT+CTRL+0 SHIFT+CTRL+1
+1,2 Ok/{_}///////////{かん”}じ	SHIFT+2 SHIFT+CTRL+2
+1,2 Ok/{_}///////////{かん＃}じ	SHIFT+3 SHIFT+CTRL+3
+1,2 Ok/{_}///////////{かん＄}じ	SHIFT+4 SHIFT+CTRL+4
+1,2 Ok/{_}///////////{かん％}じ	SHIFT+5 SHIFT+CTRL+5
+1,2 Ok/{_}///////////{かん＆}じ	SHIFT+6 SHIFT+CTRL+6
+1,2 Ok/{_}///////////{かん’}じ	SHIFT+7 SHIFT+CTRL+7
+1,2 Ok/{_}///////////{かん）}じ	SHIFT+9
+1,2 Ok/{_}///////////{かん＝}じ	SHIFT+- SHIFT+CTRL+-
+1,2 Ok/{_}///////////{かん〜}じ	SHIFT+^
+1,2 Ok/{_}///////////{かん｜}じ	SHIFT+yen
+1,2 Ok/{_}///////////{かん｝}じ	SHIFT+]
+1,2 Ok/{_}///////////{かん，}じ	SHIFT+, SHIFT+CTRL+,
+1,2 Ok/{_}///////////{かん．}じ	SHIFT+. SHIFT+CTRL+.
+1,2 Ok/{_}///////////{かん？}じ	SHIFT+/ SHIFT+CTRL+/
+1,2 Ok/{_}///////////{かん▁_}じ	SHIFT+_
+1,2 Ok/{_}///////////{かんＢ}じ	SHIFT+b CAPS+b
+1,2 Ok/{_}///////////{かんＣ}じ	SHIFT+c CAPS+c
+1,2 Ok/{_}///////////{かんＤ}じ	SHIFT+d CAPS+d
+1,2 Ok/{_}///////////{かんＦ}じ	SHIFT+f CAPS+f
+1,2 Ok/{_}///////////{かんＧ}じ	SHIFT+g CAPS+g
+1,2 Ok/{_}///////////{かんＨ}じ	SHIFT+h CAPS+h
+1,2 Ok/{_}///////////{かんＪ}じ	SHIFT+j CAPS+j
+1,2 Ok/{_}///////////{かんＫ}じ	SHIFT+k CAPS+k
+1,2 Ok/{_}///////////{かんＬ}じ	SHIFT+l CAPS+l
+1,2 Ok/{_}///////////{かんＭ}じ	SHIFT+m CAPS+m
+1,2 Ok/{_}///////////{かんＮ}じ	SHIFT+n CAPS+n
+1,2 Ok/{_}///////////{かんＰ}じ	SHIFT+p CAPS+p
+1,2 Ok/{_}///////////{かんＱ}じ	SHIFT+q CAPS+q
+1,2 Ok/{_}///////////{かんＲ}じ	SHIFT+r CAPS+r
+1,2 Ok/{_}///////////{かんＳ}じ	SHIFT+s CAPS+s
+1,2 Ok/{_}///////////{かんＴ}じ	SHIFT+t CAPS+t
+1,2 Ok/{_}///////////{かんＶ}じ	SHIFT+v CAPS+v
+1,2 Ok/{_}///////////{かんＷ}じ	SHIFT+w CAPS+w
+1,2 Ok/{_}///////////{かんＹ}じ	SHIFT+y CAPS+y
+1,2 Ok/{_}///////////{かんＺ}じ	SHIFT+z CAPS+z
+13,2 Ok/かんぃｓｔ．{_}///////////[〓_]	SHIFT+F4
+9,2 Ok/かんるｎ{_}///////////{じ_}	SHIFT+F5 SHIFT+GRAPH+F5
+1,2 Ok/{_}///////////{かん__}じ	SHIFT+SPACE CTRL+n SHIFT+CTRL+n SHIFT+CTRL+SPACE SHIFT+CTRL+HOME SHIFT+GRAPH+SPACE SHIFT+GRAPH+INS
+1,2 Ok/{_}///////////か{んじ}	SHIFT+LEFT CTRL+g SHIFT+CTRL+g SHIFT+CTRL+LEFT SHIFT+GRAPH+LEFT
+27,2 Ok/かんｃｏｌｏｒ  １５，４，{_}///////////{じ_}	SHIFT+F1
+1,2 Ok/{_}///////////{かんぉあｄ”}じ	SHIFT+F2 SHIFT+CTRL+F2 SHIFT+GRAPH+F2
+13,2 Ok/かんｃｏｎｔ{_}///////////{じ_}	SHIFT+F3 SHIFT+CTRL+F3 SHIFT+GRAPH+F3
+1,2 Ok////////////{かん}じ	CTRL+a SHIFT+CTRL+a
+1,2 Ok/{_}///////////[かん]じ	CTRL+F5
+7,2 Ok/かんじ{_}///////////{_}	CTRL+STOP SHIFT+CTRL+STOP
+1,2 Ok/{_}///////////{かん_〓_}じ	SHIFT+CTRL+8 SHIFT+CTRL+9
+1,2 Ok/{_}///////////か{ん＊じ}	SHIFT+CTRL+: SHIFT+CTRL+]
+5,1 るｎ{_}////////////{_}	SHIFT+CTRL+F4 SHIFT+CTRL+F5
+1,2 Ok/{_}///////////{かん＊＋}じ	SHIFT+CTRL+n* SHIFT+CTRL+n+
+1,2 Ok/{_}///////////{かん５６}じ	SHIFT+CTRL+n5 SHIFT+CTRL+n6
+13,2 Ok/かんぃｓｔ．{_}///////////{じ_}	SHIFT+GRAPH+F4 SHIFT+GRAPH+ESC
+1,2 Ok/{_}///////////{かん＊・}じ	SHIFT+GRAPH+n* SHIFT+GRAPH+n/
+1,2 Ok/{_}///////////{かん５７}じ	SHIFT+GRAPH+n5 SHIFT+GRAPH+n7
+1,2 Ok/{_}///////////{かんわ}じ	KANA+0
+1,2 Ok/{_}///////////{かんぬ}じ	KANA+1
+1,2 Ok/{_}///////////{かんふ}じ	KANA+2
+1,2 Ok/{_}///////////{かんや}じ	KANA+7
+1,2 Ok/{_}///////////{かんゆ}じ	KANA+8
+1,2 Ok/{_}///////////{かんよ}じ	KANA+9
+1,2 Ok/{_}///////////{かんほ}じ	KANA+-
+1,2 Ok/{_}///////////{かんへ}じ	KANA+^
+1,2 Ok/{_}///////////{かん゛}じ	KANA+@
+1,2 Ok/{_}///////////{かん゜}じ	KANA+[
+1,2 Ok/{_}///////////{かんれ}じ	KANA+;
+1,2 Ok/{_}///////////{かんけ}じ	KANA+:
+1,2 Ok/{_}///////////{かんむ}じ	KANA+]
+1,2 Ok/{_}///////////{かんね}じ	KANA+,
+1,2 Ok/{_}///////////{かんる}じ	KANA+.
+1,2 Ok/{_}///////////{かんめ}じ	KANA+/
+1,2 Ok/{_}///////////{かんろ}じ	KANA+_
+1,2 Ok/{_}///////////{かんち}じ	KANA+a
+1,2 Ok/{_}///////////{かんこ}じ	KANA+b
+1,2 Ok/{_}///////////{かんそ}じ	KANA+c
+1,2 Ok/{_}///////////{かんし}じ	KANA+d
+1,2 Ok/{_}///////////{かんは}じ	KANA+f
+1,2 Ok/{_}///////////{かんき}じ	KANA+g
+1,2 Ok/{_}///////////{かんく}じ	KANA+h
+1,2 Ok/{_}///////////{かんに}じ	KANA+i
+1,2 Ok/{_}///////////{かんま}じ	KANA+j
+1,2 Ok/{_}///////////{かんの}じ	KANA+k
+1,2 Ok/{_}///////////{かんり}じ	KANA+l
+1,2 Ok/{_}///////////{かんも}じ	KANA+m
+1,2 Ok/{_}///////////{かんみ}じ	KANA+n
+1,2 Ok/{_}///////////{かんら}じ	KANA+o
+1,2 Ok/{_}///////////{かんせ}じ	KANA+p
+1,2 Ok/{_}///////////{かんた}じ	KANA+q
+1,2 Ok/{_}///////////{かんす}じ	KANA+r
+1,2 Ok/{_}///////////{かんと}じ	KANA+s
+1,2 Ok/{_}///////////{かんか}じ	KANA+t
+1,2 Ok/{_}///////////{かんな}じ	KANA+u
+1,2 Ok/{_}///////////{かんひ}じ	KANA+v
+1,2 Ok/{_}///////////{かんて}じ	KANA+w
+1,2 Ok/{_}///////////{かんさ}じ	KANA+x
+1,2 Ok/{_}///////////{かんん}じ	KANA+y
+1,2 Ok/{_}///////////{かんつ}じ	KANA+z
+== converted: 679 tests
+1,2 Ok/{_}///////////[〓〓_]	none _ F4 STOP UP F1 YES NO SHIFT+0 SHIFT+STOP SHIFT+SPACE SHIFT+UP SHIFT+YES SHIFT+NO CTRL+^ CTRL+@ CTRL+_ CTRL+a CTRL+n CTRL+F4 CTRL+UP CTRL+F1 CTRL+YES CTRL+NO GRAPH+0 GRAPH+1 GRAPH+2 GRAPH+3 GRAPH+4 GRAPH+5 GRAPH+6 GRAPH+7 GRAPH+8 GRAPH+9 GRAPH+- GRAPH+^ GRAPH+yen GRAPH+@ GRAPH+[ GRAPH+; GRAPH+: GRAPH+] GRAPH+, GRAPH+. GRAPH+/ GRAPH+_ GRAPH+a GRAPH+b GRAPH+c GRAPH+d GRAPH+e GRAPH+f GRAPH+g GRAPH+h GRAPH+i GRAPH+j GRAPH+k GRAPH+l GRAPH+m GRAPH+n GRAPH+o GRAPH+p GRAPH+q GRAPH+r GRAPH+s GRAPH+t GRAPH+u GRAPH+v GRAPH+w GRAPH+x GRAPH+y GRAPH+z GRAPH+F4 GRAPH+STOP GRAPH+UP GRAPH+F1 GRAPH+YES GRAPH+NO SHIFT+CTRL+^ SHIFT+CTRL+@ SHIFT+CTRL+a SHIFT+CTRL+n SHIFT+CTRL+UP SHIFT+CTRL+YES SHIFT+CTRL+NO SHIFT+GRAPH+0 SHIFT+GRAPH+1 SHIFT+GRAPH+2 SHIFT+GRAPH+3 SHIFT+GRAPH+4 SHIFT+GRAPH+5 SHIFT+GRAPH+6 SHIFT+GRAPH+7 SHIFT+GRAPH+8 SHIFT+GRAPH+9 SHIFT+GRAPH+- SHIFT+GRAPH+^ SHIFT+GRAPH+yen SHIFT+GRAPH+@ SHIFT+GRAPH+[ SHIFT+GRAPH+; SHIFT+GRAPH+: SHIFT+GRAPH+] SHIFT+GRAPH+, SHIFT+GRAPH+. SHIFT+GRAPH+/ SHIFT+GRAPH+_ SHIFT+GRAPH+a SHIFT+GRAPH+b SHIFT+GRAPH+c SHIFT+GRAPH+d SHIFT+GRAPH+e SHIFT+GRAPH+f SHIFT+GRAPH+g SHIFT+GRAPH+h SHIFT+GRAPH+i SHIFT+GRAPH+j SHIFT+GRAPH+k SHIFT+GRAPH+l SHIFT+GRAPH+m SHIFT+GRAPH+n SHIFT+GRAPH+o SHIFT+GRAPH+p SHIFT+GRAPH+q SHIFT+GRAPH+r SHIFT+GRAPH+s SHIFT+GRAPH+t SHIFT+GRAPH+u SHIFT+GRAPH+v SHIFT+GRAPH+w SHIFT+GRAPH+x SHIFT+GRAPH+y SHIFT+GRAPH+z SHIFT+GRAPH+STOP SHIFT+GRAPH+UP SHIFT+GRAPH+YES SHIFT+GRAPH+NO KANA+F4 KANA+STOP KANA+UP KANA+F1 KANA+YES KANA+NO CAPS+_ CAPS+F4 CAPS+STOP CAPS+UP CAPS+F1 CAPS+YES CAPS+NO
+5,2 Ok/〓〓{_}///////////{０_}	0 n0 SHIFT+n0 CTRL+0 CTRL+n0 GRAPH+n0 SHIFT+CTRL+n0 SHIFT+GRAPH+n0 KANA+n0 CAPS+0 CAPS+n0
+5,2 Ok/〓〓{_}///////////{１_}	1 n1 SHIFT+n1 CTRL+1 CTRL+n1 GRAPH+n1 SHIFT+CTRL+n1 SHIFT+GRAPH+n1 KANA+n1 CAPS+1 CAPS+n1
+5,2 Ok/〓〓{_}///////////{２_}	2 n2 SHIFT+n2 CTRL+2 CTRL+n2 GRAPH+n2 SHIFT+CTRL+n2 SHIFT+GRAPH+n2 KANA+n2 CAPS+2 CAPS+n2
+5,2 Ok/〓〓{_}///////////{３_}	3 n3 SHIFT+n3 CTRL+3 CTRL+n3 GRAPH+n3 SHIFT+CTRL+n3 SHIFT+GRAPH+n3 KANA+n3 CAPS+3 CAPS+n3
+5,2 Ok/〓〓{_}///////////{４_}	4 n4 SHIFT+n4 CTRL+4 CTRL+n4 GRAPH+n4 SHIFT+CTRL+n4 SHIFT+GRAPH+n4 KANA+n4 CAPS+4 CAPS+n4
+5,2 Ok/〓〓{_}///////////{５_}	5 n5 SHIFT+n5 CTRL+5 CTRL+n5 GRAPH+n5 KANA+n5 CAPS+5 CAPS+n5
+5,2 Ok/〓〓{_}///////////{６_}	6 n6 SHIFT+n6 CTRL+6 CTRL+n6 GRAPH+n6 SHIFT+GRAPH+n6 KANA+n6 CAPS+6 CAPS+n6
+5,2 Ok/〓〓{_}///////////{７_}	7 n7 SHIFT+n7 CTRL+7 CTRL+n7 GRAPH+n7 SHIFT+CTRL+n7 KANA+n7 CAPS+7 CAPS+n7
+5,2 Ok/〓〓{_}///////////{８_}	8 n8 SHIFT+n8 CTRL+8 CTRL+n8 GRAPH+n8 SHIFT+CTRL+n8 SHIFT+GRAPH+n8 KANA+n8 CAPS+8 CAPS+n8
+5,2 Ok/〓〓{_}///////////{９_}	9 n9 SHIFT+n9 CTRL+9 CTRL+n9 GRAPH+n9 SHIFT+CTRL+n9 SHIFT+GRAPH+n9 KANA+n9 CAPS+9 CAPS+n9
+5,2 Ok/〓〓{_}///////////{−_}	- n- SHIFT+n- CTRL+- CTRL+n- GRAPH+n- SHIFT+CTRL+n- SHIFT+GRAPH+n- KANA+n- CAPS+- CAPS+n-
+5,2 Ok/〓〓{_}///////////{＾_}	^ CAPS+^
+5,2 Ok/〓〓{_}///////////{￥_}	yen CAPS+yen
+5,2 Ok/〓〓{_}///////////{＠_}	@ CAPS+@
+5,2 Ok/〓〓{_}///////////{_〓}	[ SHIFT+8 SHIFT+@ SHIFT+[ CAPS+[
+5,2 Ok/〓〓{_}///////////{；_}	; CTRL+; CAPS+;
+5,2 Ok/〓〓{_}///////////{：_}	: CTRL+: CAPS+:
+5,2 Ok/〓〓{_}///////////{」_}	] CAPS+]
+5,2 Ok/〓〓{_}///////////{、_}	, n, SHIFT+n, CTRL+, CTRL+n, GRAPH+n, SHIFT+CTRL+n, SHIFT+GRAPH+n, KANA+n, CAPS+, CAPS+n,
+5,2 Ok/〓〓{_}///////////{。_}	. n. SHIFT+n. CTRL+. CTRL+n. GRAPH+n. SHIFT+CTRL+n. SHIFT+GRAPH+n. KANA+n. CAPS+. CAPS+n.
+5,2 Ok/〓〓{_}///////////{・_}	/ n/ SHIFT+n/ CTRL+/ CTRL+n/ GRAPH+n/ SHIFT+CTRL+n/ KANA+n/ CAPS+/ CAPS+n/
+5,2 Ok/〓〓{_}///////////{あ_}	a SHIFT+a KANA+3 CAPS+a
+5,2 Ok/〓〓{_}///////////{ｂ_}	b
+5,2 Ok/〓〓{_}///////////{ｃ_}	c
+5,2 Ok/〓〓{_}///////////{ｄ_}	d
+5,2 Ok/〓〓{_}///////////{え_}	e SHIFT+e KANA+5 CAPS+e
+5,2 Ok/〓〓{_}///////////{ｆ_}	f
+5,2 Ok/〓〓{_}///////////{ｇ_}	g
+5,2 Ok/〓〓{_}///////////{ｈ_}	h
+5,2 Ok/〓〓{_}///////////{い_}	i SHIFT+i KANA+e CAPS+i
+5,2 Ok/〓〓{_}///////////{ｊ_}	j
+5,2 Ok/〓〓{_}///////////{ｋ_}	k
+5,2 Ok/〓〓{_}///////////{ｌ_}	l
+5,2 Ok/〓〓{_}///////////{ｍ_}	m
+5,2 Ok/〓〓{_}///////////{ｎ_}	n
+5,2 Ok/〓〓{_}///////////{お_}	o SHIFT+o KANA+6 CAPS+o
+5,2 Ok/〓〓{_}///////////{ｐ_}	p
+5,2 Ok/〓〓{_}///////////{ｑ_}	q
+5,2 Ok/〓〓{_}///////////{ｒ_}	r
+5,2 Ok/〓〓{_}///////////{ｓ_}	s
+5,2 Ok/〓〓{_}///////////{ｔ_}	t
+5,2 Ok/〓〓{_}///////////{う_}	u SHIFT+u KANA+4 CAPS+u
+5,2 Ok/〓〓{_}///////////{ｖ_}	v
+5,2 Ok/〓〓{_}///////////{ｗ_}	w
+5,2 Ok/〓〓{_}///////////{ー_}	x SHIFT+x KANA+yen CAPS+x
+5,2 Ok/〓〓{_}///////////{ｙ_}	y
+5,2 Ok/〓〓{_}///////////{ｚ_}	z
+5,2 Ok/〓〓{_}///////////{_}	F5 SELECT RET DEL SHIFT+SELECT SHIFT+RET SHIFT+DEL CTRL+d CTRL+e CTRL+g CTRL+m CTRL+o CTRL+p CTRL+q CTRL+s CTRL+t CTRL+v CTRL+w CTRL+x CTRL+y CTRL+z CTRL+STOP CTRL+SELECT CTRL+RET CTRL+DEL GRAPH+F5 GRAPH+RET GRAPH+DEL SHIFT+CTRL+e SHIFT+CTRL+g SHIFT+CTRL+m SHIFT+CTRL+o SHIFT+CTRL+p SHIFT+CTRL+q SHIFT+CTRL+s SHIFT+CTRL+t SHIFT+CTRL+v SHIFT+CTRL+w SHIFT+CTRL+x SHIFT+CTRL+y SHIFT+CTRL+z SHIFT+CTRL+STOP SHIFT+CTRL+SELECT SHIFT+CTRL+RET SHIFT+CTRL+DEL SHIFT+GRAPH+RET SHIFT+GRAPH+DEL KANA+F5 KANA+SELECT KANA+RET KANA+DEL CAPS+F5 CAPS+SELECT CAPS+RET CAPS+DEL
+1,2 Ok/{_}///////////{かんじ_}	ESC LEFT RIGHT SHIFT+ESC CTRL+yen CTRL+[ CTRL+] CTRL+ESC CTRL+LEFT CTRL+RIGHT GRAPH+ESC GRAPH+LEFT GRAPH+RIGHT SHIFT+CTRL+[ SHIFT+CTRL+ESC KANA+ESC KANA+LEFT KANA+RIGHT CAPS+ESC CAPS+LEFT CAPS+RIGHT
+9,2 Ok/〓〓    {_}///////////{_}	TAB SHIFT+TAB CTRL+i CTRL+TAB GRAPH+TAB SHIFT+CTRL+i SHIFT+CTRL+TAB SHIFT+GRAPH+TAB KANA+TAB CAPS+TAB
+3,2 Ok/〓{_}///////////{_}	BS SHIFT+BS CTRL+h CTRL+BS GRAPH+BS SHIFT+CTRL+h SHIFT+CTRL+BS SHIFT+GRAPH+BS KANA+BS CAPS+BS
+1,2 Ok/{_}///////////[〓じ_]	SPACE DOWN SHIFT+DOWN CTRL+SPACE CTRL+DOWN GRAPH+SPACE GRAPH+DOWN SHIFT+CTRL+_ SHIFT+CTRL+DOWN SHIFT+GRAPH+DOWN KANA+SPACE KANA+DOWN CAPS+SPACE CAPS+DOWN
+1,1 Ok/〓〓///////////{_}	HOME CTRL+k CTRL+HOME GRAPH+HOME KANA+HOME CAPS+HOME
+5,2 Ok/〓〓▁///////////{_}	INS SHIFT+INS CTRL+r CTRL+INS GRAPH+INS SHIFT+CTRL+r SHIFT+CTRL+INS SHIFT+GRAPH+SPACE SHIFT+GRAPH+INS KANA+INS CAPS+INS
+5,2 Ok/〓〓{_}///////////{＊_}	n* SHIFT+: SHIFT+n* CTRL+n* GRAPH+n* KANA+n* CAPS+n*
+5,2 Ok/〓〓{_}///////////{＋_}	n+ SHIFT+; SHIFT+n+ CTRL+n+ GRAPH+n+ SHIFT+CTRL+; SHIFT+GRAPH+n+ KANA+n+ CAPS+n+
+1,2 Ok/{_}///////////[カンジ_]	F2 CTRL+F2 GRAPH+F2 KANA+F2 CAPS+F2
+1,2 Ok/{_}///////////[ｶﾝｼﾞ_]	F3 CTRL+F3 GRAPH+F3 KANA+F3 CAPS+F3
+5,2 Ok/〓〓{_}///////////{！_}	SHIFT+1 SHIFT+CTRL+0 SHIFT+CTRL+1
+5,2 Ok/〓〓{_}///////////{”_}	SHIFT+2 SHIFT+CTRL+2
+5,2 Ok/〓〓{_}///////////{＃_}	SHIFT+3 SHIFT+CTRL+3
+5,2 Ok/〓〓{_}///////////{＄_}	SHIFT+4 SHIFT+CTRL+4
+5,2 Ok/〓〓{_}///////////{％_}	SHIFT+5 SHIFT+CTRL+5
+5,2 Ok/〓〓{_}///////////{＆_}	SHIFT+6 SHIFT+CTRL+6
+5,2 Ok/〓〓{_}///////////{’_}	SHIFT+7 SHIFT+CTRL+7
+5,2 Ok/〓〓{_}///////////{）_}	SHIFT+9
+5,2 Ok/〓〓{_}///////////{＝_}	SHIFT+- SHIFT+CTRL+-
+5,2 Ok/〓〓{_}///////////{〜_}	SHIFT+^
+5,2 Ok/〓〓{_}///////////{｜_}	SHIFT+yen
+5,2 Ok/〓〓{_}///////////{｝_}	SHIFT+]
+5,2 Ok/〓〓{_}///////////{，_}	SHIFT+, SHIFT+CTRL+,
+5,2 Ok/〓〓{_}///////////{．_}	SHIFT+. SHIFT+CTRL+.
+5,2 Ok/〓〓{_}///////////{？_}	SHIFT+/ SHIFT+CTRL+/
+5,2 Ok/〓〓{_}///////////▁{__}	SHIFT+_
+5,2 Ok/〓〓{_}///////////{Ｂ_}	SHIFT+b CAPS+b
+5,2 Ok/〓〓{_}///////////{Ｃ_}	SHIFT+c CAPS+c
+5,2 Ok/〓〓{_}///////////{Ｄ_}	SHIFT+d CAPS+d
+5,2 Ok/〓〓{_}///////////{Ｆ_}	SHIFT+f CAPS+f
+5,2 Ok/〓〓{_}///////////{Ｇ_}	SHIFT+g CAPS+g
+5,2 Ok/〓〓{_}///////////{Ｈ_}	SHIFT+h CAPS+h
+5,2 Ok/〓〓{_}///////////{Ｊ_}	SHIFT+j CAPS+j
+5,2 Ok/〓〓{_}///////////{Ｋ_}	SHIFT+k CAPS+k
+5,2 Ok/〓〓{_}///////////{Ｌ_}	SHIFT+l CAPS+l
+5,2 Ok/〓〓{_}///////////{Ｍ_}	SHIFT+m CAPS+m
+5,2 Ok/〓〓{_}///////////{Ｎ_}	SHIFT+n CAPS+n
+5,2 Ok/〓〓{_}///////////{Ｐ_}	SHIFT+p CAPS+p
+5,2 Ok/〓〓{_}///////////{Ｑ_}	SHIFT+q CAPS+q
+5,2 Ok/〓〓{_}///////////{Ｒ_}	SHIFT+r CAPS+r
+5,2 Ok/〓〓{_}///////////{Ｓ_}	SHIFT+s CAPS+s
+5,2 Ok/〓〓{_}///////////{Ｔ_}	SHIFT+t CAPS+t
+5,2 Ok/〓〓{_}///////////{Ｖ_}	SHIFT+v CAPS+v
+5,2 Ok/〓〓{_}///////////{Ｗ_}	SHIFT+w CAPS+w
+5,2 Ok/〓〓{_}///////////{Ｙ_}	SHIFT+y CAPS+y
+5,2 Ok/〓〓{_}///////////{Ｚ_}	SHIFT+z CAPS+z
+13,1 Ok          {_}/〓〓ぃｓｔ．///////////{_}	SHIFT+F4 SHIFT+GRAPH+F4 SHIFT+GRAPH+ESC
+5,1 るｎ{_}////////////{_}	SHIFT+F5 SHIFT+CTRL+F4 SHIFT+CTRL+F5 SHIFT+GRAPH+F5
+1,1 {_}////////////{_}	SHIFT+HOME CTRL+l SHIFT+CTRL+k SHIFT+CTRL+l SHIFT+CTRL+SPACE SHIFT+CTRL+HOME SHIFT+GRAPH+HOME
+4,2 Ok/〓〓///////////{_}	SHIFT+LEFT SHIFT+CTRL+LEFT SHIFT+GRAPH+LEFT
+6,2 Ok/〓〓 {_}///////////{_}	SHIFT+RIGHT SHIFT+CTRL+yen SHIFT+CTRL+RIGHT SHIFT+GRAPH+RIGHT
+29,2 Ok/〓〓ｃｏｌｏｒ  １５，４，７{_}///////////{_}	SHIFT+F1
+5,2 Ok/〓〓{_}///////////{ぉあｄ”_}	SHIFT+F2 SHIFT+CTRL+F2 SHIFT+GRAPH+F2
+13,2 Ok/〓〓ｃｏｎｔ{_}///////////{_}	SHIFT+F3 SHIFT+CTRL+F3 SHIFT+GRAPH+F3
+1,2 Ok/〓〓///////////{_}	CTRL+b SHIFT+CTRL+b
+1,3 Ok/〓〓/{_}//////////{_}	CTRL+c SHIFT+CTRL+c SHIFT+CTRL+d
+32,12 Ok/〓〓//////////                               {_}/{_}	CTRL+f SHIFT+CTRL+f
+5,3 Ok/〓〓/    {_}//////////{_}	CTRL+j SHIFT+CTRL+j
+1,2 Ok/{_}///////////{_}	CTRL+u SHIFT+CTRL+u
+1,2 Ok/{_}///////////[かんじ_]	CTRL+F5
+5,2 Ok/〓〓{_}///////////color auto  goto  list  run	GRAPH+SELECT SHIFT+GRAPH+SELECT
+5,2 Ok/〓〓{_}///////////{_〓__}	SHIFT+CTRL+8 SHIFT+CTRL+9
+5,2 Ok/〓〓{_}///////////＊	SHIFT+CTRL+: SHIFT+CTRL+]
+5,2 Ok/〓〓{_}///////////{＊＋_}	SHIFT+CTRL+n* SHIFT+CTRL+n+
+5,2 Ok/〓〓{_}///////////{５６_}	SHIFT+CTRL+n5 SHIFT+CTRL+n6
+5,2 Ok/〓〓{_}///////////{＊・_}	SHIFT+GRAPH+n* SHIFT+GRAPH+n/
+5,2 Ok/〓〓{_}///////////{５７_}	SHIFT+GRAPH+n5 SHIFT+GRAPH+n7
+5,2 Ok/〓〓{_}///////////{わ_}	KANA+0
+5,2 Ok/〓〓{_}///////////{ぬ_}	KANA+1
+5,2 Ok/〓〓{_}///////////{ふ_}	KANA+2
+5,2 Ok/〓〓{_}///////////{や_}	KANA+7
+5,2 Ok/〓〓{_}///////////{ゆ_}	KANA+8
+5,2 Ok/〓〓{_}///////////{よ_}	KANA+9
+5,2 Ok/〓〓{_}///////////{ほ_}	KANA+-
+5,2 Ok/〓〓{_}///////////{へ_}	KANA+^
+5,2 Ok/〓〓{_}///////////{゛_}	KANA+@
+5,2 Ok/〓〓{_}///////////{゜_}	KANA+[
+5,2 Ok/〓〓{_}///////////{れ_}	KANA+;
+5,2 Ok/〓〓{_}///////////{け_}	KANA+:
+5,2 Ok/〓〓{_}///////////{む_}	KANA+]
+5,2 Ok/〓〓{_}///////////{ね_}	KANA+,
+5,2 Ok/〓〓{_}///////////{る_}	KANA+.
+5,2 Ok/〓〓{_}///////////{め_}	KANA+/
+5,2 Ok/〓〓{_}///////////{ろ_}	KANA+_
+5,2 Ok/〓〓{_}///////////{ち_}	KANA+a
+5,2 Ok/〓〓{_}///////////{こ_}	KANA+b
+5,2 Ok/〓〓{_}///////////{そ_}	KANA+c
+5,2 Ok/〓〓{_}///////////{し_}	KANA+d
+5,2 Ok/〓〓{_}///////////{は_}	KANA+f
+5,2 Ok/〓〓{_}///////////{き_}	KANA+g
+5,2 Ok/〓〓{_}///////////{く_}	KANA+h
+5,2 Ok/〓〓{_}///////////{に_}	KANA+i
+5,2 Ok/〓〓{_}///////////{ま_}	KANA+j
+5,2 Ok/〓〓{_}///////////{の_}	KANA+k
+5,2 Ok/〓〓{_}///////////{り_}	KANA+l
+5,2 Ok/〓〓{_}///////////{も_}	KANA+m
+5,2 Ok/〓〓{_}///////////{み_}	KANA+n
+5,2 Ok/〓〓{_}///////////{ら_}	KANA+o
+5,2 Ok/〓〓{_}///////////{せ_}	KANA+p
+5,2 Ok/〓〓{_}///////////{た_}	KANA+q
+5,2 Ok/〓〓{_}///////////{す_}	KANA+r
+5,2 Ok/〓〓{_}///////////{と_}	KANA+s
+5,2 Ok/〓〓{_}///////////{か_}	KANA+t
+5,2 Ok/〓〓{_}///////////{な_}	KANA+u
+5,2 Ok/〓〓{_}///////////{ひ_}	KANA+v
+5,2 Ok/〓〓{_}///////////{て_}	KANA+w
+5,2 Ok/〓〓{_}///////////{さ_}	KANA+x
+5,2 Ok/〓〓{_}///////////{ん_}	KANA+y
+5,2 Ok/〓〓{_}///////////{つ_}	KANA+z
+== second: 679 tests
+1,2 Ok/{_}///////////[〓じ_]	none _ F4 STOP SPACE DOWN F1 YES NO SHIFT+0 SHIFT+STOP SHIFT+DOWN SHIFT+YES SHIFT+NO CTRL+@ CTRL+_ CTRL+a CTRL+F4 CTRL+SPACE CTRL+DOWN CTRL+F1 CTRL+YES CTRL+NO GRAPH+0 GRAPH+1 GRAPH+2 GRAPH+3 GRAPH+4 GRAPH+5 GRAPH+6 GRAPH+7 GRAPH+8 GRAPH+9 GRAPH+- GRAPH+^ GRAPH+yen GRAPH+@ GRAPH+[ GRAPH+; GRAPH+: GRAPH+] GRAPH+, GRAPH+. GRAPH+/ GRAPH+_ GRAPH+a GRAPH+b GRAPH+c GRAPH+d GRAPH+e GRAPH+f GRAPH+g GRAPH+h GRAPH+i GRAPH+j GRAPH+k GRAPH+l GRAPH+m GRAPH+n GRAPH+o GRAPH+p GRAPH+q GRAPH+r GRAPH+s GRAPH+t GRAPH+u GRAPH+v GRAPH+w GRAPH+x GRAPH+y GRAPH+z GRAPH+F4 GRAPH+STOP GRAPH+SPACE GRAPH+DOWN GRAPH+F1 GRAPH+YES GRAPH+NO SHIFT+CTRL+@ SHIFT+CTRL+_ SHIFT+CTRL+a SHIFT+CTRL+DOWN SHIFT+CTRL+YES SHIFT+CTRL+NO SHIFT+GRAPH+0 SHIFT+GRAPH+1 SHIFT+GRAPH+2 SHIFT+GRAPH+3 SHIFT+GRAPH+4 SHIFT+GRAPH+5 SHIFT+GRAPH+6 SHIFT+GRAPH+7 SHIFT+GRAPH+8 SHIFT+GRAPH+9 SHIFT+GRAPH+- SHIFT+GRAPH+^ SHIFT+GRAPH+yen SHIFT+GRAPH+@ SHIFT+GRAPH+[ SHIFT+GRAPH+; SHIFT+GRAPH+: SHIFT+GRAPH+] SHIFT+GRAPH+, SHIFT+GRAPH+. SHIFT+GRAPH+/ SHIFT+GRAPH+_ SHIFT+GRAPH+a SHIFT+GRAPH+b SHIFT+GRAPH+c SHIFT+GRAPH+d SHIFT+GRAPH+e SHIFT+GRAPH+f SHIFT+GRAPH+g SHIFT+GRAPH+h SHIFT+GRAPH+i SHIFT+GRAPH+j SHIFT+GRAPH+k SHIFT+GRAPH+l SHIFT+GRAPH+m SHIFT+GRAPH+n SHIFT+GRAPH+o SHIFT+GRAPH+p SHIFT+GRAPH+q SHIFT+GRAPH+r SHIFT+GRAPH+s SHIFT+GRAPH+t SHIFT+GRAPH+u SHIFT+GRAPH+v SHIFT+GRAPH+w SHIFT+GRAPH+x SHIFT+GRAPH+y SHIFT+GRAPH+z SHIFT+GRAPH+STOP SHIFT+GRAPH+DOWN SHIFT+GRAPH+YES SHIFT+GRAPH+NO KANA+F4 KANA+STOP KANA+SPACE KANA+DOWN KANA+F1 KANA+YES KANA+NO CAPS+_ CAPS+F4 CAPS+STOP CAPS+SPACE CAPS+DOWN CAPS+F1 CAPS+YES CAPS+NO
+5,2 Ok/〓じ{_}///////////{０_}	0 n0 SHIFT+n0 CTRL+0 CTRL+n0 GRAPH+n0 SHIFT+CTRL+n0 SHIFT+GRAPH+n0 KANA+n0 CAPS+0 CAPS+n0
+5,2 Ok/〓じ{_}///////////{１_}	1 n1 SHIFT+n1 CTRL+1 CTRL+n1 GRAPH+n1 SHIFT+CTRL+n1 SHIFT+GRAPH+n1 KANA+n1 CAPS+1 CAPS+n1
+5,2 Ok/〓じ{_}///////////{２_}	2 n2 SHIFT+n2 CTRL+2 CTRL+n2 GRAPH+n2 SHIFT+CTRL+n2 SHIFT+GRAPH+n2 KANA+n2 CAPS+2 CAPS+n2
+5,2 Ok/〓じ{_}///////////{３_}	3 n3 SHIFT+n3 CTRL+3 CTRL+n3 GRAPH+n3 SHIFT+CTRL+n3 SHIFT+GRAPH+n3 KANA+n3 CAPS+3 CAPS+n3
+5,2 Ok/〓じ{_}///////////{４_}	4 n4 SHIFT+n4 CTRL+4 CTRL+n4 GRAPH+n4 SHIFT+CTRL+n4 SHIFT+GRAPH+n4 KANA+n4 CAPS+4 CAPS+n4
+5,2 Ok/〓じ{_}///////////{５_}	5 n5 SHIFT+n5 CTRL+5 CTRL+n5 GRAPH+n5 KANA+n5 CAPS+5 CAPS+n5
+5,2 Ok/〓じ{_}///////////{６_}	6 n6 SHIFT+n6 CTRL+6 CTRL+n6 GRAPH+n6 SHIFT+GRAPH+n6 KANA+n6 CAPS+6 CAPS+n6
+5,2 Ok/〓じ{_}///////////{７_}	7 n7 SHIFT+n7 CTRL+7 CTRL+n7 GRAPH+n7 SHIFT+CTRL+n7 KANA+n7 CAPS+7 CAPS+n7
+5,2 Ok/〓じ{_}///////////{８_}	8 n8 SHIFT+n8 CTRL+8 CTRL+n8 GRAPH+n8 SHIFT+CTRL+n8 SHIFT+GRAPH+n8 KANA+n8 CAPS+8 CAPS+n8
+5,2 Ok/〓じ{_}///////////{９_}	9 n9 SHIFT+n9 CTRL+9 CTRL+n9 GRAPH+n9 SHIFT+CTRL+n9 SHIFT+GRAPH+n9 KANA+n9 CAPS+9 CAPS+n9
+5,2 Ok/〓じ{_}///////////{−_}	- n- SHIFT+n- CTRL+- CTRL+n- GRAPH+n- SHIFT+CTRL+n- SHIFT+GRAPH+n- KANA+n- CAPS+- CAPS+n-
+5,2 Ok/〓じ{_}///////////{＾_}	^ CAPS+^
+5,2 Ok/〓じ{_}///////////{￥_}	yen CAPS+yen
+5,2 Ok/〓じ{_}///////////{＠_}	@ CAPS+@
+5,2 Ok/〓じ{_}///////////{_〓}	[ SHIFT+8 SHIFT+@ SHIFT+[ CAPS+[
+5,2 Ok/〓じ{_}///////////{；_}	; CTRL+; CAPS+;
+5,2 Ok/〓じ{_}///////////{：_}	: CTRL+: CAPS+:
+5,2 Ok/〓じ{_}///////////{」_}	] CAPS+]
+5,2 Ok/〓じ{_}///////////{、_}	, n, SHIFT+n, CTRL+, CTRL+n, GRAPH+n, SHIFT+CTRL+n, SHIFT+GRAPH+n, KANA+n, CAPS+, CAPS+n,
+5,2 Ok/〓じ{_}///////////{。_}	. n. SHIFT+n. CTRL+. CTRL+n. GRAPH+n. SHIFT+CTRL+n. SHIFT+GRAPH+n. KANA+n. CAPS+. CAPS+n.
+5,2 Ok/〓じ{_}///////////{・_}	/ n/ SHIFT+n/ CTRL+/ CTRL+n/ GRAPH+n/ SHIFT+CTRL+n/ KANA+n/ CAPS+/ CAPS+n/
+5,2 Ok/〓じ{_}///////////{あ_}	a SHIFT+a KANA+3 CAPS+a
+5,2 Ok/〓じ{_}///////////{ｂ_}	b
+5,2 Ok/〓じ{_}///////////{ｃ_}	c
+5,2 Ok/〓じ{_}///////////{ｄ_}	d
+5,2 Ok/〓じ{_}///////////{え_}	e SHIFT+e KANA+5 CAPS+e
+5,2 Ok/〓じ{_}///////////{ｆ_}	f
+5,2 Ok/〓じ{_}///////////{ｇ_}	g
+5,2 Ok/〓じ{_}///////////{ｈ_}	h
+5,2 Ok/〓じ{_}///////////{い_}	i SHIFT+i KANA+e CAPS+i
+5,2 Ok/〓じ{_}///////////{ｊ_}	j
+5,2 Ok/〓じ{_}///////////{ｋ_}	k
+5,2 Ok/〓じ{_}///////////{ｌ_}	l
+5,2 Ok/〓じ{_}///////////{ｍ_}	m
+5,2 Ok/〓じ{_}///////////{ｎ_}	n
+5,2 Ok/〓じ{_}///////////{お_}	o SHIFT+o KANA+6 CAPS+o
+5,2 Ok/〓じ{_}///////////{ｐ_}	p
+5,2 Ok/〓じ{_}///////////{ｑ_}	q
+5,2 Ok/〓じ{_}///////////{ｒ_}	r
+5,2 Ok/〓じ{_}///////////{ｓ_}	s
+5,2 Ok/〓じ{_}///////////{ｔ_}	t
+5,2 Ok/〓じ{_}///////////{う_}	u SHIFT+u KANA+4 CAPS+u
+5,2 Ok/〓じ{_}///////////{ｖ_}	v
+5,2 Ok/〓じ{_}///////////{ｗ_}	w
+5,2 Ok/〓じ{_}///////////{ー_}	x SHIFT+x KANA+yen CAPS+x
+5,2 Ok/〓じ{_}///////////{ｙ_}	y
+5,2 Ok/〓じ{_}///////////{ｚ_}	z
+5,2 Ok/〓じ{_}///////////{_}	F5 SELECT RET DEL SHIFT+SELECT SHIFT+RET SHIFT+DEL CTRL+d CTRL+e CTRL+g CTRL+m CTRL+o CTRL+p CTRL+q CTRL+s CTRL+t CTRL+v CTRL+w CTRL+x CTRL+y CTRL+z CTRL+STOP CTRL+SELECT CTRL+RET CTRL+DEL GRAPH+F5 GRAPH+RET GRAPH+DEL SHIFT+CTRL+e SHIFT+CTRL+g SHIFT+CTRL+m SHIFT+CTRL+o SHIFT+CTRL+p SHIFT+CTRL+q SHIFT+CTRL+s SHIFT+CTRL+t SHIFT+CTRL+v SHIFT+CTRL+w SHIFT+CTRL+x SHIFT+CTRL+y SHIFT+CTRL+z SHIFT+CTRL+STOP SHIFT+CTRL+SELECT SHIFT+CTRL+RET SHIFT+CTRL+DEL SHIFT+GRAPH+RET SHIFT+GRAPH+DEL KANA+F5 KANA+SELECT KANA+RET KANA+DEL CAPS+F5 CAPS+SELECT CAPS+RET CAPS+DEL
+1,2 Ok/{_}///////////{かんじ_}	ESC LEFT RIGHT SHIFT+ESC CTRL+yen CTRL+[ CTRL+] CTRL+ESC CTRL+LEFT CTRL+RIGHT GRAPH+ESC GRAPH+LEFT GRAPH+RIGHT SHIFT+CTRL+[ SHIFT+CTRL+ESC KANA+ESC KANA+LEFT KANA+RIGHT CAPS+ESC CAPS+LEFT CAPS+RIGHT
+9,2 Ok/〓じ    {_}///////////{_}	TAB SHIFT+TAB CTRL+i CTRL+TAB GRAPH+TAB SHIFT+CTRL+i SHIFT+CTRL+TAB SHIFT+GRAPH+TAB KANA+TAB CAPS+TAB
+3,2 Ok/〓{_}///////////{_}	BS SHIFT+BS CTRL+h CTRL+BS GRAPH+BS SHIFT+CTRL+h SHIFT+CTRL+BS SHIFT+GRAPH+BS KANA+BS CAPS+BS
+1,1 Ok/〓じ///////////{_}	HOME CTRL+k CTRL+HOME GRAPH+HOME KANA+HOME CAPS+HOME
+5,2 Ok/〓じ▁///////////{_}	INS SHIFT+INS CTRL+r CTRL+INS GRAPH+INS SHIFT+CTRL+r SHIFT+CTRL+INS KANA+INS CAPS+INS
+1,2 Ok/{_}///////////[〓〓_]	UP SHIFT+SPACE SHIFT+UP CTRL+^ CTRL+n CTRL+UP GRAPH+UP SHIFT+CTRL+^ SHIFT+CTRL+n SHIFT+CTRL+UP SHIFT+GRAPH+UP KANA+UP CAPS+UP
+5,2 Ok/〓じ{_}///////////{＊_}	n* SHIFT+: SHIFT+n* CTRL+n* GRAPH+n* KANA+n* CAPS+n*
+5,2 Ok/〓じ{_}///////////{＋_}	n+ SHIFT+; SHIFT+n+ CTRL+n+ GRAPH+n+ SHIFT+CTRL+; SHIFT+GRAPH+n+ KANA+n+ CAPS+n+
+1,2 Ok/{_}///////////[カンジ_]	F2 CTRL+F2 GRAPH+F2 KANA+F2 CAPS+F2
+1,2 Ok/{_}///////////[ｶﾝｼﾞ_]	F3 CTRL+F3 GRAPH+F3 KANA+F3 CAPS+F3
+5,2 Ok/〓じ{_}///////////{！_}	SHIFT+1 SHIFT+CTRL+0 SHIFT+CTRL+1
+5,2 Ok/〓じ{_}///////////{”_}	SHIFT+2 SHIFT+CTRL+2
+5,2 Ok/〓じ{_}///////////{＃_}	SHIFT+3 SHIFT+CTRL+3
+5,2 Ok/〓じ{_}///////////{＄_}	SHIFT+4 SHIFT+CTRL+4
+5,2 Ok/〓じ{_}///////////{％_}	SHIFT+5 SHIFT+CTRL+5
+5,2 Ok/〓じ{_}///////////{＆_}	SHIFT+6 SHIFT+CTRL+6
+5,2 Ok/〓じ{_}///////////{’_}	SHIFT+7 SHIFT+CTRL+7
+5,2 Ok/〓じ{_}///////////{）_}	SHIFT+9
+5,2 Ok/〓じ{_}///////////{＝_}	SHIFT+- SHIFT+CTRL+-
+5,2 Ok/〓じ{_}///////////{〜_}	SHIFT+^
+5,2 Ok/〓じ{_}///////////{｜_}	SHIFT+yen
+5,2 Ok/〓じ{_}///////////{｝_}	SHIFT+]
+5,2 Ok/〓じ{_}///////////{，_}	SHIFT+, SHIFT+CTRL+,
+5,2 Ok/〓じ{_}///////////{．_}	SHIFT+. SHIFT+CTRL+.
+5,2 Ok/〓じ{_}///////////{？_}	SHIFT+/ SHIFT+CTRL+/
+5,2 Ok/〓じ{_}///////////▁{__}	SHIFT+_
+5,2 Ok/〓じ{_}///////////{Ｂ_}	SHIFT+b CAPS+b
+5,2 Ok/〓じ{_}///////////{Ｃ_}	SHIFT+c CAPS+c
+5,2 Ok/〓じ{_}///////////{Ｄ_}	SHIFT+d CAPS+d
+5,2 Ok/〓じ{_}///////////{Ｆ_}	SHIFT+f CAPS+f
+5,2 Ok/〓じ{_}///////////{Ｇ_}	SHIFT+g CAPS+g
+5,2 Ok/〓じ{_}///////////{Ｈ_}	SHIFT+h CAPS+h
+5,2 Ok/〓じ{_}///////////{Ｊ_}	SHIFT+j CAPS+j
+5,2 Ok/〓じ{_}///////////{Ｋ_}	SHIFT+k CAPS+k
+5,2 Ok/〓じ{_}///////////{Ｌ_}	SHIFT+l CAPS+l
+5,2 Ok/〓じ{_}///////////{Ｍ_}	SHIFT+m CAPS+m
+5,2 Ok/〓じ{_}///////////{Ｎ_}	SHIFT+n CAPS+n
+5,2 Ok/〓じ{_}///////////{Ｐ_}	SHIFT+p CAPS+p
+5,2 Ok/〓じ{_}///////////{Ｑ_}	SHIFT+q CAPS+q
+5,2 Ok/〓じ{_}///////////{Ｒ_}	SHIFT+r CAPS+r
+5,2 Ok/〓じ{_}///////////{Ｓ_}	SHIFT+s CAPS+s
+5,2 Ok/〓じ{_}///////////{Ｔ_}	SHIFT+t CAPS+t
+5,2 Ok/〓じ{_}///////////{Ｖ_}	SHIFT+v CAPS+v
+5,2 Ok/〓じ{_}///////////{Ｗ_}	SHIFT+w CAPS+w
+5,2 Ok/〓じ{_}///////////{Ｙ_}	SHIFT+y CAPS+y
+5,2 Ok/〓じ{_}///////////{Ｚ_}	SHIFT+z CAPS+z
+13,1 Ok          {_}/〓じぃｓｔ．///////////{_}	SHIFT+F4 SHIFT+GRAPH+F4 SHIFT+GRAPH+ESC
+5,1 るｎ{_}////////////{_}	SHIFT+F5 SHIFT+CTRL+F4 SHIFT+CTRL+F5 SHIFT+GRAPH+F5
+1,1 {_}////////////{_}	SHIFT+HOME CTRL+l SHIFT+CTRL+k SHIFT+CTRL+l SHIFT+CTRL+SPACE SHIFT+CTRL+HOME SHIFT+GRAPH+HOME
+4,2 Ok/〓じ///////////{_}	SHIFT+LEFT SHIFT+CTRL+LEFT SHIFT+GRAPH+LEFT
+6,2 Ok/〓じ {_}///////////{_}	SHIFT+RIGHT SHIFT+CTRL+yen SHIFT+CTRL+RIGHT SHIFT+GRAPH+RIGHT
+29,2 Ok/〓じｃｏｌｏｒ  １５，４，７{_}///////////{_}	SHIFT+F1
+5,2 Ok/〓じ{_}///////////{ぉあｄ”_}	SHIFT+F2 SHIFT+CTRL+F2 SHIFT+GRAPH+F2
+13,2 Ok/〓じｃｏｎｔ{_}///////////{_}	SHIFT+F3 SHIFT+CTRL+F3 SHIFT+GRAPH+F3
+1,2 Ok/〓じ///////////{_}	CTRL+b SHIFT+CTRL+b
+1,3 Ok/〓じ/{_}//////////{_}	CTRL+c SHIFT+CTRL+c SHIFT+CTRL+d
+32,12 Ok/〓じ//////////                               {_}/{_}	CTRL+f SHIFT+CTRL+f
+5,3 Ok/〓じ/    {_}//////////{_}	CTRL+j SHIFT+CTRL+j
+1,2 Ok/{_}///////////{_}	CTRL+u SHIFT+CTRL+u
+1,2 Ok/{_}///////////[かんじ_]	CTRL+F5
+5,2 Ok/〓じ{_}///////////color auto  goto  list  run	GRAPH+SELECT SHIFT+GRAPH+SELECT
+5,2 Ok/〓じ{_}///////////{_〓__}	SHIFT+CTRL+8 SHIFT+CTRL+9
+5,2 Ok/〓じ{_}///////////＊	SHIFT+CTRL+: SHIFT+CTRL+]
+5,2 Ok/〓じ{_}///////////{＊＋_}	SHIFT+CTRL+n* SHIFT+CTRL+n+
+5,2 Ok/〓じ{_}///////////{５６_}	SHIFT+CTRL+n5 SHIFT+CTRL+n6
+5,2 Ok/〓〓▁///////////{_}	SHIFT+GRAPH+SPACE SHIFT+GRAPH+INS
+5,2 Ok/〓じ{_}///////////{＊・_}	SHIFT+GRAPH+n* SHIFT+GRAPH+n/
+5,2 Ok/〓じ{_}///////////{５７_}	SHIFT+GRAPH+n5 SHIFT+GRAPH+n7
+5,2 Ok/〓じ{_}///////////{わ_}	KANA+0
+5,2 Ok/〓じ{_}///////////{ぬ_}	KANA+1
+5,2 Ok/〓じ{_}///////////{ふ_}	KANA+2
+5,2 Ok/〓じ{_}///////////{や_}	KANA+7
+5,2 Ok/〓じ{_}///////////{ゆ_}	KANA+8
+5,2 Ok/〓じ{_}///////////{よ_}	KANA+9
+5,2 Ok/〓じ{_}///////////{ほ_}	KANA+-
+5,2 Ok/〓じ{_}///////////{へ_}	KANA+^
+5,2 Ok/〓じ{_}///////////{゛_}	KANA+@
+5,2 Ok/〓じ{_}///////////{゜_}	KANA+[
+5,2 Ok/〓じ{_}///////////{れ_}	KANA+;
+5,2 Ok/〓じ{_}///////////{け_}	KANA+:
+5,2 Ok/〓じ{_}///////////{む_}	KANA+]
+5,2 Ok/〓じ{_}///////////{ね_}	KANA+,
+5,2 Ok/〓じ{_}///////////{る_}	KANA+.
+5,2 Ok/〓じ{_}///////////{め_}	KANA+/
+5,2 Ok/〓じ{_}///////////{ろ_}	KANA+_
+5,2 Ok/〓じ{_}///////////{ち_}	KANA+a
+5,2 Ok/〓じ{_}///////////{こ_}	KANA+b
+5,2 Ok/〓じ{_}///////////{そ_}	KANA+c
+5,2 Ok/〓じ{_}///////////{し_}	KANA+d
+5,2 Ok/〓じ{_}///////////{は_}	KANA+f
+5,2 Ok/〓じ{_}///////////{き_}	KANA+g
+5,2 Ok/〓じ{_}///////////{く_}	KANA+h
+5,2 Ok/〓じ{_}///////////{に_}	KANA+i
+5,2 Ok/〓じ{_}///////////{ま_}	KANA+j
+5,2 Ok/〓じ{_}///////////{の_}	KANA+k
+5,2 Ok/〓じ{_}///////////{り_}	KANA+l
+5,2 Ok/〓じ{_}///////////{も_}	KANA+m
+5,2 Ok/〓じ{_}///////////{み_}	KANA+n
+5,2 Ok/〓じ{_}///////////{ら_}	KANA+o
+5,2 Ok/〓じ{_}///////////{せ_}	KANA+p
+5,2 Ok/〓じ{_}///////////{た_}	KANA+q
+5,2 Ok/〓じ{_}///////////{す_}	KANA+r
+5,2 Ok/〓じ{_}///////////{と_}	KANA+s
+5,2 Ok/〓じ{_}///////////{か_}	KANA+t
+5,2 Ok/〓じ{_}///////////{な_}	KANA+u
+5,2 Ok/〓じ{_}///////////{ひ_}	KANA+v
+5,2 Ok/〓じ{_}///////////{て_}	KANA+w
+5,2 Ok/〓じ{_}///////////{さ_}	KANA+x
+5,2 Ok/〓じ{_}///////////{ん_}	KANA+y
+5,2 Ok/〓じ{_}///////////{つ_}	KANA+z
+== sentence: 679 tests
+1,2 Ok/{_}///////////[〓は]{〓〓です_}	none _ F4 STOP UP F1 YES NO SHIFT+0 SHIFT+STOP SHIFT+SPACE SHIFT+UP SHIFT+YES SHIFT+NO CTRL+^ CTRL+@ CTRL+_ CTRL+a CTRL+n CTRL+F4 CTRL+UP CTRL+F1 CTRL+YES CTRL+NO GRAPH+0 GRAPH+1 GRAPH+2 GRAPH+3 GRAPH+4 GRAPH+5 GRAPH+6 GRAPH+7 GRAPH+8 GRAPH+9 GRAPH+- GRAPH+^ GRAPH+yen GRAPH+@ GRAPH+[ GRAPH+; GRAPH+: GRAPH+] GRAPH+, GRAPH+. GRAPH+/ GRAPH+_ GRAPH+a GRAPH+b GRAPH+c GRAPH+d GRAPH+e GRAPH+f GRAPH+g GRAPH+h GRAPH+i GRAPH+j GRAPH+k GRAPH+l GRAPH+m GRAPH+n GRAPH+o GRAPH+p GRAPH+q GRAPH+r GRAPH+s GRAPH+t GRAPH+u GRAPH+v GRAPH+w GRAPH+x GRAPH+y GRAPH+z GRAPH+F4 GRAPH+STOP GRAPH+UP GRAPH+F1 GRAPH+YES GRAPH+NO SHIFT+CTRL+^ SHIFT+CTRL+@ SHIFT+CTRL+a SHIFT+CTRL+n SHIFT+CTRL+UP SHIFT+CTRL+YES SHIFT+CTRL+NO SHIFT+GRAPH+0 SHIFT+GRAPH+1 SHIFT+GRAPH+2 SHIFT+GRAPH+3 SHIFT+GRAPH+4 SHIFT+GRAPH+5 SHIFT+GRAPH+6 SHIFT+GRAPH+7 SHIFT+GRAPH+8 SHIFT+GRAPH+9 SHIFT+GRAPH+- SHIFT+GRAPH+^ SHIFT+GRAPH+yen SHIFT+GRAPH+@ SHIFT+GRAPH+[ SHIFT+GRAPH+; SHIFT+GRAPH+: SHIFT+GRAPH+] SHIFT+GRAPH+, SHIFT+GRAPH+. SHIFT+GRAPH+/ SHIFT+GRAPH+_ SHIFT+GRAPH+a SHIFT+GRAPH+b SHIFT+GRAPH+c SHIFT+GRAPH+d SHIFT+GRAPH+e SHIFT+GRAPH+f SHIFT+GRAPH+g SHIFT+GRAPH+h SHIFT+GRAPH+i SHIFT+GRAPH+j SHIFT+GRAPH+k SHIFT+GRAPH+l SHIFT+GRAPH+m SHIFT+GRAPH+n SHIFT+GRAPH+o SHIFT+GRAPH+p SHIFT+GRAPH+q SHIFT+GRAPH+r SHIFT+GRAPH+s SHIFT+GRAPH+t SHIFT+GRAPH+u SHIFT+GRAPH+v SHIFT+GRAPH+w SHIFT+GRAPH+x SHIFT+GRAPH+y SHIFT+GRAPH+z SHIFT+GRAPH+STOP SHIFT+GRAPH+UP SHIFT+GRAPH+YES SHIFT+GRAPH+NO KANA+F4 KANA+STOP KANA+UP KANA+F1 KANA+YES KANA+NO CAPS+_ CAPS+F4 CAPS+STOP CAPS+UP CAPS+F1 CAPS+YES CAPS+NO
+13,2 Ok/〓は〓〓です{_}///////////{０_}	0 n0 SHIFT+n0 CTRL+0 CTRL+n0 GRAPH+n0 SHIFT+CTRL+n0 SHIFT+GRAPH+n0 KANA+n0 CAPS+0 CAPS+n0
+13,2 Ok/〓は〓〓です{_}///////////{１_}	1 n1 SHIFT+n1 CTRL+1 CTRL+n1 GRAPH+n1 SHIFT+CTRL+n1 SHIFT+GRAPH+n1 KANA+n1 CAPS+1 CAPS+n1
+13,2 Ok/〓は〓〓です{_}///////////{２_}	2 n2 SHIFT+n2 CTRL+2 CTRL+n2 GRAPH+n2 SHIFT+CTRL+n2 SHIFT+GRAPH+n2 KANA+n2 CAPS+2 CAPS+n2
+13,2 Ok/〓は〓〓です{_}///////////{３_}	3 n3 SHIFT+n3 CTRL+3 CTRL+n3 GRAPH+n3 SHIFT+CTRL+n3 SHIFT+GRAPH+n3 KANA+n3 CAPS+3 CAPS+n3
+13,2 Ok/〓は〓〓です{_}///////////{４_}	4 n4 SHIFT+n4 CTRL+4 CTRL+n4 GRAPH+n4 SHIFT+CTRL+n4 SHIFT+GRAPH+n4 KANA+n4 CAPS+4 CAPS+n4
+13,2 Ok/〓は〓〓です{_}///////////{５_}	5 n5 SHIFT+n5 CTRL+5 CTRL+n5 GRAPH+n5 KANA+n5 CAPS+5 CAPS+n5
+13,2 Ok/〓は〓〓です{_}///////////{６_}	6 n6 SHIFT+n6 CTRL+6 CTRL+n6 GRAPH+n6 SHIFT+GRAPH+n6 KANA+n6 CAPS+6 CAPS+n6
+13,2 Ok/〓は〓〓です{_}///////////{７_}	7 n7 SHIFT+n7 CTRL+7 CTRL+n7 GRAPH+n7 SHIFT+CTRL+n7 KANA+n7 CAPS+7 CAPS+n7
+13,2 Ok/〓は〓〓です{_}///////////{８_}	8 n8 SHIFT+n8 CTRL+8 CTRL+n8 GRAPH+n8 SHIFT+CTRL+n8 SHIFT+GRAPH+n8 KANA+n8 CAPS+8 CAPS+n8
+13,2 Ok/〓は〓〓です{_}///////////{９_}	9 n9 SHIFT+n9 CTRL+9 CTRL+n9 GRAPH+n9 SHIFT+CTRL+n9 SHIFT+GRAPH+n9 KANA+n9 CAPS+9 CAPS+n9
+13,2 Ok/〓は〓〓です{_}///////////{−_}	- n- SHIFT+n- CTRL+- CTRL+n- GRAPH+n- SHIFT+CTRL+n- SHIFT+GRAPH+n- KANA+n- CAPS+- CAPS+n-
+13,2 Ok/〓は〓〓です{_}///////////{＾_}	^ CAPS+^
+13,2 Ok/〓は〓〓です{_}///////////{￥_}	yen CAPS+yen
+13,2 Ok/〓は〓〓です{_}///////////{＠_}	@ CAPS+@
+13,2 Ok/〓は〓〓です{_}///////////{_〓}	[ SHIFT+8 SHIFT+@ SHIFT+[ CAPS+[
+13,2 Ok/〓は〓〓です{_}///////////{；_}	; CTRL+; CAPS+;
+13,2 Ok/〓は〓〓です{_}///////////{：_}	: CTRL+: CAPS+:
+13,2 Ok/〓は〓〓です{_}///////////{」_}	] CAPS+]
+13,2 Ok/〓は〓〓です{_}///////////{、_}	, n, SHIFT+n, CTRL+, CTRL+n, GRAPH+n, SHIFT+CTRL+n, SHIFT+GRAPH+n, KANA+n, CAPS+, CAPS+n,
+13,2 Ok/〓は〓〓です{_}///////////{。_}	. n. SHIFT+n. CTRL+. CTRL+n. GRAPH+n. SHIFT+CTRL+n. SHIFT+GRAPH+n. KANA+n. CAPS+. CAPS+n.
+13,2 Ok/〓は〓〓です{_}///////////{・_}	/ n/ SHIFT+n/ CTRL+/ CTRL+n/ GRAPH+n/ SHIFT+CTRL+n/ KANA+n/ CAPS+/ CAPS+n/
+13,2 Ok/〓は〓〓です{_}///////////{あ_}	a SHIFT+a KANA+3 CAPS+a
+13,2 Ok/〓は〓〓です{_}///////////{ｂ_}	b
+13,2 Ok/〓は〓〓です{_}///////////{ｃ_}	c
+13,2 Ok/〓は〓〓です{_}///////////{ｄ_}	d
+13,2 Ok/〓は〓〓です{_}///////////{え_}	e SHIFT+e KANA+5 CAPS+e
+13,2 Ok/〓は〓〓です{_}///////////{ｆ_}	f
+13,2 Ok/〓は〓〓です{_}///////////{ｇ_}	g
+13,2 Ok/〓は〓〓です{_}///////////{ｈ_}	h
+13,2 Ok/〓は〓〓です{_}///////////{い_}	i SHIFT+i KANA+e CAPS+i
+13,2 Ok/〓は〓〓です{_}///////////{ｊ_}	j
+13,2 Ok/〓は〓〓です{_}///////////{ｋ_}	k
+13,2 Ok/〓は〓〓です{_}///////////{ｌ_}	l
+13,2 Ok/〓は〓〓です{_}///////////{ｍ_}	m
+13,2 Ok/〓は〓〓です{_}///////////{ｎ_}	n
+13,2 Ok/〓は〓〓です{_}///////////{お_}	o SHIFT+o KANA+6 CAPS+o
+13,2 Ok/〓は〓〓です{_}///////////{ｐ_}	p
+13,2 Ok/〓は〓〓です{_}///////////{ｑ_}	q
+13,2 Ok/〓は〓〓です{_}///////////{ｒ_}	r
+13,2 Ok/〓は〓〓です{_}///////////{ｓ_}	s
+13,2 Ok/〓は〓〓です{_}///////////{ｔ_}	t
+13,2 Ok/〓は〓〓です{_}///////////{う_}	u SHIFT+u KANA+4 CAPS+u
+13,2 Ok/〓は〓〓です{_}///////////{ｖ_}	v
+13,2 Ok/〓は〓〓です{_}///////////{ｗ_}	w
+13,2 Ok/〓は〓〓です{_}///////////{ー_}	x SHIFT+x KANA+yen CAPS+x
+13,2 Ok/〓は〓〓です{_}///////////{ｙ_}	y
+13,2 Ok/〓は〓〓です{_}///////////{ｚ_}	z
+13,2 Ok/〓は〓〓です{_}///////////{_}	F5 SELECT DEL SHIFT+SELECT SHIFT+DEL CTRL+d CTRL+e CTRL+g CTRL+o CTRL+p CTRL+q CTRL+s CTRL+t CTRL+v CTRL+w CTRL+x CTRL+y CTRL+z CTRL+STOP CTRL+SELECT CTRL+DEL GRAPH+F5 GRAPH+DEL SHIFT+CTRL+e SHIFT+CTRL+g SHIFT+CTRL+o SHIFT+CTRL+p SHIFT+CTRL+q SHIFT+CTRL+s SHIFT+CTRL+t SHIFT+CTRL+v SHIFT+CTRL+w SHIFT+CTRL+x SHIFT+CTRL+y SHIFT+CTRL+z SHIFT+CTRL+STOP SHIFT+CTRL+SELECT SHIFT+CTRL+DEL SHIFT+GRAPH+DEL KANA+F5 KANA+SELECT KANA+DEL CAPS+F5 CAPS+SELECT CAPS+DEL
+1,2 Ok/{_}///////////{わたしはがくせいです_}	ESC LEFT RIGHT SHIFT+ESC CTRL+yen CTRL+[ CTRL+] CTRL+ESC CTRL+LEFT CTRL+RIGHT GRAPH+ESC GRAPH+LEFT GRAPH+RIGHT SHIFT+CTRL+[ SHIFT+CTRL+ESC KANA+ESC KANA+LEFT KANA+RIGHT CAPS+ESC CAPS+LEFT CAPS+RIGHT
+17,2 Ok/〓は〓〓です    {_}///////////{_}	TAB SHIFT+TAB CTRL+i CTRL+TAB GRAPH+TAB SHIFT+CTRL+i SHIFT+CTRL+TAB SHIFT+GRAPH+TAB KANA+TAB CAPS+TAB
+11,2 Ok/〓は〓〓で{_}///////////{_}	BS SHIFT+BS CTRL+h CTRL+BS GRAPH+BS SHIFT+CTRL+h SHIFT+CTRL+BS SHIFT+GRAPH+BS KANA+BS CAPS+BS
+5,2 Ok/〓は{_}///////////[〓〓です_]	RET SHIFT+RET CTRL+m CTRL+RET GRAPH+RET SHIFT+CTRL+m SHIFT+CTRL+RET SHIFT+GRAPH+RET KANA+RET CAPS+RET
+1,2 Ok/{_}///////////[〓しは]{〓〓です_}	SPACE CTRL+SPACE GRAPH+SPACE KANA+SPACE CAPS+SPACE
+1,1 Ok/〓は〓〓です///////////{_}	HOME CTRL+k CTRL+HOME GRAPH+HOME KANA+HOME CAPS+HOME
+13,2 Ok/〓は〓〓です▁///////////{_}	INS SHIFT+INS CTRL+r CTRL+INS GRAPH+INS SHIFT+CTRL+r SHIFT+CTRL+INS SHIFT+GRAPH+SPACE SHIFT+GRAPH+INS KANA+INS CAPS+INS
+1,2 Ok/{_}///////////[〓]{〓〓〓です_}	DOWN SHIFT+DOWN CTRL+DOWN GRAPH+DOWN SHIFT+CTRL+_ SHIFT+CTRL+DOWN SHIFT+GRAPH+DOWN KANA+DOWN CAPS+DOWN
+13,2 Ok/〓は〓〓です{_}///////////{＊_}	n* SHIFT+: SHIFT+n* CTRL+n* GRAPH+n* KANA+n* CAPS+n*
+13,2 Ok/〓は〓〓です{_}///////////{＋_}	n+ SHIFT+; SHIFT+n+ CTRL+n+ GRAPH+n+ SHIFT+CTRL+; SHIFT+GRAPH+n+ KANA+n+ CAPS+n+
+1,2 Ok/{_}///////////[ワタシハ]{〓〓です_}	F2 CTRL+F2 GRAPH+F2 KANA+F2 CAPS+F2
+1,2 Ok/{_}///////////[ﾜﾀｼﾊｶﾞｸｾｲﾃﾞｽ_]	F3 CTRL+F3 GRAPH+F3 KANA+F3 CAPS+F3
+13,2 Ok/〓は〓〓です{_}///////////{！_}	SHIFT+1 SHIFT+CTRL+0 SHIFT+CTRL+1
+13,2 Ok/〓は〓〓です{_}///////////{”_}	SHIFT+2 SHIFT+CTRL+2
+13,2 Ok/〓は〓〓です{_}///////////{＃_}	SHIFT+3 SHIFT+CTRL+3
+13,2 Ok/〓は〓〓です{_}///////////{＄_}	SHIFT+4 SHIFT+CTRL+4
+13,2 Ok/〓は〓〓です{_}///////////{％_}	SHIFT+5 SHIFT+CTRL+5
+13,2 Ok/〓は〓〓です{_}///////////{＆_}	SHIFT+6 SHIFT+CTRL+6
+13,2 Ok/〓は〓〓です{_}///////////{’_}	SHIFT+7 SHIFT+CTRL+7
+13,2 Ok/〓は〓〓です{_}///////////{）_}	SHIFT+9
+13,2 Ok/〓は〓〓です{_}///////////{＝_}	SHIFT+- SHIFT+CTRL+-
+13,2 Ok/〓は〓〓です{_}///////////{〜_}	SHIFT+^
+13,2 Ok/〓は〓〓です{_}///////////{｜_}	SHIFT+yen
+13,2 Ok/〓は〓〓です{_}///////////{｝_}	SHIFT+]
+13,2 Ok/〓は〓〓です{_}///////////{，_}	SHIFT+, SHIFT+CTRL+,
+13,2 Ok/〓は〓〓です{_}///////////{．_}	SHIFT+. SHIFT+CTRL+.
+13,2 Ok/〓は〓〓です{_}///////////{？_}	SHIFT+/ SHIFT+CTRL+/
+13,2 Ok/〓は〓〓です{_}///////////▁{__}	SHIFT+_
+13,2 Ok/〓は〓〓です{_}///////////{Ｂ_}	SHIFT+b CAPS+b
+13,2 Ok/〓は〓〓です{_}///////////{Ｃ_}	SHIFT+c CAPS+c
+13,2 Ok/〓は〓〓です{_}///////////{Ｄ_}	SHIFT+d CAPS+d
+13,2 Ok/〓は〓〓です{_}///////////{Ｆ_}	SHIFT+f CAPS+f
+13,2 Ok/〓は〓〓です{_}///////////{Ｇ_}	SHIFT+g CAPS+g
+13,2 Ok/〓は〓〓です{_}///////////{Ｈ_}	SHIFT+h CAPS+h
+13,2 Ok/〓は〓〓です{_}///////////{Ｊ_}	SHIFT+j CAPS+j
+13,2 Ok/〓は〓〓です{_}///////////{Ｋ_}	SHIFT+k CAPS+k
+13,2 Ok/〓は〓〓です{_}///////////{Ｌ_}	SHIFT+l CAPS+l
+13,2 Ok/〓は〓〓です{_}///////////{Ｍ_}	SHIFT+m CAPS+m
+13,2 Ok/〓は〓〓です{_}///////////{Ｎ_}	SHIFT+n CAPS+n
+13,2 Ok/〓は〓〓です{_}///////////{Ｐ_}	SHIFT+p CAPS+p
+13,2 Ok/〓は〓〓です{_}///////////{Ｑ_}	SHIFT+q CAPS+q
+13,2 Ok/〓は〓〓です{_}///////////{Ｒ_}	SHIFT+r CAPS+r
+13,2 Ok/〓は〓〓です{_}///////////{Ｓ_}	SHIFT+s CAPS+s
+13,2 Ok/〓は〓〓です{_}///////////{Ｔ_}	SHIFT+t CAPS+t
+13,2 Ok/〓は〓〓です{_}///////////{Ｖ_}	SHIFT+v CAPS+v
+13,2 Ok/〓は〓〓です{_}///////////{Ｗ_}	SHIFT+w CAPS+w
+13,2 Ok/〓は〓〓です{_}///////////{Ｙ_}	SHIFT+y CAPS+y
+13,2 Ok/〓は〓〓です{_}///////////{Ｚ_}	SHIFT+z CAPS+z
+21,1 Ok                  {_}/〓は〓〓ですぃｓｔ．///////////{_}	SHIFT+F4 SHIFT+GRAPH+F4 SHIFT+GRAPH+ESC
+5,1 るｎ{_}////////////{_}	SHIFT+F5 SHIFT+CTRL+F4 SHIFT+CTRL+F5 SHIFT+GRAPH+F5
+1,1 {_}////////////{_}	SHIFT+HOME CTRL+l SHIFT+CTRL+k SHIFT+CTRL+l SHIFT+CTRL+SPACE SHIFT+CTRL+HOME SHIFT+GRAPH+HOME
+12,2 Ok/〓は〓〓です///////////{_}	SHIFT+LEFT SHIFT+CTRL+LEFT SHIFT+GRAPH+LEFT
+14,2 Ok/〓は〓〓です {_}///////////{_}	SHIFT+RIGHT SHIFT+CTRL+yen SHIFT+CTRL+RIGHT SHIFT+GRAPH+RIGHT
+5,3 Ok/〓は〓〓ですｃｏｌｏｒ  １５，４/，７{_}//////////{_}	SHIFT+F1
+13,2 Ok/〓は〓〓です{_}///////////{ぉあｄ”_}	SHIFT+F2 SHIFT+CTRL+F2 SHIFT+GRAPH+F2
+21,2 Ok/〓は〓〓ですｃｏｎｔ{_}///////////{_}	SHIFT+F3 SHIFT+CTRL+F3 SHIFT+GRAPH+F3
+1,2 Ok/〓は〓〓です///////////{_}	CTRL+b SHIFT+CTRL+b
+1,3 Ok/〓は〓〓です/{_}//////////{_}	CTRL+c SHIFT+CTRL+c SHIFT+CTRL+d
+32,12 Ok/〓は〓〓です//////////                               {_}/{_}	CTRL+f SHIFT+CTRL+f
+13,3 Ok/〓は〓〓です/            {_}//////////{_}	CTRL+j SHIFT+CTRL+j
+1,2 Ok/{_}///////////{_}	CTRL+u SHIFT+CTRL+u
+1,2 Ok/{_}///////////[わたしは]{〓〓です_}	CTRL+F5
+13,2 Ok/〓は〓〓です{_}///////////color auto  goto  list  run	GRAPH+SELECT SHIFT+GRAPH+SELECT
+13,2 Ok/〓は〓〓です{_}///////////{_〓__}	SHIFT+CTRL+8 SHIFT+CTRL+9
+13,2 Ok/〓は〓〓です{_}///////////＊	SHIFT+CTRL+: SHIFT+CTRL+]
+13,2 Ok/〓は〓〓です{_}///////////{＊＋_}	SHIFT+CTRL+n* SHIFT+CTRL+n+
+13,2 Ok/〓は〓〓です{_}///////////{５６_}	SHIFT+CTRL+n5 SHIFT+CTRL+n6
+13,2 Ok/〓は〓〓です{_}///////////{＊・_}	SHIFT+GRAPH+n* SHIFT+GRAPH+n/
+13,2 Ok/〓は〓〓です{_}///////////{５７_}	SHIFT+GRAPH+n5 SHIFT+GRAPH+n7
+13,2 Ok/〓は〓〓です{_}///////////{わ_}	KANA+0
+13,2 Ok/〓は〓〓です{_}///////////{ぬ_}	KANA+1
+13,2 Ok/〓は〓〓です{_}///////////{ふ_}	KANA+2
+13,2 Ok/〓は〓〓です{_}///////////{や_}	KANA+7
+13,2 Ok/〓は〓〓です{_}///////////{ゆ_}	KANA+8
+13,2 Ok/〓は〓〓です{_}///////////{よ_}	KANA+9
+13,2 Ok/〓は〓〓です{_}///////////{ほ_}	KANA+-
+13,2 Ok/〓は〓〓です{_}///////////{へ_}	KANA+^
+13,2 Ok/〓は〓〓です{_}///////////{゛_}	KANA+@
+13,2 Ok/〓は〓〓です{_}///////////{゜_}	KANA+[
+13,2 Ok/〓は〓〓です{_}///////////{れ_}	KANA+;
+13,2 Ok/〓は〓〓です{_}///////////{け_}	KANA+:
+13,2 Ok/〓は〓〓です{_}///////////{む_}	KANA+]
+13,2 Ok/〓は〓〓です{_}///////////{ね_}	KANA+,
+13,2 Ok/〓は〓〓です{_}///////////{る_}	KANA+.
+13,2 Ok/〓は〓〓です{_}///////////{め_}	KANA+/
+13,2 Ok/〓は〓〓です{_}///////////{ろ_}	KANA+_
+13,2 Ok/〓は〓〓です{_}///////////{ち_}	KANA+a
+13,2 Ok/〓は〓〓です{_}///////////{こ_}	KANA+b
+13,2 Ok/〓は〓〓です{_}///////////{そ_}	KANA+c
+13,2 Ok/〓は〓〓です{_}///////////{し_}	KANA+d
+13,2 Ok/〓は〓〓です{_}///////////{は_}	KANA+f
+13,2 Ok/〓は〓〓です{_}///////////{き_}	KANA+g
+13,2 Ok/〓は〓〓です{_}///////////{く_}	KANA+h
+13,2 Ok/〓は〓〓です{_}///////////{に_}	KANA+i
+13,2 Ok/〓は〓〓です{_}///////////{ま_}	KANA+j
+13,2 Ok/〓は〓〓です{_}///////////{の_}	KANA+k
+13,2 Ok/〓は〓〓です{_}///////////{り_}	KANA+l
+13,2 Ok/〓は〓〓です{_}///////////{も_}	KANA+m
+13,2 Ok/〓は〓〓です{_}///////////{み_}	KANA+n
+13,2 Ok/〓は〓〓です{_}///////////{ら_}	KANA+o
+13,2 Ok/〓は〓〓です{_}///////////{せ_}	KANA+p
+13,2 Ok/〓は〓〓です{_}///////////{た_}	KANA+q
+13,2 Ok/〓は〓〓です{_}///////////{す_}	KANA+r
+13,2 Ok/〓は〓〓です{_}///////////{と_}	KANA+s
+13,2 Ok/〓は〓〓です{_}///////////{か_}	KANA+t
+13,2 Ok/〓は〓〓です{_}///////////{な_}	KANA+u
+13,2 Ok/〓は〓〓です{_}///////////{ひ_}	KANA+v
+13,2 Ok/〓は〓〓です{_}///////////{て_}	KANA+w
+13,2 Ok/〓は〓〓です{_}///////////{さ_}	KANA+x
+13,2 Ok/〓は〓〓です{_}///////////{ん_}	KANA+y
+13,2 Ok/〓は〓〓です{_}///////////{つ_}	KANA+z
+== katakana: 679 tests
+1,2 Ok/{_}///////////[テレビ_]	none _ F4 STOP SPACE UP DOWN F1 F2 YES NO SHIFT+0 SHIFT+STOP SHIFT+SPACE SHIFT+UP SHIFT+DOWN SHIFT+YES SHIFT+NO CTRL+^ CTRL+@ CTRL+_ CTRL+a CTRL+n CTRL+F4 CTRL+SPACE CTRL+UP CTRL+DOWN CTRL+F1 CTRL+F2 CTRL+YES CTRL+NO GRAPH+0 GRAPH+1 GRAPH+2 GRAPH+3 GRAPH+4 GRAPH+5 GRAPH+6 GRAPH+7 GRAPH+8 GRAPH+9 GRAPH+- GRAPH+^ GRAPH+yen GRAPH+@ GRAPH+[ GRAPH+; GRAPH+: GRAPH+] GRAPH+, GRAPH+. GRAPH+/ GRAPH+_ GRAPH+a GRAPH+b GRAPH+c GRAPH+d GRAPH+e GRAPH+f GRAPH+g GRAPH+h GRAPH+i GRAPH+j GRAPH+k GRAPH+l GRAPH+m GRAPH+n GRAPH+o GRAPH+p GRAPH+q GRAPH+r GRAPH+s GRAPH+t GRAPH+u GRAPH+v GRAPH+w GRAPH+x GRAPH+y GRAPH+z GRAPH+F4 GRAPH+STOP GRAPH+SPACE GRAPH+UP GRAPH+DOWN GRAPH+F1 GRAPH+F2 GRAPH+YES GRAPH+NO SHIFT+CTRL+^ SHIFT+CTRL+@ SHIFT+CTRL+_ SHIFT+CTRL+a SHIFT+CTRL+n SHIFT+CTRL+UP SHIFT+CTRL+DOWN SHIFT+CTRL+YES SHIFT+CTRL+NO SHIFT+GRAPH+0 SHIFT+GRAPH+1 SHIFT+GRAPH+2 SHIFT+GRAPH+3 SHIFT+GRAPH+4 SHIFT+GRAPH+5 SHIFT+GRAPH+6 SHIFT+GRAPH+7 SHIFT+GRAPH+8 SHIFT+GRAPH+9 SHIFT+GRAPH+- SHIFT+GRAPH+^ SHIFT+GRAPH+yen SHIFT+GRAPH+@ SHIFT+GRAPH+[ SHIFT+GRAPH+; SHIFT+GRAPH+: SHIFT+GRAPH+] SHIFT+GRAPH+, SHIFT+GRAPH+. SHIFT+GRAPH+/ SHIFT+GRAPH+_ SHIFT+GRAPH+a SHIFT+GRAPH+b SHIFT+GRAPH+c SHIFT+GRAPH+d SHIFT+GRAPH+e SHIFT+GRAPH+f SHIFT+GRAPH+g SHIFT+GRAPH+h SHIFT+GRAPH+i SHIFT+GRAPH+j SHIFT+GRAPH+k SHIFT+GRAPH+l SHIFT+GRAPH+m SHIFT+GRAPH+n SHIFT+GRAPH+o SHIFT+GRAPH+p SHIFT+GRAPH+q SHIFT+GRAPH+r SHIFT+GRAPH+s SHIFT+GRAPH+t SHIFT+GRAPH+u SHIFT+GRAPH+v SHIFT+GRAPH+w SHIFT+GRAPH+x SHIFT+GRAPH+y SHIFT+GRAPH+z SHIFT+GRAPH+STOP SHIFT+GRAPH+UP SHIFT+GRAPH+DOWN SHIFT+GRAPH+YES SHIFT+GRAPH+NO KANA+F4 KANA+STOP KANA+SPACE KANA+UP KANA+DOWN KANA+F1 KANA+F2 KANA+YES KANA+NO CAPS+_ CAPS+F4 CAPS+STOP CAPS+SPACE CAPS+UP CAPS+DOWN CAPS+F1 CAPS+F2 CAPS+YES CAPS+NO
+7,2 Ok/テレビ{_}///////////{０_}	0 n0 SHIFT+n0 CTRL+0 CTRL+n0 GRAPH+n0 SHIFT+CTRL+n0 SHIFT+GRAPH+n0 KANA+n0 CAPS+0 CAPS+n0
+7,2 Ok/テレビ{_}///////////{１_}	1 n1 SHIFT+n1 CTRL+1 CTRL+n1 GRAPH+n1 SHIFT+CTRL+n1 SHIFT+GRAPH+n1 KANA+n1 CAPS+1 CAPS+n1
+7,2 Ok/テレビ{_}///////////{２_}	2 n2 SHIFT+n2 CTRL+2 CTRL+n2 GRAPH+n2 SHIFT+CTRL+n2 SHIFT+GRAPH+n2 KANA+n2 CAPS+2 CAPS+n2
+7,2 Ok/テレビ{_}///////////{３_}	3 n3 SHIFT+n3 CTRL+3 CTRL+n3 GRAPH+n3 SHIFT+CTRL+n3 SHIFT+GRAPH+n3 KANA+n3 CAPS+3 CAPS+n3
+7,2 Ok/テレビ{_}///////////{４_}	4 n4 SHIFT+n4 CTRL+4 CTRL+n4 GRAPH+n4 SHIFT+CTRL+n4 SHIFT+GRAPH+n4 KANA+n4 CAPS+4 CAPS+n4
+7,2 Ok/テレビ{_}///////////{５_}	5 n5 SHIFT+n5 CTRL+5 CTRL+n5 GRAPH+n5 KANA+n5 CAPS+5 CAPS+n5
+7,2 Ok/テレビ{_}///////////{６_}	6 n6 SHIFT+n6 CTRL+6 CTRL+n6 GRAPH+n6 SHIFT+GRAPH+n6 KANA+n6 CAPS+6 CAPS+n6
+7,2 Ok/テレビ{_}///////////{７_}	7 n7 SHIFT+n7 CTRL+7 CTRL+n7 GRAPH+n7 SHIFT+CTRL+n7 KANA+n7 CAPS+7 CAPS+n7
+7,2 Ok/テレビ{_}///////////{８_}	8 n8 SHIFT+n8 CTRL+8 CTRL+n8 GRAPH+n8 SHIFT+CTRL+n8 SHIFT+GRAPH+n8 KANA+n8 CAPS+8 CAPS+n8
+7,2 Ok/テレビ{_}///////////{９_}	9 n9 SHIFT+n9 CTRL+9 CTRL+n9 GRAPH+n9 SHIFT+CTRL+n9 SHIFT+GRAPH+n9 KANA+n9 CAPS+9 CAPS+n9
+7,2 Ok/テレビ{_}///////////{−_}	- n- SHIFT+n- CTRL+- CTRL+n- GRAPH+n- SHIFT+CTRL+n- SHIFT+GRAPH+n- KANA+n- CAPS+- CAPS+n-
+7,2 Ok/テレビ{_}///////////{＾_}	^ CAPS+^
+7,2 Ok/テレビ{_}///////////{￥_}	yen CAPS+yen
+7,2 Ok/テレビ{_}///////////{＠_}	@ CAPS+@
+7,2 Ok/テレビ{_}///////////{_〓}	[ SHIFT+8 SHIFT+@ SHIFT+[ CAPS+[
+7,2 Ok/テレビ{_}///////////{；_}	; CTRL+; CAPS+;
+7,2 Ok/テレビ{_}///////////{：_}	: CTRL+: CAPS+:
+7,2 Ok/テレビ{_}///////////{」_}	] CAPS+]
+7,2 Ok/テレビ{_}///////////{、_}	, n, SHIFT+n, CTRL+, CTRL+n, GRAPH+n, SHIFT+CTRL+n, SHIFT+GRAPH+n, KANA+n, CAPS+, CAPS+n,
+7,2 Ok/テレビ{_}///////////{。_}	. n. SHIFT+n. CTRL+. CTRL+n. GRAPH+n. SHIFT+CTRL+n. SHIFT+GRAPH+n. KANA+n. CAPS+. CAPS+n.
+7,2 Ok/テレビ{_}///////////{・_}	/ n/ SHIFT+n/ CTRL+/ CTRL+n/ GRAPH+n/ SHIFT+CTRL+n/ KANA+n/ CAPS+/ CAPS+n/
+7,2 Ok/テレビ{_}///////////{あ_}	a SHIFT+a KANA+3 CAPS+a
+7,2 Ok/テレビ{_}///////////{ｂ_}	b
+7,2 Ok/テレビ{_}///////////{ｃ_}	c
+7,2 Ok/テレビ{_}///////////{ｄ_}	d
+7,2 Ok/テレビ{_}///////////{え_}	e SHIFT+e KANA+5 CAPS+e
+7,2 Ok/テレビ{_}///////////{ｆ_}	f
+7,2 Ok/テレビ{_}///////////{ｇ_}	g
+7,2 Ok/テレビ{_}///////////{ｈ_}	h
+7,2 Ok/テレビ{_}///////////{い_}	i SHIFT+i KANA+e CAPS+i
+7,2 Ok/テレビ{_}///////////{ｊ_}	j
+7,2 Ok/テレビ{_}///////////{ｋ_}	k
+7,2 Ok/テレビ{_}///////////{ｌ_}	l
+7,2 Ok/テレビ{_}///////////{ｍ_}	m
+7,2 Ok/テレビ{_}///////////{ｎ_}	n
+7,2 Ok/テレビ{_}///////////{お_}	o SHIFT+o KANA+6 CAPS+o
+7,2 Ok/テレビ{_}///////////{ｐ_}	p
+7,2 Ok/テレビ{_}///////////{ｑ_}	q
+7,2 Ok/テレビ{_}///////////{ｒ_}	r
+7,2 Ok/テレビ{_}///////////{ｓ_}	s
+7,2 Ok/テレビ{_}///////////{ｔ_}	t
+7,2 Ok/テレビ{_}///////////{う_}	u SHIFT+u KANA+4 CAPS+u
+7,2 Ok/テレビ{_}///////////{ｖ_}	v
+7,2 Ok/テレビ{_}///////////{ｗ_}	w
+7,2 Ok/テレビ{_}///////////{ー_}	x SHIFT+x KANA+yen CAPS+x
+7,2 Ok/テレビ{_}///////////{ｙ_}	y
+7,2 Ok/テレビ{_}///////////{ｚ_}	z
+7,2 Ok/テレビ{_}///////////{_}	F5 SELECT RET DEL SHIFT+SELECT SHIFT+RET SHIFT+DEL CTRL+d CTRL+e CTRL+g CTRL+m CTRL+o CTRL+p CTRL+q CTRL+s CTRL+t CTRL+v CTRL+w CTRL+x CTRL+y CTRL+z CTRL+STOP CTRL+SELECT CTRL+RET CTRL+DEL GRAPH+F5 GRAPH+RET GRAPH+DEL SHIFT+CTRL+e SHIFT+CTRL+g SHIFT+CTRL+m SHIFT+CTRL+o SHIFT+CTRL+p SHIFT+CTRL+q SHIFT+CTRL+s SHIFT+CTRL+t SHIFT+CTRL+v SHIFT+CTRL+w SHIFT+CTRL+x SHIFT+CTRL+y SHIFT+CTRL+z SHIFT+CTRL+STOP SHIFT+CTRL+SELECT SHIFT+CTRL+RET SHIFT+CTRL+DEL SHIFT+GRAPH+RET SHIFT+GRAPH+DEL KANA+F5 KANA+SELECT KANA+RET KANA+DEL CAPS+F5 CAPS+SELECT CAPS+RET CAPS+DEL
+1,2 Ok/{_}///////////{てれび_}	ESC LEFT RIGHT SHIFT+ESC CTRL+yen CTRL+[ CTRL+] CTRL+ESC CTRL+LEFT CTRL+RIGHT GRAPH+ESC GRAPH+LEFT GRAPH+RIGHT SHIFT+CTRL+[ SHIFT+CTRL+ESC KANA+ESC KANA+LEFT KANA+RIGHT CAPS+ESC CAPS+LEFT CAPS+RIGHT
+9,2 Ok/テレビ  {_}///////////{_}	TAB SHIFT+TAB CTRL+i CTRL+TAB GRAPH+TAB SHIFT+CTRL+i SHIFT+CTRL+TAB SHIFT+GRAPH+TAB KANA+TAB CAPS+TAB
+5,2 Ok/テレ{_}///////////{_}	BS SHIFT+BS CTRL+h CTRL+BS GRAPH+BS SHIFT+CTRL+h SHIFT+CTRL+BS SHIFT+GRAPH+BS KANA+BS CAPS+BS
+1,1 Ok/テレビ///////////{_}	HOME CTRL+k CTRL+HOME GRAPH+HOME KANA+HOME CAPS+HOME
+7,2 Ok/テレビ▁///////////{_}	INS SHIFT+INS CTRL+r CTRL+INS GRAPH+INS SHIFT+CTRL+r SHIFT+CTRL+INS SHIFT+GRAPH+SPACE SHIFT+GRAPH+INS KANA+INS CAPS+INS
+7,2 Ok/テレビ{_}///////////{＊_}	n* SHIFT+: SHIFT+n* CTRL+n* GRAPH+n* KANA+n* CAPS+n*
+7,2 Ok/テレビ{_}///////////{＋_}	n+ SHIFT+; SHIFT+n+ CTRL+n+ GRAPH+n+ SHIFT+CTRL+; SHIFT+GRAPH+n+ KANA+n+ CAPS+n+
+1,2 Ok/{_}///////////[ﾃﾚﾋﾞ_]	F3 CTRL+F3 GRAPH+F3 KANA+F3 CAPS+F3
+7,2 Ok/テレビ{_}///////////{！_}	SHIFT+1 SHIFT+CTRL+0 SHIFT+CTRL+1
+7,2 Ok/テレビ{_}///////////{”_}	SHIFT+2 SHIFT+CTRL+2
+7,2 Ok/テレビ{_}///////////{＃_}	SHIFT+3 SHIFT+CTRL+3
+7,2 Ok/テレビ{_}///////////{＄_}	SHIFT+4 SHIFT+CTRL+4
+7,2 Ok/テレビ{_}///////////{％_}	SHIFT+5 SHIFT+CTRL+5
+7,2 Ok/テレビ{_}///////////{＆_}	SHIFT+6 SHIFT+CTRL+6
+7,2 Ok/テレビ{_}///////////{’_}	SHIFT+7 SHIFT+CTRL+7
+7,2 Ok/テレビ{_}///////////{）_}	SHIFT+9
+7,2 Ok/テレビ{_}///////////{＝_}	SHIFT+- SHIFT+CTRL+-
+7,2 Ok/テレビ{_}///////////{〜_}	SHIFT+^
+7,2 Ok/テレビ{_}///////////{｜_}	SHIFT+yen
+7,2 Ok/テレビ{_}///////////{｝_}	SHIFT+]
+7,2 Ok/テレビ{_}///////////{，_}	SHIFT+, SHIFT+CTRL+,
+7,2 Ok/テレビ{_}///////////{．_}	SHIFT+. SHIFT+CTRL+.
+7,2 Ok/テレビ{_}///////////{？_}	SHIFT+/ SHIFT+CTRL+/
+7,2 Ok/テレビ{_}///////////▁{__}	SHIFT+_
+7,2 Ok/テレビ{_}///////////{Ｂ_}	SHIFT+b CAPS+b
+7,2 Ok/テレビ{_}///////////{Ｃ_}	SHIFT+c CAPS+c
+7,2 Ok/テレビ{_}///////////{Ｄ_}	SHIFT+d CAPS+d
+7,2 Ok/テレビ{_}///////////{Ｆ_}	SHIFT+f CAPS+f
+7,2 Ok/テレビ{_}///////////{Ｇ_}	SHIFT+g CAPS+g
+7,2 Ok/テレビ{_}///////////{Ｈ_}	SHIFT+h CAPS+h
+7,2 Ok/テレビ{_}///////////{Ｊ_}	SHIFT+j CAPS+j
+7,2 Ok/テレビ{_}///////////{Ｋ_}	SHIFT+k CAPS+k
+7,2 Ok/テレビ{_}///////////{Ｌ_}	SHIFT+l CAPS+l
+7,2 Ok/テレビ{_}///////////{Ｍ_}	SHIFT+m CAPS+m
+7,2 Ok/テレビ{_}///////////{Ｎ_}	SHIFT+n CAPS+n
+7,2 Ok/テレビ{_}///////////{Ｐ_}	SHIFT+p CAPS+p
+7,2 Ok/テレビ{_}///////////{Ｑ_}	SHIFT+q CAPS+q
+7,2 Ok/テレビ{_}///////////{Ｒ_}	SHIFT+r CAPS+r
+7,2 Ok/テレビ{_}///////////{Ｓ_}	SHIFT+s CAPS+s
+7,2 Ok/テレビ{_}///////////{Ｔ_}	SHIFT+t CAPS+t
+7,2 Ok/テレビ{_}///////////{Ｖ_}	SHIFT+v CAPS+v
+7,2 Ok/テレビ{_}///////////{Ｗ_}	SHIFT+w CAPS+w
+7,2 Ok/テレビ{_}///////////{Ｙ_}	SHIFT+y CAPS+y
+7,2 Ok/テレビ{_}///////////{Ｚ_}	SHIFT+z CAPS+z
+15,1 Ok            {_}/テレビぃｓｔ．///////////{_}	SHIFT+F4 SHIFT+GRAPH+F4 SHIFT+GRAPH+ESC
+5,1 るｎ{_}////////////{_}	SHIFT+F5 SHIFT+CTRL+F4 SHIFT+CTRL+F5 SHIFT+GRAPH+F5
+1,1 {_}////////////{_}	SHIFT+HOME CTRL+l SHIFT+CTRL+k SHIFT+CTRL+l SHIFT+CTRL+SPACE SHIFT+CTRL+HOME SHIFT+GRAPH+HOME
+6,2 Ok/テレビ///////////{_}	SHIFT+LEFT SHIFT+CTRL+LEFT SHIFT+GRAPH+LEFT
+8,2 Ok/テレビ {_}///////////{_}	SHIFT+RIGHT SHIFT+CTRL+yen SHIFT+CTRL+RIGHT SHIFT+GRAPH+RIGHT
+31,2 Ok/テレビｃｏｌｏｒ  １５，４，７{_}///////////{_}	SHIFT+F1
+7,2 Ok/テレビ{_}///////////{ぉあｄ”_}	SHIFT+F2 SHIFT+CTRL+F2 SHIFT+GRAPH+F2
+15,2 Ok/テレビｃｏｎｔ{_}///////////{_}	SHIFT+F3 SHIFT+CTRL+F3 SHIFT+GRAPH+F3
+1,2 Ok/テレビ///////////{_}	CTRL+b SHIFT+CTRL+b
+1,3 Ok/テレビ/{_}//////////{_}	CTRL+c SHIFT+CTRL+c SHIFT+CTRL+d
+32,12 Ok/テレビ//////////                               {_}/{_}	CTRL+f SHIFT+CTRL+f
+7,3 Ok/テレビ/      {_}//////////{_}	CTRL+j SHIFT+CTRL+j
+1,2 Ok/{_}///////////{_}	CTRL+u SHIFT+CTRL+u
+1,2 Ok/{_}///////////[てれび_]	CTRL+F5
+7,2 Ok/テレビ{_}///////////color auto  goto  list  run	GRAPH+SELECT SHIFT+GRAPH+SELECT
+7,2 Ok/テレビ{_}///////////{_〓__}	SHIFT+CTRL+8 SHIFT+CTRL+9
+7,2 Ok/テレビ{_}///////////＊	SHIFT+CTRL+: SHIFT+CTRL+]
+7,2 Ok/テレビ{_}///////////{＊＋_}	SHIFT+CTRL+n* SHIFT+CTRL+n+
+7,2 Ok/テレビ{_}///////////{５６_}	SHIFT+CTRL+n5 SHIFT+CTRL+n6
+7,2 Ok/テレビ{_}///////////{＊・_}	SHIFT+GRAPH+n* SHIFT+GRAPH+n/
+7,2 Ok/テレビ{_}///////////{５７_}	SHIFT+GRAPH+n5 SHIFT+GRAPH+n7
+7,2 Ok/テレビ{_}///////////{わ_}	KANA+0
+7,2 Ok/テレビ{_}///////////{ぬ_}	KANA+1
+7,2 Ok/テレビ{_}///////////{ふ_}	KANA+2
+7,2 Ok/テレビ{_}///////////{や_}	KANA+7
+7,2 Ok/テレビ{_}///////////{ゆ_}	KANA+8
+7,2 Ok/テレビ{_}///////////{よ_}	KANA+9
+7,2 Ok/テレビ{_}///////////{ほ_}	KANA+-
+7,2 Ok/テレビ{_}///////////{へ_}	KANA+^
+7,2 Ok/テレビ{_}///////////{゛_}	KANA+@
+7,2 Ok/テレビ{_}///////////{゜_}	KANA+[
+7,2 Ok/テレビ{_}///////////{れ_}	KANA+;
+7,2 Ok/テレビ{_}///////////{け_}	KANA+:
+7,2 Ok/テレビ{_}///////////{む_}	KANA+]
+7,2 Ok/テレビ{_}///////////{ね_}	KANA+,
+7,2 Ok/テレビ{_}///////////{る_}	KANA+.
+7,2 Ok/テレビ{_}///////////{め_}	KANA+/
+7,2 Ok/テレビ{_}///////////{ろ_}	KANA+_
+7,2 Ok/テレビ{_}///////////{ち_}	KANA+a
+7,2 Ok/テレビ{_}///////////{こ_}	KANA+b
+7,2 Ok/テレビ{_}///////////{そ_}	KANA+c
+7,2 Ok/テレビ{_}///////////{し_}	KANA+d
+7,2 Ok/テレビ{_}///////////{は_}	KANA+f
+7,2 Ok/テレビ{_}///////////{き_}	KANA+g
+7,2 Ok/テレビ{_}///////////{く_}	KANA+h
+7,2 Ok/テレビ{_}///////////{に_}	KANA+i
+7,2 Ok/テレビ{_}///////////{ま_}	KANA+j
+7,2 Ok/テレビ{_}///////////{の_}	KANA+k
+7,2 Ok/テレビ{_}///////////{り_}	KANA+l
+7,2 Ok/テレビ{_}///////////{も_}	KANA+m
+7,2 Ok/テレビ{_}///////////{み_}	KANA+n
+7,2 Ok/テレビ{_}///////////{ら_}	KANA+o
+7,2 Ok/テレビ{_}///////////{せ_}	KANA+p
+7,2 Ok/テレビ{_}///////////{た_}	KANA+q
+7,2 Ok/テレビ{_}///////////{す_}	KANA+r
+7,2 Ok/テレビ{_}///////////{と_}	KANA+s
+7,2 Ok/テレビ{_}///////////{か_}	KANA+t
+7,2 Ok/テレビ{_}///////////{な_}	KANA+u
+7,2 Ok/テレビ{_}///////////{ひ_}	KANA+v
+7,2 Ok/テレビ{_}///////////{て_}	KANA+w
+7,2 Ok/テレビ{_}///////////{さ_}	KANA+x
+7,2 Ok/テレビ{_}///////////{ん_}	KANA+y
+7,2 Ok/テレビ{_}///////////{つ_}	KANA+z

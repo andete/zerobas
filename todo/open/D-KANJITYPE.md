@@ -11,7 +11,8 @@
       - What was accepted arrives as if typed, in Shift-JIS: at the prompt, in `LINE INPUT`, one byte at a time in `INPUT$`, and in MSX-DOS after `CALL SYSTEM`.
       The table from letters to kana: 3,113 inputs, the same on the FS-A1WX, FS-A1WSX, FS-A1ST and FS-A1GT ([kanjiroma_probe.out](../../evidence/kanjiroma_probe.out)). A lone `x` is ー, `n` before
         another consonant and `nn` are ん; letters that cannot become a kana stay letters, with all that follow (`bda` is ｂｄａ).
-      Every key with every modifier in eight situations (5,448 tests a machine): the same screens on those four machines, but for SHIFT+CTRL+F1 and SHIFT+GRAPH+F1 on the ST and GT. To do: a lasting probe of it.
+      Every key with every modifier in eight situations, 5,432 tests: the same on those four machines ([kanjikeys_probe.out](../../evidence/kanjikeys_probe.out), one line for the keys that do the same). Left out:
+        SHIFT+CTRL+F1 and SHIFT+GRAPH+F1, whose result depends on the speed of the machine.
       Two parts: the input line, and a dictionary in a ROM of its own, which device 16 of the extended BIOS names: abilities, slot and address, 4 bytes
         ([kanjidev16.out](../../evidence/kanjidev16.out)). The FS-A1FX has a kanji mode and no dictionary: there CTRL+SPACE only makes letters full-width.
       Memory that `CALL KANJI` takes: 546 bytes on the FS-A1FX, 871 and 873 on those with a dictionary, 439 on ours ([kanjimem.out](../../evidence/kanjimem.out)).
