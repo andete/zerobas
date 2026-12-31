@@ -97,44 +97,27 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; ext_ask -- each ROM with a DEVICE word, in slot order: is the name in PROCNM yours? CF = 1: A = the block's value.
-ext_ask:
-                ld      hl,SLTATR
-exk_lp:
-                bit     6,(hl)
-                jr      z,exk_next
-                push    hl
-                ld      a,6
-                call    slt_word
-                ld      a,$FF
-                call    CALSLT
-                ei
-                pop     hl
-                jr      c,exk_next
-                and     3
-                ld      (DEVICE),a
-                ld      e,a
-                ld      a,l
-                sub     low SLTATR
-                add     a,a
-                add     a,a
-                add     a,e
-                scf
+clear_1:                                    ; what goes before the layout can change: the files are closed where they are
+                call    H_CLEA
+                call    clear_2
+; what clears the variables closes the files too, and then NLONLY is 0 again, unless a load is going on
+fch_clear:
+                call    fch_close_all
+                ld      hl,NLONLY
+                ld      a,(hl)
+                and     1
+                ret     nz
+                ld      (hl),a
                 ret
-exk_next:
-                inc     hl
-                ld      a,l
-                cp      low (SLTATR + 64)
-                jr      nz,exk_lp
-                ret                         ; CF = 0
 
 ; DRAW and PLAY's parts here
-    IF DEFINED MSX2_BASIC
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-MCL_PART        defl    22
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    4
                 include "basic/mcl.asm"
-MCL_PART        defl    3
+    ELSE
+CIRCLE_PART     defl    7
+                include "basic/circle.asm"
+MCL_PART        defl    46
                 include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

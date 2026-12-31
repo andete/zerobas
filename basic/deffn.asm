@@ -100,21 +100,23 @@ dfv_next:
                 jr      dfv_close
 ; $54F7: where MS-BASIC turns the program's line addresses into numbers for a tokenised save; a disk ROM's SAVE calls it.
 ; Ours has done that before H.BINS.
-ev_f_paren:
-                rst     $08
-                db      '('
-ev_f_inner:                                 ; behind the `(`
-                call    ev_logic            ; DE = inner value (full expression)
-                rst     $08                 ; the `)` must follow
-                db      ')'
+; et_find: HL = text number A, from 1, of the list whose first 0 HL is at. Clobbers A, B.
+et_find:
+                ld      b,a
+et_skip:
+                ld      a,(hl)
+                inc     hl
+                or      a
+                jr      nz,et_skip
+                djnz    et_skip
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    5
+CIRCLE_PART     defl    9
                 include "basic/circle.asm"
     ELSE
-MCL_PART        defl    9
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ENDIF
                 ds      $54F7 - $, $00
@@ -217,65 +219,25 @@ fn_formal:
                 jr      fn_arg_done
 
 ; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
-; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
-; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
-; expr.asm, right after var_name_key; ev_f reaches that only for a plain
-; letter, never a function token, so a '(' after a plain name is a subscript).
-; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
-; FACTYP and FAC or DE like var_load_fac's value-field read.
-; An error in a subscript or in the resolve raises and does not return here.
-ev_f_arr:
-                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
+; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
+ni_take:
                 push    hl
-                ex      de,hl               ; HL = elem addr = the value field (DE dead)
-                ld      a,(FACTYP)
-                call    vlf_value           ; var_load_fac's value-field read:
-                pop     hl                  ; FACTYP, then DE = int16 or FAC
-                ret
-
-; =============================================================================
-; String arrays (docs/spec-basic-arrays-slice3-strings.md).
-; A string element is a 3-byte descriptor, stored like a string variable's. What is
-; here is the glue at the two dispatch sites, reached from page-1 call sites through a
-; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
-; ev_f_svar), both built on ary_op0_vt.
-; =============================================================================
-
-; et_put: the packed text at HL, written out at DE. A byte below a space is a word of et_words, a keyword's token the keyword.
-et_put:
-                ld      a,(hl)
-                inc     hl
-                or      a
-                ret     z
-                jp      m,et_kw
-                cp      ' '
-                jr      c,et_word
-                ld      (de),a
-                inc     de
-                jr      et_put
-et_kw:
-                call    kw_text
-                jr      et_put
-et_word:
-                push    hl
-                ld      hl,et_words
-                call    et_find
-                call    et_put
+                push    bc
+                call    arl_getbyte
+                pop     bc
                 pop     hl
-                jr      et_put
-
-evh_done:
-                pop     bc                  ; the operand is done: back to who asked for it
-                jr      eva_value
-ev_f_attr:
-                call    attr_hook
-eva_value:
-                push    hl
-usr_ret:
-                call    usr_value
-                pop     hl                  ; the text
                 ret
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    7
+                include "basic/mcl.asm"
+MCL_PART        defl    29
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    24
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $5597 - $, $00
                 rst     $28
                 ret

@@ -27,140 +27,230 @@ EW_AL           equ     16
 EW_LE           equ     17
 EW_ILLEGAL      equ     18
 
-; The empty program above BOTTOM, which a cartridge's INIT raises to keep RAM for itself. No H.STKE yet: it comes after the banner.
-; Evidence: probes/basic/basic_probe_cartclaim.py.
-boot_prog:
-                ld      hl,(BOTTOM)
-                ld      (hl),0              ; the 0 before the first line
-                inc     hl
-                ld      (TXTTAB),hl         ; new_prog_quiet keeps the base it finds
-new_prog_quiet:
-                xor     a
-                ld      h,a                 ; A = 0
-                ld      l,a
-                ld      (OLDTXT),hl         ; NEW wipes the program -> no CONT resume
-                ld      (TRACEFLAG),a       ; NEW is the only thing that clears TRON
-                ld      (PTRFLG),a          ; no line addresses in an empty program
-                ; The base is TXTTAB as it stands: a program may have moved it
-                ; (`POKE &HF677,&HC0:POKE &HC000,0:NEW` puts the program at $C001).
-                ; The cold start seeds $8001.
-                ld      hl,(TXTTAB)
-                ld      (hl),a              ; $0000 end marker at the base (A = 0)
-                inc     hl
-                ld      (hl),a
-                inc     hl
-                ld      (VARTAB),hl
-                jp      vars_reset          ; rebase the scalar and array regions
-
-                include "basic/traps.asm"
-; A field takes the next value. [the format][state][cursor][2 words]
-pu_field:
-                pop     af
-                pop     af
-                pop     hl
+; --- ex_next: NEXT [<variable>[,<variable>]...] ----------------------------------
+; A loop is found by the address of its variable, so an array element matches none, though
+; its subscript is worked out: `NEXT A(99)` is Subscript out of range. A variable that does
+; not exist is made, as any other target. The search goes up from SAVSTK, the newest frame,
+; as long as the frames are FORs: the innermost GOSUB ends it. The loops inside the one found are closed; if none is, all stay.
+; `NEXT B,A` is `NEXT B : NEXT A`; the comma is read only when B's loop has ended.
+ex_next:
+                jr      nz,nx_item
+                call    nx_first            ; no variable: the newest loop
+                jr      nx_have
+nx_comma:
                 dec     hl
-                rst     $10                 ; Z: the statement ends here
-                jr      z,pu_last
-                pop     af
-                ld      a,c
-                ld      c,d
-                ld      d,e
-                ld      e,a
-                push    bc                      ; [the format][what is left, num_fmt's format]
-                push    de
-                call    eval_any                ; (an integer is in DE)
-                pop     bc                      ; the columns and the places
-                ex      (sp),hl
-                push    hl                      ; [the format][cursor][what is left, num_fmt's format]
-                ld      a,l
-                or      a
-                jr      z,pu_strval             ; a string field: any width
-                ld      a,b
-                add     a,c
-                cp      25
-                jp      nc,err_illegal          ; the value is worked out by now. Evidence: probes/basic/answers/usingwide.out
-                ld      a,l                     ; num_fmt's format
-                call    num_fmt
-                call    print_string
-                jr      pu_sep
-pu_strval:
-                call    str_only
-                ld      e,b
-                ld      hl,(STRPTR)
-                ld      b,(hl)
-                call    pu_deref_body
-                ld      a,e
-                or      a
-                jr      nz,pu_strlp
-                ld      e,b
-                or      b
-                jr      z,pu_strend
-pu_strlp:                                       ; E columns, B characters
-                ld      a,b
-                or      a
-                ld      a,' '
-                jr      z,pu_strput
+                rst     $10
+                ld      de,0                ; `NEXT B,`: matches none
+                jr      z,nx_find
+nx_item:
+                call    ptr_named           ; DE = the variable's value
+nx_find:                                    ; DE = the variable's value, HL = the cursor
+                call    nx_first
+nx_scan:
+                push    hl
+                call    pu_deref_body       ; the address of its variable's value
+                rst     $20
+                pop     hl
+                jr      z,nx_found
+                ld      bc,FOR_FRAME
+                add     hl,bc
+                call    nx_more
+                jr      nx_scan
+
+; nx_first: the cursor HL waits in TEMP, as on the references; HL = the newest frame, checked as nx_more does. Keeps BC, DE.
+; nx_more: back if a FOR frame is at HL, else NEXT without FOR. Keeps BC, DE, HL.
+nx_first:
+                ld      (TEMP),hl
+                ld      hl,(SAVSTK)
+nx_more:
                 ld      a,(hl)
-                inc     hl
-                dec     b
-pu_strput:
-                rst     $18
-                cp      13
-                call    z,cr_col
-                dec     e
-                jr      nz,pu_strlp
-pu_strend:
-                call    str_release_top
-pu_sep:
-                pop     bc
-                pop     hl
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                ld      c,1
-                jr      z,pu_state
-                inc     c
-                cp      ';'
-                jr      z,pu_sepok
-                cp      ','
-                jp      nz,err_syntax
-pu_sepok:
-                inc     hl
-pu_state:
-                ld      a,c
-                push    af
-                push    hl                      ; [the format][state][cursor]
-                ld      a,b
-                or      a
-                jp      nz,pu_resume
-pu_end:                                         ; the format's end
-                pop     hl
-                pop     af
-                call    err_ill_0
-                push    af
-                dec     hl
-                rst     $10                 ; Z: the statement ends here
-                jp      nz,pu_again
-pu_last:                                        ; no value left: [the format][state]
-                pop     af
-                or      a
-                jp      z,req_operand           ; there was none at all
-                dec     a
-                call    z,print_crlf
-                ex      (sp),hl
-                call    str_drop                ; the format's temporary goes
-                pop     hl
-                jp      exp_done
-
-; Z: the statement ends at HL.
-
-pu_next:
-                inc     hl
-                dec     b
-; A = the character at HL, 0 when the format is at its end (B = 0).
-pu_char:
-                ld      a,b
-                or      a
+                cp      FOR_TOKEN
                 ret     z
-                ld      a,(hl)
-                ret
+                ld      a,1
+                jp      raise_error
 
+; HL = the frame. Its fields are read in their order.
+nx_found:
+                ld      (SAVSTK),hl
+nx_have:
+                ld      (hl),0              ; while the variable is counted on, the frame is no loop: after an Overflow the originals find
+                inc     hl                  ; neither it nor what is under it, though it keeps its space
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)              ; DE = the variable's value
+                inc     hl
+                ld      b,(hl)              ; B = what ends the loop
+                inc     hl
+                ld      a,(hl)              ; A = the type
+                inc     hl
+                push    bc                  ; [what ends it]
+                cp      2
+                jr      nz,nx_real
+                ld      bc,FOR_INT
+                add     hl,bc
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the step
+                inc     hl
+                push    hl                  ; [the limit]
+                ex      de,hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                ex      de,hl
+                or      a
+                adc     hl,bc
+                jp      pe,err_overflow     ; past the integers: nothing is stored
+                ex      de,hl
+                ld      (hl),d
+                dec     hl
+                ld      (hl),e
+                pop     hl
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the limit
+                inc     hl
+                push    hl                  ; [the line]
+                ex      de,hl
+                ld      d,b
+                ld      e,c
+                call    cmp16_bits
+                jr      nx_test
+nx_real:
+                push    af
+                push    de
+                call    ld_arg              ; ARG := the step
+                pop     de
+                pop     af
+                push    hl                  ; [the limit]
+                push    af
+                push    de
+                ex      de,hl
+                ld      bc,DAC
+                call    opd_dbl             ; DAC := the variable
+                call    fp_add
+                pop     de
+                pop     af
+                push    af
+                push    de
+                cp      8
+                jr      z,nx_put
+                ld      hl,DAC              ; a single: the digits past the sixth are cut off, not rounded, as on the originals
+                call    dbl_tail
+nx_put:
+                pop     de
+                pop     bc
+                ld      c,b                 ; 4 or 8, its size too
+                ld      b,0
+                ld      hl,DAC
+                ldir
+                pop     hl
+                call    ld_arg              ; ARG := the limit
+                push    hl                  ; [the line]
+                call    fp_cmp
+nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, > the limit
+                pop     hl
+                pop     bc
+                cp      b
+                jr      z,nx_end
+                ex      de,hl
+                ld      hl,(SAVSTK)
+                ld      (hl),FOR_TOKEN
+                ex      de,hl
+                ld      e,(hl)              ; on with the body
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      (CURLIN),de
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                jp      go_stmt
+nx_end:
+                ld      de,4                ; the loop is over: its frame goes
+                add     hl,de
+                ld      (SAVSTK),hl
+                ld      hl,(TEMP)
+                call    skip_comma
+                jp      z,nx_comma
+                jp      go_stmt
+
+; --- gosub_push: a GOSUB frame, for GOSUB and for a trap -----------------------
+; As on the references (docs/control-stack.md): [GOSUB token][trap entry:2][CURLIN:2][where to go on:2], 7 bytes right
+; under the frame before it, on the machine stack.
+;   IN:  HL = where to go on, a `:` or an end byte; CURLIN = the line; DE = the entry of the trap, 0 for GOSUB.
+;   OUT: CF set = no room, nothing done. CF clear = pushed, and the stack starts anew under the frame.
+;        BC kept. Clobbers A, DE, HL, IX.
+gosub_push:
+                push    hl
+                push    de
+                ld      de,GOSUB_ROOM
+                call    frame_room
+                pop     de
+                pop     hl
+                ret     c
+                pop     ix                  ; the way back
+                ld      sp,(SAVSTK)
+                push    hl
+                ld      hl,(CURLIN)
+                push    hl
+                push    de
+                ld      a,GOSUB_TOKEN
+                push    af
+                inc     sp
+                ld      (SAVSTK),sp         ; (CF is still clear)
+                jp      (ix)
+
+rp_end:
+                call    H_PRGE
+                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
+                call    ms_crdonz
+                call    is_direct
+                jp      z,repl
+                ld      a,(ONEFLG)
+                or      a
+                ld      a,21                ; No RESUME
+                jp      nz,raise_error
+                ld      hl,(SAVTXT)
+                call    cont_record
+                jp      repl
+
+; --- end_line_end: the run or the typed line is over ------------------------
+; From any depth: to the prompt, which takes the stack back.
+; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
+; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
+; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
+; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
+; program that no longer exists. Sited immediately above `end_line_end` so the stop
+; is a fall-through.
+; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
+                                            ; (ex_new and the end_line_end it falls
+                                            ; into live in basic/files.asm in the
+                                            ; shipping build)
+
+; --- print_in_line: " in <HL>", or nothing if HL is $FFFF, a typed line; the prompt opens the new line ---
+; in: HL = CURLIN (a break) or ERRLIN (an error). Clobbers A, BC, DE, HL.
+print_in_line:
+                ld      a,h
+                and     l
+                inc     a
+                ret     z
+pil_say:
+                push    hl
+                ld      hl,in_msg
+                call    print_string        ; " in "
+                pop     hl
+                jp      ln_div_entry
+print_in_hl:                                ; " in <HL>" + CRLF: RENUM's report
+                call    pil_say
+                jp      print_crlf
+
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    13
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    7
+                include "basic/mcl.asm"
+    ENDIF

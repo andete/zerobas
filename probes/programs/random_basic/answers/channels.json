@@ -1,0 +1,556 @@
+{
+"1": {
+"program": 2555209783,
+"answers": {
+"100": "\u001bK\n\nE 55 5 11 55 9\nat 0  12  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile ",
+"120": {
+"1": [
+"CCCCCCCCCCCCCCCCCCCCCCCCCCCCC\u0001A\n\nE 5 11 52 5\nat 0  12  0  3  53  61 \nfile ",
+"CCCCCCCCCCCCCCCCCCCCCCCCCCCCC\n\u0001A\n\nE 5 5 11 52 5\nat 0  12  0  3  53  61 \nfile "
+],
+"2": [
+"CCCCCCCCCCCCCCCCCCCCCCCCCCCCC\u0001A\n\nE 5 11 52 5\nat 0  12  0  3  53  61 \nfile "
+],
+"2+": [
+"CCCCCCCCCCCCCCCCCCCCCCCCCCCCC\n\u0001A\n\nE 5 5 11 52 5\nat 0  12  0  3  53  61 \nfile "
+],
+"r": [
+"CCCCCCCCCCCCCCCCCCCCCCCCCCCCC\n\u0001A\n\nE 5 5 11 52 5\nat 0  12  0  3  53  61 \nfile "
+]
+},
+"140": " 30672 \n 0 \nIIIIIIII 7 \n-3.14159 \u0001A 7 abcdefghi\nE 9 9 59 5 59\nat 0  12  22  2  9  9 \nfile ",
+"160": "abc\n\n\u001bK\n-3.14159 \n\nE 11 55 5 11 5\nat 0  12  0  3  0  64 \nfile ",
+"180": " .33333333333333  0 \n 7 \n 0 \n\nE 11 5\nat 17  12  0  0 \n 0  0 VVVVVVVVVVVVVV 20  7              |\n                                        |\n                                        |\n                                        |\n\nfile  0 <A> 0  0 <D><A>",
+"200": "        HELLO, YOU         \n\u0001A-3.14159 \u001bK\n\u0001A 12 \nE 5 11\nat 17  12  5  3  126  145 \nfile CCCCCC<1>A<B>HELLO, YOU",
+"220": "***3\n\n\nE 5 9 11\nat 0  2  0  1 \n .33333333333333           0 . 0|\n  7                             |\n                                |\n                                |\n\nfile  4 <D><A> .33333333333333 ",
+"240": {
+"1": [
+" .33333333333333 \n            HELLO, YOU\nHELLO, YOU\n\nE 5 52 11 5 55\nat 4  1  0  1 \n 18592                          |\nHELL                            |\n                                |\n                                |\n\nfile ",
+" .33333333333333 \n            HELLO, YOU\nHELLO, YOU\n\nE 5 52 11 5 55 5\nat 4  1  0  1 \n 18592                          |\n\\  \\                            |\n                                |\n                                |\n\nfile "
+],
+"2": [
+" .33333333333333 \n            HELLO, YOU\nHELLO, YOU\n\nE 5 52 11 5 55\nat 4  1  0  1 \n 18592                          |\nHELL                            |\n                                |\n                                |\n\nfile "
+],
+"2+": [
+" .33333333333333 \n            HELLO, YOU\nHELLO, YOU\n\nE 5 52 11 5 55 5\nat 4  1  0  1 \n 18592                          |\n\\  \\                            |\n                                |\n                                |\n\nfile "
+],
+"r": [
+" .33333333333333 \n            HELLO, YOU\nHELLO, YOU\n\nE 5 52 11 5 55 5\nat 4  1  0  1 \n 18592                          |\n\\  \\                            |\n                                |\n                                |\n\nfile "
+]
+},
+"260": "E 55 11 5\nat 25  1  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"280": "\u0001A\nabcdefg .33333333333333  .33333333333333 \nHx 0 \n\nE 11 59\nat 25  0  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile ",
+"300": " 29391 \n 7 \n\nE 55 52\nat 0  0  0  3  0  41 \nfile <1D> .33333333333333  7  0 ",
+"320": " 0 \nE 9\nat 0  0  3  2  44  122 \nfile ",
+"340": " 0 \n\nE 5 55 5 5\nat 0  0  0  2  17  9 \nfile  7 <1B>K<1B>K<A><D><A> 26676 <D><A>                HELLO, YOU<D><A>",
+"360": " -3.1\n\nE 11 52\nat 0  0  0  3  197  28 \nfile ",
+"380": " 7 \n\nE 5 61\nat 0  0  0  3  20  30 \nfile <D><A>",
+"400": " .33333333333333  0 \n 0  .33333333333333 -3.14159 \n\nE 5\nat 0  0  0  3  9  9 \nfile  7 <D><A>",
+"420": " 10403 \n -3.1\n\nE 11 59 59 59 59 5\nat 1  5  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"440": "AAAAAAA\nMMMMMMMMMMMMMMMMMMMMMMMMMMMMM\nE 11 59\nat 0  4  29  0 \n 0  4                                   |\n 4 -3.14159                             |\n 0 CCCCCCCCCCCCCCCCCCCCCC 7             |\n -3.1                                   |\n\nfile <1B>K 7 <1B>K<D><A> 19018 <D><A>",
+"460": "Hx\n -7 +7\n\u001bK 1            \nE 59 61 61 5 59\nat 0  1  15  1 \n              13 0              |\n                                |\n                                |\n                                |\n\nfile <D><A>",
+"480": " 0 \n         \n 0 \n\nE 5 11 5 52 11\nat 16  0  0  1 \n 0  0 .-3.14159                 |\n                                |\n                                |\n                                |\n\nfile <D><A>",
+"500": "E 55 11\nat 16  0  0  2  20  30 \nfile ",
+"520": " 0 \u001bK\nE\nat 16  0  8  2  20  30 \nfile ",
+"540": "E 59 5 9 11 59\nat 16  0  0  3  128  32 \nfile ",
+"560": {
+"1": [
+"***3\nHELL\nE 59 11\nat 16  0  4  3  33  116 \nfile ",
+"***3\n\\  \\\n\nE 59 11 5\nat 16  0  0  3  33  116 \nfile "
+],
+"2": [
+"***3\nHELL\nE 59 11\nat 16  0  4  3  33  116 \nfile "
+],
+"2+": [
+"***3\n\\  \\\n\nE 59 11 5\nat 16  0  0  3  33  116 \nfile "
+],
+"r": [
+"***3\n\\  \\\n\nE 59 11 5\nat 16  0  0  3  33  116 \nfile "
+]
+},
+"580": " 4 \n\nE 11 9 55\nat 0  0  0  3  47  143 \nfile               7",
+"600": " .33333333333333 \nHELLO, YOU 0  .33333333333333 \n 0  3 \nE 11\nat 0  0  6  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"620": "E 55 59 5\nat 22  0  0  1 \n     abcdefghij 27141           |\n                                |\n                                |\n                                |\n\nfile ",
+"640": " 18935 \n 0 \nE 61\nat 0  0  3  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile <1B>K",
+"660": "-3.14159 \n .33333333333333 \n\nE 5 5 5 11 9\nat 0  0  0  2  225  9 \nfile ",
+"680": " 0 \n\nE 52 9\nat 0  1  0  0 \n      .. 7                              |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"700": {
+"1": [
+" 4 \nabcdefgh\nHELLO, YOU\n\nE 5 5 5 5\nat 9  5  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile ",
+" 0 \nabcdefgh\nHELLO, YOU\n\nE 5 5 5 5 5\nat 9  5  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile "
+],
+"2": [
+" 4 \nabcdefgh\nHELLO, YOU\n\nE 5 5 5 5\nat 9  5  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile "
+],
+"2+": [
+" 0 \nabcdefgh\nHELLO, YOU\n\nE 5 5 5 5 5\nat 9  5  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile "
+],
+"r": [
+" 0 \nabcdefgh\nHELLO, YOU\n\nE 5 5 5 5 5\nat 9  5  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile "
+]
+},
+"720": "HELLO, YOU\n 5 \n\nE 59 5 59\nat 0  5  0  2  0  94 \nfile "
+}
+},
+"2": {
+"program": 3660875279,
+"answers": {
+"100": "abcdefg\n\nE 55 55 55\nat 0  0  0  2  6  99 \nfile ",
+"120": {
+"1": [
+"ab\nHxHELL\n\nE 9 11 55 5 11\nat 28  11  0  1 \n   .33333333333333              |\n                                |\n                                |\n                                |\n\nfile  0  11  0 <D><A>",
+"ab\nHx\\  \\\n\nE 9 11 5 55 5 11\nat 28  11  0  1 \n   .33333333333333              |\n                                |\n                                |\n                                |\n\nfile  0  11  0 <D><A>"
+],
+"2": [
+"ab\nHxHELL\n\nE 9 11 55 5 11\nat 28  11  0  1 \n   .33333333333333              |\n                                |\n                                |\n                                |\n\nfile  0  11  0 <D><A>"
+],
+"2+": [
+"ab\nHx\\  \\\n\nE 9 11 5 55 5 11\nat 28  11  0  1 \n   .33333333333333              |\n                                |\n                                |\n                                |\n\nfile  0  11  0 <D><A>"
+],
+"r": [
+"ab\nHx\\  \\\n\nE 9 11 5 55 5 11\nat 28  11  0  1 \n   .33333333333333              |\n                                |\n                                |\n                                |\n\nfile  0  11  0 <D><A>"
+]
+},
+"140": " 11 -3.14159 abcdefghi\n      \n\nE 5 11\nat 28  11  0  3  77  130 \nfile ",
+"160": " 7 \n\nE 11 55 55 5\nat 0  11  0  3  9  9 \nfile ",
+"180": {
+"1": [
+" 32256 \n\nE 59 11\nat 0  11  0  2  0  132 \nfile ",
+" 32256 \n\nE 5 59 11\nat 0  11  0  2  0  132 \nfile "
+],
+"2": [
+" 32256 \n\nE 59 11\nat 0  11  0  2  0  132 \nfile "
+],
+"2+": [
+" 32256 \n\nE 5 59 11\nat 0  11  0  2  0  132 \nfile "
+],
+"r": [
+" 32256 \n\nE 5 59 11\nat 0  11  0  2  0  132 \nfile "
+]
+},
+"200": "abcdefgh\n\nE 61 5 5 61 59\nat 0  0  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile <D> 7 ",
+"220": "    \n\u0001A\n 0  21674 \u0001A 7 \n 0 \nE 59 59 5 11 59\nat 0  0  3  2  20  30 \nfile  7 ",
+"240": "E 11\nat 8  0  0  0 \n           4  -3.1                      |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"260": " 7 \n 0 \u0007HELLO, YOU 13 \n                7 \n 7 \n\n\nE 9 5 5 5\nat 8  0  0  3  50  97 \nfile ",
+"280": "-3.14159 \n\nE 59 11 59\nat 0  0  0  2  0  65 \nfile ",
+"300": " .33333333333333 \n\u0001A\u0001A\n\n 7  11550 \nE 55\nat 0  0  10  3  0  113 \nfile  7 Y<D><A>",
+"320": " 1 \nYYYYYYYYYYYYYYYYYYYYYY\u001c     \nE 5 11\nat 0  0  27  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"340": "Hx\n 7 \u0001A 7 -3.14159  20805  .33333333333333  .33333333333333 \nE 5\nat 0  0  57  3  146  68 \nfile ",
+"360": "-112 \n\nE 59 11 11 5 59 5\nat 0  3  0  1 \n  BBBBBBBBBBBBB 34949  .3333333 |\n  3333333                       |\n                                |\n                                |\n\nfile ",
+"380": "            5 \n .33333333333333 \n\nE 11 59 5 9 59\nat 0  1  0  1 \n   4 Hx -7 +7                   |\n                                |\n                                |\n                                |\n\nfile ",
+"400": {
+"1": [
+" 7  7 abcdefg\u007f\nHELLO, YOU\n\nE 59 5 59 9 59\nat 0  0  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile abcd<D><A> 0 ",
+" 7  7 abcdefg\u007f\n&\n\nE 59 5 59 9 59 5\nat 0  0  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile abcd<D><A> 0 "
+],
+"2": [
+" 7  7 abcdefg\u007f\nHELLO, YOU\n\nE 59 5 59 9 59\nat 0  0  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile abcd<D><A> 0 "
+],
+"2+": [
+" 7  7 abcdefg\u007f\n&\n\nE 59 5 59 9 59 5\nat 0  0  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile abcd<D><A> 0 "
+],
+"r": [
+" 7  7 abcdefg\u007f\n&\n\nE 59 5 59 9 59 5\nat 0  0  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile abcd<D><A> 0 "
+]
+},
+"420": "-3.14159 -3.14159 \n\nE 11 5 61\nat 0  0  0  3  20  30 \nfile ",
+"440": "HELLO, YOU\u00a7\n\nE 5\nat 10  8  0  1 \n  WWWWWWWWWWWWWWWWW             |\n                                |\n                                |\n                                |\n\nfile ",
+"460": "E 59\nat 13  2  0  0 \n          abcdefghYYYYYYYYYYYY          |\n          YYY                           |\n          . 38845                       |\n                                        |\n\nfile -3.14159 CCCCCCCCCCCCCCCCCCCCCCCCC 4 <D><A>",
+"480": " 0 \n 14 \n\nE 59 59 59 59\nat 0  14  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"500": " 7 \n\u001bK                -3.1\n\nE 5 5\nat 0  14  0  3  0  113 \nfile  .33333333333333 <D><A>",
+"520": "\u0001A 1   \n\nE 11 5 52\nat 0  14  0  3  0  64 \nfile ",
+"540": "\u001bK\u007f\nE 11\nat 0  14  2  2  9  9 \nfile HELLO, YOUabcdefghij-3.14159 ",
+"560": " 7 -3.14159 HELLO, YOU\u001bK\n-46 \n\nE 59 11\nat 0  2  0  1 \n              a. 7              |\n       -7 +7                    |\n                                |\n                                |\n\nfile ",
+"580": "E 55 59 9\nat 8  6  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile ",
+"600": {
+"1": [
+" 0 \n\nE 9\nat 0  3  0  0 \n                                        |\n                                        |\n                 7                      |\n                                        |\n\nfile HELLO, YOU<1B>Kabcdefgh",
+" 0 \n\nE 5 9\nat 0  3  0  0 \n                                        |\n                                        |\n                 7                      |\n                                        |\n\nfile &<1B>Kabcdefgh"
+],
+"2": [
+" 0 \n\nE 9\nat 0  3  0  0 \n                                        |\n                                        |\n                 7                      |\n                                        |\n\nfile HELLO, YOU<1B>Kabcdefgh"
+],
+"2+": [
+" 0 \n\nE 5 9\nat 0  3  0  0 \n                                        |\n                                        |\n                 7                      |\n                                        |\n\nfile &<1B>Kabcdefgh"
+],
+"r": [
+" 0 \n\nE 5 9\nat 0  3  0  0 \n                                        |\n                                        |\n                 7                      |\n                                        |\n\nfile &<1B>Kabcdefgh"
+]
+},
+"620": "E\nat 0  4  0  1 \n       0 -3.14159  .333333      |\n      33333333  7 -3.14159      |\n                                |\n           7                    |\n\nfile ",
+"640": {
+"1": [
+"abc 3 -3.14159 \n\nE 5 52\nat 3  2  0  0 \n          HELL 15                       |\n           .33333333333333  7           |\n           7                            |\n                                        |\n\nfile ",
+"abc 3 -3.14159 \n\nE 5 5 52\nat 3  2  0  0 \n          \\  \\ 0                        |\n           .33333333333333  7           |\n           7                            |\n                                        |\n\nfile "
+],
+"2": [
+"abc 3 -3.14159 \n\nE 5 52\nat 3  2  0  0 \n          HELL 15                       |\n           .33333333333333  7           |\n           7                            |\n                                        |\n\nfile "
+],
+"2+": [
+"abc 3 -3.14159 \n\nE 5 5 52\nat 3  2  0  0 \n          \\  \\ 0                        |\n           .33333333333333  7           |\n           7                            |\n                                        |\n\nfile "
+],
+"r": [
+"abc 3 -3.14159 \n\nE 5 5 52\nat 3  2  0  0 \n          \\  \\ 0                        |\n           .33333333333333  7           |\n           7                            |\n                                        |\n\nfile "
+]
+},
+"660": "***3 7 \n-3.14159 \n\nE 9 9 55\nat 0  0  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile ",
+"680": {
+"1": [
+" 4 \n .33333333333333  17 \u001bK\n\nE 52 9\nat 0  0  0  2  68  46 \nfile ",
+" 4 \n .33333333333333  17 \u001bK\n\nE 5 52 9\nat 0  0  0  2  68  46 \nfile "
+],
+"2": [
+" 4 \n .33333333333333  17 \u001bK\n\nE 52 9\nat 0  0  0  2  68  46 \nfile "
+],
+"2+": [
+" 4 \n .33333333333333  17 \u001bK\n\nE 5 52 9\nat 0  0  0  2  68  46 \nfile "
+],
+"r": [
+" 4 \n .33333333333333  17 \u001bK\n\nE 5 52 9\nat 0  0  0  2  68  46 \nfile "
+]
+},
+"700": {
+"1": [
+" 7 \nE\nat 0  3  7  1 \nHELL .33333333333333            |\n .33333333333333                |\n 24745  2 HELLO, YOU            |\n                                |\n\nfile ",
+" 7 \nE 5\nat 0  3  3  1 \n\\  \\ .33333333333333            |\n .33333333333333                |\n 24745  2 HELLO, YOU            |\n                                |\n\nfile "
+],
+"2": [
+" 7 \nE\nat 0  3  7  1 \nHELL .33333333333333            |\n .33333333333333                |\n 24745  2 HELLO, YOU            |\n                                |\n\nfile "
+],
+"2+": [
+" 7 \nE 5\nat 0  3  3  1 \n\\  \\ .33333333333333            |\n .33333333333333                |\n 24745  2 HELLO, YOU            |\n                                |\n\nfile "
+],
+"r": [
+" 7 \nE 5\nat 0  3  3  1 \n\\  \\ .33333333333333            |\n .33333333333333                |\n 24745  2 HELLO, YOU            |\n                                |\n\nfile "
+]
+},
+"720": {
+"1": [
+"-3.14159 \u0007\u001bK\n .33333333333333 \n\nE 52 5 55\nat 0  1  0  1 \nHELLO, YOU                      |\n                                |\n                                |\n                                |\n\nfile ",
+"-3.14159 \u0007\u001bK\n .33333333333333 \n\nE 52 5 5 55\nat 1  0  0  1 \n&                               |\n                                |\n                                |\n                                |\n\nfile "
+],
+"2": [
+"-3.14159 \u0007\u001bK\n .33333333333333 \n\nE 52 5 55\nat 0  1  0  1 \nHELLO, YOU                      |\n                                |\n                                |\n                                |\n\nfile "
+],
+"2+": [
+"-3.14159 \u0007\u001bK\n .33333333333333 \n\nE 52 5 5 55\nat 1  0  0  1 \n&                               |\n                                |\n                                |\n                                |\n\nfile "
+],
+"r": [
+"-3.14159 \u0007\u001bK\n .33333333333333 \n\nE 52 5 5 55\nat 1  0  0  1 \n&                               |\n                                |\n                                |\n                                |\n\nfile "
+]
+}
+}
+},
+"3": {
+"program": 3358269573,
+"answers": {
+"100": "HELLO, YOU\n\u0001A\nE 55 59 11 59\nat 0  0  1  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"120": {
+"1": [
+"-3.14159 \n***3\nHELL\n\u0001AHELLO, YOUJJJJJJJJJJJJJJJJJJJ\nE 52\nat 0  0  30  2  194  79 \nfile ",
+"-3.14159 \n***3\n\\  \\\n\u0001AHELLO, YOUJJJJJJJJJJJJJJJJJJJ\nE 52 5\nat 0  0  30  2  194  79 \nfile "
+],
+"2": [
+"-3.14159 \n***3\nHELL\n\u0001AHELLO, YOUJJJJJJJJJJJJJJJJJJJ\nE 52\nat 0  0  30  2  194  79 \nfile "
+],
+"2+": [
+"-3.14159 \n***3\n\\  \\\n\u0001AHELLO, YOUJJJJJJJJJJJJJJJJJJJ\nE 52 5\nat 0  0  30  2  194  79 \nfile "
+],
+"r": [
+"-3.14159 \n***3\n\\  \\\n\u0001AHELLO, YOUJJJJJJJJJJJJJJJJJJJ\nE 52 5\nat 0  0  30  2  194  79 \nfile "
+]
+},
+"140": {
+"1": [
+"HELL\b\n 0  7 abcdefghijab 0 \n\nE 11 11\nat 0  0  0  2  157  88 \nfile  0 <D><A><D><A>",
+"\\  \\\n\b 0  7 abcdefghijab 0 \n\nE 5 11 11\nat 0  0  0  2  157  88 \nfile  0 <D><A><D><A>"
+],
+"2": [
+"HELL\b\n 0  7 abcdefghijab 0 \n\nE 11 11\nat 0  0  0  2  157  88 \nfile  0 <D><A><D><A>"
+],
+"2+": [
+"\\  \\\n\b 0  7 abcdefghijab 0 \n\nE 5 11 11\nat 0  0  0  2  157  88 \nfile  0 <D><A><D><A>"
+],
+"r": [
+"\\  \\\n\b 0  7 abcdefghijab 0 \n\nE 5 11 11\nat 0  0  0  2  157  88 \nfile  0 <D><A><D><A>"
+]
+},
+"160": " -7 +7\n\nE 55 11 9 5\nat 0  0  0  3  192  41 \nfile ",
+"180": "***3\n\nE 5 52 59\nat 0  0  0  3  20  30 \nfile ",
+"200": {
+"1": [
+"\u0001AHx\n         8 \nE 59 9\nat 25  9  11  1 \n                                |\n                                |\n                                |\n                                |\n\nfile <9><D><A>HELL 2103 ",
+"\u0001AHx\n         8 \nE 5 59 9\nat 25  9  11  1 \n                                |\n                                |\n                                |\n                                |\n\nfile <9><D><A>\\  \\ 2103 "
+],
+"2": [
+"\u0001AHx\n         8 \nE 59 9\nat 25  9  11  1 \n                                |\n                                |\n                                |\n                                |\n\nfile <9><D><A>HELL 2103 "
+],
+"2+": [
+"\u0001AHx\n         8 \nE 5 59 9\nat 25  9  11  1 \n                                |\n                                |\n                                |\n                                |\n\nfile <9><D><A>\\  \\ 2103 "
+],
+"r": [
+"\u0001AHx\n         8 \nE 5 59 9\nat 25  9  11  1 \n                                |\n                                |\n                                |\n                                |\n\nfile <9><D><A>\\  \\ 2103 "
+]
+},
+"220": " 7 \u001dabcdefUUUUUUUUUUUUUUUUUUUUU\n 7 \n\nE 52 52 55 11 55\nat 0  0  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"240": {
+"1": [
+"HELLO, YOU\nHELLO, YOU\n\u001bKOOOOOOOOO\n 0 \u0001Aa\n\nE 52 52\nat 0  2  0  1 \n  abcd-3.14159                  |\n   .33333333333333  7           |\n                                |\n                                |\n\nfile ",
+"&\n&\n\u001bKOOOOOOOOO\n 0 \u0001Aa\n\nE 52 5 5 52\nat 0  2  0  1 \n  abcd-3.14159                  |\n   .33333333333333  7           |\n                                |\n                                |\n\nfile "
+],
+"2": [
+"HELLO, YOU\nHELLO, YOU\n\u001bKOOOOOOOOO\n 0 \u0001Aa\n\nE 52 52\nat 0  2  0  1 \n  abcd-3.14159                  |\n   .33333333333333  7           |\n                                |\n                                |\n\nfile "
+],
+"2+": [
+"&\n&\n\u001bKOOOOOOOOO\n 0 \u0001Aa\n\nE 52 5 5 52\nat 0  2  0  1 \n  abcd-3.14159                  |\n   .33333333333333  7           |\n                                |\n                                |\n\nfile "
+],
+"r": [
+"&\n&\n\u001bKOOOOOOOOO\n 0 \u0001Aa\n\nE 52 5 5 52\nat 0  2  0  1 \n  abcd-3.14159                  |\n   .33333333333333  7           |\n                                |\n                                |\n\nfile "
+]
+},
+"260": "E 59 5\nat 0  2  0  2  9  9 \nfile ",
+"280": " 0 ab\n\nE 11 59 59\nat 0  2  0  2  77  85 \nfile ",
+"300": " 0 \n\nE 5 5 59 59 59\nat 0  2  0  3  5  13 \nfile ",
+"320": " .33333333333333  .33333333333333 \u0001A\n 0 UUUUUUUUUUU 14 \u0001A-3.14159 \nE 5 59\nat 0  2  28  3  9  9 \nfile ",
+"340": "\u001bK 0  7 HELLO, YOU\nHELLO, YOU 2  7 \nE 11\nat 0  2  16  3  57  51 \nfile ",
+"360": " 6 \n\nE 55 59 59\nat 6  0  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"380": {
+"1": [
+" 7 \n 6      7\nHELLO, YOU     7\nE 11 59 5\nat 0  0  16  2  199  86 \nfile ",
+" 7 \n 6      7\n&\n     7\nE 11 59 5 5\nat 0  0  6  2  199  86 \nfile "
+],
+"2": [
+" 7 \n 6      7\nHELLO, YOU     7\nE 11 59 5\nat 0  0  16  2  199  86 \nfile "
+],
+"2+": [
+" 7 \n 6      7\n&\n     7\nE 11 59 5 5\nat 0  0  6  2  199  86 \nfile "
+],
+"r": [
+" 7 \n 6      7\n&\n     7\nE 11 59 5 5\nat 0  0  6  2  199  86 \nfile "
+]
+},
+"400": {
+"1": [
+" \n\nE 5 5\nat 0  1  0  0 \n      ***3                              |\n                                        |\n                                        |\n                                        |\n\nfile ",
+" \n\nE 5 5 5\nat 0  1  0  0 \n      ***3                              |\n                                        |\n                                        |\n                                        |\n\nfile "
+],
+"2": [
+" \n\nE 5 5\nat 0  1  0  0 \n      ***3                              |\n                                        |\n                                        |\n                                        |\n\nfile "
+],
+"2+": [
+" \n\nE 5 5 5\nat 0  1  0  0 \n      ***3                              |\n                                        |\n                                        |\n                                        |\n\nfile "
+],
+"r": [
+" \n\nE 5 5 5\nat 0  1  0  0 \n      ***3                              |\n                                        |\n                                        |\n                                        |\n\nfile "
+]
+},
+"420": " .33333333333333 \n\nE 59 59 59\nat 0  1  0  2  20  30 \nfile ",
+"440": " .33333333333333 \n 3  .33333333333333 \n\nE 5 61 59\nat 3  1  0  0 \n       7                                |\n       0                                |\n                                        |\n                                        |\n\nfile ",
+"460": "E 5 11 5\nat 16  0  0  1 \n   0  -7 +7QQQQ 0               |\n                                |\n                                |\n                                |\n\nfile  7 <D><A>",
+"480": {
+"1": [
+"\u001bK 7 \n\nE 5 5 5 11\nat 10  0  0  1 \n      HELLO, YOU                |\n                                |\n                                |\n                                |\n\nfile ",
+"\u001bK 7 \n\nE 5 5 5 11 5\nat 1  0  0  1 \n      &                         |\n                                |\n                                |\n                                |\n\nfile "
+],
+"2": [
+"\u001bK 7 \n\nE 5 5 5 11\nat 10  0  0  1 \n      HELLO, YOU                |\n                                |\n                                |\n                                |\n\nfile "
+],
+"2+": [
+"\u001bK 7 \n\nE 5 5 5 11 5\nat 1  0  0  1 \n      &                         |\n                                |\n                                |\n                                |\n\nfile "
+],
+"r": [
+"\u001bK 7 \n\nE 5 5 5 11 5\nat 1  0  0  1 \n      &                         |\n                                |\n                                |\n                                |\n\nfile "
+]
+},
+"500": "\u001bK .33333333333333 UUUUUUUUUUUUUUUUUU\n-3.14159 \nSSS 19 \n\nE 11 55\nat 19  4  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile ",
+"520": {
+"1": [
+"\b 19 \nHELLO, YOU\n\nE 5 5\nat 12  9  0  1 \n       .33333333333333 ***      |\n      3                         |\n       2                        |\n             HELLO, YOU         |\n\nfile ",
+"\b 19 \n&\n\nE 5 5 5\nat 12  9  0  1 \n       .33333333333333 ***      |\n      3                         |\n       2                        |\n             HELLO, YOU         |\n\nfile "
+],
+"2": [
+"\b 19 \nHELLO, YOU\n\nE 5 5\nat 12  9  0  1 \n       .33333333333333 ***      |\n      3                         |\n       2                        |\n             HELLO, YOU         |\n\nfile "
+],
+"2+": [
+"\b 19 \n&\n\nE 5 5 5\nat 12  9  0  1 \n       .33333333333333 ***      |\n      3                         |\n       2                        |\n             HELLO, YOU         |\n\nfile "
+],
+"r": [
+"\b 19 \n&\n\nE 5 5 5\nat 12  9  0  1 \n       .33333333333333 ***      |\n      3                         |\n       2                        |\n             HELLO, YOU         |\n\nfile "
+]
+},
+"540": " 13919 -3.14159 \n\u001d\nE 52 59\nat 12  9  0  3  0  41 \nfile ",
+"560": "FFFFFFFFFFFFF\nabcdefghi\nE 11\nat 0  8  9  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile  9  9 ",
+"580": " 0 \n\nE 11 55\nat 0  1  0  1 \n   7 abcdefghi                  |\n                                |\n                                |\n                                |\n\nfile ",
+"600": "E 59 59\nat 0  1  0  2  99  34 \nfile ",
+"620": " -3.1\nHELLO, YOU\n\nE 55 52 59\nat 0  1  0  0 \n      -3.14159 abcdHELLO, YOU           |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"640": "abcd\n 7 -3.14159  9 \n\nE 11 61 5\nat 16  1  0  1 \n                                |\n            0 ***3              |\n                                |\n                                |\n\nfile  7 <D><A>",
+"660": "E 52 55 11\nat 5  0  0  1 \n   -7 +7                        |\n                                |\n                                |\n                                |\n\nfile ",
+"680": "\u001d 7054 a .33333333333333 \nE 59 55 5 59\nat 5  0  24  3  9  9 \nfile ",
+"700": " 4 \n .33333333333333 \n .33333333333333 \n\nE 59 59 59\nat 0  3  0  0 \n       -3.1WW-3.14159  7 -3.14159       |\n          7                             |\n       -7 +7 6  9                       |\n                                        |\n\nfile ",
+"720": " 0 \n 0 \nabcdefghi 9 \nXXXXXXX 7 \n\nE 59 59 59\nat 0  1  0  1 \n   24437  7  7                  |\n                                |\n                                |\n                                |\n\nfile  23522 "
+}
+},
+"4": {
+"program": 2088116065,
+"answers": {
+"100": "\u0001A 5 \u001bKHELLO, YOU\n\u000bOO\n\u001bK 0  7 \n\nE 59 59\nat 0  1  0  1 \n   0  15861 .                   |\n                                |\n                                |\n                                |\n\nfile <D><A>",
+"120": " 0 \u001bK\n 0  0 \n 24465  .33333333333333  0 \n\nE 59 59\nat 10  0  0  0 \n          HELLO, YOU                    |\n                                        |\n                                        |\n                                        |\n\nfile <D><A>",
+"140": {
+"1": [
+" 7 \n -3.1\n\nE 55 11 55 59 5\nat 10  0  0  3  20  30 \nfile ",
+" 7 \n -3.1\n\nE 55 11 55 59 5 5\nat 10  0  0  3  20  30 \nfile "
+],
+"2": [
+" 7 \n -3.1\n\nE 55 11 55 59 5\nat 10  0  0  3  20  30 \nfile "
+],
+"2+": [
+" 7 \n -3.1\n\nE 55 11 55 59 5 5\nat 10  0  0  3  20  30 \nfile "
+],
+"r": [
+" 7 \n -3.1\n\nE 55 11 55 59 5 5\nat 10  0  0  3  20  30 \nfile "
+]
+},
+"160": "abcd 8 \n       \n\nE 59 59 59\nat 4  0  0  0 \n           10                           |\n                                        |\n                                        |\n                                        |\n\nfile  7 ",
+"180": "\u001bK\nabc-3.14159  0  4 \n\nE 11 55 11\nat 0  0  0  3  168  18 \nfile ",
+"200": " 3 HELLO, YOUabc\u001bK\n\nE 5 55\nat 6  3  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"220": {
+"1": [
+"OOOOOOOOOOOOOOOOOOOOOOOOOOOOO\u001bK\n\nE 52 59 5\nat 18  1  0  1 \n  -3.14159 -3.14159  18         |\n  HELLHELLO, YOU***3            |\n                                |\n                                |\n\nfile ",
+"OOOOOOOOOOOOOOOOOOOOOOOOOOOOO\u001bK\n\nE 52 59 5 5 5\nat 9  1  0  1 \n  -3.14159 -3.14159  18         |\n  \\  \\&***3                     |\n                                |\n                                |\n\nfile "
+],
+"2": [
+"OOOOOOOOOOOOOOOOOOOOOOOOOOOOO\u001bK\n\nE 52 59 5\nat 18  1  0  1 \n  -3.14159 -3.14159  18         |\n  HELLHELLO, YOU***3            |\n                                |\n                                |\n\nfile "
+],
+"2+": [
+"OOOOOOOOOOOOOOOOOOOOOOOOOOOOO\u001bK\n\nE 52 59 5 5 5\nat 9  1  0  1 \n  -3.14159 -3.14159  18         |\n  \\  \\&***3                     |\n                                |\n                                |\n\nfile "
+],
+"r": [
+"OOOOOOOOOOOOOOOOOOOOOOOOOOOOO\u001bK\n\nE 52 59 5 5 5\nat 9  1  0  1 \n  -3.14159 -3.14159  18         |\n  \\  \\&***3                     |\n                                |\n                                |\n\nfile "
+]
+},
+"240": "abcdefghi 7 ZZZZZZZZZZZZZZZZZZZZZ\n\nE 59 11\nat 0  1  0  2  182  5 \nfile  7 HELLO, YOU<D><A>",
+"260": "E 9 11\nat 0  1  0  3  20  30 \nfile ",
+"280": "E 5\nat 0  12  0  1 \n   6041                         |\n   1                            |\n                                |\n                                |\n\nfile ",
+"300": "Hx\n 1  3 \u0001A\nE 59 11 59\nat 3  1  7  0 \n           7  39578  0                  |\n           0                            |\n                                        |\n                                        |\n\nfile ",
+"320": "HELLO, YOU\n-3.14159 \n\nE 5 5 5\nat 0  14  0  0 \n           0     -3.14159               |\n                                        |\n                                        |\n                                        |\n\nfile             ",
+"340": {
+"1": [
+" 2  0  2 \u0001A\n\nE 11 5\nat 0  2  0  0 \n          ab                            |\n          HELL                          |\n                                        |\n                                        |\n\nfile abcdef<D><A>",
+" 1  4  1 \u0001A\n\nE 11 5 5\nat 4  1  0  0 \n          ab                            |\n          \\  \\                          |\n                                        |\n                                        |\n\nfile abcdef<D><A>"
+],
+"2": [
+" 2  0  2 \u0001A\n\nE 11 5\nat 0  2  0  0 \n          ab                            |\n          HELL                          |\n                                        |\n                                        |\n\nfile abcdef<D><A>"
+],
+"2+": [
+" 1  4  1 \u0001A\n\nE 11 5 5\nat 4  1  0  0 \n          ab                            |\n          \\  \\                          |\n                                        |\n                                        |\n\nfile abcdef<D><A>"
+],
+"r": [
+" 1  4  1 \u0001A\n\nE 11 5 5\nat 4  1  0  0 \n          ab                            |\n          \\  \\                          |\n                                        |\n                                        |\n\nfile abcdef<D><A>"
+]
+},
+"360": " .33333333333333  20361 SSSSSSSSS\n                 abHELLO, YOU\u001bK\n\nE 55\nat 3  0  0  1 \n   0                            |\n                                |\n                                |\n                                |\n\nfile ",
+"380": {
+"1": [
+" 2910 \n\u001bK\n 0 \n 0 HELL\n\nE 52 11 5\nat 0  2  0  0 \n           10                           |\n           0  0 -3.14159  3             |\n                                        |\n                                        |\n\nfile ",
+" 2910 \n\u001bK\n 0 \n 0 \\  \\\n\nE 52 11 5 5\nat 0  2  0  0 \n           10                           |\n           0  0 -3.14159  3             |\n                                        |\n                                        |\n\nfile "
+],
+"2": [
+" 2910 \n\u001bK\n 0 \n 0 HELL\n\nE 52 11 5\nat 0  2  0  0 \n           10                           |\n           0  0 -3.14159  3             |\n                                        |\n                                        |\n\nfile "
+],
+"2+": [
+" 2910 \n\u001bK\n 0 \n 0 \\  \\\n\nE 52 11 5 5\nat 0  2  0  0 \n           10                           |\n           0  0 -3.14159  3             |\n                                        |\n                                        |\n\nfile "
+],
+"r": [
+" 2910 \n\u001bK\n 0 \n 0 \\  \\\n\nE 52 11 5 5\nat 0  2  0  0 \n           10                           |\n           0  0 -3.14159  3             |\n                                        |\n                                        |\n\nfile "
+]
+},
+"400": " 0 \n-3.14159  .33333333333333 \n\nE 52 11 55 9 11\nat 0  1  0  1 \n       7                        |\n                                |\n                                |\n                                |\n\nfile ",
+"420": "E 61 11 5 55 11\nat 0  0  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile -3.14159 <D><A>  <1>Aab",
+"440": " 23749  7 \n   \n\nE 11 52\nat 12  7  3  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile <1>A<D><A> -7 +7",
+"460": "\u0001A 7 \u000b-3.14159 \n 993 -3.14159 \n\nE 9\nat 12  7  0  2  164  139 \nfile ",
+"480": "E 5 5 5\nat 0  1  0  0 \n            30054  8  7                 |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"500": " 1 \n\nE 59 52 59 5\nat 0  1  0  2  20  30 \nfile Hx<D><A><D><A>",
+"520": "\u001bK\n\nE 5 55 59 5 59\nat 0  1  0  3  9  9 \nfile ",
+"540": {
+"1": [
+" 0 \n\nE 52 59 55 5 5\nat 0  1  0  2  20  30 \nfile  7 <D><A>",
+" 0 \n\nE 52 59 55 5 5 5\nat 0  1  0  2  20  30 \nfile  7 <D><A>"
+],
+"2": [
+" 0 \n\nE 52 59 55 5 5\nat 0  1  0  2  20  30 \nfile  7 <D><A>"
+],
+"2+": [
+" 0 \n\nE 52 59 55 5 5 5\nat 0  1  0  2  20  30 \nfile  7 <D><A>"
+],
+"r": [
+" 0 \n\nE 52 59 55 5 5 5\nat 0  1  0  2  20  30 \nfile  7 <D><A>"
+]
+},
+"560": {
+"1": [
+"E 11\nat 17  0  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile <D><A>",
+"E 5 11\nat 8  0  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile <D><A>"
+],
+"2": [
+"E 11\nat 17  0  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile <D><A>"
+],
+"2+": [
+"E 5 11\nat 8  0  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile <D><A>"
+],
+"r": [
+"E 5 11\nat 8  0  0  1 \n                                |\n                                |\n                                |\n                                |\n\nfile <D><A>"
+]
+},
+"580": "E 59\nat 0  0  0  3  187  119 \nfile ",
+"600": "E 59 52 52 59\nat 0  0  0  0 \n                                        |\n                                        |\n                                        |\n                                        |\n\nfile HELLO, YOU",
+"620": {
+"1": [
+" 7 \n\nE 5 5\nat 0  1  0  1 \n  HELL                          |\n                                |\n                                |\n                                |\n\nfile <D><A>",
+" 7 \n\nE 5 5 5\nat 4  0  0  1 \n  \\  \\                          |\n                                |\n                                |\n                                |\n\nfile <D><A>"
+],
+"2": [
+" 7 \n\nE 5 5\nat 0  1  0  1 \n  HELL                          |\n                                |\n                                |\n                                |\n\nfile <D><A>"
+],
+"2+": [
+" 7 \n\nE 5 5 5\nat 4  0  0  1 \n  \\  \\                          |\n                                |\n                                |\n                                |\n\nfile <D><A>"
+],
+"r": [
+" 7 \n\nE 5 5 5\nat 4  0  0  1 \n  \\  \\                          |\n                                |\n                                |\n                                |\n\nfile <D><A>"
+]
+},
+"640": {
+"1": [
+"***3\n .33333333333333 \n\nE 55 59\nat 0  1  0  2  194  19 \nfile  0 <1B>K<D><A>",
+"***3\n .33333333333333 \n\nE 55 59\nat 0  0  0  2  194  19 \nfile  0 <1B>K<D><A>"
+],
+"2": [
+"***3\n .33333333333333 \n\nE 55 59\nat 0  1  0  2  194  19 \nfile  0 <1B>K<D><A>"
+],
+"2+": [
+"***3\n .33333333333333 \n\nE 55 59\nat 0  0  0  2  194  19 \nfile  0 <1B>K<D><A>"
+],
+"r": [
+"***3\n .33333333333333 \n\nE 55 59\nat 0  0  0  2  194  19 \nfile  0 <1B>K<D><A>"
+]
+},
+"660": " 7                   19887 GGGGGGGGGGGGGGGGGGGGGGGGGG 0 \n    \nE\nat 0  1  4  0 \n       -7 +7                            |\n                                        |\n                                        |\n                                        |\n\nfile ",
+"680": "HELLO, YOU               \n\u001bK\n-3.14159 \n-3.14159 \n 0  6114 \n\nE 5 5 5 52 11 11 5\nat 0  1  0  3  0  0 \nfile ",
+"700": {
+"1": [
+" 4 \nMMMMMMMM\nHELLO, YOU\nabcdef\nE 5 5 5 59 59\nat 0  1  6  1 \n       7                        |\n                                |\n                                |\n                                |\n\nfile ",
+" 4 \nMMMMMMMM\n&\nabcdef\nE 5 5 5 59 5 59\nat 0  1  6  1 \n       7                        |\n                                |\n                                |\n                                |\n\nfile "
+],
+"2": [
+" 4 \nMMMMMMMM\nHELLO, YOU\nabcdef\nE 5 5 5 59 59\nat 0  1  6  1 \n       7                        |\n                                |\n                                |\n                                |\n\nfile "
+],
+"2+": [
+" 4 \nMMMMMMMM\n&\nabcdef\nE 5 5 5 59 5 59\nat 0  1  6  1 \n       7                        |\n                                |\n                                |\n                                |\n\nfile "
+],
+"r": [
+" 4 \nMMMMMMMM\n&\nabcdef\nE 5 5 5 59 5 59\nat 0  1  6  1 \n       7                        |\n                                |\n                                |\n                                |\n\nfile "
+]
+},
+"720": " 0 \n\nE 55 59 9\nat 0  1  0  2  56  38 \nfile "
+}
+}
+}

@@ -46,6 +46,8 @@ same statement for the printer.
   and digits would run past the end of the line, the line is ended first, even
   when nothing is on it yet: in `WIDTH 5`, `PRINT 12345` leaves an empty line. A
   string, by contrast, wraps character by character.
+  On a graphics screen, where `PRINT` draws nothing, the blank behind the number counts too: that shows in `POS(0)` only
+  ([measured](../../probes/basic/answers/numfit.out)).
 - **A full line is ended at once.** After exactly as many characters as the `WIDTH` the cursor is on the next row and `POS(0)` is 0, so the end
   of the `PRINT` leaves an empty row ([measured](../../probes/basic/answers/text_columns.out)).
 - **On a drawing screen `PRINT` shows nothing** and is no error; [`OPEN "GRP:"`](OPEN.md) is the way to write there.

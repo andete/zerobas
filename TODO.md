@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (63)
+## Open (64)
 
 ### TIER 1 (1)
 
@@ -17,10 +17,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
-### TIER 3 (2)
+### TIER 3 (3)
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 - [ ] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: CTRL+SPACE does nothing on ours** -> [D-KANJITYPE](todo/open/D-KANJITYPE.md) <!-- item:open/D-KANJITYPE -->
+- [ ] **D-KANJIGRAPH — In the kanji mode, PRINT on SCREEN 5 to 8 draws its text on the originals; ours stays invisible** -> [D-KANJIGRAPH](todo/open/D-KANJIGRAPH.md) <!-- item:open/D-KANJIGRAPH -->
 
 ### TIER 4 (2)
 

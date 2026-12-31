@@ -3499,7 +3499,7 @@ evidence/intfast_after.out	508043a20674				unknown
 evidence/intfast_before.out	508043a20674				unknown	
 evidence/intflg_isr_probe.py	e86da8e7d36e				n/a	
 evidence/intflg_isr_run6.out	e86da8e7d36e	intflg_isr_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
-evidence/intflg_left_run.out	e86da8e7d36e	evidence/ctrlstop_probe.py			inferred	cite:basic/files.asm
+evidence/intflg_left_run.out	e86da8e7d36e	evidence/ctrlstop_probe.py			inferred	cite:basic/filestmt.asm
 evidence/intnest.asm	d2c2234b1fba				n/a	
 evidence/intnest_probe.py	d2c2234b1fba				n/a	
 evidence/intnest_ref.out	d2c2234b1fba	evidence/intnest_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
@@ -3899,7 +3899,7 @@ evidence/loc_probe.py	ecb27e0f2f7a				n/a
 evidence/loflive_run.out	f2f0dd329c8a				unknown	
 evidence/loopprof_1108.out	ac116f7f8663				unknown	
 evidence/loopprof_1111.out	ada5cd6fc52c				unknown	
-evidence/loopprof_host.out	2659f210d138	evidence/loopprof_host.py			inferred	cite:basic/main.asm
+evidence/loopprof_host.out	2659f210d138	evidence/loopprof_host.py			inferred	cite:basic/filestmt.asm
 evidence/loopprof_nxi.out	ac116f7f8663				unknown	
 evidence/loops4_n3000.out	2c8d1cde5c7a	evidence/loops4_run.py			inferred	cite:todo/done/D-LOOPPROF.md
 evidence/loops4_n3000b.out	2c8d1cde5c7a				unknown	
