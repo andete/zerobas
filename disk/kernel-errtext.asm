@@ -633,6 +633,19 @@ boot_back:
 ; Evidence: evidence/subslot_ref.out.
 page0_ram_out:
                 jp      br_mainin_tmpl
+; fcl_ix -- bdos_close's start: IX = DE, the FCB. NZ, Cy = 0: a file not written, or a device; its drive is left alone, so with one
+; drive nothing asks for the other disk. Z: written, and its drive is selected. A drive that does not exist: as fcb_ixn.
+; Evidence: probes/programs/random_basic/typed/baddisk.json.
+fcl_ix:
+                push    de
+                pop     ix
+                call    drv_ff
+                ld      a, (ix+24)
+                and     $C0                 ; Cy = 0
+                ret     nz
+                call    fcb_go
+                xor     a
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

@@ -639,9 +639,7 @@ k_456F:                                     ; $456F: BDOS $10 FCLOSE canonical e
 ; another name: $FF, nothing written (evidence/bdosunop_run3.out).
 ;   in: DE = the FCB; out: A = $00 ok (or nothing to do) / $FF, with the carry
 bdos_close:
-                call    fcb_ixn             ; IX = the FCB, its drive
-                ld      a, (ix+24)
-                and     $C0                 ; Cy = 0
+                call    fcl_ix              ; IX = the FCB, its drive
                 jr      nz, cr_end          ; not written, or a device
                 ld      h, d
                 ld      l, e

@@ -26,7 +26,10 @@ the directory entry, whatever they hold. A write puts the current date there fir
 the date of the write; but a program may change them after its last write, and that date is the one kept.
 COMMAND.COM's COPY does that, to give the copy the source's date.
 
-If nothing was written, FCLOSE writes no date: the directory entry keeps its own, whatever the FCB says.
+If nothing was written, FCLOSE does not touch the drive. On a machine with one drive for A: and B: it does not
+ask for the file's disk then.
+
+It writes no date either: the directory entry keeps its own, whatever the FCB says.
 
 ```mermaid
 flowchart LR

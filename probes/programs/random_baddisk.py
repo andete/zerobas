@@ -12,7 +12,9 @@ A program is some ten disk statements. The disk is write-protected, full, not th
 or a free cluster. After each statement the error is printed, of a string its length and whether it is text of ours. SAVE as text ends the program when it succeeds. The seeds below 0 are SAVE as
 text on such disks. A pair is a generation's original and our machine: 1, 2, 2p, and with MSX-DOS 2 220 (version 2.20) and 231 (2.31).
 2b and 220b have two drives: the names get a drive, the failing disk is in B: for an odd seed and in A: for an even one, and the other drive holds a good disk with
-files of other lengths. At the end the names and lengths on both disks are compared, and the clusters in use."""
+files of other lengths. At the end the names and lengths on both disks are compared, and the clusters in use.
+The pairs with an s have one drive that is A: and B:. At each question for the other disk that one goes in; which disks were asked for is compared too. Ours may
+ask twice less: it writes a sector that waits before the other disk goes in, where the originals ask for the first disk again to write it."""
 import json
 import os
 import random
@@ -32,7 +34,14 @@ PAIRS = {"1": ("National_CF-3300", "zerobas_MSX1_JP_DISK"), "2": ("Philips_NMS_8
          "231": ("Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK"),
          "2b": ("Philips_NMS_8255", "zerobas_MSX2_EU+zerobas-disk-2drives"),
          "220b": ("Philips_NMS_8255+msxdos2", "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk-2drives")}
-TWO = {m for p in PAIRS if p.endswith("b") for m in PAIRS[p]}
+PAIRS |= {p + "s": tuple(m + " swap" for m in PAIRS[p]) for p in ("1", "2p", "220")}
+PAIRS["2s"] = "Philips_NMS_8250 swap", "zerobas_MSX2_EU+zerobas-disk swap"
+TWO = {m for p in PAIRS if p[-1] in "bs" for m in PAIRS[p]}
+# at `Insert diskette for drive X:` that disk goes in, and a second later a key is pressed; sw_a and sw_b: what the drive then gets.
+# While it waits, the cursor (CSRX, $F3DD) stands behind the text.
+SWAP = """proc sw_l {} { if {!$::sw_d && [peek 0xF3DD] > 2 && [regexp {drive ([AB]):[^!-~]*and strike a key when ready[^!-~]*$} [get_screen] x d]} { set ::sw_d 1;
+ mr_note $d; if {$d eq "A"} { eval $::sw_a } else { eval $::sw_b }; after time 1 { __key " " }; after time 1.3 { set ::sw_d 0 } };
+ after time 0.2 sw_l }; set ::sw_d 0; sw_l""".replace("\n", "")
 TEXT = "0123456789ABCDE\r\n"
 FILES = {"PROG.BAS": "", "SMALL.TXT": TEXT * 20, "BIG.TXT": TEXT * 260, "P.ASC": "10 REM\r\n20 A=1\r\n",
          "D.BIN": b"\xFE\x00\xC0\xFF\xC1\x00\xC0" + b"\x55" * 512, "ONE.TXT": TEXT, "MID.TXT": TEXT * 70}
@@ -123,7 +132,7 @@ def make(seed, machine):
     image = bytearray(msxrun.disk(files))
     image[0x20:0x2B] = b"VOL_ID\0\x12\x34\x56\x78"      # a turbo R starts MSX-DOS 2 with it
     image = bytes(image)
-    base = probe_tmp.tmp(f"baddisk{seed}{machine.replace('+', '-')}")
+    base = probe_tmp.tmp(f"baddisk{seed}{machine.replace('+', '-').replace(' ', '-')}")
     at, place = 14, {}
     for name, data in files.items():
         size = max(1, (len(data) + 1023) // 1024)
@@ -164,10 +173,19 @@ def run(job):
         good[0x20:0x2B] = image[0x20:0x2B]
         drive = "ab"[seed % 2]
         disks = {"a": image, "b": bytes(good)} if drive == "a" else {"a": bytes(good), "b": bytes(good)}
-    s = msxrun.session(machine, date + ["SCREEN 0:WIDTH 40", 'LOAD "PROG.BAS"', f"!disk{drive} " + ("eject" if path is None else "{%s}" % path), "RUN", 'LPRINT "END"'],
-                       disks=disks, limit=900, silent=60)
+    fail = "diska eject" if path is None else "diska {%s}" % path
+    lines, swap = ["!" + fail.replace("diska", f"disk{drive}")], machine.endswith(" swap")
+    if swap:
+        other = probe_tmp.tmp(f"baddisk-good{seed}{machine.replace('+', '-').replace(' ', '-')}") + ".dsk"
+        with open(other, "wb") as f:
+            f.write(good)
+        put = {drive: fail, "ba"[drive == "b"]: "diska {%s}" % other}
+        lines, disks = ["!set ::sw_a {%s}; set ::sw_b {%s}; %s" % (put["a"], put["b"], put["a"]), "!" + SWAP], {"a": disks["a"]}
+    s = msxrun.session(machine.split()[0], date + ["SCREEN 0:WIDTH 40" + ":KEY OFF" * swap, 'LOAD "PROG.BAS"', *lines, "RUN", 'LPRINT "END"'], disks=disks, limit=900, silent=60)
     if machine in TWO:
-        after = catalog(s.disks["b" if drive == "a" else "a"]) + (catalog(open(path, "rb").read()) if path and path.endswith(".dsk") else [])
+        rest = open(other, "rb").read() if swap else s.disks["b" if drive == "a" else "a"]
+        after = catalog(rest) + (catalog(open(path, "rb").read()) if path and path.endswith(".dsk") else [])
+        after += ["asked for " + "".join(s.notes.split())] if swap else []
     return bytes(s.printer).decode("latin1").replace("\r", "").split("\n") + after
 
 
@@ -176,14 +194,23 @@ def answers(jobs):
         return dict(zip(jobs, ex.map(run, jobs)))
 
 
+def fewer(a, b):
+    """Is b the questions a, without some that go to the other disk and back?"""
+    return a == b or len(a) > len(b) and any(a[i] != a[i + 1] and fewer(a[:i] + a[i + 2:], b) for i in range(len(a) - 1))
+
+
+def same(a, b):
+    return a == b or a[:-1] == b[:-1] and a[-1].startswith("asked") and b[-1].startswith("asked") and fewer(a[-1][10:], b[-1][10:])
+
+
 def compare(pair, want, got):
     bad = 0
     for seed, a in want.items():
         b = got[seed]
-        if "END" not in a or a == b:
+        if "END" not in a or same(a, b):
             continue            # the original has not come to the end: no answer
         bad += 1
-        lines, kind = gen(seed, pair.endswith("b"))[0], make(seed, "show" + pair)[1]
+        lines, kind = gen(seed, pair[-1] in "bs")[0], make(seed, "show" + pair)[1]
         if a[:a.index("END")] == b[:b.index("END")] if "END" in b else False:
             print(f"{pair}, seed {seed}, disk: {kind}: the disks differ\n    original only {sorted(set(a) - set(b))}\n    ours only     {sorted(set(b) - set(a))}")
             continue
@@ -211,7 +238,7 @@ def main(argv):
     if argv[0] == "--hunt":
         got = answers([(s, m) for p in pairs for s in seeds for m in PAIRS[p]])
         return max([compare(p, {s: got[s, PAIRS[p][0]] for s in seeds}, {s: got[s, PAIRS[p][1]] for s in seeds}) for p in pairs])
-    jobs = {p: [s for s in seeds if s > 0 or not p.endswith("b")] for p in pairs}
+    jobs = {p: [s for s in seeds if s > 0 or p[-1] not in "bs"] for p in pairs}
     got, stored = answers([(s, PAIRS[p][0]) for p in pairs for s in jobs[p]]), json.load(open(ANSWERS)) if argv[2:] else {}
     for p in pairs:             # an answer that another original gave is named by its pair
         stored[p] = {}
