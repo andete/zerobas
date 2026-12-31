@@ -32,7 +32,8 @@ No arguments, ever. There are no other forms.
   with `SOUND 8,…` to `SOUND 10,…` ([measured](../../probes/basic/answers/play_chip.bas)).
 - **It leaves the tone period set.** After a `BEEP`, register 0 of the sound
   chip reads 85, whatever it held before. The example below
-  shows this.
+  shows this. If the first note of a `PLAY` starts while the beep sounds, that
+  note's period stays there instead ([measured](../../probes/basic/answers/beepnote.bas)).
 - **`BEEP` stops music.** If a `PLAY` is still playing in the background, `BEEP`
   stops it. `SOUND`, even a write to the mixer, does not.
   It also empties what was queued and puts `PLAY`'s tempo, octave, length,
@@ -114,7 +115,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-BEEP-TONE** BEEP sets a period of 85 in channel A and waits, two to four ticks of TIME. Afterwards the volumes are 0 and the mixer is 184: three tones, no noise. The other registers stay. PRINT CHR$(7) does the same. | 13 | ✓ | ✓ |
-| **R-BEEP-MUSIC** It ends the music of PLAY and sets octave, length and volume back. A note that starts during the beep leaves its period in the registers. | 7 | ✓ | ✓ |
+| **R-BEEP-MUSIC** It ends the music of PLAY and sets octave, length and volume back. | 7 | ✓ | ✓ |
 
 #### 2. Errors
 

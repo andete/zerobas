@@ -335,7 +335,7 @@ RULES = {
         ("ORDER", "2. Errors", "The register is checked before the comma is looked for.")],
     "BEEP": [
         ("TONE", "1. The tone", "BEEP sets a period of 85 in channel A and waits, two to four ticks of TIME. Afterwards the volumes are 0 and the mixer is 184: three tones, no noise. The other registers stay. PRINT CHR$(7) does the same."),
-        ("MUSIC", "1. The tone", "It ends the music of PLAY and sets octave, length and volume back. A note that starts during the beep leaves its period in the registers."),
+        ("MUSIC", "1. The tone", "It ends the music of PLAY and sets octave, length and volume back."),
         ("FORM", "2. Errors", "Anything behind it is error 2, after the beep.")],
     "STICK": [
         ("KEYS", "1. The direction", "STICK(0) reads the cursor keys: 1 is up, and so on clockwise to 8; 0 is none. Two opposite keys cancel each other."),
