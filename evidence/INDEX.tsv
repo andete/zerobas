@@ -4711,29 +4711,29 @@ evidence/tapecells_probe.out	ff3977aea7bc	evidence/tapecells_probe.py	Philips_VG
 evidence/tapecells_probe.py	ff3977aea7bc				n/a	
 evidence/tapecorpus_20261224.out	8e1e05d107a1	probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
 evidence/tapecorpus_20261226.out	daf15c8de46e	probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
-evidence/tapecorpus_bloadstk.out	24205b17f952				unknown	
-evidence/tapecorpus_clmlst.out	7fa701ffbb3b				unknown	
-evidence/tapecorpus_grpbase.out	646f97dd32a6				unknown	
-evidence/tapecorpus_initio.out	e0071c284aaa				unknown	
-evidence/tapecorpus_loadbase.out	bb88c8f17653				unknown	
-evidence/tapecorpus_playiy.out	20584ce4c521				unknown	
+evidence/tapecorpus_bloadstk.out	24205b17f952	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapecorpus_clmlst.out	7fa701ffbb3b	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapecorpus_grpbase.out	646f97dd32a6	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapecorpus_initio.out	e0071c284aaa	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapecorpus_loadbase.out	bb88c8f17653	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapecorpus_playiy.out	20584ce4c521	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapecorpus_run1.out	af78aeca57f5	probes/tape/tapecorpus_run.py			inferred	name
-evidence/tapecorpus_sliceD.out	ab27657c00c8				unknown	
-evidence/tapecorpus_sliceE.out	539f1a10d8de				unknown	
-evidence/tapecorpus_tapeloop.out	2f4700f040aa				unknown	
-evidence/tapecycle_probe.out		evidence/tapecycle_probe.py	--record; the same on Philips_VG_8020+Sony_HBD-F1, National_CF-3300, Philips_NMS_8250, Panasonic_FS-A1WSX		stated	file
-evidence/tapecycle_probe.py					n/a	
+evidence/tapecorpus_sliceD.out	ab27657c00c8	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapecorpus_sliceE.out	539f1a10d8de	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapecorpus_tapeloop.out	2f4700f040aa	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapecycle_probe.out	85b1f744e308	evidence/tapecycle_probe.py	--record; the same on Philips_VG_8020+Sony_HBD-F1, National_CF-3300, Philips_NMS_8250, Panasonic_FS-A1WSX		stated	file
+evidence/tapecycle_probe.py	85b1f744e308				n/a	
 evidence/tapegap_probe.out	2a9ef757f16b	evidence/tapegap_probe.py			stated	file
 evidence/tapegap_probe.py	2a9ef757f16b				n/a	
 evidence/tapeload_probe.out	d192b010f921	evidence/tapeload_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeload_probe.py	d192b010f921				n/a	
-evidence/tapeload_space_t300.out	bd907e899297				unknown	
-evidence/tapeload_space_timing.out	bd907e899297				unknown	
-evidence/tapenext_b.out	efe53276d85f				unknown	
-evidence/tapes_xmachine_Canon_V-20.out	9b4cf1f6e40d				unknown	
-evidence/tapes_xmachine_Philips_NMS_8250.out	9b4cf1f6e40d				unknown	
-evidence/tapes_xmachine_Sony_HB-75P.out	9b4cf1f6e40d				unknown	
-evidence/tapes_xmachine_Toshiba_HX-10.out	9b4cf1f6e40d				unknown	
+evidence/tapeload_space_t300.out	bd907e899297	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapeload_space_timing.out	bd907e899297	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapenext_b.out	efe53276d85f	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapes_xmachine_Canon_V-20.out	9b4cf1f6e40d	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapes_xmachine_Philips_NMS_8250.out	9b4cf1f6e40d	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapes_xmachine_Sony_HB-75P.out	9b4cf1f6e40d	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapes_xmachine_Toshiba_HX-10.out	9b4cf1f6e40d	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapesilence_probe.out	ed54a89e33c4	evidence/tapesilence_probe.py	--record		stated	file
 evidence/tapesilence_probe.py	ed54a89e33c4				n/a	
 evidence/tapeskip_probe.out	d192b010f921	evidence/tapeskip_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
@@ -4742,14 +4742,14 @@ evidence/tapestart_probe.out	2a9ef757f16b	evidence/tapestart_probe.py			stated	f
 evidence/tapestart_probe.py	2a9ef757f16b				n/a	
 evidence/tapestop_probe.out	1466b9afdd3c	evidence/tapestop_probe.py			stated	file
 evidence/tapestop_probe.py	1466b9afdd3c				n/a	
-evidence/tapeswap_probe.py					n/a	
-evidence/tapetail_after.out	5c620c87aa86				unknown	
-evidence/tapetail_before.out	5c620c87aa86				unknown	
-evidence/tapetail_big.out	5c620c87aa86				unknown	
-evidence/tapetail_knives.out	5c620c87aa86				unknown	
-evidence/tapetail_knives_miss.out	5c620c87aa86				unknown	
-evidence/tapetail_s.out	5c620c87aa86				unknown	
-evidence/tapetail_witness.out	5c620c87aa86				unknown	
+evidence/tapeswap_probe.py	85b1f744e308				n/a	
+evidence/tapetail_after.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapetail_before.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapetail_big.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapetail_knives.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapetail_knives_miss.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapetail_s.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
+evidence/tapetail_witness.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapewave_probe.out	1466b9afdd3c	evidence/tapewave_probe.py			stated	file
 evidence/tapewave_probe.py	1466b9afdd3c				n/a	
 evidence/tapin_margin_postmove.out	2f4700f040aa				unknown	

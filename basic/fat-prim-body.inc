@@ -79,12 +79,12 @@ dc_ok:
                 ret
 dc_fail:
                 push    af
-                cp      2
-                ld      a,69                ; anything else -> Disk I/O error
-                jr      nz,dc_map
-                inc     a                   ; not ready (2) -> 70 Disk offline
+                cp      3
+                jr      c,dc_map
+                ld      a,1                 ; anything else: 69 Disk I/O error
 dc_map:
-                sbc     a,0                 ; write protected (0) -> 68 Disk write protected
+                add     a,68                ; write protected (0): 68 Disk write protected; not ready (2): 70 Disk offline
+                ld      c,a                 ; FORMAT takes it from C (fmt_etxt)
                 ld      (DISKOP_ERR),a
 dc_pop:
                 pop     af
