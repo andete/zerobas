@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (66)
+## Open (67)
 
 ### TIER 1 (1)
 
@@ -26,7 +26,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (9)
+### TIER 5 (8)
 
 - [ ] **D-CTRLKANJITOP — CTRL at power-on, `CALL KANJI`, `CALL SYSTEM`: 768 bytes less for a program** -> [D-CTRLKANJITOP](todo/open/D-CTRLKANJITOP.md) <!-- item:open/D-CTRLKANJITOP -->
 - [ ] **D-SLOT0MSX1 — MSX1: RDSLT and WRSLT into page 0 of another subslot of slot 0 hang** -> [D-SLOT0MSX1](todo/open/D-SLOT0MSX1.md) <!-- item:open/D-SLOT0MSX1 -->
@@ -36,11 +36,12 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FCBCHARS — A BDOS call with an impossible file name goes to the disk on ours; the originals refuse it first** -> [D-FCBCHARS](todo/open/D-FCBCHARS.md) <!-- item:open/D-FCBCHARS -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
-- [ ] **D-DOS2FLUSHDRV — MSX-DOS 2: a call about `B:` also writes what waits for `A:`** -> [D-DOS2FLUSHDRV](todo/open/D-DOS2FLUSHDRV.md) <!-- item:open/D-DOS2FLUSHDRV -->
 
-### TIER 6 (31)
+### TIER 6 (33)
 
 - [ ] **D-IGNOREWRITE — MSX-DOS 1: fewer questions for a new file on a protected disk when each is ignored** -> [D-IGNOREWRITE](todo/open/D-IGNOREWRITE.md) <!-- item:open/D-IGNOREWRITE -->
+- [ ] **D-DOS2FATERR — Disk BASIC 2: with a bad sector in the first FAT, `DSKF` and `SAVE` after a KILL give no error** -> [D-DOS2FATERR](todo/open/D-DOS2FATERR.md) <!-- item:open/D-DOS2FATERR -->
+- [ ] **D-MVDIRPARENT — MSX-DOS 2: `MVDIR SUB SUB\..` gives another error text** -> [D-MVDIRPARENT](todo/open/D-MVDIRPARENT.md) <!-- item:open/D-MVDIRPARENT -->
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
@@ -101,8 +102,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (567)
+## Done (568)
 
+- [x] **D-DOS2FLUSHDRV — MSX-DOS 2: a call about `B:` also writes what waits for `A:`** -> [D-DOS2FLUSHDRV](todo/done/D-DOS2FLUSHDRV.md) <!-- item:done/D-DOS2FLUSHDRV -->
 - [x] **D-DOS2ABJOIN — MSX-DOS 2: after a second Abort files stay "in use"** -> [D-DOS2ABJOIN](todo/done/D-DOS2ABJOIN.md) <!-- item:done/D-DOS2ABJOIN -->
 - [x] **D-DRIVEBFAT — A long file on `B:` is deleted or written very slowly** -> [D-DRIVEBFAT](todo/done/D-DRIVEBFAT.md) <!-- item:done/D-DRIVEBFAT -->
 - [x] **D-ERRDRIVE — MSX-DOS 1: a disk error on `B:` names drive A in the question** -> [D-ERRDRIVE](todo/done/D-ERRDRIVE.md) <!-- item:done/D-ERRDRIVE -->

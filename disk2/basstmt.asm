@@ -860,11 +860,10 @@ ki_1:   call delfib
         ld c,41h
         call dosq
         jr z,ki_1
-fibflush:                       ; the disk has the change at once, so an error comes now
+fibflush:                       ; the disk has the change at once, so an error comes now, also of another drive's change, as on 2.20
         push af
-        ld b,(ix+25)
-        ld de,005Fh
-        ld c,e
+        ld bc,0FF5Fh
+        ld d,c
         call dos
         pop af
         jp fibdone

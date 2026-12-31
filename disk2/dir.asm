@@ -772,7 +772,7 @@ dl_go:                          ; with a volume id a deleted file's clusters sta
         ld a,(iy+D_UNDEL)
         or a
         jr nz,dl_und
-        call flushall           ; what belongs in both
+        call flushdrv           ; what belongs in both
         ld a,1
         call undelput
         push ix                 ; the mark is on the disk before the FATs differ; it counts when it has been written

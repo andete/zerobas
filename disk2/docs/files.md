@@ -62,7 +62,9 @@ Changes wait in the sector buffers, and reach the disk
 So a write-protected disk shows itself one call late: DELETE succeeds, the call after it fails. Calls on a handle and on the console write nothing extra. The undelete mark in the
 boot sector is written at once, and of a new directory every sector but the first. After "abort" nothing waits any more: the changes are lost. Measured by calls on a write-protected disk (`lazy`, `lazyid` and `lazyfib` in the recording).
 
-One difference: on 2.20 a call about one drive writes only the changes of that drive's disk. Ours writes those of all drives, so an error of the other drive can come earlier.
+With two drives, a call about one drive writes only that drive's changes: a write-protected disk in the other drive is not noticed yet. ENSURE and CLOSE write what waits for the drive of their file,
+also when the file itself has not changed. FLUSH with a drive writes that one. FLUSH for all drives, disk reset, ALLOC and JOIN write everything (`twodrives` in
+[dos2k_order_220.out](../../evidence/dos2k_order_220.out)). In Disk BASIC `KILL` and `NAME` write everything too, so an error there can be about the other drive.
 
 The buffer that has been used least lately is written first. For most calls that gives: the FAT, the file's data, its directory. The order can be seen when the user
 answers "ignore" ([dos2k_order_220.out](../../evidence/dos2k_order_220.out)). After an ignored error in the first FAT the second one is not written.

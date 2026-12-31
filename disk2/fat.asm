@@ -196,7 +196,7 @@ newclus:
         ld a,(iy+D_UNDEL)
         or a
         jr z,undelend_x
-        call flushall
+        call flushdrv
         xor a
         call undelput
         ld b,(iy+D_SPF)

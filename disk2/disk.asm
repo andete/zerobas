@@ -70,22 +70,56 @@ eachbuf:                        ; IX and B for a loop through the buffers. Chang
         ret
 
 ; IY = the record of drive A: 0 = the current one, 1 = A:. Its disk has been looked at. Carry, and A = the error: there is none such.
-; What earlier calls have changed waits no longer, as on 2.20. Changes everything but IX.
+; What earlier calls have changed on that drive waits no longer, as on 2.20. Changes everything but IX.
 seldrv: ld hl,mt_path
         ld (hl),1
         call seldrvh
         ld hl,mt_path
         ld (hl),0
         ret c
-        call flushall
+; Writes the changed buffers of drive IY, or of all: the one that has waited longest first, as 2.20: the FAT, a file's data, its directory.
+; Keeps IX and IY. No carry.
+flushdrv:
+        ld a,(iy+D_NUM)
+        db 0FEh                 ; CP n: over the next byte
+flushall:
+        xor a
+        push ix
+        ld l,a                  ; L = the drive, 0: all
+fa_0:   call eachbuf
+        ld d,0                  ; none yet
+        ld h,d
+fa_1:   ld a,(ix+B_DIRTY)
         or a
+        jr z,fa_3
+        ld a,l
+        or a
+        jr z,fa_2
+        cp (ix+B_DRV)
+        jr nz,fa_3
+fa_2:   ld a,(bufclk)
+        sub (ix+B_AGE)
+        cp h
+        jr c,fa_3
+        ld h,a
+        push ix
+        pop de
+fa_3:   call bufnext
+        djnz fa_1
+        inc d
+        dec d
+        jr z,fa_4
+        push hl
+        push de
+        pop ix
+        call flush1
+        pop hl
+        jr fa_0
+fa_4:   pop ix
         ret
 ; The same for a call that has a handle or a file info block, and for the whole path: those leave the changes in the buffers.
 seldrvh:
-        or a
-        jr nz,sl_1
-        ld a,(curdrv)
-sl_1:   call drvlog
+        call drvsel
         ret c
 ; The same, IY is known.
 seliy:
@@ -99,6 +133,10 @@ seliy:
         or a
         ret
 
+; The next, with A = 0 for the current drive.
+drvsel: or a
+        jr nz,drvlog
+        ld a,(curdrv)
 ; IY = the record of the drive that the user's drive A, from 1, stands for (function 6Ah). Carry, and A = the error. Keeps the others.
 drvlog: ld (u_log),a
         dec a
@@ -643,10 +681,9 @@ de_3:   ld (e_regs + 3),hl
         call nc,drophnd
         xor a
         ld (u_cls),a
+        ld (lasterr),a
         ld a,(e_regs + 5)
         ld b,a
-        xor a
-        ld (lasterr),a
         ld a,E_ABORT
         jp r_abort
 ; The routine behind $F300 has them elsewhere: A = the error, A' = the DOS 1 code, B = the drive, 1 = A:, C = the flags, DE = the sector.
@@ -951,58 +988,24 @@ fl_ign:
         ld (u_ptr),iy
         ret
 
-; Writes all changed buffers, the one that has waited longest first, as 2.20: the FAT, a file's data, its directory. Keeps IX and IY.
-flushall:
-        push ix
-fa_0:   call eachbuf
-        ld c,0                  ; none yet
-fa_1:   ld a,(ix+B_DIRTY)
-        or a
-        jr z,fa_3
-        ld a,(bufclk)
-        sub (ix+B_AGE)
-        inc c
-        dec c
-        jr z,fa_2
-        cp h
-        jr c,fa_3
-fa_2:   ld h,a
-        ld c,1
-        push ix
-        pop de
-fa_3:   call bufnext
-        djnz fa_1
-        dec c
-        jr nz,fa_4
-        push de
-        pop ix
-        call flush1
-        jr fa_0
-fa_4:   pop ix
-        ret
-
 ; Forgets the buffers of drive IY that hold no change.
 dropcln:
-        push ix
-        push bc
-        ld c,0
-        jr dd_0
+        ld a,0FFh
+        db 0FEh                 ; CP n: over the next byte
 ; Forgets all of them.
 dropdrv:
+        xor a
         push ix
         push bc
-        ld c,0FFh
-dd_0:   call eachbuf
+        ld c,a
+        call eachbuf
 dd_1:   ld a,(ix+B_DRV)
         cp (iy+D_NUM)
         jr nz,dd_2
         ld a,(ix+B_DIRTY)
-        or a
-        jr z,dd_3
-        inc c
-        dec c
-        jr z,dd_2
-dd_3:   ld (ix+B_DRV),0
+        and c
+        jr nz,dd_2
+        ld (ix+B_DRV),0
         ld (ix+B_DIRTY),0
 dd_2:   call bufnext
         djnz dd_1

@@ -82,9 +82,12 @@ recplace: call filedrv
         jp entry
 
 ; Writes what is still in memory of record IX's file, and marks it: archive bit, date and time. Carry, and A = the error.
+; What else waits for its drive goes too, also when the file has not changed, as on 2.20.
 ensure: call ensbuf
         ret c
-es_out: call flushall           ; the calls with a file control block do this each time, those on a handle do not, as on 2.20
+        ld a,(ix+R_DRV)
+        call drvrec
+es_out: call flushdrv           ; the calls with a file control block do this each time, those on a handle do not, as on 2.20
         xor a
         ret
 ; The same, but it stays in the buffers.
@@ -639,7 +642,7 @@ ab_1:   ld (x_wr),a
         or a
         call z,mount            ; 2.20 looks at such a disk first, 2.31 reads it as one of 720 KB (evidence/dos231_probe.out)
         ENDIF
-        call flushall
+        call flushdrv
         pop hl
         pop de
         ld a,h
@@ -666,7 +669,8 @@ f_alloc:                        ; 1Bh: E = the drive
         jr nc,al_1
         ld a,0FFh
         ret
-al_1:   ld e,(iy+D_FAT)
+al_1:   call flushall           ; what waits for the other drives too, as on 2.20
+        ld e,(iy+D_FAT)
         ld d,(iy+D_FAT + 1)
         call getbuf             ; the FAT's first sector goes where the caller can see it
         ld de,(SSECBUF)
@@ -764,14 +768,12 @@ f_dparm:                        ; 31h: L = the drive, DE = 32 bytes
         ret
 
 f_flush:                        ; 5Fh: B = the drive, 0 the current one, FFh all; D = FFh: forget what is in the buffers
-        push bc
-        push de
-        call flushall
-        pop de
-        pop bc
         ld a,b
         inc a
         jr nz,fu_one
+        push de
+        call flushall
+        pop de
         inc d
         jr nz,fu_ok
         ld a,MAXDRV
@@ -784,10 +786,11 @@ fu_all: push af
 fu_ok:  xor a
         ret
 fu_one: dec a
-        jr nz,fu_1
-        ld a,(curdrv)
-fu_1:   call drvlog
+        call drvsel
         ret c
+        push de
+        call flushdrv
+        pop de
         inc d
         call z,forget
         jr fu_ok

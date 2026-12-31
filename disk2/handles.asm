@@ -156,7 +156,7 @@ f_open:                         ; 43h: DE = the name or block, A = the mode. A d
         call locate
         ret c
         jr z,op_1
-        ld a,(p_dev)
+op_dev: ld a,(p_dev)
         jp opendev
 op_1:   ld de,11
         add hl,de
@@ -185,8 +185,7 @@ f_create:                       ; 44h: DE = the name, A = the mode, B = the attr
         bit 4,(hl)              ; a directory with a device's name
         ld a,E_IDEV
         ret nz
-        ld a,(p_dev)
-        jp opendev
+        jr op_dev
 ct_1:   push hl
         call rootdots
         pop hl
@@ -228,11 +227,10 @@ cl_ok:
         pop bc
         ret c
 drophnd:                        ; handle B goes; IX = its record. A = 0.
-        xor a
-        ld (rd_set),a
         dec (ix+R_REFS)
         call hndslot
         xor a
+        ld (rd_set),a
         ld (hl),a
         inc hl
         ld (hl),a
@@ -246,7 +244,7 @@ f_hdelete:                      ; 52h: of a device no more than its handle goes;
         ld a,b
         inc a
         ld (u_cls),a            ; the handle goes at a disk error too
-        call ensure
+        call ensbuf             ; its clusters have to be in its entry
         call nc,recent
         call nc,delete
         pop bc
