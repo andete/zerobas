@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (65)
+## Open (64)
 
 ### TIER 1 (1)
 
@@ -17,10 +17,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
-### TIER 3 (2)
+### TIER 3 (1)
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
-- [ ] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: done but for the last checks** -> [D-KANJITYPE](todo/open/D-KANJITYPE.md) <!-- item:open/D-KANJITYPE -->
 
 ### TIER 4 (2)
 
@@ -100,8 +99,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (552)
+## Done (553)
 
+- [x] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: done but for the last checks** -> [D-KANJITYPE](todo/done/D-KANJITYPE.md) <!-- item:done/D-KANJITYPE -->
 - [x] **D-KANJINAMEDOS2 — MSX-DOS 2: a file name of eight characters that ends in half a kanji** -> [D-KANJINAMEDOS2](todo/done/D-KANJINAMEDOS2.md) <!-- item:done/D-KANJINAMEDOS2 -->
 - [x] **D-DOS2NAME229 — MSX-DOS 2: a file whose name begins with character 229 is lost as soon as it is made** -> [D-DOS2NAME229](todo/done/D-DOS2NAME229.md) <!-- item:done/D-DOS2NAME229 -->
 - [x] **D-KANJIUSING — Turbo R: PRINT USING in the kanji mode takes both halves of a kanji in the format as text** -> [D-KANJIUSING](todo/done/D-KANJIUSING.md) <!-- item:done/D-KANJIUSING -->

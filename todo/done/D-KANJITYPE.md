@@ -1,4 +1,4 @@
-- [ ] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: done but for the last checks**
+- [x] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: done but for the last checks**
       🎚️ TIER 3 — Japanese users of the MSX2+ and turbo R (Joost 2026-12-31: "yes, start on kanji").
       🤖 **AUTONOMOUS** — Joost said yes to the plan at the end (2026-12-31): slot 0-3, slot 0 expanded on our MSX2+, `CALL KANJI` up to 871 bytes.
       Measured on the FS-A1WX, FS-A1WSX and FS-A1GT, whose screens were the same at every key; the other keys on the FS-A1WSX:
@@ -55,5 +55,5 @@
          the screen, switch the keys or the mode, or read slowly, and the colours of its row. Of 5,432 key presses 205 differ on the turbo R: rare combinations of SHIFT with CTRL or GRAPH, and other words
          of our dictionary. `CALL KANJI` takes 832 bytes on the MSX2+.
       5. The machine files with slot 0-3, on the MSX2+ with slot 0 expanded: done, also C-BIOS's own openMSX files; `make kanjitype-acceptance`. Not in the blueMSX and RuMSX files: those can't be tried here.
-         Left: the checks of everything that depends on slots, on GitHub and here.
       6. Pages: msx-je.md, kanji.md, known-differences.md: done.
+      ✅ **CLOSED 2026-12-31**: kanji can be typed on the MSX2+ and turbo R, all suites green on GitHub and here. Differences that stay: [kanji.md](../../docs/concepts/kanji.md).

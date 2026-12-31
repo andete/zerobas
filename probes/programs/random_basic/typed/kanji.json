@@ -30,6 +30,223 @@
 "24  (keys)   [0]"
 ]
 },
+"10048": {
+"all": [
+"R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 32, 24 rows, cursor 3,4, palette standard",
+" 1  Ok   [C0000000]",
+" 2+ geddbhfgeh\\96{cgf\\96{gachfdfacbgb\\96{   [FFFFFFFE]",
+" 3+ \\88\\9Fhce\\82\\A0cchhcfdedgdafagbd\\96{dcg\\96{   [FFFFFFFE]",
+" 4  \\88\\9FYZ   [F0000000]",
+"24  (keys)   [FBCF3CE0]"
+]
+},
+"10049": {
+"all": [
+"R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 40, 24 rows, cursor 10,4, palette standard",
+" 1  Ok   [C000000000]",
+" 2+ gcehhbbchgaegaag\\93\\FAacffafabgbag\\96{ahhbffbh   [FFFFFFFFFF]",
+" 3+ ddgecdca\\93\\FAgcfd\\82\\A0gghdbbb\\93\\FAgc\\96{cdad\\93\\FAg\\88\\9F\\88\\9F   [FFFFFFFFFF]",
+" 4  \\82\\A0\\93\\FAy\\93\\FA   [FE00000000]",
+"24  (keys)   [F8F0F0F0E0]"
+]
+},
+"10050": {
+"all": [
+"R0-2 0A 60 3F, R5-9 F7 1E 04 0A 8C, length 40 29 47, 24 rows, cursor 4,2, palette standard",
+" 1  Ok   [600000000000]",
+" 2+ a\\96{ cbheabehbc\\82\\A0gfccgf\\93\\FAhfd\\96{fefabebcfhedx\\93\\FA\\88\\9F   [77FFFFFFFFFE]",
+" 3  \\96{\\82\\A0\\96{   [7E0000000000]",
+"24  (keys)   [7C3C1E0F0700]"
+]
+},
+"10051": {
+"all": [
+"R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 33, 13 rows, cursor 25,3, palette standard",
+" 1  Ok   [180000000]",
+" 2+ cgdfba\\88\\9F\\96{h\\96{e\\88\\9Fcdc\\82\\A0hbcg\\82\\A0   [1FFFFFFC0]",
+"13  (keys)   [1F79E79C0]"
+]
+},
+"10052": {
+"all": [
+"R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 32, 24 rows, cursor 31,4, palette standard",
+" 1  Ok   [C0000000]",
+" 2+ ec\\96{ggbhcgfhdgecbcc\\96{\\93\\FAcbaaedcdd   [FFFFFFFF]",
+" 3+ fefhfgda\\93\\FAeh\\93\\FAfhaabeegaadhbdgcdc   [FFFFFFFF]",
+" 4  \\96{\\96{\\96{y   [FE000000]",
+"24  (keys)   [FBCF3CE0]"
+]
+},
+"10053": {
+"all": [
+"R0-2 0A 60 3F, R5-9 F7 1E 04 0A 8C, length 40 29 54, 24 rows, cursor 53,2, palette standard",
+" 1  Ok   [30000000000000]",
+" 2+ edehfghcebegchh\\96{e\\88\\9Fdb\\88\\9Fh\\88\\9Fhfhahhhab\\96{g\\88\\9Facaebhcc\\88\\9Fyy   [3FFFFFFFFFFFFE]",
+"24  (keys)   [3E0780F01E0380]"
+]
+},
+"10054": {
+"all": [
+"R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 40, 24 rows, cursor 1,2, palette standard",
+" 1  Ok   [C000000000]",
+"24  (keys)   [F8F0F0F0E0]"
+]
+},
+"10055": {
+"all": [
+"R0-2 0A 60 3F, R5-9 F7 1E 04 0A 8C, length 40 29 40, 24 rows, cursor 12,3, palette standard",
+" 1  Ok   [C000000000]",
+" 2+ \\96{ebdgebddbah\\96{cdhbbehdheaehfegdf\\93\\FA\\96{gb   [FFFFFFFFFE]",
+" 3  \\93\\FA\\88\\9Fxx\\93\\FA \\82\\A0   [FF60000000]",
+"24  (keys)   [F8F0F0F0E0]"
+]
+},
+"10056": {
+"all": [
+"R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 32, 24 rows, cursor 1,2, palette standard",
+" 1+ Ok                           X\\93\\FA   [C0000007]",
+" 2+ gaafhaabaahe\\93\\FAfd\\88\\9Fdfd\\93\\FAcgex\\88\\9Fy   [FFFFFFFC]",
+"24  (keys)   [FBCF3CE0]"
+]
+},
+"10057": {
+"all": [
+"R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 28, 13 rows, cursor 3,3, palette standard",
+" 1  Ok   [C000000]",
+" 2+ fdc\\88\\9Feeca\\93\\FAdghgdcdhdag\\93\\FAf\\88\\9F   [FFFFFFE]",
+" 3  YZX   [E000000]",
+"13  (keys)   [F7BDEE0]"
+]
+},
+"10058": {
+"all": [
+"R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 39, 13 rows, cursor 8,3, palette standard",
+" 1  Ok   [6000000000]",
+" 2+ bf\\96{ghddbcdbfcefhahaa\\93\\FA\\82\\A0afc\\82\\A0hffbacca   [7FFFFFFFFE]",
+" 3  \\96{\\88\\9F\\96{x   [7F80000000]",
+"13  (keys)   [7C78787870]"
+]
+},
+"10059": {
+"all": [
+"R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 40, 24 rows, cursor 4,3, palette standard",
+" 1  Ok   [C000000000]",
+" 2+ bbdbdh\\96{hbddbagabhbeebfdfecbdbddddfagee   [FFFFFFFFFE]",
+" 3+ \\96{bbdccdhabgghebhbcafhae\\93\\FAae\\96{b\\88\\9Fgag\\96{ y   [FFFFFFFFFD]",
+"24  (keys)   [F8F0F0F0E0]"
+]
+},
+"10060": {
+"all": [
+"R0-2 0A 60 3F, R5-9 F7 1E 04 0A 8C, length 40 29 55, 24 rows, cursor 54,2, palette standard",
+" 1  Ok   [60000000000000]",
+" 2  ahgbbafceged\\96{\\82\\A0aeh\\96{gheee\\96{dagface\\96{hbfgeebghhg\\82\\A0\\82\\A0xx   [7FFFFFFFFFFFFE]",
+"24  (keys)   [7C0F01E03C0700]"
+]
+},
+"10061": {
+"all": [
+"R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 32, 24 rows, cursor 3,4, palette standard",
+" 1  Ok   [C0000000]",
+" 2+ abhaadchhegbcchbfg\\93\\FAbghahefg\\88\\9F\\88\\9F   [FFFFFFFF]",
+" 3+ gd\\82\\A0accd\\96{ehhabhfbgdebfcdac\\88\\9F\\82\\A0y   [FFFFFFFF]",
+" 4  \\93\\FA\\93\\FA   [F0000000]",
+"24  (keys)   [FBCF3CE0]"
+]
+},
+"10062": {
+"all": [
+"R0-2 0A 60 3F, R5-9 F7 1E 04 0A 8C, length 40 29 44, 24 rows, cursor 6,2, palette standard",
+" 1  Ok   [C0000000000]",
+" 2+ \\93\\FAdbcefefb\\93\\FA\\96{eabfe\\82\\A0agbhbgcdccchagbf\\88\\9Fy\\88\\9F Y   [FFFFFFFFFFD]",
+" 3  Z\\93\\FA   [E0000000000]",
+"24  (keys)   [F8783C1E0E0]"
+]
+},
+"10063": {
+"all": [
+"R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 30,12, palette standard",
+" 1  Ok   [C0000000]",
+" 2+ fbeceh\\96{g\\93\\FAhcab\\82\\A0dacddafgabcfa\\88\\9F   [FFFFFFFF]",
+" 3  \\93\\FA\\93\\FA\\93\\FAx\\93\\FA\\93\\FAy X   [FFF40000]",
+"13  (keys)   [FBCF3CE0]"
+]
+},
+"10064": {
+"all": [
+"R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 40, 24 rows, cursor 38,3, palette standard",
+" 1  Ok   [C000000000]",
+" 2+ he\\93\\FAbdcf\\96{hdacaeceggefdhfgecfffegcddahff   [FFFFFFFFFF]",
+" 3+ dad\\82\\A0bfdgcafhceaabc\\93\\FAgghdec\\96{fhgehfYZx\\96{   [FFFFFFFFFF]",
+"24  (keys)   [F8F0F0F0E0]"
+]
+},
+"10065": {
+"all": [
+"R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 40, 13 rows, cursor 4,12, palette standard",
+" 1+ hgab\\96{ehdec\\82\\A0bbgdeaaddgafcghadeeb\\88\\9Fcfd\\93\\FA   [FFFFFFFFFF]",
+" 2  \\82\\A0y\\82\\A0\\96{   [FE00000000]",
+"11+                                        Y   [1]",
+"12  ZXX   [E000000000]",
+"13  (keys)   [F8F0F0F0E0]"
+]
+},
+"10066": {
+"all": [
+"R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 7,12, palette standard",
+" 1  WIDTH 22   [FB000000]",
+" 2  Illegal function call   [FEFF7800]",
+" 3  Ok   [C0000000]",
+" 4  \\96{adbh\\96{gg\\88\\9Feafch\\82\\A0x\\96{\\82\\A0\\82\\A0   [FFFFFFC0]",
+"12  \\88\\9F\\93\\FA\\82\\A0   [FC000000]",
+"13  (keys)   [FBCF3CE0]"
+]
+},
+"10067": {
+"all": [
+"R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 32, 24 rows, cursor 7,3, palette standard",
+" 1  Ok   [C0000000]",
+" 2+ eccggde\\82\\A0gegcbdebgeecgh\\93\\FAhadbdbd   [FFFFFFFF]",
+" 3+ f\\88\\9F\\82\\A0\\96{efc\\88\\9Fcbdbgccgedehdgdhg\\82\\A0y   [FFFFFFFF]",
+" 4  \\82\\A0\\96{   [F0000000]",
+"24  (keys)   [FBCF3CE0]"
+]
+},
+"10068": {
+"all": [
+"R0-2 0A 60 3F, R5-9 F7 1E 04 0A 8C, length 40 29 58, 24 rows, cursor 2,2, palette standard",
+" 1  Ok   [300000000000000]",
+" 2+ daehghdffadgfcg\\93\\FAeh\\82\\A0eehbdbcbhc\\88\\9Ffabcehafgbgch\\88\\9Fhaadx\\96{\\82\\A0   [3FFFFFFFFFFFFFE]",
+" 3  \\96{x\\88\\9Fxx   [3F8000000000000]",
+"24  (keys)   [3E0780F01E03800]"
+]
+},
+"10069": {
+"all": [
+"R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 30,2, palette standard",
+" 1  Ok   [C0000000]",
+" 2+ hegfahabefedf\\82\\A0eeecgcadff\\96{   [FFFFFFE4]",
+"13  (keys)   [FBCF3CE0]"
+]
+},
+"10070": {
+"all": [
+"R0-2 0A 60 3F, R5-9 F7 1E 04 0A 8C, length 40 29 34, 24 rows, cursor 34,2, palette standard",
+" 1  Ok   [300000000]",
+" 2+ eh\\82\\A0hf\\88\\9Fadg\\82\\A0gfdabdgcbdcheeheaghhy   [3FFFFFFFF]",
+" 3  \\96{   [300000000]",
+"24  (keys)   [3E78F1E38]"
+]
+},
+"10071": {
+"all": [
+"R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 31,2, palette standard",
+" 1  Ok   [C0000000]",
+" 2+ gdhg\\88\\9Fagfbahefdhdab\\88\\9FadadfcffXYZ   [FFFFFFFF]",
+" 3  y\\88\\9Fx   [F0000000]",
+"13  (keys)   [FBCF3CE0]"
+]
+},
 "11": {
 "all": [
 "R0-2 06 60 3F, R5-9 EF 0F 04 0A 8C, length 40 29 40, 24 rows, cursor 1,5, palette standard",
@@ -985,12 +1202,12 @@
 ]
 }
 },
-"command": "python3 probes/programs/random_kanji.py --record 1-60",
+"command": "python3 probes/programs/random_kanji.py --record 1-60,10048-10071",
 "machines": [
 "Panasonic_FS-A1WSX",
 "Panasonic_FS-A1GT"
 ],
-"programs": 567449459,
+"programs": 3266447677,
 "seeds": [
 1,
 2,
@@ -1051,6 +1268,30 @@
 57,
 58,
 59,
-60
+60,
+10048,
+10049,
+10050,
+10051,
+10052,
+10053,
+10054,
+10055,
+10056,
+10057,
+10058,
+10059,
+10060,
+10061,
+10062,
+10063,
+10064,
+10065,
+10066,
+10067,
+10068,
+10069,
+10070,
+10071
 ]
 }
