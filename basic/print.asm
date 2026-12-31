@@ -138,24 +138,18 @@ pch_done:
                 pop     de
                 pop     hl
                 ret
-; ms_clsall: MS-BASIC's close-all ($6C1C jumps here): every open file written and closed, then PTRFIL := 0,
-; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
-; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).
-ms_clsall:
-                call    cls_all
-                jp      out_nofile          ; PTRFIL := 0, without H.FINP, as on the references
+; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
+; a constant may hold a 0. relink_from: only from the line at HL on.
+relink:
+                ld      hl,(TXTTAB)
+                call    relink_from
+                jp      vars_reset
 
-pch_filo:
-                push    hl
-                push    de
-                push    bc
-                push    af                  ; the byte, in the high half
-                call    H_FILO
-                pop     af                  ; unclaimed (no disk ROM, so no disk file is open):
-                pop     bc                  ; the four words are still stacked
-                pop     de
-                pop     hl
-                ret
+tap_wordout:                                ; the two bytes of HL
+                ld      a,l
+                call    tap_out
+                ld      a,h
+                jp      tap_out
 
 ; cas_say -- "Found:" or "Skip :", the text at HL, and the name of the file found on the tape, for a typed line only.
 cas_say:

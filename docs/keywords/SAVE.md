@@ -31,6 +31,8 @@ The file name is a string expression and may carry a device (`"A:X.BAS"`,
   file and returns to `Ok`; the next statement never runs. (It drives the same
   walk as `LIST`, which also ends a program.) A tokenised `SAVE` does not:
   the rest of the line, and the program, carry on.
+  When a text save fails, as on a full disk, `ON ERROR` gets the error, and `RESUME NEXT` does go on with the next statement. `ERL` is then
+  65535, unless the file could not even be opened.
 - **On cassette every `SAVE` is a text save**, `,A` or not: the tape file has
   the ASCII type byte `&HEA`. It ends a running
   program, as a disk text save does.

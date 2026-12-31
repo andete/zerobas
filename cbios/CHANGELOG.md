@@ -20,6 +20,7 @@ date.
 - COPY of a picture or an array to a disk file: names that OPEN refuses are refused here too, and on the turbo R with MSX-DOS 2 the file can be in a directory. A long name in a directory was written under another name before
 - MSX-DOS 2: a disk error in a disk call of a BASIC program's own machine code ends the program with that error, as Disk offline. It went on with wrong data before
 - MSX-DOS 2 on the turbo R: DSKI$ and DSKO$ on a disk without a format give Disk I/O error
+- After a SAVE as text that fails in a program, RESUME NEXT goes on with the next statement
 
 ## [0.39] - 2026-12-31
 

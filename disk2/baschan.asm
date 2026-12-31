@@ -308,11 +308,30 @@ h_filo: ei
         add hl,de
         ld (hl),a
         inc (ix+6)
-        ld hl,256
-        call z,writebuf
+        call z,bufout
         pop af
         ld iy,10
         jp chretall
+; The buffer is full. An error closes file 0, that of SAVE, at once: the prompt has nothing left to write then.
+bufout: call isown
+        call z,ownit
+        ld hl,256
+        call writebuf
+        call isown
+        ret nz
+        ld (ix+0),2
+        ld b,0FFh
+        ld de,CV_H1
+        jp keephandle
+; Z: IX is the block of file 0. Keeps A.
+isown:  ld de,-BK_BUF
+        ld hl,(NULBUF)
+        add hl,de
+        push ix
+        pop de
+        or a
+        sbc hl,de
+        ret
 ; Writes HL bytes from the buffer.
 writebuf:
         ex de,hl
@@ -329,13 +348,7 @@ h_ntfl: ei
         pop ix
         ld a,(hl)
         ld (ix+0),4
-        ld de,-BK_BUF
-        ld hl,(NULBUF)
-        add hl,de
-        push ix
-        pop de
-        or a
-        sbc hl,de
+        call isown
         call z,ownit
         cp 2
         jr nz,nt_1

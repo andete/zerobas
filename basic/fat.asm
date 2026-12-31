@@ -97,20 +97,26 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
+; get_vram_arg: FAC -> DE = a VRAM address 0..16383, else abort (ERR 6 if >int16,
+; ERR 5 if in-int16 but outside 0..16383 -- top two address bits set, incl. any
+; negative). Serves VPOKE (statement) and VPEEK (function; see expr.asm). A/HL kept.
+get_vram_arg:
+                call    get_int16_checked
+                ld      a,d
+                and     $C0                 ; 0..16383 iff $0000..$3FFF (top 2 bits clear)
+                ret     z
+                jp      err_illegal
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    47
-                include "basic/mcl.asm"
-MCL_PART        defl    35
+MCL_PART        defl    30
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    42
                 include "basic/mcl.asm"
-MCL_PART        defl    20
-                include "basic/mcl.asm"
-MCL_PART        defl    47
-                include "basic/mcl.asm"
-MCL_PART        defl    4
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
+MCL_PART        defl    3
                 include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

@@ -2750,7 +2750,7 @@ answers-acceptance: machines
 	python3 -u probes/basic/answers.py --dos2
 
 # --- random-acceptance: BASIC programs made with random numbers; each answer has to be one of an original of the same generation.
-random-acceptance: machines $(ZEROBAS_DOS_DSK)
+random-acceptance: machines $(DOS2_ROM) $(ZEROBAS_DOS_DSK)
 	python3 -u probes/programs/random_programs.py --check
 	python3 -u probes/programs/random_editing.py --check
 	python3 -u probes/programs/random_direct.py --check
@@ -2759,6 +2759,7 @@ random-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u probes/programs/random_msxdos.py --check
 	python3 -u probes/programs/random_msxdosb.py --check
 	python3 -u probes/programs/random_msxdosb.py --one --check
+	python3 -u probes/programs/random_baddisk.py --check
 
 # --- openfile-, filename-, saveerr-, blankname-, dos2names-, dskierr-, seqpos-, diskspeed-acceptance: KILL, NAME and COPY of an open file, what a file's name becomes, SAVE that fails (the file is closed again), a name that
 # starts with a blank, names under the MSX-DOS 2 kernel, DSKI$ / DSKO$ on a protected, a damaged and no disk, and where the

@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+# CLEAN-ROOM: BASIC programs of our own go in, what they print comes out (probes/lib/msxrun.py); nothing of a ROM is read.
+"""Random BASIC programs on a disk that fails: each error has to be the original's.
+
+    python3 probes/programs/random_baddisk.py --check [PAIR...]            ours against the recorded answers
+    python3 probes/programs/random_baddisk.py --hunt FIRST-LAST [PAIR...]  new programs, original and ours side by side
+    python3 probes/programs/random_baddisk.py --record FIRST-LAST          run the originals and write random_basic/typed/baddisk.json
+
+A program is some ten disk statements. The disk is write-protected, full, not there, or has an unreadable sector: in a file, the directory, the FAT
+or a free cluster. After each statement the error is printed, of a string its length and whether it is text of ours. SAVE as text ends the program when it succeeds. The seeds below 0 are SAVE as
+text on such disks. A pair is a generation's original and our machine: 1, 2, 2p, and with MSX-DOS 2 220 (version 2.20) and 231 (2.31)."""
+import json
+import os
+import random
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, "..", "lib"), os.path.join(HERE, "..", "..", "evidence")]
+import dskierr_probe  # noqa: E402
+import msxrun  # noqa: E402
+import probe_tmp  # noqa: E402
+
+ANSWERS = os.path.join(HERE, "random_basic", "typed", "baddisk.json")
+PAIRS = {"1": ("National_CF-3300", "zerobas_MSX1_JP_DISK"), "2": ("Philips_NMS_8250", "zerobas_MSX2_EU_DISK"),
+         "2p": ("Panasonic_FS-A1WSX", "zerobas_MSX2P_JP_DISK"), "220": ("Philips_NMS_8250+msxdos2", "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk"),
+         "231": ("Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK")}
+TEXT = "0123456789ABCDE\r\n"
+FILES = {"PROG.BAS": "", "SMALL.TXT": TEXT * 20, "BIG.TXT": TEXT * 260, "P.ASC": "10 REM\r\n20 A=1\r\n",
+         "D.BIN": b"\xFE\x00\xC0\xFF\xC1\x00\xC0" + b"\x55" * 512, "ONE.TXT": TEXT, "MID.TXT": TEXT * 70}
+# SAVE as text: how long the program is, and the free clusters or a protected disk
+SAVES = {-1: (2, "prot"), -2: (60, "prot"), -3: (2, 708), -4: (60, 707), -5: (60, 708), -6: (6, 712)}
+
+
+def stmt(r):
+    n = r.choice((1, 1, 1, 2))
+    f = r.choice(("SMALL.TXT", "BIG.TXT", "MID.TXT", "ONE.TXT", "NEW.TXT", "NEW2.TXT"))
+    c = r.random()
+
+    def opened(mode, more=""):
+        return f'OPEN "{f}" {mode} AS #{n}{more}'
+    if c < .20:
+        return r.choice((opened("FOR INPUT"), opened("FOR INPUT"), opened("FOR OUTPUT"), opened("FOR APPEND"), opened("", "LEN=17")))
+    if c < .30:
+        return f"PRINT#{n}," + r.choice(('"Q"', "STRING$(200,65)", "STRING$(200,65);STRING$(200,66);STRING$(200,67)"))
+    if c < .38:
+        return f"A$=INPUT$({r.choice((1, 17, 170, 255))},#{n}):GOSUB 700"
+    if c < .44:
+        return f"LINE INPUT#{n},A$:GOSUB 700"
+    if c < .48:
+        return f"INPUT#{n},A$:GOSUB 700"
+    if c < .58:
+        return "CLOSE" + r.choice(("", f"#{n}"))
+    if c < .67:
+        return f"LPRINT {'LOF' if c < .62 else 'EOF' if c < .65 else 'LOC'}({n});"
+    if c < .72:
+        return f"FIELD#{n},17 AS B$:GET#{n},{r.choice((1, 2, 30, 60))}:A$=B$:GOSUB 700"
+    if c < .75:
+        return f'FIELD#{n},17 AS B$:LSET B$="ZZZZ":PUT#{n},{r.choice((1, 2, 5))}'
+    if c < .79:
+        return f'KILL "{f}"'
+    if c < .82:
+        return f'NAME "{f}" AS "{r.choice(("NEW.TXT", "NEW3.TXT"))}"'
+    if c < .86:
+        return f'COPY "{f}" TO "{r.choice(("NEW.TXT", "NEW3.TXT", "NEW4.TXT"))}"'
+    if c < .88:
+        return "LPRINT DSKF(0);"
+    if c < .91:
+        return 'FILES "%s"' % r.choice(("*.*", "SMALL.TXT", "NEW.TXT"))
+    if c < .94:
+        return 'BSAVE "%s",&HC000,&H%s' % (r.choice(("E.BIN", "D.BIN")), r.choice(("C0FF", "C8FF")))
+    if c < .97:
+        return 'POKE &HC010,0:BLOAD "D.BIN":LPRINT PEEK(&HC010);'
+    return r.choice(('SAVE "S.BAS"', 'SAVE "S.ASC",A'))
+
+
+def gen(seed):
+    """The program's lines, what is wrong with the disk, and the random numbers for the rest."""
+    if seed < 0:
+        long, disk = SAVES[seed]
+        return ["10 ON ERROR GOTO 90", '20 LPRINT "go":SAVE "S.ASC",A:LPRINT "after"', "30 IF R=0 THEN R=1:GOTO 20", '40 ON ERROR GOTO 0:END',
+                "90 LPRINT ERR;ERL:RESUME NEXT"] + [f"{1000 + i} REM {'x' * 50}" for i in range(long)], disk, None
+    r = random.Random(seed * 7919 + 5)
+    lines = ["1 CLEAR 1500,&HBFFF:MAXFILES=2:ON ERROR GOTO 900", '2 T$="0123456789ABCDE"', "5 FOR I=&HC000 TO &HC9FF STEP 16:POKE I,85:NEXT"]
+    for i in range(r.randrange(8, 17)):
+        lines.append(f"{100 + 10 * i} K={i + 1}:{stmt(r)}:GOSUB 800")
+    lines += ['600 CLOSE:K=99:GOSUB 800:END',
+              '705 W=1:FOR I=1 TO LEN(A$):IF INSTR(T$+CHR$(13)+CHR$(10)+"QABCZ ",MID$(A$,I,1))=0 THEN W=0', '710 NEXT:LPRINT "(";LEN(A$);W;")";:RETURN',
+              '800 LPRINT K;"e";E:E=0:RETURN', "900 E=ERR:RESUME NEXT"]
+    lines.insert(-4, "700 REM")
+    return lines, r.choice(("prot", "bad", "bad", "bad", "none", "full", "fullbad")), r
+
+
+def make(seed, machine):
+    """The program's lines, what is wrong, the disk's image, and the file that goes into the drive (None: no disk)."""
+    lines, kind, r = gen(seed)
+    files = dict(FILES) if seed >= 0 else {}
+    files["PROG.BAS"] = "\r\n".join(lines) + "\r\n\x1a"
+    if seed < 0 and kind != "prot":
+        files["FILL"] = b"F" * (1024 * (kind - (len(files["PROG.BAS"]) + 1023) // 1024 + 1))
+        kind = "full"
+    elif kind.startswith("full"):
+        files["FILL"] = b"F" * (1024 * r.choice((697, 698, 699)))
+    image = bytearray(msxrun.disk(files))
+    image[0x20:0x2B] = b"VOL_ID\0\x12\x34\x56\x78"      # a turbo R starts MSX-DOS 2 with it
+    image = bytes(image)
+    base = probe_tmp.tmp(f"baddisk{seed}{machine.replace('+', '-')}")
+    at, place = 14, {}
+    for name, data in files.items():
+        size = max(1, (len(data) + 1023) // 1024)
+        place[name] = at
+        at += 2 * size
+    if kind in ("bad", "fullbad"):
+        what = r.choice(("data", "data", "data", "dir", "fat", "free"))
+        if what == "data":
+            name = r.choice(("SMALL.TXT", "BIG.TXT", "MID.TXT", "D.BIN", "BIG.TXT"))
+            bad = place[name] + r.randrange((len(files[name]) + 511) // 512)
+        else:
+            bad = r.choice((7, 8, 9)) if what == "dir" else r.choice((1, 2, 4)) if what == "fat" else at + r.randrange(6)
+        with open(base + ".dmk", "wb") as f:
+            f.write(dskierr_probe.dmk(image, {bad}))
+        return lines, f"{kind} {what} {bad}", image, base + ".dmk"
+    if kind == "none":
+        return lines, kind, image, None
+    with open(base + ".dsk", "wb") as f:
+        f.write(image)
+    if kind == "prot":
+        os.chmod(base + ".dsk", 0o444)
+    return lines, kind, image, base + ".dsk"
+
+
+def run(job):
+    seed, machine = job
+    _, _, image, path = make(seed, machine)
+    date = [""] if "3300" in machine or "MSX1" in machine else []
+    s = msxrun.session(machine, date + ["SCREEN 0:WIDTH 40", 'LOAD "PROG.BAS"', "!diska eject" if path is None else "!diska {%s}" % path, "RUN", 'LPRINT "END"'],
+                       disks={"a": image}, limit=900, silent=60)
+    return bytes(s.printer).decode("latin1").replace("\r", "").split("\n")
+
+
+def answers(jobs):
+    with ThreadPoolExecutor(8) as ex:
+        return dict(zip(jobs, ex.map(run, jobs)))
+
+
+def compare(pair, want, got):
+    bad = 0
+    for seed, a in want.items():
+        b = got[seed]
+        if "END" not in a or a == b:
+            continue            # the original has not come to the end: no answer
+        bad += 1
+        lines, kind = make(seed, "show")[:2]
+        i = next((i for i, (p, q) in enumerate(zip(a, b)) if p != q), min(len(a), len(b)))
+        print(f"{pair}, seed {seed}, disk: {kind}")
+        for k in range(max(0, i - 3), i + 3):
+            line = next((x for x in lines if f" K={k + 1}:" in x), "") if seed >= 0 else ""
+            print(f"    {line[:88]:88s} | {(a[k] if k < len(a) else '-')[:30]:30s} | {(b[k] if k < len(b) else '-')[:30]}")
+    ended = sum("END" in a for a in want.values())
+    print(f"baddisk {pair}: {ended} programs, {bad} differ")
+    return bad != 0 or not ended
+
+
+def main(argv):
+    if argv[:1] == ["--check"]:
+        stored = json.load(open(ANSWERS))
+        want = {p: {int(s): stored[p][s] if isinstance(stored[p][s], list) else stored[stored[p][s]][s] for s in stored[p]} for p in argv[1:] or stored}
+        got = answers([(s, PAIRS[p][1]) for p in want for s in want[p]])
+        return max([compare(p, want[p], {s: got[s, PAIRS[p][1]] for s in want[p]}) for p in want])
+    if len(argv) < 2 or argv[0] not in ("--hunt", "--record"):
+        print(__doc__)
+        return 2
+    first, last = (int(x) for x in argv[1].rsplit("-", 1))
+    seeds, pairs = [*SAVES, *range(first, last + 1)] if argv[0] == "--record" else range(first, last + 1), argv[2:] or list(PAIRS)
+    if argv[0] == "--hunt":
+        got = answers([(s, m) for p in pairs for s in seeds for m in PAIRS[p]])
+        return max([compare(p, {s: got[s, PAIRS[p][0]] for s in seeds}, {s: got[s, PAIRS[p][1]] for s in seeds}) for p in pairs])
+    got, stored = answers([(s, PAIRS[p][0]) for p in pairs for s in seeds]), {}
+    for p in pairs:             # an answer that another original gave is named by its pair
+        stored[p] = {}
+        for s in seeds:
+            a = got[s, PAIRS[p][0]]
+            if "END" in a:
+                stored[p][s] = next((q for q in stored if q != p and stored[q].get(s) == a), a)
+    with open(ANSWERS, "w") as f:
+        json.dump(stored, f, indent=0)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
