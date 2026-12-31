@@ -3406,6 +3406,11 @@ litref-acceptance: machines
 clearhigh-acceptance: machines
 	python3 -u evidence/clearhigh_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 
+# --- dosclock-acceptance: the time, the date and the free space asked from an MSX-DOS program, on machines with a clock chip ------
+.PHONY: dosclock-acceptance
+dosclock-acceptance: machines $(ZEROBAS_DOS_DSK)
+	python3 -u evidence/dosclock_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+
 # --- page1dta-acceptance: BDOS calls whose buffer lies in or across page 1, where the disk ROM is ----------------------------------
 .PHONY: page1dta-acceptance
 page1dta-acceptance: machines $(ZEROBAS_DOS_DSK)
@@ -3452,8 +3457,9 @@ ctrltop-acceptance: machines $(ZEROBAS_DOS_DSK)
 
 # --- dateorder-acceptance: the date question at start-up, in the machine's order, and what 98 typed dates give --
 .PHONY: dateorder-acceptance
-dateorder-acceptance: machines
+dateorder-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/dateorder_probe.py --check
+	python3 -u evidence/dosdateorder_probe.py --check
 
 # --- startbeep-acceptance: the beep of a machine with a disk ROM as it starts, just after CTRL and SHIFT were looked at --
 .PHONY: startbeep-acceptance

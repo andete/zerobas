@@ -36,11 +36,14 @@ None.
 
 **Kernel entry:** $55DB, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
+It clears $F306. MSX-DOS gives a program HL only then; otherwise L is A, so the minutes would always be 0.
+
 ## Evidence
 
 Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.
 - After start-up and after STIME: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbsys1.asm)
 - With a clock chip: [the three MSX2 references](https://github.com/andete/zerobas/blob/b6ca85663d67/evidence/AE_xclkdos_msx2.out) · [the probe](https://github.com/andete/zerobas/blob/b6ca85663d67/probes/bios/spec/xclkdos.asm) · checked on our machines by `make clock-acceptance`
+- From an MSX-DOS program: [three MSX2 originals](../../../evidence/dosclock_probe.out) · [the probe](../../../evidence/dosclock_probe.py)
 
 ## Not yet measured
 

@@ -7,7 +7,7 @@ boot sector (Z, NC, A = the byte), anything else is not (NZ, NC), a failed read 
 checks the request (read, drive A, one sector, sector 0, to $C000) and serves a sector, or fails.
 
 dos_handoff_keep enters the boot sector's $C01E with CY set, DE = $F368 and HL = $F323 (the CF-3300's entry
-registers), the MSX-DOS defaults in place ($F23B = 0, $F237 = 0, $F30E = 0; $F30D is VERIFY's) and BASENT_REQ
+registers), the MSX-DOS defaults in place ($F23B = 0, $F237 = 0; $F30D is VERIFY's) and BASENT_REQ
 marked DOS_TRY. $C01E is trapped and records what it saw, then returns as a data disk's `RET NC`/`RET` stub does;
 $F338 and $F30D must be as they were afterwards, and boot_back clears BASENT_REQ. The stack at both entries is checked too.
 
@@ -84,7 +84,7 @@ def run():
 
     # the handoff, on a host whose cells hold values of its own
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
-    host = {0xF338: 0xFF, 0xF23B: 0xFF, 0xF30D: 0x02, 0xF30E: 0x07}
+    host = {0xF338: 0xFF, 0xF23B: 0xFF, 0xF30D: 0x02}
     for a, v in host.items():
         m.poke(a, v)
     m.poke(0xF237, 0x11)
@@ -95,7 +95,7 @@ def run():
     def entry(mm):
         c = mm.cpu
         saw.update(cy=c.f & 1, de=c.de, hl=c.hl, f338=mm.mem[0xF338], f23b=mm.mem[0xF23B], f237=mm.mem[0xF237],
-                   f30d=mm.mem[0xF30D], f30e=mm.mem[0xF30E], breq=mm.mem[breq] | mm.mem[breq + 1] << 8)
+                   f30d=mm.mem[0xF30D], breq=mm.mem[breq] | mm.mem[breq + 1] << 8)
 
     m.trap(BOOT_ENTRY, entry)
     m.call("dos_handoff_keep")
@@ -103,8 +103,8 @@ def run():
     check(saw.get("cy") == 1, f"$C01E is entered with CY set (step 7: load the system) ({saw.get('cy')})")
     check(saw.get("de") == 0xF368 and saw.get("hl") == 0xF323,
           f"$C01E is entered with DE = $F368, HL = $F323 (DE=${saw.get('de', 0):04X} HL=${saw.get('hl', 0):04X})")
-    check((saw.get("f338"), saw.get("f23b"), saw.get("f237"), saw.get("f30d"), saw.get("f30e")) == (0xFF, 0, 0, 2, 0),
-          f"$C01E sees the clock flag $F338 as INIT left it and the MSX-DOS defaults $F23B 0, $F237 0, $F30E 0, and VERIFY $F30D alone ({saw})")
+    check((saw.get("f338"), saw.get("f23b"), saw.get("f237"), saw.get("f30d")) == (0xFF, 0, 0, 2),
+          f"$C01E sees the clock flag $F338 as INIT left it and the MSX-DOS defaults $F23B 0, $F237 0, and VERIFY $F30D alone ({saw})")
     check(saw.get("breq") == m.addr("DOS_TRY"), f"$C01E sees BASENT_REQ = DOS_TRY (${saw.get('breq', 0):04X})")
     kept = {a: m.mem[a] for a in (0xF338, 0xF30D)}
     check(kept == {0xF338: 0xFF, 0xF30D: 0x02}, f"a returning boot sector leaves $F338 and VERIFY's $F30D as they were ({kept})")

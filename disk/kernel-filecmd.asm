@@ -268,7 +268,9 @@ wrseq_wr_writeback:
                 jp      pop_all             ; (disk/driver.asm)
 ; clk_get -- H, L, D := the clock chip's three numbers at register C and below: year - 1980, month, day from
 ; CLK_YEAR; hour, minute, second from CLK_HOUR. 0, 0, 0 without a chip. The clock stands still meanwhile, as on the
-; references, so no digit moves between two reads. Out: A = 0; trashes BC.
+; references, so no digit moves between two reads. Out: A = 0; trashes BC. clk_hms: the hour, the minute and the second.
+clk_hms:                                    ; the time
+                ld      c, CLK_HOUR
 clk_get:
                 ld      hl, 0
                 ld      d, l

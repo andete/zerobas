@@ -1,0 +1,67 @@
+# command: python3 evidence/dosdateorder_probe.py --record
+== month first: Philips_VG_8020+Sony_HBD-F1
+Current date is Sun  1-01-1984
+Enter new date:
+A>
+A>
+A>DATE
+Current date is Sun  1-01-1984
+Enter new date: 3-4-05
+A>DATE
+Current date is Fri  3-04-2005
+Enter new date:
+A>DATE
+Current date is Fri  3-04-2005
+Enter new date: 25-12-90
+Invalid date
+Enter new date: DATE
+Invalid date
+Enter new date:
+A>DIR *.SYS
+MSXDOS   SYS    2178 12-20-26 12:00p
+1 file   721920 bytes free
+A>
+== day first: Sony_HB-75P+Sony_HBD-F1
+Current date is Sun  1-01-1984
+Enter new date:
+A>
+A>
+A>DATE
+Current date is Sun  1-01-1984
+Enter new date: 3-4-05
+A>DATE
+Current date is Sun  3-04-2005
+Enter new date:
+A>DATE
+Current date is Sun  3-04-2005
+Enter new date: 25-12-90
+A>DATE
+Current date is Tue 25-12-1990
+Enter new date:
+A>DIR *.SYS
+MSXDOS   SYS    2178 20-12-26 12:00p
+1 file   721920 bytes free
+A>
+== year first: National_CF-3300
+Current date is Sun 84-01-01
+Enter new date:
+A>
+A>
+A>DATE
+Current date is Sun 84-01-01
+Enter new date: 3-4-05
+A>DATE
+Current date is Sat 03-04-05
+Enter new date:
+A>DATE
+Current date is Sat 03-04-05
+Enter new date: 25-12-90
+Invalid date
+Enter new date: DATE
+Invalid date
+Enter new date:
+A>DIR *.SYS
+MSXDOS   SYS    2178 26-12-20
+1 file
+721920 bytes free
+A>

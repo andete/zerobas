@@ -575,6 +575,7 @@ bcs_p12:                                    ; CALSLT to page 1 or 2 (AF on the s
                 call    BR_ENASLT           ; the caller's slot back into page p
                 pop     de
                 pop     bc
+bcs_tail:                                   ; (fdc_again, disk/driver.asm, uses these three in the ROM)
                 pop     af
                 pop     hl                  ; the target's answer, every register
                 ret

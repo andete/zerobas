@@ -557,6 +557,12 @@ rec_add:
                 ld      hl, WRBLK_REC + 2
                 inc     (hl)
                 ret
+; dcu_fail -- DSKCHG's read failed: that does not start its clock, so the next call reads again, as on the references. A, the
+; flags, BC and DE kept.
+dcu_fail:
+                ld      hl, DSKCHG_CNT
+                ld      (hl), 0
+                ret
 ; dir_rd -- root-directory sector DE into FAT_MBUF (skipped when it holds it: DIR_TAG).
 ; Cy = past the root (sector >= the DPB's FIRREC), or the read failed.
 dir_rd:
@@ -715,9 +721,6 @@ cch_key:
                 or      a
                 ret     nz
                 jr      cch_look            ; it was the key after a Ctrl-S
-dxw_bad:                                    ; disk/runtime.asm's: A = 2, Cy
-                pop     af
-                jp      fsr_no
 ; bin_wr -- NZ: the file in use is written (BSAVE), Z: read (BLOAD). HL := its block.
 bin_wr:
                 ld      hl,(PTRFIL)

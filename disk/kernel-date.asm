@@ -211,15 +211,14 @@ dc_unk:
 k_55DB:
                                         ; BDOS $2C GTIME entry
 ; gtime_body -- BDOS $2C GTIME: BC = HL = hour and minute, D = second, E = 0, A = 0. Without a clock chip
-; 00:00:00 (R-BS-TIME).
+; 00:00:00 (R-BS-TIME). $F306 is cleared, so that MSX-DOS hands HL on instead of A.
 ; Evidence: evidence/AE_xclkdos_msx2.out.
 gtime_body:
-                ld      c, CLK_HOUR
-                call    clk_get
+                call    clk_hms
                 ld      b, h
                 ld      c, l
                 ld      e, a
-                ret
+                jp      clr_f306
                 ds      $55E6 - $, $00  ; pad to the $55E6 STIME entry
 k_55E6:                                     ; BDOS $2D STIME entry
 ; stime_body -- BDOS $2D STIME ($55E6's body, and bdos_tab's row for $F37D): H hour,

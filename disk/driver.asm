@@ -174,17 +174,11 @@ mbl_lp:
                 ld      (de),a
                 inc     de
                 jr      mbl_lp
-; dcu_fail -- DSKCHG's read failed: that does not start its clock, so the next call reads again, as on the references. A, the
-; flags, BC and DE kept.
-dcu_fail:
-                ld      hl, DSKCHG_CNT
-                ld      (hl), 0
-                ret
 fdc_again:
                 push    af
                 bit     0, b
                 set     0, b
-                jr      nz, fdc_ag_last ; that was the second
+                jp      nz, bcs_tail    ; that was the second: AF is the error, and the caller's return goes: the transfer ends
                 pop     af
                                             ; falls into fdc_restore: recalibrate; the caller retries
 ; fdc_restore — recalibrate the head to track 0 (Type I restore).
@@ -209,18 +203,14 @@ fdc_wr_loop:
                 bit     0, a            ; BUSY?
                 jr      nz, fdc_wr_loop
                 ret
-
-
-fdc_ag_last:
-                pop     af              ; the error code + carry
-                pop     hl              ; drop the caller's return: the transfer ends
-                ret
 ; ed_ins -- INS, a key of the line input (conin_line_body, disk/kernel-dirsearch.asm): insert on / off.
 ed_ins:
                 ld      a, d
                 xor     1
                 ld      d, a
                 ret
+
+
 ; rr_at_size: Z = an FCB row's random record (+33..35) has reached its size (+16..18): 24 bits, a
 ; floppy file never reaches +19. din_fill's "the end" and din_fetch's last-record test. IX = the row.
 ; Clobbers A.
@@ -865,6 +855,9 @@ ci_cache:
                 ld      a, c
                 cp      2                   ; Cy = 1: 0 or 1, no cluster
                 ret
+dxw_bad:                                    ; disk/runtime.asm's: A = 2, Cy
+                pop     af
+                jp      fsr_no
 ; dout_row -- A = file number -> HL = its FCB slot. There are six, as on the CF-3300: a disk file above #6 is
 ; Bad file number, and a seventh slot would lie in drive B's FAT image. OPEN is the only caller that can come
 ; with a higher number; its block (PTRFIL) is closed again before the error.

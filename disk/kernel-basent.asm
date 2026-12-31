@@ -368,19 +368,21 @@ ig_init:
 
 
 
-; ms_nofo -- H.NOFO, OPEN's mode known: C = the mode, A = the file number (kept), HL = the text after `AS n`.
+; ms_nofo -- H.NOFO, OPEN's mode known (on the stack), A = the file number (kept), HL = the text after `AS n`.
 ; A sequential mode and a device that is no drive return BC = $0100. Random (4) takes `LEN = n` (1..256, 256 without it): DE = the length,
 ; BC = 1, HL past it; it waits in REC_NEW for ms_nulo. Out of 1..256: Illegal function call.
 ; Contract: disk/docs/hooks/H.NOFO.md.
 ms_nofo:
                 push    af                  ; [A = the file number, kept]
-                bit     2,c                 ; random?
+                ex      de,hl
+                ld      l,2+2+2             ; the word above BASIC's own: the mode, then the device
+                call    cf_at
+                and     4                   ; random?
+                inc     hl
+                ld      a,(hl)
+                ex      de,hl
                 ld      bc,$0100
                 jr      z,mnf_ret
-                ex      de,hl
-                ld      l,2+2+3             ; the device, in the word above BASIC's own
-                call    cf_at
-                ex      de,hl
                 cp      9                   ; not a drive: `LEN=` stays, and BASIC finds a Syntax error
                 jr      nc,mnf_ret
                 ld      de,256

@@ -87,7 +87,7 @@ def run(machine):
         a = DS.TYPE_LINE
         if t.count(a) != 1:
             raise SystemExit("dosctl: dossession's Tcl changed -- the type line was not found once")
-        t = t.replace(a, '  if {$tag ne "boot"} { typekeys $typed }')
+        t = t.replace(a, DS.DATE_LINE + '  if {$tag ne "boot"} { typekeys $typed }')
         b = "$tag in {" + " ".join(DS.NO_PROMPT) + "}"
         if t.count(b) != 1:
             raise SystemExit("dosctl: dossession's Tcl changed -- the no-prompt test was not found once")

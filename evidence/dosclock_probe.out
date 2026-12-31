@@ -1,0 +1,13 @@
+# command: python3 evidence/dosclock_probe.py Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX    (the three give the same)
+0C 0022
+18 0003
+19 00 C400
+2D 00
+2C 152B
+2B 00
+2A 03 021C 07D1
+2D FF
+2C 152B
+2B FF
+2A 03 021C 07D1
+1B 02 0200 02C0

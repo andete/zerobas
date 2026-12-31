@@ -26,7 +26,7 @@ Clean-room: typed keys in, the text screen out. CF-3300 vs zerobas DISK, each on
 a private copy of disk/test720.dsk (data rows) or of the MSX-DOS 1 system disk
 disk_bdos_acceptance.py uses (--dos-disk to override; refused if absent).
 """
-import argparse, os, shutil, sys
+import argparse, os, re, shutil, sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(REPO, "probes", "disk"), os.path.join(REPO, "probes", "lib")]
 import omsx_repl                                    # noqa: E402
@@ -61,6 +61,8 @@ def rows(scr):
     if scr is None:
         return None
     r = [scr[i:i + 40].rstrip() for i in range(0, len(scr), 40)]
+    # DIR's date: its order is the machine's own (evidence/dosdateorder_probe.py)
+    r = [re.sub(r"[ \d]\d-\d\d-\d\d\b", "(date)  ", x) for x in r]
     # the BASIC prompt is the one thing that may differ (Ok / ZB): drop it
     return " | ".join(x for x in r if x and x.strip() not in ("Ok", "ZB"))
 

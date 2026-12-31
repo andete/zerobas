@@ -313,9 +313,8 @@ RAM_TST         equ     INT_H_HIRAM + (ram_tst_tmpl - int_h_hiram_tmpl)
 BC_JPIX         equ     INT_H_HIRAM + (bc_jpix_tmpl - int_h_hiram_tmpl)
 BC_TMP          equ     INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl) ; behind the copy: written before it is read
 ; --- dos_go — the DOS-only cells + the step-7 "load the system" call ---
-; Defaults the date-format cell $F30E to 0 (as stock's disk ROM, observed black-box; the cell
-; below it is VERIFY's): COMMAND.COM reads $F30E at PC $CDA7 to format the boot date, and left $FF the
-; date prints malformed and the prompt loops. (tier2-gdate-spec.md)
+; The date-format cell $F30E := the BIOS's order of a date, 0 year first, 1 month first, 2 day first: COMMAND.COM prints and
+; reads dates by it (DATE, DIR). Evidence: evidence/dosdateorder_probe.out.
 ; Also zeroes the printer-echo cell $F23B: the main-BIOS RAM scan leaves it $FF, and
 ; COMMAND.COM's DIR line-end code then treats it as "a list device is attached" and echoes
 ; each line's CR/LF through BDOS $05 LSTOUT (2 extra calls per file). Stock zeroes it once in
@@ -331,6 +330,12 @@ BC_TMP          equ     INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl) ; beh
 ; Evidence: evidence/bootdate_run.out, evidence/callsystem_warm.out.
 dos_go:
                 di
+                call    bd_ord
+                rrca
+                rrca
+                rrca
+                rrca
+                ld      ($F30E), a
 
 ; page0_ram_in -- page 0's RAM (RAMAD0) into page 0 with the bridges' own switch (br_p0in_tmpl, disk/runtime.asm),
 ; so the boot code/MSXDOS see RAM where the BIOS ROM was. Caller must DI (while page 0 is RAM the $0038 int vector
@@ -348,7 +353,6 @@ dos_handoff_keep:
                 xor     a
                 ld      ($F23B), a          ; no printer echo
                 ld      ($F237), a          ; the console's column: TAB expansion starts clean
-                ld      ($F30E), a          ; the date format
                 scf                         ; Cy = 1 -> step-7 "load the system" entry
                 jp      boot_callc          ; a DOS disk JPs into MSXDOS.SYS (no return), a data disk returns to our caller
 ; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on

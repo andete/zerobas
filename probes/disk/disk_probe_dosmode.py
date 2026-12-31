@@ -125,6 +125,8 @@ def main():
     got = {side: render(run(m, e)) for side, m, e in (("CF", "National_CF-3300", None),
                                                        ("VG", "Philips_VG_8020", "Sony_HBD-F1"),
                                                        ("ZB", "zerobas_MSX1_EU_DISK", None))}
+    # DIR's date: its order is the machine's own (evidence/dosdateorder_probe.py)
+    got = {side: {t: v and re.sub(r"( \d+) [ \d]\d-\d\d-\d\d\b", r"\1 (date)", v) for t, v in g.items()} for side, g in got.items()}
     bad, blind = [], []
     for tag, _, _ in STEPS:
         cf, zb = got["CF"].get(tag), got["ZB"].get(tag)

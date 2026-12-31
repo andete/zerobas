@@ -1077,7 +1077,7 @@ rnd_parse:
 ; stamp_now -- the moment a write is stamped with: DE := the FAT date word, HL := the time word (hour << 11 |
 ; minute << 5 | second / 2; 0 without a clock). Trashes AF, BC.
 stamp_now:
-                call    gtime_body          ; H = hour, L = minute, D = second
+                call    clk_hms             ; H = hour, L = minute, D = second; not gtime_body, which clears $F306
                 ld      a, l
                 add     a, a
                 add     a, a
