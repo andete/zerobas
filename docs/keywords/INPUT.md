@@ -111,6 +111,8 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_input.out
 None known. From the keyboard 226 cases give the same screens as on the VG-8020 (below). From a file 141 files with blanks, line ends, commas and quotes in every place give the same items as on the CF-3300 and
 the NMS 8250 ([measured](../../evidence/inplf_probe.out)).
 
+A line feed inside a number stays, and `VAL` decides: `12<LF>3` is read as 123, but `&H1F<LF>A` as 31 ([inputlf.bas](../../probes/basic/answers/inputlf.bas)).
+
 ## Related concepts
 
 - [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer

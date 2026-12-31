@@ -45,7 +45,7 @@ flowchart TD
 | `SAVE`, `LOAD`, `RUN`, `MERGE`, `BSAVE`, `BLOAD`, `OPEN` | paths |
 
 A path in these statements and in `CALL MKDIR`, `CHDIR` and `RMDIR` has at most one colon, behind one letter. Anything else before a colon is refused before the disk is looked at:
-`Bad drive name` for a device BASIC knows (`CAS:`, `LPT:`), otherwise `Bad file name` ([diskdevname_probe.out](../../evidence/diskdevname_probe.out)).
+`Bad drive name` for a device BASIC knows (`CAS:`, `LPT:`), otherwise `Bad file name` ([diskdevname_probe.out](../../evidence/diskdevname_probe.out)). A colon alone is no name either ([colonname.bas](../../probes/basic/answers/colonname.bas)).
 
 A file name is read as 8 and 3 places ([turbo R](../../evidence/dos2names_probe.out), [kernel 2.20](../../evidence/dos2names_220.out)):
 

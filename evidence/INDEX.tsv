@@ -2865,8 +2865,8 @@ evidence/donothing_probe.py	fd1d826f0e07				n/a
 evidence/donothing_run.out	fd1d826f0e07				unknown	
 evidence/door_probe.asm	9d6fb2206523				n/a	
 evidence/door_probe.py	9d6fb2206523				n/a	
-evidence/dos231_probe.out		evidence/dos231_probe.py	--record; -machine Panasonic_FS-A1GT	Panasonic_FS-A1GT	stated	file
-evidence/dos231_probe.py					n/a	
+evidence/dos231_probe.out	b8bc9e2c7e3b	evidence/dos231_probe.py	--record; -machine Panasonic_FS-A1GT	Panasonic_FS-A1GT	stated	file
+evidence/dos231_probe.py	b8bc9e2c7e3b				n/a	
 evidence/dos2fcbmiss.bas	6c11acb10d2b				n/a	
 evidence/dos2fcbmiss.out	6c11acb10d2b	probes/lib/basrun.py	--limit 200 evidence/dos2fcbmiss.bas MACHINE, for each machine below		stated	file
 evidence/dos2k_badfat_220.out	6051354d4b29	probes/dos2/dos2badfat.py	--record; kernel 2.20, Philips_NMS_8250 with msxdos2		stated	file

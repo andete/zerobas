@@ -23,8 +23,9 @@ pa_1:   ld a,(hl)
         inc c
         djnz pa_1
         jr pa_ours
-pa_2:   dec c                   ; one letter before it: a drive; else a device of BASIC's
-        jr z,pa_ours
+pa_2:   ld a,c                  ; one letter before it: a drive; none: no name, which setname finds; else a device of BASIC's
+        cp 2
+        jr c,pa_ours
 pa_no:  pop hl
         pop bc
         pop af
