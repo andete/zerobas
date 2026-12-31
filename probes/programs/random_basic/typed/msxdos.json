@@ -1,0 +1,1104 @@
+{
+"1": {
+"National_CF-3300": [
+[
+" A>COPY D.X C/A",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A>",
+" 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>",
+" A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n A\n 11 files 711680 bytes free\n A>",
+" A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n A\n 11 files 711680 bytes free\n A>E.BAT\n Bad command or file name\n A>",
+" 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n A\n 11 files 711680 bytes free\n A>E.BAT\n Bad command or file name\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+6,
+0,
+"370dfb17"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"A          ": [
+17,
+0,
+"f9d9e5f0"
+]
+},
+695,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>COPY D.X C/A\n 1 file copied\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A>",
+" 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>",
+" A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n A\n 11 files 711680 bytes free\n A>",
+" A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n A\n 11 files 711680 bytes free\n A>E.BAT\n Bad command or file name\n A>",
+" 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n A\n 11 files 711680 bytes free\n A>E.BAT\n Bad command or file name\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+6,
+0,
+"370dfb17"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"A          ": [
+17,
+0,
+"f9d9e5f0"
+]
+},
+695,
+true
+]
+],
+"Philips_NMS_8250": [
+[
+" A>COPY D.X C/A\n 1 file copied\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 # #\n 1 file 710656 bytes free\n A>",
+" A>COPY D.X C/A\n 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 # #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A>",
+" 1 file copied\n A>DIR/W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n 10 files 712704 bytes free\n A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 # #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>",
+" A>RENAME C AB.TXT\n Rename error\n A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 # #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n A\n 11 files 711680 bytes free\n A>",
+" A>copy A.TXT A./v\n 1 file copied\n A>COPY A:*.TXT/B F.TXT\n 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 # #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n A\n 11 files 711680 bytes free\n A>E.BAT\n Bad command or file name\n A>",
+" 1 file copied\n A>XYZ\n Bad command or file name\n A>DIR C\n C 6 # #\n 1 file 710656 bytes free\n A>DEL F.TXT\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n A\n 11 files 711680 bytes free\n A>E.BAT\n Bad command or file name\n A> DIR *.X\n D X 5\n 1 file 711680 bytes free\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+6,
+0,
+"370dfb17"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"A          ": [
+17,
+0,
+"f9d9e5f0"
+]
+},
+695,
+true
+]
+]
+},
+"2": {
+"National_CF-3300": [
+[
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>TYPE B.TXT\n file b\n\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>TYPE B.TXT\n file b\n\n A>COPY C AA.DAT\n File not found\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>TYPE B.TXT\n file b\n\n A>COPY C AA.DAT\n File not found\n A>COPY F.TXT F.TXT\n File not found\n A>",
+" A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>TYPE B.TXT\n file b\n\n A>COPY C AA.DAT\n File not found\n A>COPY F.TXT F.TXT\n File not found\n A>DEL A?.*\n A>",
+" AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>TYPE B.TXT\n file b\n\n A>COPY C AA.DAT\n File not found\n A>COPY F.TXT F.TXT\n File not found\n A>DEL A?.*\n A>N\n Bad command or file name\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+]
+},
+700,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>TYPE B.TXT\n file b\n\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>TYPE B.TXT\n file b\n\n A>COPY C AA.DAT\n File not found\n A>",
+" A>COPY A:*.TXT A?.*\n A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>TYPE B.TXT\n file b\n\n A>COPY C AA.DAT\n File not found\n A>COPY F.TXT F.TXT\n File not found\n A>",
+" A TXT\n B TXT\n AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>TYPE B.TXT\n file b\n\n A>COPY C AA.DAT\n File not found\n A>COPY F.TXT F.TXT\n File not found\n A>DEL A?.*\n A>",
+" AB TXT\n 3 files copied\n A>RENAME F.TXT F.TXT\n Rename error\n A>DIR A.TXT/X\n A TXT 8\n 1 file 713728 bytes free\n A>DEL C\n A>TYPE\n File not found\n A>A:\n A>TYPE NONE\n File not found\n A>TYPE B.TXT\n file b\n\n A>COPY C AA.DAT\n File not found\n A>COPY F.TXT F.TXT\n File not found\n A>DEL A?.*\n A>N\n Bad command or file name\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+]
+},
+700,
+true
+]
+]
+},
+"3": {
+"National_CF-3300": [
+[
+" A>DIR C /W\n C\n 1 file 712704 bytes free\n A>",
+" A>DIR C /W\n C\n 1 file 712704 bytes free\n A>REN C ?.TXT\n A>",
+" A>DIR C /W\n C\n 1 file 712704 bytes free\n A>REN C ?.TXT\n A>XYZ\n Bad command or file name\n A>",
+" A>DIR C /W\n C\n 1 file 712704 bytes free\n A>REN C ?.TXT\n A>XYZ\n Bad command or file name\n A>TYPE ?.TXT\n file a\n line 2\n\n A>",
+" A>DIR C /W\n C\n 1 file 712704 bytes free\n A>REN C ?.TXT\n A>XYZ\n Bad command or file name\n A>TYPE ?.TXT\n file a\n line 2\n\n A>E.BAT\n Bad command or file name\n A>",
+" A>DIR C /W\n C\n 1 file 712704 bytes free\n A>REN C ?.TXT\n A>XYZ\n Bad command or file name\n A>TYPE ?.TXT\n file a\n line 2\n\n A>E.BAT\n Bad command or file name\n A>REN a.txt LONG.DAT\n Rename error\n A>",
+" A>DIR C /W\n C\n 1 file 712704 bytes free\n A>REN C ?.TXT\n A>XYZ\n Bad command or file name\n A>TYPE ?.TXT\n file a\n line 2\n\n A>E.BAT\n Bad command or file name\n A>REN a.txt LONG.DAT\n Rename error\n A>DELNEW.*\n Bad command or file name\n A>",
+" A>DIR C /W\n C\n 1 file 712704 bytes free\n A>REN C ?.TXT\n A>XYZ\n Bad command or file name\n A>TYPE ?.TXT\n file a\n line 2\n\n A>E.BAT\n Bad command or file name\n A>REN a.txt LONG.DAT\n Rename error\n A>DELNEW.*\n Bad command or file name\n A>Y\n Bad command or file name\n A>",
+" A>DIR C /W\n C\n 1 file 712704 bytes free\n A>REN C ?.TXT\n A>XYZ\n Bad command or file name\n A>TYPE ?.TXT\n file a\n line 2\n\n A>E.BAT\n Bad command or file name\n A>REN a.txt LONG.DAT\n Rename error\n A>DELNEW.*\n Bad command or file name\n A>Y\n Bad command or file name\n A>COPY AB.TXT LONG.DAT\n 1 file copied\n A>",
+" A>DIR C /W\n C\n 1 file 712704 bytes free\n A>REN C ?.TXT\n A>XYZ\n Bad command or file name\n A>TYPE ?.TXT\n file a\n line 2\n\n A>E.BAT\n Bad command or file name\n A>REN a.txt LONG.DAT\n Rename error\n A>DELNEW.*\n Bad command or file name\n A>Y\n Bad command or file name\n A>COPY AB.TXT LONG.DAT\n 1 file copied\n A>DIR A.TXT/X\n A TXT 17\n 1 file 714752 bytes free\n A>",
+" 1 file 712704 bytes free\n A>REN C ?.TXT\n A>XYZ\n Bad command or file name\n A>TYPE ?.TXT\n file a\n line 2\n\n A>E.BAT\n Bad command or file name\n A>REN a.txt LONG.DAT\n Rename error\n A>DELNEW.*\n Bad command or file name\n A>Y\n Bad command or file name\n A>COPY AB.TXT LONG.DAT\n 1 file copied\n A>DIR A.TXT/X\n A TXT 17\n 1 file 714752 bytes free\n A>E.BAT\n Bad command or file name\n A>",
+" A>XYZ\n Bad command or file name\n A>TYPE ?.TXT\n file a\n line 2\n\n A>E.BAT\n Bad command or file name\n A>REN a.txt LONG.DAT\n Rename error\n A>DELNEW.*\n Bad command or file name\n A>Y\n Bad command or file name\n A>COPY AB.TXT LONG.DAT\n 1 file copied\n A>DIR A.TXT/X\n A TXT 17\n 1 file 714752 bytes free\n A>E.BAT\n Bad command or file name\n A>DELNEW.TXT\n Bad command or file name\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+0,
+0,
+"d41d8cd9"
+],
+"C       TXT": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+]
+},
+698,
+true
+]
+]
+},
+"4": {
+"National_CF-3300": [
+[
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DEL A:*.TXT\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DEL A:*.TXT\n A>\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DEL A:*.TXT\n A>\n A>DIR AA.DAT\n AA DAT 1024\n 1 file 715776 bytes free\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DEL A:*.TXT\n A>\n A>DIR AA.DAT\n AA DAT 1024\n 1 file 715776 bytes free\n A>COPY E.BAT/B AB.TXT\n File not found\n A>",
+" 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DEL A:*.TXT\n A>\n A>DIR AA.DAT\n AA DAT 1024\n 1 file 715776 bytes free\n A>COPY E.BAT/B AB.TXT\n File not found\n A>TYPE A.TXT B.TXT\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+1025,
+0,
+"56603e70"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+]
+},
+699,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DEL A:*.TXT\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DEL A:*.TXT\n A>\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DEL A:*.TXT\n A>\n A>DIR AA.DAT\n AA DAT 1024\n 1 file 715776 bytes free\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DEL A:*.TXT\n A>\n A>DIR AA.DAT\n AA DAT 1024\n 1 file 715776 bytes free\n A>COPY E.BAT/B AB.TXT\n File not found\n A>",
+" 1 file 712704 bytes free\n A>COPY NEW.TXT,E.BAT\n File not found\n A>ERASE E.BAT\n A>DIR B.TXT/W\n B TXT\n 1 file 713728 bytes free\n A>COPY AA.DAT/A C\n 1 file copied\n A>REN NEW.TXT\n Rename error\n A>DIR A.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DEL A:*.TXT\n A>\n A>DIR AA.DAT\n AA DAT 1024\n 1 file 715776 bytes free\n A>COPY E.BAT/B AB.TXT\n File not found\n A>TYPE A.TXT B.TXT\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+1025,
+0,
+"56603e70"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+]
+},
+699,
+true
+]
+]
+},
+"5": {
+"National_CF-3300": [
+[
+" A>TYPE F.TXT\n File not found\n A>",
+" A>TYPE F.TXT\n File not found\n A>ERASE A.TXT\n A>",
+" A>TYPE F.TXT\n File not found\n A>ERASE A.TXT\n A>DEL F.TXT\n File not found\n A>",
+" A>TYPE F.TXT\n File not found\n A>ERASE A.TXT\n A>DEL F.TXT\n File not found\n A>DIR A.TXT/X\n File not found\n A>",
+" A>TYPE F.TXT\n File not found\n A>ERASE A.TXT\n A>DEL F.TXT\n File not found\n A>DIR A.TXT/X\n File not found\n A>TYPE *.TXT\n file b\n\n A>",
+" A>TYPE F.TXT\n File not found\n A>ERASE A.TXT\n A>DEL F.TXT\n File not found\n A>DIR A.TXT/X\n File not found\n A>TYPE *.TXT\n file b\n\n A>DIRA:B.TXT /W\n Bad command or file name\n A>",
+" A>TYPE F.TXT\n File not found\n A>ERASE A.TXT\n A>DEL F.TXT\n File not found\n A>DIR A.TXT/X\n File not found\n A>TYPE *.TXT\n file b\n\n A>DIRA:B.TXT /W\n Bad command or file name\n A>COPY * AA.DAT\n 1 file copied\n A>",
+" A>TYPE F.TXT\n File not found\n A>ERASE A.TXT\n A>DEL F.TXT\n File not found\n A>DIR A.TXT/X\n File not found\n A>TYPE *.TXT\n file b\n\n A>DIRA:B.TXT /W\n Bad command or file name\n A>COPY * AA.DAT\n 1 file copied\n A>RENAME *. C\n Rename error\n A>",
+" A>TYPE F.TXT\n File not found\n A>ERASE A.TXT\n A>DEL F.TXT\n File not found\n A>DIR A.TXT/X\n File not found\n A>TYPE *.TXT\n file b\n\n A>DIRA:B.TXT /W\n Bad command or file name\n A>COPY * AA.DAT\n 1 file copied\n A>RENAME *. C\n Rename error\n A>TYPE\n File not found\n A>",
+" A>TYPE F.TXT\n File not found\n A>ERASE A.TXT\n A>DEL F.TXT\n File not found\n A>DIR A.TXT/X\n File not found\n A>TYPE *.TXT\n file b\n\n A>DIRA:B.TXT /W\n Bad command or file name\n A>COPY * AA.DAT\n 1 file copied\n A>RENAME *. C\n Rename error\n A>TYPE\n File not found\n A>DIR A.TXT/W\n File not found\n A>",
+" A>TYPE F.TXT\n File not found\n A>ERASE A.TXT\n A>DEL F.TXT\n File not found\n A>DIR A.TXT/X\n File not found\n A>TYPE *.TXT\n file b\n\n A>DIRA:B.TXT /W\n Bad command or file name\n A>COPY * AA.DAT\n 1 file copied\n A>RENAME *. C\n Rename error\n A>TYPE\n File not found\n A>DIR A.TXT/W\n File not found\n A>DIRNEW.TXT\n Bad command or file name\n A>",
+" File not found\n A>ERASE A.TXT\n A>DEL F.TXT\n File not found\n A>DIR A.TXT/X\n File not found\n A>TYPE *.TXT\n file b\n\n A>DIRA:B.TXT /W\n Bad command or file name\n A>COPY * AA.DAT\n 1 file copied\n A>RENAME *. C\n Rename error\n A>TYPE\n File not found\n A>DIR A.TXT/W\n File not found\n A>DIRNEW.TXT\n Bad command or file name\n A>DIR ?UL /W\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+8,
+0,
+"2ae00fe6"
+]
+},
+697,
+true
+]
+]
+},
+"6": {
+"National_CF-3300": [
+[
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n F TXT\n 11 files 712704 bytes free\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n F TXT\n 11 files 712704 bytes free\n A>type D.X\n x\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n F TXT\n 11 files 712704 bytes free\n A>type D.X\n x\n A>copy E.BAT F.TXT/v\n 1 file copied\n A>",
+" File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n F TXT\n 11 files 712704 bytes free\n A>type D.X\n x\n A>copy E.BAT F.TXT/v\n 1 file copied\n A>COPY a.txt+D.X\n 1 file copied\n A>",
+" A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n F TXT\n 11 files 712704 bytes free\n A>type D.X\n x\n A>copy E.BAT F.TXT/v\n 1 file copied\n A>COPY a.txt+D.X\n 1 file copied\n A>RENAME NEW.TXT D.X\n Rename error\n A>",
+" A>",
+" A>COPY C+*.BAK A.TXT\n File not found\n A>",
+" A>COPY C+*.BAK A.TXT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 18 #\n 1 file 711680 bytes free\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+18,
+0,
+"88f69cba"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"F       TXT": [
+38,
+0,
+"9f6e3d91"
+]
+},
+695,
+true
+]
+],
+"Philips_NMS_8250": [
+[
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n F TXT\n 11 files 712704 bytes free\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n F TXT\n 11 files 712704 bytes free\n A>type D.X\n x\n A>",
+" A>COPY VERYLONGNAME.TXT AA.DAT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n F TXT\n 11 files 712704 bytes free\n A>type D.X\n x\n A>copy E.BAT F.TXT/v\n 1 file copied\n A>",
+" File not found\n A>DIR A.TXT B.TXT\n A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n F TXT\n 11 files 712704 bytes free\n A>type D.X\n x\n A>copy E.BAT F.TXT/v\n 1 file copied\n A>COPY a.txt+D.X\n 1 file copied\n A>",
+" A TXT 17\n 1 file 712704 bytes free\n A>DIR B*.TXT\n B TXT 8\n 1 file 712704 bytes free\n A>COPY AB.TXT F.TXT/A\n 1 file copied\n A>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n F TXT\n 11 files 712704 bytes free\n A>type D.X\n x\n A>copy E.BAT F.TXT/v\n 1 file copied\n A>COPY a.txt+D.X\n 1 file copied\n A>RENAME NEW.TXT D.X\n Rename error\n A>",
+" A>",
+" A>COPY C+*.BAK A.TXT\n File not found\n A>",
+" A>COPY C+*.BAK A.TXT\n File not found\n A>DIR A.TXT B.TXT\n A TXT 18 # #\n 1 file 711680 bytes free\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+18,
+0,
+"88f69cba"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"F       TXT": [
+38,
+0,
+"9f6e3d91"
+]
+},
+695,
+true
+]
+]
+},
+"7": {
+"National_CF-3300": [
+[
+" A>RENAME AB.TXT A?.*\n Rename error\n A>",
+" A>RENAME AB.TXT A?.*\n Rename error\n A>DELF.TXT\n Bad command or file name\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>VERIFY OFF\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>VERIFY OFF\n A>VERIFY OFF\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>VERIFY OFF\n A>VERIFY OFF\n A>COPY A.TXT+A?.*/B Q.DAT\n 1 file copied\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>VERIFY OFF\n A>VERIFY OFF\n A>COPY A.TXT+A?.*/B Q.DAT\n 1 file copied\n A>COPY C\n File cannot be copied onto itself\n 0 files copied\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>VERIFY OFF\n A>VERIFY OFF\n A>COPY A.TXT+A?.*/B Q.DAT\n 1 file copied\n A>COPY C\n File cannot be copied onto itself\n 0 files copied\n A>DIR AA.DAT /W\n AA DAT\n 1 file 710656 bytes free\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>VERIFY OFF\n A>VERIFY OFF\n A>COPY A.TXT+A?.*/B Q.DAT\n 1 file copied\n A>COPY C\n File cannot be copied onto itself\n 0 files copied\n A>DIR AA.DAT /W\n AA DAT\n 1 file 710656 bytes free\n A>TYPE C\n no type\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>VERIFY OFF\n A>VERIFY OFF\n A>COPY A.TXT+A?.*/B Q.DAT\n 1 file copied\n A>COPY C\n File cannot be copied onto itself\n 0 files copied\n A>DIR AA.DAT /W\n AA DAT\n 1 file 710656 bytes free\n A>TYPE C\n no type\n A>TYPE A.TXT B.TXT\n file a\n line 2\n\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>VERIFY OFF\n A>VERIFY OFF\n A>COPY A.TXT+A?.*/B Q.DAT\n 1 file copied\n A>COPY C\n File cannot be copied onto itself\n 0 files copied\n A>DIR AA.DAT /W\n AA DAT\n 1 file 710656 bytes free\n A>TYPE C\n no type\n A>TYPE A.TXT B.TXT\n file a\n line 2\n\n A>DEL?.TXT\n Bad command or file name\n A>",
+" A>VERIFY OFF\n A>VERIFY OFF\n A>COPY A.TXT+A?.*/B Q.DAT\n 1 file copied\n A>COPY C\n File cannot be copied onto itself\n 0 files copied\n A>DIR AA.DAT /W\n AA DAT\n 1 file 710656 bytes free\n A>TYPE C\n no type\n A>TYPE A.TXT B.TXT\n file a\n line 2\n\n A>DEL?.TXT\n Bad command or file name\n A>DIR .TXT\n A TXT 17\n B TXT 8\n AB TXT 0\n 3 files 710656 bytes free\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"Q       DAT": [
+1057,
+0,
+"f15d76c3"
+]
+},
+694,
+true
+]
+]
+},
+"8": {
+"National_CF-3300": [
+[
+" A>COPY F.TXT+AA.DAT/B Q.DAT\n File not found\n A>",
+" A>COPY F.TXT+AA.DAT/B Q.DAT\n File not found\n A>DIRLONG.DAT\n Bad command or file name\n A>",
+" A>COPY F.TXT+AA.DAT/B Q.DAT\n File not found\n A>DIRLONG.DAT\n Bad command or file name\n A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>",
+" A>COPY F.TXT+AA.DAT/B Q.DAT\n File not found\n A>DIRLONG.DAT\n Bad command or file name\n A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>REN .TXT\n Rename error\n A>",
+" A>COPY F.TXT+AA.DAT/B Q.DAT\n File not found\n A>DIRLONG.DAT\n Bad command or file name\n A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>REN .TXT\n Rename error\n A>COPY *+AB.TXT/B Q.DAT\n 1 file copied\n A>",
+" A>COPY F.TXT+AA.DAT/B Q.DAT\n File not found\n A>DIRLONG.DAT\n Bad command or file name\n A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>REN .TXT\n Rename error\n A>COPY *+AB.TXT/B Q.DAT\n 1 file copied\n A>type B.TXT\n file b\n\n A>",
+" A>COPY F.TXT+AA.DAT/B Q.DAT\n File not found\n A>DIRLONG.DAT\n Bad command or file name\n A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>REN .TXT\n Rename error\n A>COPY *+AB.TXT/B Q.DAT\n 1 file copied\n A>type B.TXT\n file b\n\n A>COPY NEW.TXT+B.TXT/B Q.DAT\n File not found\n A>",
+" A>COPY F.TXT+AA.DAT/B Q.DAT\n File not found\n A>DIRLONG.DAT\n Bad command or file name\n A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>REN .TXT\n Rename error\n A>COPY *+AB.TXT/B Q.DAT\n 1 file copied\n A>type B.TXT\n file b\n\n A>COPY NEW.TXT+B.TXT/B Q.DAT\n File not found\n A>REN AB.TXT F.TXT\n A>",
+" A>COPY F.TXT+AA.DAT/B Q.DAT\n File not found\n A>DIRLONG.DAT\n Bad command or file name\n A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>REN .TXT\n Rename error\n A>COPY *+AB.TXT/B Q.DAT\n 1 file copied\n A>type B.TXT\n file b\n\n A>COPY NEW.TXT+B.TXT/B Q.DAT\n File not found\n A>REN AB.TXT F.TXT\n A>VERIFY ON\n A>",
+" A>COPY F.TXT+AA.DAT/B Q.DAT\n File not found\n A>DIRLONG.DAT\n Bad command or file name\n A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>REN .TXT\n Rename error\n A>COPY *+AB.TXT/B Q.DAT\n 1 file copied\n A>type B.TXT\n file b\n\n A>COPY NEW.TXT+B.TXT/B Q.DAT\n File not found\n A>REN AB.TXT F.TXT\n A>VERIFY ON\n A>TYPE E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>",
+" A>DIRLONG.DAT\n Bad command or file name\n A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>REN .TXT\n Rename error\n A>COPY *+AB.TXT/B Q.DAT\n 1 file copied\n A>type B.TXT\n file b\n\n A>COPY NEW.TXT+B.TXT/B Q.DAT\n File not found\n A>REN AB.TXT F.TXT\n A>VERIFY ON\n A>TYPE E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>TYPE\n File not found\n A>",
+" A>DIR A.TXT/X\n A TXT 17\n 1 file 712704 bytes free\n A>REN .TXT\n Rename error\n A>COPY *+AB.TXT/B Q.DAT\n 1 file copied\n A>type B.TXT\n file b\n\n A>COPY NEW.TXT+B.TXT/B Q.DAT\n File not found\n A>REN AB.TXT F.TXT\n A>VERIFY ON\n A>TYPE E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>TYPE\n File not found\n A>TYPE NEW.TXT\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"F       TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"Q       DAT": [
+7,
+0,
+"8830f700"
+]
+},
+695,
+true
+]
+]
+},
+"9": {
+"National_CF-3300": [
+[
+" A>DEL ??.TXT\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>REN E.BAT\n Rename error\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>REN E.BAT\n Rename error\n A>RENAME A:*.TXT C\n Rename error\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>REN E.BAT\n Rename error\n A>RENAME A:*.TXT C\n Rename error\n A>REN VERYLONGNAME.TXT\n Rename error\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>REN E.BAT\n Rename error\n A>RENAME A:*.TXT C\n Rename error\n A>REN VERYLONGNAME.TXT\n Rename error\n A>DEL NEW.TXT\n File not found\n A>",
+" File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>REN E.BAT\n Rename error\n A>RENAME A:*.TXT C\n Rename error\n A>REN VERYLONGNAME.TXT\n Rename error\n A>DEL NEW.TXT\n File not found\n A>type E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"Q       DAT": [
+2048,
+0,
+"ef4ec7e7"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1961,
+0,
+"a276b34f"
+]
+},
+696,
+true
+]
+],
+"Philips_VG_8020+Sony_HBD-F1": [
+[
+" A>DEL ??.TXT\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>REN E.BAT\n Rename error\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>REN E.BAT\n Rename error\n A>RENAME A:*.TXT C\n Rename error\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>REN E.BAT\n Rename error\n A>RENAME A:*.TXT C\n Rename error\n A>REN VERYLONGNAME.TXT\n Rename error\n A>",
+" A>DEL ??.TXT\n A>REN *. AA.DAT\n Rename error\n A>ERASE F.TXT\n File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>REN E.BAT\n Rename error\n A>RENAME A:*.TXT C\n Rename error\n A>REN VERYLONGNAME.TXT\n Rename error\n A>DEL NEW.TXT\n File not found\n A>",
+" File not found\n A>COPY AA.DAT+AA.DAT/B Q.DAT\n 1 file copied\n A>DIR C /W\n C\n 1 file 713728 bytes free\n A>COPY LONG.DAT AA.DAT/A\n 1 file copied\n A>REN LST\n Rename error\n A>REN E.BAT\n Rename error\n A>RENAME A:*.TXT C\n Rename error\n A>REN VERYLONGNAME.TXT\n Rename error\n A>DEL NEW.TXT\n File not found\n A>type E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"Q       DAT": [
+2048,
+0,
+"ef4ec7e7"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1961,
+0,
+"a276b34f"
+]
+},
+696,
+true
+]
+]
+},
+"10": {
+"National_CF-3300": [
+[
+" A>DIR B.TXT /W\n B TXT\n 1 file 712704 bytes free\n A>",
+" A>DIR B.TXT /W\n B TXT\n 1 file 712704 bytes free\n A>COPY LONG.DAT+A.\n File not found\n A>",
+" A>DIR B.TXT /W\n B TXT\n 1 file 712704 bytes free\n A>COPY LONG.DAT+A.\n File not found\n A>TYPE B.TXT\n file b\n\n A>",
+" A>DIR B.TXT /W\n B TXT\n 1 file 712704 bytes free\n A>COPY LONG.DAT+A.\n File not found\n A>TYPE B.TXT\n file b\n\n A>RENAME A.TXT.X AA.DAT\n Rename error\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DELLONG.DAT\n Bad command or file name\n A>",
+" 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DELLONG.DAT\n Bad command or file name\n A>DELD.X\n Bad command or file name\n A>",
+" 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DELLONG.DAT\n Bad command or file name\n A>DELD.X\n Bad command or file name\n A>DIR AA.DAT /W\n AA DAT\n 1 file 712704 bytes free\n A>",
+" 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DELLONG.DAT\n Bad command or file name\n A>DELD.X\n Bad command or file name\n A>DIR AA.DAT /W\n AA DAT\n 1 file 712704 bytes free\n A>type\n File not found\n A>",
+" 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DELLONG.DAT\n Bad command or file name\n A>DELD.X\n Bad command or file name\n A>DIR AA.DAT /W\n AA DAT\n 1 file 712704 bytes free\n A>type\n File not found\n A>DIR D.X/W\n D X\n 1 file 712704 bytes free\n A>",
+" 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DELLONG.DAT\n Bad command or file name\n A>DELD.X\n Bad command or file name\n A>DIR AA.DAT /W\n AA DAT\n 1 file 712704 bytes free\n A>type\n File not found\n A>DIR D.X/W\n D X\n 1 file 712704 bytes free\n A>DIR F.TXT\n File not found\n A>",
+" 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DELLONG.DAT\n Bad command or file name\n A>DELD.X\n Bad command or file name\n A>DIR AA.DAT /W\n AA DAT\n 1 file 712704 bytes free\n A>type\n File not found\n A>DIR D.X/W\n D X\n 1 file 712704 bytes free\n A>DIR F.TXT\n File not found\n A>COPY D.X\n File cannot be copied onto itself\n 0 files copied\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+]
+},
+696,
+true
+]
+]
+}
+}
