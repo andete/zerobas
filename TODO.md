@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (65)
+## Open (66)
 
 ### TIER 1 (1)
 
@@ -38,10 +38,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (30)
+### TIER 6 (31)
 
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
+- [ ] **D-KANJINAMEDOS2 — MSX-DOS 2: a file name of eight characters that ends in half a kanji** -> [D-KANJINAMEDOS2](todo/open/D-KANJINAMEDOS2.md) <!-- item:open/D-KANJINAMEDOS2 -->
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
 - [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
