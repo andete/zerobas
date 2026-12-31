@@ -59,7 +59,8 @@ def case(seed):
     def text():
         return r.choice([lambda: f"{r.randrange(1, 60)} {r.choice(['PRINT', '?', 'REM', 'A=', 'GOTO 10', chr(39)])}{'x' * r.choice([0, 1, 3, 15, 30])}", lambda: "abc def  ghi1,j.k",
                          lambda: "PRINT" + str(r.randrange(99)), lambda: "x" * r.randrange(1, 38), lambda: '?"' + "ab cd " * r.randrange(1, 5) + '"', lambda: "LIST", lambda: "word",
-                         lambda: "\x01" + chr(r.randrange(0x41, 0x60)), lambda: " " * r.randrange(1, 9), lambda: str(r.randrange(60)), lambda: "a b"])()
+                         lambda: "\x01" + chr(r.randrange(0x41, 0x60)), lambda: " " * r.randrange(1, 9), lambda: str(r.randrange(60)), lambda: "a b",
+                         lambda: "".join(chr(r.choice([r.randrange(128, 255), 32, 46, 65])) for _ in range(r.randrange(1, 12)))])()
 
     def key():
         k = r.choice("\x1c\x1d\x1e\x1f" * 3 + "\x02\x06\x05\x0b\x0c\x0e\x15\x08\x08\x08\x7f\x7f\x7f\x12\x12\x12\t\n\r\r\r\x03\x1b")

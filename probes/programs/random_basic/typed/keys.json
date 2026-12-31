@@ -648,63 +648,107 @@
 "all": [
 [
 "row 7 column 4",
-"        Ok\n        24 A=xxx\n\n\n\n\n           9xxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        co au go li ru"
+"        Ok\n        24 A=xxx\n\n\n\n\n           9xxxx"
 ]
 ]
 },
 "12/1": {
 "all": [
 [
-"row 14 column 16",
-"        Ok\n        24 A=xxx\n\n\n\n\n           9xxxx\n        word\n\n\n\n\n               3536 ?xxx\n        xxxxxxxxxxxxxxx\n\n\n\n\n\n\n\n\n\n        co au go li ru"
+"row 18 column 7 rows that go on: [13]",
+"        Ok\n        24 A=xxx\n\n\n\n\n           9xxxx\n        word\n\n\n\n\n               35\n        Undefined line n\n        umber\n        Ok\n\n         .LIST"
 ]
 ]
 },
 "12/2": {
 "all": [
 [
-"row 17 column 5",
-"        Ok\n        24 A=xxx\n\n\n\n\n           9xxxx\n        word\n\n\n\n\n               3536 ?xxx\n        xxxxxxxxxxxxxxx\n\n\n        42 '\n\n\n\n\n\n\n        co au go li ru"
+"row 19 column 16 rows that go on: [13, 17]",
+"        Ok\n        24 A=xxx\n\n\n\n\n           9xxxx\n        word\n\n\n\n\n               35\n        Undefined line n\n        umber\n        Ok\n\n         .LISTxxxxxxxxxx\n        xxxxxxxxxxxx"
 ]
 ]
 },
 "12/3": {
 "all": [
 [
-"row 2 column 4 rows that go on: [1]",
-"        LIST?\"ab cd ab c\n        d \"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        co au go li ru"
+"row 21 column 7 rows that go on: [13, 17, 18, 19]",
+"        Ok\n        24 A=xxx\n\n\n\n\n           9xxxx\n        word\n\n\n\n\n               35\n        Undefined line n\n        umber\n        Ok\n\n         .LISTxxxxxxxxxx\n        xxxxxxxxxxxx   w\n        ord15 'xxxxxxxxx\n        xxxxxx"
 ]
 ]
 },
 "13/0": {
-"all": [
+"1": [
 [
-"row 1 column 13",
-"        Ok   PRINT16\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        co au go li ru"
+"row 1 column 16",
+"        Ok     .PRINT87"
+],
+[
+"row 1 column 16",
+"        Ok   É .PRINT87"
+]
+],
+"2": [
+[
+"row 1 column 16",
+"        Ok   É .PRINT87"
+]
+],
+"2+": [
+[
+"row 1 column 16",
+"        Ok     .PRINT87"
+]
+],
+"r": [
+[
+"row 1 column 16",
+"        Ok     .PRINT87"
 ]
 ]
 },
 "13/1": {
 "all": [
 [
-"row 23 column 4",
-"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                        w\n        ord\n        co au go li ru"
+"row 2 column 16 rows that go on: [1]",
+"        xxxxxxxxxxxxxxxxx\n        xxxxxxxxxxxxxxx"
 ]
 ]
 },
 "13/2": {
 "all": [
 [
-"row 22 column 10",
-"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                        w\n        ord\n        co au go li ru"
+"row 2 column 9 rows that go on: [1]",
+"\n        xxxxxxxx"
 ]
 ]
 },
 "13/3": {
-"all": [
+"1": [
 [
-"row 2 column 16 rows that go on: [1]",
-"        xxxxxxxxxxxxxxxxx\n        xxxxxxxxxxxxxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n        co au go li ru"
+"row 4 column 1 rows that go on: [1]",
+"        abc def  ghi1,j.k\n        xxxxxxxx円"
+],
+[
+"row 4 column 1 rows that go on: [1]",
+"        abc def  ghi1,j.k\n        xxxxxxxx○"
+]
+],
+"2": [
+[
+"row 4 column 1 rows that go on: [1]",
+"        abc def  ghi1,j.k\n        xxxxxxxx○"
+]
+],
+"2+": [
+[
+"row 4 column 1 rows that go on: [1]",
+"        abc def  ghi1,j.k\n        xxxxxxxx円"
+]
+],
+"r": [
+[
+"row 4 column 1 rows that go on: [1]",
+"        abc def  ghi1,j.k\n        xxxxxxxx円"
 ]
 ]
 },
@@ -741,34 +785,122 @@
 ]
 },
 "15/0": {
-"all": [
+"1": [
 [
-"row 2 column 10",
-"          Ok\n          xxa bLIST"
+"row 2 column 12",
+"          Ok\n          xxa bせA.A."
+],
+[
+"row 2 column 12",
+"          Ok\n          xxa b₧A.A."
+]
+],
+"2": [
+[
+"row 2 column 12",
+"          Ok\n          xxa b₧A.A."
+]
+],
+"2+": [
+[
+"row 2 column 12",
+"          Ok\n          xxa bせA.A."
+]
+],
+"r": [
+[
+"row 2 column 12",
+"          Ok\n          xxa bせA.A."
 ]
 ]
 },
 "15/1": {
-"all": [
+"1": [
 [
-"row 3 column 8 rows that go on: [2]",
-"          Ok\n          xxa bLIST─wordxxxxxxx\n          xxxxxxx"
+"row 6 column 4 rows that go on: [5]",
+"          Ok\n          xxa bせA.A.\n          Syntax error\n          Ok\n\n                   PRINT78"
+],
+[
+"row 6 column 4 rows that go on: [5]",
+"          Ok\n          xxa b₧A.A.\n          Syntax error\n          Ok\n\n                   PRINT78"
+]
+],
+"2": [
+[
+"row 6 column 4 rows that go on: [5]",
+"          Ok\n          xxa b₧A.A.\n          Syntax error\n          Ok\n\n                   PRINT78"
+]
+],
+"2+": [
+[
+"row 6 column 4 rows that go on: [5]",
+"          Ok\n          xxa bせA.A.\n          Syntax error\n          Ok\n\n                   PRINT78"
+]
+],
+"r": [
+[
+"row 6 column 4 rows that go on: [5]",
+"          Ok\n          xxa bせA.A.\n          Syntax error\n          Ok\n\n                   PRINT78"
 ]
 ]
 },
 "15/2": {
-"all": [
+"1": [
 [
-"row 7 column 4 rows that go on: [2, 6]",
-"          Ok\n          xxa bLIST─wordxxxxxxx\n          xxxxxxx\n          Syntax error\n          Ok\n\n                   PRINT78"
+"row 7 column 5 rows that go on: [5, 6]",
+"          Ok\n          xxa bせA.A.\n          Syntax error\n          Ok\n\n             A . ..AAと      PRI\n          NT78"
+],
+[
+"row 7 column 5 rows that go on: [5, 6]",
+"          Ok\n          xxa b₧A.A.\n          Syntax error\n          Ok\n\n             A . ..AAΣ      PRI\n          NT78"
+]
+],
+"2": [
+[
+"row 7 column 5 rows that go on: [5, 6]",
+"          Ok\n          xxa b₧A.A.\n          Syntax error\n          Ok\n\n             A . ..AAΣ      PRI\n          NT78"
+]
+],
+"2+": [
+[
+"row 7 column 5 rows that go on: [5, 6]",
+"          Ok\n          xxa bせA.A.\n          Syntax error\n          Ok\n\n             A . ..AAと      PRI\n          NT78"
+]
+],
+"r": [
+[
+"row 7 column 5 rows that go on: [5, 6]",
+"          Ok\n          xxa bせA.A.\n          Syntax error\n          Ok\n\n             A . ..AAと      PRI\n          NT78"
 ]
 ]
 },
 "15/3": {
-"all": [
+"1": [
 [
-"row 10 column 7 rows that go on: [2, 6]",
-"          Ok\n          xxa bLIST─wordxxxxxxx\n          xxxxxxx\n          Syntax error\n          Ok\n\n                        PRINT78\n           78\n          Ok"
+"row 8 column 5 rows that go on: [5, 6, 7]",
+"          Ok\n          xxa bせA.A.\n          Syntax error\n          Ok\n\n             A . ..AAと      PRI\n          NT78百?\"ab cd \"29 PRIN\n          Txxx"
+],
+[
+"row 8 column 5 rows that go on: [5, 6, 7]",
+"          Ok\n          xxa b₧A.A.\n          Syntax error\n          Ok\n\n             A . ..AAΣ      PRI\n          NT78♪?\"ab cd \"29 PRIN\n          Txxx"
+]
+],
+"2": [
+[
+"row 8 column 5 rows that go on: [5, 6, 7]",
+"          Ok\n          xxa b₧A.A.\n          Syntax error\n          Ok\n\n             A . ..AAΣ      PRI\n          NT78♪?\"ab cd \"29 PRIN\n          Txxx"
+]
+],
+"2+": [
+[
+"row 8 column 5 rows that go on: [5, 6, 7]",
+"          Ok\n          xxa bせA.A.\n          Syntax error\n          Ok\n\n             A . ..AAと      PRI\n          NT78百?\"ab cd \"29 PRIN\n          Txxx"
+]
+],
+"r": [
+[
+"row 8 column 5 rows that go on: [5, 6, 7]",
+"          Ok\n          xxa bせA.A.\n          Syntax error\n          Ok\n\n             A . ..AAと      PRI\n          NT78百?\"ab cd \"29 PRIN\n          Txxx"
 ]
 ]
 },
@@ -849,66 +981,176 @@
 ]
 },
 "17/0": {
-"all": [
+"1": [
 [
-"row 3 column 27",
-"  Ok\n  RUN\n  x     16 A=xxxxxxxxxxxxxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+"row 3 column 28",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+],
+[
+"row 3 column 28",
+"  Ok\n  RUN\n  x.ÄAA.Aæ  abc def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"2": [
+[
+"row 3 column 28",
+"  Ok\n  RUN\n  x.ÄAA.Aæ  abc def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"2+": [
+[
+"row 3 column 28",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"r": [
+[
+"row 3 column 28",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
 ]
 ]
 },
 "17/1": {
-"all": [
+"1": [
 [
-"row 23 column 2",
-"  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  color auto  goto  list  run"
+"row 4 column 16 rows that go on: [3]",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+],
+[
+"row 4 column 16 rows that go on: [3]",
+"  Ok\n  RUN\n  x.ÄAA.Aæ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"2": [
+[
+"row 4 column 16 rows that go on: [3]",
+"  Ok\n  RUN\n  x.ÄAA.Aæ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"2+": [
+[
+"row 4 column 16 rows that go on: [3]",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"r": [
+[
+"row 4 column 16 rows that go on: [3]",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
 ]
 ]
 },
 "17/2": {
-"all": [
+"1": [
 [
-"row 23 column 28 insert",
-"  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  [[]]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c\n  color auto  goto  list  run"
+"row 7 column 28 insert rows that go on: [3, 5]",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n  [.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+],
+[
+"row 7 column 28 insert rows that go on: [3, 5]",
+"  Ok\n  RUN\n  x.ÄAA.Aæ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n  [.ÄAA.Aæ  abc def  ghi1,j.kab\n  c def  ghi1,j.k]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"2": [
+[
+"row 7 column 28 insert rows that go on: [3, 5]",
+"  Ok\n  RUN\n  x.ÄAA.Aæ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n  [.ÄAA.Aæ  abc def  ghi1,j.kab\n  c def  ghi1,j.k]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"2+": [
+[
+"row 7 column 28 insert rows that go on: [3, 5]",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n  [.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"r": [
+[
+"row 7 column 28 insert rows that go on: [3, 5]",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n  [.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
 ]
 ]
 },
 "17/3": {
-"all": [
+"1": [
 [
-"row 23 column 20 insert rows that go on: [22]",
-"  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  x\n  []\n  [[]]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c?\"\n  ab cd ab cd ab cd \"\n  color auto  goto  list  run"
+"row 8 column 20 insert rows that go on: [3, 5, 7]",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n  [.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c?\"\n  ab cd ab cd ab cd \"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+],
+[
+"row 8 column 20 insert rows that go on: [3, 5, 7]",
+"  Ok\n  RUN\n  x.ÄAA.Aæ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n  [.ÄAA.Aæ  abc def  ghi1,j.kab\n  c def  ghi1,j.k]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c?\"\n  ab cd ab cd ab cd \"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"2": [
+[
+"row 8 column 20 insert rows that go on: [3, 5, 7]",
+"  Ok\n  RUN\n  x.ÄAA.Aæ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n  [.ÄAA.Aæ  abc def  ghi1,j.kab\n  c def  ghi1,j.k]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c?\"\n  ab cd ab cd ab cd \"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"2+": [
+[
+"row 8 column 20 insert rows that go on: [3, 5, 7]",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n  [.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c?\"\n  ab cd ab cd ab cd \"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
+]
+],
+"r": [
+[
+"row 8 column 20 insert rows that go on: [3, 5, 7]",
+"  Ok\n  RUN\n  x.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k\n  [.ょAA.Aあ  abc def  ghi1,j.kab\n  c def  ghi1,j.k]\n  xLISTxxxxxxxxxxxxxxxx?\"ab c?\"\n  ab cd ab cd ab cd \"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color auto  goto  list  run"
 ]
 ]
 },
 "18/0": {
 "all": [
 [
-"row 7 column 11 rows that go on: [3, 4]",
-"           Ok\n           RUN\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           xxxxxxxxxx"
+"row 12 column 1 rows that go on: [3, 4, 5, 7, 8, 9]",
+"           Ok\n           RUN\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n           c a g l r"
 ]
 ]
 },
 "18/1": {
 "all": [
 [
-"row 14 column 10 rows that go on: [1]",
-"           abc def  gh\n           i1,j.ka b"
+"row 3 column 5 rows that go on: [1, 2]",
+"             xxxxxxxxx\n           xxxxxxxxxxx\n           xxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n           c a g l r"
 ]
 ]
 },
 "18/2": {
-"all": [
+"1": [
 [
-"row 17 column 1 rows that go on: [1, 14, 15]",
-"           abc def  gh\n           i1,j.ka b\n\n\n\n\n\n\n\n\n\n\n\n                    xx\n           xxxxxxxxxxx\n           xxxxxxxxxxx"
+"row 1 column 4 rows that go on: [1]",
+"           a bd....ニA\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n           c a g l r"
+],
+[
+"row 1 column 4 rows that go on: [1]",
+"           a bd....▎A\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n           c a g l r"
+]
+],
+"2": [
+[
+"row 1 column 4 rows that go on: [1]",
+"           a bd....▎A\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n           c a g l r"
+]
+],
+"2+": [
+[
+"row 1 column 4 rows that go on: [1]",
+"           a bd....ニA\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n           c a g l r"
+]
+],
+"r": [
+[
+"row 1 column 4 rows that go on: [1]",
+"           a bd....ニA\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n           c a g l r"
 ]
 ]
 },
 "18/3": {
 "all": [
 [
-"row 3 column 11",
-"           wordword\n           Break in 1\n           Ok\n           ┤"
+"row 15 column 8 rows that go on: [1, 4, 5, 6, 10, 11, 13]",
+"           LIST\n\n           [LIST]\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           x\n           []\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           xxxxxxxxxxx\n           xabc def  g\n           hi1,j.k\n\n\n\n\n\n\n\n\n           c a g l r"
 ]
 ]
 },
@@ -995,98 +1237,32 @@
 "2/0": {
 "all": [
 [
-"row 1 column 36 insert",
-"                          56 PRINTxxxOk\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 1 column 14",
+"  PRINT41\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
 ]
 ]
 },
 "2/1": {
-"1": [
+"all": [
 [
-"row 15 column 4",
-"  PRINT41                 56 PRINTxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n  22土\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-],
-[
-"row 15 column 4",
-"  PRINT41                 56 PRINTxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n  22♠\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-]
-],
-"2": [
-[
-"row 15 column 4",
-"  PRINT41                 56 PRINTxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n  22♠\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-]
-],
-"2+": [
-[
-"row 15 column 4",
-"  PRINT41                 56 PRINTxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n  22土\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-]
-],
-"r": [
-[
-"row 15 column 4",
-"  PRINT41                 56 PRINTxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n  22土\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 15 column 1 rows that go on: [1, 2]",
+"  PRINT41\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
 ]
 ]
 },
 "2/2": {
-"1": [
+"all": [
 [
-"row 20 column 1",
-"\n\n\n\n\n\n\n\n\n\n  22土\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-],
-[
-"row 20 column 1",
-"\n\n\n\n\n\n\n\n\n\n  22♠\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-]
-],
-"2": [
-[
-"row 20 column 1",
-"\n\n\n\n\n\n\n\n\n\n  22♠\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-]
-],
-"2+": [
-[
-"row 20 column 1",
-"\n\n\n\n\n\n\n\n\n\n  22土\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-]
-],
-"r": [
-[
-"row 20 column 1",
-"\n\n\n\n\n\n\n\n\n\n  22土\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 22 column 1 rows that go on: [1, 2]",
+"  PRINT41\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
 ]
 ]
 },
 "2/3": {
-"1": [
+"all": [
 [
-"row 22 column 1 rows that go on: [21]",
-"\n\n\n\n\n\n\n\n\n\n  22土\n\n\n\n\n\n\n\n\n\n         xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n  color  auto   goto   list   run"
-],
-[
-"row 22 column 1 rows that go on: [21]",
-"\n\n\n\n\n\n\n\n\n\n  22♠\n\n\n\n\n\n\n\n\n\n         xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n  color  auto   goto   list   run"
-]
-],
-"2": [
-[
-"row 22 column 1 rows that go on: [21]",
-"\n\n\n\n\n\n\n\n\n\n  22♠\n\n\n\n\n\n\n\n\n\n         xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n  color  auto   goto   list   run"
-]
-],
-"2+": [
-[
-"row 22 column 1 rows that go on: [21]",
-"\n\n\n\n\n\n\n\n\n\n  22土\n\n\n\n\n\n\n\n\n\n         xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n  color  auto   goto   list   run"
-]
-],
-"r": [
-[
-"row 22 column 1 rows that go on: [21]",
-"\n\n\n\n\n\n\n\n\n\n  22土\n\n\n\n\n\n\n\n\n\n         xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n  color  auto   goto   list   run"
+"row 23 column 1",
+"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
 ]
 ]
 },
@@ -1163,16 +1339,38 @@
 "21/2": {
 "all": [
 [
-"row 24 column 13 rows that go on: [22, 23]",
-"      Ok\n\n\n\n\n\n\n\n\n\n\n\n\n      └\n\n\n        27xxxxxxxxxxxx\n\n\n\n\n                      abc d\n      ef  ghi1,j.k30 ?xxxxx\n      xxxxxxxxxxxx"
+"row 24 column 7 rows that go on: [22, 23]",
+"\n\n\n\n\n\n\n\n\n\n\n      └\n\n\n        27xxxxxxxxxxxx\n\n\n\n\n\n\n                      xxxxx\n                          P\n      RINT68"
 ]
 ]
 },
 "21/3": {
-"all": [
+"1": [
 [
-"row 24 column 16 rows that go on: [8, 9]",
-"\n\n        27xxxxxxxxxxxx\n\n\n\n\n                      abc d\n      ef  ghi1,j.k30 ?xxxxx\n      xxxxxxxxxxxx\n      Syntax error\n      Ok\n\n\n\n\n\n\n\n\n\n\n\n                  a b"
+"row 24 column 19 rows that go on: [21, 22, 23]",
+"\n\n\n\n\n\n\n\n\n\n      └\n\n\n        27xxxxxxxxxxxx\n\n\n\n\n\n\n                      xxxxx\n                          P\n      RINT68┴百abc def  ghi1\n      ,j.kA .ヌ ...PRINT8"
+],
+[
+"row 24 column 19 rows that go on: [21, 22, 23]",
+"\n\n\n\n\n\n\n\n\n\n      └\n\n\n        27xxxxxxxxxxxx\n\n\n\n\n\n\n                      xxxxx\n                          P\n      RINT68┴♪abc def  ghi1\n      ,j.kA .▞ ...PRINT8"
+]
+],
+"2": [
+[
+"row 24 column 19 rows that go on: [21, 22, 23]",
+"\n\n\n\n\n\n\n\n\n\n      └\n\n\n        27xxxxxxxxxxxx\n\n\n\n\n\n\n                      xxxxx\n                          P\n      RINT68┴♪abc def  ghi1\n      ,j.kA .▞ ...PRINT8"
+]
+],
+"2+": [
+[
+"row 24 column 19 rows that go on: [21, 22, 23]",
+"\n\n\n\n\n\n\n\n\n\n      └\n\n\n        27xxxxxxxxxxxx\n\n\n\n\n\n\n                      xxxxx\n                          P\n      RINT68┴百abc def  ghi1\n      ,j.kA .ヌ ...PRINT8"
+]
+],
+"r": [
+[
+"row 24 column 19 rows that go on: [21, 22, 23]",
+"\n\n\n\n\n\n\n\n\n\n      └\n\n\n        27xxxxxxxxxxxx\n\n\n\n\n\n\n                      xxxxx\n                          P\n      RINT68┴百abc def  ghi1\n      ,j.kA .ヌ ...PRINT8"
 ]
 ]
 },
@@ -1211,120 +1409,76 @@
 "23/0": {
 "1": [
 [
-"row 3 column 19",
-"  Ok\n\n  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 3 column 26",
+"  Ok\n\n  xxxxxxxxxxxxxxxxxオAュこ.  ."
 ],
 [
-"row 3 column 19",
-"  Ok\n\n  xxxxxxxxxxxxxxxxx♫\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 3 column 26",
+"  Ok\n\n  xxxxxxxxxxxxxxxxxõA¡Ü.  ."
 ]
 ],
 "2": [
 [
-"row 3 column 19",
-"  Ok\n\n  xxxxxxxxxxxxxxxxx♫\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 3 column 26",
+"  Ok\n\n  xxxxxxxxxxxxxxxxxõA¡Ü.  ."
 ]
 ],
 "2+": [
 [
-"row 3 column 19",
-"  Ok\n\n  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 3 column 26",
+"  Ok\n\n  xxxxxxxxxxxxxxxxxオAュこ.  ."
 ]
 ],
 "r": [
 [
-"row 3 column 19",
-"  Ok\n\n  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 3 column 26",
+"  Ok\n\n  xxxxxxxxxxxxxxxxxオAュこ.  ."
 ]
 ]
 },
 "23/1": {
-"1": [
+"all": [
 [
-"row 23 column 37",
-"  Ok\n\n  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-],
-[
-"row 23 column 37",
-"  Ok\n\n  xxxxxxxxxxxxxxxxx♫\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-]
-],
-"2": [
-[
-"row 23 column 37",
-"  Ok\n\n  xxxxxxxxxxxxxxxxx♫\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-]
-],
-"2+": [
-[
-"row 23 column 37",
-"  Ok\n\n  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
-]
-],
-"r": [
-[
-"row 23 column 37",
-"  Ok\n\n  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 4 column 1",
+"  Ok"
 ]
 ]
 },
 "23/2": {
-"1": [
+"all": [
 [
-"row 23 column 4",
-"\n  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                      L\n  IST\n  color  auto   goto   list   run"
-],
-[
-"row 23 column 4",
-"\n  xxxxxxxxxxxxxxxxx♫\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                      L\n  IST\n  color  auto   goto   list   run"
-]
-],
-"2": [
-[
-"row 23 column 4",
-"\n  xxxxxxxxxxxxxxxxx♫\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                      L\n  IST\n  color  auto   goto   list   run"
-]
-],
-"2+": [
-[
-"row 23 column 4",
-"\n  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                      L\n  IST\n  color  auto   goto   list   run"
-]
-],
-"r": [
-[
-"row 23 column 4",
-"\n  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                      L\n  IST\n  color  auto   goto   list   run"
+"row 4 column 22",
+"  Ok\n\n\n  ?\"ab cd ab cd ab cd \""
 ]
 ]
 },
 "23/3": {
 "1": [
 [
-"row 22 column 1",
-"  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 5 column 23 rows that go on: [4]",
+"  50年PRINT95x\n\n\n\n          51 A=xxxxxxxxx"
 ],
 [
-"row 22 column 1",
-"  xxxxxxxxxxxxxxxxx♫\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 5 column 23 rows that go on: [4]",
+"  50◘PRINT95x\n\n\n\n          51 A=xxxxxxxxx"
 ]
 ],
 "2": [
 [
-"row 22 column 1",
-"  xxxxxxxxxxxxxxxxx♫\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 5 column 23 rows that go on: [4]",
+"  50◘PRINT95x\n\n\n\n          51 A=xxxxxxxxx"
 ]
 ],
 "2+": [
 [
-"row 22 column 1",
-"  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 5 column 23 rows that go on: [4]",
+"  50年PRINT95x\n\n\n\n          51 A=xxxxxxxxx"
 ]
 ],
 "r": [
 [
-"row 22 column 1",
-"  xxxxxxxxxxxxxxxxx千\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 5 column 23 rows that go on: [4]",
+"  50年PRINT95x\n\n\n\n          51 A=xxxxxxxxx"
 ]
 ]
 },
@@ -1332,7 +1486,7 @@
 "all": [
 [
 "row 1 column 1",
-"Ok\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+"Ok"
 ]
 ]
 },
@@ -1340,23 +1494,45 @@
 "all": [
 [
 "row 2 column 5 rows that go on: [1]",
-"Ok                                 ?\"ab\ncd \"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+"Ok                                 ?\"ab\ncd \""
 ]
 ]
 },
 "24/2": {
-"all": [
+"1": [
 [
-"row 1 column 32 rows that go on: [1]",
-"Ok  abc def  ghi1,j.kxxxxxxxxxx    ?\"ab\ncd \"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+"row 15 column 38 rows that go on: [1]",
+"Ok  ァ                              ?\"ab\ncd \"\nSyntax error\nOk"
+],
+[
+"row 15 column 38 rows that go on: [1]",
+"Ok  º                              ?\"ab\ncd \"\nSyntax error\nOk"
+]
+],
+"2": [
+[
+"row 15 column 38 rows that go on: [1]",
+"Ok  º                              ?\"ab\ncd \"\nSyntax error\nOk"
+]
+],
+"2+": [
+[
+"row 15 column 38 rows that go on: [1]",
+"Ok  ァ                              ?\"ab\ncd \"\nSyntax error\nOk"
+]
+],
+"r": [
+[
+"row 15 column 38 rows that go on: [1]",
+"Ok  ァ                              ?\"ab\ncd \"\nSyntax error\nOk"
 ]
 ]
 },
 "24/3": {
 "all": [
 [
-"row 1 column 5",
-"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+"row 1 column 1",
+""
 ]
 ]
 },
@@ -1439,32 +1615,32 @@
 "26/0": {
 "all": [
 [
-"row 1 column 7",
-"301?\"a"
+"row 2 column 8",
+"24\nabc def"
 ]
 ]
 },
 "26/1": {
 "all": [
 [
-"row 2 column 19",
-"24\nabc def  ghi1,j.k"
+"row 1 column 1",
+"24\nabc def"
 ]
 ]
 },
 "26/2": {
 "all": [
 [
-"row 2 column 7",
-"24\nabc def  ghi1,j.k"
+"row 1 column 26",
+"27 'xxxxxxxxxxxxxxxxxxxxx\nabc def"
 ]
 ]
 },
 "26/3": {
 "all": [
 [
-"row 1 column 32",
-"24                       xxxxxx\nabc de27 'xxxxxxxxxxxxxxx"
+"row 1 column 36 insert",
+"27 'xxxxxxxxxxxxxxxxxxxxx10 GOTO 10\nabc def"
 ]
 ]
 },
@@ -1619,40 +1795,40 @@
 "29/2": {
 "2": [
 [
-"row 1 column 25",
-"Ok                PRINT8\n\nxxxxxxxxxxxxxxxa b"
+"row 24 column 9",
+"\nxxxxxxxxxxxxxxxAΘ.  .µAAA.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                                               2\n6 A=xxxx"
 ]
 ],
 "2+": [
 [
-"row 1 column 25",
-"Ok                PRINT8\n\nxxxxxxxxxxxxxxxa b"
+"row 24 column 9",
+"\nxxxxxxxxxxxxxxxAの.  .にAAA.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                                               2\n6 A=xxxx"
 ]
 ],
 "r": [
 [
-"row 1 column 25",
-"Ok                PRINT8\n\nxxxxxxxxxxxxxxxa b"
+"row 24 column 9",
+"\nxxxxxxxxxxxxxxxAの.  .にAAA.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                                               2\n6 A=xxxx"
 ]
 ]
 },
 "29/3": {
 "2": [
 [
-"row 24 column 25",
-"\nxxxxxxxxxxxxxxxa b\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                                               2\n6 A=xxxxxxxxxxxxxxxxxxxx"
+"row 24 column 14",
+"\nxxxxxxxxxxxxxxxAΘ.  .µAAA.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\na b41 GOTO 10"
 ]
 ],
 "2+": [
 [
-"row 24 column 25",
-"\nxxxxxxxxxxxxxxxa b\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                                               2\n6 A=xxxxxxxxxxxxxxxxxxxx"
+"row 24 column 14",
+"\nxxxxxxxxxxxxxxxAの.  .にAAA.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\na b41 GOTO 10"
 ]
 ],
 "r": [
 [
-"row 24 column 25",
-"\nxxxxxxxxxxxxxxxa b\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                                               2\n6 A=xxxxxxxxxxxxxxxxxxxx"
+"row 24 column 14",
+"\nxxxxxxxxxxxxxxxAの.  .にAAA.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\na b41 GOTO 10"
 ]
 ]
 },
@@ -1753,34 +1929,122 @@
 ]
 },
 "32/0": {
-"all": [
+"1": [
 [
-"row 7 column 23",
-"LIST\n\n\n\n\n\n   xxxxxxxxxxxxxxxxxxx"
+"row 4 column 17",
+"LIST\n\n\n\n\n\n   . ケェ"
+],
+[
+"row 4 column 17",
+"LIST\n\n\n\n\n\n   . ĳ¬"
+]
+],
+"2": [
+[
+"row 4 column 17",
+"LIST\n\n\n\n\n\n   . ĳ¬"
+]
+],
+"2+": [
+[
+"row 4 column 17",
+"LIST\n\n\n\n\n\n   . ケェ"
+]
+],
+"r": [
+[
+"row 4 column 17",
+"LIST\n\n\n\n\n\n   . ケェ"
 ]
 ]
 },
 "32/1": {
-"all": [
+"1": [
 [
-"row 4 column 30",
-"LIST\n\n\n                        PRINT\n\n\n   xxxxxxxxxxxxxxxxxx"
+"row 6 column 4 rows that go on: [5]",
+"LIST\n\n\n                時\nOk                          ?\"ab cd ab c\nd \"\n   . ケェ"
+],
+[
+"row 6 column 4 rows that go on: [5]",
+"LIST\n\n\n                ◙\nOk                          ?\"ab cd ab c\nd \"\n   . ĳ¬"
+]
+],
+"2": [
+[
+"row 6 column 4 rows that go on: [5]",
+"LIST\n\n\n                ◙\nOk                          ?\"ab cd ab c\nd \"\n   . ĳ¬"
+]
+],
+"2+": [
+[
+"row 6 column 4 rows that go on: [5]",
+"LIST\n\n\n                時\nOk                          ?\"ab cd ab c\nd \"\n   . ケェ"
+]
+],
+"r": [
+[
+"row 6 column 4 rows that go on: [5]",
+"LIST\n\n\n                時\nOk                          ?\"ab cd ab c\nd \"\n   . ケェ"
 ]
 ]
 },
 "32/2": {
-"all": [
+"1": [
 [
-"row 4 column 18",
-"LIST\n\n\nabc def  ghi1,j.k\n\n\n   xxxxxxxxxxxxxxxxxx"
+"row 6 column 30 rows that go on: [5]",
+"LIST\n\n\n                時\nOk                          ?\"ab cd ab c\nd \"xxxxxxxxxxxxxxxxxxxxxxxxxx\n   . ケェ"
+],
+[
+"row 6 column 30 rows that go on: [5]",
+"LIST\n\n\n                ◙\nOk                          ?\"ab cd ab c\nd \"xxxxxxxxxxxxxxxxxxxxxxxxxx\n   . ĳ¬"
+]
+],
+"2": [
+[
+"row 6 column 30 rows that go on: [5]",
+"LIST\n\n\n                ◙\nOk                          ?\"ab cd ab c\nd \"xxxxxxxxxxxxxxxxxxxxxxxxxx\n   . ĳ¬"
+]
+],
+"2+": [
+[
+"row 6 column 30 rows that go on: [5]",
+"LIST\n\n\n                時\nOk                          ?\"ab cd ab c\nd \"xxxxxxxxxxxxxxxxxxxxxxxxxx\n   . ケェ"
+]
+],
+"r": [
+[
+"row 6 column 30 rows that go on: [5]",
+"LIST\n\n\n                時\nOk                          ?\"ab cd ab c\nd \"xxxxxxxxxxxxxxxxxxxxxxxxxx\n   . ケェ"
 ]
 ]
 },
 "32/3": {
-"all": [
+"1": [
 [
-"row 5 column 5 rows that go on: [4]",
-"LIST\n\n\n                                    a b\n\n\n   xxxxxxxxxxxxxxxxxx"
+"row 9 column 19 rows that go on: [5]",
+"LIST\n\n\n                時\nOk                          ?\"ab cd ab c\nd \"xxxxxxxxxxxxxxxxxxxxxxxxxx\n   . ケェ\n\n abc def  ghi1,j.k"
+],
+[
+"row 9 column 19 rows that go on: [5]",
+"LIST\n\n\n                ◙\nOk                          ?\"ab cd ab c\nd \"xxxxxxxxxxxxxxxxxxxxxxxxxx\n   . ĳ¬\n\n abc def  ghi1,j.k"
+]
+],
+"2": [
+[
+"row 9 column 19 rows that go on: [5]",
+"LIST\n\n\n                ◙\nOk                          ?\"ab cd ab c\nd \"xxxxxxxxxxxxxxxxxxxxxxxxxx\n   . ĳ¬\n\n abc def  ghi1,j.k"
+]
+],
+"2+": [
+[
+"row 9 column 19 rows that go on: [5]",
+"LIST\n\n\n                時\nOk                          ?\"ab cd ab c\nd \"xxxxxxxxxxxxxxxxxxxxxxxxxx\n   . ケェ\n\n abc def  ghi1,j.k"
+]
+],
+"r": [
+[
+"row 9 column 19 rows that go on: [5]",
+"LIST\n\n\n                時\nOk                          ?\"ab cd ab c\nd \"xxxxxxxxxxxxxxxxxxxxxxxxxx\n   . ケェ\n\n abc def  ghi1,j.k"
 ]
 ]
 },
@@ -1820,63 +2084,217 @@
 "all": [
 [
 "row 15 column 1",
-"  Ok\n  0\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  color  auto   goto   list   run"
+"  Ok\n  0"
 ]
 ]
 },
 "34/1": {
-"all": [
+"1": [
 [
-"row 1 column 16",
-"  abc def  ghi1,j\n  0\n\n\n\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                word\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 1 column 1",
+"  Ok\n  0\n\n\n\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A ラハAA."
+],
+[
+"row 1 column 1",
+"  Ok\n  0\n\n\n\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A 🮖🮊AA."
+]
+],
+"2": [
+[
+"row 1 column 1",
+"  Ok\n  0\n\n\n\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A 🮖🮊AA."
+]
+],
+"2+": [
+[
+"row 1 column 1",
+"  Ok\n  0\n\n\n\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A ラハAA."
+]
+],
+"r": [
+[
+"row 1 column 1",
+"  Ok\n  0\n\n\n\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A ラハAA."
 ]
 ]
 },
 "34/2": {
-"all": [
+"1": [
 [
-"row 1 column 31",
-"  abc def  ghi1,j?\"ab cd ab cd \"\n  0\n\n\n\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                word\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 5 column 11",
+"\n  0\n  Undefined line number\n  Ok\n   ?\"ab cd \"\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A ラハAA."
+],
+[
+"row 5 column 11",
+"\n  0\n  Undefined line number\n  Ok\n   ?\"ab cd \"\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A 🮖🮊AA."
+]
+],
+"2": [
+[
+"row 5 column 11",
+"\n  0\n  Undefined line number\n  Ok\n   ?\"ab cd \"\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A 🮖🮊AA."
+]
+],
+"2+": [
+[
+"row 5 column 11",
+"\n  0\n  Undefined line number\n  Ok\n   ?\"ab cd \"\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A ラハAA."
+]
+],
+"r": [
+[
+"row 5 column 11",
+"\n  0\n  Undefined line number\n  Ok\n   ?\"ab cd \"\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A ラハAA."
 ]
 ]
 },
 "34/3": {
-"all": [
+"1": [
 [
-"row 5 column 11",
-"  abc def  ghi1,j?\"ab cd ab cd\n  Syntax error\n  Ok\n\n   ?\"ab cd \"\n\n\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                word\n\n\n\n\n\n  color  auto   goto   list   run"
+"row 7 column 9",
+"\n  0\n  Undefined line number\n  Ok\n   ?\"ab cd \"\n\n  22 A=xxx\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A ラハAA."
+],
+[
+"row 7 column 9",
+"\n  0\n  Undefined line number\n  Ok\n   ?\"ab cd \"\n\n  22 A=xxx\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A 🮖🮊AA."
+]
+],
+"2": [
+[
+"row 7 column 9",
+"\n  0\n  Undefined line number\n  Ok\n   ?\"ab cd \"\n\n  22 A=xxx\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A 🮖🮊AA."
+]
+],
+"2+": [
+[
+"row 7 column 9",
+"\n  0\n  Undefined line number\n  Ok\n   ?\"ab cd \"\n\n  22 A=xxx\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A ラハAA."
+]
+],
+"r": [
+[
+"row 7 column 9",
+"\n  0\n  Undefined line number\n  Ok\n   ?\"ab cd \"\n\n  22 A=xxx\n\n\n\n\n\n\n\n  xxxxxxxxxxxxxx\n\n\n                A ラハAA."
 ]
 ]
 },
 "35/0": {
-"all": [
+"1": [
 [
-"row 7 column 5",
-"Ok\n\n\n\n\n\n59 a b"
+"row 21 column 1",
+"Ok\n\n\n\n\n\nらョれAッAを.\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+],
+[
+"row 21 column 1",
+"Ok\n\n\n\n\n\n≈«·A»Aå.\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+]
+],
+"2": [
+[
+"row 21 column 1",
+"Ok\n\n\n\n\n\n≈«·A»Aå.\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+]
+],
+"2+": [
+[
+"row 21 column 1",
+"Ok\n\n\n\n\n\nらョれAッAを.\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+]
+],
+"r": [
+[
+"row 21 column 1",
+"Ok\n\n\n\n\n\nらョれAッAを.\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
 ]
 ]
 },
 "35/1": {
-"all": [
+"1": [
 [
-"row 10 column 1 rows that go on: [7, 8, 9]",
-"Ok\n\n\n\n\n\n59 aabc def  ghi1,j.k4"
+"row 23 column 25 insert rows that go on: [21, 22]",
+"Ok\n\n\n\n\n\nらョれAッAを.\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\nPRINT73PRINT69\n\n\ncolor   auto    goto    list    run"
+],
+[
+"row 23 column 25 insert rows that go on: [21, 22]",
+"Ok\n\n\n\n\n\n≈«·A»Aå.\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\nPRINT73PRINT69\n\n\ncolor   auto    goto    list    run"
+]
+],
+"2": [
+[
+"row 23 column 25 insert rows that go on: [21, 22]",
+"Ok\n\n\n\n\n\n≈«·A»Aå.\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\nPRINT73PRINT69\n\n\ncolor   auto    goto    list    run"
+]
+],
+"2+": [
+[
+"row 23 column 25 insert rows that go on: [21, 22]",
+"Ok\n\n\n\n\n\nらョれAッAを.\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\nPRINT73PRINT69\n\n\ncolor   auto    goto    list    run"
+]
+],
+"r": [
+[
+"row 23 column 25 insert rows that go on: [21, 22]",
+"Ok\n\n\n\n\n\nらョれAッAを.\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\nPRINT73PRINT69\n\n\ncolor   auto    goto    list    run"
 ]
 ]
 },
 "35/2": {
-"all": [
+"1": [
 [
-"row 2 column 7 rows that go on: [1]",
-"                                       P\nRINT3├"
+"row 16 column 1 rows that go on: [1]",
+"\nAホ\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+],
+[
+"row 16 column 1 rows that go on: [1]",
+"\nA🭯\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+]
+],
+"2": [
+[
+"row 16 column 1 rows that go on: [1]",
+"\nA🭯\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+]
+],
+"2+": [
+[
+"row 16 column 1 rows that go on: [1]",
+"\nAホ\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+]
+],
+"r": [
+[
+"row 16 column 1 rows that go on: [1]",
+"\nAホ\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
 ]
 ]
 },
 "35/3": {
-"all": [
+"1": [
 [
-"row 9 column 1 rows that go on: [1]",
-"                                       P\nRINT3├w\n 3  0\nOk"
+"row 16 column 37 rows that go on: [1]",
+"\nAホ\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n┌45 A=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+],
+[
+"row 16 column 37 rows that go on: [1]",
+"\nA🭯\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n┌45 A=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+]
+],
+"2": [
+[
+"row 16 column 37 rows that go on: [1]",
+"\nA🭯\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n┌45 A=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+]
+],
+"2+": [
+[
+"row 16 column 37 rows that go on: [1]",
+"\nAホ\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n┌45 A=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
+]
+],
+"r": [
+[
+"row 16 column 37 rows that go on: [1]",
+"\nAホ\nSyntax error\nOk\n\n\n\n\n\n\n\n\n\n\n\n┌45 A=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n\n\n\n\n\n\ncolor   auto    goto    list    run"
 ]
 ]
 },
@@ -1947,120 +2365,120 @@
 "38/0": {
 "1": [
 [
-"row 5 column 18 rows that go on: [3]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLIST"
+"row 3 column 11",
+"      Ok\n      RUN\n      ? ッ ....Aし\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ],
 [
-"row 5 column 18 rows that go on: [3]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? ♀a bLISTLIST"
+"row 3 column 11",
+"      Ok\n      RUN\n      ? » ....A£\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ],
 "2": [
 [
-"row 5 column 18 rows that go on: [3]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? ♀a bLISTLIST"
+"row 3 column 11",
+"      Ok\n      RUN\n      ? » ....A£\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ],
 "2+": [
 [
-"row 5 column 18 rows that go on: [3]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLIST"
+"row 3 column 11",
+"      Ok\n      RUN\n      ? ッ ....Aし\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ],
 "r": [
 [
-"row 5 column 18 rows that go on: [3]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLIST"
+"row 3 column 11",
+"      Ok\n      RUN\n      ? ッ ....Aし\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ]
 },
 "38/1": {
 "1": [
 [
-"row 6 column 16 insert rows that go on: [3, 5]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLword ab\n      c def  ghi1,j.kIST"
+"row 6 column 9 rows that go on: [5]",
+"      Ok\n      RUN\n      ? ッ ....Aし\n      [ッ ....Aし]\n      ? abc def  ghi1,j.kAぉ\n      APRINT45\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ],
 [
-"row 6 column 16 insert rows that go on: [3, 5]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? ♀a bLISTLword ab\n      c def  ghi1,j.kIST"
+"row 6 column 9 rows that go on: [5]",
+"      Ok\n      RUN\n      ? » ....A£\n      [» ....A£]\n      ? abc def  ghi1,j.kAï\n      APRINT45\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ],
 "2": [
 [
-"row 6 column 16 insert rows that go on: [3, 5]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? ♀a bLISTLword ab\n      c def  ghi1,j.kIST"
+"row 6 column 9 rows that go on: [5]",
+"      Ok\n      RUN\n      ? » ....A£\n      [» ....A£]\n      ? abc def  ghi1,j.kAï\n      APRINT45\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ],
 "2+": [
 [
-"row 6 column 16 insert rows that go on: [3, 5]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLword ab\n      c def  ghi1,j.kIST"
+"row 6 column 9 rows that go on: [5]",
+"      Ok\n      RUN\n      ? ッ ....Aし\n      [ッ ....Aし]\n      ? abc def  ghi1,j.kAぉ\n      APRINT45\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ],
 "r": [
 [
-"row 6 column 16 insert rows that go on: [3, 5]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLword ab\n      c def  ghi1,j.kIST"
+"row 6 column 9 rows that go on: [5]",
+"      Ok\n      RUN\n      ? ッ ....Aし\n      [ッ ....Aし]\n      ? abc def  ghi1,j.kAぉ\n      APRINT45\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ]
 },
 "38/2": {
 "1": [
 [
-"row 8 column 7 insert rows that go on: [3, 5, 6, 7]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLword ab\n      c def  ghi1,j.kPRINT5\n      8wordPRINT45?\"ab cd a\n      b cd \"IST"
+"row 23 column 1 rows that go on: [3]",
+"      ? ッ ....Aし\n      [ッ ....Aし]\n      ? abc def  ghi1,j.kAぉ\n      APRINT45\n      ?Extra ignored\n      [abc def  ghi1]\n      ?\n\n        .  10 A=x\n      Break in 1\n      Ok\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ],
 [
-"row 8 column 7 insert rows that go on: [3, 5, 6, 7]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? ♀a bLISTLword ab\n      c def  ghi1,j.kPRINT5\n      8wordPRINT45?\"ab cd a\n      b cd \"IST"
+"row 23 column 1 rows that go on: [3]",
+"      ? » ....A£\n      [» ....A£]\n      ? abc def  ghi1,j.kAï\n      APRINT45\n      ?Extra ignored\n      [abc def  ghi1]\n      ?\n\n        .  10 A=x\n      Break in 1\n      Ok\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ],
 "2": [
 [
-"row 8 column 7 insert rows that go on: [3, 5, 6, 7]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? ♀a bLISTLword ab\n      c def  ghi1,j.kPRINT5\n      8wordPRINT45?\"ab cd a\n      b cd \"IST"
+"row 23 column 1 rows that go on: [3]",
+"      ? » ....A£\n      [» ....A£]\n      ? abc def  ghi1,j.kAï\n      APRINT45\n      ?Extra ignored\n      [abc def  ghi1]\n      ?\n\n        .  10 A=x\n      Break in 1\n      Ok\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ],
 "2+": [
 [
-"row 8 column 7 insert rows that go on: [3, 5, 6, 7]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLword ab\n      c def  ghi1,j.kPRINT5\n      8wordPRINT45?\"ab cd a\n      b cd \"IST"
+"row 23 column 1 rows that go on: [3]",
+"      ? ッ ....Aし\n      [ッ ....Aし]\n      ? abc def  ghi1,j.kAぉ\n      APRINT45\n      ?Extra ignored\n      [abc def  ghi1]\n      ?\n\n        .  10 A=x\n      Break in 1\n      Ok\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ],
 "r": [
 [
-"row 8 column 7 insert rows that go on: [3, 5, 6, 7]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLword ab\n      c def  ghi1,j.kPRINT5\n      8wordPRINT45?\"ab cd a\n      b cd \"IST"
+"row 23 column 1 rows that go on: [3]",
+"      ? ッ ....Aし\n      [ッ ....Aし]\n      ? abc def  ghi1,j.kAぉ\n      APRINT45\n      ?Extra ignored\n      [abc def  ghi1]\n      ?\n\n        .  10 A=x\n      Break in 1\n      Ok\n\n\n\n\n\n\n\n\n\n\n\n\n      col aut got lis run"
 ]
 ]
 },
 "38/3": {
 "1": [
 [
-"row 10 column 3 insert rows that go on: [3, 5, 6, 7, 8, 9]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLword ab\n      c def  ghi1,j.kPRINT5\n      8wordPRINT45?\"ab cd a\n      b cd \"PRINT89xxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxIST"
+"row 23 column 8 rows that go on: [3]",
+"      ? ッ ....Aし\n      [ッ ....Aし]\n      ? abc def  ghi1,j.kAぉ\n      APRINT45\n      ?Extra ignored\n      [abc def  ghi1]\n      ?\n\n        .  10 A=x\n      Break in 1\n      Ok\n\n\n\n\n\n\n\n\n\n\n\n      PRINT87\n      col aut got lis run"
 ],
 [
-"row 10 column 3 insert rows that go on: [3, 5, 6, 7, 8, 9]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? ♀a bLISTLword ab\n      c def  ghi1,j.kPRINT5\n      8wordPRINT45?\"ab cd a\n      b cd \"PRINT89xxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxIST"
+"row 23 column 8 rows that go on: [3]",
+"      ? » ....A£\n      [» ....A£]\n      ? abc def  ghi1,j.kAï\n      APRINT45\n      ?Extra ignored\n      [abc def  ghi1]\n      ?\n\n        .  10 A=x\n      Break in 1\n      Ok\n\n\n\n\n\n\n\n\n\n\n\n      PRINT87\n      col aut got lis run"
 ]
 ],
 "2": [
 [
-"row 10 column 3 insert rows that go on: [3, 5, 6, 7, 8, 9]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? ♀a bLISTLword ab\n      c def  ghi1,j.kPRINT5\n      8wordPRINT45?\"ab cd a\n      b cd \"PRINT89xxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxIST"
+"row 23 column 8 rows that go on: [3]",
+"      ? » ....A£\n      [» ....A£]\n      ? abc def  ghi1,j.kAï\n      APRINT45\n      ?Extra ignored\n      [abc def  ghi1]\n      ?\n\n        .  10 A=x\n      Break in 1\n      Ok\n\n\n\n\n\n\n\n\n\n\n\n      PRINT87\n      col aut got lis run"
 ]
 ],
 "2+": [
 [
-"row 10 column 3 insert rows that go on: [3, 5, 6, 7, 8, 9]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLword ab\n      c def  ghi1,j.kPRINT5\n      8wordPRINT45?\"ab cd a\n      b cd \"PRINT89xxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxIST"
+"row 23 column 8 rows that go on: [3]",
+"      ? ッ ....Aし\n      [ッ ....Aし]\n      ? abc def  ghi1,j.kAぉ\n      APRINT45\n      ?Extra ignored\n      [abc def  ghi1]\n      ?\n\n        .  10 A=x\n      Break in 1\n      Ok\n\n\n\n\n\n\n\n\n\n\n\n      PRINT87\n      col aut got lis run"
 ]
 ],
 "r": [
 [
-"row 10 column 3 insert rows that go on: [3, 5, 6, 7, 8, 9]",
-"      Ok\n      RUN\n      xxxxxxxxxxxxxxxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxx? 秒a bLISTLword ab\n      c def  ghi1,j.kPRINT5\n      8wordPRINT45?\"ab cd a\n      b cd \"PRINT89xxxxxxxx\n      xxxxxxxxxxxxxxxxxxxxx\n      xxIST"
+"row 23 column 8 rows that go on: [3]",
+"      ? ッ ....Aし\n      [ッ ....Aし]\n      ? abc def  ghi1,j.kAぉ\n      APRINT45\n      ?Extra ignored\n      [abc def  ghi1]\n      ?\n\n        .  10 A=x\n      Break in 1\n      Ok\n\n\n\n\n\n\n\n\n\n\n\n      PRINT87\n      col aut got lis run"
 ]
 ]
 },
@@ -2127,20 +2545,20 @@
 "39/3": {
 "2": [
 [
-"row 13 column 37",
-"Ok\nword\n\n\n\n\n\n\n\n\n                                     57?\"ab cd ab c\n\n?\"ab cd ab cd ab cd \"abc def  ghi1,j\n         a b wordabc def  ghi1,j.\n\n                                 LIST\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
+"row 13 column 19",
+"Ok\nword\n\n\n\n\n\n\n\n\n                                     57?\"ab cd ab c\n\n?\"ab cd ab cd ab cd \"Aⁿ\n         a b wordabc def  ghi1,j.\n\n                                 LIST\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ],
 "2+": [
 [
-"row 13 column 37",
-"Ok\nword\n\n\n\n\n\n\n\n\n                                     57?\"ab cd ab c\n\n?\"ab cd ab cd ab cd \"abc def  ghi1,j\n         a b wordabc def  ghi1,j.\n\n                                 LIST\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
+"row 13 column 19",
+"Ok\nword\n\n\n\n\n\n\n\n\n                                     57?\"ab cd ab c\n\n?\"ab cd ab cd ab cd \"Aわ\n         a b wordabc def  ghi1,j.\n\n                                 LIST\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ],
 "r": [
 [
-"row 13 column 37",
-"Ok\nword\n\n\n\n\n\n\n\n\n                                     57?\"ab cd ab c\n\n?\"ab cd ab cd ab cd \"abc def  ghi1,j\n         a b wordabc def  ghi1,j.\n\n                                 LIST\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
+"row 13 column 19",
+"Ok\nword\n\n\n\n\n\n\n\n\n                                     57?\"ab cd ab c\n\n?\"ab cd ab cd ab cd \"Aわ\n         a b wordabc def  ghi1,j.\n\n                                 LIST\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ]
 },
@@ -2185,26 +2603,92 @@
 ]
 },
 "40/1": {
-"all": [
+"1": [
 [
-"row 22 column 30",
-"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  a b╳\n  color  auto   goto   list   run"
+"row 23 column 34",
+"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  a bふ...いエ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+],
+[
+"row 23 column 34",
+"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  a b∞...ÆÕ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+]
+],
+"2": [
+[
+"row 23 column 34",
+"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  a b∞...ÆÕ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+]
+],
+"2+": [
+[
+"row 23 column 34",
+"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  a bふ...いエ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+]
+],
+"r": [
+[
+"row 23 column 34",
+"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  a bふ...いエ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
 ]
 ]
 },
 "40/2": {
-"all": [
+"1": [
 [
-"row 23 column 30",
-"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  a b╳\n  color  auto   goto   list   run"
+"row 18 column 29 rows that go on: [19]",
+"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  019xxxxxxxxxxxxxxxxxxxxxxxxx\n\n                                   word\n\n\n  a bふ...いエ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+],
+[
+"row 18 column 29 rows that go on: [19]",
+"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  019xxxxxxxxxxxxxxxxxxxxxxxxx\n\n                                   word\n\n\n  a b∞...ÆÕ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+]
+],
+"2": [
+[
+"row 18 column 29 rows that go on: [19]",
+"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  019xxxxxxxxxxxxxxxxxxxxxxxxx\n\n                                   word\n\n\n  a b∞...ÆÕ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+]
+],
+"2+": [
+[
+"row 18 column 29 rows that go on: [19]",
+"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  019xxxxxxxxxxxxxxxxxxxxxxxxx\n\n                                   word\n\n\n  a bふ...いエ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+]
+],
+"r": [
+[
+"row 18 column 29 rows that go on: [19]",
+"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  019xxxxxxxxxxxxxxxxxxxxxxxxx\n\n                                   word\n\n\n  a bふ...いエ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
 ]
 ]
 },
 "40/3": {
-"all": [
+"1": [
 [
-"row 17 column 29",
-"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n      019xxxxxxxxxxxxxxxxxxxxx\n\n\n  word\n\n\n\n  color  auto   goto   list   run"
+"row 1 column 20 rows that go on: [19]",
+"  52 ?xxxxxxxxxxxxxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                   word\n\n\n  a bふ...いエ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+],
+[
+"row 1 column 20 rows that go on: [19]",
+"  52 ?xxxxxxxxxxxxxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                   word\n\n\n  a b∞...ÆÕ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+]
+],
+"2": [
+[
+"row 1 column 20 rows that go on: [19]",
+"  52 ?xxxxxxxxxxxxxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                   word\n\n\n  a b∞...ÆÕ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+]
+],
+"2+": [
+[
+"row 1 column 20 rows that go on: [19]",
+"  52 ?xxxxxxxxxxxxxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                   word\n\n\n  a bふ...いエ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
+]
+],
+"r": [
+[
+"row 1 column 20 rows that go on: [19]",
+"  52 ?xxxxxxxxxxxxxxx\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                   word\n\n\n  a bふ...いエ..PRINT39?\"ab cd ab cd a\n  color  auto   goto   list   run"
 ]
 ]
 },
@@ -2339,85 +2823,85 @@
 "9/0": {
 "2": [
 [
-"row 1 column 29",
-"Ok        🮯abc def  ghi1,j.k\na b"
+"row 1 column 19",
+"Ok        A ₧ ▂Aσ.\na b\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ],
 "2+": [
 [
-"row 1 column 29",
-"Ok        小abc def  ghi1,j.k\na b"
+"row 1 column 19",
+"Ok        A せ タAな.\na b\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ],
 "r": [
 [
-"row 1 column 29",
-"Ok        小abc def  ghi1,j.k\na b"
+"row 1 column 19",
+"Ok        A せ タAな.\na b\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ]
 },
 "9/1": {
 "2": [
 [
-"row 1 column 41",
-"Ok        🮯abc def  ghi1,j.k\na b"
+"row 4 column 25",
+"Ok        A ₧ ▂Aσ.\na 13 '\n\n       abc def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ],
 "2+": [
 [
-"row 1 column 41",
-"Ok        小abc def  ghi1,j.k\na b"
+"row 4 column 25",
+"Ok        A せ タAな.\na 13 '\n\n       abc def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ],
 "r": [
 [
-"row 1 column 41",
-"Ok        小abc def  ghi1,j.k\na b"
+"row 4 column 25",
+"Ok        A せ タAな.\na 13 '\n\n       abc def  ghi1,j.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ]
 },
 "9/2": {
 "2": [
 [
-"row 4 column 25",
-"Ok        🮯abc def  ghi1,j.k\na 13 '\n\n       abc def  ghi1,j.k"
+"row 3 column 28",
+"Ok        A ₧ ▂Aσ.\na 13 '\n                        a b\n       abc def  ghi1,┬a b.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ],
 "2+": [
 [
-"row 4 column 25",
-"Ok        小abc def  ghi1,j.k\na 13 '\n\n       abc def  ghi1,j.k"
+"row 3 column 28",
+"Ok        A せ タAな.\na 13 '\n                        a b\n       abc def  ghi1,┬a b.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ],
 "r": [
 [
-"row 4 column 25",
-"Ok        小abc def  ghi1,j.k\na 13 '\n\n       abc def  ghi1,j.k"
+"row 3 column 28",
+"Ok        A せ タAな.\na 13 '\n                        a b\n       abc def  ghi1,┬a b.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ]
 },
 "9/3": {
 "2": [
 [
-"row 4 column 41",
-"Ok        🮯abc def  ghi1,j.k\na 13 '\n\n       abc def  ghi1,j.abc def  ghi1,j.k"
+"row 4 column 69",
+"Ok        A ₧ ▂Aσ.\na 13 '\n                        a b\n       abc def  ghi1,┬a b.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ],
 "2+": [
 [
-"row 4 column 41",
-"Ok        小abc def  ghi1,j.k\na 13 '\n\n       abc def  ghi1,j.abc def  ghi1,j.k"
+"row 4 column 69",
+"Ok        A せ タAな.\na 13 '\n                        a b\n       abc def  ghi1,┬a b.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ],
 "r": [
 [
-"row 4 column 41",
-"Ok        小abc def  ghi1,j.k\na 13 '\n\n       abc def  ghi1,j.abc def  ghi1,j.k"
+"row 4 column 69",
+"Ok        A せ タAな.\na 13 '\n                        a b\n       abc def  ghi1,┬a b.k\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncolor           auto            goto            list            run"
 ]
 ]
 }
 },
-"cases": 52111852,
+"cases": 3744166766,
 "command": "python3 probes/programs/random_keys.py --record 1-40",
 "machines": [
 "National_CF-3300",
