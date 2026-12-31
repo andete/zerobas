@@ -97,49 +97,48 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
-; caller's return address, THEN the sentinel, then the loop, which returns at it)
-evnf_rel:
-                ld      b,CL_REL-1          ; a relational and tighter join
-                push    bc                  ; [sentinel]
-                jp      cl_opnd
-
-din_len:
-                ld      bc,din_out
-                push    bc                  ; where the handler returns
-                cp      6
-                jr      z,din_lof
-                jr      nc,din_loc
-                call    H_EOF
-                ret                         ; unclaimed: to din_out
-din_lof:
-                call    H_LOF
-                ret
-din_loc:
-                call    H_LOC
+for_type:                                   ; A = the loop variable's type, from its entry
+                ld      hl,(TEMP)
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      a,(hl)
                 ret
 
-; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
-; the one under it). D = the device, HL = the text, which H.BINS gets as well.
-sav_tokens:
-                ld      e,$80
-                call    file_open0
+; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
+inp_console:
                 push    hl
-                ld      bc,stk_back
-                push    bc
-                call    H_BINS
-                pop     bc                  ; unclaimed: the continuation is still stacked
-stk_back:
-                ei
+                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
                 pop     hl
-                ret
-; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
+                call    inp_prompt
+                push    hl
+                call    inp_question
+                ex      de,hl               ; DE = the comma in front of the line
+                pop     hl
+                jr      z,inp_blank
+                xor     a
+                jp      rdi_start
+; inp_more -- the typed line is used up (data_item): `?? ` and another one.
+inp_more:
+                ld      a,'?'
+                rst     $18
+                call    inp_question
+                jp      nz,di_item
+                pop     hl                  ; data_item's return
+                pop     hl                  ; the target
+                pop     hl                  ; the text cursor
+; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
+inp_blank:
+                ld      c,COLON
+                jp      tok_skip_to
 
 ; DRAW and PLAY's parts here
     IF DEFINED MSX2_BASIC
-CIRCLE_PART     defl    7
+CIRCLE_PART     defl    2
                 include "basic/circle.asm"
-MCL_PART        defl    22
+MCL_PART        defl    52
+                include "basic/mcl.asm"
+MCL_PART        defl    23
                 include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

@@ -124,77 +124,50 @@ arr_at:                                     ; the same for the character at HL
                 ret     z
                 cp      '['
                 ret
-; INSTR([p,]a$,b$) -> the 1-based place of b$ in a$, from place p (1) on; 0 if it is not there. The first argument's
-; type tells the forms apart. a$ is held as one word (str_hold) while b$ is evaluated. Entered with HL on the token.
-ev_f_instr:
-                rst     $10
-                rst     $08
-                db      '('
-                call    ev_logic
-                rst     $28
-                jr      nz,efi_place
-                ld      de,1
-                push    de                  ; [p]
-                jr      efi_have_a
-efi_place:
-                call    get_byte_arg
-                call    err_ill_0
-                push    de                  ; [p]
-                rst     $08
-                db      ','
-                call    ev_arg
-                call    str_only
-efi_have_a:
+; Evidence: evidence/uplus_probe.py@75c35e018.
+ev_f_neg:
+                inc     hl
+                call    ev_pw               ; DE = operand (`^` binds tighter
+                                            ; than unary minus: -2^2=-4 and
+                                            ; 2^-3^2=2^-(3^2) fall out)
                 push    hl
-                call    str_hold            ; HL = the word that keeps a$
-                ex      (sp),hl             ; [p][a$]
-                rst     $08
-                db      ','
-                call    ev_arg
-                rst     $08
-                db      ')'                 ; before the look at the type
-                call    str_only
-                ; Nothing is evaluated after b$, so its descriptor is used where it is.
-                ex      (sp),hl
-                pop     de                  ; the text
-                pop     bc                  ; C = p
-                push    de
-                call    str_two             ; HL = a$'s descriptor, DE = b$'s
-                call    instr_search        ; HL = the 1-based match, or 0
+                ld      bc,fn_back
+                push    bc                  ; HL comes back there
+                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
+                                            ; the int16 operand $8000, which is its
+                                            ; own negation: 0-(-32768) = +32768 is
+                                            ; out of range
+                push    af                  ; carry P/V across the FACTYP read --
+                                            ; `cp 2` overwrites it with parity
                 ex      de,hl
-                pop     hl
-                jp      set_factyp2
+                rst     $28
+                jp      z,err_type
+                jp      p,evfn_flt
+                pop     af
+                ret     po                  ; int, no overflow -> DE is the answer
+                jp      sng_32768           ; int $8000: the true value is +32768,
+                                            ; which fits no int16: a single
+                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
 
-; ===========================================================================
-; String compare: the six relational operators on two string
-; operands (spec-basic-string-compare.md). ev_rel (expr.asm) factors a comparison
-; into "requested bits" (relop_bit + the compound-form merge) AND'd against an
-; "actual bit" (1=less/2=equal/4=greater) from the two operands, as cmp16_bits
-; does. This substitutes one thing: an unsigned-byte string comparator
-; (str_cmp_bits) producing that same 1/2/4 encoding, plus a type-mismatch signal
-; when a string meets a non-string.
-;
-; Clean-room: original code. Comparison semantics (unsigned byte-by-byte,
-; shorter-is-less, case-sensitive, §2) are the standard MSX-BASIC string-ordering
-; contract (public language reference), checked black-box on the Philips VG-8020
-; (probes/basic/basic_probe_str_cmp.py). The relation-bit encoding is zerobas's own
-; (matches cmp16_bits, expr.asm). No disassembly.
-; ===========================================================================
+; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
+; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
+; untouched start (exec_stmt captures it on entry), so re-executing it prints the
+; prompt as the first time. A bad field on a `??` line comes here too, and starts
+; over from the first variable. go_stmt sets the stack.
+inp_redo:
+                ld      hl,msg_redo
+                call    print_string        ; "?Redo from start"
+                ld      hl,(SAVTXT)
+                jp      go_stmt
 
-; --- DSKO$ d,s: write the sector buffer to sector s --------------------------
-; (docs/spec-basic-dskio.md.)
-; H.DSKO is called as MS-BASIC calls it (HL past DSKO$, A = its byte): the disk ROM
-; parses, writes and leaves through NEWSTT, as KILL (ex_kill). Unclaimed (no disk
-; ROM): Illegal function call, before any argument is read.
-                ; Evidence: evidence/AE_sliceB_hooks.out.
-
-; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.
-skipsp_test:
-                dec     hl
-                rst     $10
-                or      a
-                ret
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    4
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    44
+                include "basic/mcl.asm"
+    ENDIF
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------
 ; docs/spec-basic-arrays-slice2-erase.md §4.1.
 ; For each comma-separated bare NAME (no bound/subscript list): parse the

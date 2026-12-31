@@ -144,7 +144,7 @@ DISK_CODES = list(range(50, 65))
 # table path. These messages have a site of their own that no `ERROR n` row reaches:
 #
 #   cont-bare   ex_cont_no      (basic/program.asm) raises 17
-#   res-noerr   raise_error_forced (basic/interp.asm) stores ERRFLG=22 itself
+#   res-noerr   ex_resume_noerr (basic/interp.asm) raises 22
 #   ovf-line    dl_refused      (basic/program.asm) raises TKOVF
 #
 # At those sites the code selects the text, so a wrong constant prints

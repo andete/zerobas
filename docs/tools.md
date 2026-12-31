@@ -141,7 +141,7 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [errmsg_alphabet.py](../probes/lib/errmsg_alphabet.py) -- The messages this ROM can print, read from its source. *imported by 1 file: probes/basic 1*
 - [knife_guard.py](../probes/lib/knife_guard.py) -- Guard for knife runners: a knife that did not reach the ROM must say so, not report "0 rows". *imported by 3 files: tools 2, probes/basic 1*
 - [latch_check.py](../probes/lib/latch_check.py) -- Force the delivery race onto its own trigger and score it. *make `latch-check`; imported by 1 file: tests 1*
-- [msxrun.py](../probes/lib/msxrun.py) -- Start openMSX for a test: with a script, or with lines that are typed one after the other. *imported by 20 files: probes/basic/spec 8, probes/disk 5, probes/dos2 2, probes/lib 2 +2 more directories*
+- [msxrun.py](../probes/lib/msxrun.py) -- Start openMSX for a test: with a script, or with lines that are typed one after the other. *imported by 21 files: probes/basic/spec 8, probes/disk 5, probes/programs 3, probes/dos2 2 +2 more directories*
 - [msxrun_check.py](../probes/lib/msxrun_check.py) -- Does probes/lib/msxrun.py type what it is given, wait as long as it should, and say what went wrong? *make `msxrun-check`; imported by nothing*
 - [omsx_missing_teeth.py](../probes/lib/omsx_missing_teeth.py) -- The falsification for `omsx_repl._why_missing`. *make `omsx-diag-teeth`; imported by nothing*
 - [omsx_preflight.py](../probes/lib/omsx_preflight.py) -- Refuse to measure a machine whose ROMs are missing or stale. *imported by 137 files: probes/disk 66, probes/basic 36, tools 10, probes/lib 8 +5 more directories*

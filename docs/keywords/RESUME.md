@@ -41,7 +41,7 @@ RESUME <line number>
 - **Open loops and subroutines stay open** through an error and its `RESUME`, but not after two errors: `Out of memory`, and the `Overflow` of a `NEXT`. After these every `GOSUB` and `FOR` is gone ([measured](../../probes/basic/answers/flowedges.bas)).
 - **Every `RESUME` sets `ERR` back to 0 but leaves `ERL` alone**: read after
   the `RESUME`, they give `0` and the line that failed.
-- **`RESUME` with no error to resume from** is `RESUME without error` (error 22). An `ON ERROR` handler does not get it.
+- **`RESUME` with no error to resume from** is `RESUME without error` (error 22). It switches `ON ERROR GOTO` off, so a handler gets neither this error nor a later one ([measured](../../probes/programs/random_direct.py)).
   A [`CLEAR`](CLEAR.md) or `MAXFILES=` in the handler, a program line typed or deleted after a `STOP` in it, and `NEW` also leave no error to resume from.
 - **A handler that runs off the end of the program without `RESUME`** stops with
   `No RESUME` (error 21), naming the *last line that ran* — not the handler's

@@ -119,14 +119,10 @@ ex_gosub:                                   ; ON ... GOSUB comes here too: HL on
                 push    hl
                 call    jump_line
                 ex      (sp),hl
-                ; The resume point is the end of the statement, not the byte after
-                ; the line number: `GOSUB 100 ZZ` is accepted on both references
-                ; and the ZZ never runs.
                 inc     hl
                 inc     hl
                 inc     hl                  ; past the operand
                 pop     bc                  ; BC = the line
-                call    skip_stmt_tail      ; HL -> ':' or EOL; BC kept
                 ld      de,0
                 call    gosub_push          ; push frame; BC kept; CF set = full
                 jp      c,out_of_memory

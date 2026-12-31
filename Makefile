@@ -2739,6 +2739,7 @@ answers-acceptance: machines
 random-acceptance: machines
 	python3 -u probes/programs/random_programs.py --check
 	python3 -u probes/programs/random_editing.py --check
+	python3 -u probes/programs/random_direct.py --check
 	python3 -u probes/programs/random_keys.py --check
 	python3 -u probes/programs/random_kanji.py --check
 

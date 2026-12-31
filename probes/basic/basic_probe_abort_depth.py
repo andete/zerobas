@@ -197,7 +197,7 @@ CASES = [
     ("cont2_err_twice",
                      ['CLS', '10 A=ASC("")', '20 PRINT "[";2;"]"',
                       'RUN', 'CONT', 'CONT']),
-    # the FORCED abort arm (raise_error_forced, ERR 22) records too.
+    # RESUME without error (ERR 22) records too.
     ("cont2_err22",  ['CLS', '10 RESUME', '20 PRINT "[";2;"]"', 'RUN', 'CONT']),
     # --- must NOT: DIRECT mode records NOTHING and INVALIDATES NOTHING -------
     # cont2_typed_stop is the one that was RED before the fix: do_break's old

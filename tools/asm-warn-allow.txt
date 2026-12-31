@@ -96,6 +96,7 @@ disk kernel.asm unused page0_ram_out
 main basic/biosfnk.asm unused BIOS_DOWNC
 main basic/biosfnk.asm unused BIOS_UPC
 main basic/biosfnk.asm unused nsx_px
+main basic/catalias.asm unused repl_file
 main basic/cload.asm unused frestr_ent
 main basic/expr.asm unused basicint_4d86
 main basic/expr.asm unused basicint_4ef8
@@ -112,11 +113,9 @@ main basic/files.asm unused ms_ptrfil0
 main basic/float.asm unused basicint_3297
 main basic/float.asm unused ms_smul_ent
 main basic/graphics.asm unused ms_ptrval
-main basic/graphics.asm unused repl_file
 main basic/input.asm unused ms_strini_ent
 main basic/interp.asm unused error_ent
 main basic/interp.asm unused ms_crunch
-main basic/interp.asm unused raise_error_forced
 main basic/interp.asm unused readyr
 main basic/interp.asm unused stmt_ret
 main basic/main.asm unused __MEAS_LOW_END

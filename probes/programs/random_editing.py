@@ -21,11 +21,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "lib")]
 import msxrun  # noqa: E402
 
-RECORD = os.path.join(HERE, "random_basic", "typed", "editing.json")
+NAME = "editing"               # random_direct.py uses the rest of this file with its own name, cases and session
+COMMANDS = 4
 REFS = {"1": ["National_CF-3300", "Philips_VG_8020+Sony_HBD-F1"], "2": ["Philips_NMS_8250", "Sony_HB-F700P"], "2+": ["Panasonic_FS-A1WSX"], "r": ["Panasonic_FS-A1GT"]}
 OURS = {"1": "zerobas_MSX1_EU_DISK", "2": "zerobas_MSX2_EU_DISK", "2+": "zerobas_MSX2P_JP_DISK", "r": "zerobas_MSXTR_JP_DISK"}
 ZERO = ["10 ON ERROR GOTO 0", "20 GOTO 0", "30 GOSUB 0", "40 RESUME 0", "50 IF A THEN 0", "60 ON A GOTO 0,0", "70 ERROR GOTO 0", "80 ON ERROR GOTO 0,0", "90 ON ERROR GOTO5",
         "110 ERROR 5:GOTO 0", "120 ON ERROR GOSUB 0", "130 ON ERROR A GOTO 0", "160 DELETE 0", "180 ON ERROR  GOTO  0:GOTO 0", "200 IF A THEN ON ERROR GOTO 0 ELSE 0", "210 ON ERROR GOTO ,0", "220 ERROR,GOTO 0"]
+
+
+def record():
+    return os.path.join(HERE, "random_basic", "typed", NAME + ".json")
 
 
 def line(r, nums):
@@ -95,7 +100,7 @@ def one(job):
     out, at = {}, 2
     for s in seeds:
         at += 2
-        for i in range(4):
+        for i in range(COMMANDS):
             rows = [x.strip() for x in got.screens[at] if x.strip()] if at < len(got.screens) else ["never came back"]
             out[f"{s}/{i}"] = ["|".join(rows), listing.get(f"{s}/{i}")]
             at += 2
@@ -115,13 +120,13 @@ def compare(ours, right, seeds):
     bad = 0
     for s in seeds:
         for g, m in OURS.items():
-            wrong = [i for i in range(4) if ours[m][f"{s}/{i}"] not in right(g, f"{s}/{i}")]
+            wrong = [i for i in range(COMMANDS) if ours[m][f"{s}/{i}"] not in right(g, f"{s}/{i}")]
             if wrong:
                 bad += 1
                 i = wrong[0]
                 program, commands = case(s)
                 print(f"--- seed {s} on {m} after {commands[:i + 1]}\nours:         {ours[m][f'{s}/{i}']}\nthe original: {right(g, f'{s}/{i}')[0]}\nthe program: {program}")
-    print(f"editing: {len(seeds)} programs, {len(seeds) * 4} commands on {len(OURS)} machines, {bad} differ")
+    print(f"{NAME}: {len(seeds)} programs, {len(seeds) * COMMANDS} commands on {len(OURS)} machines, {bad} differ")
     return bad
 
 
@@ -131,20 +136,20 @@ def stamp(seeds):
 
 def main(argv):
     if argv[:1] == ["--check"]:
-        with open(RECORD) as f:
+        with open(record()) as f:
             rec = json.load(f)
         if stamp(rec["seeds"]) != rec["programs"]:
-            sys.exit("random_editing: the programs have changed: record them again")
+            sys.exit(f"random_{NAME}: the programs have changed: record them again")
         return bool(compare(run(OURS.values(), rec["seeds"]), lambda g, k: rec["answers"][k].get(g) or rec["answers"][k]["all"], rec["seeds"]))
     if len(argv) != 2 or argv[0] not in ("--hunt", "--record"):
-        sys.exit(__doc__)
+        sys.exit(sys.modules["__main__"].__doc__)
     first, last = map(int, argv[1].split("-"))
     seeds = list(range(first, last + 1))
     refs = [m for x in REFS.values() for m in x]
     if argv[0] == "--hunt":
         got = run(refs + list(OURS.values()), seeds)
         # a program that prints for minutes is read too early: those that differ run once more, each alone, to their end
-        for s in (s for s in seeds if any(got[m][f"{s}/{i}"] not in [got[x][f"{s}/{i}"] for x in REFS[g]] for g, m in OURS.items() for i in range(4))):
+        for s in (s for s in seeds if any(got[m][f"{s}/{i}"] not in [got[x][f"{s}/{i}"] for x in REFS[g]] for g, m in OURS.items() for i in range(COMMANDS))):
             for m, x in run(got, [s], silent=150).items():
                 got[m].update(x)
         return bool(compare(got, lambda g, k: [got[m][k] for m in REFS[g]], seeds))
@@ -153,8 +158,8 @@ def main(argv):
     for k in got[refs[0]]:
         by = {g: [x for i, x in enumerate(v) if x not in v[:i]] for g, v in ((g, [got[m][k] for m in ms]) for g, ms in REFS.items())}
         answers[k] = {"all": by["1"]} if all(v == by["1"] for v in by.values()) else by
-    with open(RECORD, "w") as f:
-        json.dump({"command": f"python3 probes/programs/random_editing.py --record {argv[1]}", "machines": refs, "programs": stamp(seeds), "seeds": seeds, "answers": answers}, f, indent=0, sort_keys=True)
+    with open(record(), "w") as f:
+        json.dump({"command": f"python3 probes/programs/random_{NAME}.py --record {argv[1]}", "machines": refs, "programs": stamp(seeds), "seeds": seeds, "answers": answers}, f, indent=0, sort_keys=True)
     print(f"{len(answers)} answers, {sum('all' not in x for x in answers.values())} not the same on all generations")
     return 0
 
