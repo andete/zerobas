@@ -15,6 +15,10 @@
       Our kanji ROM has 22 KB free. Never keep lists of candidates from an original: they are its maker's dictionary.
       Dictionaries looked at (2026-12-31, licence texts on the web, nothing downloaded). The best fit is Pubdic+ (Pubdic Project, 1994, `pubdic.p` in FreeWnn's folder PubdicPlus): 44,330 lines, 1.57 MB,
         each with the reading in hiragana, the word, the part of speech and how often it is used. Its own notice allows use, change and sale; the notice goes along and says there is no warranty.
-        Read the whole notice before use. Second: Mozc's `dictionary_oss` (BSD, with NAIST's notice for a part), much larger. Not usable: SKK, cannadic, Anthy (GPL or LGPL), JMdict (share-alike).
-      Estimated, not measured: 6 to 8 bytes for a word when packed, so 8,000 to 10,000 words in 64 KB and the general part of 28,000 in about 200 KB.
+        Both notices read in full: an MIT-style text; the copyright line and the permission go along with the data. Downloaded with Joost's yes on 2026-12-31, not in the repo yet.
+        Second: Mozc's `dictionary_oss` (BSD, with NAIST's notice for a part), much larger. Not usable: SKK, cannadic, Anthy (GPL or LGPL), JMdict (share-alike).
+      Joost, 2026-12-31: the dictionary should match the original in what it supports. So the same abilities (sentences, words with their endings, names, places, remembering a choice);
+        the words and their order come from Pubdic+ only, never from an original.
+      Measured with a trial packing in blocks of 512 bytes, unpacked again and compared: all 43,936 words 311 KB; without names, places, biology and computing 33,980 words, 238 KB;
+        the most used words of all kinds: 9,310 in 64 KB, 18,320 in 128 KB, 36,255 in 256 KB. The tables for word endings and the program that searches come on top.
       The interface between the input line and a dictionary (MSX-JE) is published: ASCII, MSX-Datapack volume 2, part 7, chapter 5, from page 473.
