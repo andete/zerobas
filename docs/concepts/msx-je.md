@@ -150,6 +150,7 @@ The FS-A1WX, FS-A1WSX, FS-A1ST and FS-A1GT do all of this in the same way ([meas
 - Return accepts one phrase of a conversion: status 3, and 7 with the last one. Typing on accepts everything, and the new key is handled by the next call. BS after a conversion does too, and then stays in the buffer.
 - F1 switches between kana and full-width Latin letters. As long as letters stay letters, bit 7 of the status is set.
 - F2 turns the text, or the first phrase of a conversion, into katakana. F3 turns all of it into half-width katakana. F5 accepts it. F4 does nothing.
+- A code that the book does not give, `01 3F`: the first phrase becomes hiragana again, shown as a conversion. The input line of `CALL KANJI` sends it for CTRL+F5.
 - CTRL+N types a full-width space. In a conversion it goes one candidate back, as the up key does. ESC, left and right go back from a conversion to the kana.
 - With the cursor inside the text, space converts only the part in front of it, and Return accepts only that part.
 

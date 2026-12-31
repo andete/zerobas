@@ -173,7 +173,8 @@ ABC
 
 ## Differences from the reference
 
-- **No typing of kanji.** The real machines turn sounds you type into kanji with a dictionary in ROM; zerobas shows and edits kanji but has no way to type them.
+- **No typing of kanji yet.** CTRL+SPACE or GRAPH+SELECT opens an input line in the place of the function keys, as on the real machines. With a [dictionary](msx-je.md) that line turns sounds into kanji, but none of our
+  machines has the dictionary yet. Without one, letters become full-width and nothing converts, as on the FS-A1FX.
 - **The kanji screen: codes that are no character** stay empty. The font ROMs of the real machines have pictures of their maker at some of them.
 - **The letters** are zerobas's own shapes, and the kanji those of its public-domain font.
 - **A lone first half, typed at the prompt**, and then a control key such as BS or INS: a real machine leaves the half in the text, zerobas forgets it. No keyboard types half a kanji; a program that fills the key buffer can.

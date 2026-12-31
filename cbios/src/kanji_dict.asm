@@ -124,6 +124,7 @@ SHOW_TYPED:     equ     0
 SHOW_WORDS:     equ     1               ; the conversion of what is in front of the cursor
 SHOW_HALF:      equ     2               ; that part in half width
 SHOW_KATAKANA:  equ     3               ; a conversion, its first phrase in katakana
+SHOW_HIRAGANA:  equ     4               ; the same in hiragana
 
 ; T_GIVEN
 GIVEN_PHRASE:   equ     1               ; the first phrase
@@ -163,7 +164,7 @@ CHEAP:          equ     100             ; the cost of no word at all: a number m
                 db      "AB"
                 dw      init
                 dw      0,0,0
-                dw      0,0,0
+                db      "ZBJE",0,0      ; so the input line of CALL KANJI knows it
 
                 ds      $4028 - $
 
@@ -2459,11 +2460,10 @@ show_phrase:    ld      a,(ix+T_MODE)
                 ld      b,0
                 ld      c,(ix+W_FIRST)
                 ld      a,(ix+T_MODE)
-                cp      SHOW_HALF
-                ld      d,1
-                jr      nz,show_typed1
+                ld      d,a
+                sub     SHOW_HALF
+                jr      nz,show_typed1  ; D = SHOW_KATAKANA: bit 0 is set
                 ld      b,c
-                xor     a
                 call    text_at
                 ex      de,hl
                 set     M_WRITE,(ix+W_MODE)
@@ -2723,6 +2723,8 @@ key_f:          call    key_take
                 jr      z,key_f2
                 cp      '3'
                 jr      z,key_f3
+                cp      '?'             ; CTRL+F5 on the input line
+                jr      z,key_ctrl_f5
                 cp      '5'
                 jr      nz,nothing
 ; F5: accept
@@ -2744,10 +2746,12 @@ key_f1:         ld      a,(ix+T_LATIN)
                 ld      (ix+T_LATIN),a
                 ld      (ix+T_RUN),0
                 jp      nothing
+key_ctrl_f5:    ld      c,SHOW_HIRAGANA
+                jr      key_f21
 key_f2:         ld      c,SHOW_KATAKANA
-                ld      a,(ix+T_MODE)
-                dec     a
-                jr      z,key_f4        ; only the first phrase
+key_f21:        ld      a,(ix+T_MODE)
+                or      a
+                jr      nz,key_f4       ; only the first phrase
                 jr      key_f5
 key_f3:         ld      c,SHOW_HALF
 key_f5:         ld      a,(ix+T_CURSOR)
@@ -2806,9 +2810,12 @@ words_accept:   call    key_take
                 jp      z,accept_words
                 ld      a,(ix+W_FIRST)
                 cp      (ix+T_N)
-                ld      a,GIVEN_ALL
-                jr      z,words_accept1
                 ld      a,GIVEN_PHRASE
+                jr      nz,words_accept1
+                ld      a,(ix+T_MODE)
+                dec     a
+                jp      nz,accept_all   ; kana
+                ld      a,GIVEN_ALL
 words_accept1:  ld      (ix+T_GIVEN),a
                 jp      accepted1
 words_previous: call    key_take
@@ -2824,7 +2831,7 @@ words_previous1:
 words_down:     call    key_take
 words_next:     ld      a,(ix+T_MODE)
                 dec     a
-                jr      nz,again
+                jp      nz,again
                 ld      a,(ix+W_COUNT)
                 or      a
                 jr      nz,words_next1

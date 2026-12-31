@@ -157,6 +157,7 @@ disk_probe_bdoswatch  ✅ RUN BY HAND: an investigation tool, not a row -- it lo
 build_crlfx_disk  ⚠️ RUN BY bdos-acceptance (its EXERCISERS list, row CRLFX: the $5183 CR LF entry, 0-byte) -- by name, which this check does not follow; it needs `--dos-disk`, an MSX-DOS disk image the repo does not ship. Recorded run: evidence/CRLF5183_regs.out.
 basrun  ✅ A TOOL, NOT A SUITE: runs the BASIC program it is given on several machines and compares the answers (docs/dev-workflow.md), by hand or through run(). Its refusals and its comparison are tested by tests/test_basrun.py in unit-test.
 fcbchars_probe  ✅ RUN BY HAND: a measurement on original machines of the characters FMAKE refuses in a name (minutes per machine); its answers are in evidence/fcbchars_probe.out and D-FCBCHARS.
-kanjiroma_probe the letters-to-kana table of the machines with a kanji dictionary; ours has no input line yet (D-KANJITYPE), then its --check goes into a make target
-kanjikeys_probe what every key does in the kanji input line of the machines with a dictionary; ours has no input line yet (D-KANJITYPE), then its --check goes into a make target
+kanjiroma_probe the letters-to-kana table of the machines with a kanji dictionary; ours has the dictionary in no machine yet (D-KANJITYPE), then its --check goes into a make target
+kanjikeys_probe what every key does in the kanji input line of the machines with a dictionary; ours has the dictionary in no machine yet (D-KANJITYPE), then its --check goes into a make target
+kanjiline_probe the kanji input line while programs run; ours has the dictionary in no machine yet (D-KANJITYPE), then its --check goes into a make target
 msxje_probe the interface to a kanji dictionary; ours is in no machine yet (D-KANJITYPE), then its --check goes into a make target

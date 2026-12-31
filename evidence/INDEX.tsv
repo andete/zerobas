@@ -3539,6 +3539,8 @@ evidence/kanjikana_probe.out	b661c1ef0063	evidence/kanjikana_probe.py	--record		
 evidence/kanjikana_probe.py	b661c1ef0063				n/a	
 evidence/kanjikeys_probe.out	0f5df466e47b	evidence/kanjikeys_probe.py	Panasonic_FS-A1WSX		stated	file
 evidence/kanjikeys_probe.py	0f5df466e47b				n/a	
+evidence/kanjiline_probe.out		evidence/kanjiline_probe.py	--record		stated	file
+evidence/kanjiline_probe.py					n/a	
 evidence/kanjimem.bas	e325ae61c17d				n/a	
 evidence/kanjimem.out	e325ae61c17d				unknown	
 evidence/kanjimode_probe.out	391bbd1f2d87	evidence/kanjimode_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file

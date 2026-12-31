@@ -51,6 +51,8 @@
       3. The dictionary's ROM, `cbios/src/kanji_dict.asm`, 8 KB: done, with remembered choices and added words in the battery memory. On our MSX2+ and turbo R with the ROM in slot 0-3 (a trial machine) the 100 programs
          of [msxje_probe](../../evidence/msxje_probe.out) give the originals' answers, but for 123 of 911 rows, where our words differ ([msxje_ours.out](../../evidence/msxje_ours.out)).
          Time on the machine: 0.03 s a key (FS-A1WSX 0.046), the space key 0.25 to 0.45 s (0.24 to 0.37), the next candidate the first time up to 0.9 s (0.13), then up to 0.3 (0.3). `tests/test_kanji_dict.py`.
-      4. The input line in the kanji driver ROM, compared with `kanjiroma_probe.py` and `kanjikeys_probe.py`.
+      4. The input line in the kanji driver ROM, `cbios/src/kanji_line.asm`: done. The same 64 situations as the FS-A1WSX and the FS-A1GT ([kanjiline_probe](../../evidence/kanjiline_probe.out)): programs that clear
+         the screen, switch the keys or the mode, or read slowly, and the colours of its row. Of 5,432 key presses 210 differ on the turbo R: rare combinations of SHIFT with CTRL or GRAPH, and other words
+         of our dictionary. `CALL KANJI` takes 832 bytes on the MSX2+.
       5. The machine files with slot 0-3, on the MSX2+ with slot 0 expanded; then the checks of everything that depends on slots.
       7. Pages: msx-je.md, kanji.md, known-differences.md.

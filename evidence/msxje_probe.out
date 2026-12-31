@@ -131,6 +131,34 @@ start
 status 1 {<colours 31>に<column 3><line 1>} keys left 2  | status 1 {<colours 31>く<column 5><line 1>} keys left 1  | status 1 {<colours 31>り<column 7><line 1>} keys left 0
 status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>〓<column 5><line 1>} keys left 0
 END
+== keys: the code 01 3F
+start
+status 1 {<colours 31>ｋ<column 3><line 1>} keys left 1  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 0
+status 1 {<colours 31>ｋ<column 5><line 1>} keys left 1  | status 1 {<column 3><line 1><clear on><colours 31>き<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>かき<colours 31><column 5><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {かき} reading {} keys left 3  | status 1 {<colours 31>ｋ<column 3><line 1>} keys left 2  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 1  | status 1 {<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>か<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>か<colours 31>ｎ<column 5><line 1>} keys left 0
+status 3 {<column 1><line 1><clear on><column 1><line 1>} text {か} reading {} keys left 0  | status 1 {<column 1><line 1><clear on><colours 245>ｎ<colours 31><column 3><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {ｎ} reading {} keys left 2  | status 1 {<colours 31>ｋ<column 3><line 1>} keys left 1  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>カ<colours 31><column 3><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>か<colours 31><column 3><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {か} reading {} keys left 0  | status 0 keys left 0
+END
+== keys: kana of a phrase, twice
+start
+status 1 {<colours 31>ｋ<column 3><line 1>} keys left 2  | status 1 {<column 1><line 1><clear on><colours 31>か<column 3><line 1>} keys left 1  | status 1 {<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>〓<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>カ<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>カ<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>か<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>カ<colours 31>ｎ<column 5><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>\B6n<colours 31><column 3><line 1>} keys left 0
+status 1 {<column 1><line 1><clear on><colours 245>カｎ<colours 31><column 5><line 1>} keys left 0
+status 7 {<clear on><column 1><line 1><clear on><column 1><line 1>} text {カｎ} reading {} keys left 0  | status 0 keys left 0
+status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1  | status 4 keys left 1
+END
 == keys: a long text
 start
 status 1 {<colours 31>あ<column 3><line 1>} keys left 13  | status 1 {<colours 31>あ<column 5><line 1>} keys left 12  | status 1 {<colours 31>あ<column 7><line 1>} keys left 11  | status 1 {<colours 31>あ<column 9><line 1>} keys left 10  | status 1 {<colours 31>あ<column 11><line 1>} keys left 9  | status 1 {<colours 31>あ<column 13><line 1>} keys left 8  | status 1 {<colours 31>あ<column 15><line 1>} keys left 7  | status 1 {<colours 31>あ<column 17><line 1>} keys left 6  | status 1 {<colours 31>あ<column 19><line 1>} keys left 5  | status 1 {<colours 31>あ<column 21><line 1>} keys left 4  | status 1 {<colours 31>あ<column 23><line 1>} keys left 3  | status 1 {<colours 31>あ<column 25><line 1>} keys left 2  | status 1 {<colours 31>あ<column 27><line 1>} keys left 1  | status 1 {<colours 31>あ<column 29><line 1>} keys left 0

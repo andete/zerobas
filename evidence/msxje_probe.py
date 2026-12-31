@@ -88,6 +88,8 @@ SESSIONS = {
     "keys without a text": [h("a"), h("\r"), h(" "), h("-"), h("\r"), h("A1!"), h("\r"), DEL],
     "Return without a text": [h("\r")], "ESC without a text": [ESC], "an arrow without a text": [DOWN],
     "half-width kana": ["C6CECC", h("\r")], "hiragana of the MSX": ["E698F8", h(" ")],
+    "the code 01 3F": [h("ka"), h("ki"), "013F", h("kan"), h(" "), "013F", "013F", h("\r"), h("ka"), "0132", "013F", h("\r")],
+    "kana of a phrase, twice": [h("kan"), h(" "), F(2), F(2), "013F", F(2), F(3), F(2), h("\r"), h("\r")],
     "a long text": [h("a" * 14), h("i" * 14), h("u" * 14), h("e" * 14), h("\r")],
 }
 WORDS = ["にほん", "わたし", "とうきょうにいく"]

@@ -1,0 +1,239 @@
+# command: python3 evidence/kanjiline_probe.py --record
+# Panasonic_FS-A1WSX Panasonic_FS-A1GT: the same answers
+== CLS
+  1,1 {_}/~//{_}
+  1,1 {_}/~//{かき_}
+== MID
+  1,8 Ok/NEW/Ok/10 A$=INPUT$(2):PRINT1:GOTO10/RUN/ 1/ 1/{_}/////{_}
+  1,8 Ok/NEW/Ok/10 A$=INPUT$(2):PRINT1:GOTO10/RUN/ 1/ 1/{_}/////{あ_}
+== SHIFT+SPACE off
+  printed '\x1bK\x002\x000\x002\x000\x001\x00B\x001\x008\x001\x008'
+== width 26
+  1,2    Ok/   {_}/~/   {かきくけこかきくけこかきく_}
+  1,2    Ok/   {_}/~/   {かきくけこかきくけこか}き{く}
+== CTRL+f, converted
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x006\x00 \x008\x002\x00 \x00A\x000\x00 '
+== print CLS
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):PRINTCHR$(12);"a/bc":GOTO10/RUN/{_}//////{か_}
+  1,2 abc/{_}/~/{_}
+  1,2 abc/{_}/~/{き_}
+== cells keyon
+  printed '\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n'
+== BS to empty, toggle
+  1,2 Ok/{_}/~/{_}
+  3,2 Ok/  {_}/~/{_}
+== error with text
+  3,8 Ok/NEW/Ok/10 A$=INPUT$(2):ERROR5/RUN/Illegal function call in 10/Ok/は{_}/////[〓〓です_]
+  3,8 Ok/NEW/Ok/10 A$=INPUT$(2):ERROR5/RUN/Illegal function call in 10/Ok/は{_}/////[〓〓です_]
+== CTRL+g
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////か
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ}か
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
+  printed '\x1bK\x008\x002\x00 \x00A\x000\x00 '
+== KEYOFF
+  1,6 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:GOTO10/RUN/{_}
+  1,6 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:GOTO10/RUN/{_}///////{き_}
+  1,6 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:GOTO10/RUN/{_}
+  1,6 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:GOTO10/RUN/{_}
+  1,6 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:GOTO10/RUN/{_}///////{_}
+== cells keyoff
+  printed '\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x003\x00 \x00 \x001\x002\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n'
+== BS to empty, CTRL+N
+  1,2 Ok/{_}/~/{___}
+== NEW
+  1,8 Ok/NEW/Ok/10 A$=INPUT$(2):GOTO10/RUN/Break in 10/Ok/{_}/////{_}
+  1,8 Ok/NEW/Ok/10 A$=INPUT$(2):GOTO10/RUN/Break in 10/Ok/{_}/////{か_}
+== CTRL+g, converted
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x007\x00 \x008\x002\x00 \x00A\x000\x00 '
+== KEYON
+  1,8 Ok/KEYOFF/Ok/NEW/Ok/10 A$=INPUT$(2):KEYON:GOTO10/RUN/{_}
+  1,8 Ok/KEYOFF/Ok/NEW/Ok/10 A$=INPUT$(2):KEYON:GOTO10/RUN/{_}/////{_}
+  1,8 Ok/KEYOFF/Ok/NEW/Ok/10 A$=INPUT$(2):KEYON:GOTO10/RUN/{_}/////{き_}
+  1,8 Ok/KEYOFF/Ok/NEW/Ok/10 A$=INPUT$(2):KEYON:GOTO10/RUN/{_}/////{_}
+  1,8 Ok/KEYOFF/Ok/NEW/Ok/10 A$=INPUT$(2):KEYON:GOTO10/RUN/{_}
+== cells keyon, KEYOFF
+  printed '\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n'
+== BS to empty, space
+  3,2 Ok/  {_}/~/{_}
+== slow program
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x00B\x00 \x008\x002\x00 \x00A\x00D\x00 \x008\x002\x00 \x00A\x00F\x00 '
+== CTRL+l
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== KEYOFF line
+  1,4 Ok/KEYOFF/Ok/{_}
+  1,4 Ok/KEYOFF/Ok/{_}/////////{_}
+  5,4 Ok/KEYOFF/Ok/かき{_}/////////{_}
+  5,4 Ok/KEYOFF/Ok/かき{_}
+== cells keyon, KEYOFF 2
+  printed '\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n'
+== BS to empty, BS
+  2,2 Ok/x{_}/~/{_}
+== slow program, latin
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x00B\x00 \x008\x002\x00 \x00A\x000\x00 \x008\x002\x00 \x008\x002\x00 \x008\x002\x00 \x008\x003\x00 \x007\x008\x00 \x007\x009\x00 \x007\x00A\x00 '
+== CTRL+l, converted
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x00C\x00 \x008\x002\x00 \x00A\x000\x00 '
+== KEYOFF scroll
+  1,13 /~//{_}
+  1,12 /~/{_}/{_}
+  5,12 /~/かき{_}/{_}
+  1,12 /////////かき/Ok/{_}/{_}
+  1,12 /////////かき/Ok/{_}
+== cells keyoff, KEYON 2
+  printed '\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x003\x00 \x00 \x001\x002\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n'
+== rest, CLS
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(2):PRINTCHR$(12);:G/OTO10/RUN/{_}//////[〓は]{〓〓です_}
+  1,1 {_}/~//[〓〓です_]
+  1,1 {_}/~//{がくせいです_}
+== full key buffer
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x00B\x00 \x008\x002\x00 \x00A\x00D\x00 \x008\x002\x00 \x00A\x00F\x00 \x008\x002\x00 \x00B\x001\x00 \x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x00B\x00 \x008\x002\x00 \x00A\x00D\x00 \x008\x002\x00 \x00A\x00F\x00 \x008\x002\x00 \x00B\x001\x00 \x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x00B\x00 \x008\x002\x00 \x00A\x00D\x00 \x008\x002\x00 \x008\x00B\x00 '
+== CTRL+y
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== SCREEN0
+  1,1 {_}/~//{_}
+  1,1 {_}/~//{き_}
+== bottom
+  2,13 NEW/Ok/5 A$=INPUT$(1):LPRINT PEEK(&HF3D/E);PEEK(&HF3B1);PEEK(&HF3B2);PEE/K(&HF3B0);PEEK(&HF3DC);CSRLIN;"//"/6 LOCATE0,12:PRINT"b";:LPRINT PE/EK(&HF3DE);PEEK(&HF3B1);PEEK(&HF/3B2);PEEK(&HF3B0);PEEK(&HF3DC);C/SRLIN;"/"/10 GOTO5/RUN/b{_}
+  2,12 Ok/5 A$=INPUT$(1):LPRINT PEEK(&HF3D/E);PEEK(&HF3B1);PEEK(&HF3B2);PEE/K(&HF3B0);PEEK(&HF3DC);CSRLIN;"//"/6 LOCATE0,12:PRINT"b";:LPRINT PE/EK(&HF3DE);PEEK(&HF3B1);PEEK(&HF/3B2);PEEK(&HF3B0);PEEK(&HF3DC);C/SRLIN;"/"/10 GOTO5/RUN/b{_}/{_}
+  2,12 Ok/5 A$=INPUT$(1):LPRINT PEEK(&HF3D/E);PEEK(&HF3B1);PEEK(&HF3B2);PEE/K(&HF3B0);PEEK(&HF3DC);CSRLIN;"//"/6 LOCATE0,12:PRINT"b";:LPRINT PE/EK(&HF3DE);PEEK(&HF3B1);PEEK(&HF/3B2);PEEK(&HF3B0);PEEK(&HF3DC);C/SRLIN;"/"/10 GOTO5/RUN/b{_}/{_}
+  2,12 Ok/5 A$=INPUT$(1):LPRINT PEEK(&HF3D/E);PEEK(&HF3B1);PEEK(&HF3B2);PEE/K(&HF3B0);PEEK(&HF3DC);CSRLIN;"//"/6 LOCATE0,12:PRINT"b";:LPRINT PE/EK(&HF3DE);PEEK(&HF3B1);PEEK(&HF/3B2);PEEK(&HF3B0);PEEK(&HF3DC);C/SRLIN;"/"/10 GOTO5/RUN/b{_}
+  2,13 Ok/5 A$=INPUT$(1):LPRINT PEEK(&HF3D/E);PEEK(&HF3B1);PEEK(&HF3B2);PEE/K(&HF3B0);PEEK(&HF3DC);CSRLIN;"//"/6 LOCATE0,12:PRINT"b";:LPRINT PE/EK(&HF3DE);PEEK(&HF3B1);PEEK(&HF/3B2);PEEK(&HF3B0);PEEK(&HF3DC);C/SRLIN;"/"/10 GOTO5/RUN/b/b{_}
+  printed '\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x003\x00 \x00 \x001\x002\x00 \x00/\x1bH\r\n\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x003\x00 \x00 \x001\x002\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x002\x005\x005\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x002\x00 \x00 \x001\x001\x00 \x00/\x1bH\r\n\x1bK\x00 \x000\x00 \x00 \x001\x003\x00 \x00 \x001\x004\x00 \x00 \x003\x002\x00 \x00 \x001\x003\x00 \x00 \x001\x002\x00 \x00/\x1bH\r\n'
+== rest, KEYOFF
+  1,6 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:GOTO10/RUN/{_}///////[〓〓です_]
+  1,6 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:GOTO10/RUN/{_}///////{がくせいです_}
+== CTRL+A and a key
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 '
+== CTRL+y, converted
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x001\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== CALLKANJI
+  1,1 {_}/~//{_}
+  1,1 {_}/~//{き_}
+== COLOR
+  1,4 Ok/COLOR2,4,7/Ok/[_]/////////[〓〓_]
+  1,4 Ok/COLOR2,4,7/Ok/[_]/////////{かんじ}[_]
+== rest, KEYOFF KEYON
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:KEYON:GOT/O10/RUN/{_}//////[〓〓です_]
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:KEYON:GOT/O10/RUN/{_}//////[〓〓です_]
+== commas
+  1,2 Ok/{_}/~/{１、２_}
+  1,2 Ok/{_}/~/{ｂ１，_}
+  1,2 Ok/{_}/~/{あ１、_}
+== CTRL+[
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x002\x00 \x00A\x000\x00 '
+== CALLANK
+  1,1 {_}/~//color auto  goto  list  run
+  1,1 {_}/~//color auto  goto  list  run
+== full line
+  1,2 Ok/{_}/~/[テレビ_]
+  1,2 Ok/{_}/~/[ﾃﾚﾋﾞ_]
+  5,2 Ok/ﾃﾚﾋﾞ{_}/~/color auto  goto  list  run
+== rest, KANJI2
+  (picture: not SCREEN 5, page 0)
+  (picture: not SCREEN 5, page 0)
+== CTRL+b
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== CTRL+[, converted
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== error
+  3,8 Ok/NEW/Ok/10 A$=INPUT$(2):ERROR5/RUN/Illegal function call in 10/Ok/き{_}/////{_}
+== INPUT
+  5,6 Ok/NEW/Ok/10 INPUT A$:PRINTLEN(A$)/RUN/? か{_}///////{_}
+  1,9 Ok/NEW/Ok/10 INPUT A$:PRINTLEN(A$)/RUN/? か/ 2/Ok/{_}////{_}
+== rest, WIDTH
+  1,1  {_}/~// [〓〓です_]
+  1,1  {_}/~// [〓〓です_]
+== CTRL+b, converted
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x002\x00 \x008\x002\x00 \x00A\x000\x00 '
+== scroll
+  1,12 Ok/~/{_}/color auto  goto  list  run
+  5,12 Ok/~/かき{_}/{_}
+  1,12 ///////かき/Ok///{_}/{_}
+== ON KEY
+  1,9 Ok/NEW/Ok/10 ONKEYGOSUB30:KEY(1)ON/20 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));:GOTO20/30 LPRINT"key":RETURN/RUN/{_}////{_}
+  printed '\x1bK\x00k\x00e\x00y\x1bH\r\n\x1bK\x008\x002\x00A\x000'
+== KANJI2 open
+  (picture: not SCREEN 5, page 0)
+  (picture: not SCREEN 5, page 0)
+  (picture: not SCREEN 5, page 0)
+== CTRL+f
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
+  1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
+  printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== row KANJI0 WIDTH32
+  mode 3 lace 0 ground 4 lines 192-207: F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 3 lace 0 ground 4 lines 192-207: 1F 1F 1F 1F 1F 1F F . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 3 lace 0 ground 4 lines 192-207: 5F 5F 5F 5F F . . . . . . . . . . . . . . . . . . . . . . . . . . .
+== row KANJI0 WIDTH26
+  mode 3 lace 0 ground 4 lines 192-207: . . . F . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 3 lace 0 ground 4 lines 192-207: . . . 1F 1F 1F 1F 1F 1F F . . . . . . . . . . . . . . . . . . . . . .
+  mode 3 lace 0 ground 4 lines 192-207: . . . 5F 5F 5F 5F F . . . . . . . . . . . . . . . . . . . . . . . .
+== row KANJI1 WIDTH64
+  mode 5 lace 0 ground 4 lines 192-207: . . . . . . 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 5 lace 0 ground 4 lines 192-207: . . . . . . 1F 1F 1F 1F 1F 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 5 lace 0 ground 4 lines 192-207: . . . . . . 5F 5F 5F 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+== row KANJI1 WIDTH80
+  mode 5 lace 0 ground 4 lines 192-207: 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 5 lace 0 ground 4 lines 192-207: 1F 1F 1F 1F 1F 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 5 lace 0 ground 4 lines 192-207: 5F 5F 5F 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+== row KANJI2 WIDTH32
+  mode 3 lace 1 ground 4 lines 384-399: F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 3 lace 1 ground 4 lines 384-399: 1F 1F 1F 1F 1F 1F F . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 3 lace 1 ground 4 lines 384-399: 5F 5F 5F 5F F . . . . . . . . . . . . . . . . . . . . . . . . . . .
+== row KANJI2 WIDTH26
+  mode 3 lace 1 ground 4 lines 384-399: . . . F . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 3 lace 1 ground 4 lines 384-399: . . . 1F 1F 1F 1F 1F 1F F . . . . . . . . . . . . . . . . . . . . . .
+  mode 3 lace 1 ground 4 lines 384-399: . . . 5F 5F 5F 5F F . . . . . . . . . . . . . . . . . . . . . . . .
+== row KANJI3 WIDTH64
+  mode 5 lace 1 ground 4 lines 384-399: . . . . . . 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 5 lace 1 ground 4 lines 384-399: . . . . . . 1F 1F 1F 1F 1F 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 5 lace 1 ground 4 lines 384-399: . . . . . . 5F 5F 5F 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+== row KANJI3 WIDTH80
+  mode 5 lace 1 ground 4 lines 384-399: 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 5 lace 1 ground 4 lines 384-399: 1F 1F 1F 1F 1F 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 5 lace 1 ground 4 lines 384-399: 5F 5F 5F 4F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+== row cursor in the text
+  mode 3 lace 0 ground 4 lines 192-207: 1F 1F 1F 1F 4A 1F . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 3 lace 0 ground 4 lines 192-207: 1F 1F 4A 1F 1F 1F . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 3 lace 0 ground 4 lines 192-207: 5F 5F 4A 1F 1F 1F . . . . . . . . . . . . . . . . . . . . . . . . . .
+== row COLOR 2,7,1
+  mode 3 lace 0 ground 4 lines 192-207: 2 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+  mode 3 lace 0 ground 4 lines 192-207: 1F 1F 1F 1F 1F 1F 2 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+  mode 3 lace 0 ground 4 lines 192-207: 1F 1F 1F 1F 4A 1F 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+  mode 3 lace 0 ground 4 lines 192-207: 5F 5F 4A 1F 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+== row KANJI1 cursor
+  mode 3 lace 0 ground 4 lines 192-207: 1F 1F 1F 14AF 14F . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  mode 3 lace 0 ground 4 lines 192-207: 5F 45AF 14AF . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
