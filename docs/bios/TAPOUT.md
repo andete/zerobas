@@ -15,6 +15,10 @@ SPDX-License-Identifier: BSD-2-Clause
 
 The tape goes on between two calls, so they have to follow each other quickly.
 
+On the tape each cycle of a tone is a low half and then a high one. `TAPOUT` returns with the line low, so the time until the next call becomes a part of the next byte's
+start bit. That is a long half, which may be a little longer still. A tape with the halves the other way round does not load
+([tapecycle_probe.out](../../evidence/tapecycle_probe.out), the length of each half on four originals).
+
 A turbo R has no cassette port. There the call does nothing and returns with the carry set.
 
 ## Differences from the reference
@@ -37,16 +41,13 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
 ## Not measured
 
 - TAPOUT without a TAPOON before it (motor stopped, no leader).
-- A gap between TAPOUT calls: the probe writes the bytes back to back.
+- How long the time between two TAPOUT calls may be before a tape no longer loads.
 - A after the call: the VG-8020 returned $10 for all eight bytes, zerobas $1F; read as a working
   value (no rule). BC, DE, HL and the interrupt state after TAPOUT are not recorded (the loop records A
   and F only); port C is recorded once, after the last: $47 on both
   machines (the motor running), read by no rule here (it is the entry value of the TAPOOF / TAPIOF
   after the loop).
 - F beyond the carry: the VG-8020 returns $10, zerobas $08; no rule reads it.
-- Tapes across machines: each machine read its own recording, so a writer and a reader that
-  agree on a wrong format (bit order, polarity, speed) pass. The tape corpus (real recordings, which
-  zerobas loads) covers zerobas's reader, not its writer.
 - Entry values other than those measured; the alternate registers and SP; the time it takes.
 - RAM other than the registers and port C: the cells the calls keep (LOWLIM, WINWID, ...).
 - CTRL+STOP during a call (the carry-set path); a recorder with no signal.

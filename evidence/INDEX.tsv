@@ -1555,7 +1555,7 @@ evidence/C54_run.out	3f67bf183eb7	probes/disk/build_devnx_disk.py	--asm c54.asm 
 evidence/CAL_k4.out	702b31a1831f				unknown	
 evidence/CASTRACE_LEAD_run1.out	fbeed94545fe				unknown	
 evidence/CASTRACE_LEAD_run3.out	fbeed94545fe				unknown	
-evidence/CASTRACE_LEAD_run4.out	fbeed94545fe	evidence/castrace_lead.py			inferred	cite:todo/open/D-TAPEPHASE.md
+evidence/CASTRACE_LEAD_run4.out	fbeed94545fe	evidence/castrace_lead.py			inferred	cite:todo/done/D-TAPEPHASE.md
 evidence/CB_knife.out	3bede087ec4e				unknown	
 evidence/CB_run2.out	3bede087ec4e				unknown	
 evidence/CFNODISK_run.out	bbc989d7e14a	openMSX, no disk: National_CF-3300 and National_CF-3300_ZEROBASDISK; Tcl reads $F323-$F326 (DISKVE, BREAKV), HIMEM,			stated	file
@@ -2861,7 +2861,7 @@ evidence/door_probe.asm	9d6fb2206523				n/a
 evidence/door_probe.py	9d6fb2206523				n/a	
 evidence/dos2fcbmiss.bas	6c11acb10d2b				n/a	
 evidence/dos2fcbmiss.out	6c11acb10d2b	probes/lib/basrun.py	--limit 200 evidence/dos2fcbmiss.bas MACHINE, for each machine below		stated	file
-evidence/dos2k_badfat_220.out		probes/dos2/dos2badfat.py	--record; kernel 2.20, Philips_NMS_8250 with msxdos2		stated	file
+evidence/dos2k_badfat_220.out	6051354d4b29	probes/dos2/dos2badfat.py	--record; kernel 2.20, Philips_NMS_8250 with msxdos2		stated	file
 evidence/dos2k_basic_220.out	52e8aa6a466b	probes/dos2/dos2basic.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_boot_probe.out	e72f8ca17d20	evidence/dos2k_boot_probe.py			stated	file
 evidence/dos2k_boot_probe.py	e72f8ca17d20				n/a	
@@ -4721,6 +4721,8 @@ evidence/tapecorpus_run1.out	af78aeca57f5	probes/tape/tapecorpus_run.py			inferr
 evidence/tapecorpus_sliceD.out	ab27657c00c8				unknown	
 evidence/tapecorpus_sliceE.out	539f1a10d8de				unknown	
 evidence/tapecorpus_tapeloop.out	2f4700f040aa				unknown	
+evidence/tapecycle_probe.out		evidence/tapecycle_probe.py	--record; the same on Philips_VG_8020+Sony_HBD-F1, National_CF-3300, Philips_NMS_8250, Panasonic_FS-A1WSX		stated	file
+evidence/tapecycle_probe.py					n/a	
 evidence/tapegap_probe.out	2a9ef757f16b	evidence/tapegap_probe.py			stated	file
 evidence/tapegap_probe.py	2a9ef757f16b				n/a	
 evidence/tapeload_probe.out	d192b010f921	evidence/tapeload_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
@@ -4740,6 +4742,7 @@ evidence/tapestart_probe.out	2a9ef757f16b	evidence/tapestart_probe.py			stated	f
 evidence/tapestart_probe.py	2a9ef757f16b				n/a	
 evidence/tapestop_probe.out	1466b9afdd3c	evidence/tapestop_probe.py			stated	file
 evidence/tapestop_probe.py	1466b9afdd3c				n/a	
+evidence/tapeswap_probe.py					n/a	
 evidence/tapetail_after.out	5c620c87aa86				unknown	
 evidence/tapetail_before.out	5c620c87aa86				unknown	
 evidence/tapetail_big.out	5c620c87aa86				unknown	

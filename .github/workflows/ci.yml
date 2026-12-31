@@ -210,7 +210,7 @@ jobs:
       - name: recorded and zerobas-only suites, 4 at a time
         run: |
           python3 tools/hang_watch.py 600 env ZEROBAS_LAUNCH_LOG=$RUNNER_TEMP/launches ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
-          prec-acceptance tabs-acceptance idioms-acceptance prompt-acceptance drawings-acceptance error-trap-acceptance cursor-acceptance tapebios-acceptance tapewave-acceptance tapestop-acceptance tapegap-acceptance tapestart-acceptance goneword-acceptance devhook-acceptance str-domain-acceptance \
+          prec-acceptance tabs-acceptance idioms-acceptance prompt-acceptance drawings-acceptance error-trap-acceptance cursor-acceptance tapebios-acceptance tapewave-acceptance tapecycle-acceptance tapestop-acceptance tapegap-acceptance tapestart-acceptance goneword-acceptance devhook-acceptance str-domain-acceptance \
           direct-ctrl-acceptance onerr0-acceptance nohash-acceptance loadtail-acceptance drvinf-acceptance \
           clmlst-acceptance f37dterm-acceptance runtail-acceptance p1multi-acceptance endclose-acceptance diskstart-acceptance cartclaim-acceptance \
           initio-acceptance blds-acceptance readvar-acceptance startprogs-acceptance casbaud-acceptance runline-acceptance \

@@ -105,7 +105,7 @@ def peeks_rom(line):
     return False
 
 
-def run(program, machines, files=None, limit=120):
+def run(program, machines, files=None, limit=120, before=""):
     lines = program.replace("\r", "").split("\n") if isinstance(program, str) else list(program)
     lines = [x for x in lines if x.strip()]
     if files and not all(map(has_drive, machines)):
@@ -118,7 +118,7 @@ def run(program, machines, files=None, limit=120):
         if peeks_rom(x) and any(not m.startswith("zerobas_") for m in machines):
             raise ValueError("a PEEK that may read an original machine's ROM: " + x)
     with concurrent.futures.ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
-        return dict(zip(machines, pool.map(lambda m: one(m, lines, files or {}, limit), machines)))
+        return dict(zip(machines, pool.map(lambda m: one(m, lines, files or {}, limit, before), machines)))
 
 
 def show(answers):

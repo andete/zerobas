@@ -8,6 +8,7 @@
 # tests/test_local_run.py checks that every name here and in ci.yml has a Makefile target and that no name is in both.
 #
 # MSX-DOS and disk suites
+tapeswap-acceptance      # originals load the tapes that ours writes; needs their ROMs
 realdisk-acceptance      # our BASIC with five makers' own disk ROMs, which GitHub does not have
 dos2-check-second        # our disk ROM next to an original MSX-DOS 2.20 cartridge, which GitHub does not have
 foreignbasic-acceptance  # foreign BASIC machines installed from the user's own reference ROMs

@@ -3252,6 +3252,14 @@ tapebios-acceptance: machines
 tapewave-acceptance: machines
 	python3 -u evidence/tapewave_probe.py --check
 
+# --- tapecycle-acceptance: each half of a byte on the tape, and where the time between two bytes goes ---
+tapecycle-acceptance: machines
+	python3 -u evidence/tapecycle_probe.py --check
+
+# --- tapeswap-acceptance: tapes that ours writes load on two originals, and on ours, at 1200 and 2400 baud ---
+tapeswap-acceptance: machines
+	python3 -u evidence/tapeswap_probe.py
+
 # --- tapegap-acceptance: TAPIN across a silence or a long leader in the middle of the bytes ---
 tapegap-acceptance: machines
 	python3 -u evidence/tapegap_probe.py --check

@@ -1,4 +1,4 @@
-- [ ] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)**
+- [x] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)**
       🎚️ TIER 6 — every edge (filed 2026-11-21).
       🤖 **AUTONOMOUS** — Found by evidence/castrace_lead.py run 4 (evidence/CASTRACE_LEAD_run4.out, a CSAVE on
       each machine, a watchpoint on the PPI's cassette-out bit): the VG-8020's start bit is LO 1487-1568 T then HI
@@ -8,3 +8,6 @@
       one edge (a turbo loader, a later MSX) cares; the CF-3300's phase. A fix swaps CASW_1 / CASW_0 in cas_cycle /
       cas_cycle_last and moves the compensations (CAS_DUTY, CAS_BITCOMP*, CAS_LEADCOMP, CAS_STARTCOMP) to the other half:
       re-solve them from a new trace, not by hand.
+      ✅ **CLOSED 2026-12-31**: it mattered. No original could load a tape that ours wrote (names came back as `Skip :F@@@@@`). TAPOUT and TAPOON
+      write each cycle low first now, and the time between two bytes falls in the start bit's low half, as on four originals
+      ([tapecycle_probe.out](../../evidence/tapecycle_probe.out)); two originals load our tapes at both speeds (evidence/tapeswap_probe.py).

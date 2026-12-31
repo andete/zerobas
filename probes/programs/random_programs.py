@@ -51,11 +51,13 @@ def near(a, b):
 def generations(kind):
     if getattr(kind, "MSX2P", False):
         return ["2+", "r"]
+    if hasattr(kind, "GENERATIONS"):
+        return kind.GENERATIONS
     return [g for g in REFS if g != "1" or not getattr(kind, "MSX2", False)]
 
 
 def answers(kind, program, machines):
-    got = basrun.run(program, machines, limit=getattr(kind, "LIMIT", 300))
+    got = basrun.run(program, machines, limit=getattr(kind, "LIMIT", 300), before=getattr(kind, "BEFORE", ""))
     for m, a in got.items():
         if a.error and not a.printer:
             print(f"{kind.__name__}: {m} gave no answer: {a.error}")
