@@ -226,42 +226,44 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
-; caller's return address, THEN the sentinel, then the loop, which returns at it)
-evnf_rel:
-                ld      b,CL_REL-1          ; a relational and tighter join
-                push    bc                  ; [sentinel]
-                jp      cl_opnd
+; --- ex_dim: DIM statement. HL enters on the DIM token. ---------------------
+; For each comma-separated NAME[(b0[,b1...])]: parse the name (a `$` string name
+; is live: docs/spec-basic-arrays-slice3-strings.md §5.2), then the bound
+; list via ary_parse_call (a DIM bound list has the same shape as a subscript
+; list), which also makes the array. Loops on ','.
+; An item with no `(` is accepted and ignored: it creates nothing, so
+; `DIM A:DIM A(2)` reports no Redimensioned array (as both references;
+; docs/spec-basic-dimbare.md). Only
+; the missing bound list is tolerated: `DIM A,`, a bare `DIM`, `DIM 1` and
+; `DIM $` still raise a syntax error and `DIM A(` still raises ERR 24.
+;
+ex_dim:
+                call    req_name_p           ; BC = the name, (FACTYP) = its type
+                jr      nz,ed_next          ; no bound list: nothing is made
+                ld      a,(FACTYP)
+                ld      d,a
+                ld      e,$EF               ; op = DIM, the value DIMFLG has on the references
+                push    de                  ; a word as the references hold: FRE(0) in a bound counts the stack
+                call    ary_parse_call
+                pop     de
+ed_next:                                    ; also behind a name with no bound list
+                call    list_next
+                jr      z,ex_dim
+                ret
 
-; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
-; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
-; statement. Measured on both references (docs/spec-basic-playfn.md):
-;
-;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
-;   PLAY(1..3)  -1 iff THAT voice is, else 0
-;   PLAY(4), PLAY(-1)               ERR 5
-;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
-;
-; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
-; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
-; The mask is a table, not a shift loop, because n=0 means all three voices.
-ev_f_play:
-                rst     $10                 ; past the PLAY token
-                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
-                push    hl                  ; [the text]
-                ld      a,$FC               ; 0..3: only the low two bits may be set
-                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
-                ld      hl,pl_fn_mask
-                add     hl,de               ; D is 0, checked above
-                ld      a,(hl)
-                ld      hl,MUSICF
-                and     (hl)                ; the voices asked about that are sounding
-                add     a,255               ; CF iff any of them is
-                sbc     a,a                 ; $FF (playing) / $00 (idle)
-                ld      e,a
-                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
-                pop     hl
-                jp      set_factyp2
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
+
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
 
                 ds      $7323 - $, $00
 ms_crdonz:                                  ; $7323
@@ -296,39 +298,31 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-; --- fn_hex / fn_oct / fn_bin: the radix-text family -------------
-; HEX$(n) / OCT$(n) / BIN$(n) -> text of n viewed as an unsigned 16-bit value,
-; base 16 / 8 / 2, no leading zeros, always >=1 digit (HEX$(0)="0",
-; HEX$(-1)="FFFF"). One body, three entries: the only parameter is the mask of a
-; digit's bits, kept across `eval` on the stack.
-fn_hex:
-                ld      c,$0F
-                jr      fn_radix
-fn_oct:
-                ld      c,$07
-                jr      fn_radix
-fn_bin:
-                ld      c,$01
-fn_radix:                                   ; C = the mask
-                push    bc
-                call    fac_to_int_addr     ; DE = n: the address domain
-                pop     bc
-                ex      de,hl
-                call    radix_text
-                ex      de,hl
-                jp      fn_text
-
-pch_filo:
-                push    hl
-                push    de
-                push    bc
-                push    af                  ; the byte, in the high half
-                call    H_FILO
-                pop     af                  ; unclaimed (no disk ROM, so no disk file is open):
-                pop     bc                  ; the four words are still stacked
-                pop     de
-                pop     hl
-                ret
+ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
+                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
+                                            ; 256..: ERR 5); E = N.
+                                            ; ON 0 is a valid no-branch (falls through).
+                ld      a,(hl)
+                ld      d,a
+                cp      GOTO_TOKEN
+                jr      z,eon_list
+                cp      GOSUB_TOKEN
+                jp      nz,err_syntax
+; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
+; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
+eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
+                dec     e
+                jr      z,eon_jump
+                rst     $10
+                call    is_lref
+                call    z,lref_bc           ; an empty place counts too
+                call    skip_comma
+                ret     nz
+                dec     hl
+                jr      eon_list
+eon_jump:
+                ld      a,d
+                jp      es_word
 
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
@@ -347,18 +341,14 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
-ni_take:
-                push    hl
-                push    bc
-                call    arl_getbyte
-                pop     bc
-                pop     hl
+; --- ev_f_con: the number CHRGTR ($4666) has read, for an evaluator that starts at $46E6; the text goes on at CONTXT.
+ev_f_con:
+                ld      hl,CONTYP
+                ld      a,(hl)
+                inc     hl
+                call    vlf_value
+                ld      hl,(CONTXT)
                 ret
-
-fmk_back:
-                ei                          ; a CALLF returns DI
-                jp      usr_value
 
                 ds      $73AC - $, $00
 basicint_run:
@@ -369,16 +359,59 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-    ELSE
-CIRCLE_PART     defl    5
-                include "basic/circle.asm"
-MCL_PART        defl    34
-                include "basic/mcl.asm"
-    ENDIF
+; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
+; from Ctrl-C and Ctrl-STOP.
+inp_question:
+                call    inp_qinlin          ; basic/basicrom.asm
+                push    hl
+                rst     $10
+                or      a
+                pop     hl
+                ret
+
+; --- ex_wait: WAIT port,mask[,xor] -------------------------------------------
+; Spin until `(INP(port) XOR xor) AND mask` is non-zero.
+; `mask = 0` never terminates, on the reference too: that is the documented
+; behaviour (WAIT blocks on a hardware line), not a bug to guard.
+; Registers in the loop: D = mask, E = xor, C = port.
+;   in:  HL -> the WAIT token (the stmt_table contract, as for ex_out)
+ex_wait:
+                call    eval_addr           ; DE = port (checked, as OUT's is)
+                call    vdp_comma_byte      ; BC = the port, DE = the mask
+                push    bc
+                push    de                  ; the mask is not optional; both bytes 0..255: `WAIT 1,256` is
+                                            ; error 5, `WAIT 256*256,1` error 6
+                                            ; Evidence: evidence/t6enum_b9.out.
+                ld      e,d                 ; E = the xor: 0 when it is left out
+                dec     hl
+                rst     $10
+                jr      z,wt_go             ; two-argument form
+                call    comma_byte       ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
+wt_go:
+                pop     bc
+                ld      d,c                 ; D = the mask
+                pop     bc                  ; C = the port number
+wt_lp:
+                in      a,(c)
+                xor     e
+                and     d
+                ret     nz                  ; HL = the text behind, untouched since
+                call    ckcntc              ; CTRL+STOP ends a wait that never comes true
+                jr      wt_lp
+
+dskf_hook:
+                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      err_illegal          ; no disk ROM -> Illegal function call
+                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
+                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
+
+; ms_clsall: MS-BASIC's close-all ($6C1C jumps here): every open file written and closed, then PTRFIL := 0,
+; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
+; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).
+ms_clsall:
+                call    cls_all
+                jp      out_nofile          ; PTRFIL := 0, without H.FINP, as on the references
+
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      ex_play             ; basic/mcl.asm

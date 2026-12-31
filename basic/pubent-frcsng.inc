@@ -8,22 +8,21 @@
 ; FRCSNG ($2FB2), the Math-Pack's "DAC to single precision" (MSX2 Technical Handbook, App. 2), for code outside
 ; BASIC: a disk ROM's MKS$ / MKD$ call it with the disk ROM in page 1, so it uses only low-region routines. An
 ; integer in DAC is MS-BASIC's shape (the value at DAC+2), a float the whole DAC; out: DAC the single, VALTYP 4.
-tap_wordin:                                 ; HL = the next two bytes
-                call    tap_in
-                ld      l,a
-                call    tap_in
-                ld      h,a
-                ret
+; exec_stmt's: a STOP or CTRL-STOP was pressed
+es_bl:
+                call    skipsp_test         ; CONT goes on at the separator, past the blanks before it
+                call    iscntc
+                jp      es_next             ; no trap test at this boundary
 
-; get_vram_arg: FAC -> DE = a VRAM address 0..16383, else abort (ERR 6 if >int16,
-; ERR 5 if in-int16 but outside 0..16383 -- top two address bits set, incl. any
-; negative). Serves VPOKE (statement) and VPEEK (function; see expr.asm). A/HL kept.
-get_vram_arg:
-                call    get_int16_checked
-                ld      a,d
-                and     $C0                 ; 0..16383 iff $0000..$3FFF (top 2 bits clear)
-                ret     z
-                jp      err_illegal
+; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
+; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
+; Evidence: tools/pin_plan.py.
+eval_addr:
+                call    eval_any            ; a string is refused after H.FRQI, as on the references
+                push    hl
+                call    fac_to_int_addr
+                pop     hl
+                ret
 
                 ds      $2FB2 - $, $00
 zb_frcsng:

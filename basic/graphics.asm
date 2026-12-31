@@ -70,52 +70,80 @@ gfx_bitmap_sub:
                 jp      exc_sub
     ENDIF
 
-; --- fn_int: INT(x) -> the largest whole number not above x, of x's own type; a negative single that lost a fraction
-; becomes a double, as on the references ---
-fn_int:
-                call    num_only
-                ret     m                   ; an integer is whole already
-                jp      ms_int
-
-; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
-; from Ctrl-C and Ctrl-STOP.
-inp_question:
-                call    inp_qinlin          ; basic/basicrom.asm
-                push    hl
-                rst     $10
-                or      a
-                pop     hl
+; --- brom_set: map the cartridge into page 2, and point at its program -------------
+; Returns at once without one.
+brom_set:
+                call    brom_find
+                ret     z
+                ld      h,$80
+                call    ENASLT              ; page 2 := the cartridge, for good
+                ei
+                ld      hl,($8008)          ; its TEXT word
+                inc     hl
+                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
+                ld      a,h
+                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
+                ld      hl,$C000            ; as on the references (measured)
+                ld      (VARTAB),hl
                 ret
 
-; --- ex_wait: WAIT port,mask[,xor] -------------------------------------------
-; Spin until `(INP(port) XOR xor) AND mask` is non-zero.
-; `mask = 0` never terminates, on the reference too: that is the documented
-; behaviour (WAIT blocks on a hardware line), not a bug to guard.
-; Registers in the loop: D = mask, E = xor, C = port.
-;   in:  HL -> the WAIT token (the stmt_table contract, as for ex_out)
-ex_wait:
-                call    eval_addr           ; DE = port (checked, as OUT's is)
-                call    vdp_comma_byte      ; BC = the port, DE = the mask
-                push    bc
-                push    de                  ; the mask is not optional; both bytes 0..255: `WAIT 1,256` is
-                                            ; error 5, `WAIT 256*256,1` error 6
-                                            ; Evidence: evidence/t6enum_b9.out.
-                ld      e,d                 ; E = the xor: 0 when it is left out
-                dec     hl
-                rst     $10
-                jr      z,wt_go             ; two-argument form
-                call    comma_byte       ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
-wt_go:
-                pop     bc
-                ld      d,c                 ; D = the mask
-                pop     bc                  ; C = the port number
-wt_lp:
-                in      a,(c)
-                xor     e
-                and     d
-                ret     nz                  ; HL = the text behind, untouched since
-                call    ckcntc              ; CTRL+STOP ends a wait that never comes true
-                jr      wt_lp
+; RUN name, LOAD name [,R] and MERGE name.
+ex_run_file:                                ; HL = the name
+                or      1
+                push    af
+                call    lod_name
+                dec     e                   ; $FF: run it
+                jr      lod_opt
+ex_merge:
+                xor     a                   ; Z = MERGE, NZ = LOAD and RUN
+ex_load:
+                or      a
+                push    af                  ; a disk ROM's loader looks at this word
+                call    lod_name
+lod_opt:
+                call    skip_comma
+                jr      z,lod_run
+                call    stmt_must_end
+                ld      a,1                 ; NLONLY's: file 0 stays open while it is read
+                jr      lod_open
+lod_run:
+                pop     af
+                push    af
+                jp      z,err_syntax        ; MERGE has no `,R`
+                ld      a,'R'
+                call    opt_letter
+                ld      e,$FF
+                ld      a,$81               ; and with ,R the other files too
+lod_open:
+                ld      (NLONLY),a
+                push    de
+                ld      e,1
+                call    file_open0
+                pop     de
+                ld      a,e
+                ld      (FILNAM),a          ; the mark the end of the file looks at
+                ld      hl,(PTRFIL)
+                ld      de,7
+                add     hl,de
+                bit     7,(hl)
+                jr      z,lod_lines
+                pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
+                jr      z,lod_badmode
+                push    af
+                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
+                jr      lod_lines
+lod_badmode:
+                xor     a
+                call    fch_do_close_ch
+                jp      gp_bfm              ; Bad file mode
+lod_lines:
+                pop     af
+                call    nz,new_prog
+                ld      e,0
+                call    fch_use
+                call    curlin_direct
+repl_file:
+                jp      repl_quiet          ; the prompt reads the lines
 
 ; list_all: the whole program, for SAVE ,A.
 list_all:
@@ -160,13 +188,69 @@ lst_stop:
                 pop     de
                 ret
 
-                include "basic/traps.asm"
+; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
+; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
+; statement. Measured on both references (docs/spec-basic-playfn.md):
+;
+;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
+;   PLAY(1..3)  -1 iff THAT voice is, else 0
+;   PLAY(4), PLAY(-1)               ERR 5
+;   the argument truncates toward zero: PLAY(2.7) reads voice 2, PLAY(3.7) reads voice 3
+;
+; The state is already maintained: playsvc.asm's H.TIMI servicer clears each voice's
+; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
+; The mask is a table, not a shift loop, because n=0 means all three voices.
+ev_f_play:
+                rst     $10                 ; past the PLAY token
+                call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
+                push    hl                  ; [the text]
+                ld      a,$FC               ; 0..3: only the low two bits may be set
+                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
+                ld      hl,pl_fn_mask
+                add     hl,de               ; D is 0, checked above
+                ld      a,(hl)
+                ld      hl,MUSICF
+                and     (hl)                ; the voices asked about that are sounding
+                add     a,255               ; CF iff any of them is
+                sbc     a,a                 ; $FF (playing) / $00 (idle)
+                ld      e,a
+                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
+                pop     hl
+                jp      set_factyp2
+
+rp_end:
+                call    H_PRGE
+                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
+                call    ms_crdonz
+                call    is_direct
+                jp      z,repl
+                ld      a,(ONEFLG)
+                or      a
+                ld      a,21                ; No RESUME
+                jp      nz,raise_error
+                ld      hl,(SAVTXT)
+                call    cont_record
+                jp      repl
+
+; --- end_line_end: the run or the typed line is over ------------------------
+; From any depth: to the prompt, which takes the stack back.
+; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
+; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
+; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
+; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
+; program that no longer exists. Sited immediately above `end_line_end` so the stop
+; is a fall-through.
+; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
+                                            ; (ex_new and the end_line_end it falls
+                                            ; into live in basic/files.asm in the
+                                            ; shipping build)
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    7
+CIRCLE_PART     defl    10
                 include "basic/circle.asm"
     ELSE
-MCL_PART        defl    12
+MCL_PART        defl    9
                 include "basic/mcl.asm"
     ENDIF
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
@@ -202,30 +286,37 @@ paint_border:
 ; err_illegal is an alias of interp.asm's err_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
-; --- brom_set: map the cartridge into page 2, and point at its program -------------
-; Returns at once without one.
-brom_set:
-                call    brom_find
-                ret     z
-                ld      h,$80
-                call    ENASLT              ; page 2 := the cartridge, for good
-                ei
-                ld      hl,($8008)          ; its TEXT word
+; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
+; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
+; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
+; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
+; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
+ex_ff_stmt:
+                inc     c
+                jp      nz,err_syntax
+                inc     hl                  ; -> the selector byte
+                ld      a,(hl)
                 inc     hl
-                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
-                ld      a,h
-                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
-                ld      hl,$C000            ; as on the references (measured)
-                ld      (VARTAB),hl
-                ret
+                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
+                jp      z,ex_strig_stmt
+                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
+                jp      z,ex_mid_stmt
+                call    iv_match            ; INTERVAL ON|OFF|STOP
+                jp      z,ex_interval
+                jp      ff_ext              ; basic/expr.asm
 
-; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
-; Evidence: evidence/hooksweep.out.
-fn_chan:
-                add     a,a                 ; an extension finds twice the function's row, as on the references
-                call    H_SAVD
-                call    get_byte2
-                jp      fch_check           ; 5 / 59 / 52
+; --- str_copy: HL = a string, DE = where -> its bytes copied, DE behind them.
+; str_copy_n: only its first C bytes, C not 0.
+str_copy:
+                ld      a,(hl)
+                or      a
+                ret     z
+                ld      c,a
+str_copy_n:
+                ld      b,0
+                call    pu_deref_body
+                ldir
+                ret
 
 ; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the

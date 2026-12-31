@@ -100,32 +100,30 @@ dfv_next:
                 jr      dfv_close
 ; $54F7: where MS-BASIC turns the program's line addresses into numbers for a tokenised save; a disk ROM's SAVE calls it.
 ; Ours has done that before H.BINS.
-; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
-fch_use:
-                ld      a,e
-                call    ms_blkptr
-                jp      z,err_notopen_raise
-                jp      H_SETF              ; A = the mode, HL = the block
+; --- skip_stmt_tail: advance HL to this statement's ':' or EOL --------------
+; `GOSUB <line> ZZ` is accepted and the tail is never executed; the resume point is
+; after the statement (not after the line): `GOSUB 100 ZZ:A=A+10` still runs the
+; `:` statement.
+; It preserves BC because BC is the branch target (req_lineno returns
+; the target line there), and tok_skip_to takes its terminator in C.
+;   in:  HL -> the rest of the statement.   out: HL on ':' or the 0 terminator.
+;   clobbers A (tok_skip's own; HL is the point).
+; Evidence: `GOSUB <line> ZZ` is accepted on both references.
+skip_stmt_tail:
+                push    bc
+                ld      c,COLON
+                call    tok_skip_to
+                pop     bc
+                ret
 
-; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
-; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
-; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
-; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
-; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
-ex_ff_stmt:
-                inc     c
-                jp      nz,err_syntax
-                inc     hl                  ; -> the selector byte
-                ld      a,(hl)
-                inc     hl
-                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
-                jp      z,ex_strig_stmt
-                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
-                jp      z,ex_mid_stmt
-                call    iv_match            ; INTERVAL ON|OFF|STOP
-                jp      z,ex_interval
-                jp      ff_ext              ; basic/expr.asm
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    9
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    8
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $54F7 - $, $00
                 ret
 dfv_close:
@@ -226,63 +224,48 @@ fn_formal:
                 jr      fn_arg_done
 
 ; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
-; Evidence: evidence/uplus_probe.py@75c35e018.
-ev_f_neg:
-                inc     hl
-                call    ev_pw               ; DE = operand (`^` binds tighter
-                                            ; than unary minus: -2^2=-4 and
-                                            ; 2^-3^2=2^-(3^2) fall out)
+; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
+inp_console:
                 push    hl
-                ld      bc,fn_back
-                push    bc                  ; HL comes back there
-                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
-                                            ; the int16 operand $8000, which is its
-                                            ; own negation: 0-(-32768) = +32768 is
-                                            ; out of range
-                push    af                  ; carry P/V across the FACTYP read --
-                                            ; `cp 2` overwrites it with parity
-                ex      de,hl
-                rst     $28
-                jp      z,err_type
-                jp      p,evfn_flt
-                pop     af
-                ret     po                  ; int, no overflow -> DE is the answer
-                jp      sng_32768           ; int $8000: the true value is +32768,
-                                            ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
+                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
+                pop     hl
+                call    inp_prompt
+                push    hl
+                call    inp_question
+                ex      de,hl               ; DE = the comma in front of the line
+                pop     hl
+                jr      z,inp_blank
+                xor     a
+                jp      rdi_start
+; inp_more -- the typed line is used up (data_item): `?? ` and another one.
+inp_more:
+                ld      a,'?'
+                rst     $18
+                call    inp_question
+                jp      nz,di_item
+                pop     hl                  ; data_item's return
+                pop     hl                  ; the target
+                pop     hl                  ; the text cursor
+; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
+inp_blank:
+                ld      c,COLON
+                jp      tok_skip_to
 
-; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
-; exception for channel 0.
-fch_check:
-                ld      a,e
+; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n
+; and CSAVE ,n. The tables are seeded at boot. HL kept; A, F, BC, DE clobbered.
+; Evidence: evidence/cstables.out.
+cas_sel:
+                push    hl
+                ld      hl,CS240_LOW
                 or      a
-                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
-                                            ; merely not open
-; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
-; of channel 0 themselves. Falls in from fch_check above.
-fch_check_nz:
-                ld      b,a
-                ld      a,(MAXF)
-                cp      b                   ; CF set iff ch > MAXF
-                jp      c,oo_fail_bfn       ; -> ERR 52
-                ld      a,b
-                ret
-
-; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
-; the one under it). D = the device, HL = the text, which H.BINS gets as well.
-sav_tokens:
-                ld      e,$80
-                call    file_open0
-                push    hl
-                ld      bc,stk_back
-                push    bc
-                call    H_BINS
-                pop     bc                  ; unclaimed: the continuation is still stacked
-stk_back:
-                ei
+                jr      nz,css_cp
+                ld      hl,CS120_LOW
+css_cp:
+                ld      de,ACT_LOW
+                ld      bc,5
+                ldir
                 pop     hl
                 ret
-; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
 
                 ds      $5597 - $, $00
                 rst     $28

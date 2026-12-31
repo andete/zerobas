@@ -49,12 +49,14 @@ graphics screen the prompt is back in kanji.
 - **`CALL PALETTE(colour,red,green,blue)`** changes a colour, each part from 0 to 7, and `CALL PALETTE` gives the standard colours. They work in every mode.
   `COLOR=(…)`, `COLOR=NEW`, `COLOR=RESTORE` and `COLOR` alone are an `Illegal function call` in the kanji mode. `COLOR 15,4` works, for what is printed after it.
 - **The length of the line** at the start follows from `WIDTH` and the size of the letters, 6 dots in `SCREEN 0` and 8 in `SCREEN 1`: letters of the same size keep `WIDTH`'s number. From `SCREEN 0` to letters of 8 dots it is four fifths of that, rounded down (32 from `WIDTH 40`, 31 from `WIDTH 39`), and from `SCREEN 1` to letters of 6 dots five fourths (40 from `WIDTH 32`). It is never below 26. After it `WIDTH` takes 26 up to the longest
-  line. Above 32 or 40 letters the picture is `SCREEN 7`. A shorter line stands in the middle.
+  line. Above 32 or 40 letters the picture is `SCREEN 7`. A shorter line stands in the middle. `WIDTH` always clears the screen here, also with the width it has already.
 - **`CALL KANJI` clears the variables**, as `CLEAR` does, and the first one takes some memory, which `CALL ANK` does not give back.
 - **A first half without its second.** Any character from 32 on behind a first half counts as the second one; if together they are no kanji, two places stay empty. A
   control character makes it forget the first half.
 - **At the end of a line** a kanji that needs one place more goes to the next line. The place that stays free is no part of the text. When you insert or delete something before it, the editor lays the rest of the line out again: the kanji comes back when there is room for it, and others may go to the next line.
-- **Half a kanji.** `PRINT` over one half of a kanji leaves the other half on the screen. Typing over it in the editor takes both away.
+- **Half a kanji.** `PRINT` over one half of a kanji leaves the other half on the screen. Typing over it in the editor takes both away. With the cursor on the second half, DEL
+  takes the kanji away and BS the character before it.
+- **CTRL+B and CTRL+F** take every kanji as part of a word, a full-width space too, and also the free place at the end of a line.
 
 ### For machine language
 
@@ -132,6 +134,7 @@ ABC
 - **The letters** are zerobas's own shapes, and the kanji those of its public-domain font.
 - **A lone first half, typed at the prompt**, and then a control key such as BS or INS: a real machine leaves the half in the text, zerobas forgets it. No keyboard types half a kanji; a program that fills the key buffer can.
 - **A kanji inserted at the very end of the last line of a text** gets a new line below it. On a real machine the cursor goes to the next line of the screen without one, and what is typed then lands before the text that stands there.
+- **CTRL+F and CTRL+B on the wide screens**, with more than 32 or 40 letters in a line: a real machine also stops at places that look empty. zerobas goes to the next or the previous word.
 - **`KINSTR` with two computed strings** gives the right answer. A real machine lays the second string over the end of the first one before it looks:
   `CALL KINSTR(N,A$+"CDZ","C"+"D")` finds the part one character too far there.
 - **`KNJ` on a turbo R.** The FS-A1GT takes a Shift-JIS code with a second half below `&H80` for a JIS code and gives another character. zerobas does what the

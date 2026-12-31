@@ -8,14 +8,18 @@
     IF NOT DEFINED MSX2_BASIC
 SCREEN_PART     defl    4
                 include "basic/screenmsx1.asm"
-MCL_PART        defl    46
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    2
-                include "basic/mcl.asm"
-CIRCLE_PART     defl    4
+CIRCLE_PART     defl    6
                 include "basic/circle.asm"
-MCL_PART        defl    3
+    ELSE
+CIRCLE_PART     defl    10
+                include "basic/circle.asm"
+CIRCLE_PART     defl    11
+                include "basic/circle.asm"
+MCL_PART        defl    31
+                include "basic/mcl.asm"
+MCL_PART        defl    4
+                include "basic/mcl.asm"
+MCL_PART        defl    36
                 include "basic/mcl.asm"
     ENDIF
                 ds      $0F36 - $

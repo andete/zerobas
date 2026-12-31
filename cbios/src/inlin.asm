@@ -80,6 +80,9 @@ inlin_start:
 ; BS: one cell left within the logical line, then as DEL. At column 1 the
 ; cursor goes to the row above only if that row continues onto this one.
 inlin_bs:
+        IF DEFINED KANJI_SCREEN
+                call    kt_onto         ; on a kanji's second cell: the character before the kanji goes
+        ENDIF
                 ld      hl,CSRX
                 dec     (hl)
                 jr      nz,inlin_del
@@ -303,7 +306,7 @@ inlin_clreol_lp:
         ENDIF
 
 ; CTRL+F: to the start of the next word, over the whole screen. Words are
-; runs of letters and digits. From row 1, column 1 a word that starts on
+; runs of the characters inlin_wordc knows. From row 1, column 1 a word that starts on
 ; column 2 is passed over, as the originals do.
 inlin_wordr:
                 call    text_bottom

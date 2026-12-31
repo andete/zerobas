@@ -851,10 +851,7 @@ kt_width:
                 ld      a,b
                 cp      c
                 ret     c
-                ld      a,(LINLEN)
-                cp      c
-                ret     z
-                ld      a,c
+                ld      a,c             ; also when it is the width already: that clears the screen
 kt_mode_set:
                 ld      (LINLEN),a
                 push    af

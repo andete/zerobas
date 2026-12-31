@@ -183,6 +183,7 @@ The recurring jobs and the library each one uses (all in `probes/lib/`):
 | Look for new differences with random BASIC programs | [`random_programs.py`](../probes/programs/random_programs.py): `python3 probes/programs/random_programs.py --hunt KIND 7001-7010`; its recorded programs run on every push. The kinds `mistakes`, `mistakes2` (MSX2) and `mistakes3` (disk) change a character or a word in statements that work and compare the errors |
 | The same for `RENUM`, `DELETE`, `MERGE`, `SAVE` and typed lines | [`random_editing.py`](../probes/programs/random_editing.py): `python3 probes/programs/random_editing.py --hunt FIRST-LAST` |
 | The same for keys in the screen editor | [`random_keys.py`](../probes/programs/random_keys.py): `python3 probes/programs/random_keys.py --hunt FIRST-LAST` |
+| The same for the text screen of `CALL KANJI` | [`random_kanji.py`](../probes/programs/random_kanji.py): `python3 probes/programs/random_kanji.py --hunt FIRST-LAST` |
 | Run typed BASIC lines (direct mode, the line editor), compare | `omsx_repl`, `probe_sides`, `probe_report` |
 | Time a program in emulated time | `omsx_repl`'s `sentinel=` stopwatch and `probe_signal` ([spec-probe-mark.md](spec-probe-mark.md)) |
 | Boot headless and capture machine state or work-area RAM | `omsx_run`, `omsx_repl` |

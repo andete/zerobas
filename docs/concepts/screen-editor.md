@@ -95,7 +95,9 @@ The details that make these keys work as a unit:
 - **CTRL+N** looks only at the last row of the logical line. When that row is
   blank, the cursor goes to its first column, even if there is text on the rows
   above it.
-- **A word** for CTRL+B and CTRL+F is a run of letters and digits. These two
+- **A word** for CTRL+B and CTRL+F is a run of letters and digits. The characters
+  134 to 159 and 166 to 255 count as letters too, on machines of every country
+  ([wordchars.out](../../probes/basic/answers/wordchars.out)). These two
   keys move over the whole screen, not only the current line. Without a
   next word CTRL+F goes to the last cell of the text screen; without a previous
   one CTRL+B goes to the top left. A word that starts on column 2 of the top row

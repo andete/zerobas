@@ -25,20 +25,33 @@
 
 ; Parts of inlin.asm; with BASIC in the ROM it stands among BASIC's code, where there is room.
 
-; C if the character at the cursor is not a letter or a digit.
+; C if the character at the cursor is not one of a word: a digit, a letter, 134 to 159 or 166 to 255. In the kanji screen
+; both cells of every kanji are, whatever kanji it is, and the free cell at a row's end where a kanji did not fit.
 ; Changes: AF, HL
+; Evidence: probes/basic/answers/wordchars.out, probes/programs/random_basic/typed/kanji.json
 inlin_wordc:
+        IF DEFINED KANJI_SCREEN
+                call    kt_kind
+                or      a
+                ret     nz
                 call    rd_curs
+                or      a
+                ret     z               ; the free cell
+        ELSE
+                call    rd_curs
+        ENDIF
                 cp      '0'
                 ret     c
                 cp      '9'+1
                 ccf
                 ret     nc              ; a digit
-                and     $DF             ; lower case to upper case
+                and     $DF             ; lower case to upper case; 160 and up to 128 and up
                 cp      'A'
                 ret     c
                 cp      'Z'+1
                 ccf
+                ret     nc
+                cp      134
                 ret
 
 ; Enter's part: the character goes into BUF.
