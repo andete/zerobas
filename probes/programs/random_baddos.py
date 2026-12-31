@@ -9,6 +9,7 @@
     python3 probes/programs/random_baddos.py --record FIRST-LAST    run the originals and write probes/programs/random_basic/typed/baddos.json
 
     --dos2 in front: the same with MSX-DOS 2, against kernel 2.20 (typed/baddos2.json)
+    --turbor in front: the same on a turbo R, whose own kernel is 2.31 (typed/baddos2r.json); one drive only
     --two in front: two drives, one of them with the disk that fails; also with --dos2 (typed/baddosb.json, baddos2b.json)
 
 Each seed is eight commands on a disk that is write-protected or full, or has an unreadable sector: in a file, the directory, the FAT or a free
@@ -28,9 +29,10 @@ import random_msxdos as base  # noqa: E402
 import random_msxdos2  # noqa: E402
 import random_msxdosb  # noqa: E402
 
-DOS2 = "--dos2" in sys.argv
+TURBOR = random_msxdos2.TURBOR
+DOS2 = "--dos2" in sys.argv or TURBOR
 TWO = "--two" in sys.argv
-base.ANSWERS = os.path.join(HERE, "random_basic", "typed", "baddos" + "2" * DOS2 + "b" * TWO + ".json")
+base.ANSWERS = os.path.join(HERE, "random_basic", "typed", "baddos" + "2" * DOS2 + "r" * TURBOR + "b" * TWO + ".json")
 if TWO:
     base.REFS, base.OURS = (["Philips_NMS_8255+msxdos2"], ["zerobas_MSX2_EU+zerobas-dos2+zerobas-disk-2drives"]) if DOS2 else (random_msxdosb.REFS, random_msxdosb.OURS)
 elif DOS2:
@@ -114,4 +116,4 @@ def answers(seeds, machines):
 if __name__ == "__main__":
     base.answers, base.gen = answers, gen
     base.compare.__defaults__ = (gen,)
-    sys.exit(base.main([a for a in sys.argv[1:] if a not in ("--dos2", "--two")]))
+    sys.exit(base.main([a for a in sys.argv[1:] if a not in ("--dos2", "--two", "--turbor")]))

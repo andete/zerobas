@@ -225,6 +225,7 @@ dos2-check-zb: $(DOS2_ROM) machines
 	PASMO="$(PASMO)" python3 evidence/dos2errflush_probe.py --check
 	python3 probes/programs/random_baddos.py --dos2 --check
 	python3 probes/programs/random_baddos.py --dos2 --two --check
+	python3 probes/programs/random_baddos.py --turbor --check
 	python3 evidence/dos2verify_probe.py --check
 	python3 evidence/dos2basend_probe.py --check zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 # two more disk ROMs behind the kernel's
