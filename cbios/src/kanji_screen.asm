@@ -2019,9 +2019,7 @@ kt_insert:
                 ld      a,l
                 cp      e
                 jr      nz,kt_insert_last
-                ld      a,h             ; up to the line's end: a new row
-                add     a,b
-                dec     a
+                ld      a,h             ; on the line's last cell: a new row
                 ld      hl,LINLEN
                 cp      (hl)
                 jr      nc,kt_insert_row
@@ -2035,11 +2033,51 @@ kt_insert_row:
                 call    kt_row
 kt_insert_lay:
                 ld      hl,(KT_AT)
-                jr      kt_lay_from
+                jp      kt_lay_from
 
-; DEL: the character at the cursor goes, or the one behind a free cell.
+; The control character A as a key. Z: it was cursor left in column 1, and is done: the key also stops in a cell that a
+; kanji left free, where a printed one passes it.
+kt_left:
+                cp      $1D
+                ret     nz
+                ld      a,(ix + KB_GRAPH)
+                or      a
+                ld      a,$1D
+                ret     nz
+                ld      hl,(CSRY)
+                dec     h
+                ret     nz
+                dec     l
+                jr      z,kt_left_top
+                push    af
+                call    inlin_lastcol
+                pop     af
+                cp      a
+                ret
+kt_left_top:
+                or      a               ; NZ
+                ret
+
+; DEL: the character at the cursor goes, or the one behind a free cell. When it was a kanji and the next one fits into a free
+; cell in front of the cursor, the cursor goes there. From a free cell that is still free it goes on to the next row.
 kt_del:
                 call    kt_onto
+                call    rd_curs
+                ld      hl,(CSRY)
+                push    hl
+                push    af
+                call    kt_del_at
+                call    rd_curs
+                pop     hl              ; H = what was there
+                or      a
+                ld      a,h
+                pop     hl
+                ret     nz
+                ld      (CSRY),hl
+                or      a
+                call    z,inlin_next
+                ret
+kt_del_at:
                 ld      hl,(CSRY)
                 ld      (KT_AT),hl
                 call    inlin_lastrow_cur
@@ -2052,12 +2090,35 @@ kt_del_free:
                 jr      nz,kt_del_free
 kt_del_char:
                 call    kt_kind
-                dec     a
+                dec     a               ; Z: a kanji
+                push    af
                 call    z,inlin_next
                 call    inlin_next
                 ld      hl,(CSRY)
-                jr      nz,kt_lay_from
+                jr      nz,kt_del_rest
                 ld      l,0
+kt_del_rest:
+                pop     af
+                jr      nz,kt_lay_from
+                push    hl
+                ld      hl,(KT_AT)
+                dec     h
+                jr      nz,kt_del_lay
+                dec     l
+                jr      z,kt_del_lay
+                ld      a,l
+                push    hl
+                call    inlin_linttb
+                pop     hl
+                jr      nz,kt_del_lay   ; a line starts here
+                call    inlin_lastcol
+                call    rd_curs
+                or      a
+                jr      nz,kt_del_lay
+                ld      hl,(CSRY)
+                ld      (KT_AT),hl
+kt_del_lay:
+                pop     hl
 kt_lay_from:
                 ld      (KT_SRC),hl
                 ld      hl,(KT_AT)
@@ -2358,7 +2419,7 @@ kt_erase:
                 jp      kt_run
 
 ;--------------------------------
-; The cursor: foreground and background change places in its cell, or in both cells of a kanji; the low lines for insert mode.
+; The cursor: foreground and background change places in its cell, on the first cell of a kanji in both; the low lines for insert mode.
 kt_draw_cursor:
                 push    hl
                 push    de
@@ -2368,15 +2429,11 @@ kt_draw_cursor:
                 jr      nz,kt_cursor_done
                 call    kt_kind
                 ld      b,1
-                ld      hl,CSRX
-                or      a
-                jr      z,kt_cursor_cell
-                inc     b
                 dec     a
+                jr      nz,kt_cursor_cell
+                inc     b
 kt_cursor_cell:
-                ld      c,a
-                ld      a,(hl)
-                sub     c
+                ld      a,(CSRX)
                 call    kt_rect
                 ld      a,(CSTYLE)
                 or      a

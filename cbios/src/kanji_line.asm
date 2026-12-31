@@ -31,7 +31,7 @@
 
 KL_FLAGS:       equ     44
 KL_OPEN:        equ     0               ; the line is there
-KL_TEXT:        equ     1               ; the dictionary has a text
+KL_TEXT:        equ     1               ; the dictionary has a text, or got a key such as F1
 KL_REST:        equ     2               ; a part was accepted: the dictionary has to show the rest
 KL_KEYS:        equ     3               ; the function keys were on when it was opened
 KL_SLOT:        equ     45              ; the dictionary: its slot
@@ -401,9 +401,7 @@ kl_ask:
                 call    c,kl_draw
                 pop     af
                 res     KL_REST,(ix + KL_FLAGS)
-                jr      nc,kl_ask_text
-                set     KL_TEXT,(ix + KL_FLAGS)
-kl_ask_text:
+                set     KL_TEXT,(ix + KL_FLAGS) ; any key begins one, also F1
                 bit     1,a
                 jr      z,kl_ask_accepted
                 res     KL_TEXT,(ix + KL_FLAGS)

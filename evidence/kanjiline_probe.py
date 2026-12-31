@@ -8,6 +8,7 @@ Our own keys and programs. A kanji is written as 〓: which one comes first is t
 walks every key; this one has what programs do while the line is open (CLS, KEY OFF, SCREEN 0, CALL ANK, an error), and per cell of
 its row the colours, for the four kanji modes. CLEAN-ROOM: only the keyboard, the printer, the picture, and published cells."""
 import os
+import re
 import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
@@ -90,12 +91,178 @@ for c_ in "bfgly[":
     T["CTRL+" + c_] = [P(H), ON, "ka", ("CTRL", c_), "?", "a", "?", R, "?"]
     T["CTRL+" + c_ + ", converted"] = [P(H), ON, "ka", E, ("CTRL", c_), "?", "a", "?", R, "?"]
 
+# More of them, in short: capitals of two or more are keys (SP = the space key, ON = CTRL+SPACE, WAIT = a second), the rest is typed. The line is open.
+MORE = {
+ "letters kept": """b F2 ESC a ? ESC ON ON b F2 ESC , ? ESC ON ON kab F2 ESC a ?
+b F2 LEFT WAIT a ? ESC ON ON b F2 LEFT WAIT , ? ESC ON ON kab F2 LEFT WAIT a ?
+b F3 ESC a ? ESC ON ON b F3 ESC , ? ESC ON ON kab F3 ESC a ?
+b F3 LEFT WAIT a ? ESC ON ON b F3 LEFT WAIT , ? ESC ON ON kab F3 LEFT WAIT a ?
+b SP ESC a ? ESC ON ON b SP ESC , ?
+kab SP F3 ? ESC ? a ?
+kaB CTRL+F5 ? SHIFT+SPACE ? UP ?""",
+ "F2, F3": """B F2 ? SHIFT+SPACE ? SHIFT+SPACE ?
+kaB F2 ? SHIFT+SPACE ? SHIFT+SPACE ?
+B F2 ? UP ? UP ?
+kaB F2 ? UP ? UP ?
+B F2 ? SP ? SP ?
+kaB F2 ? SP ? SP ?
+B F2 ? CTRL+n ? CTRL+n ?
+kaB F2 ? CTRL+n ? CTRL+n ?
+B F3 ? SHIFT+SPACE ? SHIFT+SPACE ?
+kaB F3 ? SHIFT+SPACE ? SHIFT+SPACE ?
+B F3 ? UP ? UP ?
+kaB F3 ? UP ? UP ?
+B F3 ? SP ? SP ?
+kaB F3 ? SP ? SP ?
+B F3 ? CTRL+n ? CTRL+n ?
+kaB F3 ? CTRL+n ? CTRL+n ?""",
+ "letters kept, more": """b SHIFT+SPACE b SP RET ESC ? a ? ESC ON ON ka1b SP RET ESC ? , ?
+kab SHIFT+SPACE b SP RET ESC ? BS ? BS ? a ?
+kak LEFT b CTRL+F5 ? a ? ESC ON ON kak LEFT b SP CTRL+F5 ESC ? a ?
+kabk LEFT LEFT b CTRL+F5 ? a ?
+b F1 F1 a ? ESC b F1 a ? F1 , ?
+kab F2 RET a ? ESC ESC ON ON kabk SP RET ? ESC ? a ?
+kab SP RET ESC , ?
+kab LEFT SP ? ESC ? a ?
+kabk LEFT F2 ? ESC ? a ?
+bk F2 ESC BS a ?
+b F2 RET a ? ESC ON ON b SP a ?
+b1 SP ESC , ?""",
+ "phrases, space": """ka SHIFT+SPACE ka SP ? RET ?
+ka SHIFT+SPACE b SP ?
+b SHIFT+SPACE ka SP ?
+b SHIFT+SPACE SHIFT+SPACE b SP ?
+SHIFT+SPACE ka SP ?
+SHIFT+SPACE SHIFT+SPACE b SP ?
+ka SHIFT+SPACE SP ?
+b, b SP ?
+b SHIFT+SPACE ,b SP ?
+ka, SHIFT+SPACE b SP ?
+ka SHIFT+SPACE SHIFT+SPACE ka SP ? RET ?
+1 SHIFT+SPACE 2 SP ?
+ka1 SHIFT+SPACE 2ka SP ?
+b SHIFT+SPACE SP ?
+ka. SHIFT+SPACE ka SP ? RET ?
+[b] SHIFT+SPACE [b] SP ?
+SHIFT+SPACE SHIFT+SPACE SP ?
+SHIFT+SPACE ,ka SP ?""",
+ "phrases, signs": """b1 SP ?
+b1b SP ?
+1b SP ?
+1,b SP ?
+1,1 SP ?
+1.b.1 SP ?
+b., SP ?
+b(b) SP ?
+b/b SP ?
+b-b SP ?
+bA SP ?
+Ab,Ab.Ab SP ?
+b, SHIFT+SPACE b,ka SP ?
+SHIFT+SPACE 1 SP ?
+SHIFT+SPACE (b SP ?
+ka!b SP ?
+ka!!b SP ?
+ka(b) SP ?
+!b SP ?
+!ka SP ?
+b! F2 ESC DEL ! SP ?
+1+1 SP ?
+b+1 SHIFT+SPACE 1 SP ?
+1!b SP ?""",
+ "the rest": """kabk1 SP F2 ? RET ? RET ?
+kabk1 SP F3 ? RET ?
+kabk1 SP CTRL+F5 ? RET ?
+kabk1 SP SHIFT+RIGHT ? RET ?
+kabk1a LEFT SP F2 ? RET ?
+kabk1a LEFT SP SHIFT+RIGHT RET ?
+kabk1 F2 SHIFT+LEFT ? RET ?
+kabk1 SP F2 F5 ?
+kabk1a LEFT SP F2 F5 ?
+kabk1 SP F2 UP ? RET ?
+kabk1 SP F2 a ?""",
+ "the rest, back": """kab1a LEFT SP F3 ? RET ?
+kab1a LEFT F2 F3 RET ?
+kab1a LEFT F2 SP RET ?
+kab1a LEFT SP ESC F2 RET ?
+kab1a LEFT F2 ESC SP F2 RET ?
+kab1a LEFT F2 SP F2 F5 ?
+kaa LEFT SP F2 RET ?
+kaa LEFT SP F3 RET ?
+kab1a LEFT F2 F2 RET ?""",
+ "a kanji that went to the next row": """LEFT ? e RET ? BS ?
+LEFT e RET ON ? BS ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON ? BS ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON kuku RET ON ? BS ? BS ? BS ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT ? BS ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON LEFT LEFT ? LEFT ? RIGHT ? RIGHT ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON z LEFT LEFT ? BS ? BS ?
+ON abcdefghijklmnopqrstuvwxyz1234 ON kuku RET ON BS ? BS ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON kuka RET ON LEFT LEFT LEFT LEFT LEFT ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT LEFT LEFT ? DEL ? DEL ? DEL ?
+ON abcdefghijklmnopqrstuvwxyz12345abcdefghijklmnopqrstuvwxyz12345y ON ku RET ON LEFT LEFT ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON kuka RET ON LEFT LEFT ? BS ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT LEFT ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON kuka RET ON LEFT LEFT LEFT LEFT ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON LEFT LEFT ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT ? BS ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON LEFT ? LEFT ? LEFT ? LEFT ? RIGHT ? RIGHT ? RIGHT ? RIGHT ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON LEFT LEFT x ? y ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON z LEFT LEFT LEFT LEFT ? x ? y ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT LEFT CTRL+u ?
+ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT LEFT CTRL+e ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 く く z LEFT LEFT LEFT LEFT LEFT Y ? BS ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 く く z LEFT LEFT LEFT LEFT LEFT Y LEFT ? DEL ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 く yく LEFT LEFT LEFT LEFT LEFT ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 く く z LEFT LEFT LEFT LEFT LEFT Y ? LEFT LEFT ? LEFT ?
+ON abcdefghijklmnopqrstuvwxyz12345 く く z LEFT LEFT LEFT LEFT LEFT YZ ? LEFT LEFT ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 く az LEFT LEFT LEFT LEFT YZ ? LEFT LEFT ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 く az LEFT LEFT LEFT LEFT Y ? LEFT ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 k abc LEFT LEFT LEFT ? DEL ? x ?
+ON abcdefghijklmnopqrstuvwxyz12345 く く z LEFT LEFT LEFT LEFT LEFT Y LEFT LEFT X ?""",
+ "keys on an empty line": """F1 ON ?
+F1 F1 ON ?
+F2 ON ?
+CTRL+F5 ON ?
+F3 ESC ON ?
+F3 RET ? ON ?
+F3 LEFT ?
+F4 ON ?
+F3 a BS ON ?
+SHIFT+F1 ON ?
+a RET F3 ON ?
+F3 ON ?
+a ESC F3 ON ?
+a ESC ON ?
+a BS F3 ON ?
+au LEFT ESC F3 ? ON ?
+au LEFT ESC ON ?
+au LEFT " ESC ? ON ? ON ?
+au LEFT ESC ? SP ? ON ?
+a ESC F2 ON ?
+a ESC F5 ON ?""",
+ "the cursor on a wide sign": """ku[ RET ON LEFT ? LEFT ? LEFT ?
+[ RET ON a LEFT ? LEFT ? LEFT ?""",
+}
+KEYS = {"SP": SP, "ON": ON, "WAIT": 1, **{k: ("", k) for k in "RET BS ESC DEL LEFT RIGHT UP DOWN F1 F2 F3 F4 F5".split()}}
+for name_, lines_ in MORE.items():
+    for l_ in lines_.split("\n"):
+        T[f"{name_}: {l_}"] = [ON] + [KEYS.get(x) or (tuple(x.split("+")) if re.match(r"(SHIFT|CTRL)\+.", x) else x.encode("shift_jis").decode("latin-1")) for x in l_.split(" ")]
+
 # The colours of the line's row: the commands, then the steps
 ROWS = {f"KANJI{k} WIDTH{w}": ([f"SCREEN0:WIDTH40", f"CALLKANJI{k}", f"WIDTH{w}", "KEYON"], [ON, "?", "kanji", "?", E, "?"])
         for k in range(4) for w in ((32, 26) if k in (0, 2) else (64, 80))}
 ROWS["cursor in the text"] = (["SCREEN0:WIDTH40", "CALLKANJI0", "KEYON"], [ON, "kanji", L1, "?", L1, "?", E, "?"])
 ROWS["COLOR 2,7,1"] = (["SCREEN0:WIDTH40", "CALLKANJI0", "KEYON", "COLOR2,7,1"], [ON, "?", "kanji", "?", L1, "?", E, "?"])
 ROWS["KANJI1 cursor"] = (["SCREEN0:WIDTH40", "CALLKANJI1", "KEYON"], [ON, "kanji", L1, "?", E, "?"])
+
+
+# The bytes of a kanji go into the key buffer in the middle of a picture, never while the interrupt scans the keys: that would take it for keys
+SAFE = r"""
+rename __key kl_key
+proc __key {s {t 0}} { set l [machine_info VDP_line_in_frame]; if {[regexp {[^\x01-\x7f]} $s] && ($l < 30 || $l > 180)} { after time 0.0005 [list __key $s $t] } else { kl_key $s $t } }
+"""
 
 
 def script(tests):
@@ -120,7 +287,7 @@ def run(job):
     tcl = K.TCL % dict(out=out, v=os.path.join(td, "v"), state=os.path.join(td, "state"))
     tcl = tcl.replace('proc kk_test {k} { uplevel #0 [lindex $::kk_t $k]; after time 1.1 "kk_snap $k {kk_next [expr {$k + 1}]}" }', 'proc kk_test {k} { set ::printerlogfilename $::kk_pf$k; plug printerport logger; set ::kk_n $k; uplevel #0 [lindex $::kk_t $k] }')
     tcl += f'\nset ::kk_pf {{{pr}}}\n' + 'proc kk_pr {} { unplug printerport; if {![file exists $::kk_pf$::kk_n]} {return ""}; set p [open $::kk_pf$::kk_n rb]; set d [read $p]; close $p; binary scan $d H* h; return $h }\n'
-    open(sc, "w").write(omsx_repl.key_proc() + script(tests) + tcl)
+    open(sc, "w").write(omsx_repl.key_proc() + SAFE + script(tests) + tcl)
     text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", m, "-command", "set renderer none", "-script", sc], out, 100)
     shapes = {}; r = [[] for _ in tests]
     for l in text.split("\n"):

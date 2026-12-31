@@ -193,6 +193,10 @@ inlin_loop:
                 cp      $15
                 jr      z,inlin_clrln   ; CTRL+U
 inlin_put:
+        IF DEFINED KANJI_SCREEN
+                call    kt_left
+                jr      z,inlin_esc
+        ENDIF
                 INLIN_OUT
                 jr      inlin_loop
         IF VDP != TMS99X8

@@ -16,6 +16,51 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x002\x00 \x008\x002\x00 \x00A\x000\x00 '
+== letters kept: b F2 ESC a ? ESC ON ON b F2 ESC , ? ESC ON ON kab F2 ESC a ?
+  1,2 Ok/{_}/~/{ば_}
+  1,2 Ok/{_}/~/{ｂ，_}
+  1,2 Ok/{_}/~/{かば_}
+== F2, F3: B F2 ? SP ? SP ?
+  1,2 Ok/{_}/~/[Ｂ_]
+  1,2 Ok/{_}/~/[Ｂ_]
+  1,2 Ok/{_}/~/[Ｂ_]
+== F2, F3: kaB F3 ? CTRL+n ? CTRL+n ?
+  1,2 Ok/{_}/~/[ｶB_]
+  1,2 Ok/{_}/~/[ｶB_]
+  1,2 Ok/{_}/~/[ｶB_]
+== letters kept, more: b F2 RET a ? ESC ON ON b SP a ?
+  3,2 Ok/ｂ{_}/~/{あ_}
+  5,2 Ok/ｂｂ{_}/~/{あ_}
+== phrases, space: ka, SHIFT+SPACE b SP ?
+  1,2 Ok/{_}/~/[〓]{、__ｂ_}
+== phrases, signs: 1b SP ?
+  1,2 Ok/{_}/~/[１]{ｂ_}
+== phrases, signs: SHIFT+SPACE 1 SP ?
+  1,2 Ok/{_}/~/[__]{１_}
+== the rest: kabk1 SP F2 ? RET ? RET ?
+  1,2 Ok/{_}/~/[カ]{ｂｋ１_}
+  3,2 Ok/カ{_}/~/[ｂｋ]{１_}
+  7,2 Ok/カｂｋ{_}/~/[１_]
+== the rest, back: kab1a LEFT SP F3 ? RET ?
+  1,2 Ok/{_}/~/[ｶb1]ａ
+  4,2 Ok/ｶb1{_}/~/{ａ_}
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON ? BS ? x ?
+  3,3 Ok/abcdefghijklmnopqrstuvwxyz12345/く{_}//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345{_}/~/color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345x/{_}//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON kuka RET ON LEFT LEFT LEFT LEFT ? DEL ? x ?
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/くか//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/か//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/x{_}//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 く yく LEFT LEFT LEFT LEFT LEFT ? DEL ? x ?
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/くyく//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345y/く//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345x/く//////////color auto  goto  list  run
+== keys on an empty line: F3 ESC ON ?
+  1,2 Ok/{_}/~/color auto  goto  list  run
+== keys on an empty line: au LEFT ESC F3 ? ON ?
+  1,2 Ok/{_}/~/{_}
+  3,2 Ok/  {_}/~/{_}
 == print CLS
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):PRINTCHR$(12);"a/bc":GOTO10/RUN/{_}//////{か_}
   1,2 abc/{_}/~/{_}
@@ -33,6 +78,51 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== letters kept: b F2 LEFT WAIT a ? ESC ON ON b F2 LEFT WAIT , ? ESC ON ON kab F2 LEFT WAIT a ?
+  1,2 Ok/{_}/~/{ば_}
+  1,2 Ok/{_}/~/{ｂ，_}
+  1,2 Ok/{_}/~/{かば_}
+== F2, F3: kaB F2 ? SP ? SP ?
+  1,2 Ok/{_}/~/[カＢ_]
+  1,2 Ok/{_}/~/[〓]{Ｂ_}
+  1,2 Ok/{_}/~/[〓]{Ｂ_}
+== letters kept, more: b SHIFT+SPACE b SP RET ESC ? a ? ESC ON ON ka1b SP RET ESC ? , ?
+  7,2 Ok/ｂ  ｂ{_}/~/{_}
+  7,2 Ok/ｂ  ｂ{_}/~/{あ_}
+  9,2 Ok/ｂ  ｂ〓{_}/~/{１ｂ_}
+  9,2 Ok/ｂ  ｂ〓{_}/~/{１ｂ，_}
+== letters kept, more: b1 SP ESC , ?
+  1,2 Ok/{_}/~/{ｂ１，_}
+== phrases, space: ka SHIFT+SPACE SHIFT+SPACE ka SP ? RET ?
+  1,2 Ok/{_}/~/[〓____]{〓_}
+  3,2 Ok/〓{_}/~/[____]{〓_}
+== phrases, signs: 1,b SP ?
+  1,2 Ok/{_}/~/[１]{、ｂ_}
+== phrases, signs: SHIFT+SPACE (b SP ?
+  1,2 Ok/{_}/~/[___〓〓]
+== the rest: kabk1 SP F3 ? RET ?
+  1,2 Ok/{_}/~/[ｶbk1_]
+  5,2 Ok/ｶbk1{_}/~/{_}
+== the rest, back: kab1a LEFT F2 F3 RET ?
+  4,2 Ok/ｶb1{_}/~/{ａ_}
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON kuku RET ON ? BS ? BS ? BS ?
+  5,3 Ok/abcdefghijklmnopqrstuvwxyz12345/くく{_}//////////color auto  goto  list  run
+  3,3 Ok/abcdefghijklmnopqrstuvwxyz12345/く{_}//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345{_}/~/color auto  goto  list  run
+  31,2 Ok/abcdefghijklmnopqrstuvwxyz1234{_}/~/color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON LEFT LEFT ? DEL ? x ?
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/く//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345{_}/~/color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345x/{_}//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 く く z LEFT LEFT LEFT LEFT LEFT Y ? LEFT LEFT ? LEFT ?
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/Y{_}くz//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345{_}/Y くz//////////color auto  goto  list  run
+  31,2 Ok/abcdefghijklmnopqrstuvwxyz12345/Y くz//////////color auto  goto  list  run
+== keys on an empty line: F3 RET ? ON ?
+  1,3 Ok//{_}//////////{_}
+  1,3 Ok//{_}//////////color auto  goto  list  run
+== keys on an empty line: au LEFT ESC ON ?
+  1,2 Ok/{_}/~/color auto  goto  list  run
 == KEYOFF
   1,6 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:GOTO10/RUN/{_}
   1,6 Ok/NEW/Ok/10 A$=INPUT$(2):KEYOFF:GOTO10/RUN/{_}///////{き_}
@@ -51,6 +141,52 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x006\x00 \x008\x002\x00 \x00A\x000\x00 '
+== letters kept: b F3 ESC a ? ESC ON ON b F3 ESC , ? ESC ON ON kab F3 ESC a ?
+  1,2 Ok/{_}/~/{ば_}
+  1,2 Ok/{_}/~/{ｂ，_}
+  1,2 Ok/{_}/~/{かば_}
+== F2, F3: B F2 ? CTRL+n ? CTRL+n ?
+  1,2 Ok/{_}/~/[Ｂ_]
+  1,2 Ok/{_}/~/[Ｂ_]
+  1,2 Ok/{_}/~/[Ｂ_]
+== letters kept, more: kab SHIFT+SPACE b SP RET ESC ? BS ? BS ? a ?
+  3,2 Ok/〓{_}/~/{ｂ__ｂ_}
+  3,2 Ok/〓{_}/~/{ｂ___}
+  3,2 Ok/〓{_}/~/{ｂ_}
+  3,2 Ok/〓{_}/~/{ば_}
+== phrases, space: ka SHIFT+SPACE ka SP ? RET ?
+  1,2 Ok/{_}/~/[〓__]{〓_}
+  3,2 Ok/〓{_}/~/[__]{〓_}
+== phrases, space: 1 SHIFT+SPACE 2 SP ?
+  1,2 Ok/{_}/~/[１__]{２_}
+== phrases, signs: 1,1 SP ?
+  1,2 Ok/{_}/~/[１]{、１_}
+== phrases, signs: ka!b SP ?
+  1,2 Ok/{_}/~/[〓]{！ｂ_}
+== the rest: kabk1 SP CTRL+F5 ? RET ?
+  1,2 Ok/{_}/~/[か]{ｂｋ１_}
+  3,2 Ok/か{_}/~/[ｂｋ]{１_}
+== the rest, back: kab1a LEFT F2 SP RET ?
+  3,2 Ok/〓{_}/~/[ｂ]{１ａ_}
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT ? BS ? x ?
+  3,3 Ok/abcdefghijklmnopqrstuvwxyz12345/くzz//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345z/z//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345x/z//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT ? DEL ? x ?
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/くzz//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345z/z//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345x/z//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 く く z LEFT LEFT LEFT LEFT LEFT YZ ? LEFT LEFT ? DEL ? x ?
+  3,3 Ok/abcdefghijklmnopqrstuvwxyz12345/YZくz//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/YZくz//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/Zくz//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/xくz//////////color auto  goto  list  run
+== keys on an empty line: F3 LEFT ?
+  32,1 Ok                             {_}/~//{_}
+== keys on an empty line: au LEFT " ESC ? ON ? ON ?
+  1,2 Ok/{_}/~/{_}
+  1,2 Ok/{_}/~/color auto  goto  list  run
+  1,2 Ok/{_}/~/{_}
 == KEYON
   1,8 Ok/KEYOFF/Ok/NEW/Ok/10 A$=INPUT$(2):KEYON:GOTO10/RUN/{_}
   1,8 Ok/KEYOFF/Ok/NEW/Ok/10 A$=INPUT$(2):KEYON:GOTO10/RUN/{_}/////{_}
@@ -68,6 +204,52 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ}か
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{か_}
   printed '\x1bK\x008\x002\x00 \x00A\x000\x00 '
+== letters kept: b F3 LEFT WAIT a ? ESC ON ON b F3 LEFT WAIT , ? ESC ON ON kab F3 LEFT WAIT a ?
+  1,2 Ok/{_}/~/{ば_}
+  1,2 Ok/{_}/~/{ｂ，_}
+  1,2 Ok/{_}/~/{かば_}
+== F2, F3: kaB F2 ? CTRL+n ? CTRL+n ?
+  1,2 Ok/{_}/~/[カＢ_]
+  1,2 Ok/{_}/~/[カＢ_]
+  1,2 Ok/{_}/~/[カＢ_]
+== letters kept, more: kak LEFT b CTRL+F5 ? a ? ESC ON ON kak LEFT b SP CTRL+F5 ESC ? a ?
+  1,2 Ok/{_}/~/[かｂ]ｋ
+  7,2 Ok/かｂｋ{_}/~/{あ_}
+  7,2 Ok/かｂｋ{_}/~/{かｂ}ｋ
+  7,2 Ok/かｂｋ{_}/~/{かば}ｋ
+== phrases, space: ka SHIFT+SPACE b SP ?
+  1,2 Ok/{_}/~/[〓__]{ｂ_}
+== phrases, space: ka1 SHIFT+SPACE 2ka SP ?
+  1,2 Ok/{_}/~/[〓]{１__２か_}
+== phrases, signs: 1.b.1 SP ?
+  1,2 Ok/{_}/~/[１]{。ｂ．１_}
+== phrases, signs: ka!!b SP ?
+  1,2 Ok/{_}/~/[〓]{！！ｂ_}
+== the rest: kabk1 SP SHIFT+RIGHT ? RET ?
+  10,2 Ok/〓ｂｋ１ {_}/~/{_}
+  1,5 Ok/〓ｂｋ１/Syntax error/Ok/{_}////////{_}
+== the rest, back: kab1a LEFT SP ESC F2 RET ?
+  7,2 Ok/カｂ１{_}/~/{ａ_}
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON LEFT LEFT ? LEFT ? RIGHT ? RIGHT ?
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/く//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345{_}/く//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/く//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/く//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT ? BS ? x ?
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/くzz//////////color auto  goto  list  run
+  31,2 Ok/abcdefghijklmnopqrstuvwxyz1234く/zz//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz1234x{_}/zz//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 く az LEFT LEFT LEFT LEFT YZ ? LEFT LEFT ? DEL ? x ?
+  3,3 Ok/abcdefghijklmnopqrstuvwxyz12345/YZaz//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/YZaz//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/Zaz//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/xaz//////////color auto  goto  list  run
+== keys on an empty line: F4 ON ?
+  3,2 Ok/  {_}/~/{_}
+== keys on an empty line: au LEFT ESC ? SP ? ON ?
+  1,2 Ok/{_}/~/{_}
+  3,2 Ok/  {_}/~/{_}
+  3,2 Ok/  {_}/~/color auto  goto  list  run
 == KEYOFF line
   1,4 Ok/KEYOFF/Ok/{_}
   1,4 Ok/KEYOFF/Ok/{_}/////////{_}
@@ -84,6 +266,51 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x007\x00 \x008\x002\x00 \x00A\x000\x00 '
+== letters kept: b SP ESC a ? ESC ON ON b SP ESC , ?
+  1,2 Ok/{_}/~/{ば_}
+  1,2 Ok/{_}/~/{ｂ，_}
+== F2, F3: B F3 ? SHIFT+SPACE ? SHIFT+SPACE ?
+  1,2 Ok/{_}/~/[B_]
+  1,2 Ok/{_}/~/[B_]
+  1,2 Ok/{_}/~/[B_]
+== letters kept, more: kabk LEFT LEFT b CTRL+F5 ? a ?
+  1,2 Ok/{_}/~/[かｂ]ｂ{ｋ}
+  9,2 Ok/かｂｂｋ{_}/~/{あ_}
+== phrases, space: b SHIFT+SPACE ka SP ?
+  1,2 Ok/{_}/~/[ｂ__ｋａ_]
+== phrases, space: b SHIFT+SPACE SP ?
+  1,2 Ok/{_}/~/[ｂ___]
+== phrases, signs: b., SP ?
+  1,2 Ok/{_}/~/[ｂ．，_]
+== phrases, signs: ka(b) SP ?
+  1,2 Ok/{_}/~/[〓_]{〓〓__}
+== the rest: kabk1a LEFT SP F2 ? RET ?
+  1,2 Ok/{_}/~/[カ]{ｂｋ１}ａ
+  3,2 Ok/カ{_}/~/[ｂｋ]{１ａ_}
+== the rest, back: kab1a LEFT F2 ESC SP F2 RET ?
+  3,2 Ok/カ{_}/~/[ｂ]{１ａ_}
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON z LEFT LEFT ? BS ? BS ?
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/くz//////////color auto  goto  list  run
+  31,2 Ok/abcdefghijklmnopqrstuvwxyz1234く/z//////////color auto  goto  list  run
+  30,2 Ok/abcdefghijklmnopqrstuvwxyz123くz/~/color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON LEFT ? LEFT ? LEFT ? LEFT ? RIGHT ? RIGHT ? RIGHT ? RIGHT ?
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/く//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/く//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345{_}/く//////////color auto  goto  list  run
+  31,2 Ok/abcdefghijklmnopqrstuvwxyz12345/く//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345{_}/く//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/く//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/く//////////color auto  goto  list  run
+  3,3 Ok/abcdefghijklmnopqrstuvwxyz12345/く{_}//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 く az LEFT LEFT LEFT LEFT Y ? LEFT ? DEL ? x ?
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/Y{_}az//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/Y az//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/{_}az//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/xaz//////////color auto  goto  list  run
+== keys on an empty line: F3 a BS ON ?
+  3,2 Ok/  {_}/~/{_}
+== keys on an empty line: a ESC F2 ON ?
+  3,2 Ok/  {_}/~/{_}
 == KEYOFF scroll
   1,13 /~//{_}
   1,12 /~/{_}/{_}
@@ -103,6 +330,45 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== letters kept: kab SP F3 ? ESC ? a ?
+  1,2 Ok/{_}/~/[ｶb_]
+  1,2 Ok/{_}/~/{かｂ_}
+  1,2 Ok/{_}/~/{かば_}
+== F2, F3: kaB F3 ? SHIFT+SPACE ? SHIFT+SPACE ?
+  1,2 Ok/{_}/~/[ｶB_]
+  1,2 Ok/{_}/~/[ｶB_]
+  1,2 Ok/{_}/~/[ｶB_]
+== letters kept, more: b F1 F1 a ? ESC b F1 a ? F1 , ?
+  1,2 Ok/{_}/~/{ば_}
+  1,2 Ok/{_}/~/{ｂａ_}
+  1,2 Ok/{_}/~/{ｂａ、_}
+== phrases, space: b SHIFT+SPACE SHIFT+SPACE b SP ?
+  1,2 Ok/{_}/~/[ｂ____ｂ_]
+== phrases, space: ka. SHIFT+SPACE ka SP ? RET ?
+  1,2 Ok/{_}/~/[〓]{。__〓_}
+  3,2 Ok/〓{_}/~/[。__]{〓_}
+== phrases, signs: b(b) SP ?
+  1,2 Ok/{_}/~/[ｂ_〓〓__]
+== phrases, signs: !b SP ?
+  1,2 Ok/{_}/~/[！ｂ_]
+== the rest: kabk1a LEFT SP SHIFT+RIGHT RET ?
+  1,5 Ok/〓ｂｋ１ａ/Syntax error/Ok/{_}////////{_}
+== the rest, back: kab1a LEFT F2 SP F2 F5 ?
+  7,2 Ok/カｂ１{_}/~/[ａ_]
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz1234 ON kuku RET ON BS ? BS ?
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz1234く/{_}//////////color auto  goto  list  run
+  31,2 Ok/abcdefghijklmnopqrstuvwxyz1234{_}/~/color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON LEFT LEFT x ? y ?
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/x{_}//////////color auto  goto  list  run
+  3,3 Ok/abcdefghijklmnopqrstuvwxyz12345/xy{_}//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 k abc LEFT LEFT LEFT ? DEL ? x ?
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345k/abc//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345k/bc//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345k/xc//////////color auto  goto  list  run
+== keys on an empty line: SHIFT+F1 ON ?
+  25,2 Ok/ｃｏｌｏｒ  １５，４，７{_}/~/color auto  goto  list  run
+== keys on an empty line: a ESC F5 ON ?
+  1,2 Ok/{_}/~/color auto  goto  list  run
 == SCREEN0
   1,1 {_}/~//{_}
   1,1 {_}/~//{き_}
@@ -126,6 +392,48 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x00C\x00 \x008\x002\x00 \x00A\x000\x00 '
+== letters kept: kaB CTRL+F5 ? SHIFT+SPACE ? UP ?
+  1,2 Ok/{_}/~/[かＢ_]
+  1,2 Ok/{_}/~/[かＢ_]
+  1,2 Ok/{_}/~/[〓]{Ｂ_}
+== F2, F3: B F3 ? UP ? UP ?
+  1,2 Ok/{_}/~/[B_]
+  1,2 Ok/{_}/~/[Ｂ_]
+  1,2 Ok/{_}/~/[Ｂ_]
+== letters kept, more: kab F2 RET a ? ESC ESC ON ON kabk SP RET ? ESC ? a ?
+  5,2 Ok/カｂ{_}/~/{あ_}
+  7,2 Ok/カｂ〓{_}/~/[ｂｋ_]
+  7,2 Ok/カｂ〓{_}/~/{ｂｋ_}
+  7,2 Ok/カｂ〓{_}/~/{ｂｋａ_}
+== phrases, space: SHIFT+SPACE ka SP ?
+  1,2 Ok/{_}/~/[__]{〓_}
+== phrases, space: [b] SHIFT+SPACE [b] SP ?
+  1,2 Ok/{_}/~/[_〓〓____〓〓__]
+== phrases, signs: b/b SP ?
+  1,2 Ok/{_}/~/[ｂ／ｂ_]
+== phrases, signs: !ka SP ?
+  1,2 Ok/{_}/~/[！]{〓_}
+== the rest: kabk1 F2 SHIFT+LEFT ? RET ?
+  8,2 Ok/カｂｋ１/~/{_}
+  1,5 Ok/カｂｋ１/Syntax error/Ok/{_}////////{_}
+== the rest, back: kaa LEFT SP F2 RET ?
+  3,2 Ok/カ{_}/~/[あ_]
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON kuka RET ON LEFT LEFT LEFT LEFT LEFT ? DEL ? x ?
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345{_}/くか//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/か//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/x{_}//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON z LEFT LEFT LEFT LEFT ? x ? y ?
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345{_}/くz//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345x/くz//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345x/y{_}z//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 く く z LEFT LEFT LEFT LEFT LEFT Y LEFT LEFT X ?
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345X/Y くz//////////color auto  goto  list  run
+== keys on an empty line: a RET F3 ON ?
+  5,2 Ok/あ  {_}/~/{_}
+== the cursor on a wide sign: ku[ RET ON LEFT ? LEFT ? LEFT ?
+  4,2 Ok/く 〓/~/color auto  goto  list  run
+  3,2 Ok/く{_}〓/~/color auto  goto  list  run
+  2,2 Ok/く 〓/~/color auto  goto  list  run
 == CALLKANJI
   1,1 {_}/~//{_}
   1,1 {_}/~//{き_}
@@ -146,6 +454,43 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== F2, F3: B F2 ? SHIFT+SPACE ? SHIFT+SPACE ?
+  1,2 Ok/{_}/~/[Ｂ_]
+  1,2 Ok/{_}/~/[Ｂ_]
+  1,2 Ok/{_}/~/[Ｂ_]
+== F2, F3: kaB F3 ? UP ? UP ?
+  1,2 Ok/{_}/~/[ｶB_]
+  1,2 Ok/{_}/~/[〓]{Ｂ_}
+  1,2 Ok/{_}/~/[〓]{Ｂ_}
+== letters kept, more: kab SP RET ESC , ?
+  3,2 Ok/〓{_}/~/{ｂ，_}
+== phrases, space: SHIFT+SPACE SHIFT+SPACE b SP ?
+  1,2 Ok/{_}/~/[____ｂ_]
+== phrases, space: SHIFT+SPACE SHIFT+SPACE SP ?
+  1,2 Ok/{_}/~/[_____]
+== phrases, signs: b-b SP ?
+  1,2 Ok/{_}/~/[ｂ−ｂ_]
+== phrases, signs: b! F2 ESC DEL ! SP ?
+  1,2 Ok/{_}/~/[ｂ！！_]
+== the rest: kabk1 SP F2 F5 ?
+  9,2 Ok/カｂｋ１{_}/~/{_}
+== the rest, back: kaa LEFT SP F3 RET ?
+  2,2 Ok/ｶ{_}/~/{あ_}
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT LEFT LEFT ? DEL ? DEL ? DEL ?
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345{_}/くzz//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345z/z//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345z/~/color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345{_}/~/color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT LEFT CTRL+u ?
+  1,2 Ok/{_}/~/color auto  goto  list  run
+== keys on an empty line: F1 ON ?
+  3,2 Ok/  {_}/~/{_}
+== keys on an empty line: F3 ON ?
+  3,2 Ok/  {_}/~/{_}
+== the cursor on a wide sign: [ RET ON a LEFT ? LEFT ? LEFT ?
+  3,2 Ok/ 〓/~/color auto  goto  list  run
+  2,2 Ok/ 〓/~/color auto  goto  list  run
+  1,2 Ok/{_}〓/~/color auto  goto  list  run
 == CALLANK
   1,1 {_}/~//color auto  goto  list  run
   1,1 {_}/~//color auto  goto  list  run
@@ -166,6 +511,41 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   printed '\x1bK\x008\x009\x00 \x00B\x00B\x00 \x001\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== F2, F3: kaB F2 ? SHIFT+SPACE ? SHIFT+SPACE ?
+  1,2 Ok/{_}/~/[カＢ_]
+  1,2 Ok/{_}/~/[カＢ_]
+  1,2 Ok/{_}/~/[カＢ_]
+== F2, F3: B F3 ? SP ? SP ?
+  1,2 Ok/{_}/~/[B_]
+  1,2 Ok/{_}/~/[Ｂ_]
+  1,2 Ok/{_}/~/[Ｂ_]
+== letters kept, more: kab LEFT SP ? ESC ? a ?
+  1,2 Ok/{_}/~/[〓]ｂ
+  1,2 Ok/{_}/~/{か}ｂ
+  1,2 Ok/{_}/~/{かあ}ｂ
+== phrases, space: ka SHIFT+SPACE SP ?
+  1,2 Ok/{_}/~/[〓___]
+== phrases, space: SHIFT+SPACE ,ka SP ?
+  1,2 Ok/{_}/~/[__、]{〓_}
+== phrases, signs: bA SP ?
+  1,2 Ok/{_}/~/[〓_]
+== phrases, signs: 1+1 SP ?
+  1,2 Ok/{_}/~/[１]{＋１_}
+== the rest: kabk1a LEFT SP F2 F5 ?
+  9,2 Ok/カｂｋ１{_}/~/[ａ_]
+== the rest, back: kab1a LEFT F2 F2 RET ?
+  7,2 Ok/カｂ１{_}/~/{ａ_}
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345abcdefghijklmnopqrstuvwxyz12345y ON ku RET ON LEFT LEFT ? DEL ? x ?
+  1,4 Ok/abcdefghijklmnopqrstuvwxyz12345a/bcdefghijklmnopqrstuvwxyz12345y/く/////////color auto  goto  list  run
+  32,3 Ok/abcdefghijklmnopqrstuvwxyz12345a/bcdefghijklmnopqrstuvwxyz12345y{_}//////////color auto  goto  list  run
+  1,4 Ok/abcdefghijklmnopqrstuvwxyz12345a/bcdefghijklmnopqrstuvwxyz12345yx/{_}/////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT LEFT CTRL+e ? x ?
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/{_}//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/x{_}//////////color auto  goto  list  run
+== keys on an empty line: F1 F1 ON ?
+  3,2 Ok/  {_}/~/{_}
+== keys on an empty line: a ESC F3 ON ?
+  3,2 Ok/  {_}/~/{_}
 == error
   3,8 Ok/NEW/Ok/10 A$=INPUT$(2):ERROR5/RUN/Illegal function call in 10/Ok/き{_}/////{_}
 == INPUT
@@ -183,6 +563,45 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{あ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   printed '\x1bK\x008\x002\x00 \x00A\x000\x00 '
+== F2, F3: B F2 ? UP ? UP ?
+  1,2 Ok/{_}/~/[Ｂ_]
+  1,2 Ok/{_}/~/[Ｂ_]
+  1,2 Ok/{_}/~/[Ｂ_]
+== F2, F3: kaB F3 ? SP ? SP ?
+  1,2 Ok/{_}/~/[ｶB_]
+  1,2 Ok/{_}/~/[〓]{Ｂ_}
+  1,2 Ok/{_}/~/[〓]{Ｂ_}
+== letters kept, more: kabk LEFT F2 ? ESC ? a ?
+  1,2 Ok/{_}/~/[カｂ]ｋ
+  1,2 Ok/{_}/~/{かｂ}ｋ
+  1,2 Ok/{_}/~/{かｂあ}ｋ
+== phrases, space: b, b SP ?
+  1,2 Ok/{_}/~/[ｂ，ｂ_]
+== phrases, signs: b1 SP ?
+  1,2 Ok/{_}/~/[ｂ]{１_}
+== phrases, signs: Ab,Ab.Ab SP ?
+  1,2 Ok/{_}/~/[あ]{ｂ，Ａｂ．Ａｂ_}
+== phrases, signs: b+1 SHIFT+SPACE 1 SP ?
+  1,2 Ok/{_}/~/[ｂ＋]{１__１_}
+== the rest: kabk1 SP F2 UP ? RET ?
+  1,2 Ok/{_}/~/[〓]{ｂｋ１_}
+  3,2 Ok/〓{_}/~/[ｂｋ]{１_}
+== a kanji that went to the next row: LEFT ? e RET ? BS ?
+  32,1 Ok                             {_}/~//{_}
+  3,2 Ok/え{_}/~/{_}
+  32,1 Ok                             {_}/~//{_}
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON kuka RET ON LEFT LEFT ? BS ? x ?
+  3,3 Ok/abcdefghijklmnopqrstuvwxyz12345/くか//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/か//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/x{_}//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 く く z LEFT LEFT LEFT LEFT LEFT Y ? BS ? x ?
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/Y{_}くz//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/{_}くz//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/xくz//////////color auto  goto  list  run
+== keys on an empty line: F2 ON ?
+  3,2 Ok/  {_}/~/{_}
+== keys on an empty line: a ESC ON ?
+  1,2 Ok/{_}/~/color auto  goto  list  run
 == scroll
   1,12 Ok/~/{_}/color auto  goto  list  run
   5,12 Ok/~/かき{_}/{_}
@@ -204,6 +623,42 @@
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{かあ_}
   1,7 Ok/NEW/Ok/10 A$=INPUT$(1):LPRINTHEX$(ASC(A/$));" ";:GOTO10/RUN/{_}//////{_}
   printed '\x1bK\x008\x002\x00 \x00A\x009\x00 \x008\x002\x00 \x00A\x000\x00 '
+== F2, F3: kaB F2 ? UP ? UP ?
+  1,2 Ok/{_}/~/[カＢ_]
+  1,2 Ok/{_}/~/[〓]{Ｂ_}
+  1,2 Ok/{_}/~/[〓]{Ｂ_}
+== F2, F3: B F3 ? CTRL+n ? CTRL+n ?
+  1,2 Ok/{_}/~/[B_]
+  1,2 Ok/{_}/~/[B_]
+  1,2 Ok/{_}/~/[B_]
+== letters kept, more: bk F2 ESC BS a ?
+  1,2 Ok/{_}/~/{ば_}
+== phrases, space: b SHIFT+SPACE ,b SP ?
+  1,2 Ok/{_}/~/[ｂ__，ｂ_]
+== phrases, signs: b1b SP ?
+  1,2 Ok/{_}/~/[ｂ]{１ｂ_}
+== phrases, signs: b, SHIFT+SPACE b,ka SP ?
+  1,2 Ok/{_}/~/[ｂ，__ｂ，ｋａ_]
+== phrases, signs: 1!b SP ?
+  1,2 Ok/{_}/~/[１]{！ｂ_}
+== the rest: kabk1 SP F2 a ?
+  9,2 Ok/カｂｋ１{_}/~/{あ_}
+== a kanji that went to the next row: LEFT e RET ON ? BS ?
+  3,2 Ok/え{_}/~/color auto  goto  list  run
+  32,1 Ok                             {_}/~//color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 ON ku RET ON zz LEFT LEFT LEFT LEFT ? DEL ? x ?
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/くzz//////////color auto  goto  list  run
+  32,2 Ok/abcdefghijklmnopqrstuvwxyz12345z/z//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345x/z//////////color auto  goto  list  run
+== a kanji that went to the next row: ON abcdefghijklmnopqrstuvwxyz12345 く く z LEFT LEFT LEFT LEFT LEFT Y LEFT ? DEL ? DEL ? x ?
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/Y くz//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/{_}くz//////////color auto  goto  list  run
+  1,3 Ok/abcdefghijklmnopqrstuvwxyz12345/くz//////////color auto  goto  list  run
+  2,3 Ok/abcdefghijklmnopqrstuvwxyz12345/x{_}z//////////color auto  goto  list  run
+== keys on an empty line: CTRL+F5 ON ?
+  3,2 Ok/  {_}/~/{_}
+== keys on an empty line: a BS F3 ON ?
+  3,2 Ok/  {_}/~/{_}
 == row KANJI0 WIDTH32
   mode 3 lace 0 ground 4 lines 192-207: F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
   mode 3 lace 0 ground 4 lines 192-207: 1F 1F 1F 1F 1F 1F F . . . . . . . . . . . . . . . . . . . . . . . . .

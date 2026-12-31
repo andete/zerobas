@@ -364,9 +364,9 @@ class Dictionary:
         t = self.t
         if i == end:
             return
-        if not t[i]:                    # characters that are no kana: so many of one kind are a word: signs, digits, others
+        if not t[i]:                    # characters that are no kana: digits are a word, and so are letters and signs together
             kind, j = other(self.s[i]), i + 1
-            while j < end and not t[j] and other(self.s[j]) == kind:
+            while j < end and not t[j] and (other(self.s[j]) == NUMBER) == (kind == NUMBER):
                 j += 1
             yield j, kind, self.d[0x11 + 2 * kind] + (ONE if j - i == 1 else 0), self.s[i:j]
             return

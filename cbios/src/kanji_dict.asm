@@ -670,7 +670,7 @@ class_flags:    db      0,GOES_ON + PLAIN,GOES_ON + PLAIN,GOES_ON + PLAIN
                 db      GOES_ON + SUFFIX + COUNT,GOES_ON + COUNT + NUMBER,PREFIX,GOES_ON + SUFFIX
                 db      0,0,VERB,VERB,0,0
 
-; Characters that are no kana: so many of one kind are a word. Signs, digits, others.
+; Characters that are no kana: digits are a word, and so are letters and signs together. With a sign first, digits, others.
 other_words:    db      27 * 8,1,$FF
                 db      23 * 8,1,$FF
                 db      16 * 8,1,$FF
@@ -690,8 +690,9 @@ other1:         inc     b
                 or      a
                 jr      nz,other2
                 call    other_kind
-                cp      e
-                jr      z,other1
+                xor     e
+                rra                     ; carry: one is a digit and the other is not
+                jr      nc,other1
 other2:         ld      (ix+W_J),b
                 ld      a,e
                 add     a,a
@@ -2731,20 +2732,22 @@ key_f:          call    key_take
                 ld      a,(ix+T_MODE)
                 or      a
                 jr      nz,accept_words
-typed_accept:   ld      a,(ix+T_CURSOR)
-                cp      (ix+T_N)
-                jr      z,accept_all
-                ld      a,GIVEN_TYPED
-                jr      accepted
+typed_accept:   call    typed_front
+                ld      b,GIVEN_TYPED
+                jr      accept_part
 accept_words:   ld      a,(ix+W_N)
-                cp      (ix+T_N)
+                ld      b,GIVEN_WORDS
+accept_part:    cp      (ix+T_N)
                 jr      z,accept_all
-                ld      a,GIVEN_WORDS
+                ld      a,b
                 jr      accepted
+; A = so many are in front of the cursor. They are one piece: when it is accepted the rest is typed text again.
+typed_front:    ld      a,(ix+T_CURSOR)
+                ld      (ix+W_NOW),0
+                ret
 key_f1:         ld      a,(ix+T_LATIN)
                 xor     128
                 ld      (ix+T_LATIN),a
-                ld      (ix+T_RUN),0
                 jp      nothing
 key_ctrl_f5:    ld      c,SHOW_HIRAGANA
                 jr      key_f21
@@ -2754,13 +2757,12 @@ key_f21:        ld      a,(ix+T_MODE)
                 jr      nz,key_f4       ; only the first phrase
                 jr      key_f5
 key_f3:         ld      c,SHOW_HALF
-key_f5:         ld      a,(ix+T_CURSOR)
+key_f5:         call    typed_front
                 or      a
                 jp      z,nothing
                 ld      (ix+W_N),a
                 ld      (ix+W_FIRST),a
 key_f4:         ld      (ix+T_MODE),c
-                ld      (ix+T_RUN),0
                 jp      draw_words
 
 key_space:      ld      a,(ix+T_N)
@@ -2773,7 +2775,6 @@ key_space:      ld      a,(ix+T_N)
 to_words:       ld      a,(ix+T_CURSOR)
                 or      a
                 jp      z,nothing
-                ld      (ix+T_RUN),0
 again:          call    convert_front
                 ld      a,1
 words_now:      ld      (ix+W_NOW),a
@@ -2787,8 +2788,10 @@ key_space1:     call    key_take        ; nothing is typed: a wide space, accept
 ; CTRL+N: a wide space, in a conversion the candidate before
 key_n:          call    key_take
                 ld      a,(ix+T_MODE)
-                or      a
-                jr      nz,words_previous1
+                dec     a
+                jr      z,words_previous2
+                inc     a
+                jr      nz,typed_full   ; shown as kana: nothing
                 call    typed_room
                 ld      e,' '
                 call    type_sign
@@ -2798,7 +2801,7 @@ typed_room:     ld      a,(ix+T_N)
                 cp      T_MAX
                 ret     c
                 pop     hl
-                jp      nothing
+typed_full:     jp      nothing
 
 words_typed:    call    key_take
                 ld      (ix+T_MODE),SHOW_TYPED
@@ -2818,10 +2821,10 @@ words_accept:   call    key_take
 words_accept1:  ld      (ix+T_GIVEN),a
                 jp      accepted1
 words_previous: call    key_take
-words_previous1:
                 ld      a,(ix+T_MODE)
                 dec     a
                 jr      nz,again
+words_previous2:
                 ld      a,(ix+W_NOW)
                 dec     a
                 jr      nz,words_now
@@ -3026,7 +3029,6 @@ typed_forget:   call    call_forget
 given:          push    af
                 call    given_learn
                 pop     af
-                ld      c,a
                 ld      (ix+T_GIVEN),0
                 cp      GIVEN_ALL
                 jr      z,given_all
@@ -3040,25 +3042,26 @@ given:          push    af
 given1:         ld      a,(ix+T_CURSOR) ; so many are left in front of the cursor
                 sub     b
                 push    af
-                push    bc
                 ld      a,b
                 ld      (ix+T_CURSOR),a
                 or      a
                 call    nz,delete_before
-                pop     bc
                 pop     af
-                jr      nz,given2
-                ld      a,(ix+T_N)      ; none: then all are
-given2:         ld      (ix+T_CURSOR),a
-                ld      a,c
-                cp      GIVEN_TYPED
-                jr      z,given_typed
-                call    convert_front
-                ld      (ix+W_NOW),1
+                ld      c,(ix+T_N)      ; the cursor goes to the end
+                ld      (ix+T_CURSOR),c
+                cp      c
+                jr      z,given2
                 xor     a
+given2:         cp      (ix+T_RUN)
+                jr      nc,given3
+                ld      (ix+T_RUN),a    ; the letters that are left
+given3:         ld      a,(ix+W_NOW)
+                or      a
+                jr      nz,given4
+                ld      (ix+T_MODE),a   ; SHOW_TYPED
                 ret
-given_typed:    ld      (ix+T_MODE),SHOW_TYPED
-                ld      (ix+T_RUN),0
+given4:         call    convert_front
+                ld      (ix+W_NOW),1
                 xor     a
                 ret
 given_all:      call    call_forget
@@ -4423,7 +4426,7 @@ syllables:
 EXTBIO:         equ     $FFCA           ; the extended BIOS, and the two hooks behind it
 HOKVLD:         equ     $FB20           ; bit 0: they can be called
 EXPTBL:         equ     $FCC1
-SLTWRK:         equ     $FD09           ; 8 bytes for each slot: here the hook as it was, and a RET
+SLTWRK:         equ     $FD09           ; 8 bytes for each slot: here the hook as it was, or zeros when nobody had it
 WRSLT:          equ     $0014
 DEVICE:         equ     16              ; kanji dictionaries
 ABILITIES:      equ     $F0             ; 0 bits: the terminal calls, the dictionary calls, adding words
@@ -4450,13 +4453,15 @@ init2:          call    own_slot
                 call    own_work
                 ex      de,hl
                 ld      hl,EXTBIO
-                ld      bc,5
                 di
+                ld      a,(hl)
+                cp      $C9
+                jr      z,init3         ; nobody is there: nothing to keep
+                push    hl
+                ld      bc,5
                 ldir
-                ld      a,$C9
-                ld      (de),a
-                pop     bc
-                ld      hl,EXTBIO
+                pop     hl
+init3:          pop     bc
                 ld      (hl),$F7        ; RST $30: a call to the slot and address behind it
                 inc     hl
                 ld      (hl),b
@@ -4475,16 +4480,12 @@ extbio:         push    hl              ; (becomes the address of that one)
                 push    bc
                 push    de
                 ld      a,d
-                cp      DEVICE
+                xor     DEVICE
+                or      e
                 jr      nz,extbio2
-                ld      a,e
-                or      a
-                jr      nz,extbio2
-                ld      d,h
-                ld      e,l
+                push    hl
                 call    own_slot
-                ld      h,d
-                ld      l,e
+                pop     hl
                 ld      c,a
                 ld      e,ABILITIES
                 call    extbio_put
@@ -4497,7 +4498,11 @@ extbio:         push    hl              ; (becomes the address of that one)
 extbio2:        push    hl
                 call    own_slot
                 call    own_work
-                ex      de,hl
+                ld      a,(hl)
+                or      a
+                jr      nz,extbio3
+                ld      hl,extbio_ret   ; there was none
+extbio3:        ex      de,hl
                 ld      hl,8
                 add     hl,sp
                 ld      (hl),e
@@ -4507,7 +4512,7 @@ extbio2:        push    hl
                 pop     de
                 pop     bc
                 pop     af
-                ret
+extbio_ret:     ret
 extbio_put:     ld      a,b
                 push    bc
                 call    WRSLT
@@ -4528,7 +4533,6 @@ own_slot:       push    bc
                 ld      a,(hl)
                 and     $80
                 or      c
-                jr      z,own_slot1
                 jp      p,own_slot1
                 ld      c,a
                 ld      a,l             ; SLTTBL, four further

@@ -198,7 +198,7 @@ ABC
 ## Differences from the reference
 
 - **Typing: the words are others.** Ours come from a free word list, Pubdic+, so another kanji can be first, and a sentence can be cut into other phrases. The keys, the letters-to-kana table and the screen are the same
-  ([66 situations](../../evidence/kanjiline_probe.out), [every key](../../evidence/kanjikeys_probe.out), [the ones that differ](../../evidence/kanjikeys_ours.out)).
+  ([217 situations](../../evidence/kanjiline_probe.out), [every key](../../evidence/kanjikeys_probe.out), [the ones that differ](../../evidence/kanjikeys_ours.out)).
 - **Typing: some keys together with SHIFT and CTRL, or SHIFT and GRAPH**, do something else, such as SHIFT+CTRL+SPACE. CTRL+@ stops the input line of a real machine for good; ours accepts the text.
 - **Typing without a dictionary**: the FS-A1FX lets you choose a kanji for a single kana. zerobas hands the kana to the program.
 - **The kanji screen: codes that are no character** stay empty. The font ROMs of the real machines have pictures of their maker at some of them.
