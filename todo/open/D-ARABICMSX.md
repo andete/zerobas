@@ -12,11 +12,13 @@
       - `CHR$(1)` with a second code puts the codes 1 to 31 on the screen on the AX170 and AX370, as on a European MSX. The signs themselves were not looked at.
       Clean-room trap: these machines send Arabic letters to the printer as pictures. Never show raw printer data of an original; the probe names only its kind. The same holds for `CALL HCOPY`, `CHCOPY` and `SPAINT`.
       A cartridge for these machines calls `$4010`, `$4013` and `$4016` (one value in, one out) in the slot at `$F91F`, another one `$4019`, `$401C` and `$401F` too. Ordinary originals stop at the first of these calls.
-        Nothing published about these entries was found, so they were not tried.
+        Nothing published about these entries was found. Joost allowed calling them on an original, registers only (2026-12-31): one value in, and only the registers looked at after the return.
+        Measured that way: `$4010` tells how a code joins, `$4016` gives a code's shape, `$4019` goes back. `$4013` is not clear, and `$401C` and `$401F` give 0 in A.
+        Not used here: in trial runs the bytes that `$401C` and `$401F` send to the printer were counted, and the screen after `$401F` was looked at. That is more than the registers, so it needs Joost's yes first.
       Size: about that of the kanji text screen, by guess: a ROM of 16 KB, 150 to 200 letter shapes to draw ourselves, an editor that works in two directions. The steps are on the page.
       The choices for Joost:
       - Go on with it, and up to which step? Proposed: steps 1 and 2, for MSX1 and MSX2, without the built-in programs.
       - The slot: proposed 0-1, as on six of the nine machines. That makes slot 0 an expanded slot on our MSX1 and MSX2.
       - The memory for its state: proposed the published flags at `$FACC` and `$FCAD` first; anything else as its own question.
-      - The entries `$4010` to `$401F`: may they be called on an original, with one value in and only the registers after the return looked at? Without that, step 4 cannot be done.
+      - The entries `$401C` and `$401F`: may we also look at whether, and how many, bytes they send to the printer (never the bytes themselves)? The registers do not show what they do.
       - The sources: may the Sakhr manual, the Yamaha service manual, Al Alamiah's books and ECMA-114 go into [allowed-sources.md](../../docs/allowed-sources.md)?

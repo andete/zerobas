@@ -9,7 +9,9 @@ The statements are those of the Sakhr AX-170 User Manual (1987), pages 40-42. A 
 
 CLEAN-ROOM: BASIC programs of our own go in; the text comes out, as codes from the screen's name table and as what BASIC prints. The shapes of
 the letters are never read, and never shown: the printer gets them as pictures, so its data is reported only by its kind. HCOPY, CHCOPY and SPAINT
-are left out for the same reason. No PEEK outside the published work area.
+are left out for the same reason. No PEEK of the machine's memory outside the published work area.
+The entries $4010 to $401F of the Arabic ROM are published nowhere. Joost allowed calling them: one value in, in A, and only the registers looked at after the
+return. The other registers point at a buffer of our own, which is not looked at. An answer that is no code we know is counted, not shown.
 """
 import os
 import re
@@ -76,6 +78,38 @@ def text(machine, program, limit=60, before=""):
     return [x for x in (x.replace("\x1b5", "").replace("\0", "").strip() for x in a.printer) if x.strip(".")]
 
 
+# our own code at $D000: IYh = the slot at $D0F3, IX = the entry at $D0F0, A = the value at $D0F2, HL and DE = $D100, BC = 0; CALSLT; HL, DE, BC and AF go to $D0E0
+CALLER = bytes.fromhex("FD2AF2D0 DD2AF0D0 2100D1 1100D1 010000 3AF2D0 CD1C00 22E0D0 ED53E2D0 ED43E4D0 F5 E1 22E6D0 FB C9")
+# only codes with a published meaning: ASCII, the digits (the Sakhr manual), the letters and vowel signs (ECMA-114)
+LETTERS = [0x20, 0x41, *range(0xB0, 0xBA), *range(0xC1, 0xDB), *range(0xE0, 0xF3)]
+
+
+def call(machine, entry, values):
+    """A after the return, for each value in A"""
+    data = [f"{x:02X}" for x in [*CALLER, *values]]
+    program = ["10 CLEAR 300,&HCFFF:DEFINT B-Z:DIM R(100)", f'20 FOR I=0 TO {len(CALLER) - 1}:READ B$:POKE &HD000+I,VAL("&H"+B$):NEXT',
+               f"30 POKE &HD0F0,&H{entry & 255:02X}:POKE &HD0F1,&H{entry >> 8:02X}:POKE &HD0F3,PEEK(&HF91F):DEFUSR=&HD000",
+               f'40 FOR N=0 TO {len(values) - 1}:READ B$:POKE &HD0F2,VAL("&H"+B$):X=USR(0):R(N)=PEEK(&HD0E7):NEXT',
+               f'50 FOR N=0 TO {len(values) - 1}:LPRINT "A=";RIGHT$("0"+HEX$(R(N)),2):NEXT:CALL MENU',
+               *(f"{900 + i} DATA {','.join(data[i:i + 40])}" for i in range(0, len(data), 40))]
+    got = [int(x[2:], 16) for x in text(machine, program) if re.fullmatch("A=[0-9A-F]{2}", x)]
+    return got if len(got) == len(values) else None
+
+
+def entries(machine):
+    joins, unknown, shapes = (call(machine, e, LETTERS) for e in (0x4010, 0x4013, 0x4016))
+    if not (joins and unknown and shapes):
+        return ["no answer"]
+    out = [f"$4010 gives {k} for " + " ".join(f"{v:02X}" for v, a in zip(LETTERS, joins) if a == k) for k in sorted(set(joins))]
+    out.append("$4013 gives " + ("the value plus 1" if all(a == v + 1 for v, a in zip(LETTERS, unknown)) else f"{len(set(unknown))} different answers to {len(LETTERS)} values"))
+    out.append("$4016 gives " + " ".join(f"{v:02X}:{a:02X}" for v, a in zip(LETTERS, shapes)))
+    back = call(machine, 0x4019, shapes) or []
+    wrong = [f"{v:02X}" for v, a in zip(LETTERS, back) if a != v]
+    out.append(f"$4019 gives the letter back for {len(back) - len(wrong)} of {len(back)} answers of $4016" + (", not for " + " ".join(wrong) if wrong else ""))
+    few = [0x41, 0xC8, 0xE5]
+    return out + [f"${e:04X} gives " + ("no answer" if not a else f"{a[0]:02X} for every value" if len(set(a)) == 1 else f"{len(set(a))} different answers") for e in (0x401C, 0x401F) for a in [call(machine, e, few)]]
+
+
 def printer(machine):
     """How a letter goes to the printer: only the kind."""
     program = 'LPRINT "abc";CHR$(229);"abc"'
@@ -92,7 +126,8 @@ def main():
     provenance.stamp(machines)
     parts = [("cells, and the free memory with one drive", lambda m: text(m, CELLS)), ("statements", lambda m: text(m, statements())), ("the word on the screen: column=code", lambda m: text(m, LAYOUT)),
              ("letters", lambda m: text(m, JOIN, 170)), ("keys, Arabic mode", typed(False)),
-             ("keys, Arabic mode, SHIFT", typed(True)), ("LPRINT of a letter", printer)]
+             ("keys, Arabic mode, SHIFT", typed(True)), ("LPRINT of a letter", printer),
+             ("entries of the Arabic ROM: A in, A out", entries)]
     print("Drives: the machine's own, or a Sony HBD-F1. The AX370 ran with another version of its disk ROM than openMSX's machine file names.")
     with ThreadPoolExecutor(3) as pool:
         for title, part in parts:

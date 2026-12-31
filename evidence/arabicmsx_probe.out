@@ -1,5 +1,5 @@
 # command: python3 evidence/arabicmsx_probe.py
-# describe: cbios-handover-3-42-g53b25a6e0-dirty
+# describe: cbios-handover-3-43-gdb3820199-dirty
 # machines: Al_Alamiah_AX170+Sony_HBD-F1,Bawareth_Perfect_MSX1+Sony_HBD-F1,Al_Alamiah_AX370
 # roms: basic-reloc.rom=10892410 cbios_logo_msx1.rom=b5a81b4f disk.rom=4088eaac zerobas-main-eu.rom=b4a4955d
 Drives: the machine's own, or a Sony HBD-F1. The AX370 ran with another version of its disk ROM than openMSX's machine file names.
@@ -135,3 +135,21 @@ Drives: the machine's own, or a Sony HBD-F1. The AX370 ran with another version 
   a picture: ESC S 0008 and 8 bytes
 == LPRINT of a letter: Bawareth_Perfect_MSX1+Sony_HBD-F1
   a code: ESC 4, 79, ESC 5
+== entries of the Arabic ROM: A in, A out: Al_Alamiah_AX170+Sony_HBD-F1 Al_Alamiah_AX370
+  $4010 gives 0 for C6 C8 CA CB CC CD CE D3 D4 D5 D6 D7 D8 D9 DA E0 E1 E2 E3 E4 E5 E6 E7 EA EB EC ED EE EF F0 F1 F2
+  $4010 gives 1 for C2 C3 C4 C5 C7 C9 CF D0 D1 D2 E8 E9
+  $4010 gives 2 for 20 41 B0 B1 B2 B3 B4 B5 B6 B7 B8 B9 C1
+  $4013 gives 28 different answers to 57 values
+  $4016 gives 20:20 41:41 B0:90 B1:91 B2:92 B3:93 B4:94 B5:95 B6:96 B7:97 B8:98 B9:99 C1:F0 C2:D7 C3:D9 C4:DF C5:E0 C6:A1 C7:E2 C8:A3 C9:E4 CA:A5 CB:A7 CC:A9 CD:AB CE:AD CF:E5 D0:E6 D1:E7 D2:E8 D3:AF D4:B1 D5:B3 D6:B5 D7:B7 D8:B8 D9:B9 DA:C2 E0:F1 E1:C6 E2:C8 E3:CA E4:CC E5:CE E6:D0 E7:D2 E8:E9 E9:EA EA:D4 EB:F2 EC:F3 ED:F4 EE:F5 EF:F7 F0:F9 F1:FB F2:FD
+  $4019 gives the letter back for 57 of 57 answers of $4016
+  $401C gives 00 for every value
+  $401F gives 00 for every value
+== entries of the Arabic ROM: A in, A out: Bawareth_Perfect_MSX1+Sony_HBD-F1
+  $4010 gives 0 for C6 C8 CA CB CC CD CE D3 D4 D5 D6 D7 D8 D9 DA E0 E1 E2 E3 E4 E5 E6 E7 E9 EA EE EF F0 F1 F2
+  $4010 gives 1 for C2 C3 C4 C5 C7 C9 CF D0 D1 D2 E8
+  $4010 gives 2 for 20 41 B0 B1 B2 B3 B4 B5 B6 B7 B8 B9 C1 EB EC ED
+  $4013 gives the value plus 1
+  $4016 gives 20:20 41:41 B0:90 B1:91 B2:92 B3:93 B4:94 B5:95 B6:96 B7:97 B8:98 B9:99 C1:F0 C2:D7 C3:D9 C4:DF C5:E0 C6:A1 C7:E2 C8:A3 C9:E4 CA:A5 CB:A7 CC:A9 CD:AB CE:AD CF:E5 D0:E6 D1:E7 D2:E8 D3:AF D4:B1 D5:B3 D6:B5 D7:B7 D8:B8 D9:B9 DA:C2 E0:F1 E1:C6 E2:C8 E3:CA E4:CC E5:CE E6:D0 E7:D2 E8:E9 E9:D4 EA:D4 EB:F2 EC:F3 ED:F4 EE:F5 EF:F7 F0:F9 F1:FB F2:FD
+  $4019 gives the letter back for 56 of 57 answers of $4016, not for E9
+  $401C gives 00 for every value
+  $401F gives 00 for every value

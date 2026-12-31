@@ -44,6 +44,17 @@ The AX230 was only tried briefly.
   the Bawareth differs only in the dead key.
 - **The statements** in the table below work on all three machines, except the three that print or paint a picture, which were not tried.
 - **The printer.** `LPRINT` of an Arabic letter sends a small picture on the AX170 and AX370, and a code between `ESC 4` and `ESC 5` on the Bawareth.
+- **Entries for programs.** The Arabic ROM has six entries that two cartridges call, in the slot that `CGPNT` names, with a value in A. All six come back. The meanings are our reading of the answers:
+
+  | Entry | A after the return |
+  |---|---|
+  | `$4010` | how a code joins: 0 on both sides, 1 only to the letter before it, 2 not at all |
+  | `$4013` | not clear: the value plus 1 on the Bawareth, something else on the AX170 and AX370 |
+  | `$4016` | from the code in a string to the code of one of its shapes on the screen |
+  | `$4019` | the way back, from that shape to the code in a string |
+  | `$401C`, `$401F` | 0 for each value tried; what else they do is not known |
+
+  The AX170 and AX370 give the same answers in A. The Bawareth differs in `$4013`, for `$E9`, and for three vowel signs in `$4010`.
 - **Differences.** The two Al Alamiah machines agree in all of this but the slot and 17 bytes of free memory. The Bawareth joins two letters differently (`$C6`, `$E9`), has one other
   code in the lower halves of `ARB2`, and also knows `CALL ARB3`.
 
@@ -80,7 +91,7 @@ The published lists of character sets and keyboards in the ID bytes (`$002B`, `$
 
 ## Not found out
 
-- **Entries at `$4010` to `$401F` in the Arabic ROM.** Two cartridges call six of them, each with one value in and one out. No published description was found, and they were not tried.
+- **The entries `$4013`, `$401C` and `$401F` of the Arabic ROM.** No published description of any of the six was found, and the value in A does not show what these three are for.
 - What the ID bytes of these machines are: they are in the ROM, which we do not read.
 - Which memory the Arabic ROM uses besides the published flags.
 - Whether other versions of the Arabic ROM behave as those of the AX170 (1.01) and the AX370 (2.03).
@@ -106,6 +117,6 @@ The work is about that of the [kanji text screen](kanji.md) (a guess): smaller l
 1. **The base:** the ROM with the letters, joining, `PRINT` in both directions and the statements for text. Most BASIC programs then run.
 2. **Typing:** the CODE key, `INPUT` and the line editor with its cursor shapes.
 3. **The rest:** `GPRINT`, the printer, the statements for strings.
-4. **The cartridges:** the entries at `$4010` to `$401F`, once it is clear how to learn what they do.
+4. **The cartridges:** the entries at `$4010` to `$401F`. Three are clear enough to build; the other three are not.
 
 The built-in programs (calendar, drawing, editors) are not part of it. `CALL MENU` then has nothing to show.
