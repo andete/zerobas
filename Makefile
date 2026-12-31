@@ -2737,6 +2737,7 @@ basicrows-acceptance: machines
 # --- answers-acceptance: whole BASIC programs whose printed answers have to be the six originals'.
 answers-acceptance: machines
 	python3 -u probes/basic/answers.py --check
+	python3 -u probes/basic/answers.py --dos2
 
 # --- random-acceptance: BASIC programs made with random numbers; each answer has to be one of an original of the same generation.
 random-acceptance: machines $(ZEROBAS_DOS_DSK)

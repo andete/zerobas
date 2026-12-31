@@ -1,0 +1,36 @@
+LFILES missing 53  30
+LFILES bad drive 62  40
+LFILES bad name 56  50
+LFILES empty 56  60
+LFILES cas 62  70
+LFILES number 13  80
+DSKF closed 62  90
+DSKF neg 5  100
+DSKF 256 5  110
+DSKF open 62  130
+HELLO
+KILL open 64  150
+NAME open 64  160
+NAME missing 53  170
+COPY missing 53  180
+COPY drive 62  190
+LFILES open 53  200
+OPEN twice in 54  210
+OPEN again app 54  230
+missing in 53  240
+missing app 53  250
+file 2 52  260
+file 0 52  270
+LOF closed 59  280
+GET closed 59  290
+EOF closed 59  300
+FIELD closed 59  310
+bad mode 53  320
+bad mode 59  320
+PRINT to in 52  330
+INPUT from out 52  340
+past end 55  350
+LEN 0 5  360
+LEN 257 5  370
+MERGE missing 53  380
+end

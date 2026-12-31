@@ -1,0 +1,58 @@
+GET-.1 error 5
+GET-.1 LOC 1
+GET-.5 error 5
+GET-.5 LOC 1
+GET-.9999999 error 5
+GET-.9999999 LOC 1
+GET-1 error 5
+GET-1 LOC 1
+GET-1.000001 error 5
+GET-1.000001 LOC 1
+GET-1.5 error 5
+GET-1.5 LOC 1
+GET-2 error 5
+GET-2 LOC 1
+GET-255.5 error 5
+GET-255.5 LOC 1
+GET-256.5 error 5
+GET-256.5 LOC 1
+GET-32766.5 error 5
+GET-32766.5 LOC 1
+GET-32767 error 5
+GET-32767 LOC 1
+GET-32767.5 error 5
+GET-32767.5 LOC 1
+GET-32768 error 5
+GET-32768 LOC 1
+GET-32768.5 error 5
+GET-32768.5 LOC 1
+GET .9999999 LOC 1
+GET 1.00000001 LOC 1
+GET 65535.5 error 5
+GET 65535.5 LOC 1
+GET-1E-20 error 5
+GET-1E-20 LOC 1
+GET 1E-20 error 5
+GET 1E-20 LOC 1
+GET-2.5 error 5
+GET-2.5 LOC 1
+PUT-.1 error 5
+PUT-.1 LOC 1
+PUT-.5 error 5
+PUT-.5 LOC 1
+PUT-.9999999 error 5
+PUT-.9999999 LOC 1
+single-1 error 5
+single-1 LOC 1
+single-1 error 5
+single-1 LOC 1
+single-1.5 error 5
+single-1.5 LOC 1
+single-2 error 5
+single-2 LOC 1
+ 3
+ 4
+ 2
+A error 2
+NAME error 64
+end

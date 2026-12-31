@@ -6,6 +6,7 @@
 
     python3 probes/basic/answers.py --check [NAME...]      ours against the record
     python3 probes/basic/answers.py --record NAME...       run the originals and write probes/basic/answers/NAME.out
+    python3 probes/basic/answers.py --dos2 [--record] [NAME...]    the same with the MSX-DOS 2 kernel: its own answers are in answers/dos2, where it has others
 
 A program is probes/basic/answers/NAME.bas and prints with LPRINT. It is recorded only when all six originals print the same.
 NAME ending in .jp: what only the Japanese machines do, with the three Japanese originals and our three. Ending in .msx2: MSX2 and up; in .msx2p: MSX2+ and turbo R; in .tr: the turbo R alone."""
@@ -28,6 +29,38 @@ MSX2 = [["Philips_NMS_8250", "Sony_HB-F700P", "Panasonic_FS-A1WSX", "Panasonic_F
 MSX2P = [["Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"], ["zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]]
 
 
+DOS2 = ["Philips_NMS_8250+msxdos2", "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk"]
+NOT_DOS2 = ["leaks4.msx2", "width4180.msx2", "calls", "for_single"]        # too long for the original, a question that waits for a key, and no line to print
+# ours still answers otherwise: todo/open/D-DOS2ANSWERS.md
+LEFT_DOS2 = ["farrecord", "file_fractions", "file_position", "fileblock", "filebuf", "filesedges", "kanjifcb", "kanjitable", "killtext", "lfilesrow", "open_length",
+             "record_fraction", "renamedevice"]
+
+
+def dos2(record, names):
+    names = names or [n for n in sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DIR, "*.bas"))) if n not in NOT_DOS2 and not re.search(r"\.(jp|tr|msx2p)$", n)]
+    bad, one = 0, len(names) == 1
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
+        for name, got in zip(names, ex.map(lambda n: run(n, DOS2[:1] if record else DOS2[1:]), names)):
+            got, usual, own = next(iter(got.values())), os.path.join(DIR, name + ".out"), os.path.join(DIR, "dos2", name + ".out")
+            if record:
+                if "NO ANSWER" in got or not got.strip():
+                    print(f"{name}: no answer, not recorded: {got[:200]!r}")
+                    bad += 1
+                elif got != open(usual).read():
+                    open(own, "w").write(got)
+                    print(f"{name}: recorded, not as without the kernel")
+                continue
+            want = open(own if os.path.exists(own) else usual).read()
+            if (got != want) != (name in LEFT_DOS2) or got != want and one:
+                bad += 1
+                print(f"{name}:" + (" now as the original, take it out of LEFT_DOS2" if got == want else ""))
+                for i, (w, g) in enumerate(zip(want.split("\n") + [""] * 999, got.split("\n") + [""] * 999), 1):
+                    if w != g and i < 999:
+                        print(f"  line {i}: {g!r}, the original {w!r}")
+    print(f"{len(names) - bad} of {len(names)} programs {'recorded or as before' if record else 'as with kernel 2.20'}")
+    return 1 if bad else 0
+
+
 def machines_for(name, record):
     if name.endswith(".jp"):
         return JAPAN[0] if record else JAPAN[1]
@@ -48,6 +81,8 @@ def run(name, machines):
 
 
 def main(argv):
+    if argv[:1] == ["--dos2"]:
+        return dos2("--record" in argv, [a for a in argv[1:] if not a.startswith("--")])
     record = argv[:1] == ["--record"]
     names = argv[1:] or sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DIR, "*.bas")))
     bad = 0
