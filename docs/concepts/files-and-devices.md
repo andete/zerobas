@@ -84,7 +84,8 @@ adds an end-of-file byte, Ctrl-Z (`CHR$(26)`). `FOR APPEND` looks for the first 
 file and writes over it, so text appended to a closed file reads back as one stream. `LINE
 INPUT #` reads a line, `INPUT #` reads items as `INPUT` does, `INPUT$(n,#f)`
 reads n raw bytes. A read stops at the first Ctrl-Z, even if more bytes
-follow it; reading past it is `Input past end` (55).
+follow it; reading past it is `Input past end` (55). `INPUT #` and `LINE INPUT #` drop zero bytes, but one
+in front of the end still counts as an item: an empty string, or 0.
 
 **Random** channels (`OPEN "f" AS #n LEN=r`) hold fixed records of 1 to 256
 bytes. `FIELD` names pieces of the channel's record buffer, `LSET` and `RSET`

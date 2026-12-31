@@ -7,7 +7,8 @@
 
 ; --- file_item: an item of INPUT # or LINE INPUT # into BUF, a 0 behind it, whatever the device -----------------
 ; in: C = 0 a line, `,` a string, ` ` a number: what ends the item besides a CR (and the LF behind it).
-; A zero byte is no data. Item 255 bytes long: the rest is the next item. The file at its end and not one byte read: Input past end.
+; A zero byte is no data, but a file that ends behind one still gives an item, an empty one. Item 255 bytes long: the rest is the next
+; item. The file at its end and nothing read but blanks: Input past end.
 ; A string and a number: leading blanks are shed, and an LF anywhere; behind the first LF nothing is shed any more. A `"` as a string's
 ; first byte opens a quoted one, inside which every byte is data, CR and LF too, until the closing `"`; after it come the blanks and ONE
 ; comma, or ONE CR with its LF. Any other byte (`"AB"CD`) belongs to the next item. A number ends at a blank too, then what may follow
@@ -20,9 +21,6 @@ file_item:
                 call    fit_first
                 ld      (hl),0
                 ret     nc
-                ld      a,l
-                cp      low BUF
-                ret     nz
                 jp      gp_past_eof
 fit_first:
                 inc     c
@@ -59,6 +57,7 @@ flf_behind:
                 inc     c
                 dec     c
                 jr      z,fit_data
+fit_more:
                 call    ni_take
                 jr      nc,fit_got
                 jr      fit_ok
@@ -79,7 +78,7 @@ fit_got:
                 jr      z,fit_tail
 fit_data:
                 call    fit_put
-                jr      nz,fit_body
+                jr      nz,fit_more
                 ret
 fit_put:                                    ; A into the item; Z, CF clear: it is full
                 or      a
