@@ -899,6 +899,10 @@ CONOUT_EMIT_IN_HOLE: equ conout_emit_e_would_start_in_or_below_the_FDC_register_
 ; TABTEST files' observable output + the published _CONOUT contract; no stock bytes decoded.
 ;   in: E=char ; out: A = the UPDATED $F237 column (NOT the char -- the TAB loop tests
 ;   A & 7; conout_body's normal path reloads the char via `ld a,e`); BC/DE/HL/IX/IY preserved.
+conout_echo:                                ; with Ctrl-P's printer echo on, the char goes to the printer first: a TAB as its spaces
+                ld      a, (PRN_ECHO)
+                dec     a                   ; only when exactly 1: under BASIC the cell keeps the RAM fill $FF
+                call    z, lstout_body      ; keeps BC/DE/HL
 conout_emit_e:
                 call    bios_in             ; no interrupt while the BIOS is half-mapped (E kept)
                 ld      a, e                ; the character arrives in E ($5454 CONOUT contract)
@@ -906,13 +910,11 @@ conout_emit_e:
                 jp      ce_col              ; the column rule (ce_col) and this routine's exit: A := the
                                             ; updated column. A JP, not a call: no deeper on the stack than
                                             ; before -- a `call` here (2 B more) broke calculus.dsk's boot loader
-; fcb_ixn / fcb_drv -- fcb_ix (disk/kernel-errtext.asm) for the calls that take a name: a drive that does not exist gives A = $FF.
+; fcb_ixn, and fcb_drv in disk/kernel-console.asm -- fcb_ix (disk/kernel-errtext.asm) for the calls that take a name: a drive that does not exist gives A = $FF.
 fcb_ixn:
                 push    de
                 pop     ix
-fcb_drv:
-                call    drv_ff
-                jp      fcb_go
+                jp      fcb_drv
 ; const_take -- const_body's: the waiting key out of the BIOS buffer (CHGET) into the hold; A = $FF.
 const_take:
                 call    $009F

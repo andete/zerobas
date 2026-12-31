@@ -13,7 +13,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Out** | nothing |
 | **Changed** | F. A holds what went to the printer last |
 | **Kept** | the other registers |
-| **Uses** | `LPTPOS` (`$F415`): the column of the print head; `NTMSXP` (`$F417`): 0 for an MSX printer |
+| **Uses** | `LPTPOS` (`$F415`): the column of the print head; `NTMSXP` (`$F417`): 0 for an MSX printer; `RAWPRT` (`$F418`): not 0 sends every byte as it is |
 
 - A TAB becomes spaces up to the next column that is a multiple of 8.
 - Code 13 sets the column back to 0.
@@ -22,6 +22,8 @@ SPDX-License-Identifier: BSD-2-Clause
   an MSX printer leaves that cell alone ([measured](../../probes/basic/answers/printerheader.bas)).
 - On a Japanese machine another printer gets katakana for hiragana: `$86`-`$9F` go out as `$A6`-`$BF` and `$E0`-`$FF` as `$C0`-`$DF`. `$80`-`$85` go out as a space
   ([measured](../../probes/basic/answers/printer_kana.jp.out)).
+
+- With `$F418` set a byte goes out unchanged, a TAB too, whatever `$F417` says. The column stays where it is; only code 13 sets it back to 0 ([measured](../../probes/basic/answers/rawprt.bas)).
 
 [LPTOUT](LPTOUT.md) sends a byte without all this.
 

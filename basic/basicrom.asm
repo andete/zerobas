@@ -17,100 +17,234 @@
 ; Clean-room: the header layout is the published cartridge format; the rest is
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
-; ---------------------------------------------------------------------------------------
-; --- set_errflg: A = an ERR code -> call H.ERRO, then ERR := the code -------
-; The VG-8020 calls the published error hook H.ERRO ($FFB1) once on every error --
-; trapped or not, from ERROR or BASIC itself -- before ERR is stored, with E = the code,
-; and takes the code back from E (a hook doing `ld e,5` turns ERROR 7 into Illegal
-; function call). Every site that records an error calls this instead of storing
-; ERRFLG directly. The editor rejects that print a fixed message (line too large,
-; line-buffer overflow, CONT at the prompt) keep that message even if a hook rewrites E.
-; Out: A = the (possibly rewritten) code. Clobbers DE.
-; Evidence: evidence/catalias_design.md, evidence/herro_probe.py@75c35e018, evidence/strspace_run5.out.
-set_errflg:
-                ld      e,a
-                call    H_ERRO              ; RET unless something hooked it
+; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
+; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
+ext_fn:
+                push    af
                 ld      a,e
-                ; A Device I/O error (19) waits for Ctrl-STOP to be released: the tape BIOS
-                ; returns at the press with the key down, and the run loop polls the key's
-                ; level, so an ON ERROR handler entered with it down would break at its first
-                ; statement, where the VG-8020 runs it. Done here, which every raise
-                ; passes. F is preserved.
-                ; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/caswbrk_hold_tap.out.
-                push    af
-                cp      19
-                call    z,brk_release
+                call    ms_blk
+                call    blk_ext
+                jr      c,exf_go
                 pop     af
-                ld      (ERRFLG),a
                 ret
+exf_go:
+                pop     af
+                pop     af                  ; the caller
+                ld      (DAC+2),de
+                call    set_factyp2
+                ld      a,18
+                sub     c                   ; 14, 12, 10
+                call    ext_call
+                jp      usr_value           ; the value in DAC, by VALTYP
 
-; inp_prompt -- the optional prompt literal and its `;`. Out: HL behind them.
-; The separator is checked BEFORE the prompt is shown: a `,` after the literal is a Syntax error, with nothing
-; printed first.
-; Evidence: evidence/inputcomma_measure.out.
-inp_prompt:
-                dec     hl
-                rst     $10
-                cp      '"'
-                ret     nz
-                call    str_eval_lit
-                dec     hl
-                rst     $10
-                rst     $08
-                db      ';'                 ; an unterminated literal has none either
+; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
+ni_take:
                 push    hl
-                call    print_strval
+                push    bc
+                call    arl_getbyte
+                pop     bc
                 pop     hl
                 ret
 
-; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
-; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
-; vector; the DEF<type> verbs have their own tokens ($AB..$AE) and dispatch to
-; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
-; continues the line.
-ex_def:
-                cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
-                jp      z,ex_deffn
-                rst     $08                 ; DEF USR -> machine-code vector
-                db      USR_TOKEN
-                call    usr_index           ; A = vector index 0..9 (HL advanced)
-                push    af
-                dec     hl
-                rst     $10
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_addr           ; POKE's address reader: Overflow outside
-                                            ; -32768..65535, raised before the store
-                pop     af                  ; A = index
-                push    hl                  ; guard cursor across the store
-                call    usr_setslot         ; USRTAB[index] = DE
-                pop     hl
-                ret                         ; continue the line
-
-                include "basic/numwrite.asm"
-; ms_posint -- MS-BASIC's $4756, the number at HL as 0..32767: DE = it, HL past it. A disk ROM's OPEN ,LEN= calls it.
-; Negative: Illegal function call.
-ms_posint:
-                call    eval_int16_checked
-de_posint:                                  ; DE negative: Illegal function call
-                bit     7,d
+; --- str_copy: HL = a string, DE = where -> its bytes copied, DE behind them.
+; str_copy_n: only its first C bytes, C not 0.
+str_copy:
+                ld      a,(hl)
+                or      a
                 ret     z
-                jp      err_illegal
-; comma_byte: a comma first. A call of it takes no more of the stack than one of eval_byte_arg: FRE(0) in the argument counts it.
-comma_byte:
+                ld      c,a
+str_copy_n:
+                ld      b,0
+                call    pu_deref_body
+                ldir
+                ret
+
+ex_print_using:
+                inc     hl                      ; past USING
+                call    req_operand
+                call    str_eval
                 rst     $08
-                db      ','
-                jp      eval_byte_arg
+                db      ';'
+                push    hl
+                ld      hl,(STRPTR)
+                ex      (sp),hl                 ; [the format]
+                xor     a
+                push    af                      ; [the format][state]
+pu_again:
+                push    hl                      ; [the format][state][cursor]
+                ld      b,0
+pu_resume:                                      ; B = what is left of the format, 0 for all of it
+                ld      hl,4
+                add     hl,sp
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ld      a,b
+                or      a
+                ld      a,(hl)                  ; its length
+                jr      nz,pu_from
+                ld      b,a
+pu_from:
+                sub     b
+                call    pu_deref_body
+                add     a,l
+                ld      l,a
+                jr      nc,pu_scan
+                inc     h
+pu_scan:
+                ld      a,b
+                or      a
+                jp      z,pu_end
+                push    hl
+                push    bc
+; A number's field? D = num_fmt's format, E and C = its columns and places, B = what is left.
+                ld      de,$8000
+                ld      c,e
+                ld      a,(hl)
+                cp      '+'
+                jr      nz,pu_first
+                ld      de,$8801
+                call    pu_next
+pu_first:
+                cp      '#'
+                jr      z,pu_digits
+                cp      '.'
+                jr      nz,pu_twice
+                call    pu_next                 ; .#
+                cp      '#'
+                jr      nz,pu_nonumber
+                inc     c
+                jr      pu_places
+pu_twice:                                       ; ** $$ **$
+                cp      '*'
+                jr      z,pu_star
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                inc     e
+                jr      pu_dollar
+pu_star:
+                call    pu_next
+                cp      '*'
+                jr      nz,pu_nonumber
+                set     5,d
+                inc     e
+                inc     e
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_columns
+pu_dollar:
+                set     4,d
+                jr      pu_digits
+pu_comma:
+                set     6,d
+pu_digits:
+                inc     e
+                call    pu_next
+pu_columns:
+                cp      '#'
+                jr      z,pu_digits
+                cp      ','
+                jr      z,pu_comma
+                cp      '.'
+                jr      nz,pu_carets
+pu_places:
+                inc     c
+                call    pu_next
+                cp      '#'
+                jr      z,pu_places
+pu_carets:                                      ; ^^^^
+                push    hl
+                push    bc
+                ld      c,4
+pu_caretlp:
+                cp      '^'
+                jr      nz,pu_nocarets
+                call    pu_next
+                dec     c
+                jr      nz,pu_caretlp
+                ex      (sp),hl
+                ld      c,l                     ; the places again
+                pop     hl
+                pop     af
+                inc     d
+                jr      pu_sign
+pu_nocarets:
+                pop     bc
+                pop     hl
+pu_sign:                                        ; a sign behind, if there is none in front
+                bit     3,d
+                jr      nz,pu_width
+                call    pu_char
+                cp      '-'
+                jr      z,pu_behind
+                cp      '+'
+                jr      nz,pu_width
+                set     3,d
+pu_behind:
+                set     2,d
+                dec     b
+                jr      pu_width
+pu_nonumber:
+                pop     bc
+                pop     hl
+                push    hl
+                push    bc
+                ld      a,(hl)
+                ld      de,1                    ; D = 0: a string, E = its columns
+                cp      '!'
+                jr      z,pu_string
+                dec     e                       ; 0: as long as it is
+                cp      PU_WHOLE
+                jr      z,pu_string
+                cp      PU_FIELD
+                jr      nz,pu_literal
+pu_blanks:
+                inc     e
+                call    pu_next
+                cp      ' '
+                jr      z,pu_blanks
+                inc     e
+                cp      PU_FIELD
+                jr      z,pu_string
+pu_literal:
+                pop     bc
+                pop     hl
+                ld      a,(hl)
+                rst     $18
+                inc     hl
+                dec     b
+                jp      pu_scan
+pu_string:
+                dec     b
+pu_width:
+                jp      pu_field
+
+fpw_half:                                   ; y := y / 2, CF = its lowest bit
+                ld      hl,MATH_N+1
+                srl     (hl)
+                dec     hl
+                rr      (hl)
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    41
+MCL_PART        defl    12
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    4
-                include "basic/circle.asm"
+MCL_PART        defl    31
+                include "basic/mcl.asm"
+MCL_PART        defl    44
+                include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    11
-                include "basic/circle.asm"
-MCL_PART        defl    24
+MCL_PART        defl    37
                 include "basic/mcl.asm"
+MCL_PART        defl    39
+                include "basic/mcl.asm"
+MCL_PART        defl    1
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    9
+                include "basic/circle.asm"
     ENDIF

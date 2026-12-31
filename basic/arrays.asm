@@ -124,48 +124,37 @@ arr_at:                                     ; the same for the character at HL
                 ret     z
                 cp      '['
                 ret
-; Evidence: evidence/uplus_probe.py@75c35e018.
-ev_f_neg:
-                inc     hl
-                call    ev_pw               ; DE = operand (`^` binds tighter
-                                            ; than unary minus: -2^2=-4 and
-                                            ; 2^-3^2=2^-(3^2) fall out)
-                push    hl
-                ld      bc,fn_back
-                push    bc                  ; HL comes back there
-                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
-                                            ; the int16 operand $8000, which is its
-                                            ; own negation: 0-(-32768) = +32768 is
-                                            ; out of range
-                push    af                  ; carry P/V across the FACTYP read --
-                                            ; `cp 2` overwrites it with parity
-                ex      de,hl
-                rst     $28
-                jp      z,err_type
-                jp      p,evfn_flt
-                pop     af
-                ret     po                  ; int, no overflow -> DE is the answer
-                jp      sng_32768           ; int $8000: the true value is +32768,
-                                            ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
+; math_const: HL := the address of number A; 0..2 are the passing doubles. Clobbers DE.
+math_const:
+                ld      l,a
+                ld      h,0
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl
+                ld      de,MATH_T
+                cp      M_X+1
+                jr      c,mc_add
+                ld      de,MATH_K - 8*(M_X+1)
+mc_add:
+                add     hl,de
+                ret
 
-; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. go_stmt sets the stack.
-inp_redo:
-                ld      hl,msg_redo
-                call    print_string        ; "?Redo from start"
-                ld      hl,(SAVTXT)
-                jp      go_stmt
+; tap_ins -- B bytes (0 = 256) from the tape to HL. HL is behind them.
+tap_ins:
+                call    tap_in
+                ld      (hl),a
+                inc     hl
+                djnz    tap_ins
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    4
+MCL_PART        defl    30
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    44
+MCL_PART        defl    52
+                include "basic/mcl.asm"
+MCL_PART        defl    36
                 include "basic/mcl.asm"
     ENDIF
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------

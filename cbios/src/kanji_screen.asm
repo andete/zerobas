@@ -63,9 +63,12 @@ KB_ARG:         equ     KB_CMD + 13
 KB_OP:          equ     KB_CMD + 14
 KB_CUR:         equ     KB_CMD + 15     ; DX to CLR of the cursor
 KB_COLOURS:     equ     KB_CUR + 9      ; the colours in KB_TABLE
+KB_HALF:        equ     36              ; the printer: the first byte of a kanji, waiting for the second
+KB_KANJI:       equ     37              ; bit 0: it has had ESC K
+KB_PLAIN:       equ     38              ; not 0: these bytes are for the printer as they are
 KB_TABLE:       equ     64              ; on a multiple of 32, as the work area is, but not at $xxE0: what the VDP gets for four dots
 KB_HOOKS:       equ     KB_TABLE + 32   ; the hooks as they were
-KT_HOOKS:       equ     7
+KT_HOOKS:       equ     8
 KB_DOTS:        equ     KB_HOOKS + 5 * KT_HOOKS ; a letter's or a kanji's 16 lines
 KB_LINE:        equ     KB_DOTS + 32    ; a row of text
 KB_CODE:        equ     KB_LINE + 82    ; kt_stubs
@@ -82,11 +85,12 @@ B_CLS:          equ     $00C3
 B_CHGMOD:       equ     $005F
 B_CHGET:        equ     $009F
 B_BEEP:         equ     $00C0
+B_LPTOUT:       equ     $00A5
 B_KEY_TICK:     equ     $0D1F           ; main.asm's key_tick_early, no published entry
 
 ;--------------------------------
-; CALL KANJI, KANJI0 to KANJI3. As CALL MUSIC does (fmbasic.asm), it has a CLEAR done first: that takes the work area off
-; HIMEM, and the statement comes back from BUF.
+; CALL KANJI, KANJI0 to KANJI3. The first one has a CLEAR done first, as CALL MUSIC does (fmbasic.asm): that takes the work area off
+; HIMEM, and the statement comes back from BUF. Every later one only changes the mode, as on the originals.
 kt_kanji0:
                 ld      c,$2C
                 jr      kt_kanji
@@ -107,6 +111,19 @@ kt_kanji:
                 jr      z,kt_kanji_go
 kt_kanji_new:
                 call    kt_end
+                push    hl
+                call    kt_slot
+                ld      de,KS_BLOCK + 1
+                add     hl,de
+                ld      a,(hl)
+                or      a
+                jr      z,kt_kanji_first
+                call    kt_set          ; it has its RAM
+                pop     hl
+                or      a
+                ret
+kt_kanji_first:
+                pop     hl
                 push    bc
                 push    hl
                 ld      hl,kt_again
@@ -127,13 +144,7 @@ kt_kanji_new:
                 or      a
                 sbc     hl,de
                 ld      (K_BUF + kt_again_room - kt_again),hl
-                call    kt_slot
-                ld      de,KS_BLOCK + 1
-                add     hl,de
-                ld      a,(hl)
-                or      a
                 ld      hl,(HIMEM)
-                jr      nz,kt_kanji_top ; it has its RAM
                 ld      de,-KB_SIZE
                 add     hl,de
                 ld      a,l
@@ -143,7 +154,6 @@ kt_kanji_new:
                 sub     $20
 kt_kanji_place:
                 ld      l,a
-kt_kanji_top:
                 ld      (K_BUF + kt_again_top - kt_again),hl
                 ld      hl,K_BUF
                 ld      ix,K_NEWSTT
@@ -176,10 +186,7 @@ kt_kanji_go:
                 call    kt_slot
                 ld      de,KS_BLOCK + 1
                 add     hl,de
-                ld      a,(hl)
-                or      a
-                jr      nz,kt_go_set
-                ld      de,(HIMEM)      ; the first time: the work area
+                ld      de,(HIMEM)      ; the work area
                 ld      (hl),d
                 dec     hl
                 ld      (hl),e
@@ -189,8 +196,11 @@ kt_kanji_go:
                 ld      (RESV_TOP),de   ; MSX-DOS stays below it
 kt_go_block:
                 call    kt_block
+                xor     a
+                ld      (ix + KB_HALF),a
+                ld      (ix + KB_KANJI),a
+                ld      (ix + KB_PLAIN),a
                 call    kt_hook_once
-kt_go_set:
                 pop     bc
                 call    kt_set
                 ld      hl,(K_BUF + kt_again_text - kt_again)
@@ -252,6 +262,16 @@ kt_off:
                 ld      (hl),0
                 call    kt_block
                 call    kt_unhook
+                ; A line of kanji on the printer ends: CR, ESC H. LPTPOS and KB_KANJI stay as they are, as on the originals.
+                bit     0,(ix + KB_KANJI)
+                jr      z,kt_off_keys
+                ld      a,13
+                call    B_LPTOUT
+                ld      a,$1B
+                call    B_LPTOUT
+                ld      a,'H'
+                call    B_LPTOUT
+kt_off_keys:
                 xor     a
                 call    kt_typed_switch
                 ld      a,24
@@ -565,6 +585,7 @@ kt_hooks:
                 dw      H_QINL, kt_stub_qinl - kt_stubs + KB_CODE
                 dw      H_INLI, kt_stub_inli - kt_stubs + KB_CODE
                 dw      H_PINL, kt_stub_pinl - kt_stubs + KB_CODE
+                dw      H_LPTO, kt_stub_lpto - kt_stubs + KB_CODE
 
 ; In SCREEN 2 and up they do nothing. Else the BIOS routine is left: its return address and what CHPUT has on the stack go.
 ; $F7 is RST $30, a call to another slot; the slot is filled in.
@@ -661,6 +682,17 @@ kt_stub_pinl:
                 pop     iy
                 pop     ix
                 ret
+kt_stub_lpto:
+                push    ix
+                push    iy
+                db      $F7,0
+                dw      kt_lpto
+                pop     iy
+                pop     ix
+                ret     z               ; LPTOUT sends it
+                inc     sp
+                inc     sp
+                ret                     ; it has been sent, or, with the carry, CTRL+STOP
 kt_stubs_end:
 
 ; These two are set once, and stay.
@@ -779,7 +811,7 @@ kt_hook_slot:                           ; the slot behind its RST $30
                 djnz    kt_hook_lp
                 ret
 
-; The hooks as they were.
+; The hooks as they were. Keeps IX.
 kt_unhook:
                 ld      de,KB_HOOKS
                 call    kt_place
@@ -809,6 +841,107 @@ kt_unhook_lp:
 
 ;--------------------------------
 ; What the hooks call
+; LPTOUT, the byte in A: the text goes to a kanji printer, two bytes for each character. ESC K comes before the first of them, ESC H
+; before the CR. A kanji's first byte waits for the second, and whatever comes then is taken for that. Control codes go as they are.
+; With RAWPRT set everything does. Out: Z when LPTOUT is to send the byte itself, else NZ, and the carry when CTRL+STOP ended it. Keeps A,
+; BC, DE and HL.
+; Evidence: evidence/kanjiprint_probe.out.
+kt_lpto:
+                push    hl
+                push    de
+                push    bc
+                ld      c,a
+                call    kt_block
+                ld      a,(RAWPRT)
+                or      (ix + KB_PLAIN)
+                jr      nz,kt_lpto_plain
+                ld      a,(ix + KB_HALF)
+                or      a
+                jr      nz,kt_lpto_kanji
+                ld      a,c
+                cp      ' '
+                jr      c,kt_lpto_control
+                ld      l,a
+                ld      h,0
+                cp      $81
+                jr      c,kt_lpto_send
+                cp      $FD
+                jr      nc,kt_lpto_send
+                cp      $E0
+                jr      nc,kt_lpto_half
+                cp      $A0
+                jr      nc,kt_lpto_send
+kt_lpto_half:
+                ld      (ix + KB_HALF),a
+                or      a               ; NZ, no carry
+                jr      kt_lpto_end
+kt_lpto_control:
+                cp      13
+                jr      nz,kt_lpto_plain
+                bit     0,(ix + KB_KANJI)
+                jr      z,kt_lpto_plain
+                ld      (ix + KB_KANJI),0
+                ld      hl,$1B * 256 + 'H'
+                call    kt_lpto_two
+                jr      c,kt_lpto_stop
+kt_lpto_plain:
+                cp      a               ; Z, no carry
+kt_lpto_end:
+                ld      a,c
+                pop     bc
+                pop     de
+                pop     hl
+                ret
+kt_lpto_kanji:                          ; Shift-JIS A, C to JIS, any C
+                ld      (ix + KB_HALF),0
+                cp      $A0
+                jr      c,kt_lpto_low
+                sub     $40
+kt_lpto_low:
+                sub     $81
+                add     a,a
+                add     a,$21
+                ld      h,a
+                ld      a,c
+                cp      $9F
+                jr      c,kt_lpto_first
+                inc     h
+                sub     $7E
+                jr      kt_lpto_second
+kt_lpto_first:
+                cp      $80
+                jr      c,kt_lpto_gap
+                dec     a               ; $7F is no second byte
+kt_lpto_gap:
+                sub     $1F
+kt_lpto_second:
+                ld      l,a
+kt_lpto_send:
+                bit     0,(ix + KB_KANJI)
+                jr      nz,kt_lpto_code
+                push    hl
+                ld      hl,$1B * 256 + 'K'
+                call    kt_lpto_two
+                pop     hl
+                jr      c,kt_lpto_stop
+                ld      (ix + KB_KANJI),1
+kt_lpto_code:
+                call    kt_lpto_two
+kt_lpto_stop:                           ; the carry as it is, and NZ
+                ld      a,1
+                inc     a
+                jr      kt_lpto_end
+
+; H and L to the printer as they are. Carry: CTRL+STOP. Changes A.
+kt_lpto_two:
+                ld      (ix + KB_PLAIN),1
+                ld      a,h
+                call    B_LPTOUT
+                ld      a,l
+                call    nc,B_LPTOUT
+                ld      (ix + KB_PLAIN),0
+                ret
+
 ; The scan of the keys put something in the key buffer, from DE on; C and B are rows 6 and 7 of the scan before. Hiragana
 ; become full-width ones, two bytes in Shift-JIS; a graphic character goes. The text of a function key stays as it is.
 kt_typed:
@@ -1215,6 +1348,7 @@ kt_clear_rows:
                 ld      a,(CNSDFG)
                 or      a
                 call    nz,kt_draw_keys
+                call    kt_op_wait      ; the next letter goes into the text
                 pop     bc
                 pop     de
                 pop     hl

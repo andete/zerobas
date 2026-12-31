@@ -14,6 +14,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | **Changed** | F |
 | **Kept** | all registers |
 
+In the [kanji mode](../concepts/kanji.md) of an MSX2+ or turbo R the text goes out in the code of a kanji printer, through the hook `H.LPTO`, unless `$F418` is not 0
+([measured](../../evidence/kanjiprint_probe.out)).
+
 It waits until the printer is ready. With no printer that is for ever, or until CTRL+STOP; [LPTSTT](LPTSTT.md) tells beforehand.
 
 ## Differences from the reference
@@ -38,7 +41,7 @@ xlpt3's reading is a few bytes -- the not-ready answer and the CTRL+STOP abort, 
   end the wait on either machine: evidence/upframes_rerun.out.)
 - Entry F crossed with the byte's bit 0 (an even byte always entered with F $00, an odd one
   with $FF), so "the carry cleared" is not separated from a rule that mixes the entry carry with A.
-- The hook H.LPTO; interrupts on; the alternate registers and SP; the time it takes.
+- Interrupts on; the alternate registers and SP; the time it takes.
 - The CF-3300 (a Japanese MSX1, not a reference row for this region).
 
 ## Related pages

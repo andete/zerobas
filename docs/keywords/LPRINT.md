@@ -88,6 +88,7 @@ runs `PRINT`'s own item loop. The bytes go out through `bios_outdlp` in
 [basic/biosfnk.asm](../../basic/biosfnk.asm), the BIOS's `OUTDLP`, which also
 keeps the head column for `LPOS` and prints a TAB (`CHR$(9)`) as spaces up to
 the next multiple of 8.
+In the kanji mode the text goes out in the code of a kanji printer: [Japanese text](../concepts/kanji.md).
 `LPRINT USING` goes to `ex_print_using` in
 [basic/printusing.asm](../../basic/printusing.asm).
 

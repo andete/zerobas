@@ -1,0 +1,8 @@
+first 0
+later 5 xy 7
+loop 1
+loop 2
+back
+trap 77
+after CLEAR 6
+abcEND

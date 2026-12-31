@@ -277,7 +277,7 @@ conout_tab:
                 push    de                  ; preserve caller DE (loop clobbers E with $20)
 conout_tab_loop:
                 ld      e, $20              ; a space
-                call    conout_emit_e       ; CHPUT ' ' + col++ ; returns A = the new column
+                call    conout_echo         ; CHPUT ' ' + col++ ; returns A = the new column
                 and     $07                 ; stop at an 8-column boundary
                 jr      nz, conout_tab_loop
                 pop     de                  ; restore caller DE
@@ -320,16 +320,17 @@ conout_body:
                 push    af                  ; preserve caller AF/flags before any check
 conout_not_dispatch:
                 call    con_chk             ; the waiting key looked at
-                ld      a, (PRN_ECHO)       ; Ctrl-P's printer echo: the char to the
-                dec     a                   ; printer too. Only when exactly 1: under BASIC the cell keeps
-                call    z, lstout_body      ; the RAM fill $FF. lstout_body keeps BC/DE/HL.
                 ld      a, e                ; char arrives in E ($5454 CONOUT contract)
                 cp      $09                 ; TAB? -> expand to the next 8-column stop
                 jr      z, conout_tab
-                call    conout_emit_e       ; CHPUT the char + $F237 column bookkeeping
+                call    conout_echo         ; CHPUT the char + $F237 column bookkeeping
                 pop     af                  ; restore caller AF/flags (pushed at entry)
                 ld      a, e                ; return A := E (the emitted char, §5.1)
                 ret
+; fcb_ixn's second half (disk/runtime.asm).
+fcb_drv:
+                call    drv_ff
+                jp      fcb_go
 ; msr_have -- A = B, Z when it is 0: a tail of disk/kernel-chanrand.asm's record read.
 msr_have:
                 ld      a,b

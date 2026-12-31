@@ -3438,6 +3438,11 @@ dosclock-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/dosclock_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 	python3 -u evidence/clockset_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 
+# --- kanjiprint-acceptance: what a printer gets in the kanji mode, from BASIC, LPTOUT and MSX-DOS, as from the four Panasonics --------
+.PHONY: kanjiprint-acceptance
+kanjiprint-acceptance: machines $(ZEROBAS_DOS_DSK)
+	python3 -u evidence/kanjiprint_probe.py --check zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+
 # --- dosmem-acceptance: memory reserved under BASIC (CALL KANJI, CALL MUSIC, a program's) stays whole in MSX-DOS --------------------
 .PHONY: dosmem-acceptance
 dosmem-acceptance: machines $(ZEROBAS_DOS_DSK)

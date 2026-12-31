@@ -47,7 +47,7 @@ Before each character, CONOUT looks at the keyboard, as CP/M's console output do
 |---|---|
 | Ctrl-C, or CTRL+STOP | as at [BUFIN](BUFIN.md): under MSX-DOS the break handler prints `^C` and ends the program; from BASIC the program ends at `Ok` |
 | Ctrl-S | output pauses until the next key; that key is gone too, and the look is made again. Ctrl-C as that key stops the program, Ctrl-P and Ctrl-N work as below |
-| Ctrl-P | from here on the output also goes to the printer; the key is gone |
+| Ctrl-P | from here on the output also goes to the printer, a TAB as its spaces; the key is gone |
 | Ctrl-N | output to the screen only; the key is gone |
 | STOP alone | nothing: output does not pause |
 | any other key | is held for the program's next input call |

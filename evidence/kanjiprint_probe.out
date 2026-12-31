@@ -1,0 +1,236 @@
+# command: python3 evidence/kanjiprint_probe.py --record
+# Panasonic_FS-A1WX, Panasonic_FS-A1WSX, Panasonic_FS-A1GT, Panasonic_FS-A1FX
+text and codes: LPRINT"AB";
+    1b 4b 00 41 00 42
+text and codes: LPRINT"A";"B"
+    00 41 00 42 1b 48 0d 0a
+text and codes: LPRINT"A";:LPRINT"B";
+    1b 4b 00 41 00 42
+text and codes: LPRINT CHR$(136);CHR$(159);
+    30 21
+text and codes: LPRINT CHR$(136);
+    
+text and codes: LPRINT CHR$(159);
+    30 21
+text and codes: LPRINT CHR$(136);"!";
+    2f 02
+text and codes: LPRINT CHR$(136):LPRINT CHR$(159)
+    2f ee 0a 5d ee 0a
+text and codes: LPRINT CHR$(&HB1);CHR$(&HDF);CHR$(&HA0);CHR$(&HFD);CHR$(&HFF);CHR$(&H80);"x";
+    00 b1 00 df 00 a0 00 fd 00 ff 00 80 00 78
+text and codes: LPRINT CHR$(&HF0);"A";CHR$(&HEB);CHR$(&H40);
+    7f 22 75 21
+text and codes: LPRINT CHR$(&H81);CHR$(&H40);CHR$(&H82);CHR$(&HA0);CHR$(&HEA);CHR$(&HA4);
+    21 21 24 22 74 26
+text and codes: LPRINT CHR$(&H88);CHR$(&H7F);CHR$(&H88);CHR$(&HFD);"x";
+    2f 60 30 7f 00 78
+text and codes: LPRINT CHR$(1);"A";CHR$(1);"Bc";CHR$(1);"a";
+    01 00 41 01 00 42 00 63 01 00 61
+text and codes: LPRINT CHR$(9);"x";
+    00 20 00 20 00 20 00 20 00 20 00 20 00 78
+text and codes: LPRINT"ab";CHR$(9);"x"
+    00 61 00 62 00 20 00 20 00 20 00 20 00 20 00 78 1b 48 0d 0a
+text and codes: LPRINT"ab","c"
+    1b 4b 00 61 00 62 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 63 1b 48 0d 0a
+text and codes: LPRINT TAB(5);"c"
+    1b 4b 00 20 00 20 00 20 00 20 00 20 00 63 1b 48 0d 0a
+text and codes: LPRINT"a";TAB(5);"c";SPC(2);"d"
+    1b 4b 00 61 00 20 00 20 00 20 00 20 00 63 00 20 00 20 00 64 1b 48 0d 0a
+text and codes: LPRINT USING"##.#";1.5
+    1b 4b 00 20 00 31 00 2e 00 35 1b 48 0d 0a
+text and codes: LPRINT 12;-3
+    1b 4b 00 20 00 31 00 32 00 20 00 2d 00 33 00 20 1b 48 0d 0a
+text and codes: LPRINT
+    0d 0a
+text and codes: LPRINT""
+    0d 0a
+text and codes: LPRINT"";
+    
+text and codes: LPRINT CHR$(13);"x";CHR$(10);"y";
+    0d 1b 4b 00 78 0a 00 79
+text and codes: LPRINT CHR$(27);"K";CHR$(27);"H";"x";
+    1b 00 4b 1b 00 48 00 78
+text and codes: LPRINT CHR$(12);"x";
+    0c 00 78
+text and codes: LPRINT CHR$(127);"x";
+    00 7f 00 78
+text and codes: OPEN"LPT:"FOR OUTPUT AS#1:PRINT#1,"AB":CLOSE
+    00 41 00 42 1b 48 0d 0a
+places and modes: LPRINT STRING$(100,"a");
+    1b 4b 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61 00 61
+places and modes: LPRINT:LPRINT"abc";:M$=STR$(LPOS(0)):GOSUB 9000:LPRINT
+    1b 48 0d 0a 1b 4b 00 61 00 62 00 63 20 33 1b 48 0d 0a
+places and modes: LPRINT CHR$(136);CHR$(159);:M$=STR$(LPOS(0)):GOSUB 9000:LPRINT
+    1b 4b 30 21 20 32 1b 48 0d 0a
+places and modes: LPRINT CHR$(136);:M$=STR$(LPOS(0)):GOSUB 9000:LPRINT CHR$(159)
+    20 31 1b 4b 30 21 1b 48 0d 0a
+places and modes: LPRINT CHR$(1);"A";:M$=STR$(LPOS(0)):GOSUB 9000:LPRINT
+    01 1b 4b 00 41 20 31 1b 48 0d 0a
+places and modes: LPRINT CHR$(27);"A";:M$=STR$(LPOS(0)):GOSUB 9000:LPRINT
+    1b 1b 4b 00 41 20 31 1b 48 0d 0a
+places and modes: LPRINT CHR$(136);CHR$(159);TAB(6);"x"
+    1b 4b 30 21 00 20 00 20 00 20 00 20 00 78 1b 48 0d 0a
+places and modes: LPRINT CHR$(136);CHR$(159);CHR$(9);"x"
+    1b 4b 30 21 00 20 00 20 00 20 00 20 00 20 00 20 00 78 1b 48 0d 0a
+places and modes: LPRINT CHR$(136);CHR$(159),"x"
+    1b 4b 30 21 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 78 1b 48 0d 0a
+places and modes: LPRINT CHR$(1);CHR$(136);CHR$(159);CHR$(1);CHR$(97)
+    01 1b 4b 30 21 01 00 61 1b 48 0d 0a
+places and modes: LPRINT CHR$(136);CHR$(1);"A"
+    1b 4b 2f e2 00 41 1b 48 0d 0a
+places and modes: LPRINT CHR$(136);CHR$(9);"A"
+    1b 4b 2f 01 00 20 00 20 00 20 00 20 00 20 00 20 00 41 1b 48 0d 0a
+places and modes: LPRINT CHR$(136);CHR$(27);"A"
+    1b 4b 2f fc 00 41 1b 48 0d 0a
+places and modes: LPRINT"A";:CALL ANK:LPRINT"B":LPRINT"C":CALL KANJI0
+    1b 4b 00 41 0d 1b 48 42 0d 0a 43 0d 0a
+places and modes: LPRINT CHR$(136);:CALL ANK:LPRINT CHR$(159):CALL KANJI0:LPRINT CHR$(159)
+    0d 1b 48 9f 0d 0a 30 21 1b 48 0d 0a
+places and modes: LPRINT"A";:CALL KANJI0:LPRINT"B"
+    1b 4b 00 41 00 42 1b 48 0d 0a
+places and modes: LPRINT CHR$(136);:CALL KANJI0:LPRINT CHR$(159)
+    1b 4b 30 21 1b 48 0d 0a
+places and modes: LPRINT"A";:CALL CLS:LPRINT"B"
+    1b 4b 00 41 00 42 1b 48 0d 0a
+places and modes: LPRINT"A";:SCREEN 0:LPRINT"B"
+    1b 4b 00 41 00 42 1b 48 0d 0a
+places and modes: LPRINT"A";:SCREEN 5:LPRINT"B":SCREEN 0
+    1b 4b 00 41 00 42 1b 48 0d 0a
+places and modes: CALL KANJI1:LPRINT"A"
+    1b 4b 00 41 1b 48 0d 0a
+places and modes: CALL KANJI2:LPRINT"A"
+    1b 4b 00 41 1b 48 0d 0a
+places and modes: CALL KANJI3:LPRINT"A":CALL KANJI0
+    1b 4b 00 41 1b 48 0d 0a
+places and modes: POKE &HF418,1:LPRINT"AB";CHR$(136);CHR$(159);CHR$(1);"A";CHR$(9);"x":POKE &HF418,0
+    41 42 88 9f 01 41 09 78 0d 0a
+places and modes: LPRINT"A";:POKE &HF418,1:LPRINT"B":POKE &HF418,0:LPRINT"C"
+    1b 4b 00 41 42 0d 0a 00 43 1b 48 0d 0a
+places and modes: POKE &HF417,1:LPRINT"AB";CHR$(136);CHR$(159);CHR$(1);"A";CHR$(177):POKE &HF417,0
+    1b 4b 00 41 00 42 00 a8 00 bf 00 20 00 b1 1b 48 0d 0a
+places and modes: POKE &HF415,0:LPRINT"ab";:M$=STR$(PEEK(&HF415)):GOSUB 9000:LPRINT
+    1b 4b 00 61 00 62 20 32 1b 48 0d 0a
+control codes: LPRINT CHR$(0);:LPRINT"x";CHR$(0);"y"
+    00 1b 4b 00 78 00 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(2);:LPRINT"x";CHR$(2);"y"
+    02 1b 4b 00 78 02 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(3);:LPRINT"x";CHR$(3);"y"
+    03 1b 4b 00 78 03 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(4);:LPRINT"x";CHR$(4);"y"
+    04 1b 4b 00 78 04 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(5);:LPRINT"x";CHR$(5);"y"
+    05 1b 4b 00 78 05 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(6);:LPRINT"x";CHR$(6);"y"
+    06 1b 4b 00 78 06 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(7);:LPRINT"x";CHR$(7);"y"
+    07 1b 4b 00 78 07 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(8);:LPRINT"x";CHR$(8);"y"
+    08 1b 4b 00 78 08 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(10);:LPRINT"x";CHR$(10);"y"
+    0a 1b 4b 00 78 0a 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(11);:LPRINT"x";CHR$(11);"y"
+    0b 1b 4b 00 78 0b 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(12);:LPRINT"x";CHR$(12);"y"
+    0c 1b 4b 00 78 0c 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(13);:LPRINT"x";CHR$(13);"y"
+    0d 1b 4b 00 78 1b 48 0d 1b 4b 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(14);:LPRINT"x";CHR$(14);"y"
+    0e 1b 4b 00 78 0e 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(15);:LPRINT"x";CHR$(15);"y"
+    0f 1b 4b 00 78 0f 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(16);:LPRINT"x";CHR$(16);"y"
+    10 1b 4b 00 78 10 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(17);:LPRINT"x";CHR$(17);"y"
+    11 1b 4b 00 78 11 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(18);:LPRINT"x";CHR$(18);"y"
+    12 1b 4b 00 78 12 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(19);:LPRINT"x";CHR$(19);"y"
+    13 1b 4b 00 78 13 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(20);:LPRINT"x";CHR$(20);"y"
+    14 1b 4b 00 78 14 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(21);:LPRINT"x";CHR$(21);"y"
+    15 1b 4b 00 78 15 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(22);:LPRINT"x";CHR$(22);"y"
+    16 1b 4b 00 78 16 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(23);:LPRINT"x";CHR$(23);"y"
+    17 1b 4b 00 78 17 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(24);:LPRINT"x";CHR$(24);"y"
+    18 1b 4b 00 78 18 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(25);:LPRINT"x";CHR$(25);"y"
+    19 1b 4b 00 78 19 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(26);:LPRINT"x";CHR$(26);"y"
+    1a 1b 4b 00 78 1a 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(27);:LPRINT"x";CHR$(27);"y"
+    1b 1b 4b 00 78 1b 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(28);:LPRINT"x";CHR$(28);"y"
+    1c 1b 4b 00 78 1c 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(29);:LPRINT"x";CHR$(29);"y"
+    1d 1b 4b 00 78 1d 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(30);:LPRINT"x";CHR$(30);"y"
+    1e 1b 4b 00 78 1e 00 79 1b 48 0d 0a
+control codes: LPRINT CHR$(31);:LPRINT"x";CHR$(31);"y"
+    1f 1b 4b 00 78 1f 00 79 1b 48 0d 0a
+ANK, hooks: CALL ANK:M$="k":GOSUB 9000:CALL KANJI0:M$="r":GOSUB 9000:LPRINT"A"
+    6b 72 1b 4b 00 41 1b 48 0d 0a
+ANK, hooks: CALL ANK:CALL ANK:CALL KANJI0
+    
+ANK, hooks: LPRINT"A";:CALL ANK:CALL KANJI0:LPRINT"B"
+    1b 4b 00 41 0d 1b 48 00 42 1b 48 0d 0a
+ANK, hooks: LPRINT"A";CHR$(13);:CALL ANK:CALL KANJI0
+    1b 4b 00 41 1b 48 0d
+ANK, hooks: CALL ANK:LPRINT"ab";:CALL KANJI0:M$="k":GOSUB 9000:LPRINT"c"
+    61 62 6b 1b 4b 00 63 1b 48 0d 0a
+ANK, hooks: CALL ANK:POKE &HF418,1:LPRINT"A";CHR$(9);"x";CHR$(1);"A":POKE &HF418,0:CALL KANJI0
+    41 09 78 01 41 0d 0a
+ANK, hooks: CALL ANK:LPRINT:LPRINT CHR$(1);"A";:M$=STR$(LPOS(0)):GOSUB 9000:LPRINT:CALL KANJI0
+    0d 0a 01 41 20 31 0d 0a
+ANK, hooks: Q=PEEK(&HFFB6):POKE &HFFB6,&HC9:LPRINT"AB":POKE &HFFB6,Q
+    41 42 0d 0a
+ANK, hooks: Q=PEEK(&HFFBB):POKE &HFFBB,&HC9:LPRINT"AB":POKE &HFFBB,Q
+    1b 4b 00 41 00 42 1b 48 0d 0a
+ANK, hooks: Q=PEEK(&HFEE4):POKE &HFEE4,&HC9:LPRINT"AB":POKE &HFEE4,Q
+    1b 4b 00 41 00 42 1b 48 0d 0a
+ANK, hooks: Q=PEEK(&HFF84):POKE &HFF84,&HC9:LPRINT"AB":POKE &HFF84,Q
+    1b 4b 00 41 00 42 1b 48 0d 0a
+LPTOUT by itself: FOR I=0 TO 41:READ A$:POKE &HD000+I,VAL("&H"+A$):NEXT:DEFUSR=&HD000
+    
+LPTOUT by itself: POKE &HD100,65:Z=USR(0):GOSUB 9100
+    00 41 <Cy 0 413412BC9A7856>
+LPTOUT by itself: POKE &HD100,136:Z=USR(0):GOSUB 9100
+    <Cy 0 883412BC9A7856>
+LPTOUT by itself: POKE &HD100,159:Z=USR(0):GOSUB 9100
+    30 21 <Cy 0 9F3412BC9A7856>
+LPTOUT by itself: POKE &HD100,27:Z=USR(0):GOSUB 9100
+    1b <Cy 0 1B3412BC9A7856>
+LPTOUT by itself: POKE &HD100,200:Z=USR(0):GOSUB 9100
+    00 c8 <Cy 0 C83412BC9A7856>
+LPTOUT by itself: POKE &HD100,13:Z=USR(0):GOSUB 9100
+    0d <Cy 0 0D3412BC9A7856>
+LPTOUT by itself: POKE &HF418,1:POKE &HD100,65:Z=USR(0):GOSUB 9100:POKE &HF418,0
+    41 <Cy 0 413412BC9A7856>
+LPTOUT by itself: POKE &HD02C,1:POKE &HD100,136:Z=USR(0):GOSUB 9100
+    <Cy 0 883412BC9A7856>
+LPTOUT by itself: LPRINT"A";:CLEAR 1000:LPRINT"B"
+    1b 4b 2f 22 1b 48 0d 0a 1b 4b 00 42 1b 48 0d 0a
+LPTOUT by itself: LPRINT"A";:CLEAR 1000:CALL KANJI0:LPRINT"B"
+    1b 4b 00 41 1b 48 0d 0a 1b 4b 00 42 1b 48 0d 0a
+odd bytes: CALL ANK:LPRINT"abc";:M$=STR$(LPOS(0)):GOSUB 9000:CALL ANK:M$=STR$(LPOS(0)):GOSUB 9000:CALL KANJI0:M$=STR$(LPOS(0)):GOSUB 9000:LPRINT
+    61 62 63 20 33 20 33 20 33 0d 0a
+odd bytes: LPRINT"abc";:CALL ANK:M$=STR$(LPOS(0)):GOSUB 9000:CALL KANJI0
+    1b 4b 00 61 00 62 00 63 0d 1b 48 20 33
+odd bytes: LPRINT CHR$(13);:LPRINT"abc";:CALL KANJI1:M$=STR$(LPOS(0)):GOSUB 9000:CALL KANJI0:LPRINT
+    1b 48 0d 1b 4b 00 61 00 62 00 63 20 33 1b 48 0d 0a
+odd bytes: LPRINT"a";:CALL KANJI0:M$=STR$(LPOS(0)):GOSUB 9000:LPRINT
+    1b 4b 00 61 20 31 1b 48 0d 0a
+odd bytes: POKE &HF418,1:LPRINT"a";CHR$(136):POKE &HF418,0:LPRINT CHR$(159)
+    61 88 0d 0a 1b 4b 5d ee 0a
+odd bytes: LPRINT CHR$(136);:POKE &HF418,1:LPRINT CHR$(159);:POKE &HF418,0:LPRINT CHR$(159)
+    9f 30 21 1b 48 0d 0a
+odd bytes: LPRINT CHR$(&H81);CHR$(&H21);CHR$(&H81);CHR$(&H3F);CHR$(&H81);CHR$(&H7E);CHR$(&H81);CHR$(&H7F);CHR$(&H81);CHR$(&H80);CHR$(&H81);CHR$(&H9E);CHR$(&H81);CHR$(&H9F);CHR$(&H81);CHR$(&HFC);CHR$(&H81);CHR$(&HFF)
+    1b 4b 21 02 21 20 21 5f 21 60 21 60 21 7e 22 21 22 7e 22 81 1b 48 0d 0a
+odd bytes: LPRINT CHR$(&H9F);CHR$(&H21);CHR$(&H9F);CHR$(&HFF);CHR$(&HE0);CHR$(&H40);CHR$(&HE0);CHR$(&HFF);CHR$(&HEF);CHR$(&H9F);CHR$(&HFC);CHR$(&H40);CHR$(&HFC);CHR$(&HFF);CHR$(&HF9);CHR$(0)
+    1b 4b 5d 02 5e 81 5f 21 60 81 7e 21 97 21 98 81 91 e1 1b 48 0d 0a
+odd bytes: FOR I=&H7F TO &H81:LPRINT CHR$(I);"@";:NEXT:FOR I=&H9E TO &HA1:LPRINT CHR$(I);"@";:NEXT:FOR I=&HDF TO &HE1:LPRINT CHR$(I);"@";:NEXT:FOR I=&HFA TO &HFF:LPRINT CHR$(I);"@";:NEXT:LPRINT
+    1b 4b 00 7f 00 40 00 80 00 40 21 21 5b 21 5d 21 00 a0 00 40 00 a1 00 40 00 df 00 40 5f 21 61 21 93 21 95 21 97 21 00 fd 00 40 00 fe 00 40 00 ff 00 40 1b 48 0d 0a
+dos: MSX-DOS
+    1b 4b 00 41 00 42 30 21 00 b1 09 00 78 1b 48 0d 0a 1b 4b 00 31 00 32 1b 48 0d 0a 1b 4b 00 54 00 59 00 50 00 45 00 20 00 58 00 2e 00 54 00 58 00 54 1b 48 0d 0a 1b 4b 00 41 00 42 30 21 00 b1 00 20 00 20 00 20 00 78 1b 48 0d 0a 1b 4b 00 31 00 32 1b 48 0d 0a 0d 0a 1b 4b 00 41 00 3e
