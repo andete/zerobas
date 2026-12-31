@@ -458,6 +458,15 @@ ed_top:                                     ; (ESC / ^U / HOME start over here)
 ed_key:
                 call    ed_one
                 jr      ed_key
+; cf_at -- HL = L bytes above the caller's SP less 2, over CALLF's frame; A = the byte there. BC, DE kept.
+cf_at:
+                call    cf_frame
+                add     a,l
+                ld      l,a
+                ld      h,0
+                add     hl,sp
+                ld      a,(hl)
+                ret
 
 
 

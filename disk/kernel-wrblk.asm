@@ -259,9 +259,9 @@ wr_run:
                 ld      hl, (DBUF_TAG)
                 jr      nz, whp_fl
                 sbc     hl, de
-                call    z, dbuf_drop        ; the target itself: dropped (then dbuf_flush finds nothing)
 whp_fl:
-                call    dbuf_flush          ; another one: written (keeps BC, DE, HL)
+                call    nz, dbuf_flush      ; another one: written (keeps BC, DE, HL)
+                call    dbuf_drop           ; the target itself: dropped
                 pop     bc
                 pop     hl
                 ld      a, (WRBLK_CNT + 1)
@@ -377,6 +377,7 @@ wroe_part:
                 sbc     a, (ix+18)          ; Cy: the sector starts below the size
                 jp      c, fat_read_file_sector ; it holds the file's bytes: read it
                 call    dbuf_flush          ; past the end: not read, as both references (evidence/AE_verifydefault.out);
+                ret     c
                 call    dbt_clr             ; the held sector goes out as the read would send it, and SECTOR_BUF names none
 ; frs_inc: FAT_CLUSSEC += 1, Cy kept. Also the tail of fat_read_file_sector in disk.rom (basic/fat-prim-body.inc):
 ; every disk.rom caller of it tests Cy alone.

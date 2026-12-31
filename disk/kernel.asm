@@ -433,9 +433,6 @@ hl_isdata:                                  ; HL kept, DE clobbered
                 add     hl, de
                 pop     hl
                 ret
-msc_held:
-                inc     (hl)                ; DBUF_HELD := 1
-                jp      err_pend_x
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 
@@ -1041,15 +1038,14 @@ fcb_16:
                 ds      $50E0 - $, $00  ; pinned: CONIN line-routine entry
 conin:
                 jp      conin_line_body ; buffered-line CHGET loop
-; dskio_any -- dskio for the selected drive: our own, or a later ROM's.
-dskio_any:
-                push    af
-                ld      a, (DSK_CURDRV)
-                call    own_drv
-                jp      nc, far_io
-                jp      db_go
+; ff_ix -- fat_find on the 8.3 name at IX+1 (an FCB, or its copy).
+ff_ix:
+                push    ix
+                pop     hl
+                inc     hl
+                jp      fat_find
 mna_end:
-                jp      nz,hkd_chk          ; a failed read (Cy)
+                jp      nz,msn_fail         ; a failed read (Cy): the block closed, so nothing is written in the wrong place
 mna_back:
                 ld      l,(ix+34)
                 ld      h,(ix+35)
@@ -1070,6 +1066,16 @@ mna_set:
                 call    hl_3
                 ld      (hl),c
                 ret
+; dsl_bcheck -- E = the drive about to be selected, 0 / 1: `Bad drive name` when there are not that many logical
+; drives; one drive after a CTRL boot, as on the CF-3300. Clobbers A.
+; Evidence: evidence/bootctrl_run.out.
+dsl_bcheck:
+                ld      a, (DRVCNT)
+                dec     a
+                cp      e
+                ret     nc
+                ld      a, 62               ; Bad drive name
+                jp      hdg_raise           ; raises; never returns
 ; dout_part -- the FCB at IX's partial last record, if any, to the disk (dout_write; a failure raises).
 dout_part:
                 call    dout_pos
@@ -1079,15 +1085,6 @@ dout_part:
                 ld      l,a
                 ld      h,0
                 jp      dout_write
-; cf_at -- HL = L bytes above the caller's SP less 2, over CALLF's frame; A = the byte there. BC, DE kept.
-cf_at:
-                call    cf_frame
-                add     a,l
-                ld      l,a
-                ld      h,0
-                add     hl,sp
-                ld      a,(hl)
-                ret
 ; buf_room -- a buffer for BLOAD ,S, BSAVE ,S and COPY: HL = its size, 256 or more, DE = the buffer: the free RAM, or file 0's.
 buf_room:
                 call    ram_room
@@ -1099,14 +1096,18 @@ buf_room:
                 inc     h                   ; 256
                 ret
 ; in_peek -- din_peek for the file at the block HL, with interrupts on (a refill is sector I/O). A file that is not open for input: Bad file
-; mode, raised here, as our BASIC checks it but an original's leaves it to the disk ROM. Evidence: probes/basic/answers/filemodes.out.
+; mode, raised here, as our BASIC checks it but an original's leaves it to the disk ROM; so is a
+; failed read's error. Evidence: probes/basic/answers/filemodes.out, evidence/diskout_probe.out.
 in_peek:
                 ei
                 ld      a,(hl)
                 dec     a
                 jp      nz,filo_mode
                 call    ms_row
-                jp      din_peek
+                call    din_peek
+                ret     nc
+                ret     z                   ; the end
+                jp      err_pend_x          ; the read failed: its own error, not the end
 ; ms_eof -- H.EOF. Contract: disk/docs/hooks/H.EOF.md. The integer goes through MAKINT ($2F99), as the NMS 1200's.
 ; ms_loc / ms_lof -- H.LOC / H.LOF. Contract: disk/docs/hooks/H.LOC.md, H.LOF.md. LOF reads the FCB's size
 ; (+16..19), LOC its random record (+33..35).
@@ -1138,15 +1139,14 @@ root_pos:
                 and     $0F
                 ld      l, a                ; (H = 0: the root begins below sector 256)
                 jp      hl_x32            ; HL = (index mod 16) x 32 (tail call)
-; ff_endslot -- fat_find's end mark: a free slot too (ff_slot), and where the search stopped; not found. The entry's
-; index is on the stack.
-ff_endslot:
-                pop     de
-                call    ff_slot
-                ld      a, e
-                ld      (DIR_LAST), a
-                scf
-                ret
+boot_back:
+                ld      hl, 0
+                ld      (BASENT_REQ), hl
+; page0_ram_out -- the BIOS back in page 0. Where the RAM has a primary slot of its own, page 0's subslot there stays the RAM's, as on
+; the references after a disk's boot code: a program that puts that slot in page 0 by itself finds the RAM. Clobbers A..L.
+; Evidence: evidence/subslot_ref.out.
+page0_ram_out:
+                jp      br_mainin_tmpl
 ; fdc_seekrdy -- seek, then the write path's NOT READY test: the write path's and Write Track's first two
 ; steps. Out: Cy and A = 2 when not ready, else NC.
 fdc_seekrdy:

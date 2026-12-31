@@ -555,16 +555,6 @@ spc_a:
                 inc     a
                 pop     de
                 ret
-; dsl_bcheck -- E = the drive about to be selected, 0 / 1: `Bad drive name` when there are not that many logical
-; drives; one drive after a CTRL boot, as on the CF-3300. Clobbers A.
-; Evidence: evidence/bootctrl_run.out.
-dsl_bcheck:
-                ld      a, (DRVCNT)
-                dec     a
-                cp      e
-                ret     nc
-                ld      a, 62               ; Bad drive name
-                jp      hdg_raise           ; raises; never returns
 gc_mond:
                 add     hl, de              ; L = the day of the month, from 0
                 inc     l                   ; through L, not A (L is overwritten next)
@@ -643,6 +633,13 @@ gin_dpb:
                 inc     c
                 pop     hl
                 ret
+; dskio_any -- dskio for the selected drive: our own, or a later ROM's.
+dskio_any:
+                push    af
+                ld      a, (DSK_CURDRV)
+                call    own_drv
+                jp      nc, far_io
+                jp      db_go
 ; rr_rec -- CR / EX := the random record (+33..34): what RDRND, WRRND and WRZER leave in the FCB, when they are refused too.
 ; IX = the FCB; out HL = the random record (r0 / r1).
 rr_rec:

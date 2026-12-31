@@ -1,0 +1,12 @@
+# command: python3 evidence/diskout_probe.py --record
+# National_CF-3300, Philips_VG_8020+Sony_HBD-F1, Philips_NMS_8250, Sony_HB-F700P, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
+eof: 2 E 70; done 1
+get: 2 E 70; 2 E 70; 2 E 70; 7752; done 3
+put: 2 E 70; 2 E 70; 2 E 70; 4500; done 3
+putnew: 2 E 70; 2 E 70; 2 E 70; 7000; done 3
+close: 3 E 70; 3 E 70; 3 E 70; 2048; done 3
+append: 1 E 70; 2 E 59; done 4
+bload: 1 E 70; 1 E 70; 1 E 70; 699; done 3
+bsave: 1 E 70; 1 E 70; 1 E 70; 696; 2056; done 3
+copy: 1 E 70; 1 E 70; 1 E 70; 695; 4201; done 3
+baddir: 1 E 69; 2 E 69; 3 E 69; 4 E 69; 5 E 69; 6 E 69; 7 E 69; 8 E 69; 9 E 69; done 13

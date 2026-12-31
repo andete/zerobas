@@ -191,7 +191,7 @@ fd_letter:
                 djnz    fd_comma
                 ld      hl,fmt_t_paren
                 call    fmt_ask
-                jr      z,fd_ab0            ; Ctrl-C
+                jp      z,fd_ab0            ; Ctrl-C
                 push    af
                 call    fmt_echo
                 pop     af
@@ -213,7 +213,7 @@ fd_drv:
 ; Evidence: evidence/AE_fmtbad.out (MSX-DOS), evidence/AE_fmtbadbas.out (CALL FORMAT).
 fd_choice:
                 call    fmt_key
-                jr      z,fd_ab1
+                jp      z,fd_ab1
                 cp      '1'
                 jr      c,fd_choice
                 cp      '9'+1
@@ -223,7 +223,7 @@ fd_one:
                 call    c,fmt_echo
                 ld      hl,dsl_text_2 + 1   ; CR LF, "and strike a key when ready"
                 call    fmt_ask             ; not echoed
-                jr      z,fd_ab2
+                jp      z,fd_ab2
                 pop     bc                  ; B = the choice
                 pop     af                  ; A = the drive
                 push    bc
@@ -252,12 +252,6 @@ fmt_pr:
                 ld      e,a
                 call    conout_emit_e       ; keeps HL itself
                 inc     hl
-                jr      fmt_pr
-fd_ab2:         pop     af
-fd_ab1:         pop     af
-fd_ab0:         pop     bc
-                pop     hl
-                ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
                 jr      fmt_pr
 fmt_t_drive:    db      "Drive name? (",0
 fmt_t_done:     db      "Format complete",0
@@ -312,6 +306,7 @@ dpb_w:
 ;   out: Cy = 0 clean / written, Cy = 1 failed. Trashes AF, BC, DE, HL.
 img_flush:
                 call    dbuf_flush          ; the held WRSEQ sector first (DSKRST and the drive
+                call    c, dbuf_drop        ; (failed: the disk may be another one from here on)
                 ld      hl, IMG_ST          ; swap reach here; the read-back below goes into SECTOR_BUF)
                 ld      a, (hl)
                 res     7, (hl)             ; clean before the write
@@ -398,27 +393,32 @@ dbuf_chk:
                 ret     nz
                 push    hl
                 ld      a, (DBUF_HELD)
-                dec     a
-                jr      nz, dck_go          ; nothing held
+                or      a
+                jr      z, dck_go           ; nothing held
                 ld      hl, (DBUF_TAG)
-                sbc     hl, de              ; (Cy = 0: the `cp` found it equal; `dec` keeps it)
+                sbc     hl, de
                 jp      nz, dck_wr          ; another sector: written first
                 pop     hl
                 pop     af                  ; read_sector_nh's return: the buffer holds it already
                 xor     a                   ; A = 0, Cy = 0: DSKIO's success
                 ret
-; dbuf_flush -- write the held sector, if any (DBUF_HELD := 0 first; a failed write is dropped). Cy = it failed, when there was one. Keeps DE, HL; clobbers AF, BC.
+; dbuf_flush -- write the held sector, if any. Cy = it failed: DBUF_HELD is 2 then, the buffer still holds the sector but nothing is owed, so a
+; program that tries again (RESUME) finds its earlier records there, as on the references. Otherwise DBUF_HELD := 0. Keeps DE, HL; clobbers AF, BC.
+; Evidence: evidence/diskout_probe.out.
 dbuf_flush:
                 push    hl
                 push    de
                 push    bc                  ; WRBLK's loop keeps its chunk in BC across it
-                ld      a, (DBUF_HELD)
-                dec     a
-                jr      nz, dbf_out
+                ld      hl, DBUF_HELD
+                dec     (hl)
+                jr      nz, dbf_none
+                ld      (hl), 2             ; before the write, which may not come back (DISKVE)
                 ld      de, (DBUF_TAG)
-                call    dbuf_drop           ; DBUF_HELD := 0 (HL kept; reloaded below)
                 ld      hl, FAT_DBUF
                 call    write_sector
+                jr      c, dbf_out
+dbf_none:
+                call    dbuf_drop
 dbf_out:
                 pop     bc
                 pop     de

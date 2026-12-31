@@ -92,7 +92,7 @@ disk pageenv.asm unused dos_handoff_keep
 disk pageenv.asm unused dp_out
 disk pageenv.asm unused k_41EF
 disk runtime.asm unused dskio_ext
-disk runtime.asm unused page0_ram_out
+disk kernel.asm unused page0_ram_out
 main basic/biosfnk.asm unused BIOS_DOWNC
 main basic/biosfnk.asm unused BIOS_UPC
 main basic/biosfnk.asm unused nsx_px

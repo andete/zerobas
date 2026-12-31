@@ -94,6 +94,12 @@ dwr_fail:
 dwf_66:
                 ld      a,66
                 jp      hk_err_exit
+fd_ab2:         pop     af
+fd_ab1:         pop     af
+fd_ab0:         pop     bc
+                pop     hl
+                ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
+                jp      fmt_pr
 ; ms_nulo -- H.NULO, an open. Contract: disk/docs/hooks/H.NULO.md. Mode 4 keeps the file, or makes it when
 ; missing, with H.NOFO's LEN= as its record length; the record (+9) is not touched, as the CF-3300 leaves it.
 ; A device that is no drive (the tape, the printer, a screen, a cartridge's), and a mode other than 1, 2, 4, 8 and $80,
@@ -275,9 +281,9 @@ msn_rs:
 ; "open" afterwards (KILL, NAME, a second OPEN: File not found on the CF-3300, not 64 / 54). msn_io is a disk
 ; error in the mount or the create (an unformatted or write-protected disk).
 msn_io:
-                ld      a,(DISKOP_ERR)
-                jr      msn_fail
 msn_nf:
+                call    derr                ; also of the search that did not find the name: a directory sector that cannot be read
+                jr      nz,msn_fail
                 ld      a,53                ; File not found
 msn_fail:
                 push    af
@@ -378,7 +384,6 @@ ms_inds:
 
 
 msi_z:
-                jr      nz,err_pend_x       ; no byte because the read failed: its own error, not the end
                 ld      a,$1A
                 scf
 msi_out:
@@ -437,12 +442,10 @@ msc_rnd:
 msc_ent:
                 call    dc_ok               ; no disk code yet: only the disk sets one
                 ; The sector held in memory goes out first, on its own: the directory read inside FCLOSE would
-                ; clear its error. If that fails it stays held, for the next CLOSE, as on the CF-3300.
+                ; clear its error.
                 ; Evidence: probes/disk/disk_probe_closefail.py (wp).
                 call    dbuf_flush
-                call    derr
-                ld      hl,DBUF_HELD
-                jp      nz,msc_held
+                call    err_pend
                 call    ix_close            ; FCLOSE: the directory entry, then the FAT (CF = a failure)
                 ret     nc
                 ; FCLOSE answers $FF also when the entry no longer carries the file's name (it was killed or

@@ -29,6 +29,8 @@ that a program could see are listed first.
 - **`LOAD` at the prompt after `POKE -1`:** the originals put page 1's subslot back to the disk ROM's; ours keeps the program's value.
 - **A disk call from a BASIC program with RAM in page 0:** on the VG-8020 with an HBD-F1 page 0 stays that RAM during the call; on ours it is the
   BIOS until the call comes back, so a sector read into page 0 is lost. Five other reference machines hang (evidence/page0basic_probe.py).
+- **A read from a sequential file that failed, tried again:** the originals go on 256 bytes back for each error, so BASIC gets some lines twice; ours goes on where
+  it was. After an `OPEN` for APPEND that met a bad sector the channel is closed on ours (error 59); on the originals `PRINT #` answers 52.
 - **Accented letters in a file name:** a European disk ROM makes a capital of them, sometimes without the accent (é becomes E); ours keeps the letter, as the Japanese disk ROMs do. A file saved
   under such a name on a European machine is found on ours when you type the name as `FILES` shows it.
 - **A control character (1 to 31) in an FCB's name:** the originals answer $FF, ours makes and finds the file

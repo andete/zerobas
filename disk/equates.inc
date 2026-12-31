@@ -428,7 +428,7 @@ WBUF            equ     $EB95   ; write-back FAT/dir sector buffer ($EB95..$ED94
 ; and $50A9 clear DBUF_HELD.
 ; Evidence: evidence/AE_wpfile_flushpts.out.
 DBUF_DRV        equ     $F241   ; (1 B) the drive of the sector DBUF_TAG names
-DBUF_HELD       equ     $F242   ; (1 B) 1 = held unwritten, else 0
+DBUF_HELD       equ     $F242   ; (1 B) 1 = held unwritten, 2 = its write failed, 0 = nothing held
 ; BSAVE / BLOAD (disk/kernel-binio.asm): H.PARD sends the statement back to this ROM after the name.
 ; Both cells are spent when the statement's own work begins: its addresses go on the stack and into SAVEND / SAVENT.
 BSV_STUB        equ     $F5B2   ; the CALLF stub to bsv_go the name's parse returns through (5 B), in BUF

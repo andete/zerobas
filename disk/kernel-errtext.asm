@@ -739,13 +739,13 @@ set_c30:
                 ld      (ix+31), h
                 ret
 ; dbt_clr: the data buffer's tag := nothing ($FFxx: no logical sector reaches it), unless a sector is held there
-; (DBUF_HELD 1: a read into the buffer writes it first, dbuf_chk). The tag names the sector SECTOR_BUF holds for
+; (DBUF_HELD 1 or 2: a read into the buffer writes it first, dbuf_chk). The tag names the sector SECTOR_BUF holds for
 ; fat_read_file_sector (RDBLK, SEQREAD, LOAD's last sector): called by dskio at every transfer, and by bb_mark,
 ; which overwrites SECTOR_BUF with the text typed behind it. Trashes AF.
 dbt_clr:
                 ld      a, (DBUF_HELD)
-                dec     a
-                ret     z
+                or      a
+                ret     nz
                 ld      a, $FF
                 ld      (DBUF_TAG + 1), a
                 ret

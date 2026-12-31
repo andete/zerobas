@@ -9,8 +9,8 @@ in RANDOM mode -- the channel block's +0 mode goes 02 -> 04 -- so the SECOND CLO
 directory entry only. On a FULL disk that succeeds (the channel is freed: D-DISKFULL's face); on a WRITE-PROTECTED
 disk it fails again. zerobas's old DOUT_DEAD bit freed the channel silently on BOTH (the wp row was red before).
 Two cases, each on both machines, from MSX-DOS's `BASIC`:
-    wp     OPEN / PRINT# on a writable disk, the disk swapped (openMSX `diska`) for a READ-ONLY copy -- openMSX mounts
-           it write-protected -- then CLOSE, CLOSE
+    wp     OPEN / PRINT# on a writable disk, the disk swapped (openMSX `diska`) for a READ-ONLY copy that has the file too
+           -- openMSX mounts it write-protected -- then CLOSE, CLOSE
     full   every free cluster marked used, OPEN / PRINT# / CLOSE / CLOSE / OPEN / CLOSE
     rfail  a full disk: a PRINT# that FILLS a record (its write fails "Disk full"; the CF DROPS the record), then
            one more PRINT# (Ok on the CF -- zerobas used to retry and fail again: DOUT_RFULL), CLOSE / CLOSE
@@ -143,6 +143,8 @@ def run(machine, case):
     if os.path.exists(ro):
         os.chmod(ro, 0o644)
     shutil.copyfile(SRC, ro)
+    if case == "wp":
+        inject(ro, "F1      TXT", b"")          # the file OPEN has just made on the other copy
     os.chmod(ro, 0o444)
     out = probe_tmp.tmp(f"closefail_{case}_{machine}.txt")
     if os.path.exists(out):

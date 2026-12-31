@@ -164,16 +164,6 @@ ldi2:
                 ldi
                 ldi
                 ret
-; mls_bl -- B blanks at DE (DE advances; B := 0).
-mls_bl:
-                inc     b
-mbl_lp:
-                dec     b
-                ret     z
-                ld      a,' '
-                ld      (de),a
-                inc     de
-                jr      mbl_lp
 fdc_again:
                 push    af
                 bit     0, b
@@ -318,6 +308,16 @@ f83_tab:
 f83_out:
                 pop     hl
                 ret
+; mls_bl -- B blanks at DE (DE advances; B := 0).
+mls_bl:
+                inc     b
+mbl_lp:
+                dec     b
+                ret     z
+                ld      a,' '
+                ld      (de),a
+                inc     de
+                jr      mbl_lp
 ; wrseq_flush -- WRSEQ's fat_flush_data_sector (HL = where its zero fill starts). Cy = 1 comes only from before the
 ; sector is held (no cluster: disk full / the FAT entry): then nothing is held and the tag is stale. Cy kept; A is
 ; bsw_full's to set.
@@ -396,12 +396,6 @@ month_len:
                 adc     a, 0                ; bit 0 set for those
                 or      30                  ; 30 or 31
                 ret
-; ff_ix -- fat_find on the 8.3 name at IX+1 (an FCB, or its copy).
-ff_ix:
-                push    ix
-                pop     hl
-                inc     hl
-                jp      fat_find
 ; udb_sng -- DAC := the single at DAC: MS-BASIC's $46FF through CALBAS (ms_udbl, disk/kernel-rdblk.asm).
 udb_sng:
                 ld      ix,$46FF

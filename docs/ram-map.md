@@ -65,7 +65,7 @@ second one is the question a per-component map cannot answer.
 | `$F23D` | 2 B | `disk` | `DOS_DTAPTR` | disk work-area current-DTA cache (word, LE) |  |
 | `$F23F` | 2 B | `disk` | `DBUF_TAG` | the logical sector SECTOR_BUF holds, set only by SEQREAD's |  |
 | `$F241` | 1 B | `disk` | `DBUF_DRV` | (1 B) the drive of the sector DBUF_TAG names |  |
-| `$F242` | 1 B | `disk` | `DBUF_HELD` | (1 B) 1 = held unwritten, else 0 |  |
+| `$F242` | 1 B | `disk` | `DBUF_HELD` | (1 B) 1 = held unwritten, 2 = its write failed, 0 = nothing held |  |
 | `$F245` | 1 B | `disk` | `DIR_TAG` | (1 B) $FF = none |  |
 | `$F247` | 1 B | `disk` | `CURDRV_CELL` | current-drive index ($00=A:); read by $50C4 (M18) (1 B) |  |
 | `$F24E` |  | `disk` | `RES_STUBS` | no-op segment-hook stub table base (§8.29) |  |

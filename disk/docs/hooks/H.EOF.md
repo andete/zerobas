@@ -26,6 +26,8 @@ The result goes back as a function result, in DAC.
 
 A file that is not open for input: 61 Bad file mode ([every statement on every kind of file](https://github.com/andete/zerobas/blob/971cafc59690/probes/basic/answers/filemodes.out)). Microsoft's BASIC calls the hook for a file of any mode; the handler refuses.
 
+EOF reads the next byte. When the disk cannot be read, the disk's own error comes (69, 70), not an answer ([with the disk out of the drive](../../../evidence/diskout_probe.out)).
+
 ## Our implementation
 
 `ms_eof` in [disk/kernel.asm](../../kernel.asm).

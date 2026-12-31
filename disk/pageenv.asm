@@ -363,6 +363,15 @@ rrnd_sector:
                 dec     a                   ; the seek loop's sector: FAT_CLUSSEC - 1
                 ld      hl, (FAT_CURCLUS)
                 jr      clus_sec            ; DE = the absolute sector
+; ff_endslot -- fat_find's end mark: a free slot too (ff_slot), and where the search stopped; not found. The entry's
+; index is on the stack.
+ff_endslot:
+                pop     de
+                call    ff_slot
+                ld      a, e
+                ld      (DIR_LAST), a
+                scf
+                ret
 ; dskio — DSKIO, the sector read / write (the $4010 entry and H.PHYD's target). Contract:
 ; disk/docs/bios/DSKIO.md; the MSX2 TH interface, PROVENANCE.md §FDC / §DSKIO interface. One
 ; physical drive: the drive number is not looked at; the media byte sets the seating (below).

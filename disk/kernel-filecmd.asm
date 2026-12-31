@@ -72,15 +72,12 @@ hkn_done:
                 pop     hl
                 dec     a
                 jp      z, stmt_ret         ; 1
-                ld      b, a                ; 0 / 2 / 3 -> -1 / 1 / 2
-                ld      a, 53
-                inc     b
-                jr      z, hnd_raise        ; 0: File not found
-                ld      a, (DISKOP_ERR)
-                dec     b
-                dec     b
-                jr      z, hnd_raise        ; 2: the pending disk code
+                cp      3 - 1
                 ld      a, 5                ; 3: Illegal function call
+                jr      z, hnd_raise
+                call    derr                ; a disk error pending, also of the search that did not find the name
+                jr      nz, hnd_raise
+                ld      a, 53               ; File not found
 hnd_raise:
 ; hk_err_exit: an error from a hook handler under any BASIC, A = the code: E := it, then CALBAS into
 ; ERROR ($406F, MS-BASIC's published entry), measured. ERROR resets the stack, so the frames above are let go.
