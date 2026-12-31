@@ -32,7 +32,7 @@ that a program could see are listed first.
 - **Accented letters in a file name:** a European disk ROM makes a capital of them, sometimes without the accent (é becomes E); ours keeps the letter, as the Japanese disk ROMs do. A file saved
   under such a name on a European machine is found on ours when you type the name as `FILES` shows it.
 - **A control character (1 to 31) in an FCB's name:** the originals answer $FF, ours makes and finds the file
-  ([measured](../../../evidence/fcbname229.out), the part "name 5"). BASIC refuses such a name on both.
+  ([measured](https://github.com/andete/zerobas/blob/ce98ca960bb0/evidence/fcbname229.out), the part "name 5"). BASIC refuses such a name on both.
 
 ## Per entry
 

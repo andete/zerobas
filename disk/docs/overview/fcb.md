@@ -93,7 +93,7 @@ record number at +33 counts across the whole file instead, so most programs leav
 229 (`$E5`; な on a Japanese machine) in the first byte of a directory entry marks a deleted file. A file whose name begins with it
 therefore has 5 there on the disk. The FCB and the DTA hold 229: the disk ROM changes the one into the other. On the HB-F700P and
 on ours every file call finds such a file by its name. The HBD-F1, the CF-3300, the NMS 8250, the FS-A1WSX and the FS-A1GT write it in the
-same way, but can take another file for it when they look for it again ([measured](../../../evidence/fcbname229.out)).
+same way, but can take another file for it when they look for it again ([measured](https://github.com/andete/zerobas/blob/ce98ca960bb0/evidence/fcbname229.out)).
 
 ## The DTA
 

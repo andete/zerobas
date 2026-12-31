@@ -3115,8 +3115,8 @@ evidence/fcbhdr_before.out	ef8e893a26b9				unknown
 evidence/fcbhdr_dina.out	ef8e893a26b9				unknown	
 evidence/fcbhdr_knives.out	ef8e893a26b9				unknown	
 evidence/fcbhid.asm	8b25f2dac721				n/a	
-evidence/fcbname229.bas					n/a	
-evidence/fcbname229.out		probes/lib/basrun.py	--limit 300 evidence/fcbname229.bas refs; the same with ours		stated	file
+evidence/fcbname229.bas	ce98ca960bb0				n/a	
+evidence/fcbname229.out	ce98ca960bb0	probes/lib/basrun.py	--limit 300 evidence/fcbname229.bas refs; the same with ours		stated	file
 evidence/fcbname_stride.out	c13716a269fb				unknown	
 evidence/fcbs0_knife_all.out	0bfea44fe0de				unknown	
 evidence/fcbs0_knife_fn.out	0bfea44fe0de				unknown	
