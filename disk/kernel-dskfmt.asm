@@ -296,7 +296,6 @@ dpb_w:
 ; write, as the CF-3300: once its FAT write has been tried, whatever the answer, nothing is pending --
 ; after an Abort its $50A9 writes nothing (evidence/AE_wpabort_after.out, AE_wpover.out). The failed
 ; transfer has cleared bit 0 too, so the next mount reads the disk's FAT, as the CF-3300 does.
-; Drive A only: B writes through (fat_write_fat_entry's fwe_b).
 ;   out: Cy = 0 clean / written, Cy = 1 failed. Trashes AF, BC, DE, HL.
 img_flush:
                 call    dbuf_flush          ; the held WRSEQ sector first (DSKRST and the drive
@@ -309,24 +308,16 @@ img_flush:
                 ld      e, DPB_FATSIZ
                 call    dpb_w
                 ld      b, e                ; B = sectors per copy (1..3)
-                inc     hl                  ; FAT_IMG, the whole image
-                ld      de, 0               ; from the FAT's first sector
-                ; falls into img_wr: Cy = 0 written (its `or a`), Cy = 1 failed
-; img_wr -- B image sectors from HL to FAT sector DE (0-based within a copy) of every FAT
-; copy, one DSKIO call each: single sectors come too late for the next one on the track and cost a turn of the disk each. Used
-; by img_flush (the whole image) and drive B's write-through (fwe_b: an entry's one or two sectors).
-;   out: Cy = 0 done; Cy = 1 a transfer failed (A = the code, dc_result). Trashes AF, BC, DE, HL.
-img_wr:
-                push    hl
-                ex      de, hl
                 ld      e, DPB_FATCNT
                 call    dpb_w
                 ld      c, e                ; C = copies to write
+                call    img_base
+                push    de
                 ld      e, DPB_FIRFAT
-                call    dpb_w
-                add     hl, de
-                ex      de, hl              ; DE = copy 0's first sector
-                pop     hl
+                call    dpb_w               ; DE = copy 0's first sector
+                pop     hl                  ; HL = the image
+                ; One DSKIO call for a copy: single sectors come too late for the next one on the track and cost a turn of
+                ; the disk each.
 iw_copy:
                 push    bc
                 push    de

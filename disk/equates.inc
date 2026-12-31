@@ -341,10 +341,9 @@ DOS_DTAPTR      equ     $F23D   ; disk work-area current-DTA cache (word, LE)
 ; Evidence: evidence/AE_dirtag.out, evidence/AE_closedir.out.
 DIR_TAG         equ     $F245   ; (1 B) $FF = none
 ; FAT_IMG -- the mounted disk's whole FAT (copy 0, or copy 1 when that cannot be read), read by fat_mount (img_load) at every mount: the CF-3300's
-; drive-A image place, sized for its largest FAT, 3 sectors; no format has more. Every FAT read and patch is here. A patch marks drive A's image dirty
+; drive-A image place, sized for its largest FAT, 3 sectors; no format has more. Every FAT read and patch is here. A patch marks the image dirty
 ; (IMG_ST bit 7) and img_flush writes the whole image to every copy at the
-; operation's end (the CF-3300's write-back); drive B's patch is still written through, its sector(s)
-; at once. Drive B's FAT goes to its own image, FAT_IMG_B, as on the CF-3300 (img_base picks by DSK_CURDRV;
+; operation's end (the CF-3300's write-back). Drive B's FAT goes to its own image, FAT_IMG_B, as on the CF-3300 (img_base picks by DSK_CURDRV;
 ; one physical drive: only the current drive's image is valid, reloaded at every mount after a swap).
 FAT_IMG         equ     $E595   ; drive A's FAT image ($E595..$EB94, 1536 B)
 FAT_IMG_B       equ     $DF94   ; drive B's FAT image ($DF94..$E593, 1536 B): the CF-3300's place, above the two-drive
@@ -356,7 +355,7 @@ FAT_IMG_B       equ     $DF94   ; drive B's FAT image ($DF94..$E593, 1536 B): th
 ; and by any failed DSKIO in bdos_dskio. Read by fat_mount's skip (mnt_keep) and mnt_if.
 ; With CTRL held FCB slot 6 covers it, as it covers the image.
 ; Bit 7 = DIRTY -- the image holds FAT patches the disk does not (set by
-; fat_write_fat_entry on drive A; cleared by img_flush once every copy is written and read back). img_inval writes
+; fat_write_fat_entry; cleared by img_flush once every copy is written and read back). img_inval writes
 ; a dirty image back before it clears the byte; mnt_keep's full mount and a failed transfer clear bit 0 only, so a
 ; dirty image is never read over and a failed write-back is tried again.
 IMG_ST          equ     $E594   ; FAT image state: bit 0 = the current drive's image loaded and valid, bit 7 = dirty (1 B)

@@ -99,7 +99,7 @@ def run(job):
         return [[base.clean(x) for x in s.screens[5:]], base.files(open(path, "rb").read()) if bad is None else 0]
     drive = "ab"[seed % 2]
     good = random_msxdos2.disk(dict(random_msxdosb.FILES_B)) if DOS2 else msxrun.disk(dict(random_msxdosb.FILES_B), base=base.DISK)
-    s = msxrun.session(machine, lines + ["!disk%s {%s}" % (drive, path)] + gen(seed), limit=600, silent=40, disks={"a": image if drive == "a" else good, "b": good})
+    s = msxrun.session(machine, lines + ["!disk%s {%s}" % (drive, path)] + gen(seed), limit=2400, silent=600, disks={"a": image if drive == "a" else good, "b": good})
     b = base.files(s.disks["b" if drive == "a" else "a"])
     f = base.files(open(path, "rb").read()) if bad is None else [{}]
     return [[base.clean(x) for x in s.screens[5:]], [{**f[0], **{"good:" + k: v for k, v in b[0].items()}}, *f[1:], *b[1:]]]

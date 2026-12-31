@@ -7,9 +7,9 @@ WRBLK call / a CLOSE the directory sector is written, then FAT copy 1 (all its s
 is read back only with VERIFY on (evidence/AE_verifydefault.out: with it off neither reference reads anything back),
 and that read-back is DSKIO's own (dskio_back), which this harness's dskio trap replaces: probes/disk/
 disk_probe_verify.py gates it. A mount past the 2-second window with a dirty image reads the media sector only and
-KEEPS the image. Drive A only (B writes through).
+KEEPS the image. Drive B the same, with its own image.
 
-zerobas: fat_write_fat_entry patches the image and sets IMG_ST bit 7 (drive A); img_flush writes every copy from
+zerobas: fat_write_fat_entry patches the image and sets IMG_ST bit 7; img_flush writes every copy from
 the image, clears bit 7 first: after a failure nothing is pending (evidence/AE_wpover.out). The harness traps the DRIVER (dskio), so read_sector,
 fatprim_write_sector, bdos_dskio and dc_result's code mapping all run for real; every sector command is logged.
 A 720 KB media-$F9 disk: FAT copy 1 = sectors 1..3, copy 2 = 4..6, the root from 7.
@@ -188,16 +188,16 @@ def run():
     cpu = call("img_inval")
     check(log == [], f"... clean: {log} (want [])")
 
-    # 9. drive B: no image of its own -- each patch written through at once (its sector, every copy),
-    #    no read-back, never dirty
+    # 9. drive B: the same, from its own image
     clock(3000, 3000)
     call("fat_mount")
     m.poke(s["DSK_CURDRV"], 1)
     m.set_layout(drive=1, **m.layout(0))            # B holds a disk of the same format
     m.poke(s["IMG_ST"], 0)
     cpu = call("fat_write_fat_entry", hl=10, de=EOC)
-    check(not carry(cpu) and log == [("W", 1), ("W", 4)] and img_st() == 0,
-          f"drive B: {log} (want [W1, W4]), IMG_ST ${img_st():02X} (want 0)")
+    check(not carry(cpu) and log == [] and img_st() == 0x80, f"drive B: {log} (want []), IMG_ST ${img_st():02X} (want $80)")
+    cpu = call("img_flush")
+    check(not carry(cpu) and log == FLUSH and img_st() == 0, f"... img_flush: {log == FLUSH}, IMG_ST ${img_st():02X} (want 0)")
     m.poke(s["DSK_CURDRV"], 0)
 
     print()

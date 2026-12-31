@@ -508,14 +508,13 @@ fc_if_cy:                                   ; (also bsv_chk's, with CF = 1)
 bdd_hand:
                 pop     af
                 ld      c, a                ; DSKIO's code
-                pop     af                  ; A = the drive, Cy = a write
+                pop     af                  ; Cy = a write
                 push    af
-                ld      b, a
                 sbc     a, a
                 and     1
                 or      c
                 ld      c, a                ; C = the code | the write bit
-                ld      a, b                ; A = the drive
+                ld      a, (DSK_CURDRV)     ; A = the drive
                 ld      b, 1
                 push    bc
                 ld      hl, (DISKVE)

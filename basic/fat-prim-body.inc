@@ -40,8 +40,7 @@ fws_mbuf:
                 ret     nc
                 jp      dtag_clr
 fatprim_write_sector:
-                xor     a               ; drive 0 (ignored)
-                scf                     ; Cy = 1 = WRITE direction (MSX2 TH DSKIO)
+                scf                     ; Cy = 1 = WRITE direction (MSX2 TH DSKIO); the drive is the selected one
                 jr      rw_go           ; (ld bc leaves Cy alone)
 rs_dbuf:
                 ld      hl, FAT_DBUF    ; the data buffer; falls into read_sector
@@ -51,7 +50,7 @@ rs_dbuf:
 read_sector:
 read_sector_nh:                         ; (fat_read_file_sector's name for the same entry)
                 call    dbuf_chk        ; WRSEQ's held sector: served, or written first
-                xor     a               ; drive 0 (ignored); also Cy = 0 = read
+                xor     a               ; Cy = 0 = read; the drive is the selected one
 rw_go:
                 ld      bc, $0100       ; B = one sector; C = 0: not a media ID, so DSKIO takes
                                         ; the one in the drive's DPB (med_c). A write must
@@ -59,8 +58,8 @@ rw_go:
                                         ; single-sided disk would land on another sector.
                                         ; Falls into dskio_calslt.
 ; dskio_calslt — one DSKIO call.
-;   in:  A=drive, B=#sectors, C=media descriptor, DE=first logical sector,
-;        HL=transfer buffer, CY=direction (clear=read / set=write).
+;   in:  B=#sectors, C=media descriptor, DE=first logical sector,
+;        HL=transfer buffer, CY=direction (clear=read / set=write). The drive is DSK_CURDRV's.
 ;   out: CY=0 ok; CY=1 error (A=DSKIO error code, B=sectors not transferred).
 dskio_calslt:
                 call    bdos_dskio          ; local call, through DISKVE's handler
@@ -131,9 +130,8 @@ fat_mount:
 ; On success IMG_ST bit 0 := 1 (drive A or B), so mnt_keep may skip the next mount within
 ; dsk_aged's window (60 interrupts). Bit 0 is already 0 on entry (mnt_keep cleared it), so
 ; a failure needs no clear of its own.
-; A dirty image (bit 7) is not read over. Only drive A's image is ever dirty (drive B writes
-; through, and a swap flushes and drops it first: img_inval), so the kept image is this
-; drive's. Bit 0 is SET, not stored, so bit 7 survives.
+; A dirty image (bit 7) is not read over. A change of the drive writes it back and drops it first (img_inval), so
+; the kept image is this drive's. Bit 0 is SET, not stored, so bit 7 survives.
 img_load:
                 rra                         ; dpb_mnt's A, the root's first sector, 1 + two copies; its Cy = 0
                 ld      b, a                ; B = the sectors of a copy
@@ -422,17 +420,13 @@ fac_full:
                 ret
 
 
-; fat_write_fat_entry — set a cluster's 12-bit value in the FAT (drive A: the image, written
-; back later; drive B: every FAT copy on disk at once).
+; fat_write_fat_entry — set a cluster's 12-bit value in the FAT, in the current drive's image, which is written
+; back later.
 ;   in:  HL = cluster, DE = 12-bit value to store
-;   out: Cy = 0 ok, Cy = 1 error (drive B's write only)
+;   out: Cy = 0
 ; (Microsoft FAT spec §3.2 packing; multi-FAT sync per BPB_NUMFATS.)
-; The entry is patched in the image (FAT_IMG) and, for drive A, the image is marked
-; DIRTY (IMG_ST bit 7); nothing is written here: img_flush writes the whole FAT, every
-; copy, at the operation's end, as the CF-3300 does (measured as a black box).
-; Drive B has no image of its own, so it writes through: the image sector(s) the entry
-; touches -- two when its low byte is a sector's last -- go to every FAT copy at once, with
-; no read-back (fwe_b).
+; The entry is patched in the image and the image is marked DIRTY (IMG_ST bit 7); nothing is written here:
+; img_flush writes the whole FAT, every copy, at the operation's end, as the CF-3300 does (measured as a black box).
 ; Callers: fac's claim, the links (ffds_alloc, frl_ext, wroe_ext), fwfe_zero's frees (fdel,
 ; KILL, wrblk_shrink, fat_free_chain).
 ; fwfe_zero: entry that frees the cluster (DE = 0).
@@ -483,33 +477,10 @@ fwe_same_odd:
                 rrca                        ; A = d.lo : e.hi
                 ld      (hl), a
 fwe_finish:
-                ; drive A: dirty, written back by img_flush; HL = the entry's second byte in the image
-                ld      a, (DSK_CURDRV)
-                or      a                   ; Cy = 0
-                jr      nz, fwe_b
                 ld      hl, IMG_ST
-                set     7, (hl)             ; dirty: the image holds what the disk does not
+                set     7, (hl)             ; dirty: the image holds what the disk does not; img_flush writes it back
+                or      a                   ; Cy = 0
                 ret
-fwe_b:
-                ; drive B: write through the sector(s) of the entry's two bytes, s0 .. s1,
-                ; to every FAT copy
-                ld      de, -FAT_IMG_B
-                add     hl, de              ; HL = the second byte's offset in B's image
-                ld      a, h
-                srl     a                   ; A = s1
-                dec     hl
-                ld      e, h
-                srl     e                   ; E = s0, the low byte's sector
-                sub     e
-                inc     a
-                ld      b, a                ; B = 1, or 2 on a straddle
-                ld      a, e
-                add     a, a
-                add     a, high FAT_IMG_B
-                ld      h, a
-                ld      l, low FAT_IMG_B    ; HL = image sector s0
-                ld      d, 0                ; DE = s0 -- Cy = 0, no read-back: `add a, high FAT_IMG_B` cannot carry (A <= 4
-                jp      img_wr              ; there; the loads keep the flags)
 
 ; fat_total_clusters — total cluster count of the volume (2 + data clusters).
 ;   out: DE = total clusters; preserves HL (Microsoft FAT spec §3.3).

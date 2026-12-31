@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (66)
+## Open (65)
 
 ### TIER 1 (1)
 
@@ -17,10 +17,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
-### TIER 3 (2)
+### TIER 3 (1)
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
-- [ ] **D-ERRDRIVE — MSX-DOS 1: a disk error on `B:` names drive A in the question** -> [D-ERRDRIVE](todo/open/D-ERRDRIVE.md) <!-- item:open/D-ERRDRIVE -->
 
 ### TIER 4 (2)
 
@@ -101,8 +100,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (564)
+## Done (566)
 
+- [x] **D-DRIVEBFAT — A long file on `B:` is deleted or written very slowly** -> [D-DRIVEBFAT](todo/done/D-DRIVEBFAT.md) <!-- item:done/D-DRIVEBFAT -->
+- [x] **D-ERRDRIVE — MSX-DOS 1: a disk error on `B:` names drive A in the question** -> [D-ERRDRIVE](todo/done/D-ERRDRIVE.md) <!-- item:done/D-ERRDRIVE -->
 - [x] **D-DOS2PROTREAD — MSX-DOS 2, write-protected disk: the error comes at another statement** -> [D-DOS2PROTREAD](todo/done/D-DOS2PROTREAD.md) <!-- item:done/D-DOS2PROTREAD -->
 - [x] **D-DOS2LOSTENT — MSX-DOS 2: CLOSE writes a directory entry that an abort has undone** -> [D-DOS2LOSTENT](todo/done/D-DOS2LOSTENT.md) <!-- item:done/D-DOS2LOSTENT -->
 - [x] **D-OPENIOERR — OPEN FOR INPUT or APPEND of a file with an unreadable first sector: the originals keep it open** -> [D-OPENIOERR](todo/done/D-OPENIOERR.md) <!-- item:done/D-OPENIOERR -->

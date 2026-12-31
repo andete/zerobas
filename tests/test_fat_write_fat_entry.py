@@ -4,10 +4,8 @@
 
 fat_write_fat_entry is the exact inverse of fat_next_cluster: in HL = cluster,
 DE = 12-bit value, it packs the value into the right nibbles of the FAT image.
-D-COPYSLOW step 3 S3 (2026-12-01): on drive A it only marks the image dirty
-(IMG_ST bit 7) and img_flush writes the whole FAT to every copy later; on drive B
-it writes the touched sector(s) to EVERY FAT copy on disk at once (BPB_NUMFATS of
-them, secPerFAT sectors apart). Like the reader it has four pack cases — even/odd cluster, each
+It only marks the image dirty (IMG_ST bit 7); img_flush writes the whole FAT to
+every copy later, drive B's from its own image. Like the reader it has four pack cases — even/odd cluster, each
 possibly straddling a 512-byte FAT-sector boundary — plus the multi-FAT sync.
 
 Two dependencies touch the FDC, so we MOCK them against a synthetic in-memory
@@ -19,9 +17,7 @@ Two orthogonal assertions:
      already-proven fat_next_cluster (test_fat_next_cluster) and confirm it reads
      back byte-exact. Using the verified reader as the oracle checks the pack
      without re-deriving the nibble math here.
-  2. MULTI-FAT SYNC — each write must hit the same relative sector in all NUMFATS
-     copies (copy k = FAT_FATSEC + k*secPerFAT), and a straddling entry must
-     write BOTH its sectors in every copy.
+  2. MULTI-FAT SYNC — img_flush must write every sector of all NUMFATS copies.
 
 Clean-room: our own routine (fat.asm), our own FAT image, public Microsoft FAT
 spec §3.1/§3.2 — no stock-ROM disassembly.
@@ -66,21 +62,6 @@ SECPERFAT = 3
 
 # cluster -> value to store; hits even/odd x straddle/non-straddle, ends in EOC.
 CHAIN = [(2, 3), (3, 341), (341, 682), (682, 0xFFF)]
-
-# Expected write-sector set per store ON DRIVE B (D-COPYSLOW step 3 S3: drive A writes nothing
-# per store, img_flush writes the whole FAT later): copy k lands at the sector + k*secPerFAT;
-# a straddling entry writes both its sectors in every copy, copy by copy.
-#   2  : fatofs 3    -> fatsec 1, non-straddle -> [1, 4]
-#   3  : fatofs 4    -> fatsec 1, non-straddle -> [1, 4]
-#   341: fatofs 511  -> fatsec 1, STRADDLE     -> [1, 2] then [4, 5]
-#   682: fatofs 1023 -> fatsec 2, STRADDLE     -> [2, 3] then [5, 6]
-EXPECT_SECTORS = {
-    2:   [1, 4],
-    3:   [1, 4],
-    341: [1, 2, 4, 5],
-    682: [2, 3, 5, 6],
-}
-
 
 def next_expect(cluster):
     return {c: v for c, v in CHAIN}[cluster]
@@ -164,10 +145,8 @@ def run():
           "A: after img_flush FAT copy 0 on disk == the RAM image (copy 1: the write list; "
           "test_img_flush checks the whole order)")
 
-    # --- drive B writes through from its OWN image (FAT_IMG_B, the CF-3300's $DF94): each store must hit
-    # the same relative sector in all NUMFATS copies (copy k = sector + k*secPerFAT), and a
-    # straddling entry BOTH its sectors -- here in one pass per copy (s0, s1 then s0+3, s1+3).
-    # B's image starts as $EE bytes (A's as the disk's zeros), so what reaches the disk tells the two apart.
+    # --- drive B the same, in its OWN image (FAT_IMG_B, the CF-3300's $DF94): B's image starts as $EE bytes (A's as the
+    # disk's zeros), so what reaches the disk tells the two apart.
     img_b = m.addr("FAT_IMG_B")
     for i in range(SECPERFAT * SECSIZE):
         m.poke(img_b + i, 0xEE)
@@ -175,21 +154,16 @@ def run():
     m.poke(m.addr("DSK_CURDRV"), 1)
     m.set_layout(drive=1, **m.layout(0))            # a disk of the same format in B:
     m.poke(ist, 0)
+    writes.clear()
     for cluster, value in CHAIN:
-        writes.clear()
         cpu = m.call("fat_write_fat_entry", hl=cluster, de=value)
-        straddle = ((cluster + (cluster >> 1)) & 0x1FF) == 511
         check(not carry(cpu), f"B: write({cluster}={value:#05x}) Cy=0")
-        got, want = list(writes), EXPECT_SECTORS[cluster]
-        check(got == want,
-              f"B: write({cluster}) FAT-copy sectors {got} "
-              f"{'==' if got == want else '!='} {want}", straddle=straddle)
-    check(m.mem[ist] == 0, f"B: IMG_ST ${m.mem[ist]:02X} (want 0: never dirty)")
-
-    # --- write-through: copy 0 on disk is B's image, byte for byte; A's image is untouched ---
+    check(not writes and m.mem[ist] == 0x80, f"B: nothing written yet, IMG_ST ${m.mem[ist]:02X} (want $80: dirty)")
+    cpu = m.call("img_flush")
+    check(not carry(cpu) and m.mem[ist] == 0, f"B: img_flush Cy=0, IMG_ST ${m.mem[ist]:02X} (want 0: clean)")
+    check(writes == [1, 2, 3, 4, 5, 6], f"B: img_flush writes every copy whole {writes} (want [1..6])")
     on_disk = bytes(fat[0:SECPERFAT * SECSIZE])
-    check(on_disk == bytes(m.mem[img_b:img_b + SECPERFAT * SECSIZE]),
-          "B: write-through: FAT copy 0 on disk == B's image (FAT_IMG_B)")
+    check(on_disk == bytes(m.mem[img_b:img_b + SECPERFAT * SECSIZE]), "B: FAT copy 0 on disk == B's image (FAT_IMG_B)")
     check(on_disk != a_before, "B: the disk did not get A's image")
     check(bytes(m.mem[img:img + SECPERFAT * SECSIZE]) == a_before, "B: A's image (FAT_IMG) untouched")
     m.poke(m.addr("DSK_CURDRV"), 0)

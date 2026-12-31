@@ -1,0 +1,2384 @@
+{
+"1": {
+"Philips_NMS_8255": [
+[
+" A>COPY NONE B.TXT\n File not found\n A>",
+" A>COPY NONE B.TXT\n File not found\n A>COPY NEW.TXT B:AA.DAT\n File not found\n A>",
+" A>COPY NONE B.TXT\n File not found\n A>COPY NEW.TXT B:AA.DAT\n File not found\n A>DIR A.TXT/W\n A TXT\n 1 file 714752 bytes free\n A>",
+" A>COPY NONE B.TXT\n File not found\n A>COPY NEW.TXT B:AA.DAT\n File not found\n A>DIR A.TXT/W\n A TXT\n 1 file 714752 bytes free\n A>COPY B:C+B:NEW.*\n File not found\n A>",
+" A>COPY NONE B.TXT\n File not found\n A>COPY NEW.TXT B:AA.DAT\n File not found\n A>DIR A.TXT/W\n A TXT\n 1 file 714752 bytes free\n A>COPY B:C+B:NEW.*\n File not found\n A>ERASE B:AA.DAT\n A>",
+" A>COPY NONE B.TXT\n File not found\n A>COPY NEW.TXT B:AA.DAT\n File not found\n A>DIR A.TXT/W\n A TXT\n 1 file 714752 bytes free\n A>COPY B:C+B:NEW.*\n File not found\n A>ERASE B:AA.DAT\n A>A:\n A>",
+" A>COPY NONE B.TXT\n File not found\n A>COPY NEW.TXT B:AA.DAT\n File not found\n A>DIR A.TXT/W\n A TXT\n 1 file 714752 bytes free\n A>COPY B:C+B:NEW.*\n File not found\n A>ERASE B:AA.DAT\n A>A:\n A>DIR A:AA.DAT\n File not found\n A>",
+" A>COPY NONE B.TXT\n File not found\n A>COPY NEW.TXT B:AA.DAT\n File not found\n A>DIR A.TXT/W\n A TXT\n 1 file 714752 bytes free\n A>COPY B:C+B:NEW.*\n File not found\n A>ERASE B:AA.DAT\n A>A:\n A>DIR A:AA.DAT\n File not found\n A>A:\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+698,
+true
+]
+]
+},
+"2": {
+"Philips_NMS_8255": [
+[
+" A>DEL A:A.TXT\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>COPY A:+B:NEW.* A:Q.DAT\n File not found\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>COPY A:+B:NEW.* A:Q.DAT\n File not found\n A>COPY B:E.BAT E.BAT\n 1 file copied\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>COPY A:+B:NEW.* A:Q.DAT\n File not found\n A>COPY B:E.BAT E.BAT\n 1 file copied\n A>RENAME A:AA.DAT NONE\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>COPY A:+B:NEW.* A:Q.DAT\n File not found\n A>COPY B:E.BAT E.BAT\n 1 file copied\n A>RENAME A:AA.DAT NONE\n A>COPY B:NONE B:C\n File not found\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>COPY A:+B:NEW.* A:Q.DAT\n File not found\n A>COPY B:E.BAT E.BAT\n 1 file copied\n A>RENAME A:AA.DAT NONE\n A>COPY B:NONE B:C\n File not found\n A>TYPE *.*\n \u22641:@\u22642\u00e5:2\u00e7!\ud83e\udf87\u00b1\ud83e\udf6d0@|\u25a0\u25848 }\u25a0\u00c70>\u2584\u00f6G}\u25a0\u00c7x\ud83e\udf6f\u25a0\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+698,
+true
+]
+],
+"National_FS-5500F2": [
+[
+" A>DEL A:A.TXT\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>COPY A:+B:NEW.* A:Q.DAT\n File not found\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>COPY A:+B:NEW.* A:Q.DAT\n File not found\n A>COPY B:E.BAT E.BAT\n 1 file copied\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>COPY A:+B:NEW.* A:Q.DAT\n File not found\n A>COPY B:E.BAT E.BAT\n 1 file copied\n A>RENAME A:AA.DAT NONE\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>COPY A:+B:NEW.* A:Q.DAT\n File not found\n A>COPY B:E.BAT E.BAT\n 1 file copied\n A>RENAME A:AA.DAT NONE\n A>COPY B:NONE B:C\n File not found\n A>",
+" A>DEL A:A.TXT\n A>ERASE\n File not found\n A>Y\n Bad command or file name\n A>COPY A:+B:NEW.* A:Q.DAT\n File not found\n A>COPY B:E.BAT E.BAT\n 1 file copied\n A>RENAME A:AA.DAT NONE\n A>COPY B:NONE B:C\n File not found\n A>TYPE *.*\n \u30821:@\u30822\u3092:2\u3041!\u30ce\u3080\u30d80@| \u30ef8 } \u26600>\u30ef\u3048G} \u2660x\u30db\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+698,
+true
+]
+]
+},
+"3": {
+"Philips_NMS_8255": [
+[
+" A>COPY B:?.TXT B:*.*\n File cannot be copied onto itself\n 0 files copied\n A>",
+" A>COPY B:?.TXT B:*.*\n File cannot be copied onto itself\n 0 files copied\n A>DIR B:LONG.DAT/W\n LONG DAT\n 1 file 4096 bytes free\n A>",
+" A>COPY B:?.TXT B:*.*\n File cannot be copied onto itself\n 0 files copied\n A>DIR B:LONG.DAT/W\n LONG DAT\n 1 file 4096 bytes free\n A>REN A:C B:A.TXT\n Rename error\n A>",
+" A>COPY B:?.TXT B:*.*\n File cannot be copied onto itself\n 0 files copied\n A>DIR B:LONG.DAT/W\n LONG DAT\n 1 file 4096 bytes free\n A>REN A:C B:A.TXT\n Rename error\n A>COPY B:B.TXT B:C\n 1 file copied\n A>",
+" A>COPY B:?.TXT B:*.*\n File cannot be copied onto itself\n 0 files copied\n A>DIR B:LONG.DAT/W\n LONG DAT\n 1 file 4096 bytes free\n A>REN A:C B:A.TXT\n Rename error\n A>COPY B:B.TXT B:C\n 1 file copied\n A>B:E A\n A>REM batch A\n A>DIR A*.TXT\n A TXT 14\n 1 file 714752 bytes free\n A>TYPE C\n\n A>\n A>",
+" A>COPY B:?.TXT B:*.*\n File cannot be copied onto itself\n 0 files copied\n A>DIR B:LONG.DAT/W\n LONG DAT\n 1 file 4096 bytes free\n A>REN A:C B:A.TXT\n Rename error\n A>COPY B:B.TXT B:C\n 1 file copied\n A>B:E A\n A>REM batch A\n A>DIR A*.TXT\n A TXT 14\n 1 file 714752 bytes free\n A>TYPE C\n\n A>\n A>COPY A:A.TXT B:C/V\n 1 file copied\n A>",
+" A>COPY B:?.TXT B:*.*\n File cannot be copied onto itself\n 0 files copied\n A>DIR B:LONG.DAT/W\n LONG DAT\n 1 file 4096 bytes free\n A>REN A:C B:A.TXT\n Rename error\n A>COPY B:B.TXT B:C\n 1 file copied\n A>B:E A\n A>REM batch A\n A>DIR A*.TXT\n A TXT 14\n 1 file 714752 bytes free\n A>TYPE C\n\n A>\n A>COPY A:A.TXT B:C/V\n 1 file copied\n A>ERASE B:A.TXT\n A>",
+" A>COPY B:?.TXT B:*.*\n File cannot be copied onto itself\n 0 files copied\n A>DIR B:LONG.DAT/W\n LONG DAT\n 1 file 4096 bytes free\n A>REN A:C B:A.TXT\n Rename error\n A>COPY B:B.TXT B:C\n 1 file copied\n A>B:E A\n A>REM batch A\n A>DIR A*.TXT\n A TXT 14\n 1 file 714752 bytes free\n A>TYPE C\n\n A>\n A>COPY A:A.TXT B:C/V\n 1 file copied\n A>ERASE B:A.TXT\n A>COPY B:NONE C\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+14,
+0,
+"bc4a0f2c"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+703488,
+32,
+"f300145b"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+5,
+true,
+698,
+true
+]
+]
+},
+"4": {
+"Philips_NMS_8255": [
+[
+" A>COPY B:A.TXT NONE\n 1 file copied\n A>",
+" A>COPY B:A.TXT NONE\n 1 file copied\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>",
+" A>COPY B:A.TXT NONE\n 1 file copied\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>COPY A:E.BAT B:*\n 1 file copied\n A>",
+" A>COPY B:A.TXT NONE\n 1 file copied\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>COPY A:E.BAT B:*\n 1 file copied\n A>COPY A:*+B:A.TXT\n 1 file copied\n A>",
+" A>COPY B:A.TXT NONE\n 1 file copied\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>COPY A:E.BAT B:*\n 1 file copied\n A>COPY A:*+B:A.TXT\n 1 file copied\n A>TYPE\n File not found\n A>",
+" A>COPY B:A.TXT NONE\n 1 file copied\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>COPY A:E.BAT B:*\n 1 file copied\n A>COPY A:*+B:A.TXT\n 1 file copied\n A>TYPE\n File not found\n A>DEL B:NONE\n File not found\n A>",
+" A>COPY B:A.TXT NONE\n 1 file copied\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>COPY A:E.BAT B:*\n 1 file copied\n A>COPY A:*+B:A.TXT\n 1 file copied\n A>TYPE\n File not found\n A>DEL B:NONE\n File not found\n A>TYPE B:E.BAT\n REM of B %1\n DIR A:%1*.TXT\n B:\n TYPE C\n\n A>",
+" A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>COPY A:E.BAT B:*\n 1 file copied\n A>COPY A:*+B:A.TXT\n 1 file copied\n A>TYPE\n File not found\n A>DEL B:NONE\n File not found\n A>TYPE B:E.BAT\n REM of B %1\n DIR A:%1*.TXT\n B:\n TYPE C\n\n A>COPY A:B.TXT E.BAT\n 1 file copied\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:E          ": [
+38,
+0,
+"9f6e3d91"
+]
+},
+697,
+true
+]
+]
+},
+"5": {
+"Philips_NMS_8255": [
+[
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR B:NEW.TXT\n File not found\n A>",
+" 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR B:NEW.TXT\n File not found\n A>TYPE A:NEW.TXT\n File not found\n A>",
+" 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR B:NEW.TXT\n File not found\n A>TYPE A:NEW.TXT\n File not found\n A>COPY A:Z.TXT E.BAT\n 1 file copied\n A>",
+" 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR B:NEW.TXT\n File not found\n A>TYPE A:NEW.TXT\n File not found\n A>COPY A:Z.TXT E.BAT\n 1 file copied\n A>COPY C Z.TXT\n 1 file copied\n A>",
+" 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR B:NEW.TXT\n File not found\n A>TYPE A:NEW.TXT\n File not found\n A>COPY A:Z.TXT E.BAT\n 1 file copied\n A>COPY C Z.TXT\n 1 file copied\n A>COPY B.TXT+AA.DAT A:Q.DAT\n File not found\n A>",
+" 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR B:NEW.TXT\n File not found\n A>TYPE A:NEW.TXT\n File not found\n A>COPY A:Z.TXT E.BAT\n 1 file copied\n A>COPY C Z.TXT\n 1 file copied\n A>COPY B.TXT+AA.DAT A:Q.DAT\n File not found\n A>TYPE A.TXT\n file a of B\n\n A>",
+" 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>DIR B:NEW.TXT\n File not found\n A>TYPE A:NEW.TXT\n File not found\n A>COPY A:Z.TXT E.BAT\n 1 file copied\n A>COPY C Z.TXT\n 1 file copied\n A>COPY B.TXT+AA.DAT A:Q.DAT\n File not found\n A>TYPE A.TXT\n file a of B\n\n A>COPY B:Z.TXT E.BAT/V\n File not found\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+0,
+0,
+"d41d8cd9"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+11,
+0,
+"de6e564d"
+]
+},
+691,
+true,
+699,
+true
+]
+]
+},
+"6": {
+"Philips_NMS_8255": [
+[
+" A>COPY B:AA.DAT E.BAT\n File not found\n A>",
+" A>COPY B:AA.DAT E.BAT\n File not found\n A>COPY B:NEW.TXT C\n File not found\n A>",
+" A>COPY B:AA.DAT E.BAT\n File not found\n A>COPY B:NEW.TXT C\n File not found\n A>COPY LONG.DAT B:LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY B:AA.DAT E.BAT\n File not found\n A>COPY B:NEW.TXT C\n File not found\n A>COPY LONG.DAT B:LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR B:B.TXT\n File not found\n A>",
+" A>COPY B:AA.DAT E.BAT\n File not found\n A>COPY B:NEW.TXT C\n File not found\n A>COPY LONG.DAT B:LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR B:B.TXT\n File not found\n A>ERASE B:E.BAT\n A>",
+" A>COPY B:AA.DAT E.BAT\n File not found\n A>COPY B:NEW.TXT C\n File not found\n A>COPY LONG.DAT B:LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR B:B.TXT\n File not found\n A>ERASE B:E.BAT\n A>COPY A:A.TXT A:B.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY B:AA.DAT E.BAT\n File not found\n A>COPY B:NEW.TXT C\n File not found\n A>COPY LONG.DAT B:LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR B:B.TXT\n File not found\n A>ERASE B:E.BAT\n A>COPY A:A.TXT A:B.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR B:A.TXT\n A TXT 14\n 1 file 715776 bytes free\n A>",
+" A>COPY B:AA.DAT E.BAT\n File not found\n A>COPY B:NEW.TXT C\n File not found\n A>COPY LONG.DAT B:LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR B:B.TXT\n File not found\n A>ERASE B:E.BAT\n A>COPY A:A.TXT A:B.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DIR B:A.TXT\n A TXT 14\n 1 file 715776 bytes free\n A>VERIFY ON\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+]
+},
+699,
+true
+]
+]
+},
+"7": {
+"Philips_NMS_8255": [
+[
+" A>ERASE E.BAT\n A>",
+" A>ERASE E.BAT\n A>B:NONE\n Bad command or file name\n A>",
+" A>ERASE E.BAT\n A>B:NONE\n Bad command or file name\n A>COPY A: B:E.BAT\n File not found\n A>",
+" A>ERASE E.BAT\n A>B:NONE\n Bad command or file name\n A>COPY A: B:E.BAT\n File not found\n A>ERASE B:C\n A>",
+" A>ERASE E.BAT\n A>B:NONE\n Bad command or file name\n A>COPY A: B:E.BAT\n File not found\n A>ERASE B:C\n A>A:\n A>",
+" A>ERASE E.BAT\n A>B:NONE\n Bad command or file name\n A>COPY A: B:E.BAT\n File not found\n A>ERASE B:C\n A>A:\n A>COPY A:E.BAT B:A*.*\n File not found\n A>",
+" A>ERASE E.BAT\n A>B:NONE\n Bad command or file name\n A>COPY A: B:E.BAT\n File not found\n A>ERASE B:C\n A>A:\n A>COPY A:E.BAT B:A*.*\n File not found\n A>RENAME B:NEW.* A.TXT\n Rename error\n A>",
+" A>ERASE E.BAT\n A>B:NONE\n Bad command or file name\n A>COPY A: B:E.BAT\n File not found\n A>ERASE B:C\n A>A:\n A>COPY A:E.BAT B:A*.*\n File not found\n A>RENAME B:NEW.* A.TXT\n Rename error\n A>REN A*.* A:Z.TXT\n Rename error\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+]
+},
+699,
+true
+]
+]
+},
+"8": {
+"Philips_NMS_8255": [
+[
+" A>RENAME B:LONG.DAT B:\n Rename error\n A>",
+" A>RENAME B:LONG.DAT B:\n Rename error\n A>COPY B:C+AA.DAT B:AA.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>RENAME B:LONG.DAT B:\n Rename error\n A>COPY B:C+AA.DAT B:AA.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE B:Z.TXT\n only on B\n\n A>",
+" A>RENAME B:LONG.DAT B:\n Rename error\n A>COPY B:C+AA.DAT B:AA.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE B:Z.TXT\n only on B\n\n A>COPY B:?.TXT A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>RENAME B:LONG.DAT B:\n Rename error\n A>COPY B:C+AA.DAT B:AA.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE B:Z.TXT\n only on B\n\n A>COPY B:?.TXT A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL B:NEW.*\n File not found\n A>",
+" A>RENAME B:LONG.DAT B:\n Rename error\n A>COPY B:C+AA.DAT B:AA.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>TYPE B:Z.TXT\n only on B\n\n A>COPY B:?.TXT A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL B:NEW.*\n File not found\n A>C:\n Invalid drive specification\n A>",
+" Abort, Retry, Ignore? A\n\n A>TYPE B:Z.TXT\n only on B\n\n A>COPY B:?.TXT A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL B:NEW.*\n File not found\n A>C:\n Invalid drive specification\n A>DIR B:*\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 14\n LONG DAT 3000\n Z TXT 11\n C 0\n E BAT 40\n 7 files 714752 bytes free\n A>",
+" only on B\n\n A>COPY B:?.TXT A.TXT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL B:NEW.*\n File not found\n A>C:\n Invalid drive specification\n A>DIR B:*\n MSXDOS SYS 2178 # #\n COMMAND COM 5057 # #\n A TXT 14\n LONG DAT 3000\n Z TXT 11\n C 0\n E BAT 40\n 7 files 714752 bytes free\n A>COPY B:Z.TXT B:*.TXT\n File cannot be copied onto itself\n 0 files copied\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+698,
+true
+]
+]
+},
+"9": {
+"Philips_NMS_8255": [
+[
+" A>ERASE B:?.TXT\n A>",
+" A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A TXT\n Z TXT\n 2 files copied\n A>",
+" A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A TXT\n Z TXT\n 2 files copied\n A>A:\n A>",
+" A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A TXT\n Z TXT\n 2 files copied\n A>A:\n A>COPY B:AA.DAT B:A*.*\n File cannot be copied onto itself\n 0 files copied\n A>",
+" A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A TXT\n Z TXT\n 2 files copied\n A>A:\n A>COPY B:AA.DAT B:A*.*\n File cannot be copied onto itself\n 0 files copied\n A>REN A:C B:\n Rename error\n A>",
+" A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A TXT\n Z TXT\n 2 files copied\n A>A:\n A>COPY B:AA.DAT B:A*.*\n File cannot be copied onto itself\n 0 files copied\n A>REN A:C B:\n Rename error\n A>RENAME NEW.* B:*.*\n Rename error\n A>",
+" A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A TXT\n Z TXT\n 2 files copied\n A>A:\n A>COPY B:AA.DAT B:A*.*\n File cannot be copied onto itself\n 0 files copied\n A>REN A:C B:\n Rename error\n A>RENAME NEW.* B:*.*\n Rename error\n A>TYPE B:E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>",
+" A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A TXT\n Z TXT\n 2 files copied\n A>A:\n A>COPY B:AA.DAT B:A*.*\n File cannot be copied onto itself\n 0 files copied\n A>REN A:C B:\n Rename error\n A>RENAME NEW.* B:*.*\n Rename error\n A>TYPE B:E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>RENAME A:*.D* B:*.TXT\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+706560,
+32,
+"b013831b"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+0,
+"bc4a0f2c"
+],
+"good:LONG    TXT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+0,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+3,
+true,
+698,
+true
+]
+]
+},
+"10": {
+"Philips_NMS_8255": [
+[
+" A>RENAME * A:C\n Rename error\n A>",
+" A>RENAME * A:C\n Rename error\n A>DEL B:\n File not found\n A>",
+" A>RENAME * A:C\n Rename error\n A>DEL B:\n File not found\n A>N\n Bad command or file name\n A>",
+" A>RENAME * A:C\n Rename error\n A>DEL B:\n File not found\n A>N\n Bad command or file name\n A>COPY B:+NEW.TXT A:Q.DAT\n File not found\n A>",
+" A>RENAME * A:C\n Rename error\n A>DEL B:\n File not found\n A>N\n Bad command or file name\n A>COPY B:+NEW.TXT A:Q.DAT\n File not found\n A>COPY B:C+A:*.D* A*.*\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>RENAME * A:C\n Rename error\n A>DEL B:\n File not found\n A>N\n Bad command or file name\n A>COPY B:+NEW.TXT A:Q.DAT\n File not found\n A>COPY B:C+A:*.D* A*.*\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>B:\n B>",
+" A>RENAME * A:C\n Rename error\n A>DEL B:\n File not found\n A>N\n Bad command or file name\n A>COPY B:+NEW.TXT A:Q.DAT\n File not found\n A>COPY B:C+A:*.D* A*.*\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>B:\n B>COPY B:NEW.* A:NONE\n File not found\n B>",
+" A>RENAME * A:C\n Rename error\n A>DEL B:\n File not found\n A>N\n Bad command or file name\n A>COPY B:+NEW.TXT A:Q.DAT\n File not found\n A>COPY B:C+A:*.D* A*.*\n\n Write protect error writing drive A\n Abort, Retry, Ignore? A\n\n A>B:\n B>COPY B:NEW.* A:NONE\n File not found\n B>B:NONE\n Bad command or file name\n B>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+691,
+true,
+698,
+true
+]
+]
+},
+"11": {
+"Philips_NMS_8255": [
+[
+" A>ERASE B:NEW.TXT\n File not found\n A>",
+" A>ERASE B:NEW.TXT\n File not found\n A>ERASE A:A.TXT\n A>",
+" A>ERASE B:NEW.TXT\n File not found\n A>ERASE A:A.TXT\n A>DEL A:AA.DAT\n File not found\n A>",
+" A>ERASE B:NEW.TXT\n File not found\n A>ERASE A:A.TXT\n A>DEL A:AA.DAT\n File not found\n A>COPY B:E.BAT A:A*.*\n 1 file copied\n A>",
+" A>ERASE B:NEW.TXT\n File not found\n A>ERASE A:A.TXT\n A>DEL A:AA.DAT\n File not found\n A>COPY B:E.BAT A:A*.*\n 1 file copied\n A>DEL AA.DAT\n File not found\n A>",
+" A>ERASE B:NEW.TXT\n File not found\n A>ERASE A:A.TXT\n A>DEL A:AA.DAT\n File not found\n A>COPY B:E.BAT A:A*.*\n 1 file copied\n A>DEL AA.DAT\n File not found\n A>COPY B:E.BAT B:C\n 1 file copied\n A>",
+" A>ERASE B:NEW.TXT\n File not found\n A>ERASE A:A.TXT\n A>DEL A:AA.DAT\n File not found\n A>COPY B:E.BAT A:A*.*\n 1 file copied\n A>DEL AA.DAT\n File not found\n A>COPY B:E.BAT B:C\n 1 file copied\n A>B:E A\n A>REM batch A\n A>DIR A*.TXT\n File not found\n A>TYPE C\n\n A>\n A>",
+" BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBB\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+38,
+0,
+"9f6e3d91"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+706560,
+32,
+"b013831b"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       BAT": [
+38,
+0,
+"9f6e3d91"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+1,
+true,
+698,
+true
+]
+]
+},
+"12": {
+"Philips_NMS_8255": [
+[
+" A>B:\n B>",
+" A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n File not found\n B>",
+" A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n File not found\n B>DEL A:LONG.DAT\n B>",
+" A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n File not found\n B>DEL A:LONG.DAT\n B>COPY B:E.BAT B:*.TXT\n 1 file copied\n B>",
+" A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n File not found\n B>DEL A:LONG.DAT\n B>COPY B:E.BAT B:*.TXT\n 1 file copied\n B>DIR B:/W\n MSXDOS SYS COMMAND COM\n A TXT LONG DAT\n Z TXT C\n E BAT E TXT\n 8 files 713728 bytes free\n B>",
+" A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n File not found\n B>DEL A:LONG.DAT\n B>COPY B:E.BAT B:*.TXT\n 1 file copied\n B>DIR B:/W\n MSXDOS SYS COMMAND COM\n A TXT LONG DAT\n Z TXT C\n E BAT E TXT\n 8 files 713728 bytes free\n B>DEL B:C\n B>",
+" A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n File not found\n B>DEL A:LONG.DAT\n B>COPY B:E.BAT B:*.TXT\n 1 file copied\n B>DIR B:/W\n MSXDOS SYS COMMAND COM\n A TXT LONG DAT\n Z TXT C\n E BAT E TXT\n 8 files 713728 bytes free\n B>DEL B:C\n B>A:\n A>",
+" A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n File not found\n B>DEL A:LONG.DAT\n B>COPY B:E.BAT B:*.TXT\n 1 file copied\n B>DIR B:/W\n MSXDOS SYS COMMAND COM\n A TXT LONG DAT\n Z TXT C\n E BAT E TXT\n 8 files 713728 bytes free\n B>DEL B:C\n B>A:\n A>REN NEW.TXT B:NONE\n Rename error\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:E       TXT": [
+40,
+0,
+"8cb2a3a1"
+]
+},
+698,
+true
+]
+]
+},
+"13": {
+"Philips_NMS_8255": [
+[
+" A>ERASE B:*.TXT\n A>",
+" A>ERASE B:*.TXT\n A>DIR B:A.TXT/W\n File not found\n A>",
+" A>ERASE B:*.TXT\n A>DIR B:A.TXT/W\n File not found\n A>DIR B:LONG.DAT\n LONG DAT 1960\n 1 file 715776 bytes free\n A>",
+" A>ERASE B:*.TXT\n A>DIR B:A.TXT/W\n File not found\n A>DIR B:LONG.DAT\n LONG DAT 1960\n 1 file 715776 bytes free\n A>RENAME A:LONG.DAT B:*.*\n Rename error\n A>",
+" A>ERASE B:*.TXT\n A>DIR B:A.TXT/W\n File not found\n A>DIR B:LONG.DAT\n LONG DAT 1960\n 1 file 715776 bytes free\n A>RENAME A:LONG.DAT B:*.*\n Rename error\n A>DIR A:NONE\n File not found\n A>",
+" A>ERASE B:*.TXT\n A>DIR B:A.TXT/W\n File not found\n A>DIR B:LONG.DAT\n LONG DAT 1960\n 1 file 715776 bytes free\n A>RENAME A:LONG.DAT B:*.*\n Rename error\n A>DIR A:NONE\n File not found\n A>DIR NEW.TXT\n File not found\n A>",
+" A>ERASE B:*.TXT\n A>DIR B:A.TXT/W\n File not found\n A>DIR B:LONG.DAT\n LONG DAT 1960\n 1 file 715776 bytes free\n A>RENAME A:LONG.DAT B:*.*\n Rename error\n A>DIR A:NONE\n File not found\n A>DIR NEW.TXT\n File not found\n A>ERASE B:B.TXT\n File not found\n A>",
+" A>ERASE B:*.TXT\n A>DIR B:A.TXT/W\n File not found\n A>DIR B:LONG.DAT\n LONG DAT 1960\n 1 file 715776 bytes free\n A>RENAME A:LONG.DAT B:*.*\n Rename error\n A>DIR A:NONE\n File not found\n A>DIR NEW.TXT\n File not found\n A>ERASE B:B.TXT\n File not found\n A>C:\n Invalid drive specification\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+698,
+true
+]
+]
+},
+"14": {
+"Philips_NMS_8255": [
+[
+" A>C:\n Invalid drive specification\n A>",
+" A>C:\n Invalid drive specification\n A>COPY *+B:NONE A:Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>C:\n Invalid drive specification\n A>COPY *+B:NONE A:Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL B:A*.*\n A>",
+" A>C:\n Invalid drive specification\n A>COPY *+B:NONE A:Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL B:A*.*\n A>REN NEW.TXT B:AA.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>C:\n Invalid drive specification\n A>COPY *+B:NONE A:Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL B:A*.*\n A>REN NEW.TXT B:AA.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY B:?.TXT+B.TXT A:Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>",
+" A>C:\n Invalid drive specification\n A>COPY *+B:NONE A:Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL B:A*.*\n A>REN NEW.TXT B:AA.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY B:?.TXT+B.TXT A:Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>REN B:B.TXT B:?.TXT\n Rename error\n A>",
+" A>C:\n Invalid drive specification\n A>COPY *+B:NONE A:Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>DEL B:A*.*\n A>REN NEW.TXT B:AA.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY B:?.TXT+B.TXT A:Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>REN B:B.TXT B:?.TXT\n Rename error\n A>COPY B:*.* B:B.TXT\n 1 file copied\n A>",
+" A>DEL B:A*.*\n A>REN NEW.TXT B:AA.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>COPY B:?.TXT+B.TXT A:Q.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>REN B:B.TXT B:?.TXT\n Rename error\n A>COPY B:*.* B:B.TXT\n 1 file copied\n A>DEL LONG.DAT\n\n Disk error reading drive A\n Abort, Retry, Ignore? R\n\n Disk error reading drive A\n Abort, Retry, Ignore? A\n\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:B       TXT": [
+3125,
+0,
+"86eacb3e"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+695,
+true
+]
+]
+},
+"15": {
+"Philips_NMS_8255": [
+[
+" A>COPY B:A.TXT+LONG.DAT NEW.TXT\n 1 file copied\n A>",
+" A>COPY B:A.TXT+LONG.DAT NEW.TXT\n 1 file copied\n A>COPY A*.* C\n 1 file copied\n A>",
+" A>COPY B:A.TXT+LONG.DAT NEW.TXT\n 1 file copied\n A>COPY A*.* C\n 1 file copied\n A>RENAME A:C A:NEW.*\n A>",
+" A>COPY B:A.TXT+LONG.DAT NEW.TXT\n 1 file copied\n A>COPY A*.* C\n 1 file copied\n A>RENAME A:C A:NEW.*\n A>TYPE A:\n File not found\n A>",
+" A>COPY B:A.TXT+LONG.DAT NEW.TXT\n 1 file copied\n A>COPY A*.* C\n 1 file copied\n A>RENAME A:C A:NEW.*\n A>TYPE A:\n File not found\n A>COPY B.TXT B:\n File not found\n A>",
+" A>COPY B:A.TXT+LONG.DAT NEW.TXT\n 1 file copied\n A>COPY A*.* C\n 1 file copied\n A>RENAME A:C A:NEW.*\n A>TYPE A:\n File not found\n A>COPY B.TXT B:\n File not found\n A>COPY B:A.TXT B:Z.TXT\n\n Write protect error writing drive B\n Abort, Retry, Ignore? A\n\n A>",
+" A>COPY B:A.TXT+LONG.DAT NEW.TXT\n 1 file copied\n A>COPY A*.* C\n 1 file copied\n A>RENAME A:C A:NEW.*\n A>TYPE A:\n File not found\n A>COPY B.TXT B:\n File not found\n A>COPY B:A.TXT B:Z.TXT\n\n Write protect error writing drive B\n Abort, Retry, Ignore? A\n\n A>DIR B:*.D*/W\n LONG DAT AA DAT\n 2 files 707584 bytes free\n A>",
+" A>COPY B:A.TXT+LONG.DAT NEW.TXT\n 1 file copied\n A>COPY A*.* C\n 1 file copied\n A>RENAME A:C A:NEW.*\n A>TYPE A:\n File not found\n A>COPY B.TXT B:\n File not found\n A>COPY B:A.TXT B:Z.TXT\n\n Write protect error writing drive B\n Abort, Retry, Ignore? A\n\n A>DIR B:*.D*/W\n LONG DAT AA DAT\n 2 files 707584 bytes free\n A>REN A:?.TXT A:*.D*\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       DXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       DXT": [
+11,
+32,
+"de6e564d"
+],
+"good:NEW        ": [
+14,
+0,
+"bc4a0f2c"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:NEW     TXT": [
+3017,
+0,
+"6eac1d56"
+]
+},
+691,
+true,
+695,
+true
+]
+]
+},
+"16": {
+"Philips_NMS_8255": [
+[
+" A>B:\n B>",
+" A>B:\n B>ERASE B:A.TXT\n B>",
+" A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n File not found\n B>",
+" A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n File not found\n B>COPY B:E.BAT B:B.TXT\n 1 file copied\n B>",
+" A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n File not found\n B>COPY B:E.BAT B:B.TXT\n 1 file copied\n B>COPY B:NEW.*+B:A.TXT A:Q.DAT\n File not found\n B>",
+" A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n File not found\n B>COPY B:E.BAT B:B.TXT\n 1 file copied\n B>COPY B:NEW.*+B:A.TXT A:Q.DAT\n File not found\n B>DIR B:B.TXT\n B TXT 40\n 1 file 714752 bytes free\n B>",
+" A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n File not found\n B>COPY B:E.BAT B:B.TXT\n 1 file copied\n B>COPY B:NEW.*+B:A.TXT A:Q.DAT\n File not found\n B>DIR B:B.TXT\n B TXT 40\n 1 file 714752 bytes free\n B>COPY B:A.TXT B:E.BAT/V\n File not found\n B>",
+" A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n File not found\n B>COPY B:E.BAT B:B.TXT\n 1 file copied\n B>COPY B:NEW.*+B:A.TXT A:Q.DAT\n File not found\n B>DIR B:B.TXT\n B TXT 40\n 1 file 714752 bytes free\n B>COPY B:A.TXT B:E.BAT/V\n File not found\n B>REN A:LONG.DAT A:\n Rename error\n B>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:B       TXT": [
+40,
+0,
+"8cb2a3a1"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+691,
+true,
+698,
+true
+]
+]
+},
+"17": {
+"Philips_NMS_8255": [
+[
+" A>B:\n B>",
+" A>B:\n B>COPY B:AA.DAT A:NEW.*\n 1 file copied\n B>",
+" A>B:\n B>COPY B:AA.DAT A:NEW.*\n 1 file copied\n B>DIR A*.*\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 3 files 707584 bytes free\n B>",
+" A>B:\n B>COPY B:AA.DAT A:NEW.*\n 1 file copied\n B>DIR A*.*\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 3 files 707584 bytes free\n B>COPY NEW.TXT NEW.*\n File not found\n B>",
+" A>B:\n B>COPY B:AA.DAT A:NEW.*\n 1 file copied\n B>DIR A*.*\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 3 files 707584 bytes free\n B>COPY NEW.TXT NEW.*\n File not found\n B>COPY A.TXT B:*.D*/V\n 1 file copied\n B>",
+" A>B:\n B>COPY B:AA.DAT A:NEW.*\n 1 file copied\n B>DIR A*.*\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 3 files 707584 bytes free\n B>COPY NEW.TXT NEW.*\n File not found\n B>COPY A.TXT B:*.D*/V\n 1 file copied\n B>COPY A*.* A:NEW.TXT\n 1 file copied\n B>",
+" A>B:\n B>COPY B:AA.DAT A:NEW.*\n 1 file copied\n B>DIR A*.*\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 3 files 707584 bytes free\n B>COPY NEW.TXT NEW.*\n File not found\n B>COPY A.TXT B:*.D*/V\n 1 file copied\n B>COPY A*.* A:NEW.TXT\n 1 file copied\n B>C:\n Invalid drive specification\n B>",
+" A>B:\n B>COPY B:AA.DAT A:NEW.*\n 1 file copied\n B>DIR A*.*\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 3 files 707584 bytes free\n B>COPY NEW.TXT NEW.*\n File not found\n B>COPY A.TXT B:*.D*/V\n 1 file copied\n B>COPY A*.* A:NEW.TXT\n 1 file copied\n B>C:\n Invalid drive specification\n B>COPY A:*.D*+A:A*.* A:Q.DAT\n 1 file copied\n B>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:NEW     DAT": [
+1024,
+0,
+"d47b127b"
+],
+"good:NEW     TXT": [
+1057,
+0,
+"fb90e197"
+],
+"good:Q       DAT": [
+4038,
+0,
+"ef1760d2"
+]
+},
+691,
+true
+]
+]
+},
+"18": {
+"Philips_NMS_8255": [
+[
+" A>COPY E.BAT B:Z.TXT\n 1 file copied\n A>",
+" A>COPY E.BAT B:Z.TXT\n 1 file copied\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>",
+" A>COPY E.BAT B:Z.TXT\n 1 file copied\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>COPY A:B.TXT B:?.TXT\n 1 file copied\n B>",
+" A>COPY E.BAT B:Z.TXT\n 1 file copied\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>COPY A:B.TXT B:?.TXT\n 1 file copied\n B>DEL B:*.TXT\n B>",
+" A>COPY E.BAT B:Z.TXT\n 1 file copied\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>COPY A:B.TXT B:?.TXT\n 1 file copied\n B>DEL B:*.TXT\n B>C:\n Invalid drive specification\n B>",
+" A>COPY E.BAT B:Z.TXT\n 1 file copied\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>COPY A:B.TXT B:?.TXT\n 1 file copied\n B>DEL B:*.TXT\n B>C:\n Invalid drive specification\n B>DIR B:NEW.*/W\n File not found\n B>",
+" A>COPY E.BAT B:Z.TXT\n 1 file copied\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>COPY A:B.TXT B:?.TXT\n 1 file copied\n B>DEL B:*.TXT\n B>C:\n Invalid drive specification\n B>DIR B:NEW.*/W\n File not found\n B>DEL B:B.TXT\n File not found\n B>",
+" A>COPY E.BAT B:Z.TXT\n 1 file copied\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>COPY A:B.TXT B:?.TXT\n 1 file copied\n B>DEL B:*.TXT\n B>C:\n Invalid drive specification\n B>DIR B:NEW.*/W\n File not found\n B>DEL B:B.TXT\n File not found\n B>RENAME A:*.D* Z.TXT\n Rename error\n B>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+700,
+true
+]
+]
+},
+"19": {
+"Philips_NMS_8255": [
+[
+" A>DEL Z.TXT\n A>",
+" A>DEL Z.TXT\n A>ERASE B:*\n A>",
+" A>DEL Z.TXT\n A>ERASE B:*\n A>Y\n Bad command or file name\n A>",
+" A>DEL Z.TXT\n A>ERASE B:*\n A>Y\n Bad command or file name\n A>REN B:*.* B:E.BAT\n Rename error\n A>",
+" A>DEL Z.TXT\n A>ERASE B:*\n A>Y\n Bad command or file name\n A>REN B:*.* B:E.BAT\n Rename error\n A>DIR E.BAT\n E BAT 40\n 1 file 715776 bytes free\n A>",
+" A>DEL Z.TXT\n A>ERASE B:*\n A>Y\n Bad command or file name\n A>REN B:*.* B:E.BAT\n Rename error\n A>DIR E.BAT\n E BAT 40\n 1 file 715776 bytes free\n A>E\n A>REM of B\n A>DIR A:*.TXT\n A TXT 14\n 1 file 715776 bytes free\n A>B:\n B>PE C\n Bad command or file name\n B>\n B>",
+" A>DEL Z.TXT\n A>ERASE B:*\n A>Y\n Bad command or file name\n A>REN B:*.* B:E.BAT\n Rename error\n A>DIR E.BAT\n E BAT 40\n 1 file 715776 bytes free\n A>E\n A>REM of B\n A>DIR A:*.TXT\n A TXT 14\n 1 file 715776 bytes free\n A>B:\n B>PE C\n Bad command or file name\n B>\n B>DEL A.TXT\n B>",
+" A>DEL Z.TXT\n A>ERASE B:*\n A>Y\n Bad command or file name\n A>REN B:*.* B:E.BAT\n Rename error\n A>DIR E.BAT\n E BAT 40\n 1 file 715776 bytes free\n A>E\n A>REM of B\n A>DIR A:*.TXT\n A TXT 14\n 1 file 715776 bytes free\n A>B:\n B>PE C\n Bad command or file name\n B>\n B>DEL A.TXT\n B>REN E.BAT A:*.D*\n B>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+699,
+true
+]
+]
+},
+"20": {
+"Philips_NMS_8255": [
+[
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n Bad command or file name\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n Bad command or file name\n A>COPY B:* B:LONG.DAT\n 1 file copied\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n Bad command or file name\n A>COPY B:* B:LONG.DAT\n 1 file copied\n A>COPY A:Z.TXT A:C\n File not found\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n Bad command or file name\n A>COPY B:* B:LONG.DAT\n 1 file copied\n A>COPY A:Z.TXT A:C\n File not found\n A>COPY LONG.DAT B.TXT\n 1 file copied\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n Bad command or file name\n A>COPY B:* B:LONG.DAT\n 1 file copied\n A>COPY A:Z.TXT A:C\n File not found\n A>COPY LONG.DAT B.TXT\n 1 file copied\n A>TYPE B:*.TXT\n file a of B\n\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n Bad command or file name\n A>COPY B:* B:LONG.DAT\n 1 file copied\n A>COPY A:Z.TXT A:C\n File not found\n A>COPY LONG.DAT B.TXT\n 1 file copied\n A>TYPE B:*.TXT\n file a of B\n\n A>ERASE B:\n File not found\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n Bad command or file name\n A>COPY B:* B:LONG.DAT\n 1 file copied\n A>COPY A:Z.TXT A:C\n File not found\n A>COPY LONG.DAT B.TXT\n 1 file copied\n A>TYPE B:*.TXT\n file a of B\n\n A>ERASE B:\n File not found\n A>Y\n Bad command or file name\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+1960,
+0,
+"5033a82c"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+704512,
+32,
+"07b55486"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+0,
+0,
+"d41d8cd9"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+2,
+true,
+701,
+true
+]
+]
+},
+"21": {
+"Philips_NMS_8255": [
+[
+" A>DEL B:NEW.*\n File not found\n A>",
+" A>DEL B:NEW.*\n File not found\n A>COPY B:A.TXT B:A.TXT\n File cannot be copied onto itself\n 0 files copied\n A>",
+" A>DEL B:NEW.*\n File not found\n A>COPY B:A.TXT B:A.TXT\n File cannot be copied onto itself\n 0 files copied\n A>COPY B:LONG.DAT B:E.BAT\n\n Write protect error writing drive B\n Abort, Retry, Ignore? R\n\n Write protect error writing drive B\n Abort, Retry, Ignore? A\n\n A>",
+" A>DEL B:NEW.*\n File not found\n A>COPY B:A.TXT B:A.TXT\n File cannot be copied onto itself\n 0 files copied\n A>COPY B:LONG.DAT B:E.BAT\n\n Write protect error writing drive B\n Abort, Retry, Ignore? R\n\n Write protect error writing drive B\n Abort, Retry, Ignore? A\n\n A>DEL A:C\n A>",
+" A>DEL B:NEW.*\n File not found\n A>COPY B:A.TXT B:A.TXT\n File cannot be copied onto itself\n 0 files copied\n A>COPY B:LONG.DAT B:E.BAT\n\n Write protect error writing drive B\n Abort, Retry, Ignore? R\n\n Write protect error writing drive B\n Abort, Retry, Ignore? A\n\n A>DEL A:C\n A>COPY Z.TXT E.BAT/V\n 1 file copied\n A>",
+" A>DEL B:NEW.*\n File not found\n A>COPY B:A.TXT B:A.TXT\n File cannot be copied onto itself\n 0 files copied\n A>COPY B:LONG.DAT B:E.BAT\n\n Write protect error writing drive B\n Abort, Retry, Ignore? R\n\n Write protect error writing drive B\n Abort, Retry, Ignore? A\n\n A>DEL A:C\n A>COPY Z.TXT E.BAT/V\n 1 file copied\n A>B:\n B>",
+" A>DEL B:NEW.*\n File not found\n A>COPY B:A.TXT B:A.TXT\n File cannot be copied onto itself\n 0 files copied\n A>COPY B:LONG.DAT B:E.BAT\n\n Write protect error writing drive B\n Abort, Retry, Ignore? R\n\n Write protect error writing drive B\n Abort, Retry, Ignore? A\n\n A>DEL A:C\n A>COPY Z.TXT E.BAT/V\n 1 file copied\n A>B:\n B>REN B:E.BAT A:NONE\n\n Write protect error writing drive B\n Abort, Retry, Ignore? A\n\n B>",
+" File not found\n A>COPY B:A.TXT B:A.TXT\n File cannot be copied onto itself\n 0 files copied\n A>COPY B:LONG.DAT B:E.BAT\n\n Write protect error writing drive B\n Abort, Retry, Ignore? R\n\n Write protect error writing drive B\n Abort, Retry, Ignore? A\n\n A>DEL A:C\n A>COPY Z.TXT E.BAT/V\n 1 file copied\n A>B:\n B>REN B:E.BAT A:NONE\n\n Write protect error writing drive B\n Abort, Retry, Ignore? A\n\n B>ERASE A:AA.DAT\n File not found\n B>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:E       BAT": [
+11,
+0,
+"de6e564d"
+]
+},
+691,
+true,
+699,
+true
+]
+]
+},
+"22": {
+"Philips_NMS_8255": [
+[
+" A>REN B:AA.DAT E.BAT\n Rename error\n A>",
+" A>REN B:AA.DAT E.BAT\n Rename error\n A>COPY Z.TXT A:C/V\n File not found\n A>",
+" A>REN B:AA.DAT E.BAT\n Rename error\n A>COPY Z.TXT A:C/V\n File not found\n A>COPY A:A.TXT B:A.TXT\n 1 file copied\n A>",
+" A>REN B:AA.DAT E.BAT\n Rename error\n A>COPY Z.TXT A:C/V\n File not found\n A>COPY A:A.TXT B:A.TXT\n 1 file copied\n A>COPY A:*.TXT/V\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>",
+" A>REN B:AA.DAT E.BAT\n Rename error\n A>COPY Z.TXT A:C/V\n File not found\n A>COPY A:A.TXT B:A.TXT\n 1 file copied\n A>COPY A:*.TXT/V\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>COPY B:Z.TXT+A*.* A:Q.DAT\n 1 file copied\n A>",
+" A>REN B:AA.DAT E.BAT\n Rename error\n A>COPY Z.TXT A:C/V\n File not found\n A>COPY A:A.TXT B:A.TXT\n 1 file copied\n A>COPY A:*.TXT/V\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>COPY B:Z.TXT+A*.* A:Q.DAT\n 1 file copied\n A>COPY B.TXT B:E.BAT/V\n 1 file copied\n A>",
+" A>REN B:AA.DAT E.BAT\n Rename error\n A>COPY Z.TXT A:C/V\n File not found\n A>COPY A:A.TXT B:A.TXT\n 1 file copied\n A>COPY A:*.TXT/V\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>COPY B:Z.TXT+A*.* A:Q.DAT\n 1 file copied\n A>COPY B.TXT B:E.BAT/V\n 1 file copied\n A>RENAME A:LONG.DAT B:AA.DAT\n Rename error\n A>",
+" A>REN B:AA.DAT E.BAT\n Rename error\n A>COPY Z.TXT A:C/V\n File not found\n A>COPY A:A.TXT B:A.TXT\n 1 file copied\n A>COPY A:*.TXT/V\n A TXT\n B TXT\n AB TXT\n BIG TXT\n 4 files copied\n A>COPY B:Z.TXT+A*.* A:Q.DAT\n 1 file copied\n A>COPY B.TXT B:E.BAT/V\n 1 file copied\n A>RENAME A:LONG.DAT B:AA.DAT\n Rename error\n A>DEL A:LONG.DAT\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+17,
+0,
+"f9d9e5f0"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+8,
+0,
+"82f5824f"
+]
+},
+698,
+true
+]
+]
+},
+"23": {
+"Philips_NMS_8255": [
+[
+" A>COPY B:*.TXT B:?.TXT\n File cannot be copied onto itself\n 0 files copied\n A>",
+" A>COPY B:*.TXT B:?.TXT\n File cannot be copied onto itself\n 0 files copied\n A>RENAME B:NONE B:\n Rename error\n A>",
+" A>COPY B:*.TXT B:?.TXT\n File cannot be copied onto itself\n 0 files copied\n A>RENAME B:NONE B:\n Rename error\n A>DIR B:NONE\n File not found\n A>",
+" A>COPY B:*.TXT B:?.TXT\n File cannot be copied onto itself\n 0 files copied\n A>RENAME B:NONE B:\n Rename error\n A>DIR B:NONE\n File not found\n A>COPY A:NEW.TXT+NEW.*\n File not found\n A>",
+" A>COPY B:*.TXT B:?.TXT\n File cannot be copied onto itself\n 0 files copied\n A>RENAME B:NONE B:\n Rename error\n A>DIR B:NONE\n File not found\n A>COPY A:NEW.TXT+NEW.*\n File not found\n A>B:\n B>",
+" A>COPY B:*.TXT B:?.TXT\n File cannot be copied onto itself\n 0 files copied\n A>RENAME B:NONE B:\n Rename error\n A>DIR B:NONE\n File not found\n A>COPY A:NEW.TXT+NEW.*\n File not found\n A>B:\n B>REN A:B.TXT B:AA.DAT\n Rename error\n B>",
+" A>COPY B:*.TXT B:?.TXT\n File cannot be copied onto itself\n 0 files copied\n A>RENAME B:NONE B:\n Rename error\n A>DIR B:NONE\n File not found\n A>COPY A:NEW.TXT+NEW.*\n File not found\n A>B:\n B>REN A:B.TXT B:AA.DAT\n Rename error\n B>COPY B:B.TXT B:*.*\n File cannot be copied onto itself\n 0 files copied\n B>",
+" A>COPY B:*.TXT B:?.TXT\n File cannot be copied onto itself\n 0 files copied\n A>RENAME B:NONE B:\n Rename error\n A>DIR B:NONE\n File not found\n A>COPY A:NEW.TXT+NEW.*\n File not found\n A>B:\n B>REN A:B.TXT B:AA.DAT\n Rename error\n B>COPY B:B.TXT B:*.*\n File cannot be copied onto itself\n 0 files copied\n B>B:\n B>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+706560,
+32,
+"b013831b"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+1,
+true,
+698,
+true
+]
+]
+},
+"24": {
+"Philips_NMS_8255": [
+[
+" A>A:\n A>",
+" A>A:\n A>DEL E.BAT\n A>",
+" A>A:\n A>DEL E.BAT\n A>C:\n Invalid drive specification\n A>",
+" A>A:\n A>DEL E.BAT\n A>C:\n Invalid drive specification\n A>COPY A:LONG.DAT A:AA.DAT\n 1 file copied\n A>",
+" A>A:\n A>DEL E.BAT\n A>C:\n Invalid drive specification\n A>COPY A:LONG.DAT A:AA.DAT\n 1 file copied\n A>COPY B:C B:E.BAT\n 1 file copied\n A>",
+" A>A:\n A>DEL E.BAT\n A>C:\n Invalid drive specification\n A>COPY A:LONG.DAT A:AA.DAT\n 1 file copied\n A>COPY B:C B:E.BAT\n 1 file copied\n A>COPY B:NONE B:E.BAT\n File not found\n A>",
+" A>A:\n A>DEL E.BAT\n A>C:\n Invalid drive specification\n A>COPY A:LONG.DAT A:AA.DAT\n 1 file copied\n A>COPY B:C B:E.BAT\n 1 file copied\n A>COPY B:NONE B:E.BAT\n File not found\n A>DIR Z.TXT\n File not found\n A>",
+" A>A:\n A>DEL E.BAT\n A>C:\n Invalid drive specification\n A>COPY A:LONG.DAT A:AA.DAT\n 1 file copied\n A>COPY B:C B:E.BAT\n 1 file copied\n A>COPY B:NONE B:E.BAT\n File not found\n A>DIR Z.TXT\n File not found\n A>COPY B:NEW.TXT/A A:A.TXT\n File not found\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+0,
+0,
+"d41d8cd9"
+]
+},
+699,
+true
+]
+]
+},
+"25": {
+"Philips_NMS_8255": [
+[
+" A>DIR A*.*/W\n A TXT\n 1 file 714752 bytes free\n A>",
+" A>DIR A*.*/W\n A TXT\n 1 file 714752 bytes free\n A>DIR B:*.D*/W\n LONG DAT AA DAT\n 2 files 707584 bytes free\n A>",
+" A>DIR A*.*/W\n A TXT\n 1 file 714752 bytes free\n A>DIR B:*.D*/W\n LONG DAT AA DAT\n 2 files 707584 bytes free\n A>A:\n A>",
+" A>DIR A*.*/W\n A TXT\n 1 file 714752 bytes free\n A>DIR B:*.D*/W\n LONG DAT AA DAT\n 2 files 707584 bytes free\n A>A:\n A>A:E x\n A>REM of B x\n A>DIR A:x*.TXT\n File not found\n A>B:\n B>TYPE C\n no type\n B>\n B>",
+" A>DIR A*.*/W\n A TXT\n 1 file 714752 bytes free\n A>DIR B:*.D*/W\n LONG DAT AA DAT\n 2 files 707584 bytes free\n A>A:\n A>A:E x\n A>REM of B x\n A>DIR A:x*.TXT\n File not found\n A>B:\n B>TYPE C\n no type\n B>\n B>ERASE\n File not found\n B>",
+" A>DIR A*.*/W\n A TXT\n 1 file 714752 bytes free\n A>DIR B:*.D*/W\n LONG DAT AA DAT\n 2 files 707584 bytes free\n A>A:\n A>A:E x\n A>REM of B x\n A>DIR A:x*.TXT\n File not found\n A>B:\n B>TYPE C\n no type\n B>\n B>ERASE\n File not found\n B>N\n Bad command or file name\n B>",
+" LONG DAT AA DAT\n 2 files 707584 bytes free\n A>A:\n A>A:E x\n A>REM of B x\n A>DIR A:x*.TXT\n File not found\n A>B:\n B>TYPE C\n no type\n B>\n B>ERASE\n File not found\n B>N\n Bad command or file name\n B>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n BIG TXT\n 11 files 707584 bytes free\n B>",
+" A>A:E x\n A>REM of B x\n A>DIR A:x*.TXT\n File not found\n A>B:\n B>TYPE C\n no type\n B>\n B>ERASE\n File not found\n B>N\n Bad command or file name\n B>DIR /W\n MSXDOS SYS COMMAND COM\n A TXT B TXT\n LONG DAT C\n D X AB TXT\n E BAT AA DAT\n BIG TXT\n 11 files 707584 bytes free\n B>TYPE A:Z.TXT\n only on B\n\n B>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+698,
+true
+]
+]
+},
+"26": {
+"Philips_NMS_8255": [
+[
+" A>ERASE B:Z.TXT\n A>",
+" A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A>",
+" A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A>TYPE\n File not found\n A>",
+" A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A>TYPE\n File not found\n A>DEL B:*\n A>",
+" A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A>TYPE\n File not found\n A>DEL B:*\n A>Y\n Bad command or file name\n A>",
+" A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A>TYPE\n File not found\n A>DEL B:*\n A>Y\n Bad command or file name\n A>B:NONE\n Bad command or file name\n A>",
+" A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A>TYPE\n File not found\n A>DEL B:*\n A>Y\n Bad command or file name\n A>B:NONE\n Bad command or file name\n A>DEL B:AA.DAT\n File not found\n A>",
+" A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A>TYPE\n File not found\n A>DEL B:*\n A>Y\n Bad command or file name\n A>B:NONE\n Bad command or file name\n A>DEL B:AA.DAT\n File not found\n A>TYPE B.TXT\n file b\n\n A>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:NEW     TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+700,
+true
+]
+]
+},
+"27": {
+"Philips_NMS_8255": [
+[
+" A>DEL B:*\n A>",
+" A>DEL B:*\n A>Y\n Bad command or file name\n A>",
+" A>DEL B:*\n A>Y\n Bad command or file name\n A>COPY A:*.TXT+B:Z.TXT B:*\n File not found\n A>",
+" A>DEL B:*\n A>Y\n Bad command or file name\n A>COPY A:*.TXT+B:Z.TXT B:*\n File not found\n A>REN B:* A*.*\n Rename error\n A>",
+" A>DEL B:*\n A>Y\n Bad command or file name\n A>COPY A:*.TXT+B:Z.TXT B:*\n File not found\n A>REN B:* A*.*\n Rename error\n A>DEL B:AA.DAT\n A>",
+" A>DEL B:*\n A>Y\n Bad command or file name\n A>COPY A:*.TXT+B:Z.TXT B:*\n File not found\n A>REN B:* A*.*\n Rename error\n A>DEL B:AA.DAT\n A>COPY A:NEW.*+B:Z.TXT A:Q.DAT\n File not found\n A>",
+" A>DEL B:*\n A>Y\n Bad command or file name\n A>COPY A:*.TXT+B:Z.TXT B:*\n File not found\n A>REN B:* A*.*\n Rename error\n A>DEL B:AA.DAT\n A>COPY A:NEW.*+B:Z.TXT A:Q.DAT\n File not found\n A>A:E x\n A>REM of B x\n A>DIR A:x*.TXT\n File not found\n A>B:\n B>TYPE C\n File not found\n B>\n B>",
+" A>DEL B:*\n A>Y\n Bad command or file name\n A>COPY A:*.TXT+B:Z.TXT B:*\n File not found\n A>REN B:* A*.*\n Rename error\n A>DEL B:AA.DAT\n A>COPY A:NEW.*+B:Z.TXT A:Q.DAT\n File not found\n A>A:E x\n A>REM of B x\n A>DIR A:x*.TXT\n File not found\n A>B:\n B>TYPE C\n File not found\n B>\n B>COPY B:AA.DAT A:A.TXT/V\n File not found\n B>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+693,
+true,
+698,
+true
+]
+]
+},
+"28": {
+"Philips_NMS_8255": [
+[
+" A>REN B:NEW.TXT B:*.TXT\n Rename error\n A>",
+" A>REN B:NEW.TXT B:*.TXT\n Rename error\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>",
+" A>REN B:NEW.TXT B:*.TXT\n Rename error\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>COPY B:C NONE\n 1 file copied\n A>",
+" A>REN B:NEW.TXT B:*.TXT\n Rename error\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>COPY B:C NONE\n 1 file copied\n A>C:\n Invalid drive specification\n A>",
+" A>REN B:NEW.TXT B:*.TXT\n Rename error\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>COPY B:C NONE\n 1 file copied\n A>C:\n Invalid drive specification\n A>ERASE A:*.*\n Are you sure (Y/N)?",
+" A>REN B:NEW.TXT B:*.TXT\n Rename error\n A>A:E x\n A>REM batch x\n A>DIR x*.TXT\n File not found\n A>TYPE C\n no type\n A>\n A>COPY B:C NONE\n 1 file copied\n A>C:\n Invalid drive specification\n A>ERASE A:*.*\n Are you sure (Y/N)? N\n A>\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY B:E.BAT+B:C B:LONG.DAT\n 1 file copied\n A>"
+],
+[
+{
+"MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+702464,
+32,
+"ef91c65a"
+],
+"NONE       ": [
+0,
+0,
+"d41d8cd9"
+],
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+41,
+0,
+"715ca637"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+5,
+true,
+700,
+true
+]
+]
+},
+"29": {
+"Philips_NMS_8255": [
+[
+" A>C:\n Invalid drive specification\n A>",
+" A>C:\n Invalid drive specification\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n 1 file copied\n A>",
+" A>C:\n Invalid drive specification\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n 1 file copied\n A>COPY A:B.TXT B:NONE\n File not found\n A>",
+" A>C:\n Invalid drive specification\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n 1 file copied\n A>COPY A:B.TXT B:NONE\n File not found\n A>COPY B:NONE A:A*.*\n File not found\n A>",
+" A>C:\n Invalid drive specification\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n 1 file copied\n A>COPY A:B.TXT B:NONE\n File not found\n A>COPY B:NONE A:A*.*\n File not found\n A>COPY B:AA.DAT+A:?.TXT A:Q.DAT\n 1 file copied\n A>",
+" A>C:\n Invalid drive specification\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n 1 file copied\n A>COPY A:B.TXT B:NONE\n File not found\n A>COPY B:NONE A:A*.*\n File not found\n A>COPY B:AA.DAT+A:?.TXT A:Q.DAT\n 1 file copied\n A>B:\n B>",
+" A>C:\n Invalid drive specification\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n 1 file copied\n A>COPY A:B.TXT B:NONE\n File not found\n A>COPY B:NONE A:A*.*\n File not found\n A>COPY B:AA.DAT+A:?.TXT A:Q.DAT\n 1 file copied\n A>B:\n B>DIR A.TXT\n A TXT 17\n 1 file 707584 bytes free\n B>",
+" A>C:\n Invalid drive specification\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n 1 file copied\n A>COPY A:B.TXT B:NONE\n File not found\n A>COPY B:NONE A:A*.*\n File not found\n A>COPY B:AA.DAT+A:?.TXT A:Q.DAT\n 1 file copied\n A>B:\n B>DIR A.TXT\n A TXT 17\n 1 file 707584 bytes free\n B>RENAME A:E.BAT B:?.TXT\n B>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       TXT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:Q       DAT": [
+1049,
+0,
+"49866866"
+]
+},
+696,
+true
+]
+]
+},
+"30": {
+"Philips_NMS_8255": [
+[
+" A>DIR B:C\n C 0\n 1 file 714752 bytes free\n A>",
+" A>DIR B:C\n C 0\n 1 file 714752 bytes free\n A>ERASE B:NEW.TXT\n File not found\n A>",
+" A>DIR B:C\n C 0\n 1 file 714752 bytes free\n A>ERASE B:NEW.TXT\n File not found\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>",
+" A>DIR B:C\n C 0\n 1 file 714752 bytes free\n A>ERASE B:NEW.TXT\n File not found\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>COPY B:A.TXT A:NEW.TXT\n 1 file copied\n B>",
+" A>DIR B:C\n C 0\n 1 file 714752 bytes free\n A>ERASE B:NEW.TXT\n File not found\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>COPY B:A.TXT A:NEW.TXT\n 1 file copied\n B>DIR B:B.TXT\n File not found\n B>",
+" A>DIR B:C\n C 0\n 1 file 714752 bytes free\n A>ERASE B:NEW.TXT\n File not found\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>COPY B:A.TXT A:NEW.TXT\n 1 file copied\n B>DIR B:B.TXT\n File not found\n B>DEL A.TXT\n B>",
+" A>DIR B:C\n C 0\n 1 file 714752 bytes free\n A>ERASE B:NEW.TXT\n File not found\n A>B:E A\n A>REM of B A\n A>DIR A:A*.TXT\n A TXT 17\n AB TXT 0\n 2 files 707584 bytes free\n A>B:\n B>TYPE C\n\n B>\n B>COPY B:A.TXT A:NEW.TXT\n 1 file copied\n B>DIR B:B.TXT\n File not found\n B>DEL A.TXT\n B>COPY A:Z.TXT B:C\n File not found\n B>",
+" BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBB\n B>"
+],
+[
+{
+"good:MSXDOS  SYS": [
+2178,
+32,
+"b905626d"
+],
+"good:COMMAND COM": [
+5057,
+32,
+"01832f75"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+699,
+true
+]
+]
+}
+}

@@ -1,0 +1,2291 @@
+{
+"1": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY NONE B.TXT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY NONE B.TXT\n\n *** File not found\n A>COPY NEW.TXT B:AA.DAT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY NONE B.TXT\n\n *** File not found\n A>COPY NEW.TXT B:AA.DAT\n\n *** File not found\n A>DIR A.TXT/W\n Volume in drive A: has no name\n Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY NONE B.TXT\n\n *** File not found\n A>COPY NEW.TXT B:AA.DAT\n\n *** File not found\n A>DIR A.TXT/W\n Volume in drive A: has no name\n Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>COPY B:C+B:NEW.*\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY NONE B.TXT\n\n *** File not found\n A>COPY NEW.TXT B:AA.DAT\n\n *** File not found\n A>DIR A.TXT/W\n Volume in drive A: has no name\n Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>COPY B:C+B:NEW.*\n\n *** File not found\n A>ERASE B:AA.DAT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY NONE B.TXT\n\n *** File not found\n A>COPY NEW.TXT B:AA.DAT\n\n *** File not found\n A>DIR A.TXT/W\n Volume in drive A: has no name\n Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>COPY B:C+B:NEW.*\n\n *** File not found\n A>ERASE B:AA.DAT\n A>A:\n A>",
+" A>VERIFY OFF\n A>COPY NONE B.TXT\n\n *** File not found\n A>COPY NEW.TXT B:AA.DAT\n\n *** File not found\n A>DIR A.TXT/W\n Volume in drive A: has no name\n Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>COPY B:C+B:NEW.*\n\n *** File not found\n A>ERASE B:AA.DAT\n A>A:\n A>DIR A:AA.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n A>",
+" A>COPY NONE B.TXT\n\n *** File not found\n A>COPY NEW.TXT B:AA.DAT\n\n *** File not found\n A>DIR A.TXT/W\n Volume in drive A: has no name\n Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>COPY B:C+B:NEW.*\n\n *** File not found\n A>ERASE B:AA.DAT\n A>A:\n A>DIR A:AA.DAT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n A>A:\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+691,
+true
+]
+]
+},
+"2": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL A:A.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL A:A.TXT\n A>ERASE\n\n *** Missing parameter\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL A:A.TXT\n A>ERASE\n\n *** Missing parameter\n A>Y\n\n *** Unrecognized command\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL A:A.TXT\n A>ERASE\n\n *** Missing parameter\n A>Y\n\n *** Unrecognized command\n A>COPY A:+B:NEW.* A:Q.DAT\n\n Data error reading drive A:\n Abort, Retry or Ignore (A/R/I)? A\n\n *** Disk operation aborted\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL A:A.TXT\n A>ERASE\n\n *** Missing parameter\n A>Y\n\n *** Unrecognized command\n A>COPY A:+B:NEW.* A:Q.DAT\n\n Data error reading drive A:\n Abort, Retry or Ignore (A/R/I)? A\n\n *** Disk operation aborted\n A>COPY B:E.BAT E.BAT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL A:A.TXT\n A>ERASE\n\n *** Missing parameter\n A>Y\n\n *** Unrecognized command\n A>COPY A:+B:NEW.* A:Q.DAT\n\n Data error reading drive A:\n Abort, Retry or Ignore (A/R/I)? A\n\n *** Disk operation aborted\n A>COPY B:E.BAT E.BAT\n A>RENAME A:AA.DAT NONE\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL A:A.TXT\n A>ERASE\n\n *** Missing parameter\n A>Y\n\n *** Unrecognized command\n A>COPY A:+B:NEW.* A:Q.DAT\n\n Data error reading drive A:\n Abort, Retry or Ignore (A/R/I)? A\n\n *** Disk operation aborted\n A>COPY B:E.BAT E.BAT\n A>RENAME A:AA.DAT NONE\n A>COPY B:NONE B:C\n\n *** File not found\n A>",
+" 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n C\n -\n\n Data error reading drive A:\n Abort, Retry or Ignore (A/R/I)? A\n\n *** Disk operation aborted\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+691,
+true
+]
+]
+},
+"3": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:?.TXT B:*.*\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:?.TXT B:*.*\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>DIR B:LONG.DAT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT\n 1K in 1 file 4K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:?.TXT B:*.*\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>DIR B:LONG.DAT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT\n 1K in 1 file 4K free\n A>REN A:C B:A.TXT\n C -- Invalid filename\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:?.TXT B:*.*\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>DIR B:LONG.DAT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT\n 1K in 1 file 4K free\n A>REN A:C B:A.TXT\n C -- Invalid filename\n A>COPY B:B.TXT B:C\n A>",
+" A>VERIFY OFF\n A>COPY B:?.TXT B:*.*\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>DIR B:LONG.DAT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT\n 1K in 1 file 4K free\n A>REN A:C B:A.TXT\n C -- Invalid filename\n A>COPY B:B.TXT B:C\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 14\n 14 bytes in 1 file 691K free\n\n A>",
+" A>COPY B:?.TXT B:*.*\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>DIR B:LONG.DAT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT\n 1K in 1 file 4K free\n A>REN A:C B:A.TXT\n C -- Invalid filename\n A>COPY B:B.TXT B:C\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 14\n 14 bytes in 1 file 691K free\n\n A>COPY A:A.TXT B:C/V\n A>",
+" A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>DIR B:LONG.DAT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT\n 1K in 1 file 4K free\n A>REN A:C B:A.TXT\n C -- Invalid filename\n A>COPY B:B.TXT B:C\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 14\n 14 bytes in 1 file 691K free\n\n A>COPY A:A.TXT B:C/V\n A>ERASE B:A.TXT\n A>",
+" tself\n 0 files copied\n A>DIR B:LONG.DAT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT\n 1K in 1 file 4K free\n A>REN A:C B:A.TXT\n C -- Invalid filename\n A>COPY B:B.TXT B:C\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 14\n 14 bytes in 1 file 691K free\n\n A>COPY A:A.TXT B:C/V\n A>ERASE B:A.TXT\n A>COPY B:NONE C\n\n *** File not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+14,
+32,
+"bc4a0f2c"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+696320,
+32,
+"0d07f3ae"
+],
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+5,
+true,
+691,
+true
+]
+]
+},
+"4": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:A.TXT NONE\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:A.TXT NONE\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 683K free\n no type\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:A.TXT NONE\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 683K free\n no type\n A>COPY A:E.BAT B:*\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:A.TXT NONE\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 683K free\n no type\n A>COPY A:E.BAT B:*\n A>COPY A:*+B:A.TXT\n C -- File cannot be copied onto itsel\n f\n NONE -- File cannot be copied onto it\n self\n A.TXT\n 1 file copied\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:A.TXT NONE\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 683K free\n no type\n A>COPY A:E.BAT B:*\n A>COPY A:*+B:A.TXT\n C -- File cannot be copied onto itsel\n f\n NONE -- File cannot be copied onto it\n self\n A.TXT\n 1 file copied\n A>TYPE\n\n *** Missing parameter\n A>",
+" A>\n A>VERIFY OFF\n A>COPY B:A.TXT NONE\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 683K free\n no type\n A>COPY A:E.BAT B:*\n A>COPY A:*+B:A.TXT\n C -- File cannot be copied onto itsel\n f\n NONE -- File cannot be copied onto it\n self\n A.TXT\n 1 file copied\n A>TYPE\n\n *** Missing parameter\n A>DEL B:NONE\n\n *** File not found\n A>",
+" 0 bytes in 0 files 683K free\n no type\n A>COPY A:E.BAT B:*\n A>COPY A:*+B:A.TXT\n C -- File cannot be copied onto itsel\n f\n NONE -- File cannot be copied onto it\n self\n A.TXT\n 1 file copied\n A>TYPE\n\n *** Missing parameter\n A>DEL B:NONE\n\n *** File not found\n A>TYPE B:E.BAT\n REM of B %1\n DIR A:%1*.TXT\n B:\n TYPE C\n\n A>",
+" 0 bytes in 0 files 683K free\n no type\n A>COPY A:E.BAT B:*\n A>COPY A:*+B:A.TXT\n C -- File cannot be copied onto itsel\n f\n NONE -- File cannot be copied onto it\n self\n A.TXT\n 1 file copied\n A>TYPE\n\n *** Missing parameter\n A>DEL B:NONE\n\n *** File not found\n A>TYPE B:E.BAT\n REM of B %1\n DIR A:%1*.TXT\n B:\n TYPE C\n\n A>COPY A:B.TXT E.BAT\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:E          ": [
+38,
+32,
+"9f6e3d91"
+]
+},
+690,
+true
+]
+]
+},
+"5": {
+"Philips_NMS_8255+msxdos2": [
+[
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DIR B:NEW.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 684K free\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DIR B:NEW.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 684K free\n A>TYPE A:NEW.TXT\n\n *** File not found\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DIR B:NEW.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 684K free\n A>TYPE A:NEW.TXT\n\n *** File not found\n A>COPY A:Z.TXT E.BAT\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DIR B:NEW.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 684K free\n A>TYPE A:NEW.TXT\n\n *** File not found\n A>COPY A:Z.TXT E.BAT\n A>COPY C Z.TXT\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DIR B:NEW.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 684K free\n A>TYPE A:NEW.TXT\n\n *** File not found\n A>COPY A:Z.TXT E.BAT\n A>COPY C Z.TXT\n A>COPY B.TXT+AA.DAT A:Q.DAT\n\n *** File not found\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DIR B:NEW.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 684K free\n A>TYPE A:NEW.TXT\n\n *** File not found\n A>COPY A:Z.TXT E.BAT\n A>COPY C Z.TXT\n A>COPY B.TXT+AA.DAT A:Q.DAT\n\n *** File not found\n A>TYPE A.TXT\n file a of B\n\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>DIR B:NEW.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 684K free\n A>TYPE A:NEW.TXT\n\n *** File not found\n A>COPY A:Z.TXT E.BAT\n A>COPY C Z.TXT\n A>COPY B.TXT+AA.DAT A:Q.DAT\n\n *** File not found\n A>TYPE A.TXT\n file a of B\n\n A>COPY B:Z.TXT E.BAT/V\n\n *** File not found\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+11,
+32,
+"de6e564d"
+]
+},
+684,
+true,
+692,
+true
+]
+]
+},
+"6": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:AA.DAT E.BAT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:AA.DAT E.BAT\n\n *** File not found\n A>COPY B:NEW.TXT C\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:AA.DAT E.BAT\n\n *** File not found\n A>COPY B:NEW.TXT C\n\n *** File not found\n A>COPY LONG.DAT B:LONG.DAT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:AA.DAT E.BAT\n\n *** File not found\n A>COPY B:NEW.TXT C\n\n *** File not found\n A>COPY LONG.DAT B:LONG.DAT\n A>DIR B:B.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 692K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:AA.DAT E.BAT\n\n *** File not found\n A>COPY B:NEW.TXT C\n\n *** File not found\n A>COPY LONG.DAT B:LONG.DAT\n A>DIR B:B.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 692K free\n A>ERASE B:E.BAT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:AA.DAT E.BAT\n\n *** File not found\n A>COPY B:NEW.TXT C\n\n *** File not found\n A>COPY LONG.DAT B:LONG.DAT\n A>DIR B:B.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 692K free\n A>ERASE B:E.BAT\n A>COPY A:A.TXT A:B.TXT\n A>",
+" A>\n A>VERIFY OFF\n A>COPY B:AA.DAT E.BAT\n\n *** File not found\n A>COPY B:NEW.TXT C\n\n *** File not found\n A>COPY LONG.DAT B:LONG.DAT\n A>DIR B:B.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 692K free\n A>ERASE B:E.BAT\n A>COPY A:A.TXT A:B.TXT\n A>DIR B:A.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n A TXT 14\n 14 bytes in 1 file 693K free\n A>",
+" A>\n A>VERIFY OFF\n A>COPY B:AA.DAT E.BAT\n\n *** File not found\n A>COPY B:NEW.TXT C\n\n *** File not found\n A>COPY LONG.DAT B:LONG.DAT\n A>DIR B:B.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 692K free\n A>ERASE B:E.BAT\n A>COPY A:A.TXT A:B.TXT\n A>DIR B:A.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n A TXT 14\n 14 bytes in 1 file 693K free\n A>VERIFY ON\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+]
+},
+693,
+true
+]
+]
+},
+"7": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE E.BAT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE E.BAT\n A>B:NONE\n\n *** Unrecognized command\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE E.BAT\n A>B:NONE\n\n *** Unrecognized command\n A>COPY A: B:E.BAT\n MSXDOS2.SYS\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE E.BAT\n A>B:NONE\n\n *** Unrecognized command\n A>COPY A: B:E.BAT\n MSXDOS2.SYS\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>ERASE B:C\n A>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE E.BAT\n A>B:NONE\n\n *** Unrecognized command\n A>COPY A: B:E.BAT\n MSXDOS2.SYS\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>ERASE B:C\n A>A:\n A>",
+" A>VERIFY OFF\n A>ERASE E.BAT\n A>B:NONE\n\n *** Unrecognized command\n A>COPY A: B:E.BAT\n MSXDOS2.SYS\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>ERASE B:C\n A>A:\n A>COPY A:E.BAT B:A*.*\n\n *** File not found\n A>",
+" *** Unrecognized command\n A>COPY A: B:E.BAT\n MSXDOS2.SYS\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>ERASE B:C\n A>A:\n A>COPY A:E.BAT B:A*.*\n\n *** File not found\n A>RENAME B:NEW.* A.TXT\n\n *** File not found\n A>",
+" A>COPY A: B:E.BAT\n MSXDOS2.SYS\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n E.BAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>ERASE B:C\n A>A:\n A>COPY A:E.BAT B:A*.*\n\n *** File not found\n A>RENAME B:NEW.* A.TXT\n\n *** File not found\n A>REN A*.* A:Z.TXT\n A.TXT -- Invalid filename\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+]
+},
+692,
+true
+]
+]
+},
+"8": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>RENAME B:LONG.DAT B:\n LONG.DAT -- Invalid filename\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>RENAME B:LONG.DAT B:\n LONG.DAT -- Invalid filename\n A>COPY B:C+AA.DAT B:AA.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>RENAME B:LONG.DAT B:\n LONG.DAT -- Invalid filename\n A>COPY B:C+AA.DAT B:AA.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>TYPE B:Z.TXT\n only on B\n\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>RENAME B:LONG.DAT B:\n LONG.DAT -- Invalid filename\n A>COPY B:C+AA.DAT B:AA.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>TYPE B:Z.TXT\n only on B\n\n A>COPY B:?.TXT A.TXT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" A>\n A>VERIFY OFF\n A>RENAME B:LONG.DAT B:\n LONG.DAT -- Invalid filename\n A>COPY B:C+AA.DAT B:AA.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>TYPE B:Z.TXT\n only on B\n\n A>COPY B:?.TXT A.TXT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL B:NEW.*\n\n *** File not found\n A>",
+" A>RENAME B:LONG.DAT B:\n LONG.DAT -- Invalid filename\n A>COPY B:C+AA.DAT B:AA.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>TYPE B:Z.TXT\n only on B\n\n A>COPY B:?.TXT A.TXT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL B:NEW.*\n\n *** File not found\n A>C:\n\n *** Invalid drive\n A>",
+" Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL B:NEW.*\n\n *** File not found\n A>C:\n\n *** Invalid drive\n A>DIR B:*\n Volume in drive B: has no name\n Directory of B:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 14\n LONG DAT 3000\n Z TXT 11\n C 0\n E BAT 40\n 17K in 7 files 691K free\n A>",
+" *** Disk operation aborted\n A>DEL B:NEW.*\n\n *** File not found\n A>C:\n\n *** Invalid drive\n A>DIR B:*\n Volume in drive B: has no name\n Directory of B:\\\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 14\n LONG DAT 3000\n Z TXT 11\n C 0\n E BAT 40\n 17K in 7 files 691K free\n A>COPY B:Z.TXT B:*.TXT\n Z.TXT -- File cannot be copied onto i\n tself\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+691,
+true
+]
+]
+},
+"9": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:?.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A.TXT -- File cannot be copied onto i\n tself\n Z.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A.TXT -- File cannot be copied onto i\n tself\n Z.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>A:\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A.TXT -- File cannot be copied onto i\n tself\n Z.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>A:\n A>COPY B:AA.DAT B:A*.*\n AA.DAT -- File cannot be copied onto\n itself\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A.TXT -- File cannot be copied onto i\n tself\n Z.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>A:\n A>COPY B:AA.DAT B:A*.*\n AA.DAT -- File cannot be copied onto\n itself\n A>REN A:C B:\n C -- Invalid filename\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A.TXT -- File cannot be copied onto i\n tself\n Z.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>A:\n A>COPY B:AA.DAT B:A*.*\n AA.DAT -- File cannot be copied onto\n itself\n A>REN A:C B:\n C -- Invalid filename\n A>RENAME NEW.* B:*.*\n\n *** File not found\n A>",
+" A>\n A>VERIFY OFF\n A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A.TXT -- File cannot be copied onto i\n tself\n Z.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>A:\n A>COPY B:AA.DAT B:A*.*\n AA.DAT -- File cannot be copied onto\n itself\n A>REN A:C B:\n C -- Invalid filename\n A>RENAME NEW.* B:*.*\n\n *** File not found\n A>TYPE B:E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>",
+" A>ERASE B:?.TXT\n A>COPY A:*.TXT\n A.TXT -- File cannot be copied onto i\n tself\n Z.TXT -- File cannot be copied onto i\n tself\n 0 files copied\n A>A:\n A>COPY B:AA.DAT B:A*.*\n AA.DAT -- File cannot be copied onto\n itself\n A>REN A:C B:\n C -- Invalid filename\n A>RENAME NEW.* B:*.*\n\n *** File not found\n A>TYPE B:E.BAT\n REM batch %1 %2\n DIR %1*.TXT\n TYPE C\n\n A>RENAME A:*.D* B:*.TXT\n LONG.DAT -- Invalid filename\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+699392,
+32,
+"27dae2be"
+],
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+3,
+true,
+691,
+true
+]
+]
+},
+"10": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>RENAME * A:C\n C -- Invalid filename\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>RENAME * A:C\n C -- Invalid filename\n A>DEL B:\n Erase all files (Y/N)?",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>RENAME * A:C\n C -- Invalid filename\n A>DEL B:\n Erase all files (Y/N)? N\n A>\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>RENAME * A:C\n C -- Invalid filename\n A>DEL B:\n Erase all files (Y/N)? N\n A>\n A>COPY B:+NEW.TXT A:Q.DAT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>RENAME * A:C\n C -- Invalid filename\n A>DEL B:\n Erase all files (Y/N)? N\n A>\n A>COPY B:+NEW.TXT A:Q.DAT\n\n *** File not found\n A>COPY B:C+A:*.D* A*.*\n C\n\n Write protected disk writing drive A:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>RENAME * A:C\n C -- Invalid filename\n A>DEL B:\n Erase all files (Y/N)? N\n A>\n A>COPY B:+NEW.TXT A:Q.DAT\n\n *** File not found\n A>COPY B:C+A:*.D* A*.*\n C\n\n Write protected disk writing drive A:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>B:\n B>",
+" A>\n A>VERIFY OFF\n A>RENAME * A:C\n C -- Invalid filename\n A>DEL B:\n Erase all files (Y/N)? N\n A>\n A>COPY B:+NEW.TXT A:Q.DAT\n\n *** File not found\n A>COPY B:C+A:*.D* A*.*\n C\n\n Write protected disk writing drive A:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>B:\n B>COPY B:NEW.* A:NONE\n\n *** File not found\n B>",
+" A>RENAME * A:C\n C -- Invalid filename\n A>DEL B:\n Erase all files (Y/N)? N\n A>\n A>COPY B:+NEW.TXT A:Q.DAT\n\n *** File not found\n A>COPY B:C+A:*.D* A*.*\n C\n\n Write protected disk writing drive A:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>B:\n B>COPY B:NEW.* A:NONE\n\n *** File not found\n B>B:NONE\n\n *** Unrecognized command\n B>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+684,
+true,
+691,
+true
+]
+]
+},
+"11": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>ERASE A:A.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>ERASE A:A.TXT\n A>DEL A:AA.DAT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>ERASE A:A.TXT\n A>DEL A:AA.DAT\n\n *** File not found\n A>COPY B:E.BAT A:A*.*\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>ERASE A:A.TXT\n A>DEL A:AA.DAT\n\n *** File not found\n A>COPY B:E.BAT A:A*.*\n A>DEL AA.DAT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>ERASE A:A.TXT\n A>DEL A:AA.DAT\n\n *** File not found\n A>COPY B:E.BAT A:A*.*\n A>DEL AA.DAT\n\n *** File not found\n A>COPY B:E.BAT B:C\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>ERASE A:A.TXT\n A>DEL A:AA.DAT\n\n *** File not found\n A>COPY B:E.BAT A:A*.*\n A>DEL AA.DAT\n\n *** File not found\n A>COPY B:E.BAT B:C\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n\n A>",
+" BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBB\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+38,
+32,
+"9f6e3d91"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+699392,
+32,
+"27dae2be"
+],
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+1,
+true,
+691,
+true
+]
+]
+},
+"12": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n\n *** File not found\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n\n *** File not found\n B>DEL A:LONG.DAT\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n\n *** File not found\n B>DEL A:LONG.DAT\n B>COPY B:E.BAT B:*.TXT\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n\n *** File not found\n B>DEL A:LONG.DAT\n B>COPY B:E.BAT B:*.TXT\n B>DIR B:/W\n Volume in drive B: has no name\n Directory of B:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT LONG .DAT\n Z .TXT C\n E .BAT E .TXT\n 17K in 8 files 690K free\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n\n *** File not found\n B>DEL A:LONG.DAT\n B>COPY B:E.BAT B:*.TXT\n B>DIR B:/W\n Volume in drive B: has no name\n Directory of B:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT LONG .DAT\n Z .TXT C\n E .BAT E .TXT\n 17K in 8 files 690K free\n B>DEL B:C\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n\n *** File not found\n B>DEL A:LONG.DAT\n B>COPY B:E.BAT B:*.TXT\n B>DIR B:/W\n Volume in drive B: has no name\n Directory of B:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT LONG .DAT\n Z .TXT C\n E .BAT E .TXT\n 17K in 8 files 690K free\n B>DEL B:C\n B>A:\n A>",
+" A>\n A>VERIFY OFF\n A>B:\n B>COPY B:AA.DAT B:LONG.DAT\n\n *** File not found\n B>DEL A:LONG.DAT\n B>COPY B:E.BAT B:*.TXT\n B>DIR B:/W\n Volume in drive B: has no name\n Directory of B:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT LONG .DAT\n Z .TXT C\n E .BAT E .TXT\n 17K in 8 files 690K free\n B>DEL B:C\n B>A:\n A>REN NEW.TXT B:NONE\n\n *** File not found\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:E       TXT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+691,
+true
+]
+]
+},
+"13": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:*.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:*.TXT\n A>DIR B:A.TXT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 692K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:*.TXT\n A>DIR B:A.TXT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 692K free\n A>DIR B:LONG.DAT\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 1960\n 1K in 1 file 692K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:*.TXT\n A>DIR B:A.TXT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 692K free\n A>DIR B:LONG.DAT\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 1960\n 1K in 1 file 692K free\n A>RENAME A:LONG.DAT B:*.*\n LONG.DAT -- Invalid filename\n A>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:*.TXT\n A>DIR B:A.TXT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 692K free\n A>DIR B:LONG.DAT\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 1960\n 1K in 1 file 692K free\n A>RENAME A:LONG.DAT B:*.*\n LONG.DAT -- Invalid filename\n A>DIR A:NONE\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n A>",
+" A>DIR B:A.TXT/W\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 692K free\n A>DIR B:LONG.DAT\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 1960\n 1K in 1 file 692K free\n A>RENAME A:LONG.DAT B:*.*\n LONG.DAT -- Invalid filename\n A>DIR A:NONE\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n A>DIR NEW.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n A>",
+" 0 bytes in 0 files 692K free\n A>DIR B:LONG.DAT\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 1960\n 1K in 1 file 692K free\n A>RENAME A:LONG.DAT B:*.*\n LONG.DAT -- Invalid filename\n A>DIR A:NONE\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n A>DIR NEW.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n A>ERASE B:B.TXT\n\n *** File not found\n A>",
+" Volume in drive B: has no name\n Directory of B:\\\n\n LONG DAT 1960\n 1K in 1 file 692K free\n A>RENAME A:LONG.DAT B:*.*\n LONG.DAT -- Invalid filename\n A>DIR A:NONE\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n A>DIR NEW.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n A>ERASE B:B.TXT\n\n *** File not found\n A>C:\n\n *** Invalid drive\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+691,
+true
+]
+]
+},
+"14": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>C:\n\n *** Invalid drive\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>C:\n\n *** Invalid drive\n A>COPY *+B:NONE A:Q.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>C:\n\n *** Invalid drive\n A>COPY *+B:NONE A:Q.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL B:A*.*\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>C:\n\n *** Invalid drive\n A>COPY *+B:NONE A:Q.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL B:A*.*\n A>REN NEW.TXT B:AA.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" A>VERIFY OFF\n A>C:\n\n *** Invalid drive\n A>COPY *+B:NONE A:Q.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL B:A*.*\n A>REN NEW.TXT B:AA.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>COPY B:?.TXT+B.TXT A:Q.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" *** Invalid drive\n A>COPY *+B:NONE A:Q.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL B:A*.*\n A>REN NEW.TXT B:AA.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>COPY B:?.TXT+B.TXT A:Q.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>REN B:B.TXT B:?.TXT\n\n *** File not found\n A>",
+" *** Disk operation aborted\n A>COPY B:?.TXT+B.TXT A:Q.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>REN B:B.TXT B:?.TXT\n\n *** File not found\n A>COPY B:*.* B:B.TXT\n MSXDOS2.SYS\n B.TXT -- Cannot overwrite previous de\n stination file\n B.TXT -- Cannot overwrite previous de\n stination file\n B.TXT -- Cannot overwrite previous de\n stination file\n B.TXT -- Cannot overwrite previous de\n stination file\n B.TXT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>",
+" *** File not found\n A>COPY B:*.* B:B.TXT\n MSXDOS2.SYS\n B.TXT -- Cannot overwrite previous de\n stination file\n B.TXT -- Cannot overwrite previous de\n stination file\n B.TXT -- Cannot overwrite previous de\n stination file\n B.TXT -- Cannot overwrite previous de\n stination file\n B.TXT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>DEL LONG.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? R\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:B       TXT": [
+2612,
+32,
+"e3ef9401"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+689,
+true
+]
+]
+},
+"15": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:A.TXT+LONG.DAT NEW.TXT\n A.TXT\n NEW.TXT -- Cannot overwrite previous\n destination file\n 1 file copied\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:A.TXT+LONG.DAT NEW.TXT\n A.TXT\n NEW.TXT -- Cannot overwrite previous\n destination file\n 1 file copied\n A>COPY A*.* C\n A.TXT\n 1 file copied\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:A.TXT+LONG.DAT NEW.TXT\n A.TXT\n NEW.TXT -- Cannot overwrite previous\n destination file\n 1 file copied\n A>COPY A*.* C\n A.TXT\n 1 file copied\n A>RENAME A:C A:NEW.*\n C -- Invalid filename\n A>",
+" BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBB\n Z.TXT\n -----\n only on B\n\n C\n -\n file a of B\n\n E.BAT\n -----\n REM of B %1\n DIR A:%1*.TXT\n B:\n TYPE C\n\n NEW.TXT\n -------\n file a\n line 2\n\n A>",
+" Z.TXT\n -----\n only on B\n\n C\n -\n file a of B\n\n E.BAT\n -----\n REM of B %1\n DIR A:%1*.TXT\n B:\n TYPE C\n\n NEW.TXT\n -------\n file a\n line 2\n\n A>COPY B.TXT B:\n\n *** File not found\n A>",
+" E.BAT\n -----\n REM of B %1\n DIR A:%1*.TXT\n B:\n TYPE C\n\n NEW.TXT\n -------\n file a\n line 2\n\n A>COPY B.TXT B:\n\n *** File not found\n A>COPY B:A.TXT B:Z.TXT\n\n Write protected disk writing drive B:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" TYPE C\n\n NEW.TXT\n -------\n file a\n line 2\n\n A>COPY B.TXT B:\n\n *** File not found\n A>COPY B:A.TXT B:Z.TXT\n\n Write protected disk writing drive B:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DIR B:*.D*/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT AA .DAT\n 2K in 2 files 684K free\n A>",
+" -------\n file a\n line 2\n\n A>COPY B.TXT B:\n\n *** File not found\n A>COPY B:A.TXT B:Z.TXT\n\n Write protected disk writing drive B:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DIR B:*.D*/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT AA .DAT\n 2K in 2 files 684K free\n A>REN A:?.TXT A:*.D*\n A.TXT -- Invalid filename\n Z.TXT -- Invalid filename\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:NEW     TXT": [
+17,
+32,
+"f9d9e5f0"
+]
+},
+684,
+true,
+690,
+true
+]
+]
+},
+"16": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>ERASE B:A.TXT\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n\n *** File not found\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n\n *** File not found\n B>COPY B:E.BAT B:B.TXT\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n\n *** File not found\n B>COPY B:E.BAT B:B.TXT\n B>COPY B:NEW.*+B:A.TXT A:Q.DAT\n\n *** File not found\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n\n *** File not found\n B>COPY B:E.BAT B:B.TXT\n B>COPY B:NEW.*+B:A.TXT A:Q.DAT\n\n *** File not found\n B>DIR B:B.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n B TXT 40\n 40 bytes in 1 file 691K free\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n\n *** File not found\n B>COPY B:E.BAT B:B.TXT\n B>COPY B:NEW.*+B:A.TXT A:Q.DAT\n\n *** File not found\n B>DIR B:B.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n B TXT 40\n 40 bytes in 1 file 691K free\n B>COPY B:A.TXT B:E.BAT/V\n\n *** File not found\n B>",
+" A>\n A>VERIFY OFF\n A>B:\n B>ERASE B:A.TXT\n B>TYPE B:A.TXT\n\n *** File not found\n B>COPY B:E.BAT B:B.TXT\n B>COPY B:NEW.*+B:A.TXT A:Q.DAT\n\n *** File not found\n B>DIR B:B.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n B TXT 40\n 40 bytes in 1 file 691K free\n B>COPY B:A.TXT B:E.BAT/V\n\n *** File not found\n B>REN A:LONG.DAT A:\n LONG.DAT -- Invalid filename\n B>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:B       TXT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+684,
+true,
+691,
+true
+]
+]
+},
+"17": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>COPY B:AA.DAT A:NEW.*\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>COPY B:AA.DAT A:NEW.*\n B>DIR A*.*\n Volume in drive B: has no name\n Directory of B:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>COPY B:AA.DAT A:NEW.*\n B>DIR A*.*\n Volume in drive B: has no name\n Directory of B:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n B>COPY NEW.TXT NEW.*\n\n *** File not found\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>B:\n B>COPY B:AA.DAT A:NEW.*\n B>DIR A*.*\n Volume in drive B: has no name\n Directory of B:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n B>COPY NEW.TXT NEW.*\n\n *** File not found\n B>COPY A.TXT B:*.D*/V\n B>",
+" A>B:\n B>COPY B:AA.DAT A:NEW.*\n B>DIR A*.*\n Volume in drive B: has no name\n Directory of B:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n B>COPY NEW.TXT NEW.*\n\n *** File not found\n B>COPY A.TXT B:*.D*/V\n B>COPY A*.* A:NEW.TXT\n A.TXT\n NEW.TXT -- Cannot overwrite previous\n destination file\n NEW.TXT -- Cannot overwrite previous\n destination file\n NEW.TXT -- Cannot overwrite previous\n destination file\n 1 file copied\n B>",
+" Volume in drive B: has no name\n Directory of B:\\\n\n A TXT 17\n AB TXT 0\n AA DAT 1024\n 1K in 3 files 684K free\n B>COPY NEW.TXT NEW.*\n\n *** File not found\n B>COPY A.TXT B:*.D*/V\n B>COPY A*.* A:NEW.TXT\n A.TXT\n NEW.TXT -- Cannot overwrite previous\n destination file\n NEW.TXT -- Cannot overwrite previous\n destination file\n NEW.TXT -- Cannot overwrite previous\n destination file\n 1 file copied\n B>C:\n\n *** Invalid drive\n B>",
+" B>COPY NEW.TXT NEW.*\n\n *** File not found\n B>COPY A.TXT B:*.D*/V\n B>COPY A*.* A:NEW.TXT\n A.TXT\n NEW.TXT -- Cannot overwrite previous\n destination file\n NEW.TXT -- Cannot overwrite previous\n destination file\n NEW.TXT -- Cannot overwrite previous\n destination file\n 1 file copied\n B>C:\n\n *** Invalid drive\n B>COPY A:*.D*+A:A*.* A:Q.DAT\n LONG.DAT\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n B>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:NEW     DAT": [
+1024,
+32,
+"d47b127b"
+],
+"good:NEW     TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"good:Q       DAT": [
+3000,
+32,
+"17ab6208"
+]
+},
+686,
+true
+]
+]
+},
+"18": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY E.BAT B:Z.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY E.BAT B:Z.TXT\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY E.BAT B:Z.TXT\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>COPY A:B.TXT B:?.TXT\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY E.BAT B:Z.TXT\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>COPY A:B.TXT B:?.TXT\n B>DEL B:*.TXT\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY E.BAT B:Z.TXT\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>COPY A:B.TXT B:?.TXT\n B>DEL B:*.TXT\n B>C:\n\n *** Invalid drive\n B>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY E.BAT B:Z.TXT\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>COPY A:B.TXT B:?.TXT\n B>DEL B:*.TXT\n B>C:\n\n *** Invalid drive\n B>DIR B:NEW.*/W\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 693K free\n B>",
+" A>VERIFY OFF\n A>COPY E.BAT B:Z.TXT\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>COPY A:B.TXT B:?.TXT\n B>DEL B:*.TXT\n B>C:\n\n *** Invalid drive\n B>DIR B:NEW.*/W\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 693K free\n B>DEL B:B.TXT\n\n *** File not found\n B>",
+" A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>COPY A:B.TXT B:?.TXT\n B>DEL B:*.TXT\n B>C:\n\n *** Invalid drive\n B>DIR B:NEW.*/W\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 693K free\n B>DEL B:B.TXT\n\n *** File not found\n B>RENAME A:*.D* Z.TXT\n AA.DAT -- Duplicate filename\n B>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+693,
+true
+]
+]
+},
+"19": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL Z.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL Z.TXT\n A>ERASE B:*\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL Z.TXT\n A>ERASE B:*\n A>Y\n\n *** Unrecognized command\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL Z.TXT\n A>ERASE B:*\n A>Y\n\n *** Unrecognized command\n A>REN B:*.* B:E.BAT\n MSXDOS2.SYS -- Invalid filename\n COMMAND2.COM -- Invalid filename\n A.TXT -- Invalid filename\n B.TXT -- Invalid filename\n LONG.DAT -- Invalid filename\n D.X -- Invalid filename\n AB.TXT -- Invalid filename\n E.BAT -- Invalid filename\n AA.DAT -- Invalid filename\n BIG.TXT -- Invalid filename\n A>",
+" A>VERIFY OFF\n A>DEL Z.TXT\n A>ERASE B:*\n A>Y\n\n *** Unrecognized command\n A>REN B:*.* B:E.BAT\n MSXDOS2.SYS -- Invalid filename\n COMMAND2.COM -- Invalid filename\n A.TXT -- Invalid filename\n B.TXT -- Invalid filename\n LONG.DAT -- Invalid filename\n D.X -- Invalid filename\n AB.TXT -- Invalid filename\n E.BAT -- Invalid filename\n AA.DAT -- Invalid filename\n BIG.TXT -- Invalid filename\n A>DIR E.BAT\n Volume in drive A: has no name\n Directory of A:\\\n\n E BAT 40\n 40 bytes in 1 file 692K free\n A>",
+" COMMAND2.COM -- Invalid filename\n A.TXT -- Invalid filename\n B.TXT -- Invalid filename\n LONG.DAT -- Invalid filename\n D.X -- Invalid filename\n AB.TXT -- Invalid filename\n E.BAT -- Invalid filename\n AA.DAT -- Invalid filename\n BIG.TXT -- Invalid filename\n A>DIR E.BAT\n Volume in drive A: has no name\n Directory of A:\\\n\n E BAT 40\n 40 bytes in 1 file 692K free\n A>E\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 14\n 14 bytes in 1 file 692K free\n\n *** File not found\n B>",
+" A.TXT -- Invalid filename\n B.TXT -- Invalid filename\n LONG.DAT -- Invalid filename\n D.X -- Invalid filename\n AB.TXT -- Invalid filename\n E.BAT -- Invalid filename\n AA.DAT -- Invalid filename\n BIG.TXT -- Invalid filename\n A>DIR E.BAT\n Volume in drive A: has no name\n Directory of A:\\\n\n E BAT 40\n 40 bytes in 1 file 692K free\n A>E\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 14\n 14 bytes in 1 file 692K free\n\n *** File not found\n B>DEL A.TXT\n B>",
+" LONG.DAT -- Invalid filename\n D.X -- Invalid filename\n AB.TXT -- Invalid filename\n E.BAT -- Invalid filename\n AA.DAT -- Invalid filename\n BIG.TXT -- Invalid filename\n A>DIR E.BAT\n Volume in drive A: has no name\n Directory of A:\\\n\n E BAT 40\n 40 bytes in 1 file 692K free\n A>E\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 14\n 14 bytes in 1 file 692K free\n\n *** File not found\n B>DEL A.TXT\n B>REN E.BAT A:*.D*\n E.BAT -- Invalid filename\n B>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+692,
+true
+]
+]
+},
+"20": {
+"Philips_NMS_8255+msxdos2": [
+[
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n\n *** Unrecognized command\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n\n *** Unrecognized command\n A>COPY B:* B:LONG.DAT\n C\n 1 file copied\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n\n *** Unrecognized command\n A>COPY B:* B:LONG.DAT\n C\n 1 file copied\n A>COPY A:Z.TXT A:C\n\n *** File not found\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n\n *** Unrecognized command\n A>COPY B:* B:LONG.DAT\n C\n 1 file copied\n A>COPY A:Z.TXT A:C\n\n *** File not found\n A>COPY LONG.DAT B.TXT\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n\n *** Unrecognized command\n A>COPY B:* B:LONG.DAT\n C\n 1 file copied\n A>COPY A:Z.TXT A:C\n\n *** File not found\n A>COPY LONG.DAT B.TXT\n A>TYPE B:*.TXT\n A.TXT\n -----\n file a of B\n\n Z.TXT\n -----\n only on B\n\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n\n *** Unrecognized command\n A>COPY B:* B:LONG.DAT\n C\n 1 file copied\n A>COPY A:Z.TXT A:C\n\n *** File not found\n A>COPY LONG.DAT B.TXT\n A>TYPE B:*.TXT\n A.TXT\n -----\n file a of B\n\n Z.TXT\n -----\n only on B\n\n A>ERASE B:\n Erase all files (Y/N)?",
+" AAAAAAAAAAAAAAAAAAAAAAAAA\n A>A:C\n\n *** Unrecognized command\n A>COPY B:* B:LONG.DAT\n C\n 1 file copied\n A>COPY A:Z.TXT A:C\n\n *** File not found\n A>COPY LONG.DAT B.TXT\n A>TYPE B:*.TXT\n A.TXT\n -----\n file a of B\n\n Z.TXT\n -----\n only on B\n\n A>ERASE B:\n Erase all files (Y/N)? Y\n A>\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+1960,
+32,
+"5033a82c"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+697344,
+32,
+"18107392"
+]
+},
+2,
+true,
+713,
+true
+]
+]
+},
+"21": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL B:NEW.*\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL B:NEW.*\n\n *** File not found\n A>COPY B:A.TXT B:A.TXT\n A.TXT -- File cannot be copied onto i\n tself\n A>",
+" A>DEL B:NEW.*\n\n *** File not found\n A>COPY B:A.TXT B:A.TXT\n A.TXT -- File cannot be copied onto i\n tself\n A>COPY B:LONG.DAT B:E.BAT\n\n Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? R\n\n Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? A\n\n *** Disk operation aborted\n\n Write protected disk writing drive B:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" *** File not found\n A>COPY B:A.TXT B:A.TXT\n A.TXT -- File cannot be copied onto i\n tself\n A>COPY B:LONG.DAT B:E.BAT\n\n Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? R\n\n Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? A\n\n *** Disk operation aborted\n\n Write protected disk writing drive B:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL A:C\n A>",
+" *** File not found\n A>COPY B:A.TXT B:A.TXT\n A.TXT -- File cannot be copied onto i\n tself\n A>COPY B:LONG.DAT B:E.BAT\n\n Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? R\n\n Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? A\n\n *** Disk operation aborted\n\n Write protected disk writing drive B:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL A:C\n A>COPY Z.TXT E.BAT/V\n A>",
+" A>COPY B:A.TXT B:A.TXT\n A.TXT -- File cannot be copied onto i\n tself\n A>COPY B:LONG.DAT B:E.BAT\n\n Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? R\n\n Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? A\n\n *** Disk operation aborted\n\n Write protected disk writing drive B:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL A:C\n A>COPY Z.TXT E.BAT/V\n A>B:\n B>",
+" tself\n A>COPY B:LONG.DAT B:E.BAT\n\n Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? R\n\n Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? A\n\n *** Disk operation aborted\n\n Write protected disk writing drive B:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL A:C\n A>COPY Z.TXT E.BAT/V\n A>B:\n B>REN B:E.BAT A:NONE\n E.BAT -- Invalid filename\n B>",
+" Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? R\n\n Write protected disk writing drive B:\n\n Abort, Retry or Ignore (A/R/I)? A\n\n *** Disk operation aborted\n\n Write protected disk writing drive B:\n\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DEL A:C\n A>COPY Z.TXT E.BAT/V\n A>B:\n B>REN B:E.BAT A:NONE\n E.BAT -- Invalid filename\n B>ERASE A:AA.DAT\n\n *** File not found\n B>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:E       BAT": [
+11,
+32,
+"de6e564d"
+]
+},
+684,
+true,
+692,
+true
+]
+]
+},
+"22": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>REN B:AA.DAT E.BAT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>REN B:AA.DAT E.BAT\n\n *** File not found\n A>COPY Z.TXT A:C/V\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>REN B:AA.DAT E.BAT\n\n *** File not found\n A>COPY Z.TXT A:C/V\n\n *** File not found\n A>COPY A:A.TXT B:A.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>REN B:AA.DAT E.BAT\n\n *** File not found\n A>COPY Z.TXT A:C/V\n\n *** File not found\n A>COPY A:A.TXT B:A.TXT\n A>COPY A:*.TXT/V\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n AB.TXT -- File cannot be copied onto\n itself\n BIG.TXT -- File cannot be copied onto\n itself\n 0 files copied\n A>",
+" A>COPY Z.TXT A:C/V\n\n *** File not found\n A>COPY A:A.TXT B:A.TXT\n A>COPY A:*.TXT/V\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n AB.TXT -- File cannot be copied onto\n itself\n BIG.TXT -- File cannot be copied onto\n itself\n 0 files copied\n A>COPY B:Z.TXT+A*.* A:Q.DAT\n Z.TXT\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>",
+" *** File not found\n A>COPY A:A.TXT B:A.TXT\n A>COPY A:*.TXT/V\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n AB.TXT -- File cannot be copied onto\n itself\n BIG.TXT -- File cannot be copied onto\n itself\n 0 files copied\n A>COPY B:Z.TXT+A*.* A:Q.DAT\n Z.TXT\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>COPY B.TXT B:E.BAT/V\n A>",
+" A>COPY A:A.TXT B:A.TXT\n A>COPY A:*.TXT/V\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n AB.TXT -- File cannot be copied onto\n itself\n BIG.TXT -- File cannot be copied onto\n itself\n 0 files copied\n A>COPY B:Z.TXT+A*.* A:Q.DAT\n Z.TXT\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>COPY B.TXT B:E.BAT/V\n A>RENAME A:LONG.DAT B:AA.DAT\n LONG.DAT -- Invalid filename\n A>",
+" A>COPY A:*.TXT/V\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n AB.TXT -- File cannot be copied onto\n itself\n BIG.TXT -- File cannot be copied onto\n itself\n 0 files copied\n A>COPY B:Z.TXT+A*.* A:Q.DAT\n Z.TXT\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>COPY B.TXT B:E.BAT/V\n A>RENAME A:LONG.DAT B:AA.DAT\n LONG.DAT -- Invalid filename\n A>DEL A:LONG.DAT\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+8,
+32,
+"82f5824f"
+]
+},
+691,
+true
+]
+]
+},
+"23": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:*.TXT B:?.TXT\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n AB.TXT\n BIG.TXT\n\n *** Disk full\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:*.TXT B:?.TXT\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n AB.TXT\n BIG.TXT\n\n *** Disk full\n A>RENAME B:NONE B:\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY B:*.TXT B:?.TXT\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n AB.TXT\n BIG.TXT\n\n *** Disk full\n A>RENAME B:NONE B:\n\n *** File not found\n A>DIR B:NONE\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 3K free\n A>",
+" A>\n A>VERIFY OFF\n A>COPY B:*.TXT B:?.TXT\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n AB.TXT\n BIG.TXT\n\n *** Disk full\n A>RENAME B:NONE B:\n\n *** File not found\n A>DIR B:NONE\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 3K free\n A>COPY A:NEW.TXT+NEW.*\n\n *** File not found\n A>",
+" A>\n A>VERIFY OFF\n A>COPY B:*.TXT B:?.TXT\n A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n AB.TXT\n BIG.TXT\n\n *** Disk full\n A>RENAME B:NONE B:\n\n *** File not found\n A>DIR B:NONE\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 3K free\n A>COPY A:NEW.TXT+NEW.*\n\n *** File not found\n A>B:\n B>",
+" A.TXT -- File cannot be copied onto i\n tself\n B.TXT -- File cannot be copied onto i\n tself\n AB.TXT\n BIG.TXT\n\n *** Disk full\n A>RENAME B:NONE B:\n\n *** File not found\n A>DIR B:NONE\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 3K free\n A>COPY A:NEW.TXT+NEW.*\n\n *** File not found\n A>B:\n B>REN A:B.TXT B:AA.DAT\n\n *** File not found\n B>",
+" tself\n AB.TXT\n BIG.TXT\n\n *** Disk full\n A>RENAME B:NONE B:\n\n *** File not found\n A>DIR B:NONE\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 3K free\n A>COPY A:NEW.TXT+NEW.*\n\n *** File not found\n A>B:\n B>REN A:B.TXT B:AA.DAT\n\n *** File not found\n B>COPY B:B.TXT B:*.*\n\n *** File not found\n B>",
+" AB.TXT\n BIG.TXT\n\n *** Disk full\n A>RENAME B:NONE B:\n\n *** File not found\n A>DIR B:NONE\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 3K free\n A>COPY A:NEW.TXT+NEW.*\n\n *** File not found\n A>B:\n B>REN A:B.TXT B:AA.DAT\n\n *** File not found\n B>COPY B:B.TXT B:*.*\n\n *** File not found\n B>B:\n B>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+699392,
+32,
+"27dae2be"
+],
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+3,
+true,
+691,
+true
+]
+]
+},
+"24": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>A:\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>A:\n A>DEL E.BAT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>A:\n A>DEL E.BAT\n A>C:\n\n *** Invalid drive\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>A:\n A>DEL E.BAT\n A>C:\n\n *** Invalid drive\n A>COPY A:LONG.DAT A:AA.DAT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>A:\n A>DEL E.BAT\n A>C:\n\n *** Invalid drive\n A>COPY A:LONG.DAT A:AA.DAT\n A>COPY B:C B:E.BAT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>A:\n A>DEL E.BAT\n A>C:\n\n *** Invalid drive\n A>COPY A:LONG.DAT A:AA.DAT\n A>COPY B:C B:E.BAT\n A>COPY B:NONE B:E.BAT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>A:\n A>DEL E.BAT\n A>C:\n\n *** Invalid drive\n A>COPY A:LONG.DAT A:AA.DAT\n A>COPY B:C B:E.BAT\n A>COPY B:NONE B:E.BAT\n\n *** File not found\n A>DIR Z.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 684K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>A:\n A>DEL E.BAT\n A>C:\n\n *** Invalid drive\n A>COPY A:LONG.DAT A:AA.DAT\n A>COPY B:C B:E.BAT\n A>COPY B:NONE B:E.BAT\n\n *** File not found\n A>DIR Z.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 684K free\n A>COPY B:NEW.TXT/A A:A.TXT\n\n *** File not found\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+0,
+32,
+"d41d8cd9"
+]
+},
+692,
+true
+]
+]
+},
+"25": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR A*.*/W\n Volume in drive A: has no name\n Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR A*.*/W\n Volume in drive A: has no name\n Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>DIR B:*.D*/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT AA .DAT\n 2K in 2 files 684K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR A*.*/W\n Volume in drive A: has no name\n Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>DIR B:*.D*/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT AA .DAT\n 2K in 2 files 684K free\n A>A:\n A>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR A*.*/W\n Volume in drive A: has no name\n Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>DIR B:*.D*/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT AA .DAT\n 2K in 2 files 684K free\n A>A:\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n no type\n B>",
+" A>VERIFY OFF\n A>DIR A*.*/W\n Volume in drive A: has no name\n Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>DIR B:*.D*/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT AA .DAT\n 2K in 2 files 684K free\n A>A:\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n no type\n B>ERASE\n\n *** Missing parameter\n B>",
+" Directory of A:\\\n\n A .TXT\n 14 bytes in 1 file 691K free\n A>DIR B:*.D*/W\n Volume in drive B: has no name\n Directory of B:\\\n\n LONG .DAT AA .DAT\n 2K in 2 files 684K free\n A>A:\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n no type\n B>ERASE\n\n *** Missing parameter\n B>N\n\n *** Unrecognized command\n B>",
+" A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n no type\n B>ERASE\n\n *** Missing parameter\n B>N\n\n *** Unrecognized command\n B>DIR /W\n Volume in drive B: has no name\n Directory of B:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K free\n B>",
+" 0 bytes in 0 files 691K free\n no type\n B>ERASE\n\n *** Missing parameter\n B>N\n\n *** Unrecognized command\n B>DIR /W\n Volume in drive B: has no name\n Directory of B:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K free\n B>TYPE A:Z.TXT\n only on B\n\n B>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+691,
+true
+]
+]
+},
+"26": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:Z.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A.TXT -- Invalid filename\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A.TXT -- Invalid filename\n A>TYPE\n\n *** Missing parameter\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A.TXT -- Invalid filename\n A>TYPE\n\n *** Missing parameter\n A>DEL B:*\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A.TXT -- Invalid filename\n A>TYPE\n\n *** Missing parameter\n A>DEL B:*\n A>Y\n\n *** Unrecognized command\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A.TXT -- Invalid filename\n A>TYPE\n\n *** Missing parameter\n A>DEL B:*\n A>Y\n\n *** Unrecognized command\n A>B:NONE\n\n *** Unrecognized command\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A.TXT -- Invalid filename\n A>TYPE\n\n *** Missing parameter\n A>DEL B:*\n A>Y\n\n *** Unrecognized command\n A>B:NONE\n\n *** Unrecognized command\n A>DEL B:AA.DAT\n\n *** File not found\n A>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>ERASE B:Z.TXT\n A>RENAME B:?.TXT A:NEW.TXT\n A.TXT -- Invalid filename\n A>TYPE\n\n *** Missing parameter\n A>DEL B:*\n A>Y\n\n *** Unrecognized command\n A>B:NONE\n\n *** Unrecognized command\n A>DEL B:AA.DAT\n\n *** File not found\n A>TYPE B.TXT\n file b\n\n A>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+693,
+true
+]
+]
+},
+"27": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL B:*\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL B:*\n A>Y\n\n *** Unrecognized command\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL B:*\n A>Y\n\n *** Unrecognized command\n A>COPY A:*.TXT+B:Z.TXT B:*\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL B:*\n A>Y\n\n *** Unrecognized command\n A>COPY A:*.TXT+B:Z.TXT B:*\n\n *** File not found\n A>REN B:* A*.*\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL B:*\n A>Y\n\n *** Unrecognized command\n A>COPY A:*.TXT+B:Z.TXT B:*\n\n *** File not found\n A>REN B:* A*.*\n\n *** File not found\n A>DEL B:AA.DAT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL B:*\n A>Y\n\n *** Unrecognized command\n A>COPY A:*.TXT+B:Z.TXT B:*\n\n *** File not found\n A>REN B:* A*.*\n\n *** File not found\n A>DEL B:AA.DAT\n A>COPY A:NEW.*+B:Z.TXT A:Q.DAT\n\n *** File not found\n A>",
+" A>\n A>VERIFY OFF\n A>DEL B:*\n A>Y\n\n *** Unrecognized command\n A>COPY A:*.TXT+B:Z.TXT B:*\n\n *** File not found\n A>REN B:* A*.*\n\n *** File not found\n A>DEL B:AA.DAT\n A>COPY A:NEW.*+B:Z.TXT A:Q.DAT\n\n *** File not found\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n\n *** File not found\n B>",
+" A>Y\n\n *** Unrecognized command\n A>COPY A:*.TXT+B:Z.TXT B:*\n\n *** File not found\n A>REN B:* A*.*\n\n *** File not found\n A>DEL B:AA.DAT\n A>COPY A:NEW.*+B:Z.TXT A:Q.DAT\n\n *** File not found\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 691K free\n\n *** File not found\n B>COPY B:AA.DAT A:A.TXT/V\n\n *** File not found\n B>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+686,
+true,
+691,
+true
+]
+]
+},
+"28": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>REN B:NEW.TXT B:*.TXT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>REN B:NEW.TXT B:*.TXT\n\n *** File not found\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 5K free\n no type\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>REN B:NEW.TXT B:*.TXT\n\n *** File not found\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 5K free\n no type\n A>COPY B:C NONE\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>REN B:NEW.TXT B:*.TXT\n\n *** File not found\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 5K free\n no type\n A>COPY B:C NONE\n A>C:\n\n *** Invalid drive\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>REN B:NEW.TXT B:*.TXT\n\n *** File not found\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 5K free\n no type\n A>COPY B:C NONE\n A>C:\n\n *** Invalid drive\n A>ERASE A:*.*\n Erase all files (Y/N)?",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>REN B:NEW.TXT B:*.TXT\n\n *** File not found\n A>A:E x\n Volume in drive A: has no name\n Directory of A:\\\n\n 0 bytes in 0 files 5K free\n no type\n A>COPY B:C NONE\n A>C:\n\n *** Invalid drive\n A>ERASE A:*.*\n Erase all files (Y/N)? N\n A>\n A>",
+" 0048 long line of the file\n 0049 long line of the file\n 0050 long line of the file\n 0051 long line of the file\n 0052 long line of the file\n 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>",
+" 0053 long line of the file\n 0054 long line of the file\n 0055 long line of the file\n 0056 long line of the file\n 0057 long line of the file\n 0058 long line of the file\n 0059 long line of the file\n 0060 long line of the file\n 0061 long line of the file\n 0062 long line of the file\n 0063 long line of the file\n 0064 long line of the file\n 0065 long line of the file\n 0066 long line of the file\n 0067 long line of the file\n 0068 long line of the file\n 0069 long line of the file\n\n A>COPY B:E.BAT+B:C B:LONG.DAT\n E.BAT\n LONG.DAT -- Cannot overwrite previous\n destination file\n 1 file copied\n A>"
+],
+[
+{
+"MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"A       TXT": [
+17,
+32,
+"f9d9e5f0"
+],
+"B       TXT": [
+8,
+32,
+"82f5824f"
+],
+"LONG    DAT": [
+1960,
+32,
+"5033a82c"
+],
+"C          ": [
+7,
+32,
+"8830f700"
+],
+"D       X  ": [
+5,
+32,
+"271c8d85"
+],
+"AB      TXT": [
+0,
+32,
+"d41d8cd9"
+],
+"E       BAT": [
+38,
+32,
+"9f6e3d91"
+],
+"AA      DAT": [
+1024,
+32,
+"d47b127b"
+],
+"BIG     TXT": [
+4640,
+32,
+"099b8c37"
+],
+"FILL       ": [
+695296,
+32,
+"0992cc5a"
+],
+"NONE       ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+5,
+true,
+693,
+true
+]
+]
+},
+"29": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>C:\n\n *** Invalid drive\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>C:\n\n *** Invalid drive\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n A.TXT\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>C:\n\n *** Invalid drive\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n A.TXT\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>COPY A:B.TXT B:NONE\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>C:\n\n *** Invalid drive\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n A.TXT\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>COPY A:B.TXT B:NONE\n\n *** File not found\n A>COPY B:NONE A:A*.*\n\n *** File not found\n A>",
+" A>\n A>VERIFY OFF\n A>C:\n\n *** Invalid drive\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n A.TXT\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>COPY A:B.TXT B:NONE\n\n *** File not found\n A>COPY B:NONE A:A*.*\n\n *** File not found\n A>COPY B:AA.DAT+A:?.TXT A:Q.DAT\n AA.DAT\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>",
+" A>VERIFY OFF\n A>C:\n\n *** Invalid drive\n A>COPY A.TXT+B:E.BAT A:Q.DAT\n A.TXT\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>COPY A:B.TXT B:NONE\n\n *** File not found\n A>COPY B:NONE A:A*.*\n\n *** File not found\n A>COPY B:AA.DAT+A:?.TXT A:Q.DAT\n AA.DAT\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>B:\n B>",
+" Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>COPY A:B.TXT B:NONE\n\n *** File not found\n A>COPY B:NONE A:A*.*\n\n *** File not found\n A>COPY B:AA.DAT+A:?.TXT A:Q.DAT\n AA.DAT\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>B:\n B>DIR A.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n B>",
+" 1 file copied\n A>COPY A:B.TXT B:NONE\n\n *** File not found\n A>COPY B:NONE A:A*.*\n\n *** File not found\n A>COPY B:AA.DAT+A:?.TXT A:Q.DAT\n AA.DAT\n Q.DAT -- Cannot overwrite previous de\n stination file\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>B:\n B>DIR A.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n A TXT 17\n 17 bytes in 1 file 684K free\n B>RENAME A:E.BAT B:?.TXT\n E.BAT -- Invalid filename\n B>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:A       TXT": [
+14,
+32,
+"bc4a0f2c"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+],
+"good:Q       DAT": [
+1024,
+32,
+"d47b127b"
+]
+},
+690,
+true
+]
+]
+},
+"30": {
+"Philips_NMS_8255+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR B:C\n Volume in drive B: has no name\n Directory of B:\\\n\n C 0\n 0 bytes in 1 file 691K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR B:C\n Volume in drive B: has no name\n Directory of B:\\\n\n C 0\n 0 bytes in 1 file 691K free\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR B:C\n Volume in drive B: has no name\n Directory of B:\\\n\n C 0\n 0 bytes in 1 file 691K free\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR B:C\n Volume in drive B: has no name\n Directory of B:\\\n\n C 0\n 0 bytes in 1 file 691K free\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>COPY B:A.TXT A:NEW.TXT\n B>",
+" A>DIR B:C\n Volume in drive B: has no name\n Directory of B:\\\n\n C 0\n 0 bytes in 1 file 691K free\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>COPY B:A.TXT A:NEW.TXT\n B>DIR B:B.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 691K free\n B>",
+" Volume in drive B: has no name\n Directory of B:\\\n\n C 0\n 0 bytes in 1 file 691K free\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>COPY B:A.TXT A:NEW.TXT\n B>DIR B:B.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 691K free\n B>DEL A.TXT\n B>",
+" C 0\n 0 bytes in 1 file 691K free\n A>ERASE B:NEW.TXT\n\n *** File not found\n A>B:E A\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n AB TXT 0\n 17 bytes in 2 files 684K free\n\n B>COPY B:A.TXT A:NEW.TXT\n B>DIR B:B.TXT\n Volume in drive B: has no name\n Directory of B:\\\n\n 0 bytes in 0 files 691K free\n B>DEL A.TXT\n B>COPY A:Z.TXT B:C\n\n *** File not found\n B>",
+" BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n BBB\n B>"
+],
+[
+{
+"good:MSXDOS2 SYS": [
+2612,
+32,
+"e3ef9401"
+],
+"good:COMMAND2COM": [
+12160,
+32,
+"09fba4b3"
+],
+"good:LONG    DAT": [
+3000,
+32,
+"17ab6208"
+],
+"good:Z       TXT": [
+11,
+32,
+"de6e564d"
+],
+"good:C          ": [
+0,
+32,
+"d41d8cd9"
+],
+"good:E       BAT": [
+40,
+32,
+"8cb2a3a1"
+]
+},
+692,
+true
+]
+]
+}
+}
