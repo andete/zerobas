@@ -2919,9 +2919,9 @@ evidence/dos2nameerr_probe.py	82ff74bf8d05				n/a
 evidence/dos2names_220.out	fd33ed713c56	evidence/dos2names_probe.py	Philips_NMS_8250+msxdos2		stated	file
 evidence/dos2names_probe.out	988d0981efb2	evidence/dos2names_probe.py	Panasonic_FS-A1GT Panasonic_FS-A1ST		stated	file
 evidence/dos2names_probe.py	988d0981efb2				n/a	
-evidence/dos2pages.asm					n/a	
-evidence/dos2pages_probe.out		evidence/dos2pages_probe.py	--record		stated	file
-evidence/dos2pages_probe.py					n/a	
+evidence/dos2pages.asm	130572e53e91				n/a	
+evidence/dos2pages_probe.out	130572e53e91	evidence/dos2pages_probe.py	--record		stated	file
+evidence/dos2pages_probe.py	130572e53e91				n/a	
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
 evidence/dosbasic_name_gt.out	a5866fea45c4	evidence/dosbasic_name_probe.py	DOS-DISK Panasonic_FS-A1GT, one command per session (its start-up takes longer than the time between two commands)		stated	file
 evidence/dosbasic_name_probe.py	d7873ed2f0ec				n/a	

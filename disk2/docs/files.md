@@ -132,7 +132,7 @@ A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input rea
 - The name counts as it is typed or filled in: in a directory of 53 characters `*` can be searched for, and `*.*` cannot.
 - RENAME does not look at the length of the new path. A directory or file that ends up too deep can be reached again after its directory gets a shorter name.
 - One difference: a `?` in a new name takes the letter from the file information block. When that holds a volume name, 2.20 gives DAh and ours takes the letter.
-- One difference: renaming to `.` or `..` is error CEh on ours. 2.20 gives CEh or DAh, depending on the file.
+- One difference: renaming to `.` or `..` is error DAh on ours. 2.20 gives CEh or DAh, depending on the file.
 - One difference: 2.20 refuses CHDIR to a directory of 63 characters when a `\` follows the name. Ours accepts it.
 
 ### The whole path string
