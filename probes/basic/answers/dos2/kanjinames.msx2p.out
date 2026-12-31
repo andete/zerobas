@@ -1,0 +1,92 @@
+ 0 error 0
+A:\
+a      .Q   B      .Q   a      .B
+ 1 error 0
+A:\
+a      .Q   B      .Q   zZ     .X
+ 2 error 0
+A:\
+a      .Q   B      .Q   ABaB   .Cc
+ 3 error 0
+A:\
+a      .Q   B      .Q   AAB
+ 4 error 0
+A:\
+a      .Q   B      .Q   AAAAAAa.B
+ 5 error 0
+A:\
+a      .Q   B      .Q   AAAAAAA .B
+ 6 error 0
+A:\
+a      .Q   B      .Q   A       .BB
+ 7 error 0
+A:\
+a      .Q   B      .Q   A       .B
+ 8
+error 53
+A:\
+a      .Q   B      .Q
+ 9 error 0
+A:\
+a      .Q   B      .Q   åa
+ 10 error 0
+A:\
+a      .Q   B      .Q   ýA
+ 11 error 0
+A:\
+a      .Q   B      .Q    A
+ 12 error 0
+A:\
+a      .Q   B      .Q   a
+ 13 error 0
+
+A:\
+a      .Q   B      .Q
+ 14
+error 53
+A:\
+a      .Q   B      .Q
+ 15 error 0
+A:\
+B      .Q
+ 16
+error 53
+A:\
+a      .Q   B      .Q
+ 17
+error 53
+A:\
+a      .Q   B      .Q
+ 18 error 0
+A:\
+b      .R   B      .Q
+ 19 error 0
+A:\
+AAAAAAA      B      .Q
+ 20
+error 53
+A:\
+a      .Q   B      .Q
+ 21 error 0
+A:\
+a      .Q   B      .Q   c      .R
+ 22 error 0
+A:\
+a      .Q   B      .Q   a      .R
+ 23
+error 53
+A:\
+a      .Q   B      .Q
+ 24 error 0
+A:\
+a      .Q   B      .Q   AAAAAAA
+ 25 error 0
+A:\
+a      .Q   B      .Q   s
+ 26 error 0
+A:\
+a      .Q   B      .Q   t
+ 27 error 0
+A:\
+a      .Q   B      .Q   a
+END

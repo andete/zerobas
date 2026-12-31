@@ -30,16 +30,21 @@ MSX2P = [["Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"], ["zerobas_MSX2P_JP_DISK", 
 
 
 DOS2 = ["Philips_NMS_8250+msxdos2", "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk"]
+DOS2_TR = ["Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK"]                    # for .jp, .msx2p and .tr: the kernel 2.31 built into the turbo R
 NOT_DOS2 = ["leaks4.msx2", "width4180.msx2", "calls", "for_single"]        # too long for the original, a question that waits for a key, and no line to print
 # ours answers otherwise: each is under "What differs from 2.20" in disk2/docs/disk-basic.md
 LEFT_DOS2 = ["farrecord", "file_position", "fileblock", "filebuf", "kanjifcb", "kanjitable"]
 
 
+def japan(name):
+    return bool(re.search(r"\.(jp|tr|msx2p)$", name))
+
+
 def dos2(record, names):
-    names = names or [n for n in sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DIR, "*.bas"))) if n not in NOT_DOS2 and not re.search(r"\.(jp|tr|msx2p)$", n)]
+    names = names or [n for n in sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DIR, "*.bas"))) if n not in NOT_DOS2]
     bad, one = 0, len(names) == 1
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
-        for name, got in zip(names, ex.map(lambda n: run(n, DOS2[:1] if record else DOS2[1:]), names)):
+        for name, got in zip(names, ex.map(lambda n: run(n, (DOS2_TR if japan(n) else DOS2)[not record:][:1], japan(n)), names)):
             got, usual, own = next(iter(got.values())), os.path.join(DIR, name + ".out"), os.path.join(DIR, "dos2", name + ".out")
             if record:
                 if "NO ANSWER" in got or not got.strip():
@@ -56,7 +61,7 @@ def dos2(record, names):
                 for i, (w, g) in enumerate(zip(want.split("\n") + [""] * 999, got.split("\n") + [""] * 999), 1):
                     if w != g and i < 999:
                         print(f"  line {i}: {g!r}, the original {w!r}")
-    print(f"{len(names) - bad} of {len(names)} programs {'recorded or as before' if record else 'as with kernel 2.20'}")
+    print(f"{len(names) - bad} of {len(names)} programs {'recorded or as before' if record else 'as with the original kernels'}")
     return 1 if bad else 0
 
 
@@ -72,10 +77,10 @@ def machines_for(name, record):
     return basrun.REFS if record else OURS
 
 
-def run(name, machines):
+def run(name, machines, volume=False):
     text = open(os.path.join(DIR, name + ".bas")).read().replace("\n", "\r\n")
     longer = re.search(r"limit=(\d+)", text)                  # in a REM: the machine's own seconds
-    got = basrun.run(text, machines, limit=int(longer[1]) if longer else 60)
+    got = basrun.run(text, machines, limit=int(longer[1]) if longer else 60, volume=volume)
     return {m: f"NO ANSWER: {a.error}\n" if a.error else "\n".join(line.rstrip() for line in a.printer).rstrip() + "\n" for m, a in got.items()}
 
 

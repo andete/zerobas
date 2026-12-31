@@ -69,11 +69,14 @@ def has_drive(machine):
     return bool(extensions) or (name.endswith("_DISK") if name.startswith("zerobas_") else name != "Philips_VG_8020")
 
 
-def one(machine, program, files, limit, before=""):
-    """`before`: Tcl for the machine, run before it starts"""
+def one(machine, program, files, limit, before="", volume=False):
+    """`before`: Tcl for the machine, run before it starts. `volume`: a boot sector as MSX-DOS 2 makes it, so that a turbo R stays in its MSX-DOS 2 mode"""
     drive = has_drive(machine)
     if drive:
-        medium = {"disks": {"a": msxrun.disk({"AUTOEXEC.BAS": START, "PROGRAM.BAS": "\n".join(program), **files})}}
+        image = msxrun.disk({"AUTOEXEC.BAS": START, "PROGRAM.BAS": "\n".join(program), **files})
+        if volume:
+            image = image[:0x20] + b"VOL_ID\0\x12\x34\x56\x78" + image[0x2B:]
+        medium = {"disks": {"a": image}}
     else:
         medium = {"tape": cas_encode.build_cas_ascii("PROGRA", "\r\n".join(program) + "\r\n")}
         limit += len(medium["tape"]) / 80       # the tape's own time
@@ -105,7 +108,7 @@ def peeks_rom(line):
     return False
 
 
-def run(program, machines, files=None, limit=120, before=""):
+def run(program, machines, files=None, limit=120, before="", volume=False):
     lines = program.replace("\r", "").split("\n") if isinstance(program, str) else list(program)
     lines = [x for x in lines if x.strip()]
     if files and not all(map(has_drive, machines)):
@@ -118,7 +121,7 @@ def run(program, machines, files=None, limit=120, before=""):
         if peeks_rom(x) and any(not m.startswith("zerobas_") for m in machines):
             raise ValueError("a PEEK that may read an original machine's ROM: " + x)
     with concurrent.futures.ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
-        return dict(zip(machines, pool.map(lambda m: one(m, lines, files or {}, limit, before), machines)))
+        return dict(zip(machines, pool.map(lambda m: one(m, lines, files or {}, limit, before, volume), machines)))
 
 
 def show(answers):

@@ -69,6 +69,7 @@ CRTCNT    equ 0F3B1h
 PUTPNT    equ 0F3F8h            ; the keyboard buffer: where the next key goes,
 GETPNT    equ 0F3FAh            ; and where the next one comes from: equal when there is none
 CSRX      equ 0F3DDh            ; the cursor's column, 1 = the left edge
+TTYPOS    equ 0F661h            ; the column of PRINT, 0 = the left edge
 CNSDFG    equ 0F3DEh            ; FFh: the function keys are shown
 TXTTAB    equ 0F676h            ; the program's first byte
 MEMSIZ    equ 0F672h            ; BASIC's layout below HIMEM: the string space's end,

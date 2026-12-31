@@ -611,8 +611,8 @@ fi_1:   call blanks
 fi_2:   push hl                 ; [the text]
         push bc
         call newfib
-        ld a,(CSRX)             ; a new line when the screen's one has something in it, also on the printer
-        dec a
+        ld a,(TTYPOS)           ; a new line when PRINT's column is not 0, also on the printer (evidence: probes/basic/answers/filescolumn.bas)
+        or a
         call nz,fi_nl
         ld de,(SECBUF)
         ld bc,1000h + 40h
