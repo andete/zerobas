@@ -37,7 +37,7 @@ that a program could see are listed first.
   under such a name on a European machine is found on ours when you type the name as `FILES` shows it.
 - **An impossible name in an FCB:** a control character, one of `" + , . / : ; = [ ]`, or a blank as the first letter. The originals answer $FF without touching the
   disk; ours looks for the file, or makes it
-  ([measured](../../../evidence/fcbchars_probe.out)). BASIC refuses such a name on both.
+  ([measured](https://github.com/andete/zerobas/blob/d0b09693f809/evidence/fcbchars_probe.out)). BASIC refuses such a name on both.
 
 ## Per entry
 
