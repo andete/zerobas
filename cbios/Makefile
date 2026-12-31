@@ -13,7 +13,7 @@ ROMS:=main_msx1 main_msx1_eu main_msx1_jp main_msx1_br \
 	main_msx2+_eu main_msx2+_jp main_msx2+_br main_msxtr \
 	main_msxtr_eu main_msxtr_jp main_msxtr_br \
 	sub_msx2 sub_msx2+ sub_msxtr logo_msx1 logo_msx2 logo_msx2+ music music_cart music_msxtr \
-	kanji_driver
+	kanji_driver arabic
 ROMS_FULLPATH:=$(ROMS:%=derived/bin/cbios_%.rom)
 
 # If needed override location of pasmo.

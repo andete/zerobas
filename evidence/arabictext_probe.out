@@ -1,0 +1,276 @@
+# command: python3 evidence/arabictext_probe.py
+# describe: cbios-handover-3-45-gd7ae891ae-dirty
+# machines: Al_Alamiah_AX170+Sony_HBD-F1,Yamaha_AX500,Bawareth_Perfect_MSX1+Sony_HBD-F1
+# roms: basic-reloc.rom=10892410 cbios_logo_msx1.rom=b5a81b4f disk.rom=4088eaac dos2.rom=c36927d2 zerobas-main-eu.rom=b75f7586
+One line for each state; the machines follow only where they differ.
+== PRINT, LATIN
+  0 | X8 Y4 T7 D0 K0 C0 I0 |r3+5: a b
+  1 | X11 Y4 T10 D0 K0 C0 I0 |r3+5: CF D4 E8 E3 D0
+  2 | X15 Y4 T14 D0 K0 C0 I0 |r3+5: a b CF D4 E8 E3 D0 1 2
+  3 | X10 Y4 T9 D0 K0 C0 I0 |r3+5: a b _ X
+  4 | X2 Y1 T1 D0 K0 C0 I0 |r0+0: X |r3+5: a b
+  5 | X2 Y4 T1 D0 K0 C0 I0 |r3+0: X _ _ _ _ a b
+  6 | X9 Y5 T8 D0 K0 C0 I0 |r3+5: a b |r4+7: X
+  7 | X9 Y3 T8 D0 K0 C0 I0 |r2+7: X |r3+5: a b
+  8 | X9 Y5 T8 D0 K0 C0 I0 |r3+5: a b |r4+7: X
+  9 | X13 Y4 T12 D0 K0 C0 I0 |r3+5: a b c d _ _ X
+  10 | X10 Y4 T9 D0 K0 C0 I0 |r3+5: a b c X
+  11 | X10 Y4 T9 D0 K0 C0 I0 |r3+5: a b _ X
+  12 | X8 Y4 T7 D0 K0 C0 I0 |r3+5: a X
+  13 | X18 Y4 T17 D0 K0 C0 I0 |r3+6: 1 _ _ _ _ _ _ _ _ 2
+  14 | X12 Y4 T11 D0 K0 C0 I0 |r3+10: X  [Al_Alamiah_AX170+Sony_HBD-F1 Yamaha_AX500]
+  14 | X7 Y4 T6 D0 K0 C0 I0 |r3+5: X  [Bawareth_Perfect_MSX1+Sony_HBD-F1]
+  15 | X8 Y4 T7 D0 K0 C0 I0 |r3+5: 01 B  [Al_Alamiah_AX170+Sony_HBD-F1 Yamaha_AX500]
+  15 | X8 Y4 T7 D0 K0 C0 I0 |r3+5: A B  [Bawareth_Perfect_MSX1+Sony_HBD-F1]
+  16 | X13 Y4 T12 D0 K0 C0 I0 |r3+6: 3 4 _ - 5
+  17 | X11 Y5 T10 D0 K0 C0 I0 |r3+5: q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q |r4+0: q q q q q q q q q q
+  18 | X11 Y5 T10 D0 K0 C0 I0 |r3+5: A4 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 |r4+0: A4 A3 A3 A3 A3 A3 A3 A3 A3 A3
+  19 | X36 Y4 T35 D0 K0 C0 I0 |r3+5: CF D4 E8 E3 D0
+  20 | X37 Y4 T36 D0 K0 C0 I0 |r3+5: CF D4 E8 E3 D0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ A4
+  21 | X6 Y6 T5 D0 K0 C0 I0 |r3+5: CF D4 E8 E3 D0 |r5+0: CF D5 E8 E2 D1
+== PRINT, ARB1
+  0 | X4 Y4 T0 D1 K0 C0 I0 |r3+4: b a
+  1 | X1 Y4 T0 D1 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE
+  2 | X37 Y5 T0 D1 K0 C0 I0 |r3+0: E2 E8 D4 CE b a |r4+37: 2 1 D1
+  3 | X8 Y4 T8 D1 K0 C0 I0 |r3+8: X
+  4 | X40 Y2 T0 D1 K0 C0 I0 |r0+0: X |r3+4: b a
+  5 | X39 Y4 T0 D1 K0 C0 I0 |r3+4: b a _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ X
+  6 | X3 Y5 T0 D1 K0 C0 I0 |r3+4: b a |r4+3: X
+  7 | X3 Y3 T3 D1 K0 C0 I0 |r2+3: X |r3+4: b a
+  8 | X3 Y5 T3 D1 K0 C0 I0 |r3+4: b a |r4+3: X
+  9 | X3 Y4 T3 D1 K0 C0 I0 |r3+2: d X
+  10 | X8 Y4 T1 D1 K0 C0 I0 |r3+2: d c b a _ _ X
+  11 | X4 Y4 T3 D1 K0 C0 I0 |r3+4: X a
+  12 | X2 Y4 T3 D1 K0 C0 I0 |r3+2: X _ b a
+  13 | X26 Y5 T0 D1 K0 C0 I0 |r3+4: 1 |r4+27: 2
+  14 | X40 Y5 T0 D1 K0 C0 I0 |r3+0: X
+  15 | X3 Y4 T0 D1 K0 C0 I0 |r3+3: B A 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  15 | X4 Y4 T0 D1 K0 C0 I0 |r3+4: B 01  [Yamaha_AX500]
+  16 | X39 Y5 T0 D1 K0 C0 I0 |r3+0: 5 - _ 4 3
+  17 | X1 Y5 T0 D1 K0 C0 I0 |r3+0: q q q q q q |r4+1: q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q
+  18 | X1 Y5 T0 D1 K0 C0 I0 |r3+0: A4 A3 A3 A3 A3 A3 |r4+1: A4 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3
+  19 | X34 Y4 T39 D1 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE
+  20 | X35 Y4 T39 D1 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ A4
+  21 | X35 Y6 T0 D1 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE |r5+35: D1 E2 E8 D5 CF
+== PRINT, ARB2
+  0 | X4 Y4 T0 D2 K0 C0 I0 |r3+4: b a
+  1 | X1 Y4 T0 D2 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE |r4+1: 0B 80 06 03 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  1 | X1 Y4 T0 D2 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE |r4+1: 0B 1F 06 03 01  [Yamaha_AX500]
+  2 | X37 Y6 T0 D2 K0 C0 I0 |r3+0: E2 E8 D4 CE b a |r4+0: 80 06 03 01 |r5+37: 2 1 D1 |r6+39: 0B  [Al_Alamiah_AX170+Sony_HBD-F1]
+  2 | X37 Y6 T0 D2 K0 C0 I0 |r3+0: E2 E8 D4 CE b a |r4+0: 1F 06 03 01 |r5+37: 2 1 D1 |r6+39: 0B  [Yamaha_AX500]
+  3 | X8 Y4 T8 D2 K0 C0 I0 |r3+8: X
+  4 | X40 Y3 T0 D2 K0 C0 I0 |r0+0: X |r3+4: b a
+  5 | X39 Y4 T0 D2 K0 C0 I0 |r3+4: b a _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ X
+  6 | X3 Y6 T3 D2 K0 C0 I0 |r3+4: b a |r5+3: X
+  7 | X3 Y3 T3 D2 K0 C0 I0 |r2+3: X |r3+4: b a
+  8 | X3 Y5 T3 D2 K0 C0 I0 |r3+4: b a |r4+3: X
+  9 | X3 Y4 T3 D2 K0 C0 I0 |r3+2: d X
+  10 | X8 Y4 T1 D2 K0 C0 I0 |r3+2: d c b a _ _ X
+  11 | X4 Y4 T3 D2 K0 C0 I0 |r3+4: X a
+  12 | X2 Y4 T3 D2 K0 C0 I0 |r3+2: X _ b a
+  13 | X26 Y6 T0 D2 K0 C0 I0 |r3+4: 1 |r5+27: 2
+  14 | X40 Y6 T0 D2 K0 C0 I0 |r3+0: X
+  15 | X3 Y4 T0 D2 K0 C0 I0 |r3+3: B A 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  15 | X4 Y4 T0 D2 K0 C0 I0 |r3+4: B 01  [Yamaha_AX500]
+  16 | X39 Y6 T0 D2 K0 C0 I0 |r3+0: 5 - _ 4 3
+  17 | X1 Y6 T0 D2 K0 C0 I0 |r3+0: q q q q q q |r5+1: q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q
+  18 | X1 Y6 T0 D2 K0 C0 I0 |r3+0: A4 A3 A3 A3 A3 A3 |r4+0: 0D 0D 0D 0D 0D 0D |r5+1: A4 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 A3 |r6+1: 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D 0D
+  19 | X34 Y4 T39 D2 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE |r4+1: 0B 80 06 03 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  19 | X34 Y4 T39 D2 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE |r4+1: 0B 1F 06 03 01  [Yamaha_AX500]
+  20 | X35 Y4 T39 D2 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ A4 |r4+1: 0B 80 06 03 01 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 0D  [Al_Alamiah_AX170+Sony_HBD-F1]
+  20 | X35 Y4 T39 D2 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ A4 |r4+1: 0B 1F 06 03 01 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 0D  [Yamaha_AX500]
+  21 | X35 Y8 T0 D2 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE |r4+1: 0B 80 06 03 01 |r7+35: D1 E2 E8 D5 CF |r8+35: 0B 80 06 0E 02  [Al_Alamiah_AX170+Sony_HBD-F1]
+  21 | X35 Y8 T0 D2 K0 C0 I0 |r3+1: D1 E2 E8 D4 CE |r4+1: 0B 1F 06 03 01 |r7+35: D1 E2 E8 D5 CF |r8+35: 0B 1F 06 0E 02  [Yamaha_AX500]
+== LOCATE, not followed
+  column | X10 Y8 T3 D0 K0 C0 I0 |r0+0: a b c
+  cursor | X7 Y9 T6 D0 K0 C0 I0 |r0+0: a b c |r7+9: # |r8+3: x y z #
+== flags after each statement
+  ARB0 | X19 Y1 T18 D0 K0 C0 I0 |r0+0: A R B 0 _ 2 5 5 _ _ 3 _ _ 2 _ _ 1
+  ARB1 | X19 Y1 T18 D0 K0 C0 I0 |r0+0: A R B 1 _ 2 5 5 _ _ 3 _ _ 2 _ _ 1
+  ARB2 | X19 Y1 T18 D0 K0 C0 I0 |r0+0: A R B 2 _ 2 5 5 _ _ 3 _ _ 2 _ _ 2
+  LATIN | X18 Y1 T17 D0 K0 C0 I0 |r0+0: L A T I N _ 0 _ _ 0 _ _ 0 _ _ 0
+  ENGL | X17 Y1 T16 D0 K0 C0 I0 |r0+0: E N G L _ 0 _ _ 0 _ _ 0 _ _ 0
+  NOCON | X20 Y1 T19 D0 K0 C0 I0 |r0+0: N O C O N _ 2 5 5 _ _ 3 _ _ 2 _ _ 1
+  RECON | X20 Y1 T19 D0 K0 C0 I0 |r0+0: R E C O N _ 2 5 5 _ _ 3 _ _ 2 _ _ 1
+  INDVAL | X21 Y1 T20 D0 K0 C0 I0 |r0+0: I N D V A L _ 2 5 5 _ _ 3 _ _ 2 _ _ 1
+  ARBVAL | X21 Y1 T20 D0 K0 C0 I0 |r0+0: A R B V A L _ 2 5 5 _ _ 3 _ _ 2 _ _ 1
+  INDNUM | X21 Y1 T20 D0 K0 C0 I0 |r0+0: I N D N U M _ 2 5 5 _ _ 3 _ _ 2 _ _ 1
+  ARBNUM | X21 Y1 T20 D0 K0 C0 I0 |r0+0: A R B N U M _ 2 5 5 _ _ 3 _ _ 2 _ _ 1
+  DCOLOR | X21 Y1 T20 D0 K0 C0 I0 |r0+0: D C O L O R _ 2 5 5 _ _ 3 _ _ 2 _ _ 1
+  FNKEY | X20 Y1 T19 D0 K0 C0 I0 |r0+0: F N K E Y _ 2 5 5 _ _ 3 _ _ 2 _ _ 1
+== keys 0, LATIN, SCREEN 0:WIDTH 40: SELECT CODE RIGHT noon RIGHT teh noon lam RIGHT LEFT lam SELECT lam meem LEFT RIGHT SP SP LEFT RIGHT DEL BS meem meem LEFT teh RET
+  3 | X3 Y2 D0 K255 C2 I2 |r1+0: ? _ #
+  6 | X4 Y2 D0 K255 C2 I2 |r1+0: ? _ D1 #
+  9 | X5 Y2 D0 K255 C2 I2 |r1+0: ? _ D1 CC # A5
+  12 | X4 Y2 D0 K255 C3 I3 |r1+0: ? _ D1 # CC D0 A5
+  15 | X1 Y2 D0 K255 C3 I3 |r1+0: # _ CF CC CC D0 A5
+  18 | X40 Y3 D0 K255 C3 I3 |r1+0: 80 80 CF CC CC D0 A5 |r2+39: #
+  21 | X40 Y3 D0 K255 C3 I3 |r1+0: 80 80 CF CC CC D0 A5 |r2+39: #
+  24 | X37 Y3 D0 K255 C3 I3 |r1+0: 80 80 CF CC CC D0 A5 |r2+36: # CF CE
+  string | CAE6E4E4E5A000000000000000000000000000000000000000000000000000000000000000000000CA0E5E5
+== keys 1, LATIN, SCREEN 0:WIDTH 40: SP INS x RIGHT LEFT a SELECT SP DEL z INS LEFT CODE LEFT UP RIGHT BS seen DOWN teh RIGHT LEFT SP LEFT noon meem RET
+  3 | X4 Y2 D0 K0 C1 I1 |r1+0: ? _ x #
+  6 | X5 Y2 D0 K0 C0 I0 |r1+0: ? _ x a #
+  9 | X6 Y2 D0 K0 C0 I0 |r1+0: ? _ x a _ #
+  12 | X6 Y2 D0 K0 C0 I0 |r1+0: ? _ x a _ #
+  15 | X5 Y1 D0 K255 C2 I2 |r0+4: # |r1+0: ? _ x a _ z
+  18 | X5 Y1 D0 K255 C2 I2 |r0+4: # |r1+0: ? _ x a _ z
+  21 | X6 Y2 D0 K255 C2 I2 |r0+4: B0 |r1+0: ? _ x a A6 # z
+  24 | X4 Y2 D0 K255 C2 I2 |r0+4: B0 |r1+0: ? _ x # 80 A6 _ z
+  string | 078E6E561CAA007A
+== keys 2, LATIN, SCREEN 0:WIDTH 40: LEFT c SELECT b BS RIGHT DEL SELECT x a SELECT c RIGHT INS b b b c LEFT RIGHT DEL SP y SP LEFT RIGHT RET
+  3 | X2 Y2 D0 K0 C0 I0 |r1+0: c #
+  6 | X3 Y2 D0 K0 C0 I0 |r1+0: c _ #
+  9 | X4 Y2 D0 K0 C0 I0 |r1+0: c _ x #
+  12 | X6 Y2 D0 K0 C0 I0 |r1+0: c _ x a c #
+  15 | X8 Y2 D0 K0 C1 I1 |r1+0: c _ x a c _ b #
+  18 | X11 Y2 D0 K0 C1 I1 |r1+0: c _ x a c _ b b b c #
+  21 | X11 Y2 D0 K0 C0 I0 |r1+0: c _ x a c _ b b b c #
+  24 | X14 Y2 D0 K0 C0 I0 |r1+0: c _ x a c _ b b b c _ y _ #
+  string | 0786163062626263079
+== keys 3, LATIN, SCREEN 0:WIDTH 40: y y y CODE CODE SELECT b UP y z INS BS a LEFT y CODE RIGHT yeh RIGHT seen RIGHT INS CODE c UP RIGHT RET
+  3 | X5 Y2 D0 K0 C0 I0 |r1+0: ? y y y #
+  6 | X5 Y2 D0 K0 C0 I0 |r1+0: ? y y y #
+  9 | X7 Y1 D0 K0 C0 I0 |r0+5: y # |r1+0: ? y y y b
+  12 | X7 Y1 D0 K0 C1 I1 |r0+5: y # |r1+0: ? y y y b
+  15 | X8 Y1 D0 K0 C0 I0 |r0+5: y y # |r1+0: ? y y y b
+  18 | X9 Y1 D0 K255 C2 I2 |r0+5: y y _ # |r1+0: ? y y y b
+  21 | X11 Y1 D0 K255 C2 I2 |r0+5: y y _ D6 AF # |r1+0: ? y y y b
+  24 | X12 Y1 D0 K0 C0 I0 |r0+5: y y _ D6 AF c # |r1+0: ? y y y b
+  string | 0000079790D3EA63
+== keys 4, LATIN, SCREEN 0:WIDTH 40: a RIGHT a CODE noon INS SP alef SELECT beh SELECT INS noon DEL RIGHT meem BS teh lam RIGHT CODE z INS y x c RET
+  3 | X5 Y2 D0 K0 C0 I0 |r1+0: ? a _ a #
+  6 | X5 Y2 D0 K255 C4 I4 |r1+0: ? a _ a #
+  9 | X5 Y2 D0 K255 C3 I3 |r1+0: ? a _ a # E2 80
+  12 | X4 Y2 D0 K255 C4 I4 |r1+0: ? a _ # A4 E2 80
+  15 | X6 Y2 D0 K255 C2 I2 |r1+0: ? a _ a A4 # 80
+  18 | X6 Y2 D0 K255 C2 I2 |r1+0: ? a _ a A4 # E2 80
+  21 | X10 Y2 D0 K0 C0 I0 |r1+0: ? a _ a A4 CC A5 E2 80 #
+  24 | X12 Y2 D0 K0 C1 I1 |r1+0: ? a _ a A4 CC A5 E2 80 z y #
+  string | 61061A0C7CAE4C87A797863
+== keys 5, LATIN, SCREEN 0:WIDTH 40: DEL z TAB BS CODE teh LEFT seen SELECT teh CODE c SP LEFT LEFT y b CODE INS LEFT SELECT teh teh teh UP meem RET
+  3 | X9 Y2 D0 K0 C0 I0 |r1+0: ? z _ _ _ _ _ _ #
+  6 | X8 Y2 D0 K255 C2 I2 |r1+0: ? z _ _ _ _ _ #
+  9 | X7 Y2 D0 K255 C3 I3 |r1+0: ? z _ _ _ _ # _ A6
+  12 | X7 Y2 D0 K0 C0 I0 |r1+0: ? z _ _ _ c # _ A6
+  15 | X6 Y2 D0 K0 C0 I0 |r1+0: ? z _ _ _ # _ _ A6
+  18 | X8 Y2 D0 K255 C2 I2 |r1+0: ? z _ _ _ y b # A6
+  21 | X7 Y2 D0 K255 C3 I3 |r1+0: ? z _ _ _ y # _ A6
+  24 | X4 Y2 D0 K255 C3 I3 |r1+0: ? z _ # A6 A5 A5 _ A6
+  string | 000E5
+== keys 6, ARB1, SCREEN 0:WIDTH 40: LEFT noon CODE y SP RIGHT RIGHT b RIGHT LEFT y DEL SP LEFT SELECT RIGHT SELECT a DEL RIGHT a b SELECT SP LEFT LEFT RET
+  3 | X38 Y2 D1 K0 C0 I0 |r1+37: # D1 ?
+  6 | X37 Y2 D1 K0 C0 I0 |r1+36: # y D1 ?
+  9 | X38 Y2 D1 K0 C0 I0 |r1+37: # D1 ?
+  12 | X38 Y2 D1 K0 C0 I0 |r1+37: # D1 ?
+  15 | X37 Y2 D1 K0 C0 I0 |r1+36: # _ D1 ?
+  18 | X37 Y2 D1 K0 C0 I0 |r1+36: # a D1 ?
+  21 | X38 Y2 D1 K0 C0 I0 |r1+37: # a ?
+  24 | X36 Y2 D1 K0 C0 I0 |r1+35: # _ b a ?
+  string | 61620
+== keys 7, ARB1, SCREEN 0:WIDTH 40: alef beh CODE c y a a y SP b BS DOWN a LEFT b b y SP LEFT z a a y z SP y RET
+  3 | X37 Y2 D1 K0 C0 I0 |r1+36: # A4 E2 ?
+  6 | X34 Y2 D1 K0 C0 I0 |r1+33: # a y c A4 E2 ?
+  9 | X31 Y2 D1 K0 C0 I0 |r1+30: # _ y a a y c A4 E2 ?
+  12 | X31 Y2 D1 K0 C0 I0 |r1+30: # _ y a a y c A4 E2 ?
+  15 | X29 Y2 D1 K0 C0 I0 |r1+28: # b a _ y a a y c A4 E2 ?
+  18 | X26 Y2 D1 K0 C0 I0 |r1+25: # _ y b b a _ y a a y c A4 E2 ?
+  21 | X24 Y2 D1 K0 C0 I0 |r1+23: # a z _ y b b a _ y a a y c A4 E2 ?
+  24 | X21 Y2 D1 K0 C0 I0 |r1+20: # z y a a z _ y b b a _ y a a y c A4 E2 ?
+  string | C7C8637961617906162627907A6161797A079
+== keys 8, ARB2, SCREEN 0:WIDTH 40: yeh beh teh INS beh seen teh SELECT teh DEL yeh yeh DEL lam yeh beh lam SP LEFT BS RIGHT LEFT RIGHT RIGHT meem SELECT RET
+  3 | X36 Y3 D2 K255 C0 I0 |r2+35: # A6 A3 D4 ? |r3+36: 80 0D 03  [Al_Alamiah_AX170+Sony_HBD-F1]
+  3 | X36 Y3 D2 K255 C0 I0 |r2+35: # A6 A3 D4 ? |r3+36: 1F 0D 03  [Yamaha_AX500]
+  6 | X34 Y3 D2 K255 C0 I0 |r2+33: # B0 A3 A5 A3 D4 ? |r3+34: 09 0D 80 0D 03  [Al_Alamiah_AX170+Sony_HBD-F1]
+  6 | X34 Y3 D2 K255 C0 I0 |r2+33: # B0 A3 A5 A3 D4 ? |r3+34: 09 0D 1F 0D 03  [Yamaha_AX500]
+  9 | X32 Y3 D2 K255 C0 I0 |r2+31: # A6 A5 AF A3 A5 A3 D4 ? |r3+32: 80 80 80 0D 80 0D 03  [Al_Alamiah_AX170+Sony_HBD-F1]
+  9 | X32 Y3 D2 K255 C0 I0 |r2+31: # A6 A5 AF A3 A5 A3 D4 ? |r3+32: 1F 1F 1F 0D 1F 0D 03  [Yamaha_AX500]
+  12 | X31 Y3 D2 K255 C0 I0 |r2+30: # D6 D4 A5 AF A3 A5 A3 D4 ? |r3+31: 0E 03 80 80 0D 80 0D 03  [Al_Alamiah_AX170+Sony_HBD-F1]
+  12 | X31 Y3 D2 K255 C0 I0 |r2+30: # D6 D4 A5 AF A3 A5 A3 D4 ? |r3+31: 0E 03 1F 1F 0D 1F 0D 03  [Yamaha_AX500]
+  15 | X30 Y3 D2 K255 C0 I0 |r2+29: # D6 CC D4 A5 AF A3 A5 A3 D4 ? |r3+30: 0E 80 03 80 80 0D 80 0D 03  [Al_Alamiah_AX170+Sony_HBD-F1]
+  15 | X30 Y3 D2 K255 C0 I0 |r2+29: # D6 CC D4 A5 AF A3 A5 A3 D4 ? |r3+30: 0E 1F 03 1F 1F 0D 1F 0D 03  [Yamaha_AX500]
+  18 | X27 Y3 D2 K255 C0 I0 |r2+26: # 80 CD A3 D4 CC D4 A5 AF A3 A5 A3 D4 ? |r3+27: 80 0B 0D 03 80 03 80 80 0D 80 0D 03  [Al_Alamiah_AX170+Sony_HBD-F1]
+  18 | X27 Y3 D2 K255 C0 I0 |r2+26: # 80 CD A3 D4 CC D4 A5 AF A3 A5 A3 D4 ? |r3+27: 1F 0B 0D 03 1F 03 1F 1F 0D 1F 0D 03  [Yamaha_AX500]
+  21 | X29 Y3 D2 K255 C0 I0 |r2+28: # A4 D4 CC D4 A5 AF A3 A5 A3 D4 ? |r3+29: 0D 03 80 03 80 80 0D 80 0D 03  [Al_Alamiah_AX170+Sony_HBD-F1]
+  21 | X29 Y3 D2 K255 C0 I0 |r2+28: # A4 D4 CC D4 A5 AF A3 A5 A3 D4 ? |r3+29: 0D 03 1F 03 1F 1F 0D 1F 0D 03  [Yamaha_AX500]
+  24 | X31 Y3 D2 K255 C0 I0 |r2+30: # CD D4 A5 AF A3 A5 A3 D4 ? |r3+31: 0B 03 80 80 0D 80 0D 03  [Al_Alamiah_AX170+Sony_HBD-F1]
+  24 | X31 Y3 D2 K255 C0 I0 |r2+30: # CD D4 A5 AF A3 A5 A3 D4 ? |r3+31: 0B 03 1F 1F 0D 1F 0D 03  [Yamaha_AX500]
+  string | EAC8CAC8D3CAEAE4E5
+== keys 9, ARB2, SCREEN 0:WIDTH 40: meem alef INS seen INS beh LEFT RIGHT UP teh CODE SP DOWN CODE DEL SELECT teh RIGHT SELECT UP beh beh INS SELECT teh lam RET
+  3 | X37 Y3 D2 K255 C0 I0 |r2+36: # E3 CE ? |r3+37: 80 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  3 | X37 Y3 D2 K255 C0 I0 |r2+36: # E3 CE ? |r3+37: 1F 01  [Yamaha_AX500]
+  6 | X35 Y3 D2 K255 C0 I0 |r2+34: # A4 AF E3 CE ? |r3+35: 0D 80 80 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  6 | X35 Y3 D2 K255 C0 I0 |r2+34: # A4 AF E3 CE ? |r3+35: 0D 1F 1F 01  [Yamaha_AX500]
+  9 | X36 Y3 D2 K255 C0 I0 |r2+35: # B0 E3 CE ? |r3+36: 09 80 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  9 | X36 Y3 D2 K255 C0 I0 |r2+35: # B0 E3 CE ? |r3+36: 09 1F 01  [Yamaha_AX500]
+  12 | X34 Y3 D2 K0 C0 I0 |r2+33: # _ A6 AF E3 CE ? |r3+35: 80 80 80 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  12 | X34 Y3 D2 K0 C0 I0 |r2+33: # _ A6 AF E3 CE ? |r3+35: 1F 1F 1F 01  [Yamaha_AX500]
+  15 | X35 Y3 D2 K255 C0 I0 |r2+34: # A6 AF E3 CE ? |r3+35: 80 80 80 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  15 | X35 Y3 D2 K255 C0 I0 |r2+34: # A6 AF E3 CE ? |r3+35: 1F 1F 1F 01  [Yamaha_AX500]
+  18 | X35 Y3 D2 K255 C0 I0 |r2+34: # A6 AF E3 CE ? |r3+35: 80 80 80 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  18 | X35 Y3 D2 K255 C0 I0 |r2+34: # A6 AF E3 CE ? |r3+35: 1F 1F 1F 01  [Yamaha_AX500]
+  21 | X34 Y3 D2 K255 C0 I0 |r2+33: # A4 A5 AF E3 CE ? |r3+34: 0D 80 80 80 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  21 | X34 Y3 D2 K255 C0 I0 |r2+33: # A4 A5 AF E3 CE ? |r3+34: 0D 1F 1F 1F 01  [Yamaha_AX500]
+  24 | X33 Y3 D2 K255 C0 I0 |r2+32: # A4 A3 A5 AF E3 CE ? |r3+33: 0D 0D 80 80 80 01  [Al_Alamiah_AX170+Sony_HBD-F1]
+  24 | X33 Y3 D2 K255 C0 I0 |r2+32: # A4 A3 A5 AF E3 CE ? |r3+33: 0D 0D 1F 1F 1F 01  [Yamaha_AX500]
+  string | E5C7D3CAC8C8CAE4
+== keys 10, LATIN, SCREEN 0:WIDTH 12: x a SP c LEFT CODE lam meem CODE SELECT c SELECT z c SP INS RIGHT CODE CODE c SP SELECT RIGHT a RIGHT INS RET
+  3 | X5 Y2 D0 K0 C0 I0 |r1+14: ? x a _ #
+  6 | X5 Y2 D0 K255 C2 I2 |r1+14: ? x a _ #
+  9 | X7 Y2 D0 K0 C0 I0 |r1+14: ? x a _ CF CC #
+  12 | X8 Y2 D0 K0 C0 I0 |r1+14: ? x a _ CF CC c #
+  15 | X11 Y2 D0 K0 C0 I0 |r1+14: ? x a _ CF CC c z c _ #
+  18 | X12 Y2 D0 K255 C2 I2 |r1+14: ? x a _ CF CC c z c _ _ #
+  21 | X2 Y3 D0 K0 C0 I0 |r1+14: ? x a _ CF CC c z c _ _ c |r2+15: #
+  24 | X4 Y3 D0 K0 C0 I0 |r1+14: ? x a _ CF CC c z c _ _ c |r2+16: a #
+  string | 78610E4E5637A6300630061
+== keys 11, LATIN, SCREEN 0:WIDTH 12: y SELECT SP b SELECT LEFT c y INS x TAB DEL a INS CODE teh seen teh noon lam noon SP LEFT RIGHT BS lam RET
+  3 | X4 Y2 D0 K0 C0 I0 |r1+14: ? y _ #
+  6 | X4 Y2 D0 K0 C0 I0 |r1+14: ? y _ #
+  9 | X6 Y2 D0 K0 C1 I1 |r1+14: ? y _ c y #
+  12 | X9 Y2 D0 K0 C1 I1 |r1+14: ? y _ c y x _ _ #
+  15 | X10 Y2 D0 K255 C2 I2 |r1+14: ? y _ c y x _ _ a #
+  18 | X10 Y2 D0 K255 C2 I2 |r1+14: ? y _ c y x _ _ a # AF A5
+  21 | X1 Y3 D0 K255 C2 I2 |r1+14: ? y _ c y x _ _ a A6 AF A5 |r2+14: # CC D0
+  24 | X1 Y3 D0 K255 C2 I2 |r1+14: ? y _ c y x _ _ a A6 AF A5 |r2+14: # D1 CC D0
+  string | 7906379780061CAD3CAE6E4E6E4
+== keys 12, LATIN, SCREEN 0:WIDTH 12: z c a RIGHT SP SP BS CODE RIGHT meem LEFT teh CODE RIGHT LEFT CODE CODE LEFT x LEFT LEFT y z INS a x RET
+  3 | X5 Y2 D0 K0 C0 I0 |r1+14: ? z c a #
+  6 | X8 Y2 D0 K0 C0 I0 |r1+14: ? z c a _ _ _ #
+  9 | X8 Y2 D0 K255 C2 I2 |r1+14: ? z c a _ _ _ #
+  12 | X7 Y2 D0 K255 C2 I2 |r1+14: ? z c a _ _ # _ CF
+  15 | X8 Y2 D0 K0 C0 I0 |r1+14: ? z c a _ _ A6 # CF
+  18 | X7 Y2 D0 K0 C0 I0 |r1+14: ? z c a _ _ # _ CF
+  21 | X6 Y2 D0 K0 C0 I0 |r1+14: ? z c a _ # x _ CF
+  24 | X8 Y2 D0 K0 C1 I1 |r1+14: ? z c a _ y z # CF
+  string | 7A63610797A61780E5
+== keys 13, LATIN, SCREEN 0:WIDTH 12: z RIGHT DEL b LEFT y SELECT CODE beh RIGHT noon SELECT HOME teh SP yeh RIGHT DEL noon BS LEFT seen noon SP meem noon RET
+  3 | X4 Y2 D0 K0 C0 I0 |r1+14: ? z _ #
+  6 | X5 Y2 D0 K0 C0 I0 |r1+14: ? z _ y #
+  9 | X5 Y2 D0 K255 C2 I2 |r1+14: ? z _ y #
+  12 | X6 Y2 D0 K255 C3 I3 |r1+14: ? z _ y A4 #
+  15 | X11 Y2 D0 K255 C3 I3 |r0+14: A6 |r1+24: # 80 |r2+14: ? z _ y A4 D0
+  18 | X11 Y2 D0 K255 C3 I3 |r0+14: A6 |r1+24: # |r2+14: ? z _ y A4 D0
+  21 | X8 Y2 D0 K255 C3 I3 |r0+14: A6 |r1+21: # _ D1 |r2+14: ? z _ y A4 D0
+  24 | X5 Y2 D0 K255 C3 I3 |r0+14: A6 |r1+18: # 80 D1 AF _ D1 |r2+14: ? z _ y A4 D0
+  string | CA00000000000000D3E6A0E5E60E6
+== keys 14, LATIN, SCREEN 1:WIDTH 14: z BS RIGHT RIGHT DEL x RIGHT a SP RIGHT SELECT INS z LEFT CODE CODE a b SELECT x INS INS z LEFT SELECT b RET
+  3 | X3 Y2 D0 K0 C0 I0 |r1+9: ? _ #
+  6 | X5 Y2 D0 K0 C0 I0 |r1+9: ? _ _ x #
+  9 | X8 Y2 D0 K0 C0 I0 |r1+9: ? _ _ x _ a _ #
+  12 | X9 Y2 D0 K0 C1 I1 |r1+9: ? _ _ x _ a _ _ #
+  15 | X9 Y2 D0 K255 C2 I2 |r1+9: ? _ _ x _ a _ _ #
+  18 | X11 Y2 D0 K0 C0 I0 |r1+9: ? _ _ x _ a _ _ a b #
+  21 | X12 Y2 D0 K0 C1 I1 |r1+9: ? _ _ x _ a _ _ a b x #
+  24 | X12 Y2 D0 K0 C0 I0 |r1+9: ? _ _ x _ a _ _ a b x #
+  string | 00780610061627862
+== keys 16, LATIN, SCREEN 1:WIDTH 14: x b x SELECT b CODE meem DEL LEFT BS alef INS noon RIGHT yeh RIGHT SP BS beh lam INS teh noon seen alef DEL RET
+  3 | X5 Y2 D0 K0 C0 I0 |r1+9: ? x b x #
+  6 | X6 Y2 D0 K255 C2 I2 |r1+9: ? x b x b #
+  9 | X5 Y2 D0 K255 C2 I2 |r1+9: ? x b x #
+  12 | X4 Y2 D0 K255 C4 I4 |r1+9: ? x b # b
+  15 | X5 Y2 D0 K255 C4 I4 |r1+9: ? x b E3 # D4 b
+  18 | X6 Y2 D0 K255 C4 I4 |r1+9: ? x b E3 D0 # b
+  21 | X6 Y2 D0 K255 C2 I2 |r1+9: ? x b E3 D0 # CC A3 b
+  24 | X6 Y2 D0 K255 C2 I2 |r1+9: ? x b E3 D0 # D0 A5 D4 CC A3 b
+  string | 7862C8E4EACAE6D3E6C762

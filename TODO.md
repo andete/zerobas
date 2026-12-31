@@ -24,7 +24,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 ### TIER 4 (2)
 
-- [ ] **D-ARABICMSX — What it takes to support Arabic MSX machines** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
+- [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
 ### TIER 5 (8)

@@ -112,6 +112,10 @@ interface the original conforms to, never the protected implementation behind it
 | **MSX Datapack** (ASCII) | B | Scoped | 1 | comprehensive official reference; Japanese-only (translation caveat) — stay on the interface line |
 | **MSX2 Datapack** (ASCII) | B | Scoped | 2 | as above, Japanese |
 | **MSX Turbo-R Technical Handbook** (ASCII) | B | Scoped | R | official; Japanese |
+| **Sakhr AX-170 User Manual** (Al Alamiah, 1987; Internet Archive) | B | Scoped | 1·2 | allowed by Joost, 2026-12-31: the statements, keys, flags and character tables of the Arabic MSX machines. The letters in it are never copied: ours are our own drawings |
+| **Yamaha AX-500 Service Manual** (1986; Internet Archive) | B | Scoped | 2 | allowed by Joost, 2026-12-31: slots, sizes and hardware of an Arabic MSX2 |
+| **Al Alamiah's BASIC books** (in Arabic; Internet Archive) | B | Scoped | 1·2 | allowed by Joost, 2026-12-31: how a user types and corrects Arabic text, and the Arabic statements |
+| **ECMA-114** (Ecma International) | A | Clean | all | allowed by Joost, 2026-12-31: the Arabic letters and their 8-bit codes; no lam-alef and no Arabic digits in it |
 
 ## Tooling / project-internal
 

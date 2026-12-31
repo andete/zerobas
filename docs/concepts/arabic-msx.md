@@ -8,27 +8,41 @@ SPDX-License-Identifier: BSD-2-Clause
 ← [Concept pages](README.md) · [Generations and countries](generations.md)
 
 An Arabic MSX is an ordinary European MSX with one more ROM. That ROM adds Arabic letters, a keyboard with two alphabets, text from right to left and
-about twenty `CALL` statements. zerobas has none of this. This page says what is known and what a build of ours would need.
+about twenty `CALL` statements. zerobas has four such machines, with the letters, both directions, the typing and most of the statements:
+`zerobas_MSX1_AR` and `zerobas_MSX2_AR`, and the same with `_DISK` for a disk drive. They need no other ROM.
 
-Every statement here is one of three kinds: **measured** on the machines, **published** (with the source), or a **guess**.
+```basic
+10 CALL ARB1
+20 PRINT CHR$(229);CHR$(234);CHR$(210);CHR$(199);CHR$(230)
+30 INPUT A$
+40 CALL LATIN
+```
+
+Line 20 shows the word ميزان at the right edge, its letters joined. Line 30 takes Arabic letters right away; the CODE key switches to Latin ones and back.
+
+What is said about the original machines is of one of three kinds: **measured** on them, **published** (with the source), or a **guess**.
 
 ## The machines
 
 From the [openMSX](https://openmsx.org) machine files. All are MSX1 or MSX2. The brand name of Al Alamiah's machines is Sakhr; the Bawareth is a Daewoo.
 
-| Machine | Generation | Slot of the Arabic ROM | Starts here |
+| Machine | Generation | Slot of the Arabic ROM | Text |
 |---|---|---|---|
-| Al Alamiah AX170 | MSX1 | 1-0 | yes |
-| Al Alamiah AX230 | MSX1, with games | 1-0 | yes |
-| Bawareth Perfect MSX1 | MSX1 | 0-1 | yes |
-| Al Alamiah AX370 | MSX2, with the MSX2+ video chip | 0-1; a second Arabic BASIC in 0-3 | yes, with another version of its disk ROM |
-| Yamaha AX150 | MSX1 | 0-1 | no |
-| Yamaha AX200 | MSX1, with an FM sound module | 0-3 | no |
-| Yamaha AX350II, AX350IIF (French) | MSX2 | 0-1 | no |
-| Yamaha AX500 | MSX2 | 0-1 | no |
+| Al Alamiah AX170 | MSX1 | 1-0 | A |
+| Al Alamiah AX230 | MSX1, with games | 1-0 | not compared |
+| Bawareth Perfect MSX1 | MSX1 | 0-1 | its own |
+| Al Alamiah AX370 | MSX2, with the MSX2+ video chip | 0-1; a second Arabic BASIC in 0-3 | A |
+| Yamaha AX150 | MSX1 | 0-1 | B |
+| Yamaha AX200 | MSX1, with an FM sound module | 0-3 | not compared |
+| Yamaha AX350II, AX350IIF (French keyboard) | MSX2 | 0-1 | A |
+| Yamaha AX500 | MSX2 | 0-1 | B |
 
-The measurements below are from the AX170, the Bawareth and the AX370 ([program](../../evidence/arabicmsx_probe.py), [answers](../../evidence/arabicmsx_probe.out)).
-The AX230 was only tried briefly.
+A and B are the same but for three small things: what `PRINT` shows for the codes `$80` to `$8D`, the lower halves of some letters in `ARB2`, and
+`CHR$(1)` in text from right to left. **zerobas follows A.** The AX200 and the AX230 start in a menu of their own.
+
+The measurements are in two records: the statements, the character codes, the keys and the printer on the AX170, the Bawareth and the AX370
+([program](../../evidence/arabicmsx_probe.py), [answers](../../evidence/arabicmsx_probe.out)), and `PRINT` and the editor on the AX170 and the AX500
+([program](../../evidence/arabictext_probe.py), [answers](../../evidence/arabictext_probe.out)).
 
 ## Measured
 
@@ -40,8 +54,23 @@ The AX230 was only tried briefly.
   screen with `VPEEK` gets the shape, not the letter. The codes 33 to 126 are the same in both.
 - **Direction.** At the start text goes from left to right. After `CALL ARB0`, `ARB1` or `ARB2` `PRINT` starts at the right edge and goes left, Latin letters and digits included,
   so `PRINT 34` shows its digits mirrored. After `ARB2` a line of text takes two rows.
+- **Letters join on the screen.** When a letter is put next to another one on the same row, both change to the shapes that fit. It does not matter how they got there: with
+  `PRINT`, after `LOCATE`, or typed. `CALL NOCON` stops this for what is printed after it.
+- **The prompt.** Before `Ok` these machines go down one line more than other MSX machines, but not after an error message or a stopped program. At `Ok` typing is
+  Latin, and text goes from left to right.
+- **`CALL LATIN` and `ENGL`** also switch the keyboard back to Latin letters.
+- **The cursor** is character 127 on the screen, not 255 as on other MSX machines.
 - **The CODE key** switches the keyboard between Latin and Arabic. Each key then gives an Arabic letter, with SHIFT a second one. The AX170 and the AX370 give the same code for every key;
-  the Bawareth differs only in the dead key.
+  the Bawareth differs only in the dead key. `INPUT` starts with the Arabic keyboard after `CALL ARB0`, `ARB1` or `ARB2`.
+- **Typing Arabic in a line from left to right.** The cursor stays where it is and the letters move to the right, so a word grows to the left as it is written. SELECT and INS change how:
+
+  | `CSTYLE`, `INSFLG` | Where a letter goes |
+  |---|---|
+  | 2 | at the cursor; what is there moves on. CODE starts with this |
+  | 3 | over the letter at the cursor (SELECT) |
+  | 4 | behind the letter at the cursor (INS) |
+
+- **What BASIC gets from a line.** Each run of Arabic letters on a row is read from right to left, so the string has the letters in the order they are spoken. `LIST` turns them back.
 - **The statements** in the table below work on all three machines, except the three that print or paint a picture, which were not tried.
 - **The printer.** `LPRINT` of an Arabic letter sends a small picture on the AX170 and AX370, and a code between `ESC 4` and `ESC 5` on the Bawareth.
 - **Entries for programs.** The Arabic ROM has six entries that two cartridges call, in the slot that `CGPNT` names, with a value in A. All six come back. The meanings are our reading of the answers:
@@ -76,7 +105,7 @@ The main source is the [Sakhr AX-170 User Manual](https://archive.org/details/Sa
 | `CALL HCOPY`, `CHCOPY`, `SPAINT` | print the screen, print it in colour, fill an area |
 | `CALL MENU` | the start menu with the built-in programs |
 
-It also gives five cursor shapes with their flag `CSTYLE` (`$FACC`), the direction flag `ARBFLG` (`$FCAD`), four kinds of printer chosen with the last number of `SCREEN`, the keys of
+It also gives five cursor shapes with their flag `CSTYLE`, the direction flag `ARBFLG` (`$FCAD`), four kinds of printer chosen with the last number of `SCREEN`, the keys of
 the Arabic editor, and tables of the characters. It calls the letter codes "ASMO shifted by 80H", after the Arab standards body.
 
 - The [AX-500 Service Manual](https://archive.org/details/ax500servicemanual) (Yamaha, 1986) has the memory map, 50 Hz, and the sizes: 32 KB for the Arabic BASIC beside the normal MSX2 BASIC 2.1.
@@ -87,37 +116,46 @@ The published lists of character sets and keyboards in the ID bytes (`$002B`, `$
 
 ## Guesses
 
-- The main ROM is the ordinary international one, and the Arabic ROM does its work through the hooks for the screen, the keyboard and the printer.
+- The main ROM of an original is the ordinary international one, and its Arabic ROM does its work through the hooks for the screen, the keyboard and the printer.
 - Most Arabic programs use only the statements and the character codes. A few cartridges go further, see below.
 
 ## Not found out
 
 - **The entries `$4013` and `$401C` of the Arabic ROM, and `$401F` on the AX170 and AX370**, where it sends nothing to the printer. No published description of any of the six was found.
 - What the ID bytes of these machines are: they are in the ROM, which we do not read.
-- Which memory the Arabic ROM uses besides the published flags.
-- Whether other versions of the Arabic ROM behave as those of the AX170 (1.01) and the AX370 (2.03).
+- Which memory the Arabic ROM uses besides the five cells in the table below.
+- What the hook for the keyboard, `H.KEYC`, gives a program on an Arabic machine. zerobas follows its published description.
 - What the second Arabic BASIC of the AX370 does. Al Alamiah's book [Learn Sakhr BASIC](https://archive.org/details/20200306_20200306_1841) describes a BASIC with Arabic statement names.
 
-## What we have, and what a build needs
+## zerobas's Arabic machines
 
-C-BIOS has a character set, a keyboard and 50 or 60 Hz for each country as a build choice. None of them is Arabic, and that choice knows no second
-alphabet, no joining and no right to left. What helps: our BIOS already takes the font from the slot in `CGPNT`.
+They are the European MSX1 and MSX2 with [a ROM of 16 KB](../../cbios/src/arabic.asm) in slot 0-1. It has the letters, the statements and the second
+keyboard, and works through the hooks. The letters are [our own drawings](../../cbios/tools/arabic_font.py). It takes no memory from BASIC. What it has to
+remember is where the originals keep it:
 
-| Need | State |
+| Cell | What |
 |---|---|
-| ROM | A ROM of its own, as on the originals. The main ROM has almost no room left. The originals use 32 KB with programs; ours should fit in 16 KB (a guess) |
-| Letter shapes | To draw: 67 for the letters, and more for vowel signs, digits, signs and the lower halves of the tall letters, 150 to 200 in all (a guess). A short search found no font of 8 dots with joined shapes and a licence that surely fits |
-| Memory | None from BASIC. Where the Arabic ROM keeps its state has to be decided |
-| Keyboard | A table of 96 codes, measured |
-| Machine files | One for MSX1 and one for MSX2, each with and without a drive: the European ones with the Arabic ROM and openMSX's Arabic keyboard |
+| `$FCA8` `INSFLG` | how the editor puts in a letter |
+| `$FCAA` `CSTYLE` | the shape of the cursor |
+| `$FCAC` `KANAST` | 255: the keyboard types Arabic |
+| `$FCAD` `ARBFLG` | the direction: 0 to the right, 1 to the left, 2 to the left in letters of two rows |
+| `$FD0A` | 1: letters are not joined |
 
-The work is about that of the [kanji text screen](kanji.md) (a guess): smaller letters and no new screen mode, but an editor that works in two directions.
+These work: `CALL ARB0`, `ARB1`, `ARB2`, `ENGL`, `LATIN`, `NOCON`, `RECON`, `INDVAL`, `ARBVAL`, `INDNUM`, `ARBNUM`, `DCOLOR` and `FNKEY`; `PRINT`, `INPUT`, `LIST`
+and the line editor, in every width of `SCREEN 0` and `SCREEN 1`.
 
-## A proposal in steps
+These do not, and the statements give a `Syntax error`:
 
-1. **The base:** the ROM with the letters, joining, `PRINT` in both directions and the statements for text. Most BASIC programs then run.
-2. **Typing:** the CODE key, `INPUT` and the line editor with its cursor shapes.
-3. **The rest:** `GPRINT`, the printer, the statements for strings.
-4. **The cartridges:** the entries at `$4010` to `$401F`. `$4010`, `$4016` and `$4019` are clear enough to build, and `$401F` as the Bawareth has it; `$4013` and `$401C` are not.
+- `CALL GPRINT`, `ASTR`, `ESTR`, `PRESORT`, `PRESEND`, `COMPRESS`, `HCOPY`, `CHCOPY` and `SPAINT`.
+- `CALL MENU`: there are no built-in programs to show.
+- Arabic letters on a printer: `LPRINT` sends their codes as they are.
+- The entries `$4010` to `$401F`. They return at once with A unchanged, so the few cartridges that call them do not work as they should.
 
-The built-in programs (calendar, drawing, editors) are not part of it. `CALL MENU` then has nothing to show.
+Where zerobas differs on purpose:
+
+- A letter typed in front of a full row can push the row's last letter out. If another line stands below, the originals move that letter into that line, and the text loses it.
+  zerobas makes a new row and keeps the letter.
+- The AX170 repeats the last letters of a typed line that takes two rows. zerobas reads it right, as the AX500 does.
+- After `LOCATE` the originals A and B count columns from where the cursor was before, so `LOCATE 5,3:PRINT TAB(5);"X"` puts the X in column 10. `LOCATE ,,1` also leaves a cursor
+  behind on the screen. zerobas does neither, like an ordinary MSX; for the columns that is also what the Bawareth does.
+- In `ARB2`, the codes `$8E` to `$9F`, `$F7` to `$FA` and `$FF`, which are not letters, leave another code in the row below. It shows as nothing.

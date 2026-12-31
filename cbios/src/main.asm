@@ -2933,7 +2933,9 @@ key_store:
                 add     a,a
                 add     a,b
                 cpl
-                add     a,44            ; F1-F5: 0-4
+                add     a,44 + 53       ; the key's number, 8 * row + bit
+                call    H_KEYC          ; a handler can put another number in A; 48, SHIFT, types nothing
+                sub     53              ; F1-F5: 0-4
                 cp      5
                 jr      nc,kb_other
                 ld      hl,NEWKEY+6
@@ -3333,7 +3335,10 @@ key_put_into_buf:
                 ld      (hl),a
                 call    key_next
         IF KEY_ACCENTS
-                xor     a               ; whatever was typed, no accent waits now
+                ; Whatever was typed, no accent waits now. 255 is no accent: a second alphabet is on (arabic.asm).
+                ld      a,(KANAST)
+                add     a,a
+                sbc     a,a
                 ld      (KANAST),a
         ENDIF
                 ; Check whether the buffer is full.
@@ -3365,21 +3370,6 @@ click_up:
                 djnz    click_up
                 dec     a               ; reset
                 out     (PPI_REGS),a
-                ret
-
-; HL, a place in the key buffer, goes on to the next one.
-; Changes: AF
-key_next:
-                ; Note: Ashguine 2 has a bug: it puts KEYBUF at FDF0 iso FBF0
-                ;       in the name input routine. This writes keys in memory
-                ;       reserved for hooks, but since those hooks are only used
-                ;       by BASIC, the game doesn't suffer. When PUTPNT reaches
-                ;       FE18, it wraps back to FBF0.
-                inc     hl
-                ld      a,l
-                cp      (KEYBUF + 40) % 256
-                ret     nz
-                ld      hl,KEYBUF
                 ret
 
 ; The keys with signs. On MSX2 and up they stand further on, to fill the space before the slot routines.
@@ -3581,6 +3571,21 @@ LOGO_NO_RAM:    equ     $BF00           ; logo_no_ram in the logo ROM (logo.asm)
                 include "scancodes_graph_jp.asm"
         ENDIF
         ENDIF
+
+; HL, a place in the key buffer, goes on to the next one.
+; Changes: AF
+key_next:
+                ; Note: Ashguine 2 has a bug: it puts KEYBUF at FDF0 iso FBF0
+                ;       in the name input routine. This writes keys in memory
+                ;       reserved for hooks, but since those hooks are only used
+                ;       by BASIC, the game doesn't suffer. When PUTPNT reaches
+                ;       FE18, it wraps back to FBF0.
+                inc     hl
+                ld      a,l
+                cp      (KEYBUF + 40) % 256
+                ret     nz
+                ld      hl,KEYBUF
+                ret
 
 ; BASIC has the rest of the ROM, up to $7FFF, and pieces in the padding above.
                 include "basic/main.asm"

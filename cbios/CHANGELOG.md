@@ -8,6 +8,9 @@ date.
 
 ## [Unreleased]
 
+### Added
+- Arabic MSX1 and MSX2 machines: a ROM with joined Arabic letters, text from right to left, typing with the CODE key and 13 CALL statements such as ARB1 and LATIN
+
 ## [0.39] - 2026-12-31
 
 ### Added

@@ -10,11 +10,12 @@ One table, one tool (`make machines` runs it):
       has sub-slots there: RAM in 3-0, zerobas's disk ROM in 3-1. Shipped, gated, probed.
   zerobas_<GEN>[_<REGION>], zerobas_<GEN>[_<REGION>]_DISK
       the same BASIC on C-BIOS's other machines: MSX1, MSX2, MSX2P (the MSX2+) and MSXTR (the turbo R), each international (no
-      region in the name), EU, JP and BR. C-BIOS's own machine files, cbios/configs/openMSX/, give the hardware; the turbo R is
-      the MSX2+ machine of that country with the turbo R's own chips added. The _DISK one has zerobas's disk ROM in the first
-      free subslot of slot 3 (MSX1 / MSX2: 3-1; MSX2+: 3-3). The turbo R has its MSX-DOS 2 ROM in 3-2, where the real ones have
-      their disk ROM, and the disk ROM behind it in 3-3. The one without a disk keeps that subslot empty (an
-      MSX1 has no subslots then); the disk ROM can come in as `-ext zerobas-disk`.
+      region in the name), EU, JP and BR; the MSX1 and MSX2 also AR, the EU machine with the Arabic ROM in slot 0-1. C-BIOS's
+      own machine files, cbios/configs/openMSX/, give the hardware; the turbo R is the MSX2+ machine of that country with the
+      turbo R's own chips added. The _DISK one has zerobas's disk ROM in the first free subslot of slot 3 (MSX1 / MSX2: 3-1;
+      MSX2+: 3-3). The turbo R has its MSX-DOS 2 ROM in 3-2, where the real ones have their disk ROM, and the disk ROM behind
+      it in 3-3. The one without a disk keeps that subslot empty (an MSX1 has no subslots then); the disk ROM can come in as
+      `-ext zerobas-disk`.
   National_CF-3300_ZEROBASDISK
       a differential rig, not a variant: the CF-3300 reference with its disk ROM swapped for zerobas's.
   extensions/zerobas-disk
@@ -58,9 +59,10 @@ CBIOS_CONFIGS = os.path.join(ROOT, "cbios", "configs", "openMSX")
 KANJI_ROM = os.path.join(CBIOS_BIN, "cbios_kanji.rom")
 
 # C-BIOS's own machine files, by generation and region (CBIOS_CONFIGS); the turbo R's come from the MSX2+'s
-CONFIGS = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
+CONFIGS = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")] + [("MSX1", "AR"), ("MSX2", "AR")]
 # the ROM files the machines need from cbios/derived/bin (`make machines` builds them)
-CBIOS_ROMS = ["cbios_music.rom", "cbios_music_cart_64k.rom", "cbios_music_msxtr.rom", "cbios_kanji.rom", "cbios_kanji_driver.rom", "cbios_kanji_dict.rom"]
+CBIOS_ROMS = ["cbios_music.rom", "cbios_music_cart_64k.rom", "cbios_music_msxtr.rom", "cbios_kanji.rom", "cbios_kanji_driver.rom", "cbios_kanji_dict.rom",
+              "cbios_arabic.rom"]
 
 
 def machine_name(gen: str, region: str, disk: bool) -> str:

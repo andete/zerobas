@@ -10,6 +10,7 @@ this definition, not the other way round.
 |---|---|---|
 | Generation | MSX1, MSX2, MSX2+, turbo R (zerobas's addition to C-BIOS) | [`cbios/`](../cbios/) |
 | Region | international, EU, JP, BR (C-BIOS's four) | `cbios/src/main_<gen>[_<region>].asm` |
+| Arabic | MSX1 and MSX2 only: the EU machine with the Arabic ROM, region `AR` in the names | [`cbios/src/arabic.asm`](../cbios/src/arabic.asm) |
 | Disk | none, or zerobas's disk ROM | [`disk/`](../disk/) |
 
 The sub-ROM is not a free dimension: it follows from the generation. There is one for each:
@@ -30,6 +31,8 @@ MSX2+ slots. The disk ROM takes the first subslot of slot 3 the C-BIOS config le
 has no sub-slots: its RAM is plain slot 3, as on the VG-8020 and on C-BIOS's own MSX1. Programs that put their stack at the very top of memory need
 that, as `$FFFF` is the sub-slot register of an expanded slot. `-ext zerobas-disk` puts the disk ROM in a cartridge slot.
 
+The Arabic machines have sub-slots in slot 0: the main ROM and logo ROM in 0-0, the Arabic ROM in 0-1.
+
 ## The machines
 
 One table in [tools/install_machines.py](../tools/install_machines.py); `make machines` builds the ROMs (C-BIOS's
@@ -39,6 +42,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 |---|---|---|---|
 | `zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK` | the product: MSX1 EU + zerobas BASIC, without / with disk | yes ([make_dist.py](../tools/make_dist.py)) | every BASIC and Disk BASIC gate |
 | `zerobas_<GEN>[_<REGION>]`, `..._DISK`, with `MSX1`, `MSX2`, `MSX2P` (the MSX2+) or `MSXTR` (the turbo R); no region is the international one (30) | the same BASIC on each of C-BIOS's other machines, with the statements of its generation and the characters, colours and first screen of [its country](concepts/generations.md) | yes | `make country-acceptance`, `programs-*-acceptance`, D-BASICPAR |
+| `zerobas_MSX1_AR`, `zerobas_MSX2_AR`, `..._DISK` | the EU machine with the Arabic ROM: [Arabic letters, text from right to left, a second alphabet on the keyboard](concepts/arabic-msx.md) | yes | `evidence/arabictext_probe.py --check` |
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
 | extensions `zerobas-disk`, `zerobas-disk-2drives` | zerobas's disk ROM as a cartridge, with one drive or two | yes | any machine |
 | extension `zerobas-dos2` | zerobas's [MSX-DOS 2 kernel](../disk2/docs/README.md) as a cartridge (`-ext zerobas-dos2`) for an MSX2 or later with a disk drive and 128 KB; the turbo R machines have it built in | yes | `make dos2-check` |
