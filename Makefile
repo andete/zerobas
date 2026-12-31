@@ -3429,6 +3429,7 @@ clearhigh-acceptance: machines
 .PHONY: dosclock-acceptance
 dosclock-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 -u evidence/dosclock_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+	python3 -u evidence/clockset_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 
 # --- page1dta-acceptance: BDOS calls whose buffer lies in or across page 1, where the disk ROM is ----------------------------------
 .PHONY: page1dta-acceptance

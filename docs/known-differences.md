@@ -24,6 +24,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 | What | A real machine | zerobas | Why |
 |---|---|---|---|
 | The start-up text | the maker's version line and copyright | `C-BIOS BASIC version` and the licence, in the same layout | so that it is clear which one is running |
+| `SET TIME`, `SET DATE` and MSX-DOS's `TIME` and `DATE` in openMSX: `SET TIME "05:43:00"` between 20:00 and 24:00 | sets 01:43. 48 of the 576 changes from one hour to another go wrong ([measured](../evidence/clockset_probe.out)), and months 3 to 9 set from October to December | sets what was asked | the originals write the ones first, and openMSX's clock chip changes an hour like 25 at once. A real chip does not |
 | Kanji in file names under MSX-DOS 2, on a Japanese MSX2 or MSX2+ | taken as two separate letters | [one character](../disk2/docs/files.md#characters-of-two-bytes), as on the FS-A1GT | the later kernel is the one that has it right |
 | The letters on the screen | the maker's font | C-BIOS's font. A game that finds the font by looking for the shape of a letter in the ROM shows wrong letters | a font can be copyrighted |
 | The last digit of some results: `PRINT 2/1.4142135623731#` | `1.4142135623729` | `1.4142135623731` | zerobas's is the more exact one; so too for [`SQR`, `EXP`, `LOG`, `TAN`](concepts/numbers.md) |

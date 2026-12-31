@@ -1551,6 +1551,12 @@ bas_clock_text_put:
 ; The byte A goes to the clock chip at C and C + 1, the low half first. C := C + 2. Changes AF.
 bas_clock_byte:
                 push    af
+                inc     c
+                xor     a                       ; the tens are 0 meanwhile: the old ones could make an hour like 25, which openMSX's
+                call    wrtclk                  ; chip changes at once
+                dec     c
+                pop     af
+                push    af
                 call    wrtclk
                 inc     c
                 pop     af

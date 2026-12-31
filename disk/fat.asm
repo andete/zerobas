@@ -429,6 +429,21 @@ ed_msg:
                 pop     de
                 ex      (sp), hl
                 ret
+; g_x -- the driver's cells and our RAM's copy of them change places. Clobbers AF, BC, DE, HL.
+g_x:
+                call    g_adr
+                ld      de, MOTOR_CNT
+                ld      b, G_CELLS
+gx_lp:
+                ld      a, (de)
+                ld      c, (hl)
+                ld      (hl), a
+                ld      a, c
+                ld      (de), a
+                inc     hl
+                inc     de
+                djnz    gx_lp
+                ret
 fx_errs:
                 and     ST_NOTRDY + ST_RNF + ST_CRC + ST_LOST
                 jr      z, fx_out           ; A = 0, Cy = 0

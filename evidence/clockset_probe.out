@@ -1,0 +1,17 @@
+# command: python3 evidence/clockset_probe.py Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Philips_NMS_8250+msxdos2
+# Philips_NMS_8250
+hours 576 wrong 48 20 to 4: 0; 20 to 5: 1; 20 to 6: 2; 20 to 7: 3;
+dates 400 wrong 57 2006 6 14: 2006 4 14; 2066 9 23: 2066 7 23; 2027 3 17: 2027 1 17; 1995 8 23: 1995 6 23;
+SET TIME 576 wrong 48 20 to 4: 00; 20 to 5: 01; 20 to 6: 02; 20 to 7: 03;
+# Sony_HB-F700P
+hours 576 wrong 48 20 to 4: 0; 20 to 5: 1; 20 to 6: 2; 20 to 7: 3;
+dates 400 wrong 57 2006 6 14: 2006 4 14; 2066 9 23: 2066 7 23; 2027 3 17: 2027 1 17; 1995 8 23: 1995 6 23;
+SET TIME 576 wrong 48 20 to 4: 00; 20 to 5: 01; 20 to 6: 02; 20 to 7: 03;
+# Panasonic_FS-A1WSX
+hours 576 wrong 48 20 to 4: 0; 20 to 5: 1; 20 to 6: 2; 20 to 7: 3;
+dates 400 wrong 57 2006 6 14: 2006 4 14; 2066 9 23: 2066 7 23; 2027 3 17: 2027 1 17; 1995 8 23: 1995 6 23;
+SET TIME 576 wrong 48 20 to 4: 00; 20 to 5: 01; 20 to 6: 02; 20 to 7: 03;
+# Philips_NMS_8250+msxdos2
+hours 576 wrong 48 20 to 4: 0; 20 to 5: 1; 20 to 6: 2; 20 to 7: 3;
+dates 400 wrong 57 2006 6 14: 2006 4 14; 2066 9 23: 2066 7 23; 2027 3 17: 2027 1 17; 1995 8 23: 1995 6 23;
+SET TIME 576 wrong 48 20 to 4: 00; 20 to 5: 01; 20 to 6: 02; 20 to 7: 03;

@@ -468,6 +468,27 @@ pop_all:
                 ret
 p1_blit_end:
                 ret
+; root_pos_ix -- where the entry of the FCB at IX is, from its root index (+25); root_pos: where entry A is.
+; Out: DE = its sector, HL = its offset in it, NC. BC kept.
+root_pos_ix:
+                ld      a, (ix+25)
+root_pos:
+                push    af
+                rrca
+                rrca
+                rrca
+                rrca
+                and     $0F                 ; A = index / 16
+                ld      l, a
+                ld      h, 0
+                ld      e, DPB_FIRDIR
+                call    dpb_w
+                add     hl, de
+                ex      de, hl              ; DE = the entry's sector
+                pop     af
+                and     $0F
+                ld      l, a                ; (H = 0: the root begins below sector 256)
+                jp      hl_x32            ; HL = (index mod 16) x 32 (tail call)
 ; dac_adr -- DE = the value in DAC, of type VALTYP, as an address: BASIC's $5432. Clobbers all, IX and IY too.
 dac_adr:
                 ld      ix,$5432
@@ -601,30 +622,6 @@ bdos_entry:
                 call    dc_ok               ; only this call's disk error counts
                 ld      a, c
                 jp      bdos_more2          ; bdos_tab's scan (kernel.asm)
-; g_x -- the driver's cells and our RAM's copy of them change places. Clobbers AF, BC, DE, HL.
-g_x:
-                call    g_adr
-                ld      de, MOTOR_CNT
-                ld      b, G_CELLS
-gx_lp:
-                ld      a, (de)
-                ld      c, (hl)
-                ld      (hl), a
-                ld      a, c
-                ld      (de), a
-                inc     hl
-                inc     de
-                djnz    gx_lp
-                ret
-; fat_total_clusters: DE = total clusters, Cy = 0 (fat_mount's).
-fat_total_clusters:
-                ; from the mounted drive's DPB; no boot-sector read, so no failure (Cy = 0, which every
-                ; caller's `ret c` expects).
-                ld      e, DPB_MAXCLUS
-                call    dpb_w
-                inc     de                  ; clusters + 1 -> + 2
-                or      a
-                ret
 ; NAME's old file not found (hkn_a, disk/kernel-filecmd.asm).
 hkn_nf:
                 xor     a                   ; 0 = old file not found -> ERR 53

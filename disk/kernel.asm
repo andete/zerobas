@@ -139,22 +139,6 @@ g_ok:
                 ld      b, a
                 or      a
                 ret
-; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
-; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
-; slots of the CF-3300 (oracle; disk/docs/overview/basic-hooks.md).
-; in:  HL = hook address (a RAM cell in $FD9A..$FFE7); DE = target address in THIS ROM; hook_a: A = the slot byte
-; out: HL advanced past the stub. A = the slot byte (ibh_lp reloads it).
-install_hook:
-                ld      a, (HOOK_SLOT)      ; this ROM's slot byte
-hook_a:
-                ld      (hl), $F7           ; +0: RST 30h (CALLF)
-                inc     hl
-                ld      (hl), a             ; +1: the slot
-                inc     hl
-                call    st_de_inc           ; +2 / +3: the target
-                ld      (hl), $C9           ; +4: RET
-                ret
-
 ; hl_x128 / hl_x32 -- HL := HL x 128 / x 32.
 hl_x128:
                 add     hl, hl
@@ -166,6 +150,7 @@ hl_x32:
                 add     hl, hl
                 add     hl, hl
                 ret
+
 ; hkd_frestr -- FRESTR ($67D0): HL = the string's descriptor, its temporary freed; interrupts on after.
 hkd_frestr:
                 ld      ix, $67D0
@@ -1095,6 +1080,12 @@ buf_room:
                 ld      l,h
                 inc     h                   ; 256
                 ret
+; dhl_2 -- DE:HL := 2 x DE:HL, Cy the bit out.
+dhl_2:
+                add     hl, hl
+                rl      e
+                rl      d
+                ret
 ; in_peek -- din_peek for the file at the block HL, with interrupts on (a refill is sector I/O). A file that is not open for input: Bad file
 ; mode, raised here, as our BASIC checks it but an original's leaves it to the disk ROM; so is a
 ; failed read's error. Evidence: probes/basic/answers/filemodes.out, evidence/diskout_probe.out.
@@ -1118,27 +1109,6 @@ ms_eof:
                 ld      h,a
                 call    $2F99               ; MAKINT: DAC := HL, VALTYP 2
                 jr      ms_iy2
-; root_pos_ix -- where the entry of the FCB at IX is, from its root index (+25); root_pos: where entry A is.
-; Out: DE = its sector, HL = its offset in it, NC. BC kept.
-root_pos_ix:
-                ld      a, (ix+25)
-root_pos:
-                push    af
-                rrca
-                rrca
-                rrca
-                rrca
-                and     $0F                 ; A = index / 16
-                ld      l, a
-                ld      h, 0
-                ld      e, DPB_FIRDIR
-                call    dpb_w
-                add     hl, de
-                ex      de, hl              ; DE = the entry's sector
-                pop     af
-                and     $0F
-                ld      l, a                ; (H = 0: the root begins below sector 256)
-                jp      hl_x32            ; HL = (index mod 16) x 32 (tail call)
 boot_back:
                 ld      hl, 0
                 ld      (BASENT_REQ), hl
@@ -1157,4 +1127,20 @@ fdc_seekrdy:
 fsr_no:
                 ld      a, 2
                 scf
+                ret
+; timi_keep -- DRVINT := the slot and the address H.TIMI calls; three zeroes when it holds no `rst $30`, as the
+; references (evidence/twodrives_ref.out). Zeroes too for a jump, which stops the references. timi_to: the same to DE. Out: interrupts off.
+timi_keep:
+                ld      de, DRVINT
+timi_to:
+                ld      hl, H_TIMI
+                ld      bc, 3
+                di
+                ld      a, (hl)
+                inc     hl
+                cp      $F7
+                jr      z, tk_copy
+                ld      hl, $400A           ; the ROM header's zeroes
+tk_copy:
+                ldir
                 ret

@@ -113,8 +113,13 @@ sdate_body:
                 ld      c, CLK_YEAR
 ; (falls into clk_put, A = 0)
 ; clk_put -- the chip's three numbers below and at register C := H, L, D (as clk_get reads them); without a chip
-; nothing. The clock stands still meanwhile, as on the references. Out: A = 0, Z; HL, DE kept.
+; nothing. The clock stands still meanwhile, as on the references. All is written twice: the first time a digit can make an hour
+; like 25 with the old digit beside it, which openMSX's chip changes at once. Out: A = 0, Z; HL, DE kept.
 clk_put:
+                push    bc
+                call    clk_put1
+                pop     bc
+clk_put1:
                 ld      a, (CLK_FOUND)
                 or      a
                 ret     z
@@ -127,27 +132,29 @@ clk_put:
                 ld      a, d
                 call    clk_wr2
                 jp      clk_run
-; timi_keep -- DRVINT := the slot and the address H.TIMI calls; three zeroes when it holds no `rst $30`, as the
-; references (evidence/twodrives_ref.out). Zeroes too for a jump, which stops the references. timi_to: the same to DE. Out: interrupts off.
-timi_keep:
-                ld      de, DRVINT
-timi_to:
-                ld      hl, H_TIMI
-                ld      bc, 3
-                di
-                ld      a, (hl)
-                inc     hl
-                cp      $F7
-                jr      z, tk_copy
-                ld      hl, $400A           ; the ROM header's zeroes
-tk_copy:
-                ldir
+; fat_total_clusters: DE = total clusters, Cy = 0 (fat_mount's).
+fat_total_clusters:
+                ; from the mounted drive's DPB; no boot-sector read, so no failure (Cy = 0, which every
+                ; caller's `ret c` expects).
+                ld      e, DPB_MAXCLUS
+                call    dpb_w
+                inc     de                  ; clusters + 1 -> + 2
+                or      a
                 ret
-; dhl_2 -- DE:HL := 2 x DE:HL, Cy the bit out.
-dhl_2:
-                add     hl, hl
-                rl      e
-                rl      d
+; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
+; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
+; slots of the CF-3300 (oracle; disk/docs/overview/basic-hooks.md).
+; in:  HL = hook address (a RAM cell in $FD9A..$FFE7); DE = target address in THIS ROM; hook_a: A = the slot byte
+; out: HL advanced past the stub. A = the slot byte (ibh_lp reloads it).
+install_hook:
+                ld      a, (HOOK_SLOT)      ; this ROM's slot byte
+hook_a:
+                ld      (hl), $F7           ; +0: RST 30h (CALLF)
+                inc     hl
+                ld      (hl), a             ; +1: the slot
+                inc     hl
+                call    st_de_inc           ; +2 / +3: the target
+                ld      (hl), $C9           ; +4: RET
                 ret
 
                 ds      $5597 - $, $00

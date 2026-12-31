@@ -32,7 +32,8 @@ A valid time (up to 23:59:59) is accepted with A = 0 and goes to the clock chip.
 
 ## Our implementation
 
-`stime_body` in [disk/kernel-date.asm](../../kernel-date.asm).
+`stime_body` in [disk/kernel-date.asm](../../kernel-date.asm). `clk_put` writes the digits twice: beside an old digit a new one can make an hour like 25,
+which openMSX's clock chip changes at once.
 
 **Kernel entry:** $55E6, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
 
