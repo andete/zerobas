@@ -45,6 +45,10 @@ fk_3:   inc hl
         ld b,(hl)               ; processes count from 1
         xor a
         ret
+; What ends a process: its memory is free again, and jointab gets the numbers of its handles' records.
+joinsave:
+        call freepid
+        ld de,jointab
 ; The record's number of every handle, 0: closed, to DE.
 hndsave:
         ld hl,handles
@@ -147,9 +151,7 @@ jo_lp:  ld a,(level)            ; level by level: the parent is back first, then
         dec a
         jr z,jo_end
         push bc
-        call freepid
-        ld de,jointab
-        call hndsave
+        call joinsave
         ld hl,level
         dec (hl)
         call lowend
@@ -173,9 +175,7 @@ jo_end: call flushall
         ld bc,0                 ; the program that called knows its child's code
         ld a,b
         ret nz
-        call freepid
-        ld de,jointab
-        call hndsave
+        call joinsave
         ld hl,handles
         ld de,handles + 1
         ld bc,HANDLES * 2 - 1
@@ -188,8 +188,11 @@ jo_end: call flushall
         ld c,a
         ret
 
-; Closes what is in jointab.
+; Closes what is in jointab. An abort of one of its writes comes to closerest: the others are closed too, and their changes are lost, as
+; on 2.20.
 closeall:
+        ld c,1
+closerest:                      ; C <> 1: without writing
         ld hl,jointab
         ld b,HANDLES
 cl_1x:   ld a,(hl)
@@ -203,6 +206,8 @@ cl_1x:   ld a,(hl)
         push hl
         pop ix
         dec (ix+R_REFS)
+        dec c
+        jr nz,cl_3
         bit 7,(ix+R_DEV)
         jr z,cl_3
         bit F_DEAD,(ix+R_FLAG)

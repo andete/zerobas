@@ -82,6 +82,9 @@ writing. CLOSE and the deletion of a handle's file release the handle also when 
 DE is the sector that went wrong, also when several were asked for: the driver tells how many are left. The file pointer moves only when the whole read or write is done. After
 an abort in ENSURE the next CLOSE does not try again; after one in WRITE it still writes the directory entry.
 
+JOIN closes the files of the processes that end one after the other. An abort there closes the others too, and what they still had to write is lost. After an
+aborted JOIN 0 the open handles are there again on ours; on 2.20 they come back only with the next JOIN 0.
+
 When a sector of the first FAT cannot be read, the kernel takes that sector from the second FAT and tells nobody. The next write of that sector
 goes to both FATs. Only when the second FAT's sector cannot be read either comes the error, with the first FAT's sector in DE. MSX-DOS 1
 reads the whole second FAT then, and its next write puts both right. Measured on 2.20 ([programs in Disk BASIC](../../evidence/dos2k_badfat_220.out); calls: `badfat1`, `badfat2` and `badfat12` in

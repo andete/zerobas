@@ -634,6 +634,7 @@ de_3:   ld (e_regs + 3),hl
         ret z
         dec a
         jr z,de_try
+        call closerest          ; C = the answer, 2
         call forget
         ld a,(u_cls)
         sub 1

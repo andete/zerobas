@@ -442,6 +442,14 @@ def sets():
     r("CREATE N", 0x44, DE=S("N.TXT"), save=1); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("FLUSH", 0x5F, B=0xFF); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("ENSURE", 0x46, b=1); r("CLOSE", 0x45, b=1); after()
     r("CREATE N", 0x44, DE=S("N.TXT"), save=1); r("FLUSH", 0x5F, B=0xFF); r("READ 10", 0x48, b=1, DE=0xD000, HL=10); r("HRENAME", 0x53, b=1, HL=S("R.TXT")); r("HDELETE", 0x52, b=1); r("CLOSE", 0x45, b=1); after()
     r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("HRENAME", 0x53, b=1, HL=S("R.TXT")); r("FLUSH", 0x5F, B=0xFF); r("WRITE 2048", 0x49, b=1, DE=0xC000, HL=2048); r("ENSURE", 0x46, b=1); r("CLOSE", 0x45, b=1); after()
+    r = new("abjoin")                       # a process with changed files ends, and the disk is write protected: which files are still open?
+    for join in (dict(b=4), dict(B=0)):     # its parent's JOIN, and the one that ends every process
+        r("CREATE B", 0x44, DE=S("B.TXT"), save=2); r("CLOSE", 0x45, b=2); after(); r("FORK", 0x60, save=4)
+        r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("OPEN B", 0x43, DE=S("B.TXT"), save=2); r("WRITE 5", 0x49, b=2, DE=0xC000, HL=5, swap=1); r("JOIN", 0x61, **join)
+        r("CONST", 0x0B, swap=1)
+        if "B" in join:
+            r("JOIN 0 again", 0x61, B=0)    # without it 2.20 has no handles after an aborted JOIN 0; ours has
+        wait(); r("DELETE B", 0x4D, DE=S("B.TXT")); r("DELETE A", 0x4D, DE=S("A.TXT")); r("CREATE A", 0x44, DE=S("A.TXT"), save=1); r("CLOSE", 0x45, b=1); after(); r("FORK", 0x60, save=4); r("JOIN 0", 0x61, B=0)
     r = new("hentry")                       # calls that change the entry of an open file, with and without something written before
     for write in (1, 0):
         r("OPEN A", 0x43, DE=S("A.TXT"), save=1)
@@ -795,12 +803,12 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
         fat12_add(img, "A", "TXT", bytes(range(200)) * 25)
         open(dsk, "wb").write(img)
         img, dsk2 = dskierr_probe.dmk(img, bad), dsk2[:-3] + "dmk"
-    if which in ("ioerr", "aborts", "lost"):         # the same disk twice, the second one write protected
+    if which in ("ioerr", "aborts", "lost", "abjoin"):         # the same disk twice, the second one write protected
         img = bytearray(open(dsk, "rb").read())
         fat12_add(img, "A", "TXT", bytes(range(200)) * 25)
         open(dsk, "wb").write(img)
     open(dsk2, "wb").write(img)
-    os.chmod(dsk2, 0o444 if which in ("ioerr", "aborts", "lost", "lazy", "lazyid", "lazyfib") else 0o644)
+    os.chmod(dsk2, 0o444 if which in ("ioerr", "aborts", "lost", "abjoin", "lazy", "lazyid", "lazyfib") else 0o644)
     reslen = syms["recend"] - syms["rec"]
     prn, loose = os.path.join(td, "prn"), os.path.join(td, "prog")
     open(loose, "wb").write(prog[7:])

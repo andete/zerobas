@@ -10,10 +10,13 @@
 
 A program is some ten disk statements. The disk is write-protected, full, not there, or has an unreadable sector: in a file, the directory, the FAT
 or a free cluster. After each statement the error is printed, of a string its length and whether it is text of ours. SAVE as text ends the program when it succeeds. The seeds below 0 are SAVE as
-text on such disks. A pair is a generation's original and our machine: 1, 2, 2p, and with MSX-DOS 2 220 (version 2.20) and 231 (2.31)."""
+text on such disks. A pair is a generation's original and our machine: 1, 2, 2p, and with MSX-DOS 2 220 (version 2.20) and 231 (2.31).
+2b and 220b have two drives: the names get a drive, the failing disk is in B: for an odd seed and in A: for an even one, and the other drive holds a good disk with
+files of other lengths. At the end the names and lengths on both disks are compared, and the clusters in use."""
 import json
 import os
 import random
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -26,10 +29,14 @@ import probe_tmp  # noqa: E402
 ANSWERS = os.path.join(HERE, "random_basic", "typed", "baddisk.json")
 PAIRS = {"1": ("National_CF-3300", "zerobas_MSX1_JP_DISK"), "2": ("Philips_NMS_8250", "zerobas_MSX2_EU_DISK"),
          "2p": ("Panasonic_FS-A1WSX", "zerobas_MSX2P_JP_DISK"), "220": ("Philips_NMS_8250+msxdos2", "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk"),
-         "231": ("Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK")}
+         "231": ("Panasonic_FS-A1GT", "zerobas_MSXTR_JP_DISK"),
+         "2b": ("Philips_NMS_8255", "zerobas_MSX2_EU+zerobas-disk-2drives"),
+         "220b": ("Philips_NMS_8255+msxdos2", "zerobas_MSX2_EU+zerobas-dos2+zerobas-disk-2drives")}
+TWO = {m for p in PAIRS if p.endswith("b") for m in PAIRS[p]}
 TEXT = "0123456789ABCDE\r\n"
 FILES = {"PROG.BAS": "", "SMALL.TXT": TEXT * 20, "BIG.TXT": TEXT * 260, "P.ASC": "10 REM\r\n20 A=1\r\n",
          "D.BIN": b"\xFE\x00\xC0\xFF\xC1\x00\xC0" + b"\x55" * 512, "ONE.TXT": TEXT, "MID.TXT": TEXT * 70}
+GOOD = {**FILES, "SMALL.TXT": TEXT * 25, "BIG.TXT": TEXT * 150, "MID.TXT": TEXT * 90, "ONE.TXT": TEXT * 2}
 # SAVE as text: how long the program is, and the free clusters or a protected disk
 SAVES = {-1: (2, "prot"), -2: (60, "prot"), -3: (2, 708), -4: (60, 707), -5: (60, 708), -6: (6, 712)}
 
@@ -76,16 +83,22 @@ def stmt(r):
     return r.choice(('SAVE "S.BAS"', 'SAVE "S.ASC",A'))
 
 
-def gen(seed):
+def drives(line, r):
+    """The statement with a drive before each file name."""
+    line = re.sub(r'"([A-Z0-9*]+\.[A-Z*]+)"', lambda m: '"%s%s"' % (r.choice(("", "A:", "B:", "B:")), m[1]), line)
+    return line.replace("DSKF(0)", "DSKF(%d)" % r.randrange(3))
+
+
+def gen(seed, two=False):
     """The program's lines, what is wrong with the disk, and the random numbers for the rest."""
     if seed < 0:
         long, disk = SAVES[seed]
         return ["10 ON ERROR GOTO 90", '20 LPRINT "go":SAVE "S.ASC",A:LPRINT "after"', "30 IF R=0 THEN R=1:GOTO 20", '40 ON ERROR GOTO 0:END',
                 "90 LPRINT ERR;ERL:RESUME NEXT"] + [f"{1000 + i} REM {'x' * 50}" for i in range(long)], disk, None
-    r = random.Random(seed * 7919 + 5)
+    r, d = random.Random(seed * 7919 + 5), random.Random(seed)
     lines = ["1 CLEAR 1500,&HBFFF:MAXFILES=2:ON ERROR GOTO 900", '2 T$="0123456789ABCDE"', "5 FOR I=&HC000 TO &HC9FF STEP 16:POKE I,85:NEXT"]
     for i in range(r.randrange(8, 17)):
-        s = stmt(r)
+        s = drives(stmt(r), d) if two else stmt(r)
         lines.append(f"{100 + 10 * i} K={i + 1}:{s}:GOSUB 800")
         if s.startswith("OPEN"):        # an OPEN that cannot read the file: it is open, but what a read gives is what the memory held
             n = s.split("#")[1][0]
@@ -99,7 +112,7 @@ def gen(seed):
 
 def make(seed, machine):
     """The program's lines, what is wrong, the disk's image, and the file that goes into the drive (None: no disk)."""
-    lines, kind, r = gen(seed)
+    lines, kind, r = gen(seed, machine in TWO)
     files = dict(FILES) if seed >= 0 else {}
     files["PROG.BAS"] = "\r\n".join(lines) + "\r\n\x1a"
     if seed < 0 and kind != "prot":
@@ -135,13 +148,27 @@ def make(seed, machine):
     return lines, kind, image, base + ".dsk"
 
 
+def catalog(image):
+    """The names and lengths in the directory, and the clusters in use in each copy of the FAT."""
+    names = [image[i:i + 11].decode("latin1") + " %d" % int.from_bytes(image[i + 28:i + 32], "little") for i in range(7 * 512, 14 * 512, 32) if image[i] not in (0, 0xE5)]
+    return sorted(names) + ["%d in use" % sum(1 for c in range(2, 715) if (image[f + c * 3 // 2] | image[f + c * 3 // 2 + 1] << 8) >> 4 * (c & 1) & 0xFFF) for f in (512, 2048)]
+
+
 def run(job):
     seed, machine = job
-    _, _, image, path = make(seed, machine)
+    lines, _, image, path = make(seed, machine)
     date = [""] if "3300" in machine or "MSX1" in machine else []
-    s = msxrun.session(machine, date + ["SCREEN 0:WIDTH 40", 'LOAD "PROG.BAS"', "!diska eject" if path is None else "!diska {%s}" % path, "RUN", 'LPRINT "END"'],
-                       disks={"a": image}, limit=900, silent=60)
-    return bytes(s.printer).decode("latin1").replace("\r", "").split("\n")
+    drive, disks, after = "a", {"a": image}, []
+    if machine in TWO:
+        good = bytearray(msxrun.disk({**GOOD, "PROG.BAS": "\r\n".join(lines) + "\r\n\x1a"}))
+        good[0x20:0x2B] = image[0x20:0x2B]
+        drive = "ab"[seed % 2]
+        disks = {"a": image, "b": bytes(good)} if drive == "a" else {"a": bytes(good), "b": bytes(good)}
+    s = msxrun.session(machine, date + ["SCREEN 0:WIDTH 40", 'LOAD "PROG.BAS"', f"!disk{drive} " + ("eject" if path is None else "{%s}" % path), "RUN", 'LPRINT "END"'],
+                       disks=disks, limit=900, silent=60)
+    if machine in TWO:
+        after = catalog(s.disks["b" if drive == "a" else "a"]) + (catalog(open(path, "rb").read()) if path and path.endswith(".dsk") else [])
+    return bytes(s.printer).decode("latin1").replace("\r", "").split("\n") + after
 
 
 def answers(jobs):
@@ -156,7 +183,10 @@ def compare(pair, want, got):
         if "END" not in a or a == b:
             continue            # the original has not come to the end: no answer
         bad += 1
-        lines, kind = make(seed, "show" + pair)[:2]
+        lines, kind = gen(seed, pair.endswith("b"))[0], make(seed, "show" + pair)[1]
+        if a[:a.index("END")] == b[:b.index("END")] if "END" in b else False:
+            print(f"{pair}, seed {seed}, disk: {kind}: the disks differ\n    original only {sorted(set(a) - set(b))}\n    ours only     {sorted(set(b) - set(a))}")
+            continue
         i = next((i for i, (p, q) in enumerate(zip(a, b)) if p != q), min(len(a), len(b)))
         print(f"{pair}, seed {seed}, disk: {kind}")
         for k in range(max(0, i - 3), i + 3):
