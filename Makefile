@@ -2778,6 +2778,9 @@ hooksweep-acceptance: machines
 	python3 -u evidence/hooksweep.py --check
 dskierr-acceptance: machines
 	python3 -u evidence/dskierr_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+# Ignore as the answer to a disk error under MSX-DOS
+ignore-acceptance: machines $(ZEROBAS_DOS_DSK)
+	python3 -u evidence/ignore_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 # file statements while the disk is out of the drive, or with a directory that cannot be read
 diskout-acceptance: machines
 	python3 -u evidence/diskout_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK

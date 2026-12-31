@@ -31,6 +31,8 @@ that a program could see are listed first.
   BIOS until the call comes back, so a sector read into page 0 is lost. Five other reference machines hang (evidence/page0basic_probe.py).
 - **A read from a sequential file that failed, tried again:** the originals go on 256 bytes back for each error, so BASIC gets some lines twice; ours goes on where
   it was. After an `OPEN` for APPEND that met a bad sector the channel is closed on ours (error 59); on the originals `PRINT #` answers 52.
+- **Ignore after a sector that cannot be read, under MSX-DOS:** the originals leave out the rest of a big read but count it as read, and hand the disk-error
+  handler the number of sectors left in B. Ours reads the rest, and B is always 1.
 - **Accented letters in a file name:** a European disk ROM makes a capital of them, sometimes without the accent (é becomes E); ours keeps the letter, as the Japanese disk ROMs do. A file saved
   under such a name on a European machine is found on ours when you type the name as `FILES` shows it.
 - **A control character (1 to 31) in an FCB's name:** the originals answer $FF, ours makes and finds the file

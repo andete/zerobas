@@ -353,6 +353,10 @@ class Machine:
         # that traps dskio_calslt itself keeps its own.
         if name_or_addr == "read_sector" and "img_load" in self.sym:
             self.traps.setdefault(self.sym["dskio_calslt"], self._multi_read)
+            # RDBLK's run of whole sectors calls the driver itself (kw_n: a failure is asked about only when the refill
+            # reads the sector again)
+            if "dskio_any" in self.sym:
+                self.traps.setdefault(self.sym["dskio_any"], self._multi_read)
 
     TRAP_ALIASES = {"read_sector": ("read_sector_nh",)}
 
@@ -418,6 +422,7 @@ class Machine:
             cpu.de, cpu.hl = de + k, dst
             fn(m)
             if cpu.f & 0x01:
+                cpu.b = n - k               # the sectors that did not go in, as DSKIO answers
                 return
             if p1 and blit:
                 f, regs = cpu.f, (cpu.hl, cpu.de, cpu.bc)
@@ -426,7 +431,7 @@ class Machine:
                 (cpu.hl, cpu.de, cpu.bc), cpu.f = regs, f
             for a, v in saved.items():
                 m.mem[a] = v
-        cpu.a = 0
+        cpu.a = cpu.b = 0
         cpu.f &= ~0x01
 
     def new_disk(self):

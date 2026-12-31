@@ -205,7 +205,8 @@ kr_copy:
 ; DSKIO per sector loses a revolution per sector to the work between the calls; one call takes each next sector as
 ; it passes. DSKIO routes each sector by its page. The buffer stays used up. A held WRSEQ sector is written first:
 ; it may be one of these. Out Cy = 0: n sectors went in (DONE += 512 n - 1 and CNT := 0, so xfer_recdone counts the
-; last); Cy = 1: not taken, or the read failed -- the refill reads it again and reports.
+; last); Cy = 1: not taken, or the first sector failed -- the refill reads it again and reports, so with Ignore under MSX-DOS
+; only the bad sector is lost, not all behind it (evidence/ignore_probe.out).
 ; Evidence: evidence/AE_copymotor.out.
 kr_whole:
                 ld      a, h
@@ -260,9 +261,13 @@ kw_n:
                 ld      hl, (RDBLK_DST)
                 xor     a                   ; drive 0, Cy = 0: read
                 ld      c, a                ; not a media ID
-                call    dskio_calslt
-                pop     bc
-                ret     c
+                call    dskio_any           ; no question from here (DISKVE): the refill reads the failed sector again and asks
+                pop     de
+                ld      a, d
+                sub     b
+                ld      b, a                ; B = the sectors that did go in
+                scf
+                ret     z                   ; none
 kw_adv:
                 push    bc
                 call    frs_head            ; the next cluster when this one is used up

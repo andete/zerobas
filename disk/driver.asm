@@ -159,10 +159,11 @@ fdc_dis_st:
                 ld      a, DSKCHG_FRAMES
                 ld      (DSKCHG_CNT), a ; DSKCHG's clock: every sector command starts here
                 ret
-; ldi2 -- two LDIs (Cy kept).
-ldi2:
-                ldi
-                ldi
+; drt_g -- dskio_route behind another disk ROM: HL = the address.
+drt_g:
+                ld      a, h
+                cp      $3E
+                ccf                         ; NC: wholly in page 0. Cy: (SECBUF) = FAT_MBUF, the first disk ROM's own buffer
                 ret
 fdc_again:
                 push    af
@@ -549,13 +550,15 @@ bdos_dskio:
                 call    dskio_any
                 jr      nc, bdd_drop
                 push    af
-                ; A failed transfer (a disk taken out, write-protected, unreadable): the next mount loads in full, not the 2-second skip.
+                ; A failed transfer of a disk that may be another one now (taken out, write-protected): the next mount loads in full,
+                ; not the 2-second skip. After a sector that cannot be read the disk is the same, and the sector buffer stays: a program
+                ; that reads such a sector in small records gets one question, not one for each record (evidence/ignore_probe.out).
                 ; IMG_ST only: the geometry stays, since an Ignore lets the operation carry on with its geometry. A dirty image (bit 7)
                 ; stays dirty (a failed data or directory write leaves the FAT changes pending, as the CF-3300's $50A9 writes them),
                 ; and the full mount keeps it rather than read the disk's older FAT over it. A failed FAT write itself has cleared
                 ; bit 7 first (img_flush).
-                ld      hl, IMG_ST
-                res     0, (hl)
+                cp      4                   ; 0 write-protected, 2 not ready
+                call    c, mk_full
                 ld      a, (DISKVE + 1)     ; the key: a handler cell outside page 0
                 or      a
                 jp      nz, bdd_hand
@@ -711,14 +714,11 @@ bdos_close:
                 ex      de, hl              ; DE = the entry + 22
                 push    ix
                 pop     hl
-                add     hl, bc              ; the FCB + 22
-                call    ldi2                ; the time
+                call    bc_ldi2             ; the FCB + 22: the time
                 ld      bc, -4
-                add     hl, bc
-                call    ldi2                ; +20: the date
+                call    bc_ldi2             ; +20: the date
                 ld      bc, 4
-                add     hl, bc
-                call    ldi2                ; +26: the first cluster
+                call    bc_ldi2             ; +26: the first cluster
                 ld      bc, -12
                 add     hl, bc
                 call    copy4               ; +16: the size
@@ -751,6 +751,14 @@ swr_grow:
                 ld      (ix+17), l
                 ld      (ix+18), h
                 ret
+; bc_ldi2 -- HL += BC, then ldi2.
+bc_ldi2:
+                add     hl, bc
+; ldi2 -- two LDIs (Cy kept).
+ldi2:
+                ldi
+                ldi
+                ret
 ; off_sec -- HL := (A with the carry added : HL) >> 9, a byte offset's sector.
 off_sec:
                 adc     a, 0
@@ -774,12 +782,6 @@ med_c:
                 call    dpb_w
                 ld      c, e
                 pop     de
-                ret
-; drt_g -- dskio_route behind another disk ROM: HL = the address.
-drt_g:
-                ld      a, h
-                cp      $3E
-                ccf                         ; NC: wholly in page 0. Cy: (SECBUF) = FAT_MBUF, the first disk ROM's own buffer
                 ret
 ; clk_wr2 -- the number A as two digits: the high one to the clock chip's register C, the low one below it; C - 2.
 ; Trashes A, B.

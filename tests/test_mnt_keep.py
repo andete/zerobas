@@ -173,6 +173,7 @@ def run():
     clock(5000, 5000)
     m.new_disk()
     mount()
+    served = m.traps.pop(s["dskio_any"], None)      # the stand-in disk's: here the driver itself answers
     m.trap("dskio", lambda mach: (setattr(mach.cpu, "a", 2), setattr(mach.cpu, "f", mach.cpu.f | 0x01)))
     m.poke_w(s["DISKVE"], 0)
     m.poke(s["DISKVE"] + 1, 0)          # no handler: BASIC's route
@@ -180,6 +181,16 @@ def run():
     m.traps.pop(s["dskio"])
     check(img_st() == 0 and geo()["FATCNT"] == 2,
           f"a failed DSKIO: IMG_ST {img_st()} (want 0), FAT copies {geo()['FATCNT']} (want 2, kept)")
+    # ... but not for a sector that cannot be read (code 4): the disk is the same
+    m.new_disk()
+    mount()
+    m.traps.pop(s["dskio_any"], None)
+    m.trap("dskio", lambda mach: (setattr(mach.cpu, "a", 4), setattr(mach.cpu, "f", mach.cpu.f | 0x01)))
+    m.call("bdos_dskio", a=0, b=1, c=0, de=20, hl=0xC000, f=0x00)
+    m.traps.pop(s["dskio"])
+    check(img_st() == 1, f"an unreadable sector: IMG_ST {img_st()} (want 1, kept)")
+    if served:
+        m.traps[s["dskio_any"]] = served
 
     # 8. mnt_if: geometry there + A's image valid -> no mount, even past 2 s (the
     #    old rule); invalidated -> a mount (full); drive B -> the old rule (no mount while the geometry is there)

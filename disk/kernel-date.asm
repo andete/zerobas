@@ -263,7 +263,7 @@ verify_body:
 ; Clean-room: exposing ABI entry points + own contract code, never shared-kernel bytes -- the same
 ; legitimacy class as the $4010 BIOS jump table. Veneer safety confirmed by a probe.
 
-; choice_txt -- CHOICE's menu (disk/fat.asm `choice`): the CF-3300's text, with the $00
+; choice_txt -- CHOICE's menu (disk/pageenv.asm `choice`): the CF-3300's text, with the $00
 ; (evidence/AE_sliceC_fmtrow.out).
 choice_txt:
                 db      13, 10, "1 - 1 side"

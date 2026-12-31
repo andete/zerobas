@@ -79,16 +79,12 @@ dc_ok:
                 ret
 dc_fail:
                 push    af
-                ld      c,69                ; anything else -> Disk I/O error
                 cp      2
-                jr      nz,dcf_nr
-                inc     c                   ; not ready (2) -> 70 Disk offline
-dcf_nr:
-                or      a
+                ld      a,69                ; anything else -> Disk I/O error
                 jr      nz,dc_map
-                dec     c                   ; write protected (0) -> 68 Disk write protected
+                inc     a                   ; not ready (2) -> 70 Disk offline
 dc_map:
-                ld      a,c
+                sbc     a,0                 ; write protected (0) -> 68 Disk write protected
                 ld      (DISKOP_ERR),a
 dc_pop:
                 pop     af
