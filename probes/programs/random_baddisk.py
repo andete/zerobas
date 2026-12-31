@@ -6,7 +6,7 @@
 
     python3 probes/programs/random_baddisk.py --check [PAIR...]            ours against the recorded answers
     python3 probes/programs/random_baddisk.py --hunt FIRST-LAST [PAIR...]  new programs, original and ours side by side
-    python3 probes/programs/random_baddisk.py --record FIRST-LAST          run the originals and write random_basic/typed/baddisk.json
+    python3 probes/programs/random_baddisk.py --record FIRST-LAST [PAIR...]  run the originals and write random_basic/typed/baddisk.json (the other pairs stay)
 
 A program is some ten disk statements. The disk is write-protected, full, not there, or has an unreadable sector: in a file, the directory, the FAT
 or a free cluster. After each statement the error is printed, of a string its length and whether it is text of ours. SAVE as text ends the program when it succeeds. The seeds below 0 are SAVE as
@@ -211,10 +211,11 @@ def main(argv):
     if argv[0] == "--hunt":
         got = answers([(s, m) for p in pairs for s in seeds for m in PAIRS[p]])
         return max([compare(p, {s: got[s, PAIRS[p][0]] for s in seeds}, {s: got[s, PAIRS[p][1]] for s in seeds}) for p in pairs])
-    got, stored = answers([(s, PAIRS[p][0]) for p in pairs for s in seeds]), {}
+    jobs = {p: [s for s in seeds if s > 0 or not p.endswith("b")] for p in pairs}
+    got, stored = answers([(s, PAIRS[p][0]) for p in pairs for s in jobs[p]]), json.load(open(ANSWERS)) if argv[2:] else {}
     for p in pairs:             # an answer that another original gave is named by its pair
         stored[p] = {}
-        for s in seeds:
+        for s in jobs[p]:
             a = got[s, PAIRS[p][0]]
             if "END" in a:
                 stored[p][s] = next((q for q in stored if q != p and stored[q].get(s) == a), a)
