@@ -2577,8 +2577,8 @@ evidence/cloadverr_after.out	66f4b6d3eb86	basic_probe_cloadverr.py			inferred	ci
 evidence/cloadverr_gate.out	66f4b6d3eb86				unknown	
 evidence/cloadverr_knife.out	66f4b6d3eb86				unknown	
 evidence/cloadverr_run.out	66f4b6d3eb86	cloadverr_probe.py			inferred	cite:todo/done/X-ERR-VERIFY-AND-BRK-MSG-ARE.md
-evidence/clockset_probe.out		evidence/clockset_probe.py	Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Philips_NMS_8250+msxdos2		stated	file
-evidence/clockset_probe.py					n/a	
+evidence/clockset_probe.out	66c56108f83a	evidence/clockset_probe.py	Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Philips_NMS_8250+msxdos2		stated	file
+evidence/clockset_probe.py	66c56108f83a				n/a	
 evidence/clockvalid_probe.out	c7145e4d44da	evidence/clockvalid_probe.py		Philips_NMS_8250,Sony_HB-F1XD,Panasonic_FS-A1WX,zerobas_CBIOS_MSX2_EU,zerobas_CBIOS_MSX2+_JP	stated	file
 evidence/closeorder_probe.out	e3ea1e9d3e56	evidence/closeorder_probe.py	--record		stated	file
 evidence/closeorder_probe.py	e3ea1e9d3e56				n/a	

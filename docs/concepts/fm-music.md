@@ -16,7 +16,7 @@ Until `CALL MUSIC` has been given, every other statement on this page is a `Synt
 | Statement | What it does |
 |---|---|
 | `CALL MUSIC[([mode][,[0][,n1[,n2…]]])]` | starts FM music and says which string of `PLAY #2` plays on how many channels |
-| `CALL VOICE([@n][,[@n]…])` | gives channels 1 to 9 a voice, 0 to 63 |
+| `CALL VOICE([@n][,[@n]…])` | gives channels 1 to 9 a voice, 0 to 63. An array's name in place of `@n` gives the channel [the voice in that array](#voices) |
 | `CALL VOICE COPY(from,to)` | copies a voice's data to an array, or from an array to voice 63 |
 | `CALL PITCH(n)` | the A of octave 4 in hertz, 410 to 459; it starts at 440 |
 | `CALL TRANSPOSE(n)` | raises everything by n hundredths of a semitone, -12799 to 12799 |
@@ -24,7 +24,7 @@ Until `CALL MUSIC` has been given, every other statement on this page is a `Synt
 | `CALL BGM(n)` | 1: the program goes on while the music plays (as at the start); 0: `PLAY` waits until it is over |
 | `CALL PLAY(n,variable)` | is string n still playing? -1 for yes, 0 for no; n = 0 asks for any string |
 | `CALL STOPM` | stops the music and puts every string's settings back |
-| `CALL AUDREG(register,value[,0])` | writes one register of the chip, 0 to 56 |
+| `CALL AUDREG(register,value[,0])` | writes one register of the chip: 0 to 7, 14 to 24, 32 to 40 or 48 to 56. The others don't exist and are an `Illegal function call` |
 
 `CALL MUSIC` clears all variables, open `FOR` loops and `GOSUB`s, as `CLEAR` does, and takes about 800 bytes from the top of BASIC's memory. Put
 it first in a program. A second `CALL MUSIC` starts over with new settings and takes no more memory.
@@ -50,31 +50,33 @@ More strings than that is a `Syntax error`; another number behind `#` is an `Ill
 ## The music language on FM
 
 A string on the PSG takes what [`PLAY`](../keywords/PLAY.md) always takes, and after `CALL MUSIC` also `>`, `<`, `&`, `@W` and `N0` (a pause of no
-length); `Q`, `@`, `@V` and `Y` are read and do nothing there. `{` is refused. An FM string takes this:
+length); `Q`, `@`, `@V` and `Y` are read and do nothing there (`Y` with registers 0 to 200). `{` is refused. An FM string takes this:
 
 | Command | Meaning | Range |
 |---|---|---|
 | `A` to `G` | a note, with `+`, `#` or `-`, a length and dots behind it. A sharp or flat stays in its octave | length 1 to 64 |
-| `N`n | a note by its number. `N0` is the C of octave 1 | 0 to 96 |
+| `N`n | a note by its number. `N0` is the C of octave 1. A length may follow as a variable: `N36=A;` | 0 to 96 |
 | `O`n, `>`, `<` | the octave; one up, one down | 1 to 8 |
 | `L`n | the length of notes that give none | 1 to 64 |
 | `R`n | a rest. `R` alone is a quarter, whatever `L` says | 1 to 64 |
 | `&` | ties two notes: the second goes on without a new start | |
-| `{`…`}`n | divides the length n over the notes between the braces | 1 to 64 |
+| `{`…`}`n | divides the length n over the notes between the braces. The number of notes times n may not be more than 64: `{CDE}21`, not `{CDE}22` | 1 to 64 |
 | `Q`n | how much of a note sounds, in eighths | 1 to 8 |
 | `T`n | the tempo, in quarters a minute | 32 to 255 |
 | `V`n, `@V`n | the volume, coarse and fine | 0 to 15, 0 to 127 |
 | `@`n | the voice, for all channels of the string | 0 to 63 |
-| `@W`n | goes on for that length without a new note | 1 to 64 |
-| `Y`r`,`v | writes value v to register r of the chip | 0 to 56, 0 to 255 |
+| `@W`n | goes on for that length without a new note. Without a number, at the end of a string, it takes the length of `L`; on the PSG a quarter | 1 to 64 |
+| `Y`r`,`v | writes value v to register r of the chip | registers as with `CALL AUDREG`, 0 to 255 |
 | `X`name`;` | plays the string in that variable | |
+
+On a turbo R lengths go up to 96 in place of 64, also between braces, on the drums and on the PSG.
 
 A number may also be `=name;`, a variable's value. Anything else is an `Illegal function call`, and that puts the settings of every string (`T`, `L`,
 `O`, `V`…) back to what they were after `CALL MUSIC`: `T120 O4 L4 Q8 V8`, and voice 0.
 
 ## Drums
 
-The drum string has letters for five drums, and they need a length at the end:
+The drum string has letters for five drums, and they need a length at the end. A length of 0 is a sixteenth:
 
 | Letter | Drum |
 |---|---|
@@ -93,7 +95,7 @@ There are 64 voices; their names are in the list at `voices` in [fmbios.asm](../
 chip's one free place, so two different ones cannot sound at the same time: the last one chosen is what all of them play. The fifteen cannot be copied
 with `CALL VOICE COPY`.
 
-An array for `CALL VOICE COPY` is any numeric array of at least 32 bytes, such as `DIM V%(15)`. The bytes are those of the MSX Datapack's voice format:
+An array for `CALL VOICE` or `CALL VOICE COPY` is any numeric array of at least 32 bytes, such as `DIM V%(15)`. The bytes are those of the MSX Datapack's voice format:
 
 | Bytes | What they are |
 |---|---|
@@ -117,10 +119,14 @@ An array for `CALL VOICE COPY` is any numeric array of at least 32 bytes, such a
 ## Differences from the reference
 
 The answers of 494 statements and the notes of 33 tunes are the same as on the Panasonic FS-A1WSX ([statements](../../evidence/fmstmt_probe.out),
-[tunes](../../evidence/fmsound_probe.out)), except for these:
+[tunes](../../evidence/fmsound_probe.out), [which strings are errors](../../probes/basic/answers/fmstrings.msx2p.out)), and so are the errors and playing times of random strings
+on that machine and the FS-A1GT, except for these:
 
 - **The voices sound like their names, not exactly like the reference's.** They are C-BIOS's own; the fifteen in the chip are the same everywhere.
 - **`X`name`;` with more music behind it** is refused on the reference. zerobas plays on.
+- **`CALL MUSIC(0)`**, which leaves only the PSG: on an FS-A1GT the next `PLAY` hangs or is an `Illegal function call`. It works on the FS-A1WSX and here.
+- **An array element with a type sign**, as in `V=B%(1);` or `XB$(1);`, is a `Syntax error` on the reference; zerobas takes it.
+- **`CALL VOICE` with an array** puts the voice in the place of voice 63 here. Whether the reference does so too is not measured.
 - **Where the wave forms are in a voice's data** on the reference is not known. The published format does not say, and copying a voice there and back works on both.
 - **Memory**: `CALL MUSIC` takes 817 bytes, 10 more than on the reference.
 
