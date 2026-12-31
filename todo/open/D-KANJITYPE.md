@@ -21,4 +21,8 @@
         the words and their order come from Pubdic+ only, never from an original.
       Measured with a trial packing in blocks of 512 bytes, unpacked again and compared: all 43,936 words 311 KB; without names, places, biology and computing 33,980 words, 238 KB;
         the most used words of all kinds: 9,310 in 64 KB, 18,320 in 128 KB, 36,255 in 256 KB. The tables for word endings and the program that searches come on top.
+      The aim (Joost, 2026-12-31: "something compatible with reference systems"): a program that uses MSX-JE finds ours in the same way and gets the same kind of answers; the same keys, screen and steps;
+        a ROM of its own named by device 16; memory use and remembered choices as measured on the originals. The size of the ROM follows from that and is no question for Joost.
+      To compare with: the National FS-4500 and FS-4700F have a dictionary chip of their own (106 KB compressed) beside a 32 KB window for the program; the Sony HB-F1XDJ, HB-F1XV and HBI-J1 one ROM with
+        switched banks and SRAM in a 64 KB window; the Panasonics the firmware ROM, with SRAM (openMSX's machine descriptions, file sizes).
       The interface between the input line and a dictionary (MSX-JE) is published: ASCII, MSX-Datapack volume 2, part 7, chapter 5, from page 473.
