@@ -522,11 +522,7 @@ g_sel:
                 call    own_ent             ; C = the drives before ours
                 pop     af
                 add     a, c
-                ; the prompt for drive A, in a routine of its own: a kernel of MSX-DOS 2 has its prompt at $F24F, drops one return
-                ; address and goes back to g_sel. The RET that MSX-DOS 1 has there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
-                add     a, 'A'
-                call    $F24F
-                call    dsl_ask
+                call    g_prm
                 di
                 call    g_x
 gsl_go:
@@ -545,9 +541,7 @@ gsl_go:
                 exx
                 call    g_x
                 pop     af
-                jp      po, gbk_di
-                ei
-gbk_di:
+                call    iff_back
                 pop     iy
                 pop     hl                  ; the return address, used already
                 exx

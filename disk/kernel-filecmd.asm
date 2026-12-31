@@ -230,6 +230,21 @@ de_prt:
 df_crlf:
                 ld      ix,$7328            ; BASIC's new line (H.CRDO), to the screen, or the printer by PRTFLG
                 jp      hkd_calbas
+; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
+; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
+; slots of the CF-3300 (oracle; disk/docs/overview/basic-hooks.md).
+; in:  HL = hook address (a RAM cell in $FD9A..$FFE7); DE = target address in THIS ROM; hook_a: A = the slot byte
+; out: HL advanced past the stub. A = the slot byte (ibh_lp reloads it).
+install_hook:
+                ld      a, (HOOK_SLOT)      ; this ROM's slot byte
+hook_a:
+                ld      (hl), $F7           ; +0: RST 30h (CALLF)
+                inc     hl
+                ld      (hl), a             ; +1: the slot
+                inc     hl
+                call    st_de_inc           ; +2 / +3: the target
+                ld      (hl), $C9           ; +4: RET
+                ret
 
 ; wrseq_wr_writeback -- the FCB (IX) after a WRITTEN sequential record (wrseq_body calls this
 ; only on A=$00; spec-diskbasic-option-closure.md item 5). Fully register-transparent:

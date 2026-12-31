@@ -395,6 +395,7 @@ pb_iff:         push    af
                 ldir
                 call    WA_SEG_ROM          ; page 1 := this ROM
                 pop     af
+iff_back:                                   ; called in the ROM too (g_sel): P/V = 1: EI. Keeps all
                 ret     po                  ; they were off: leave them off
                 ei
                 ret

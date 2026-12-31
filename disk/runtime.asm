@@ -879,12 +879,12 @@ fw_hl0:                                     ; (fdel_body's and wrrnd_zero's exit
                 ld      h, a
                 ld      l, a                ; HL = 0, as the CF-3300 leaves it (BDOSX3 rec 14)
                 ret
-drb_n:
-                ld      de, 37
-drb_lp:
-                add     hl, de
-                djnz    drb_lp
-                ret
+; g_prm -- the prompt for drive A. It must stay a routine: a kernel of MSX-DOS 2 has its prompt at $F24F, drops one return
+; address and goes back to g_sel. The RET that MSX-DOS 1 has there comes back here. Evidence: evidence/dos2k_second_hbf700p.out.
+g_prm:
+                add     a, 'A'
+                call    $F24F
+                jp      dsl_ask
                 ds      $7FD1 - $, $00
 ; conout_body's stub + conout_tab (below the window) reach conout_emit_e by absolute call.
 ; The `ds` above pins it at $7FD1, above the window top $7FBF, so its own instruction fetches

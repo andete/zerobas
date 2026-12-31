@@ -1,6 +1,6 @@
 - [ ] **D-KANJITYPE — Typing kanji by their sound in the kanji mode: CTRL+SPACE does nothing on ours**
       🎚️ TIER 3 — Japanese users of the MSX2+ and turbo R (Joost 2026-12-31: "yes, start on kanji").
-      🙋 **NEEDS-JOOST** — the plan at the end: slots and RAM. Nothing of the dictionary is built before he has seen it.
+      🤖 **AUTONOMOUS** — Joost said yes to the plan at the end (2026-12-31): slot 0-3, slot 0 expanded on our MSX2+, `CALL KANJI` up to 871 bytes.
       Measured on the FS-A1WX, FS-A1WSX and FS-A1GT, whose screens were the same at every key; the other keys on the FS-A1WSX:
       - CTRL+SPACE after `CALL KANJI` puts an input line in place of the function keys, and a second one takes it away. The cursor of BASIC stays where it is.
       - Letters become hiragana while typing, Latin capitals full-width letters. `nn` is ん, `-` behind a kana is ー. BS, DEL, ESC, left and right edit the line.
@@ -43,3 +43,13 @@
       - **RAM: no new fixed address.** The dictionary works in the memory of the program that calls it and in its battery memory. `CALL KANJI` takes 503 bytes now, below HIMEM; with the input line at most the 871 of
         the FS-A1WX. A machine that never says `CALL KANJI` loses nothing.
       - **The words** come from Pubdic+, with its notice beside the licence.
+
+      **The steps**
+      1. The words and the way to choose them, as a model in Python: endings as a table of states (about 80 states, 1.6 KB), and the cheapest way through the sentence. Started 2026-12-31; 18 of 28 test
+         sentences come out right at once, 9 of the others only have another word with the same sound first.
+      2. The packed words as a binary file in `cbios/derived/`, with the notice of Pubdic+; the script that makes it.
+      3. The dictionary's ROM: device 16, the calls of MSX-JE, the search; compared with the model and with `msxje_probe.py`.
+      4. The input line in the kanji driver ROM, compared with `kanjiroma_probe.py` and `kanjikeys_probe.py`.
+      5. Remembered choices and added words in the battery memory.
+      6. The machine files with slot 0-3, on the MSX2+ with slot 0 expanded; then the checks of everything that depends on slots.
+      7. Pages: msx-je.md, kanji.md, known-differences.md.

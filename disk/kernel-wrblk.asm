@@ -334,6 +334,12 @@ at_end:
                 ret     z
                 cp      ':'
                 ret
+drb_n:
+                ld      de, 37
+drb_lp:
+                add     hl, de
+                djnz    drb_lp
+                ret
 ; wrblk_read_or_extend_sector: like fat.asm's fat_read_file_sector, but when the chain runs out (cluster < 2: empty
 ; file; cluster >= $0FF8: end of chain) it allocates a new cluster and links it contiguously instead of returning EOF.
 ; The current cluster is saved in WRBLK_PREVCLUS first, so a new cluster links onto the true last cluster, not a stale
@@ -513,21 +519,6 @@ rrnd_finish:                                ; shared tail: dispatcher-flag rule,
                 push    af
                 call     clr_f306
                 pop     af
-                ret
-; wz_out is in disk/kernel-basent.asm.
-
-; ent_ix -- Z: the directory entry at HL has the name of the FCB at IX, and an attribute the call sees (attr_hl). HL and IX kept.
-; Clobbers AF, BC, DE.
-ent_ix:
-                push    hl
-                push    ix
-                pop     hl
-                inc     hl
-                call    name_set
-                pop     hl
-                push    hl
-                call    nc_ptr
-                pop     hl
                 ret
 ; fren_wild: BDOS $17 FREN. Contract: disk/docs/bdos/FREN.md (oracle). Entries match through nc_ptr, volume
 ; labels and directories skipped; an I/O error answers 2. One pass by entry index (fr_entry), so a renamed entry that still matches is not

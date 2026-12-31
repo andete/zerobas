@@ -146,20 +146,20 @@ fat_total_clusters:
                 inc     de                  ; clusters + 1 -> + 2
                 or      a
                 ret
-; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
-; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
-; slots of the CF-3300 (oracle; disk/docs/overview/basic-hooks.md).
-; in:  HL = hook address (a RAM cell in $FD9A..$FFE7); DE = target address in THIS ROM; hook_a: A = the slot byte
-; out: HL advanced past the stub. A = the slot byte (ibh_lp reloads it).
-install_hook:
-                ld      a, (HOOK_SLOT)      ; this ROM's slot byte
-hook_a:
-                ld      (hl), $F7           ; +0: RST 30h (CALLF)
+; wz_out is in disk/kernel-basent.asm.
+
+; ent_ix -- Z: the directory entry at HL has the name of the FCB at IX, and an attribute the call sees (attr_hl). HL and IX kept.
+; Clobbers AF, BC, DE.
+ent_ix:
+                push    hl
+                push    ix
+                pop     hl
                 inc     hl
-                ld      (hl), a             ; +1: the slot
-                inc     hl
-                call    st_de_inc           ; +2 / +3: the target
-                ld      (hl), $C9           ; +4: RET
+                call    name_set
+                pop     hl
+                push    hl
+                call    nc_ptr
+                pop     hl
                 ret
 
                 ds      $5597 - $, $00

@@ -63,7 +63,7 @@ def own_disk_rom():
     """LOAD after a start of our disk ROM with rubbish in the table of the files' buffers and in file 0's first byte."""
     with open(os.path.join(HERE, "..", "build", "disk.sym")) as f:
         at = re.search(r"(?m)^lr_abs\s+EQU 0?([0-9A-F]+)H", f.read())[1]
-    spoil = ("debug set_bp 0x" + at + " {} { set t [expr {[debug read memory 0xF860] + 256 * [debug read memory 0xF861]}]\n"
+    spoil = ("debug set_bp 0x" + at + " {[pc_in_slot 3 1]} { set t [expr {[debug read memory 0xF860] + 256 * [debug read memory 0xF861]}]\n"
              "for {set i 0} {$i < 5} {incr i} { debug write memory [expr {$t + $i}] 255 }; mr_note spoiled }\n")
     s = msxrun.session("zerobas_MSX1_EU_DISK", ['LOAD"P.BAS"', "RUN"], disks={"a": msxrun.disk({"P.BAS": '10 PRINT "LOADED"\r\n'})},
                        before=spoil, silent=4, limit=40)
