@@ -10,10 +10,12 @@
 
 KIND is a generator in probes/programs/random_basic/. Each has gen(seed) -> the program's text; line 100+i of it prints `100+i:` and that test's answer on the
 printer. A kind with disk_files(program) puts more files on the disk. A seed always gives the same program; the record holds its checksum, so a generator that was changed asks for a new recording.
---check runs each program on two of our generations, a next program on the next two: that is half the time.
+--check runs each program on two of our generations, a next program on the next two: that is half the time. Of the kinds in NO_DRIVE every second program for
+the MSX1 comes from tape, on the machine without a disk ROM.
 An answer of ours is right when an original of the same generation gives it. The 14th digit of a number may differ, as ours is more exact there.
 --hunt keeps programs and answers in scratch/random/. With --dos2 it compares our MSX-DOS 2 ROM with the cartridge of kernel 2.20, both in an NMS 8250; with
---dos2r our turbo R with the kernel 2.31 of the FS-A1GT. --jobs N: this many openMSX at a time (4)."""
+--dos2r our turbo R with the kernel 2.31 of the FS-A1GT; with --tape our MSX1 without a disk ROM with the VG-8020 (programs that
+save a file end there). --jobs N: this many openMSX at a time (4)."""
 import concurrent.futures
 import glob
 import importlib
@@ -33,6 +35,7 @@ REFS = {"1": ["Philips_VG_8020+Sony_HBD-F1", "National_CF-3300"], "2": ["Philips
         "1d": ["Philips_NMS_8255", "National_FS-5500F2"], "2d": ["Philips_NMS_8255", "National_FS-5500F2"]}      # two drives
 OURS = {"1": "zerobas_MSX1_EU_DISK", "2": "zerobas_MSX2_EU_DISK", "2+": "zerobas_MSX2P_JP_DISK", "r": "zerobas_MSXTR_JP_DISK",
         "1d": "zerobas_MSX1_EU+zerobas-disk-2drives", "2d": "zerobas_MSX2_EU+zerobas-disk-2drives"}
+NO_DRIVE = {"bios", "crunch", "flow", "graphics", "grptext", "listing", "mix", "play", "printer", "screen", "trapped", "using"}      # the same answers without a disk ROM
 VOLUME = []          # not empty: a disk with which a turbo R stays in its MSX-DOS 2 mode
 NUMBER = re.compile(r"-?(?:\d+\.?\d*|\.\d+)(?:E[-+]\d\d)?")
 
@@ -131,7 +134,8 @@ def check(kinds, jobs):
         program = kind.gen(seed)
         if zlib.crc32(program.encode()) != rec["program"]:
             return x, program, None
-        return x, program, {g: answers(kind, program, [OURS[g]])[OURS[g]]}
+        m = "zerobas_MSX1_EU" if g == "1" and kind.__name__ in NO_DRIVE and seed % 2 else OURS[g]
+        return x, program, {g: answers(kind, program, [m])[m]}
 
     red = tests = 0
     for (kind, seed, rec, g), program, got in each(jobs, work, todo):
@@ -207,6 +211,12 @@ def main(argv):
         i = argv.index("--jobs")
         jobs = int(argv[i + 1])
         argv = argv[:i] + argv[i + 2:]
+    if "--tape" in argv:
+        argv = [a for a in argv if a != "--tape"]
+        REFS["1"], OURS["1"] = ["Philips_VG_8020"], "zerobas_MSX1_EU"
+        if argv[:1] != ["--hunt"] or "1" not in generations(importlib.import_module(argv[1])):
+            sys.exit("--tape goes with --hunt, for a kind that runs on an MSX1")
+        importlib.import_module(argv[1]).GENERATIONS = ["1"]
     if "--dos2" in argv:
         argv = [a for a in argv if a != "--dos2"]
         REFS.clear()
