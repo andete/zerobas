@@ -80,8 +80,11 @@ in_stk: ld hl,DEVICE
         call clear
         xor a
         jr in_cells
-in_late:                        ; another disk ROM came first. On a turbo R it starts as if we were not there when DOS 1 is wanted: nothing of
-        ld a,(MSXVER)           ; it has been touched yet
+in_late:                        ; another disk ROM came first. A kernel of our number or a newer one stays the master (evidence/kernelyield_probe.out)
+        ld a,(DOSVER)
+        cp KERNEL / 16
+        ret nc
+        ld a,(MSXVER)           ; on a turbo R it starts as if we were not there when DOS 1 is wanted: nothing of it has been touched yet
         cp 3
         jr c,in_2nd
         call bascart
@@ -95,8 +98,11 @@ in_cells:
         ld hl,RAMAD0
         ld b,MASTER + 1 - RAMAD0
         call clear
-        ld a,22h
-        ld (DOSVER),a           ; from here on already: a ROM after us can see it
+        ld hl,STARTCLR          ; a Nextor behind us counts on zeros: no version of Nextor's yet in NEXTORVER and the four cells
+        ld b,NEXTORVER + 5 - STARTCLR ; after it, no start drive in BOOTDRV, and the first cell of the range
+        call clear
+        ld l,low DOSVER         ; from here on already: a ROM after us can see it
+        ld (hl),KERNEL / 16
         ld a,6                  ; CTRL held: no second drive on a single mechanism
         call SNSMAT
         and 2
@@ -1023,7 +1029,7 @@ is_3:   ld (hl),a
         call romslot
         pop de
         ld (MASTER),a
-        ld a,22h
+        ld a,KERNEL / 16
         ld (DOSVER),a
         ld hl,DRVTBL            ; the drives of all disk ROMs
         ld bc,4 * 256

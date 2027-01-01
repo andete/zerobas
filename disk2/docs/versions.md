@@ -19,6 +19,7 @@ The sources make two ROMs. Each does what the original kernel for its machines d
 | | 2.20 | 2.31 |
 |---|---|---|
 | DOSVER (6Fh), and the text of `VER` | 2.20 | 2.31 |
+| `$F313`, the version that a second kernel compares with its own | 22h | 23h |
 | VERIFY at the start | off | on |
 | Sectors (2Fh, 30h) of a disk no other call has looked at | the kernel looks at the disk first | read and written as on a disk of 720 KB, whatever it is |
 | The same with no disk in the drive | the error routine gets "looking at the disk failed", without a sector | it gets the sector |

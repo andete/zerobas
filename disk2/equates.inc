@@ -30,8 +30,10 @@ SNSMAT    equ 0141h
 PRTEXT    equ 0F1C9h            ; MSX-DOS 1 calls this for a text that ends in $, as on every disk ROM and on 2.20 (evidence/dos2k_entries_220.out)
 DISKHOOKS equ 0F24Fh            ; the disk system's hooks: 35 of 3 bytes
 DISKHOOKN equ 105
-DOSVER    equ 0F313h            ; the kernel's version, 22h: a disk ROM or a program sees by it that a DOS 2 kernel runs
+NEXTORVER equ 0F318h            ; Nextor keeps its own version here, and gives way to a kernel that has left 30h or more
+DOSVER    equ 0F313h            ; the kernel's version, 22h or 23h: a disk ROM or a program sees by it that a DOS 2 kernel runs
 VERIFY    equ 0F30Dh            ; 0: a disk driver writes and no more, else it reads back what it wrote: its own cell, on kernel 1 too
+STARTCLR  equ 0F2EFh            ; INIT clears the cells from here to the four behind NEXTORVER (evidence/kernelyield_probe.out)
 KDSKVEC   equ 0F300h            ; MSXDOS2.SYS puts its own disk error routine and abort routine here (evidence/dos2k_vect.out)
 KABVEC    equ 0F302h
 DATEFMT   equ 0F30Eh            ; how a date is written: 0 year-month-day, 1 month-day-year, 2 day-month-year

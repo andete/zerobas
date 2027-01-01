@@ -6,11 +6,12 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (71)
+## Open (72)
 
-### TIER 1 (1)
+### TIER 1 (2)
 
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
+- [ ] **D-FILEFLAG — With a maker's disk ROM, `RUN"X"` after MAXFILES or CLOSE can load a text program as tokens** -> [D-FILEFLAG](todo/open/D-FILEFLAG.md) <!-- item:open/D-FILEFLAG -->
 
 ### TIER 2 (2)
 
@@ -106,8 +107,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (581)
+## Done (582)
 
+- [x] **D-DOS2YIELD — Our MSX-DOS 2 ROM never gives way to a newer kernel: Nextor does not start beside it** -> [D-DOS2YIELD](todo/done/D-DOS2YIELD.md) <!-- item:done/D-DOS2YIELD -->
 - [x] **D-KILLMANY — deleting many files writes the same directory sector once per file** -> [D-KILLMANY](todo/done/D-KILLMANY.md) <!-- item:done/D-KILLMANY -->
 - [x] **D-DOS2BSAVEFULL — MSX-DOS 2: a BSAVE that finds the disk full leaves another file than 2.20** -> [D-DOS2BSAVEFULL](todo/done/D-DOS2BSAVEFULL.md) <!-- item:done/D-DOS2BSAVEFULL -->
 - [x] **D-SAVEHELDERR — SAVE as text that fails on another file's sector: 0 bytes where the originals leave 1** -> [D-SAVEHELDERR](todo/done/D-SAVEHELDERR.md) <!-- item:done/D-SAVEHELDERR -->

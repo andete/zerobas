@@ -1,0 +1,18 @@
+# command: python3 evidence/kernelyield_probe.py --record
+# kernels 2.20 (Philips NMS 8250) and 2.31 (Panasonic FS-A1GT)
+2.20 behind a kernel with $F313 = 00h: starts
+2.20 behind a kernel with $F313 = 21h: starts
+2.20 behind a kernel with $F313 = 22h: gives way
+2.20 behind a kernel with $F313 = 23h: gives way
+2.20 behind a kernel with $F313 = 24h: gives way
+2.20 behind a kernel with $F313 = 30h: gives way
+2.20 behind a kernel with $F313 = 99h: gives way
+2.20 behind a kernel with $F313 = FFh: gives way
+2.31 behind a kernel with $F313 = 00h: starts
+2.31 behind a kernel with $F313 = 21h: starts
+2.31 behind a kernel with $F313 = 22h: starts
+2.31 behind a kernel with $F313 = 23h: gives way
+2.31 behind a kernel with $F313 = 24h: gives way
+2.31 behind a kernel with $F313 = 30h: gives way
+2.31 behind a kernel with $F313 = 99h: gives way
+2.31 behind a kernel with $F313 = FFh: gives way

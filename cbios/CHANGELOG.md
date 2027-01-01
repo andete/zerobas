@@ -18,6 +18,7 @@ date.
 - The turbo R machines have an MSX-DOS 2 ROM of their own, cbios_dos2_msxtr.rom, which does as version 2.31 of the FS-A1GT. The cartridge stays 2.20
 
 ### Fixed
+- MSX-DOS 2: beside a newer kernel, such as Nextor, ours gives way, as 2.20 and 2.31 do. A Nextor cartridge did nothing in a turbo R, and behind our MSX-DOS 2 cartridge it did not start either
 - Deleting several files at once (`KILL "*.BAS"`, `DEL *.BAS`) writes each directory sector once, like the originals: ten files go in one second instead of three, and a write-protected disk asks once and not for every file
 - MSX-DOS 2: `BSAVE` and `BLOAD` with `,S` use the free memory, like the original, and are about five times faster. A `BSAVE` that finds the disk full leaves the header and an end mark, not a part of the picture, and the rest of the disk stays free
 - The disk ROM leaves as much memory free as the originals when it copies, or loads and saves video memory

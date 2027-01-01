@@ -21,7 +21,7 @@ Measured on 2.20 with 17 combinations of machine and cartridges ([dos2k_primary_
 flowchart TD
     A["ROM scan: INIT ($4002)"] --> B{"DEVICE below 80h and<br>a mapper with 8 segments or more?"}
     B -- no --> C["return: no DOS 2"]
-    B -- yes --> D["DEVICE = 0: HIMEM down to $F1C9, DEVICE = 1<br>always: $F313 = 22h, EXTBIO valid (HOKVLD bit 0),<br>H.RUNC = ours"]
+    B -- yes --> D["DEVICE = 0: HIMEM down to $F1C9, DEVICE = 1<br>always: $F313 = 22h (23h in 2.31), $F318 = 0, EXTBIO valid (HOKVLD bit 0),<br>H.RUNC = ours"]
     D --> E["the other ROMs' INIT:<br>a disk ROM adds its drives to DRVTBL"]
     E --> F["BASIC's first H.RUNC"]
     F --> G["H.RUNC given back, DEVICE = 0, HIMEM down again<br>pages 2 and 3 to the largest mapper<br>page-3 part, jump table and variable table written<br>kernel copied to its segment"]
@@ -68,7 +68,7 @@ Evidence: [dos2k_boot_probe.out](../../evidence/dos2k_boot_probe.out), [trbasicc
 
 ## Beside other disk ROMs
 
-The MSX-DOS 2 ROM is the master, wherever it is. The others only lend their drivers. Without it the first disk ROM is the master. The cell DEVICE (`$FD99`) tells them apart, measured with a cartridge of our own that leaves
+The MSX-DOS 2 ROM is the master, wherever it is; of two, [the one with the higher version](#beside-another-msx-dos-2-kernel). The others only lend their drivers. Without it the first disk ROM is the master. The cell DEVICE (`$FD99`) tells them apart, measured with a cartridge of our own that leaves
 values behind ([dos2k_slave_which.out](../../evidence/dos2k_slave_which.out)):
 
 | DEVICE when a disk ROM starts | The disk ROMs of the NMS 8250 and the HB-F700P |
@@ -78,11 +78,25 @@ values behind ([dos2k_slave_which.out](../../evidence/dos2k_slave_which.out)):
 | 80h-FFh | it does nothing |
 
 **Behind another disk ROM** kernel 2.20 takes over, and so does ours ([dos2k_slave_late_220.out](../../evidence/dos2k_slave_late_220.out)). At INIT it does not count
-itself, takes no memory and leaves DRVTBL as it is, but it claims `H.RUNC`: the first ROM's own start never runs. That ROM keeps A: and B:. It stays out only when DEVICE is 80h or
-more. zerobas's `disk.rom` leaves 1 there, so behind it the kernel takes over as well.
+itself, takes no memory and leaves DRVTBL as it is, but it claims `H.RUNC`: the first ROM's own start never runs. That ROM keeps A: and B:. It stays out when DEVICE is 80h or
+more, or when the first ROM is a kernel of its own version or a newer one. zerobas's `disk.rom` leaves 1 there, so behind it the kernel takes over as well.
 
 DRVINT (`$FB29`) has three bytes per disk ROM: the slot and the address of the timer routine it found in `H.TIMI`. The ROMs count the kernel's as number 0 when it came first. At `H.RUNC`
 the kernel then moves the table one entry down, so that its numbers are those of DRVTBL.
+
+### Beside another MSX-DOS 2 kernel
+
+A kernel writes its version to `$F313` at INIT: `22h` for 2.20 and `23h` for 2.31. A second one compares it with its own:
+
+| `$F313` when the second kernel starts | 2.20 | 2.31 |
+|---|---|---|
+| below `22h` | takes over | takes over |
+| `22h` | gives way | takes over |
+| `23h` or higher | gives way | gives way |
+
+Giving way means that it returns from INIT and changes nothing. Ours does the same ([kernelyield_probe.out](../../evidence/kernelyield_probe.out)). So an MSX-DOS 2 cartridge in a turbo R leaves the built-in kernel in charge, in either order of the slots.
+
+Nextor works by the same rule. It writes `99h` to `$F313` and its own version to `$F318`, and as the second kernel it takes over when `$F318` holds less than `30h`. It also counts on zeros in other cells. With other values in `$F319`-`$F31C`, Nextor 3.0.1 hangs after "Driver initialization OK"; with other values in `$F2EF` and `$F2FD`, Nextor 2.1.1 goes to BASIC and does not start from the disk. So our kernel clears `$F2EF`-`$F31C` at INIT. Both versions then start beside it in either order, in openMSX.
 
 **The limit is eight drives, A: to H:, from four disk ROMs** ([dos2k_eight_220.out](../../evidence/dos2k_eight_220.out), with two slot expanders). DRVTBL has room for
 no more, and a fifth ROM is left out. With all eight letters in use H: is a disk drive: there is no RAM disk, and `CALL RAMDISK(100)` answers "RAM disk already exists". Without a DOS 2 ROM the memory is the
@@ -103,7 +117,7 @@ What such a ROM expects from its master:
 - The stack lies just below `STKTOP`. The ROM moves the stack, with BASIC's file buffers and string space, when it lowers `HIMEM`; so does ours.
 - The disk hooks `$F24F`-`$F2B7` hold RET. A driver calls `$F24F` for the prompt "Insert disk for drive B:". See [the prompt](drives.md#one-mechanism-two-letters).
 - `$F34D` holds the address of a buffer of 512 bytes in page 3, `$F36E` a block copy with RAM in page 1, `$F36B` a routine that puts RAM there.
-- `$F313` holds the kernel's version, `22h`. `disk.rom` recognises a DOS 2 kernel by it: as the first disk ROM it puts 0 there itself.
+- `$F313` holds the kernel's version, `22h` or `23h`. `disk.rom` recognises a DOS 2 kernel by it: as the first disk ROM it puts 0 there itself.
 - Every driver entry is called with interrupts off, DSKCHG with carry set. The NMS 8250's driver counts its motor down in the interrupt: with interrupts on, that can happen in the middle of a transfer.
 - `SLTTBL` (`$FCC5`-`$FCC8`) always equals the secondary slot registers. That driver finds its memory by it.
 - `$F33F` is not 0 when one mechanism may act as two drives. Ours stores 0 only while CTRL is held.
