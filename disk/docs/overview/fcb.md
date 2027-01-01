@@ -45,7 +45,7 @@ there it is the same drive with another diskette. MSX-DOS programs get the same 
 A name with a control character or one of `" + , . / : ; = [ ]` in it, or with a blank as its first letter, is refused before the
 disk is touched: no question for another diskette, no error when the disk cannot be read. FOPEN, FCLOSE, SFIRST, FDEL, FMAKE, FREN
 (either name) and FSIZE then answer A = $FF. FMAKE refuses a `?` too.
-([The characters, on six machines](../../../evidence/fcbodd_probe.out); [for FMAKE](https://github.com/andete/zerobas/blob/e175437ff840/evidence/fcbchars_probe.out).)
+([The characters, on six machines](https://github.com/andete/zerobas/blob/e175437ff840/evidence/fcbodd_probe.out); [for FMAKE](https://github.com/andete/zerobas/blob/e175437ff840/evidence/fcbchars_probe.out).)
 
 `TYPE` without a name in MSX-DOS is such a call: it says `File not found`.
 
