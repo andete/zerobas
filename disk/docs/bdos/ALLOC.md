@@ -32,7 +32,7 @@ with the FAT's media byte). The same holds through $0005 and through $F37D. Thro
 
 ## Errors
 
-No disk in the drive: from BASIC, error 70 (Disk offline), on [six original machines](https://github.com/andete/zerobas/blob/7663fee556f1/evidence/diskphys_probe.py) and ours.
+No disk in the drive: from BASIC, error 70 (Disk offline), on [six original machines](https://github.com/andete/zerobas/blob/326449087ba2/evidence/diskphys_probe.py) and ours.
 
 ## Our implementation
 
