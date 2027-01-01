@@ -35,7 +35,7 @@ GETALLOC answers 0 and the handler raises the mount's error instead.
 
 ## Evidence
 
-[the DSKF page, with its measurements](https://github.com/andete/zerobas/blob/156338a9faed/docs/keywords/DSKF.md)
+[the DSKF page, with its measurements](https://github.com/andete/zerobas/blob/9f6544c8f815/docs/keywords/DSKF.md)
 
 ## Not yet measured
 
