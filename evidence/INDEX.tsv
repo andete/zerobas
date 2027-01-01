@@ -3609,8 +3609,8 @@ evidence/keytrapref_vg3.out	368fc19db617				unknown
 evidence/keytrapref_vg4.out	368fc19db617				unknown	
 evidence/keytrapref_vg5.out	368fc19db617				unknown	
 evidence/keytrapref_zb3.out	368fc19db617				unknown	
-evidence/killmany_probe.out		evidence/killmany_probe.py	--record		stated	file
-evidence/killmany_probe.py					n/a	
+evidence/killmany_probe.out	d8fc7be15080	evidence/killmany_probe.py	--record		stated	file
+evidence/killmany_probe.py	d8fc7be15080				n/a	
 evidence/killopen_after_run.out	8212cb588a5f				unknown	
 evidence/killopen_probe.py	8212cb588a5f				n/a	
 evidence/killopen_run.out	8212cb588a5f				unknown	
