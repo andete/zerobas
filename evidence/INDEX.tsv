@@ -3114,8 +3114,8 @@ evidence/fatres_probe.py	3383fb2a75e5				n/a
 evidence/fatres_wip.patch	759829ae7271				n/a	
 evidence/fatres_wip2.patch	00a216d2b97e				n/a	
 evidence/fatverb_knives.py	3840e342f05f				n/a	
-evidence/fatwaits_probe.out		evidence/fatwaits_probe.py	--record		stated	file
-evidence/fatwaits_probe.py					n/a	
+evidence/fatwaits_probe.out	ec4471b0842e	evidence/fatwaits_probe.py	--record		stated	file
+evidence/fatwaits_probe.py	ec4471b0842e				n/a	
 evidence/fbuffr_after.out	3dee402408f6				unknown	
 evidence/fbuffr_probe.py	3dee402408f6				n/a	
 evidence/fbuffr_run.out	3dee402408f6	evidence/fbuffr_probe.py			inferred	cite:basic/sysvars.inc
