@@ -385,7 +385,7 @@ fcb_drv:
 ; the self-copy refusal, after every real copy; one that takes a freed slot before the cursor is not
 ; (evidence/copymulti_run1.out). A device name is a device: COPY "X" TO "CON" prints X, COPY "NUL" TO "X" makes
 ; an empty X (evidence/AE_copydev.out).
-; The buffer runs from STREND to 256 bytes under the stack, FOR and GOSUB blocks included; with less room than 256 bytes it is
+; The buffer runs from STREND to 505 bytes under the stack, FOR and GOSUB blocks included; with less room than 256 bytes it is
 ; file 0's, so a COPY always works, as on the references (probes/basic/answers/copyroom.out).
 ; The drives: each FCB carries its own (+0), and every call asks for its diskette (fcb_drv), in the CF-3300's
 ; order and number (evidence/AE_copyab2_twodisks.out); on one drive the selects are silent.

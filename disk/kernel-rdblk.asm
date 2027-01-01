@@ -450,11 +450,11 @@ ms_mkstr:
                 call    $2EF3               ; DSCTMP to it; HL past it
                 ld      (TEMPPT),hl
                 jp      hk_fn_exit
-; ram_room -- the free RAM from the arrays' end (STREND) to the STACK, less 256 B for the caller's own calls: HL = its
+; ram_room -- the free RAM from the arrays' end (STREND) to the STACK, less 520 B of FRE(0) as on the originals: HL = its
 ; size (0: none), DE = STREND. Not FRETOP: the stack lies between the arrays and the strings, so FRETOP - 64 would
 ; reach over the live stack on a full machine. FORMAT's work area and BLOAD ,S's buffer.
 ram_room:
-                ld      hl,-256
+                ld      hl,-505             ; 15 of the 520 lie above SP here
                 add     hl,sp
                 ld      de,(STREND)
                 sbc     hl,de               ; the add's CF (always set: SP > 256) takes one byte more -- harmless

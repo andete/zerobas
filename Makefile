@@ -3725,7 +3725,7 @@ parennest-acceptance: machines
 # against the CF-3300 (the channel turns RANDOM; the second CLOSE writes the entry only).
 closefail-acceptance: machines $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_probe_closefail.py
-	python3 evidence/savefail_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2P_JP_DISK
+	python3 evidence/savefail_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 
 nodiskerr-acceptance: machines $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/diskbasic_probe_nodiskerr.py

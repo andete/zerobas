@@ -235,17 +235,13 @@ bs_6:   inc hl
         add hl,sp
         ex de,hl
         ld hl,7
-        ld c,49h
-        call dos
+        call bs_wr
         pop hl
         pop de
-        ld a,CV_H1
         ld iy,(SECBUF)
         bit 1,(iy-NV_FL)
         jr nz,bs_vram
-        call handle
-        ld c,49h
-        call dos
+        call bs_wr
 bs_7:   call bclose
         ld hl,7
         add hl,sp
@@ -253,35 +249,72 @@ bs_7:   call bclose
         pop hl
         call finprt
         jp binend
+; From VRAM, HL bytes from DE, as much at a time as the buffer holds.
 bs_vram:
-        ld a,h                  ; 256 bytes at a time, through the buffer of file 0
+        ld a,h
         or l
         jr z,bs_7
-        call piece256
+        call piece
         push hl
         push de
         push bc
+        push ix
         ex de,hl
-        ld de,(NULBUF)
+        push ix
+        pop de
         call LDIRMV
         ei
+        pop de
         pop hl
         push hl
-        ld de,(NULBUF)
-        ld a,CV_H1
-        call handle
-        ld c,49h
-        call dos
+        call bs_wr
         call advance
         jr bs_vram
 
-; BC = the smaller of HL and 256. Keeps DE, HL.
-piece256:
-        ld bc,256
+; Writes HL bytes from DE to the file of CV_H1. bs_wq: NZ and A = the error. bs_wr: an error ends the statement; the file then ends with a 1Ah
+; where this write began.
+bs_wr:  call bs_wq
+        ret z
+bs_err: push af
+        ld de,(NULBUF)
+        ld a,EOFCHR
+        ld (de),a
+        ld hl,1
+        call bs_wq
+        pop af
+        jp dos_e
+bs_wq:  ld a,CV_H1
+        call handle
+        ld c,49h
+        jp dosq
+; The buffer between VRAM and the disk: the free memory behind the arrays but for 512 bytes of FRE(0), which are for the stack; where that is less than
+; 256 bytes, the 256 of file 0. Out: IX = where it is, BC = the smaller of HL and its size. Keeps DE, HL.
+SPARE   equ 512 + 12            ; from SAVSTK, where the stack of a statement begins; FRE(0) begins 12 bytes below it
+piece:  push hl
+        push de
+        ld hl,(SAVSTK)
+        ld de,(STREND)
+        or a
+        sbc hl,de
+        ld bc,SPARE
+        sbc hl,bc
+        push de
+        pop ix
+        jr c,pi_1
         ld a,h
         or a
-        ret nz
-        ld b,a
+        jr nz,pi_2
+pi_1:   ld ix,(NULBUF)
+        ld hl,256
+pi_2:   ld b,h
+        ld c,l
+        pop de
+        pop hl
+        or a
+        sbc hl,bc
+        add hl,bc
+        ret nc
+        ld b,h
         ld c,l
         ret
 ; Below the return address: BC the bytes done, DE the address, HL the bytes left. They go; DE and HL are moved on.
@@ -407,23 +440,26 @@ bl_vram:
         ld a,h
         or l
         jr z,bl_end
-        call piece256
+        call piece
         push hl
         push de
+        push ix
         ld h,b
         ld l,c
-        ld de,(NULBUF)
+        push ix
+        pop de
         ld a,CV_H1
         call handle
         ld c,48h
         call dosq
+        pop de
         jr nz,bl_v1
         ld b,h
         ld c,l
+        ex de,hl
         pop de
         push de
         push bc
-        ld hl,(NULBUF)
         call LDIRVM
         ei
         call advance

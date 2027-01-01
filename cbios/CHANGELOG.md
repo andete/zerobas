@@ -18,6 +18,8 @@ date.
 - The turbo R machines have an MSX-DOS 2 ROM of their own, cbios_dos2_msxtr.rom, which does as version 2.31 of the FS-A1GT. The cartridge stays 2.20
 
 ### Fixed
+- MSX-DOS 2: `BSAVE` and `BLOAD` with `,S` use the free memory, like the original, and are about five times faster. A `BSAVE` that finds the disk full leaves the header and an end mark, not a part of the picture, and the rest of the disk stays free
+- The disk ROM leaves as much memory free as the originals when it copies, or loads and saves video memory
 - `DSKF` hands its value to the disk ROM as it is, as on real machines. Without a disk ROM `DSKF("A")` is Illegal function call. The MSX-DOS 2 ROM refuses a string or a number past 32767 itself, also in a machine with another BASIC
 - `VDP(n)`, `BASE(n)`, `SPRITE$(n)`, `PLAY(n)`, `VARPTR(#n)`, `COLOR SPRITE(n)` and `CALL MEMINI(n)` with a number out of range and no closing bracket give the error of the number, as on real machines, not Syntax error
 - The published BASIC routines IMULT (`$3193`), IDIV (`$31E6`) and IMOD (`$323A`) leave an integer result in DAC too, as on real machines. It was only in HL

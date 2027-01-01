@@ -152,4 +152,5 @@ One hook gets other registers from MS-BASIC 1 than from 2.0 and later. Ours hand
 - 2.20 takes the first bytes of two-byte characters in a name from the table at `$F30F`, also when a program fills it on a machine that is not Japanese. Ours looks at the
   machine's country only.
 - In a file's block (`VARPTR(#n)`) the last character read (+3) and the place in the buffer (+6) can differ after OPEN for INPUT and APPEND: 2.20 puts the end of a file against
-  the end of the buffer. `BLOAD`, `BSAVE` and `SAVE` use the buffer of file 0 on ours and leave it alone on 2.20.
+  the end of the buffer. `SAVE` uses the buffer of file 0 on ours and leaves it alone on 2.20, and so do `BLOAD` and `BSAVE` with `,S` when there are fewer than 768 bytes free.
+- When `BSAVE` cannot write the file's first sector, what stays behind differs: the length of the old file in the directory, or whether a file of 8 bytes has a cluster.
