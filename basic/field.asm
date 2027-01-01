@@ -226,33 +226,33 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
-; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
-ext_fn:
-                push    af
-                ld      a,e
-                call    ms_blk
-                call    blk_ext
-                jr      c,exf_go
-                pop     af
-                ret
-exf_go:
-                pop     af
-                pop     af                  ; the caller
-                ld      (DAC+2),de
-                call    set_factyp2
-                ld      a,18
-                sub     c                   ; 14, 12, 10
-                call    ext_call
-                jp      usr_value           ; the value in DAC, by VALTYP
+; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
+; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
+; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
+; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
+; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
+ex_ff_stmt:
+                inc     c
+                jp      nz,err_syntax
+                inc     hl                  ; -> the selector byte
+                ld      a,(hl)
+                inc     hl
+                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
+                jp      z,ex_strig_stmt
+                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
+                jp      z,ex_mid_stmt
+                call    iv_match            ; INTERVAL ON|OFF|STOP
+                jp      z,ex_interval
+                jp      ff_ext              ; basic/expr.asm
 
-; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.
-skipsp_test:
-                dec     hl
-                rst     $10
-                or      a
-                ret
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    23
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    48
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $7323 - $, $00
 ms_crdonz:                                  ; $7323
                 ld      a,(TTYPOS)
@@ -286,31 +286,52 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
-                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
-                                            ; 256..: ERR 5); E = N.
-                                            ; ON 0 is a valid no-branch (falls through).
-                ld      a,(hl)
-                ld      d,a
-                cp      GOTO_TOKEN
-                jr      z,eon_list
-                cp      GOSUB_TOKEN
-                jp      nz,err_syntax
-; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
-; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
-eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
-                dec     e
-                jr      z,eon_jump
-                rst     $10
-                call    is_lref
-                call    z,lref_bc           ; an empty place counts too
-                call    skip_comma
-                ret     nz
-                dec     hl
-                jr      eon_list
-eon_jump:
-                ld      a,d
-                jp      es_word
+; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
+; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
+; expr.asm, right after var_name_key; ev_f reaches that only for a plain
+; letter, never a function token, so a '(' after a plain name is a subscript).
+; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
+; FACTYP and FAC or DE like var_load_fac's value-field read.
+; An error in a subscript or in the resolve raises and does not return here.
+ev_f_arr:
+                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
+                push    hl
+                ex      de,hl               ; HL = elem addr = the value field (DE dead)
+                ld      a,(FACTYP)
+                call    vlf_value           ; var_load_fac's value-field read:
+                pop     hl                  ; FACTYP, then DE = int16 or FAC
+                ret
+
+; =============================================================================
+; String arrays (docs/spec-basic-arrays-slice3-strings.md).
+; A string element is a 3-byte descriptor, stored like a string variable's. What is
+; here is the glue at the two dispatch sites, reached from page-1 call sites through a
+; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
+; ev_f_svar), both built on ary_op0_vt.
+; =============================================================================
+
+; ms_clsall: MS-BASIC's close-all ($6C1C jumps here): every open file written and closed, then PTRFIL := 0,
+; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
+; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).
+; Evidence: probes/basic/answers/clsall.bas.
+ms_clsall:
+                ld      a,(NLONLY)          ; LOAD and RUN with ,R: nothing is closed, and PTRFIL stays
+                rla
+                ret     c
+                call    cls_all
+                jp      out_nofile          ; PTRFIL := 0, without H.FINP, as on the references
+
+evh_done:
+                pop     bc                  ; the operand is done: back to who asked for it
+                jr      eva_value
+ev_f_attr:
+                call    attr_hook
+eva_value:
+                push    hl
+usr_ret:
+                call    usr_value
+                pop     hl                  ; the text
+                ret
 
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
@@ -329,16 +350,30 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. go_stmt sets the stack.
-inp_redo:
-                ld      hl,msg_redo
-                call    print_string        ; "?Redo from start"
-                ld      hl,(SAVTXT)
-                jp      go_stmt
+; --- run_prog: execute the stored program (RUN) ------------------------------
+; RUN closes the files, clears the variables and the control stacks, then runs lines from the one in HL on.
+;
+; Where a run is, is two cells, as in MS-BASIC (evidence/runcells_probe.out): CURLIN, the number of the line,
+; $FFFF for a typed one, and the place in the text. A place is always a separator: the `:` before a
+; statement, or the end byte of the line before, behind which the next line's link and number follow.
+; The loop goes from line to line by the text alone, not by the links, as MS-BASIC does.
+;
+; There is one place where a program goes on: go_line for GOTO, GOSUB, a trap and an error handler, go_stmt
+; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at: the stack is taken
+; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (END, a Break,
+; an error) goes to the prompt the same way (repl, basic/repl.asm).
+run_prog:
+                call    ms_runc             ; HL = the end byte before the first line; (RUN <lineno> does not call H.RUNC)
+                inc     hl
+; go_line: HL = the line to go on with (its link field).
+go_line:
+                dec     hl                  ; the end byte before it
+; go_stmt: HL = the place to go on at, a `:` or a line's end byte; CURLIN = the line it is in. A statement that moved
+; SAVSTK ends here too (FOR, the end of a NEXT loop).
+go_stmt:
+                ld      sp,(SAVSTK)
+; STOP, CTRL-STOP and the traps are looked at by exec_stmt, on every separator.
+                jp      exec_stmt
 
                 ds      $73AC - $, $00
 basicint_run:
@@ -349,41 +384,48 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
-; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
-; With a program from a cartridge (BASROM), or a STOP trap, it counts as an empty line.
-inp_inlin:
-                call    INLIN
-                jr      inp_brk
-inp_qinlin:
-                call    QINLIN
-inp_brk:
-                ret     nc
-                ld      a,(BASROM)
-                or      a
-                ret     nz
-                push    hl
-                call    stop_trap           ; basic/program.asm
-                pop     hl
-                jp      nz,iscntc           ; the trap hears of CTRL-STOP now, not of CTRL-C
-                xor     a
-                ld      (INTFLG),a
-                ld      hl,(SAVTXT)         ; CONT asks again
-                jp      do_break            ; what was typed behind the CTRL-C stays in the key buffer
+hook_jp:        jp      (hl)
+; arl_getbyte -- the next byte of the file in use, whose block it is, on
+; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
+arl_getbyte:
+                ld      hl,(PTRFIL)
+arl_file:                                   ; HL = the block
+; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
+; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
+                ld      a,8
+                call    blk_ext
+                jp      c,ext_call
+                bit     2,(hl)              ; a RANDOM file: 61, and only now, behind every check of the statement's text
+                jp      nz,gp_bfm           ; Evidence: probes/basic/answers/readmode.bas
+                call    din_inds
+                ei                          ; a hook is a CALLF
+                ret
 
-; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
-; and the place goes there. Out: Z iff a comma follows, HL on it.
-psp_merge:
-                call    RDVRM
-                and     c
-                or      b
-                call    WRTVRM
-                ex      de,hl
-                pop     bc
-                pop     hl
-                push    de
-                push    bc
-                ld      a,(hl)
+; prg_next: a comma, then as prg_num.
+prg_next:
                 cp      ','
+                ret     nz
+                rst     $10
+; prg_num: A = the character at HL. A line number, or `.` for the last line listed, stored or refused: CF set, DE = it, HL and A
+; behind it. Else CF clear and nothing changed.
+prg_num:
+                cp      '.'
+                jr      nz,prn_token
+                ld      de,(DOT)
+                jr      prn_yes
+prn_token:
+                cp      LINENO_TOKEN
+                jr      z,prn_num
+                or      a
+                ret
+prn_num:
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+prn_yes:
+                rst     $10
+                scf
                 ret
 
                 ds      $73E5 - $, $00

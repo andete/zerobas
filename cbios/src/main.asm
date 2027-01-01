@@ -1096,16 +1096,17 @@ search_roms_init:
                 pop     ix
                 push    af
                 pop     iy
-                ; Some cartridges have buggy initialisation code.
-                ; By postponing the interrupt as long as possible,
-                ; there is a better chance they will boot correctly.
-                ; For example the game "Koronis Rift" depends on this.
-                ; Too late is wrong as well: some games are not ready yet when
-                ; the third or fourth interrupt comes. So the ROM starts where the
-                ; real machines start it, counted from a frame's interrupt flag,
-                ; which is read away here: 11 ms on the VG-8020, 5.5 on the
-                ; FS-A1WSX. On an MSX2 (19.5 on the NMS 8250) it is the moment at
-                ; which most games run. Interrupts are off since RDSLT.
+                ; Some cartridges count on the moment at which the real machines
+                ; call INIT (Koronis Rift, for one): some break when an interrupt
+                ; comes too soon, others are not ready yet at the third or fourth.
+                ; It is counted here from a frame's interrupt flag, which is read
+                ; away. An MSX1 calls 11 ms after it, as the VG-8020, an MSX2+
+                ; and a turbo R 6 ms, as the FS-A1WSX and the FS-A1GT. An MSX2
+                ; calls two rows before the end of the next picture, as six
+                ; originals do, so the next interrupt comes right after INIT
+                ; begins.
+                ; Interrupts are off since RDSLT.
+                ; Evidence: evidence/initmoment_probe.out.
                 in      a,($99)         ; an old flag does not count
 search_roms_init_waitv:
                 in      a,($99)
@@ -1173,7 +1174,13 @@ search_roms_init_wait:
                 ld      b,9             ; 11.1 ms
         ELSE
         IF MODEL_MSX = MODEL_MSX2
-                ld      b,6             ; 7.2 ms
+        IF LOCALE_INT = LOCAL_INT_50HZ
+                ld      a,127           ; 19.8 ms
+                ld      b,16
+        ELSE
+                ld      a,245           ; 16.6 ms
+                ld      b,13
+        ENDIF
         ELSE
                 ld      b,5             ; 6.0 ms
         ENDIF
@@ -1252,70 +1259,6 @@ chkram_done:
                 ld      sp,$F0A0
                 im      1
 
-                call    init_ram
-        IF MODEL_MSX = MODEL_MSXTR
-                call    cpu_init        ; (does check_expanded first)
-        ELSE
-                call    check_expanded
-        ENDIF
-        IF VDP != TMS99X8
-                call    chksubpos
-        ENDIF
-
-        IF VDP = TMS99X8
-                in      a,(VDP_STAT)    ; reset latch
-                call    init32
-        ELSE
-                call    init_vdp
-        ENDIF
-
-                ei
-
-                call    initio
-        IF LOCALE_KBD = LOCAL_KBD_JP
-                ld      a,$0E           ; the sound chip's bit 6: the order of the kana keys
-                di
-                call    rdpsg
-                ei
-                and     $40
-                ld      (KANAMD),a
-        ENDIF
-                call    inifnk
-        IF VDP != TMS99X8
-                ld      a,LOCALE_CHSET  ; for the clock's defaults
-                ld      ix,SUB_START    ; the clock's settings, the AV port, the size of the video memory
-                call    extrom
-        ENDIF
-
-                ; The logo ROM, when there is one: it starts with "C-BIOS Logo ROM". It shows the logo, waits, and leaves
-                ; the screen and the cells as they were.
-                ld      hl,$8000
-                ld      a,(EXPTBL)
-                call    search_roms_read ; DE = the two bytes
-                ld      hl,'-' * 256 + 'C'
-                rst     $20
-                jr      nz,logo_none
-                ld      ix,$8010
-                ld      iy,(EXPTBL -1)
-                call    calslt
-logo_none:
-                ei
-                call    kilbuf          ; keys typed during the logo are dropped
-                call    init32
-        IF VDP != TMS99X8
-                ld      ix,$0141 ; call INIPLT: its copy in video memory is where the screen mode has it
-                call    extrom
-        ENDIF
-
-; BASIC in this ROM starts here. It looks for the other ROMs itself (search_roms_lp) and never returns.
-                ld      ix,init         ; page 1 still holds the RAM
-                jp      $0159           ; CALBAS brings BASIC there
-
-;------------------------
-; Initialize RAM
-
-init_ram:
-
 ; Initialize workarea
                 xor     a
                 ld      hl,$F380
@@ -1383,8 +1326,64 @@ init_ram_keys:
 
                 ld      hl,(4)          ; the font; its slot, CGPNT, is 0 from the fill
                 ld      (CGPNT+1),hl
+        IF MODEL_MSX = MODEL_MSXTR
+                call    cpu_init        ; (does check_expanded first)
+        ELSE
+                call    check_expanded
+        ENDIF
+        IF VDP != TMS99X8
+                call    chksubpos
+        ENDIF
 
-                ret
+        IF VDP = TMS99X8
+                in      a,(VDP_STAT)    ; reset latch
+                call    init32
+        ELSE
+                call    init_vdp
+        ENDIF
+
+                ei
+
+                call    initio
+        IF LOCALE_KBD = LOCAL_KBD_JP
+                ld      a,$0E           ; the sound chip's bit 6: the order of the kana keys
+                di
+                call    rdpsg
+                ei
+                and     $40
+                ld      (KANAMD),a
+        ENDIF
+                call    inifnk
+        IF VDP != TMS99X8
+                ld      a,LOCALE_CHSET  ; for the clock's defaults
+                ld      ix,SUB_START    ; the clock's settings, the AV port, the size of the video memory
+                call    extrom
+        ENDIF
+
+                ; The logo ROM, when there is one: it starts with "C-BIOS Logo ROM". It shows the logo, waits, and leaves
+                ; the screen and the cells as they were.
+                ld      hl,$8000
+                ld      a,(EXPTBL)
+                call    search_roms_read ; DE = the two bytes
+                ld      hl,'-' * 256 + 'C'
+                rst     $20
+                jr      nz,logo_none
+                ld      ix,$8010
+                ld      iy,(EXPTBL -1)
+                call    calslt
+logo_none:
+                ei
+                call    kilbuf          ; keys typed during the logo are dropped
+                call    init32
+        IF VDP != TMS99X8
+                ld      ix,$0141 ; call INIPLT: its copy in video memory is where the screen mode has it
+                call    extrom
+        ENDIF
+
+; BASIC in this ROM starts here. It looks for the other ROMs itself (search_roms_lp) and never returns.
+                ld      ix,init         ; page 1 still holds the RAM
+                jp      $0159           ; CALBAS brings BASIC there
+
 
         IF VDP = TMS99X8
                 include "init_cells.asm"        ; just fits in front of $0F36

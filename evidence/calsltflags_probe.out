@@ -1,0 +1,7 @@
+# command: python3 evidence/calsltflags_probe.py --record
+Philips_VG_8020: CHGCAP F454  KILBUF F454  own-slot F410
+National_CF-3300: CHGCAP F454  KILBUF F454  own-slot F410
+Philips_NMS_8250: CHGCAP F454  KILBUF F454  own-slot F410
+Panasonic_FS-A1: CHGCAP F454  KILBUF F454  own-slot F410
+Sony_HB-F700P: CHGCAP F030  KILBUF F030  own-slot F410
+Panasonic_FS-A1WSX: CHGCAP F030  KILBUF F030  own-slot F410

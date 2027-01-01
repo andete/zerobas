@@ -70,143 +70,155 @@ gfx_bitmap_sub:
                 jp      exc_sub
     ENDIF
 
-; CLOSE [[#]n [,[#]n ...]]
-ex_close:
-                jr      z,cls_all
-cls_next:
-                dec     hl
-                rst     $10
-                call    file_num
+; Evidence: evidence/uplus_probe.py@75c35e018.
+ev_f_neg:
+                inc     hl
+                call    ev_pw               ; DE = operand (`^` binds tighter
+                                            ; than unary minus: -2^2=-4 and
+                                            ; 2^-3^2=2^-(3^2) fall out)
                 push    hl
-                jr      z,cls_done          ; CLOSE #0 does nothing
-                call    fch_check_nz
-                call    fch_do_close_ch
-cls_done:
-                pop     hl
-                call    skip_comma
-                jr      z,cls_next
-                ret
-cls_all:                                    ; every file closed, HL kept
-                push    hl
-                call    fch_close_any
-                pop     hl
-                ret
-
-; RUN name, LOAD name [,R] and MERGE name.
-ex_run_file:                                ; HL = the name
-                or      1
-                push    af
-                call    lod_name
-                dec     e                   ; $FF: run it
-                jr      lod_opt
-ex_merge:
-                xor     a                   ; Z = MERGE, NZ = LOAD and RUN
-ex_load:
-                or      a
-                push    af                  ; a disk ROM's loader looks at this word
-                call    lod_name
-lod_opt:
-                call    skip_comma
-                jr      z,lod_run
-                call    stmt_must_end
-                ld      a,1                 ; NLONLY's: file 0 stays open while it is read
-                jr      lod_open
-lod_run:
-                pop     af
-                push    af
-                jp      z,err_syntax        ; MERGE has no `,R`
-                ld      a,'R'
-                call    opt_letter
-                ld      e,$FF
-                ld      a,$81               ; and with ,R the other files too
-lod_open:
-                ld      (NLONLY),a
-                push    de
-                ld      e,1
-                call    file_open0
-                pop     de
-                ld      a,e
-                ld      (FILNAM),a          ; the mark the end of the file looks at
-                ld      hl,(PTRFIL)
-                ld      de,7
-                add     hl,de
-                bit     7,(hl)
-                jr      z,lod_lines
-                pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
-                jr      z,lod_badmode
-                push    af
-                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
-                jr      lod_lines
-lod_badmode:
-                xor     a
-                call    fch_do_close_ch
-                jp      gp_bfm              ; Bad file mode
-lod_lines:
-                pop     af
-                call    nz,new_prog
-                ld      e,0
-                call    fch_use
-                call    curlin_direct
-repl_file:
-                jp      repl_quiet          ; the prompt reads the lines
-
-; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
-; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
-; no limit, whatever the width. Clobbers A, B, C.
-; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
-print_comma_zone:
-                call    sink_col            ; A = the sink's column, B = its limit
-                jr      nc,pcz_mod          ; a file
-                cp      b
-                jp      nc,print_crlf
-pcz_mod:
-                sub     14
-                jr      nc,pcz_mod
-                neg                         ; spaces to the next zone (1..14)
-                ld      b,a
-pcz_pad:
-                ld      a,' '
-                rst     $18                 ; screen, printer or file; preserves BC
-                djnz    pcz_pad
-                ret
-
-; --- str_room: A = a length -> DE = that many bytes of string space (for length 0 the lowest one in use).
-; Keeps A; clobbers BC, HL, IX. Out of string space is raised.
-str_room:
-                ld      c,a
-                call    srm_try
-                jr      nc,srm_ok
-                push    bc
-                call    str_gc
-                pop     bc
-                call    srm_try
-                ld      a,ERRNO_STROOM
-                jp      c,raise_now
-srm_ok:
-                ld      a,c
-                ret
-srm_try:                                    ; C = the length -> DE; CF: no room
-                ld      hl,(FRETOP)
-                ld      b,0
-                or      a
-                sbc     hl,bc
-                ld      de,(STKTOP)
-                rst     $20
-                ret     c
-                ld      (FRETOP),hl
+                ld      bc,fn_back
+                push    bc                  ; HL comes back there
+                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
+                                            ; the int16 operand $8000, which is its
+                                            ; own negation: 0-(-32768) = +32768 is
+                                            ; out of range
+                push    af                  ; carry P/V across the FACTYP read --
+                                            ; `cp 2` overwrites it with parity
                 ex      de,hl
-                inc     de                  ; (no string ends at $FFFF: CF stays clear)
+                rst     $28
+                jp      z,err_type
+                jp      p,evfn_flt
+                pop     af
+                ret     po                  ; int, no overflow -> DE is the answer
+                jp      sng_32768           ; int $8000: the true value is +32768,
+                                            ; which fits no int16: a single
+                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
+
+; A field takes the next value. [the format][state][cursor][2 words]
+pu_field:
+                pop     af
+                pop     af
+                pop     hl
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
+                jr      z,pu_last
+                pop     af
+                ld      a,c
+                ld      c,d
+                ld      d,e
+                ld      e,a
+                push    bc                      ; [the format][what is left, num_fmt's format]
+                push    de
+                call    eval_any                ; (an integer is in DE)
+                pop     bc                      ; the columns and the places
+                ex      (sp),hl
+                push    hl                      ; [the format][cursor][what is left, num_fmt's format]
+                ld      a,l
+                or      a
+                jr      z,pu_strval             ; a string field: any width
+                ld      a,b
+                add     a,c
+                cp      25
+                jp      nc,err_illegal          ; the value is worked out by now. Evidence: probes/basic/answers/usingwide.out
+                ld      a,l                     ; num_fmt's format
+                call    num_fmt
+                call    print_string
+                jr      pu_sep
+pu_strval:
+                call    str_only
+                ld      e,b
+                ld      hl,(STRPTR)
+                ld      b,(hl)
+                call    pu_deref_body
+                ld      a,e
+                or      a
+                jr      nz,pu_strlp
+                ld      e,b
+                or      b
+                jr      z,pu_strend
+pu_strlp:                                       ; E columns, B characters
+                ld      a,b
+                or      a
+                ld      a,' '
+                jr      z,pu_strput
+                ld      a,(hl)
+                inc     hl
+                dec     b
+pu_strput:
+                rst     $18
+                cp      13
+                call    z,cr_col
+                dec     e
+                jr      nz,pu_strlp
+pu_strend:
+                call    str_release_top
+pu_sep:
+                pop     bc
+                pop     hl
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
+                ld      c,1
+                jr      z,pu_state
+                inc     c
+                cp      ';'
+                jr      z,pu_sepok
+                cp      ','
+                jp      nz,err_syntax
+pu_sepok:
+                inc     hl
+pu_state:
+                ld      a,c
+                push    af
+                push    hl                      ; [the format][state][cursor]
+                ld      a,b
+                or      a
+                jp      nz,pu_resume
+pu_end:                                         ; the format's end
+                pop     hl
+                pop     af
+                call    err_ill_0
+                push    af
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
+                jp      nz,pu_again
+pu_last:                                        ; no value left: [the format][state]
+                pop     af
+                or      a
+                jp      z,req_operand           ; there was none at all
+                dec     a
+                call    z,print_crlf
+                ex      (sp),hl
+                call    str_drop                ; the format's temporary goes
+                pop     hl
+                jp      exp_done
+
+; Z: the statement ends at HL.
+
+pu_next:
+                inc     hl
+                dec     b
+; A = the character at HL, 0 when the format is at its end (B = 0).
+pu_char:
+                ld      a,b
+                or      a
+                ret     z
+                ld      a,(hl)
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    1
-                include "basic/screenmsx1.asm"
-MCL_PART        defl    43
+CIRCLE_PART     defl    11
+                include "basic/circle.asm"
+CIRCLE_PART     defl    4
+                include "basic/circle.asm"
+MCL_PART        defl    44
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    2
-                include "basic/circle.asm"
+MCL_PART        defl    20
+                include "basic/mcl.asm"
+MCL_PART        defl    26
+                include "basic/mcl.asm"
     ENDIF
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
 ex_line_gfx:
@@ -241,32 +253,37 @@ paint_border:
 ; err_illegal is an alias of interp.asm's err_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
-; --- auto_num: the number of the next line, for AUTO --------------------------
-; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
-; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
-; `*`. Clobbers all.
-auto_num:
-                ld      de,(AUTLIN)
-                push    de
-                call    list_num
-                pop     bc
-                call    find_line_bc        ; CF set = that line exists
-                ld      a,' '
-                jr      nc,an_mark
-                ld      a,'*'
-an_mark:
-                ld      (AUTFLG),a
-                rst     $18
-                ret
+; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
+; a constant may hold a 0. relink_from: only from the line at HL on.
+relink:
+                ld      hl,(TXTTAB)
+                call    relink_from
+                jp      vars_reset
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    5
-                include "basic/screenmsx1.asm"
-    ELSE
-MCL_PART        defl    19
-                include "basic/mcl.asm"
-    ENDIF
+; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
+; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
+; vector; the DEF<type> verbs have their own tokens ($AB..$AE) and dispatch to
+; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
+; continues the line.
+ex_def:
+                cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
+                jp      z,ex_deffn
+                rst     $08                 ; DEF USR -> machine-code vector
+                db      USR_TOKEN
+                call    usr_index           ; A = vector index 0..9 (HL advanced)
+                push    af
+                dec     hl
+                rst     $10
+                rst     $08
+                db      EQ_TOKEN
+                call    eval_addr           ; POKE's address reader: Overflow outside
+                                            ; -32768..65535, raised before the store
+                pop     af                  ; A = index
+                push    hl                  ; guard cursor across the store
+                call    usr_setslot         ; USRTAB[index] = DE
+                pop     hl
+                ret                         ; continue the line
+
 ; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
                 ; Evidence: docs/archive/spec-basic-graphics-g5.md §8.

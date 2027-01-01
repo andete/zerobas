@@ -34,45 +34,42 @@ stmt_must_end:                              ; HL is where the last value ended: 
                 rst     $10
                 ret     z
                 jp      err_syntax
-; lh_jphl -- the loaded code of a BLOAD ,R (basic/tapefile.asm), with the registers it gets on every generation.
-; Evidence: evidence/tapestart_probe.out.
-lh_jphl:
-                ld      bc,0
-                ld      de,7
-                ld      a,b
-                add     a,b                 ; F = $40
-                jp      (hl)
-; --- newstt ($4601): the next statement, for code outside BASIC -------------------
-; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement (its ':' or the line's end), `jp $4601`
-; (measured on the VG-8020). The address and contract are the MSX2 Technical Handbook's (ch.2); the code is our own.
-; Such code may have loaded a program first (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253). Then the statement
-; runs, and what follows it in memory, a typed line's too.
-; Evidence: evidence/AE_fbsavstk_vg.out.
-newstt_go:
-                push    hl
-                ld      hl,(ARYTAB)
-                ld      de,(VARTAB)
-                rst     $20
-                call    c,relink            ; one that left that out: the variables still begin inside its text
-                pop     hl
-                jp      exec_stmt
+lg_eqv:         xor     e
+                cpl                         ; EQV = NOT (a XOR b)
+                ret
 
-; --- print_in_line: " in <HL>", or nothing if HL is $FFFF, a typed line; the prompt opens the new line ---
-; in: HL = CURLIN (a break) or ERRLIN (an error). Clobbers A, BC, DE, HL.
-print_in_line:
-                ld      a,h
-                and     l
-                inc     a
-                ret     z
-pil_say:
-                push    hl
-                ld      hl,in_msg
-                call    print_string        ; " in "
-                pop     hl
-                jp      ln_div_entry
-print_in_hl:                                ; " in <HL>" + CRLF: RENUM's report
-                call    pil_say
-                jp      print_crlf
+; --- for_push: the value in hand onto the stack in the loop's type, 2 or 8 bytes. Out: A = its sign in bit 7, Z = it is 0,
+; HL = the text behind it. Clobbers BC, DE.
+for_push:
+                call    for_type
+                cp      2
+                jr      z,fpu_int
+                call    vsf_float_coerce    ; a single variable's loop: the limit and the step are rounded to a single too
+                call    dac_dbl
+                pop     bc
+                ld      hl,DAC+7
+                ld      a,4
+fpu_lp:
+                ld      d,(hl)
+                dec     hl
+                ld      e,(hl)
+                dec     hl
+                push    de
+                dec     a
+                jr      nz,fpu_lp
+                or      e                   ; the lead byte: 0, or the sign in bit 7
+                jr      fpu_end
+fpu_int:
+                call    fac_to_int_strict
+                pop     bc
+                push    de
+                ld      a,d
+                or      e
+                ld      a,d
+fpu_end:
+                push    bc
+                ld      hl,(TEMP2)
+                ret
 
 ; --- DELETE: the last line has to be there, and not in front of the first one: else ERR 5.
 ex_delete:

@@ -23,6 +23,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Only the lowest 14 bits of the address count, and behind `$3FFF` it goes on at 0. A length of 0 fills everything.
 
+On an MSX1 it takes 65 clock cycles for each byte: 38 ms for 2 KB. On an MSX2 and later it takes about 17 ms ([measured](../../evidence/screentime_probe.out)).
+
 ## Differences from the reference
 
 None: every rule holds on zerobas.

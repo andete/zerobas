@@ -25,6 +25,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 In SCREEN 2 and 3 the border colour `BDRCLR` goes to VDP register 7 again as well ([measured](../../probes/basic/answers/clsborder.bas)).
 
+In SCREEN 2 it takes 232 ms on an MSX1, and 107 ms on an MSX2 and later ([measured](../../evidence/screentime_probe.out)).
+
 In the text modes it clears the table that the screen mode was set up with: changing `TXTNAM` or `T32NAM` afterwards has no effect.
 
 ## Differences from the reference

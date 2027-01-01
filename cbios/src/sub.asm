@@ -2888,6 +2888,12 @@ clrspr:
                 ld      bc,256 * 8      ; where the two overlap
                 xor     a
                 call    bigfil
+                ld      bc,1700         ; 14 ms: the MSX2 machines take 32 ms in
+clrspr_pace:                            ; all. Psycho Pig U.X.B. counts on the
+                dec     bc              ; frame's interrupt before it is back.
+                ld      a,b
+                or      c
+                jr      nz,clrspr_pace
 clrspr_tables:                          ; the attributes, then the colours
                 ld      a,(FORCLR)
                 ld      e,a

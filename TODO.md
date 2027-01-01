@@ -37,7 +37,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-NAMECAPS — European disk ROMs make capitals of accented letters in file names; ours keeps them** -> [D-NAMECAPS](todo/open/D-NAMECAPS.md) <!-- item:open/D-NAMECAPS -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
-- [ ] **D-INITMOMENT — MSX2: cartridges start 7 ms after the timer interrupt, on the NMS 8250 19.5 ms** -> [D-INITMOMENT](todo/open/D-INITMOMENT.md) <!-- item:open/D-INITMOMENT -->
+- [ ] **D-SCREENTIME — INITXT, INIT32 and the key scan take less time than on the originals** -> [D-SCREENTIME](todo/open/D-SCREENTIME.md) <!-- item:open/D-SCREENTIME -->
 
 ### TIER 6 (40)
 
@@ -111,8 +111,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (587)
+## Done (588)
 
+- [x] **D-INITMOMENT — MSX2: cartridges start 7 ms after the timer interrupt, on the NMS 8250 19.5 ms** -> [D-INITMOMENT](todo/done/D-INITMOMENT.md) <!-- item:done/D-INITMOMENT -->
 - [x] **D-LSETLIT — With a maker's disk ROM, `LSET X$="q"` hangs when X$ is a text from the program itself** -> [D-LSETLIT](todo/done/D-LSETLIT.md) <!-- item:done/D-LSETLIT -->
 - [x] **D-FILIDXMAX — With a maker's disk ROM, `FIELD` with a file number above MAXFILES gives a random error inste...** -> [D-FILIDXMAX](todo/done/D-FILIDXMAX.md) <!-- item:done/D-FILIDXMAX -->
 - [x] **D-FILEFLAG — With a maker's disk ROM, `RUN"X"` after MAXFILES or CLOSE can load a text program as tokens** -> [D-FILEFLAG](todo/done/D-FILEFLAG.md) <!-- item:done/D-FILEFLAG -->

@@ -1,0 +1,14 @@
+# command: python3 evidence/initmoment_probe.py --record
+Philips_VG_8020: INIT at row 121, 149
+National_CF-3300: INIT at row 82, 109
+Philips_NMS_8250: INIT at row 263, 263
+Philips_NMS_8220: INIT at row 263, 263
+Sony_HB-F700P: INIT at row 263, 263
+Panasonic_FS-A1: INIT at row 236, 236
+Canon_V-25: INIT at row 236, 236
+Sony_HB-F1XD: INIT at row 236, 236
+National_FS-5500F2: INIT at row 21, 236
+Panasonic_FS-A1FX: INIT at row 236, 236
+Panasonic_FS-A1WSX: INIT at row 69, 236
+Panasonic_FS-A1ST: INIT at row 74, 236
+Panasonic_FS-A1GT: INIT at row 74, 236

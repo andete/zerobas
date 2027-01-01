@@ -3550,6 +3550,9 @@ startbeep-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 evidence/modeframe_probe.py --check
 	python3 evidence/oddcall_probe.py --check
 	python3 evidence/bootcall_probe.py --check
+	python3 evidence/initmoment_probe.py --check
+	python3 evidence/screentime_probe.py --check
+	python3 evidence/calsltflags_probe.py --check
 
 # --- beeplength-acceptance: BEEP's four sounds last as long as on the FS-A1GT, with the Z80 and with the R800 --
 .PHONY: beeplength-acceptance

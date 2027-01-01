@@ -543,7 +543,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 5 | 🤖 | 21 bytes of memory with a key held at the start. | T-28023C |
 | — | TIER 5 | 🤖 | no program is known to depend on them; a program that reads a register the call may change would. | T-B6A827 |
 | — | TIER 5 | ⛔ | our recording already sounds right; this decides whether it also matches the machine. | T-69F350 |
-| — | TIER 5 | 🤖 | no program is known to need it; the moment was chosen because most games ran with it. | T-5B2ECD |
+| — | TIER 5 | 🤖 | one cartridge is known to need it, with a margin of 0.2 ms. | T-F01BB3 |
 | `CALL` | TIER 6 | 🤖 | `CALL SYSTEM` after the system file is deleted | T-0C361A |
 | `CLEAR`, `STRING$` | TIER 6 | 🤖 | `CLEAR 100,&HCFFF:A$=STRING$(101,"x")` works on the CF-3300 and the VG-8020, and is "Out of string space" on ours, and on the MSX2 and later. | T-B8884E |
 | `COLOR`, `FRE`, `VPOKE` | TIER 6 | 🤖 | nobody writes this (filed 2026-12-26). | T-48A222 |

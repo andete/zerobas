@@ -24,6 +24,9 @@ A slot ID has the primary slot in bits 0-1. For an expanded slot, bits 2-3 hold 
 The routine starts with interrupts off and with only its own page switched. In an expanded slot it has 14 bytes less stack than the caller had,
 otherwise 6, the return address of the `CALL` included.
 
+It uses the alternate registers. When the slot is not expanded, `AF'` holds the slot register in A, and in F the flags of "primary slot AND 3"
+([measured](../../evidence/calsltflags_probe.out)).
+
 ## Differences from the reference
 
 In a routine in an expanded slot, IY has another value: `$0314` on the National CF-3300, the caller's own on zerobas (rule R-CS-IY, D-CALSLTIY).

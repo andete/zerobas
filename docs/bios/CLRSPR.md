@@ -16,6 +16,9 @@ SPDX-License-Identifier: BSD-2-Clause
 Each sprite gets row 209, which is below the screen, its own shape number and the text colour. The column is not changed. With 16 x 16 sprites the shape numbers go up
 in steps of 4.
 
+It takes 44 ms on an MSX1 and 33 ms on an MSX2 and later ([measured](../../evidence/screentime_probe.out)), so there is always an interrupt before it is back.
+Some programs count on that.
+
 ## Differences from the reference
 
 None: every rule holds on zerobas.
@@ -52,7 +55,7 @@ Machine differences, not the call's: the V9938 holds other register bits than th
   three windows (the read-back compares sums there).
 - A write that leaves VRAM block 1 ($0400-$07FF) all zero: the probe's fill sums to $0000
   there, as a cleared block would, so the block sums cannot show it.
-- The alternate registers and SP; the time it takes.
+- The alternate registers and SP.
 - The CF-3300 (the second reference).
 
 ## Related pages
