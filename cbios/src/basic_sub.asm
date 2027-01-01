@@ -107,19 +107,23 @@ bas_error:
                 jr      bas_main
 
 ; "(number)": DE = the number, HL behind it, A and F as CHRGTR's. bas_index_word: HL is on the word in front of it.
+; The number has to be good before the ")" is looked for, so most check it between bas_index_open and bas_index_close.
 bas_index_word:
                 call    bas_next
-bas_index:
-                cp      '('
-                jr      nz,bas_syntax
-                call    bas_next
-                call    bas_integer
+                call    bas_index_open
+bas_index_close:                                ; DE is kept
+                ld      a,(hl)
                 cp      ')'
                 jr      nz,bas_syntax
                 push    de
                 call    bas_next
                 pop     de
                 ret
+bas_index_open:
+                cp      '('
+                jr      nz,bas_syntax
+                call    bas_next
+                jr      bas_integer
 
 ; "=" at HL, and something behind it: HL there
 bas_equals:
@@ -361,10 +365,12 @@ bas_color_sprites_next:
 
 ; "(plane)" at HL: E = 0-31, HL behind it
 bas_plane_index:
-                call    bas_index
+                call    bas_index_open
                 ld      a,d
                 or      a
                 jr      nz,bas_plane_illegal
+                call    bas_plane_check
+                jp      bas_index_close
 bas_plane_check:
                 ld      a,e
                 cp      32
@@ -818,10 +824,14 @@ bas_width_clear:                                ; prints a CLS, which sets POS(0
 ; $0161 VDP
 ; VDP(number)=byte: 0-7 are the registers R#0-R#7, 9 and up R#8 and up. There is no 8, that is the status when read.
 bas_vdp:
-                call    bas_index
+                call    bas_index_open
                 ld      a,d
                 or      a
                 jp      nz,bas_illegal
+                ld      a,e
+                cp      48
+                jr      nc,bas_vdp_illegal
+                call    bas_index_close                 ; the numbers below 48 that are no register are refused behind it
                 ld      a,e
                 cp      8
                 jr      c,bas_vdp_register
@@ -836,8 +846,6 @@ bas_vdp:
         ENDIF
                 cp      32                      ; R#32-R#46: the VDP's commands
                 jr      c,bas_vdp_illegal
-                cp      47
-                jr      nc,bas_vdp_illegal
 bas_vdp_register:
                 push    af                      ; [the register]
                 call    bas_equals
@@ -900,7 +908,7 @@ bas_value_byte:                                 ; the function's value is the by
 ; BASE(number)=address: the table of addresses of SCREEN 0-3, five a mode: names, colours, patterns, sprite attributes,
 ; sprite patterns. The address has to be one the table can be at. If the mode is on the screen, it uses it at once.
 bas_base:
-                call    bas_index
+                call    bas_index_open
                 ld      a,d
                 or      a
                 jr      nz,bas_base_illegal
@@ -908,6 +916,7 @@ bas_base:
                 cp      4*5
                 jr      nc,bas_base_illegal
                 push    de                      ; [the number]
+                call    bas_index_close
                 call    bas_equals
                 call    bas_integer
                 pop     bc
@@ -972,15 +981,22 @@ bas_base_steps_sc2:
 ; $016D BASEF
 ; BASE(number): of SCREEN 0-3 from the table, SCREEN 4 has SCREEN 2's; of SCREEN 5 and up they are fixed.
 bas_basef:
-                call    bas_index_word
-                push    hl
+                call    bas_next
+                call    bas_index_open
                 ld      a,d
                 or      a
                 jr      nz,bas_base_illegal
                 ld      a,e
         IF VDP = V9958
                 cp      13*5                    ; SCREEN 10-12 have SCREEN 8's
+        ELSE
+                cp      9*5
+        ENDIF
                 jr      nc,bas_base_illegal
+                call    bas_index_close
+                push    hl
+                ld      a,e
+        IF VDP = V9958
                 cp      10*5
                 jr      c,bas_basef_mode
 bas_basef_sc8:

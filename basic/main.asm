@@ -166,28 +166,6 @@ ms_todbl:
     ENDIF
 ; Measurement label: low-region free = $4000 - __MEAS_LOW_END. Emits no bytes.
 __MEAS_LOW_END:
-ev_f_paren:
-                rst     $08
-                db      '('
-ev_f_inner:                                 ; behind the `(`
-                call    ev_logic            ; DE = inner value (full expression)
-                rst     $08                 ; the `)` must follow
-                db      ')'
-                ret
-
-; --- str_copy: HL = a string, DE = where -> its bytes copied, DE behind them.
-; str_copy_n: only its first C bytes, C not 0.
-str_copy:
-                ld      a,(hl)
-                or      a
-                ret     z
-                ld      c,a
-str_copy_n:
-                ld      b,0
-                call    pu_deref_body
-                ldir
-                ret
-
 ; --- str_gc: FRETOP as high as it can be. Clobbers everything but IY. Runs with interrupts on, in page 0.
 ; BC = the lowest string that has been moved, where it was; DE = the highest one found below that, IX = its descriptor's end.
 str_gc:
@@ -279,59 +257,38 @@ sgc_move:
                 pop     hl
                 jp      sgc_next
 
-; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
-; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
-; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
-str_temp_alloc:
-                call    str_room
-str_push:
-                ld      hl,(TEMPPT)
-                ld      bc,-(TEMPBASE-2)
-                add     hl,bc
-                ld      hl,(TEMPPT)
-                jp      c,err_formula
-                push    hl
-                call    sst_put
-                ld      (TEMPPT),hl
-                pop     hl
-                ld      (STRPTR),hl
-                ret
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    14
+MCL_PART        defl    9
                 include "basic/mcl.asm"
-MCL_PART        defl    44
-                include "basic/mcl.asm"
-MCL_PART        defl    5
-                include "basic/mcl.asm"
-    ELSE
-CIRCLE_PART     defl    3
+CIRCLE_PART     defl    4
                 include "basic/circle.asm"
+    ELSE
+MCL_PART        defl    8
+                include "basic/mcl.asm"
+MCL_PART        defl    50
+                include "basic/mcl.asm"
+MCL_PART        defl    41
+                include "basic/mcl.asm"
+MCL_PART        defl    36
+                include "basic/mcl.asm"
     ENDIF
                 ds      $4000 - $, $00
 
 ; This ROM has no cartridge header, and the byte at $4000 must not be $41 ("A"): a cartridge that looks for its own slot
 ; takes the first one with an "A" there. Puzzle Panic does. tools/check_reloc.py checks the byte.
-; --- brom_run: RUN a cartridge's program, whose H.RUNC has been called (boot_lay) -------------
-; Returns at once without one; its end is the prompt.
-brom_run:
-                call    brom_find
-                ret     z
-                call    run_reset
-                ld      hl,(DATPTR)         ; the end byte before the program
-                jp      go_stmt
-
-; isc_slow -- ISCNTC and CKCNTC, and the run loop between two statements, with INTFLG not 0 (iscntc, basic/biosfnk.asm, is the
-; front). 3 is CTRL-STOP: the break below. Anything else is STOP: the pause, which another STOP ends, and then A = 4 and INTFLG 0, or
-; CTRL-STOP, and then the break. BC, DE, HL kept; interrupts on.
-; Evidence: evidence/stopinput_a.out, evidence/brkcont_probe.out.
-isc_slow:
-                cp      3
-                call    nz,stop_pause       ; A = 4 (resumed, INTFLG 0) or 3 (CTRL-STOP)
-                cp      3
-                ret     nz
-                jp      rp_break
+; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
+exc_tape:
+                ld      a,b
+                cp      8
+                jp      z,cas_get           ; the next byte
+                cp      6
+                jp      z,cas_wbyte_c
+                cp      14
+                jp      z,ext_eof2
+                cp      2
+                jp      z,ext_close
+                jp      err_illegal         ; LOC, LOF, FPOS
 
 
 ; Interpreter front-end: defines `init`,
@@ -561,52 +518,159 @@ __MEAS_PAGE1_END:
 
 ; --- pad to the $8000 page ceiling -----------------------------------------
 ; The rest of page 1 is $00.
-; --- brom_set: map the cartridge into page 2, and point at its program -------------
-; Returns at once without one.
-brom_set:
-                call    brom_find
-                ret     z
-                ld      h,$80
-                call    ENASLT              ; page 2 := the cartridge, for good
-                ei
-                ld      hl,($8008)          ; its TEXT word
-                inc     hl
-                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
-                ld      a,h
-                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
-                ld      hl,$C000            ; as on the references (measured)
-                ld      (VARTAB),hl
+; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
+; exception for channel 0.
+fch_check:
+                ld      a,e
+                or      a
+                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
+                                            ; merely not open
+; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
+; of channel 0 themselves. Falls in from fch_check above.
+fch_check_nz:
+                ld      b,a
+                ld      a,(MAXF)
+                cp      b                   ; CF set iff ch > MAXF
+                jp      c,oo_fail_bfn       ; -> ERR 52
+                ld      a,b
                 ret
 
-; MAXFILES = n
-ex_maxfiles:
-                rst     $08
-                db      FILES_TOKEN
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_byte_arg
-                cp      FCH_CEIL+1
-                jp      nc,err_illegal
-                call    stmt_must_end
-                push    de
-                ld      (TEMP),hl           ; the stack goes
-                call    fch_clear
-                pop     de
-                ld      a,e
-                call    ms_maxf
-                call    clear_2
-                ld      hl,(TEMP)
-                jp      clr_restart
+; --- ev_f_point: POINT(x,y) function -> the pixel's colour ------------------
+; Reached from expr.asm's function dispatch (HL on the word). No SCREEN-mode precheck
+; (works in any mode). Off-screen -> -1. POINT is read-only: it resolves STEP
+; against the last point but does not move it. Returns DE = value with FACTYP int.
+ev_f_point:
+                inc     hl                  ; past the POINT token
+                push    af                  ; five words as the references hold: FRE(0) in a coordinate counts the stack
+                push    af
+                push    af
+                push    af
+                push    af
+                call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
+                pop     af
+                pop     af
+                pop     af
+                pop     af
+                pop     af
+                push    hl                  ; save the advanced cursor across the call
+                call    $010E               ; SCALXY: C-flag set iff it is on the screen. The BIOS's pixel calls
+                jr      nc,pt_offscreen     ; leave GXPOS / GYPOS and GRPAC alone, as both references do
+                call    $0111               ; MAPXYC
+                call    $011D               ; READC
+                ld      e,a
+                ld      d,0
+                jr      pt_return
+pt_offscreen:
+                ld      de,$FFFF            ; off-screen POINT -> -1 (signed int16)
+pt_return:
+                ld      a,2
+                ld      (FACTYP),a          ; result is an int16
+                pop     hl                  ; HL = advanced cursor
+                ret
 
-                include "basic/numwrite.asm"
+; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
+; and the place goes there. Out: Z iff a comma follows, HL on it.
+psp_merge:
+                call    RDVRM
+                and     c
+                or      b
+                call    WRTVRM
+                ex      de,hl
+                pop     bc
+                pop     hl
+                push    de
+                push    bc
+                ld      a,(hl)
+                cp      ','
+                ret
+
+; --- ex_on: ON <expr> GOTO/GOSUB <line>[,<line>...] -------------------------
+; Evaluates expr (1-based index N). Finds the Nth branch target in the
+; comma-separated $0E list and branches (GOTO) or calls (GOSUB) to it.
+; N=0 or N > count of targets falls through to the next statement.
+; Source: public MSX-BASIC language reference (ON...GOTO/GOSUB semantics).
+ex_on:
+                cp      ERROR_TOKEN         ; ON ERROR GOTO / GOTO 0
+                jp      z,ex_on_error       ; (not an <expr> ON...GOTO/GOSUB list)
+                call    ms_ongotp
+                jp      c,ex_on_expr
+                ld      a,b                 ; B = how many lines its list may have, C = where in TRPTBL the first goes
+                add     a,a
+                add     a,b
+                add     a,low (ZTRAP+1)
+                ld      b,c
+                ld      c,a
+; ON KEY / STRIG / STOP / SPRITE / INTERVAL GOSUB: each line goes into its event's entry of TRPTBL, and an empty place
+; in the list clears one.
+; Evidence: docs/spec-traps-t3-key.md, docs/spec-traps-t2-strig.md.
+                rst     $10
+                rst     $08
+                db      GOSUB_TOKEN
+one_lp:
+                dec     hl
+                rst     $10
+                push    bc
+                ld      de,0
+                call    is_lref
+                jr      nz,one_put
+                call    lref_bc
+                push    hl
+                call    goto_find
+                ex      de,hl
+                pop     hl
+one_put:
+                pop     bc
+                push    hl
+                ld      h,high ZTRAP
+                ld      l,c
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                inc     hl
+                ld      c,l
+                pop     hl
+                call    list_next
+                ret     nz
+                djnz    one_lp
+                jp      err_syntax          ; one line too many
+
+evh_done:
+                pop     bc                  ; the operand is done: back to who asked for it
+                jr      eva_value
+ev_f_attr:
+                call    attr_hook
+eva_value:
+                push    hl
+usr_ret:
+                call    usr_value
+                pop     hl                  ; the text
+                ret
+
+                include "basic/onerror.asm"
+; --- ev_f_con: the number CHRGTR ($4666) has read, for an evaluator that starts at $46E6; the text goes on at CONTXT.
+ev_f_con:
+                ld      hl,CONTYP
+                ld      a,(hl)
+                inc     hl
+                call    vlf_value
+                ld      hl,(CONTXT)
+                ret
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-SCREEN_PART     defl    1
-                include "basic/screenmsx1.asm"
-    ELSE
-MCL_PART        defl    22
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
+CIRCLE_PART     defl    2
+                include "basic/circle.asm"
+MCL_PART        defl    47
                 include "basic/mcl.asm"
-MCL_PART        defl    43
+    ELSE
+MCL_PART        defl    30
+                include "basic/mcl.asm"
+MCL_PART        defl    24
+                include "basic/mcl.asm"
+MCL_PART        defl    26
                 include "basic/mcl.asm"
     ENDIF
                 ds      $8000 - $, $00

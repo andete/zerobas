@@ -122,6 +122,9 @@ leaves that voice alone, so `PLAY "","","C"` plays on the third voice only.
 | nothing after `PLAY`, or a trailing comma (`PLAY "A",`) | 24 `Missing operand` |
 | an empty slot before a comma (`PLAY ,"E"`), or four strings | 2 `Syntax error` |
 
+The number of `PLAY(n)` is checked before the closing bracket is looked for, so `PLAY(4` without it is error 5 and
+not error 2 ([program](../../probes/basic/answers/bracket.bas)).
+
 ## Example
 
 ```

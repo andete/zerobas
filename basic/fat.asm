@@ -97,48 +97,27 @@ for_real:
                 ld      hl,(TEMP2)
                 jp      exec_stmt
 
-; --- str_room: A = a length -> DE = that many bytes of string space (for length 0 the lowest one in use).
-; Keeps A; clobbers BC, HL, IX. Out of string space is raised.
-str_room:
-                ld      c,a
-                call    srm_try
-                jr      nc,srm_ok
+; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
+ni_take:
+                push    hl
                 push    bc
-                call    str_gc
+                call    arl_getbyte
                 pop     bc
-                call    srm_try
-                ld      a,ERRNO_STROOM
-                jp      c,raise_now
-srm_ok:
-                ld      a,c
-                ret
-srm_try:                                    ; C = the length -> DE; CF: no room
-                ld      hl,(FRETOP)
-                ld      b,0
-                or      a
-                sbc     hl,bc
-                ld      de,(STKTOP)
-                rst     $20
-                ret     c
-                ld      (FRETOP),hl
-                ex      de,hl
-                inc     de                  ; (no string ends at $FFFF: CF stays clear)
-                ret
-
-; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.
-skipsp_test:
-                dec     hl
-                rst     $10
-                or      a
+                pop     hl
                 ret
 
 ; DRAW and PLAY's parts here
-    IF DEFINED MSX2_BASIC
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-MCL_PART        defl    10
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    41
                 include "basic/mcl.asm"
-MCL_PART        defl    42
+SCREEN_PART     defl    3
+                include "basic/screenmsx1.asm"
+    ELSE
+CIRCLE_PART     defl    7
+                include "basic/circle.asm"
+SCREEN_PART     defl    6
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    47
                 include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

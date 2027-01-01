@@ -9,7 +9,7 @@
     python3 probes/basic/answers.py --dos2 [--record] [NAME...]    the same with the MSX-DOS 2 kernel: its own answers are in answers/dos2, where it has others
 
 A program is probes/basic/answers/NAME.bas and prints with LPRINT. It is recorded only when all six originals print the same.
-NAME ending in .jp: what only the Japanese machines do, with the three Japanese originals and our three. Ending in .msx2: MSX2 and up; in .msx2p: MSX2+ and turbo R; in .tr: the turbo R alone."""
+NAME ending in .jp: what only the Japanese machines do, with the three Japanese originals and our three. Ending in .msx1: the two MSX1 originals; in .msx2: MSX2 and up; in .msx2p: MSX2+ and turbo R; in .tr: the turbo R alone."""
 import concurrent.futures
 import glob
 import os
@@ -41,7 +41,7 @@ def japan(name):
 
 
 def dos2(record, names):
-    names = names or [n for n in sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DIR, "*.bas"))) if n not in NOT_DOS2]
+    names = names or [n for n in sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DIR, "*.bas"))) if n not in NOT_DOS2 and not n.endswith(".msx1")]
     bad, one = 0, len(names) == 1
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         for name, got in zip(names, ex.map(lambda n: run(n, (DOS2_TR if japan(n) else DOS2)[not record:][:1], japan(n)), names)):
@@ -68,6 +68,8 @@ def dos2(record, names):
 def machines_for(name, record):
     if name.endswith(".jp"):
         return JAPAN[0] if record else JAPAN[1]
+    if name.endswith(".msx1"):
+        return basrun.REFS[:2] if record else OURS[:1]
     if name.endswith(".msx2"):
         return MSX2[0] if record else MSX2[1]
     if name.endswith(".msx2p"):

@@ -50,6 +50,9 @@ VDP(<register>) = <value>        -- as a statement
 | `A=VDP`, `LET VDP(0)=2`, `VDP(0,1)=2` | error 2, `Syntax error` |
 | `VDP(7)=` | error 24, `Missing operand` |
 
+The number is checked before the closing bracket is looked for, so `VDP(300` without it is error 5 and not
+error 2 ([program](../../probes/basic/answers/bracketa.msx1.bas)). On an MSX2 that holds for `VDP(n)=` only: reading `VDP(300` is error 2 there.
+
 ## Example
 
 ```

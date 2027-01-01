@@ -60,6 +60,9 @@ BASE(<n>) = <address>
 | `BASE(5)=` | error 24, `Missing operand` |
 | `A=BASE`, `LET BASE(0)=…` | error 2, `Syntax error` |
 
+The number is checked before the closing bracket is looked for, so `BASE(300` without it is error 5 and not
+error 2 ([program](../../probes/basic/answers/bracket.bas)).
+
 ## Example
 
 ```

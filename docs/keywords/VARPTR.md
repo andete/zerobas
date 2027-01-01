@@ -56,6 +56,9 @@ VARPTR(#<channel number>)
 | `VARPTR(#"A")` | error 13, `Type mismatch` |
 | `VARPTR(5)`, `VARPTR()`, `VARPTR(A,B)`, `VARPTR`, `VARPTR(#)` | error 2, `Syntax error` |
 
+The number of a file is checked before the closing bracket is looked for, so `VARPTR(#20` without it is error 52
+and not error 2 ([program](../../probes/basic/answers/bracket.bas)).
+
 ## Example
 
 ```

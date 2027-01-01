@@ -70,114 +70,61 @@ gfx_bitmap_sub:
                 jp      exc_sub
     ENDIF
 
-; lh_jphl -- the loaded code of a BLOAD ,R (basic/tapefile.asm), with the registers it gets on every generation.
-; Evidence: evidence/tapestart_probe.out.
-lh_jphl:
-                ld      bc,0
-                ld      de,7
-                ld      a,b
-                add     a,b                 ; F = $40
-                jp      (hl)
-; --- newstt ($4601): the next statement, for code outside BASIC -------------------
-; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement (its ':' or the line's end), `jp $4601`
-; (measured on the VG-8020). The address and contract are the MSX2 Technical Handbook's (ch.2); the code is our own.
-; Such code may have loaded a program first (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253). Then the statement
-; runs, and what follows it in memory, a typed line's too.
-; Evidence: evidence/AE_fbsavstk_vg.out.
-newstt_go:
+; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
+; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
+; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
+; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
+; Clobbers A, BC, DE, IX.
+zb_frmevl:
+                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
+                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
+                rst     $28
+                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
+zf_int:                                     ; DAC := the integer DE; keeps A and HL
                 push    hl
-                ld      hl,(ARYTAB)
-                ld      de,(VARTAB)
-                rst     $20
-                call    c,relink            ; one that left that out: the variables still begin inside its text
+                ld      hl,0
+                ld      (DAC),hl
                 pop     hl
-                jp      exec_stmt
-
-; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
-; and the place goes there. Out: Z iff a comma follows, HL on it.
-psp_merge:
-                call    RDVRM
-                and     c
-                or      b
-                call    WRTVRM
-                ex      de,hl
-                pop     bc
-                pop     hl
-                push    de
-                push    bc
-                ld      a,(hl)
-                cp      ','
+                ld      (DAC+2),de
                 ret
+
+; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
+; If a CONT resume point is live (recorded by cont_record at the last run stop,
+; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
+; go on at OLDTXT. Otherwise report "Can't CONTINUE".
+; Reached as a direct-mode statement from the REPL.
+; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
+; re-resumes the
+; same point, and after a run that has finished that point is the $0000 end
+; marker, so it resumes past the end, runs nothing and returns silently to Ok.
+ex_cont:
+                ld      hl,(OLDTXT)
+                ld      a,h
+                or      l
+                jr      z,ex_cont_no        ; nothing to continue
+                ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
+                ; line, as the VG-8020 does.
+                ld      de,(OLDLIN)
+                ld      (CURLIN),de
+                jp      go_stmt
+ex_cont_no:
+                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
+                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
 
                 include "basic/traps.asm"
-; --- cxt: CHRGTR for code outside BASIC, docs/bios/CHRGTR.md. A number in the text is read as a whole, as on the originals: CONSAV := the
-; token, CONTYP := the type, CONLO := the value, CONTXT := the text behind it, A = the token and HL = $46E6. The ROM holds two marks there:
-; CON_TOKEN gives CONSAV again, and CONX_TOKEN behind it goes on at CONTXT. BASIC's own RST $10 leaves HL on the token in the text.
-cxt:
-                rst     $10
-                push    af
-                cp      CON_TOKEN
-                jr      z,cxt_con
-                cp      CONX_TOKEN
-                jr      z,cxt_on
-                sub     OCT_TOKEN
-                cp      ' '-OCT_TOKEN
-                jr      c,cxt_num
-                pop     af
-                ret
-cxt_on:
-                pop     af
-                ld      hl,(CONTXT)
-                dec     hl
-                jr      cxt
-cxt_num:
-                push    de
-                push    bc
-                ld      a,(hl)
-                ld      (CONSAV),a
-                push    hl
-                inc     hl
-                call    tsk_low
-                ld      (CONTXT),hl
-                pop     de
-                or      a
-                sbc     hl,de
-                dec     hl                  ; the value's bytes: 0 for a digit, else 1, 2, 4 or 8
-                ld      b,h
-                ld      c,l
-                ex      de,hl
-                inc     hl
-                ld      a,(CONSAV)
-                sub     INT_DIGIT_BASE      ; a digit's value; the others write over it
-                ld      de,CONLO
-                ld      (de),a
-                ld      a,c
-                or      a
-                jr      z,cxt_int
-                ldir
-                cp      2
-                jr      nc,cxt_type
-cxt_int:
-                xor     a
-                ld      (CONLO+1),a
-                ld      a,2
-cxt_type:
-                ld      (CONTYP),a
-                pop     bc
-                pop     de
-                ld      hl,con_marks
-cxt_con:
-                pop     af
-                ld      a,(CONSAV)
-                or      a
-                ret
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
+CIRCLE_PART     defl    10
+                include "basic/circle.asm"
+MCL_PART        defl    14
+                include "basic/mcl.asm"
+MCL_PART        defl    43
+                include "basic/mcl.asm"
+    ELSE
 MCL_PART        defl    51
                 include "basic/mcl.asm"
-MCL_PART        defl    50
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    2
+                include "basic/circle.asm"
     ENDIF
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
 ex_line_gfx:
@@ -212,49 +159,32 @@ paint_border:
 ; err_illegal is an alias of interp.asm's err_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
-; ---------------------------------------------------------------------------------------
-; --- set_errflg: A = an ERR code -> call H.ERRO, then ERR := the code -------
-; The VG-8020 calls the published error hook H.ERRO ($FFB1) once on every error --
-; trapped or not, from ERROR or BASIC itself -- before ERR is stored, with E = the code,
-; and takes the code back from E (a hook doing `ld e,5` turns ERROR 7 into Illegal
-; function call). Every site that records an error calls this instead of storing
-; ERRFLG directly. The editor rejects that print a fixed message (line too large,
-; line-buffer overflow, CONT at the prompt) keep that message even if a hook rewrites E.
-; Out: A = the (possibly rewritten) code. Clobbers DE.
-; Evidence: evidence/catalias_design.md, evidence/herro_probe.py@75c35e018, evidence/strspace_run5.out.
-set_errflg:
-                ld      e,a
-                call    H_ERRO              ; RET unless something hooked it
-                ld      a,e
-                ; A Device I/O error (19) waits for Ctrl-STOP to be released: the tape BIOS
-                ; returns at the press with the key down, and the run loop polls the key's
-                ; level, so an ON ERROR handler entered with it down would break at its first
-                ; statement, where the VG-8020 runs it. Done here, which every raise
-                ; passes. F is preserved.
-                ; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/caswbrk_hold_tap.out.
-                push    af
-                cp      19
-                call    z,brk_release
-                pop     af
-                ld      (ERRFLG),a
-                ret
+; AND OR XOR EQV IMP MOD \, C = the id
+cl_red_int:
+                push    bc
+                call    fac_to_int_strict ; DE = the right operand; FACTYP := 2
+                pop     bc
+                ld      a,c
+                ld      b,0
+                ld      hl,cl_leaf-16
+                add     hl,bc
+                add     hl,bc
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the leaf
+                pop     hl                  ; HL = the left operand
+                cp      MOD_TOKEN-GT_TOKEN
+                jp      c,lg_apply
+                push    bc
+                ex      de,hl               ; DE = the dividend, HL = the divisor
+                ret                         ; to signed_mod or signed_div
 
-hook_jp:        jp      (hl)
-; arl_getbyte -- the next byte of the file in use, whose block it is, on
-; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
-arl_getbyte:
-                ld      hl,(PTRFIL)
-arl_file:                                   ; HL = the block
-; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
-; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
-                ld      a,8
-                call    blk_ext
-                jp      c,ext_call
-                bit     2,(hl)              ; a RANDOM file: 61, and only now, behind every check of the statement's text
-                jp      nz,gp_bfm           ; Evidence: probes/basic/answers/readmode.bas
-                call    din_inds
-                ei                          ; a hook is a CALLF
-                ret
+; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
+; a constant may hold a 0. relink_from: only from the line at HL on.
+relink:
+                ld      hl,(TXTTAB)
+                call    relink_from
+                jp      vars_reset
 
 ; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
@@ -268,25 +198,9 @@ gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_
     ELSE
                 ld      a,$F0               ; the 0..15 domain
     ENDIF
-; --- gfx_chk_dom: the shared "is this int16 inside its domain?" leaf ---------
-; (docs/spec-basic-paintbord.md.) in: DE = an already-eval'd +
-; get_int16_checked'd value; A = the high-nibble mask that names the domain --
-;
-;     A = $F0  ->  0..15    (a colour nibble)
-;     A = $00  ->  0..255   (a byte)
-;
-; out: A = E, the checked value. ERR 5 (Illegal function call) if outside.
-;
-; Every domain here is "the value fits in k low bits", so `mask AND e OR d` is zero
-; exactly when it does; `or d` folds in the >255/negative half, because such an
-; int16 has a non-zero high byte. One routine serves the colour rule (0..15) and
-; PAINT's border rule (0..15 in MULTICOLOUR, 0..255 in SCREEN 2), which differ only
-; in the mask.
-; It does not set flags for the caller: A is the value on return, so a caller that
-; wants to compare it must do so itself.
-gfx_chk_dom:
+; A = the bits that have to be 0 in the low byte. The high byte has to be 0 too: past 255, or below 0, is ERR 5.
                 and     e
-                or      d                   ; non-zero -> outside the domain
+                or      d
                 jp      nz,err_illegal
                 ld      a,e
                 ret
@@ -364,8 +278,9 @@ spr_assign:
                 rst     $10
                 ld      a,(SCRMOD)
                 call    err_ill_0           ; SPRITE$= in SCREEN 0 -> ERR 5
-                call    spr_index           ; DE = n; HL past ')'
-                                            ; (SPRITE$(0)=5 -> ERR 13)
+                call    spr_index           ; DE = n
+                rst     $08
+                db      ')'
                 push    de                  ; [n]
                 rst     $08
                 db      EQ_TOKEN
@@ -410,7 +325,9 @@ ev_f_sprite:
                 rst     $10                 ; past the SPRITE token
                 rst     $08
                 db      '$'
-                call    spr_index           ; DE = n; HL past ')'
+                call    spr_index           ; DE = n
+                rst     $08
+                db      ')'
                 push    hl                  ; [the text]
                 ld      a,e
                 call    CALPAT              ; HL = its place in VRAM, A = its size
@@ -516,13 +433,12 @@ psp_done:
                 pop     af
                 ret                         ; anything left on the line is a Syntax error there
 
-; --- spr_index: "(n)" -> DE = n, 0..255, else ERR 5; HL past ')' ------------
+; --- spr_index: "(n" -> A = E = n, D = 0; outside 0..255 is ERR 5; HL behind n --
+; For SPRITE$(n), VDP(n), BASE(n) and PLAY(n), which check n before they look for the `)`: `VDP(300` is ERR 5 and not ERR 2.
 spr_index:
-                call    g8_open_paren       ; DE = n, HL past ')' (same grammar as VDP(n)/BASE(n))
-                ld      a,d
-                or      a
-                ret     z
-                jp      err_illegal
+                rst     $08
+                db      '('
+                jp      eval_byte_arg
 
 ; =============================================================================
 ; G8 -- VDP(n) / BASE(n): the VDP-register and table-base pseudo-arrays.
@@ -552,10 +468,14 @@ ev_f_base:
 g8_fn:
                 push    af                  ; [the highest n]
                 rst     $10                 ; past the word
-                call    spr_index           ; DE = n, HL past ')'
+                call    spr_index           ; DE = n
                 pop     af
                 cp      e
                 jp      c,err_illegal
+                push    af
+                rst     $08
+                db      ')'
+                pop     af
                 push    hl                  ; [the text]
                 cp      19
                 ld      hl,RG0SAV           ; RG0SAV..+7 = register mirrors, +8 = STATFL (VDP(8))
@@ -575,22 +495,6 @@ g8_fn_byte:
                 pop     hl
                 jp      set_factyp2
     ENDIF
-
-
-; --- g8_open_paren: HL at "(<expr>)" -> DE = value, HL past the ')' --------
-; Shared by the function forms above, the assignment forms below and
-; spr_index (`SPRITE$(n)` and `VDP(n)` are the same grammar), so it is
-; assembled when either G7 or G8 is built.
-; close_paren = skip_spaces / cp ')' / jp nz,ERR 2 / inc hl; also called by pc_
-; (graphics) and exp_pos_arg (print). raise_error resets SP, so raising one frame
-; deeper is the same raise.
-g8_open_paren:
-                rst     $08
-                db      '('
-                call    eval_int16_checked      ; DE = n (ERR 13 on a string, ERR 6 > int16)
-                rst     $08
-                db      ')'
-                ret
 
 
 ; --- ex_vdp_assign / ex_base_assign: the STATEMENT forms -------------------
@@ -680,12 +584,13 @@ g8_number:
                 push    bc
                 call    spr_index
                 pop     bc
-                ld      a,e
                 cp      b
                 jp      nc,err_illegal
                 pop     bc
                 push    af                  ; [n]
                 push    bc
+                rst     $08
+                db      ')'
                 rst     $08                 ; `VDP(0)` alone / `VDP(0),1`: Syntax error
                 db      EQ_TOKEN
                 jp      req_operand         ; `VDP(0)=`: Missing operand

@@ -81,6 +81,9 @@ ON SPRITE GOSUB [<line number>]
 | `PUT SPRITE 0,(10,10),` (comma, nothing after) | error 24, `Missing operand` |
 | `ON SPRITE GOSUB 777` with no line 777 | error 8, `Undefined line number` |
 
+The number of `SPRITE$(n)` is checked before the closing bracket is looked for, so `SPRITE$(300` without it is
+error 5 and not error 2 ([program](../../probes/basic/answers/bracket.bas)).
+
 ## Example
 
 ```
