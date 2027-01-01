@@ -6,34 +6,95 @@
 ; stores ERR), brk_release (waits for Ctrl-STOP to be released), scr_mode (the
 ; MSX1's SCREEN and WIDTH).
 
-; MAXFILES = n
-ex_maxfiles:
-                rst     $08
-                db      FILES_TOKEN
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_byte_arg
-                cp      FCH_CEIL+1
-                jp      nc,err_illegal
+; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
+; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
+; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
+; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
+; Clobbers A, BC, DE, IX.
+zb_frmevl:
+                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
+                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
+                rst     $28
+                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
+zf_int:                                     ; DAC := the integer DE; keeps A and HL
+                push    hl
+                ld      hl,0
+                ld      (DAC),hl
+                pop     hl
+                ld      (DAC+2),de
+                ret
+
+; RUN name, LOAD name [,R] and MERGE name.
+ex_run_file:                                ; HL = the name
+                or      1
+                push    af
+                call    lod_name
+                dec     e                   ; $FF: run it
+                jr      lod_opt
+ex_merge:
+                xor     a                   ; Z = MERGE, NZ = LOAD and RUN
+ex_load:
+                or      a
+                push    af                  ; a disk ROM's loader looks at this word
+                call    lod_name
+lod_opt:
+                call    skip_comma
+                jr      z,lod_run
                 call    stmt_must_end
+                ld      a,1                 ; NLONLY's: file 0 stays open while it is read
+                jr      lod_open
+lod_run:
+                pop     af
+                push    af
+                jp      z,err_syntax        ; MERGE has no `,R`
+                ld      a,'R'
+                call    opt_letter
+                ld      e,$FF
+                ld      a,$81               ; and with ,R the other files too
+lod_open:
+                ld      (NLONLY),a
                 push    de
-                ld      (TEMP),hl           ; the stack goes
-                call    fch_clear
+                ld      e,1
+                call    file_open0
                 pop     de
                 ld      a,e
-                call    ms_maxf
-                call    clear_2
-                ld      hl,(TEMP)
-                jp      clr_restart
+                ld      (FILNAM),a          ; the mark the end of the file looks at
+                ld      hl,(PTRFIL)
+                ld      de,7
+                add     hl,de
+                bit     7,(hl)
+                jr      z,lod_lines
+                pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
+                jr      z,lod_badmode
+                push    af
+                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
+                jr      lod_lines
+lod_badmode:
+                xor     a
+                call    fch_do_close_ch
+                jp      gp_bfm              ; Bad file mode
+lod_lines:
+                pop     af
+                call    nz,new_prog
+                ld      e,0
+                call    fch_use
+                call    curlin_direct
+repl_file:
+                jp      repl_quiet          ; the prompt reads the lines
 
-                include "basic/traps.asm"
+ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
+                call    ms_get
+                ld      (PTRFIL),hl
+                ret
+
+                include "basic/onerror.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    18
+MCL_PART        defl    32
                 include "basic/mcl.asm"
     ELSE
-SCREEN_PART     defl    6
-                include "basic/screenmsx1.asm"
+MCL_PART        defl    8
+                include "basic/mcl.asm"
     ENDIF
 ; brk_release -- return once Ctrl-STOP is up, the whole hold consumed: BREAKX marks the
 ; press seen, and a key auto-repeat that latched INTFLG while the key was held is

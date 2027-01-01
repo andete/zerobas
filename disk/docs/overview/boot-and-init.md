@@ -46,8 +46,18 @@ The BIOS finds the disk ROM by its `AB` header and calls its INIT. What a disk R
 INIT is entered with the disk ROM's own slot in A (and C): $87, slot 3-1, on the CF-3300.
 
 The keys are looked at first, then a short beep sounds (the BIOS's `BEEP`), once per start however many disk ROMs there are. A key that is down as the beep begins counts, also when it is let go
-during it; one that is pressed during it does not. SHIFT keeps the disk ROM out, CTRL gives a single drive one letter, B: is then no second name for it
+during it; one that is pressed during it does not. CTRL gives a single drive one letter, B: is then no second name for it
 ([startbeep_probe.out](https://github.com/andete/zerobas/blob/c53acf455c6b/evidence/startbeep_probe.out)).
+
+SHIFT keeps the disk ROM out, and the ones after it too. DEVICE ($FD99) counts the disk ROMs during the start, and INIT goes by it:
+
+| DEVICE at INIT | what the disk ROM does |
+|---|---|
+| 0: it is the first | looks at SHIFT. Held: it writes $FF into DEVICE and does nothing else. Not held: it starts |
+| 1 to $7F | adds its drives to DRVTBL ($FB21) and counts DEVICE up. SHIFT makes no difference, the first disk ROM has decided |
+| $80 to $FF | nothing at all |
+
+Three machines of different makers do the same (`evidence/shiftstart_probe.out`).
 
 In INIT the disk ROM:
 1. lowers HIMEM ($FC4A) to its first value ($F195 on the CF-3300, through $F1BF) and rebuilds the layout under it;

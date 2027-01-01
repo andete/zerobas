@@ -100,47 +100,39 @@ dfv_next:
                 jr      dfv_close
 ; $54F7: where MS-BASIC turns the program's line addresses into numbers for a tokenised save; a disk ROM's SAVE calls it.
 ; Ours has done that before H.BINS.
-; --- relop_bit: A = token -> CF set & B = relation bit, else CF clear -------
-; '<' -> 1 (less), '=' -> 2 (equal), '>' -> 4 (greater). --- relop_id: A = the token - GT_TOKEN, one of the three.
-relop_bit:
-                sub     GT_TOKEN
-                cp      3
-                ret     nc
-relop_id:
-                ld      b,a
-                inc     b
-                ld      a,8
-rb_down:
-                rrca
-                djnz    rb_down
-                ld      b,a
-                scf
-                ret
-
-; --- cmp16_bits: signed compare HL(lhs) vs DE(rhs) -> A = 1/2/4 -------------
-; 1 = lhs<rhs, 2 = equal, 4 = lhs>rhs. Clobbers A, HL, flags (DE preserved).
-;
-; Lives in basic/float-arith.asm (page-0 low region), so the page-0 float core can reach it
-; while main-ROM page 1 is switched out; callers here resolve to it by label.
-
-; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
-; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
-; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
-; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
-; Clobbers A, BC, DE, IX.
-zb_frmevl:
-                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
-                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
-                rst     $28
-                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
-zf_int:                                     ; DAC := the integer DE; keeps A and HL
-                push    hl
-                ld      hl,0
-                ld      (DAC),hl
+; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
+; and the place goes there. Out: Z iff a comma follows, HL on it.
+psp_merge:
+                call    RDVRM
+                and     c
+                or      b
+                call    WRTVRM
+                ex      de,hl
+                pop     bc
                 pop     hl
-                ld      (DAC+2),de
+                push    de
+                push    bc
+                ld      a,(hl)
+                cp      ','
                 ret
 
+; --- BEEP: the BIOS's BEEP, which stops the music and resets the PSG and PLAY's settings (GICINI), as on the
+; references. On MSX2 it sounds what SET BEEP chose.
+; Evidence: evidence/soundreset_probe.out.
+ex_beep:
+                push    hl
+                call    BEEP
+                pop     hl
+                ret
+
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    16
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    19
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $54F7 - $, $00
                 ret
 dfv_close:
@@ -241,65 +233,72 @@ fn_formal:
                 jr      fn_arg_done
 
 ; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
-; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
-; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
-; expr.asm, right after var_name_key; ev_f reaches that only for a plain
-; letter, never a function token, so a '(' after a plain name is a subscript).
-; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
-; FACTYP and FAC or DE like var_load_fac's value-field read.
-; An error in a subscript or in the resolve raises and does not return here.
-ev_f_arr:
-                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
-                push    hl
-                ex      de,hl               ; HL = elem addr = the value field (DE dead)
-                ld      a,(FACTYP)
-                call    vlf_value           ; var_load_fac's value-field read:
-                pop     hl                  ; FACTYP, then DE = int16 or FAC
+; ---------------------------------------------------------------------------------------
+; --- set_errflg: A = an ERR code -> call H.ERRO, then ERR := the code -------
+; The VG-8020 calls the published error hook H.ERRO ($FFB1) once on every error --
+; trapped or not, from ERROR or BASIC itself -- before ERR is stored, with E = the code,
+; and takes the code back from E (a hook doing `ld e,5` turns ERROR 7 into Illegal
+; function call). Every site that records an error calls this instead of storing
+; ERRFLG directly. The editor rejects that print a fixed message (line too large,
+; line-buffer overflow, CONT at the prompt) keep that message even if a hook rewrites E.
+; Out: A = the (possibly rewritten) code. Clobbers DE.
+; Evidence: evidence/catalias_design.md, evidence/herro_probe.py@75c35e018, evidence/strspace_run5.out.
+set_errflg:
+                ld      e,a
+                call    H_ERRO              ; RET unless something hooked it
+                ld      a,e
+                ; A Device I/O error (19) waits for Ctrl-STOP to be released: the tape BIOS
+                ; returns at the press with the key down, and the run loop polls the key's
+                ; level, so an ON ERROR handler entered with it down would break at its first
+                ; statement, where the VG-8020 runs it. Done here, which every raise
+                ; passes. F is preserved.
+                ; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/caswbrk_hold_tap.out.
+                push    af
+                cp      19
+                call    z,brk_release
+                pop     af
+                ld      (ERRFLG),a
                 ret
 
-; =============================================================================
-; String arrays (docs/spec-basic-arrays-slice3-strings.md).
-; A string element is a 3-byte descriptor, stored like a string variable's. What is
-; here is the glue at the two dispatch sites, reached from page-1 call sites through a
-; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
-; ev_f_svar), both built on ary_op0_vt.
-; =============================================================================
+; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
+; Evidence: evidence/hooksweep.out.
+fn_chan:
+                add     a,a                 ; an extension finds twice the function's row, as on the references
+                call    H_SAVD
+                call    get_byte2
+                jp      fch_check           ; 5 / 59 / 52
 
-evabs_float:
-                ld      a,(FAC)
-                and     $7F
-                ld      (FAC),a
-                ret
-
-; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
-nr_skip:
-                inc     hl
-nr_char:
+; --- str_copy: HL = a string, DE = where -> its bytes copied, DE behind them.
+; str_copy_n: only its first C bytes, C not 0.
+str_copy:
                 ld      a,(hl)
-                call    nr_blank
-                jr      z,nr_skip
-                jp      upcase
-
-; --- ex_restore: RESTORE [<line>] --------------------------------------------
-; Set the DATA position to the program start, or to a given line. The optional
-; line arrives as the $0E line-number reference (branch_lineno tokenises it).
-ex_restore:
-                jr      z,ers_bare
-                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
-                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
-                call    z,lref_bc           ; BC = the line
-                push    hl                  ; keep the exec cursor
-                call    goto_find
-                jr      restore_done
-ers_bare:
-                push    hl
-                ld      hl,(TXTTAB)          ; HL = the program start
-restore_done:
-                dec     hl                  ; the zero in front of the line: READ searches from there
-                ld      (DATPTR),hl
-                pop     hl
+                or      a
+                ret     z
+                ld      c,a
+str_copy_n:
+                ld      b,0
+                call    pu_deref_body
+                ldir
                 ret
 
+; get_vram_arg: FAC -> DE = a VRAM address 0..16383, else abort (ERR 6 if >int16,
+; ERR 5 if in-int16 but outside 0..16383 -- top two address bits set, incl. any
+; negative). Serves VPOKE (statement) and VPEEK (function; see expr.asm). A/HL kept.
+get_vram_arg:
+                call    get_int16_checked
+                ld      a,d
+                and     $C0                 ; 0..16383 iff $0000..$3FFF (top 2 bits clear)
+                ret     z
+                jp      err_illegal
+
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    38
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    17
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $5597 - $, $00
                 rst     $28
                 ret

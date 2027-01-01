@@ -23,111 +23,111 @@
 ; (evidence/devcart_probe.py). See basic/PROVENANCE.md.
 
 
-; --- brom_set: map the cartridge into page 2, and point at its program -------------
-; Returns at once without one.
-brom_set:
-                call    brom_find
-                ret     z
-                ld      h,$80
-                call    ENASLT              ; page 2 := the cartridge, for good
-                ei
-                ld      hl,($8008)          ; its TEXT word
-                inc     hl
-                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
-                ld      a,h
-                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
-                ld      hl,$C000            ; as on the references (measured)
-                ld      (VARTAB),hl
+fn_eof:                                     ; EOF(n): -1 at end of the input file n
+                ; The disk ROM says whether the file's next byte is the end (fat_io_eof, H.EOF), asked with its
+                ; block: PTRFIL stays what it is, as on the references (a PRINT#1,EOF(2) goes on in file 1).
+                call    fn_chan             ; 5 / 59 / 52
+                call    fch_mode_class      ; device/cassette channels have no length
+                ; An open device channel is a function-domain error, not a syntax one:
+                ; `OPEN"CRT:"FOR OUTPUT AS#1:A=EOF(1)` is ERR 5. A tape opened FOR
+                ; INPUT answers EOF on the CF-3300 (0, 0, then -1 after the last line).
+                ; Evidence: evidence/eofcas_run.out.
+                ld      c,4
+                call    ext_fn              ; a cartridge's file answers itself, and so do the screens, the printer and the tape
+                ; A disk channel answers EOF only when it is open FOR INPUT:
+                ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
+                ; A = the mode, INPUT = 1. INPUT$'s own 61
+                ; raise is the tail.
+                ; Evidence: evidence/eofmode_run.out.
+                dec     a
+                jp      nz,gp_bfm
+                call    fat_io_eof          ; H.EOF: DAC+2 = -1 at the end (a Ctrl-Z next
+                                            ; counts), else 0. Only mode 1 gets here
+                ld      a,(FAC+3)
+                add     a,a                 ; CF = at the end
+                sbc     a,a
+                inc     a                   ; Z iff at the end
+                ld      de,0
+                ret     nz                  ; bytes remain -> not EOF -> 0
+                dec     de                  ; all delivered -> EOF -> -1 ($FFFF)
                 ret
 
-; ext_ask -- each ROM with a DEVICE word, in slot order: is the name in PROCNM yours? CF = 1: A = the block's value.
-ext_ask:
-                ld      hl,SLTATR
-exk_lp:
-                bit     6,(hl)
-                jr      z,exk_next
-                push    hl
-                ld      a,6
-                call    slt_word
-                ld      a,$FF
-                call    CALSLT
-                ei
-                pop     hl
-                jr      c,exk_next
-                and     3
-                ld      (DEVICE),a
+; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
+; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
+fn_fpos:
+                add     a,a
+                call    H_SAVD
+                call    get_byte2
+                ld      a,d
+                or      e
+                call    nz,fch_check        ; 5 / 52
+                ld      a,e
+                call    ms_blk              ; HL = the block, Z = closed
+                jr      z,fps_hook
+                ld      c,2                 ; ext_fn asks 18 - C
+                call    ext_fn
+fps_hook:
+                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
+                call    set_factyp2
+                call    H_FPOS
+                ld      a,51                ; Internal error
+                jp      raise_error
+
+; --- ev_f_point: POINT(x,y) function -> the pixel's colour ------------------
+; Reached from expr.asm's function dispatch (HL on the word). No SCREEN-mode precheck
+; (works in any mode). Off-screen -> -1. POINT is read-only: it resolves STEP
+; against the last point but does not move it. Returns DE = value with FACTYP int.
+ev_f_point:
+                inc     hl                  ; past the POINT token
+                push    af                  ; five words as the references hold: FRE(0) in a coordinate counts the stack
+                push    af
+                push    af
+                push    af
+                push    af
+                call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
+                pop     af
+                pop     af
+                pop     af
+                pop     af
+                pop     af
+                push    hl                  ; save the advanced cursor across the call
+                call    $010E               ; SCALXY: C-flag set iff it is on the screen. The BIOS's pixel calls
+                jr      nc,pt_offscreen     ; leave GXPOS / GYPOS and GRPAC alone, as both references do
+                call    $0111               ; MAPXYC
+                call    $011D               ; READC
                 ld      e,a
-                ld      a,l
-                sub     low SLTATR
-                add     a,a
-                add     a,a
-                add     a,e
-                scf
+                ld      d,0
+                jr      pt_return
+pt_offscreen:
+                ld      de,$FFFF            ; off-screen POINT -> -1 (signed int16)
+pt_return:
+                ld      a,2
+                ld      (FACTYP),a          ; result is an int16
+                pop     hl                  ; HL = advanced cursor
                 ret
-exk_next:
-                inc     hl
-                ld      a,l
-                cp      low (SLTATR + 64)
-                jr      nz,exk_lp
-                ret                         ; CF = 0
 
-; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
-ex_open:
-                call    file_name
+; et_put: the packed text at HL, written out at DE. A byte below a space is a word of et_words, a keyword's token the keyword.
+et_put:
                 ld      a,(hl)
-                ld      e,4                 ; D stays the device
-                cp      FOR_TOKEN
-                jr      nz,opn_as
-                rst     $10
-                ld      e,1
-                cp      INPUT_TOKEN
-                jr      z,opn_mode
-                inc     e
-                cp      OUT_TOKEN
-                jr      z,opn_out
-                ld      e,8
-                ld      bc,opn_app
-opn_char:
-                ld      a,(bc)
-                or      a
-                jr      z,opn_as
-                cp      (hl)
-                jr      nz,opn_wrong
-                inc     bc
-                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
-                jr      opn_char
-opn_out:                                    ; OUTPUT is OUT and PUT
-                rst     $10
-                cp      PUT_TOKEN
-                jr      nz,opn_wrong
-opn_mode:
                 inc     hl
-opn_as:
-                push    de                  ; [D = the device, E = the mode]
-                dec     hl
-                rst     $10
-                call    upcase
-                cp      'A'
-                jr      nz,opn_wrong
-                rst     $10
-                call    upcase
-                cp      'S'
-opn_wrong:
-                jp      nz,err_syntax
-                rst     $10
-                call    file_num
-                jp      z,err_badfnum_raise ; file 0 is BASIC's own
-                pop     bc                  ; C = the mode
-                push    de
-                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
-                call    H_NOFO
-                ei
-                call    stmt_must_end
-                pop     de                  ; D = the device, E = the mode
-                pop     bc                  ; C = the file number
-                ld      a,c
-                call    file_open
-                jp      exp_done
+                or      a
+                ret     z
+                jp      m,et_kw
+                cp      ' '
+                jr      c,et_word
+                ld      (de),a
+                inc     de
+                jr      et_put
+et_kw:
+                call    kw_text
+                jr      et_put
+et_word:
+                push    hl
+                ld      hl,et_words
+                call    et_find
+                call    et_put
+                pop     hl
+                jr      et_put
 
 err_texts:      db      0
                 db      NEXT_TOKEN,EW_WITHOUT,FOR_TOKEN,0       ; 1 NEXT without FOR
@@ -166,104 +166,144 @@ err_texts:      db      0
                 db      "Sequenti",EW_AL," I/O only",0          ; 58 Sequential I/O only
                 db      EW_FILENOT,OPEN_TOKEN,0                 ; 59 File not OPEN
 
-et_words:       db      0
-                db      " ",EW_ER,"ror",0                       ; ' error'
-                db      "Ou",EW_T,"of ",0                       ; 'Out of '
-                db      " withou",EW_T,0                        ; ' without '
-                db      "v",EW_ER,"flow",0                      ; 'verflow'
-                db      "i",EW_LE," ",0                         ; 'ile '
-                db      "tr",EW_IN,"g ",0                       ; 'tring '
-                db      "Undef",EW_IN,"ed ",0                   ; 'Undefined '
-                db      " function",0                           ; ' function'
-                db      "Bad f",EW_ILE,"n",0                    ; 'Bad file n'
-                db      "F",EW_ILE,"no",EW_T,0                  ; 'File not '
-                db      "irect",0                               ; 'irect'
-                db      "umb",EW_ER,0                           ; 'umber'
-                db      "er",0                                  ; 'er'
-                db      "t ",0                                  ; 't '
-                db      "in",0                                  ; 'in'
-                db      "al",0                                  ; 'al'
-                db      "le",0                                  ; 'le'
-                db      "Il",EW_LE,"g",EW_AL,0                  ; 'Illegal'
-
-; --- num_base: the digits behind `&H`, `&O` or `&B`, HL on the `&`. out: as val_read, always an integer.
-num_base:
-                inc     hl
-                call    nr_char             ; blanks may stand before the letter
-                inc     hl
-                ld      bc,$0410            ; B = the bits of a digit, C = the base
-                cp      'H'
-                jr      z,nb_go
-                ld      bc,$0308
-                cp      'O'
-                jr      z,nb_go
-                ld      bc,$0102
-                cp      'B'
-                jr      z,nb_go
-                ld      a,2
+; --- sink_col: A = the 0-based column of the sink PRINT is writing to; CF set: B = the column from which a comma starts a new line, CF clear: a file ---
+; Shared by the comma zones and TAB. Clobbers A, B and F only.
+; A file's column is the byte at +8 of its block. No original writes it for a disk's file or CRT:, LPT:, GRP:, so it holds what was in memory there;
+; ours is 0. A cartridge's device keeps its own there.
+sink_col:
+                call    isflio              ; its hook first, as on the references
+                ld      a,(PRTFLG)
+                or      a
+                ld      a,(LPTPOS)          ; already 0-based
+                ld      b,238
                 scf
-                ret
-nb_go:
-                ld      de,0
-nb_digit:
-                ld      a,(hl)
-                call    upcase
-                sub     '0'
-                jr      c,nb_end
-                cp      10
-                jr      c,nb_value
-                sub     'A'-'0'-10
-                cp      10
-                jr      c,nb_end
-nb_value:
-                cp      c
-                jr      nc,nb_end
-                push    bc
-                ex      de,hl
-nb_shift:
-                add     hl,hl
-                jr      c,nb_over
-                djnz    nb_shift
+                ret     nz
+                push    hl
+                ld      hl,(PTRFIL)
+                ld      a,h
                 or      l
+                jr      z,pcz_scr
+                call    blk_dev
+                cp      16 + 4
+                ld      a,0
+                jr      c,pcz_ret
+                ld      a,8
+                add     a,l
                 ld      l,a
-                ex      de,hl
-                pop     bc
-                inc     hl
-                jr      nb_digit
-nb_over:
-                pop     bc
-                ld      a,6
-                ret                         ; CF set
-nb_end:
-                ld      a,2
-                ld      (FACTYP),a
+                jr      nc,pcz_nc
+                inc     h
+pcz_nc:
+                ld      a,(hl)
+pcz_ret:
+                pop     hl
                 or      a
                 ret
+pcz_scr:
+                pop     hl
+                ld      a,(CLMLST)
+                ld      b,a
+                scf
+                ld      a,(TTYPOS)          ; BASIC's own column: CLS leaves it alone
+                ret
 
-; --- num_read: a number without a sign at HL. out: as val_read. Blanks between its characters are passed over, those
-; behind it are not. DE = where the point stands: the value is 0.<digits> times 10^DE; B = how many digits, from the
-; first that is not 0; C = what was seen:
-NRF_POINT       equ     0                   ; a `.`
-NRF_INTEGER     equ     1                   ; `%`: bits 1 to 3 are the type's own number, 2, 4 or 8
-NRF_SINGLE      equ     2                   ; `!`
-NRF_DOUBLE      equ     3                   ; `#` or a D exponent
-NRF_EXP         equ     4                   ; an exponent
-NRF_MINUS       equ     7                   ; the exponent's sign
+; =============================================================================
+; + - * / ^ and the comparisons
+; =============================================================================
+; --- op_int: HL = the left operand, DE = the right one, both integers; FACTYP 2. C = the operator's id (3..7 + - * / ^,
+; or $10 | the relation bits asked for). Out: the result in DE under FACTYP 2, or in DAC under 4 or 8.
+; Clobbers A, B, C, DE, HL.
+; Evidence: evidence/loopprof_host.out, evidence/loopprof_host.py@75c35e018.
+op_int:
+                ld      a,c
+                sub     PLUS_TOKEN-GT_TOKEN
+                jr      nz,opi_sub
+                adc     hl,de               ; CF = 0
+                jp      pe,opi_undo
+opi_ok:
+                ex      de,hl
+                ret
+opi_undo:                                   ; past the integers: HL = the left operand again
+                or      a
+                sbc     hl,de
+                jp      opi_dbl
+opi_sub:
+                dec     a
+                jr      nz,opi_mul
+                sbc     hl,de               ; CF = 0
+                jp      po,opi_ok
+                ; -32768 on the right: the reference's result wraps (`0-cint(-32768)` is -32768,
+                ; `32767-cint(-32768)` is -1), and is a double. With `+` it does not wrap.
+                ; Evidence: docs/fixpoint8000-msx1-sweep.md §5.4.
+                ld      a,d
+                xor     $80
+                or      e
+                ex      de,hl
+                jp      z,fac_to_dbl
+                ex      de,hl
+                add     hl,de               ; the left operand again
+                jp      opi_dbl
+opi_mul:
+                dec     a
+                jp      z,opi_times         ; (page 0, for IMULT)
+                bit     4,c
+                jp      z,opi_dbl           ; `/` and `^` work on doubles
+                jp      cmp16_bits
+
+rp_break:
+                ; CTRL-STOP. In: HL = where CONT goes on, 0 for nowhere (CKCNTC). The press is used up: INTFLG 0, and the keyboard buffer empty,
+                ; the press's own ^C and what was typed before it. With a STOP trap the program goes on: the trap's event is noted, for
+                ; the next look at the traps, HL is kept and Z is reset. Otherwise the break, which does not return.
+                ; A press under STOP STOP, or in the trap's handler, cannot fire then; the next STOP ON, or RETURN, counts it in TRAPPEND.
+                ; Evidence: evidence/intflg_left_run.out, evidence/breakbuf_probe.out, evidence/ctrlstop_probe.py, evidence/brkcont_probe.out.
+                push    hl
+                xor     a
+                ld      (INTFLG),a
+                call    KILBUF
+                call    stop_trap
+                jr      z,rp_real_break
+                call    trap_event          ; the event waits, and counts for the run loop
+                pop     hl
+                inc     a                   ; 1 or 5: NZ
+                ret
+rp_real_break:
+                pop     hl
+
+; --- do_break: record a CONT resume point and report "Break in <line>" -------
+; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line.
+; Prints the break message and ends the run, from any depth.
+do_break:
+                ld      sp,(SAVSTK)
+                call    cont_record         ; the shared record (below); a DIRECT-mode
+                                            ; break records and invalidates nothing
+                call    scr_plain
+                call    ms_crdonz
+                ld      hl,brk_msg
+                ld      de,(CURLIN)
+                jp      say_in_line
+
+; --- cont_record: record a CONT resume point ---------------------------------
+; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line. Clobbers A, DE.
+; OLDTXT and OLDLIN are the published cells for it, used as MS-BASIC uses them: OLDTXT = 0 is "Can't
+; CONTINUE" (evidence/runcells_probe.out). Every run stop records: STOP and CTRL-STOP, END, an error (the
+; failing statement), the program's end. A typed line records nothing and leaves an older point alone; CONT
+; does not use it up. RUN, NEW, CLEAR, MAXFILES and a program edit clear it.
+                                            ; (cont_record lives in basic/fat.asm in
+                                            ; the shipping build)
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    8
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
+MCL_PART        defl    3
                 include "basic/mcl.asm"
-MCL_PART        defl    38
-                include "basic/mcl.asm"
-MCL_PART        defl    53
-                include "basic/mcl.asm"
-MCL_PART        defl    35
+MCL_PART        defl    29
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    41
                 include "basic/mcl.asm"
-MCL_PART        defl    31
+SCREEN_PART     defl    6
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    26
                 include "basic/mcl.asm"
     ENDIF
 ; slt_word -- HL = an entry of SLTATR, A = 4 or 6: IX = that word of the ROM's header, IYh = its slot, for CALSLT.

@@ -473,8 +473,8 @@ flt_neg:
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    5
-                include "basic/circle.asm"
+MCL_PART        defl    6
+                include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
 ; cartridge in page 1 can read it.
@@ -529,15 +529,20 @@ mvm_dac:
                 inc     hl
                 inc     hl                  ; an integer or a descriptor: DAC+2
                 ret
-msc0_back:                                  ; where ms_close_a's work ends, for a disk's file and a cartridge's
-                ei
-                jp      out_nofile          ; no file is current after a close, as in the references: PTRFIL := 0, A = 0
+; --- eval_any: eval for a caller that takes either type ---------------------
+; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
+eval_any:
+                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
+                ret
 
                 ds      $2F08 - $, $00
 ms_movfm:                                   ; $2F08: (HL) to "DAC"
                 ex      de,hl
                 call    mvm_dac
                 jr      mvm_count
+lg_and:         and     e
+                ret
+
                 ds      $2F10 - $, $00
 ms_movmf:                                   ; $2F10: "DAC" to (HL)
                 ex      de,hl
@@ -592,34 +597,12 @@ ms_strini:
                 call    sst_put
                 pop     hl
                 ret
-; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
-ni_take:
-                push    hl
-                push    bc
-                call    arl_getbyte
-                pop     bc
-                pop     hl
-                ret
-
-; --- req_operand: a value is required at the cursor -------------------------
-; PLAY's strings, PRINT USING's format and values, and SCREEN's arguments ask with it.
-;   in:  HL = cursor.
-;   out: A = the token, HL on it, so every caller's following `cp ','` reads the
-;        same byte and re-sets its own flags. Does not return when the slot is
-;        empty: err_missop owns that exit (ERR 24).
-; Evidence: tools/ngram_sweep.py.
-req_operand:
-                dec     hl
-                rst     $10
-                ret     nz
-                jp      err_missop
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    9
+MCL_PART        defl    27
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    37
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2F5C - $, $00
@@ -630,41 +613,37 @@ MCL_PART        defl    37
                 ret     c
                 dec     a
                 ret
-; HL = a descriptor: if its bytes lie between DE and BC it is the best so far. HL ends behind it.
-sgc_see:
+for_type:                                   ; A = the loop variable's type, from its entry
+                ld      hl,(TEMP)
+                dec     hl
+                dec     hl
+                dec     hl
                 ld      a,(hl)
-                inc     hl
-                or      a
-                ld      a,(hl)
-                inc     hl
-                jr      z,sgcs_next          ; an empty one has no bytes
-                push    hl
-                ld      h,(hl)
-                ld      l,a
-                rst     $20
-                jr      c,sgcs_no
-                push    hl
-                or      a
-                sbc     hl,bc
-                pop     hl
-                jr      nc,sgcs_no
-                ex      de,hl
-                pop     ix
-                push    ix
-sgcs_no:
-                pop     hl
-sgcs_next:
-                inc     hl
                 ret
 
-; out_of_memory: every Out of memory a statement or an expression runs into, as on the
-; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
-; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
-; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
-out_of_memory:
-                call    ctl_reset
-                ld      a,ERRNO_OOM
-                jp      raise_error
+; ms_clsall: MS-BASIC's close-all ($6C1C jumps here): every open file written and closed, then PTRFIL := 0,
+; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
+; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).
+; Evidence: probes/basic/answers/clsall.bas.
+ms_clsall:
+                ld      a,(NLONLY)          ; LOAD and RUN with ,R: nothing is closed, and PTRFIL stays
+                rla
+                ret     c
+                call    cls_all
+                jp      out_nofile          ; PTRFIL := 0, without H.FINP, as on the references
+
+clear_1:                                    ; what goes before the layout can change: the files are closed where they are
+                call    H_CLEA
+                call    clear_2
+; what clears the variables closes the files too, and then NLONLY is 0 again, unless a load is going on
+fch_clear:
+                call    fch_close_all
+                ld      hl,NLONLY
+                ld      a,(hl)
+                and     1
+                ret     nz
+                ld      (hl),a
+                ret
 
                 ds      $2F8A - $, $00
                 jp      ms_frcint           ; $2F8A: FRCINT (basic/pubent-math.inc)
@@ -783,66 +762,48 @@ ems_end:
 
 ; $3042, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC to a double.
 ; The body is basic/pubent-math.inc's; 
-hook_jp:        jp      (hl)
-; arl_getbyte -- the next byte of the file in use, whose block it is, on
-; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
-arl_getbyte:
-                ld      hl,(PTRFIL)
-arl_file:                                   ; HL = the block
-; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
-; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
-                ld      a,8
-                call    blk_ext
-                jp      c,ext_call
-                bit     2,(hl)              ; a RANDOM file: 61, and only now, behind every check of the statement's text
-                jp      nz,gp_bfm           ; Evidence: probes/basic/answers/readmode.bas
-                call    din_inds
-                ei                          ; a hook is a CALLF
-                ret
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    curlin_direct
+                ld      hl,LINEBUF
+                ld      de,0                ; H.CRUN's line number
+                jp      tokenise
 
-; dac_below: CF := |DAC| < .nn, A = nn packed
-dac_below:
-                ld      hl,(DAC)            ; L = the lead byte, H = two digits
-                ld      b,a
-                ld      a,l
-                and     $7F
-                cp      64
-                ret     nz                  ; another scale tells
-                ld      a,h
-                cp      b
-                ret
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers A, HL.
+; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
+; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
+; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    32
+MCL_PART        defl    50
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    32
+MCL_PART        defl    50
                 include "basic/mcl.asm"
     ENDIF
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042
                 jp      ms_todbl
 
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers everything.
-; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
-new_prog:
-                call    new_prog_quiet
-                call    hrunc
-                jp      clear_vars
+; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
+; caller's return address, THEN the sentinel, then the loop, which returns at it)
+evnf_rel:
+                ld      b,CL_REL-1          ; a relational and tighter join
+                push    bc                  ; [sentinel]
+                jp      cl_opnd
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    30
+MCL_PART        defl    46
                 include "basic/mcl.asm"
-MCL_PART        defl    22
+MCL_PART        defl    51
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    2
-                include "basic/mcl.asm"
-MCL_PART        defl    38
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    3
+                include "basic/circle.asm"
     ENDIF
 ; radix_text: HL in base C+1 (C = 1, 7 or 15) -> DE = its digits, which end at FOUTBUF+16 with a 0 behind them.
 ; Clobbers A, B, HL.
@@ -968,8 +929,9 @@ ev_byte:
                 call    ev_arg
                 jp      get_byte_arg
 
-; get_byte2 -- get_byte_arg, and the value in hand is an integer.
-get_byte2:
-                call    get_byte_arg
-                jp      set_factyp2
+; ms_bload_end -- MS-BASIC's $6EF4, where a disk ROM goes on after a BLOAD in any form: A = 0, the text on the stack,
+; RUNBNF and SAVENT set. File 0 is closed; `,R` calls the loaded code; the rest of the line runs.
+ms_bload_end:
+                call    ms_close_a
+                jp      load_handoff        ; basic/tape.asm
 

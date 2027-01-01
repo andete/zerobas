@@ -1,0 +1,10 @@
+# command: python3 evidence/shiftstart_probe.py --record
+# is there a first and a second disk ROM in DRVTBL (-1: yes), DEVICE, HIMEM's high byte, the same on National_CF-3300, Philips_NMS_8250, Panasonic_FS-A1WSX
+alone, SHIFT: [ 0 0 255 F3]
+behind a disk ROM, DEVICE = 1: [-1 -1 2 F1]
+behind a disk ROM, DEVICE = 1, SHIFT: [-1 -1 2 F1]
+behind a disk ROM, DEVICE = 5, SHIFT: [-1 -1 6 F1]
+behind a disk ROM, DEVICE = 127, SHIFT: [-1 -1 128 F1]
+behind a disk ROM, DEVICE = 128: [-1 0 128 F1]
+behind a disk ROM, DEVICE = 128, SHIFT: [-1 0 128 F1]
+behind a disk ROM, DEVICE = 255, SHIFT: [-1 0 255 F1]

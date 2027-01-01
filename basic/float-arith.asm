@@ -158,10 +158,10 @@ cpy8:                                       ; (DE) := (HL), 8 bytes; HL and DE p
 ; Evidence: evidence/cartentry_probe.py.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    7
+MCL_PART        defl    40
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    7
+MCL_PART        defl    18
                 include "basic/mcl.asm"
     ENDIF
                 ds      $3425 - $, $00

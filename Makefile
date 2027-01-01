@@ -3545,6 +3545,7 @@ dateorder-acceptance: machines $(ZEROBAS_DOS_DSK)
 .PHONY: startbeep-acceptance
 startbeep-acceptance: machines
 	python3 -u evidence/startbeep_probe.py --check
+	python3 evidence/shiftstart_probe.py --check
 
 # --- beeplength-acceptance: BEEP's four sounds last as long as on the FS-A1GT, with the Z80 and with the R800 --
 .PHONY: beeplength-acceptance
@@ -3834,6 +3835,7 @@ startprogs-acceptance: machines $(DISK_EMPTY_DSK)
 # The BASIC addresses a disk ROM calls, and the stack words it uses. Needs reference ROMs: local.
 realdisk-acceptance: machines
 	python3 probes/disk/realdisk_acceptance.py $(ONLY)
+	python3 evidence/fileflag_probe.py --check
 
 # --- Does INPUT take an ARRAY ELEMENT target? (D-READVAR follow-up) -----------
 # D-READVAR deferred `READ A(1)` / `READ A$(1)` and said in as many words that

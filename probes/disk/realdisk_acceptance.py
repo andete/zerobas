@@ -39,6 +39,8 @@ STATEMENTS = {
               'IF 1 THEN COPY "A.TXT" TO "D.TXT":PRINT "N3" ELSE PRINT "NO"'],
     "killname": ['KILL "A.TXT":PRINT "NEXT"', 'NAME "B.TXT" AS "D.TXT":PRINT "N2"', 'FILES "*.TXT":PRINT'],
     "stack": ['X=FRE(0):FOR I=1 TO 12:COPY "A.TXT" TO "C.TXT":KILL "C.TXT":NEXT:PRINT "DONE";I;X-FRE(0)'],
+    "runr": ['IF PEEK(&HD000)=9 THEN POKE &HD000,0:PRINT "RUNS";EOF(1);LOF(1):CLOSE:END',
+             'POKE &HD000,9:SAVE "SELF.BAS":PRINT "SAVED"', 'OPEN "A.TXT" FOR INPUT AS #1:RUN "SELF.BAS",R'],
     "random": ['OPEN "R.DAT" AS #1 LEN=8:PRINT "O"', 'FIELD #1,4 AS A$,4 AS B$:PRINT "F"', 'LSET A$="AB":PRINT "L"',
                'RSET B$="CD":PRINT "R"', 'PUT #1,1:PRINT "P"', 'GET #1,1:PRINT A$;B$',
                'PRINT LOF(1);LOC(1):CLOSE:PRINT "OK"'],

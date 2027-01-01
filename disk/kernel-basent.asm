@@ -306,8 +306,9 @@ hsy_err:
 ; On the CF-3300 SHIFT held from power-on leaves Disk BASIC out entirely: HIMEM
 ; stays $F380, FRE(0) +5385 B, DSKF is Illegal function call. The ROM header's INIT
 ; word points here: SHIFT (keyboard row 6 bit 0, low when held -- SNSMAT $0141, MSX2 TH)
-; held -> touch nothing (no hooks, no work area, no DOS boot) and leave DISKSLOT_OK
-; ($FB21, DRVTBL's drive count) 0: a diskless machine (main's scan writes nothing there).
+; held -> DEVICE = $FF, by which the disk ROMs after this one stay out too, and nothing else: no hooks, no work area, no DOS
+; boot, and not DRVTBL ($FB21), which the BIOS has cleared. Behind another disk ROM the key is not looked at: that one has
+; decided (evidence/shiftstart_probe.out).
 ; Else the normal INIT, with A = this ROM's slot byte, which init reads. The slot comes from C, where every
 ; BIOS boot scan measured leaves it, and zerobas BASIC's own scan too (basic/island-font.asm). A and IYH are not
 ; the slot on every BIOS: Microsoft's MSX2 BIOS leaves A = $3F (Canon V-25, Panasonic FS-A1, Philips NMS 8220),
@@ -315,23 +316,23 @@ hsy_err:
 init_gate:
                 ld      a, c                ; the slot
                 push    af
+                ld      hl, DEVICE
+                ld      a, (hl)             ; 1 .. $7F: another disk ROM, a DOS 2 kernel, came first
+                or      a
+                jp      m, fdc_iod_x        ; $80 up: it wants no others
+                jp      nz, g_init
                 ld      a, 6
-                call    $0141               ; SNSMAT: A = row 6, a 0 bit = held
+                call    $0141               ; SNSMAT: A = row 6, a 0 bit = held; keeps HL
                 rrca                        ; SHIFT -> Cy
                 jr      c, ig_init          ; not held: the normal INIT
+                dec     (hl)                ; 0 -> $FF
                 call    $00C0               ; BEEP: the key has been seen, as on the references
 ig_out:
                 pop     af
-                xor     a
-                ld      (DISKSLOT_OK), a    ; 0: no disk ROM
                 ret
 
 
 ig_init:
-                ld      a, (DEVICE)         ; 1 .. $7F: another disk ROM, a DOS 2 kernel, came first
-                or      a
-                jp      m, fdc_iod_x        ; $80 up: it wants no others
-                jp      nz, g_init
                 ; A cartridge scanned before us that claimed N bytes leaves HIMEM = $F380 - N. Measured on
                 ; both references as a black box: they install anyway, keep every cell of $F1C9-$F37F at its
                 ; address (written over the claim) and move every number they publish -- HIMEM at each claim

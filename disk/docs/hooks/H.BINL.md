@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Loads a tokenised program from the file NULO opened.
 
-**Called by:** MS-BASIC, for LOAD of a file NULO marked tokenised (+7 = $80).
+**Called by:** MS-BASIC, for LOAD of a file NULO marked tokenised (+7 = $80). NULO sets that byte and never clears it: MS-BASIC does, in the block of every file, at CLOSE, CLEAR and MAXFILES.
 
 ## In / Out
 
@@ -25,6 +25,8 @@ The handler loads the program at TXTTAB and sets VARTAB to its end. Then:
   closed and the variables cleared, as CLEAR does.
 - **LOAD ,R:** on the NMS 1200 it drops both words and goes on at MS-BASIC's $739A (A = $FF, HL = VARTAB − 1);
   BASIC closes the file, fires H.RUNC and runs the program, keeping other open files open.
+- **The open files:** the makers' disk ROMs call MS-BASIC's `$6C1C`, which closes all files. With bit 7 of NLONLY (`$F87C`) set, as `,R` has it, it
+  closes none and leaves PTRFIL as it is.
 - **MERGE:** with Z set in the word under the return address it closes the file and answers "Bad file mode" (61).
 
 ## Errors

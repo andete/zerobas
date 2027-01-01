@@ -18,6 +18,9 @@ date.
 - The turbo R machines have an MSX-DOS 2 ROM of their own, cbios_dos2_msxtr.rom, which does as version 2.31 of the FS-A1GT. The cartridge stays 2.20
 
 ### Fixed
+- SHIFT held at the start: the disk ROM looks at it only when it is the first one, as on real machines, and no longer clears the drive table of the one before it. Nextor 2.1.1 stopped with a "Boot error"
+- With the disk ROM of a real machine: `RUN "X"` or `LOAD "X",R` of a program in text, after MAXFILES, CLEAR or CLOSE, could take it for a program in tokens: "Syntax error in 20556", or a hang
+- With the disk ROM of a real machine: `RUN "X",R` and `LOAD "X",R` of a program in tokens leave the open files open. They were closed
 - MSX-DOS 2: beside a newer kernel, such as Nextor, ours gives way, as 2.20 and 2.31 do. A Nextor cartridge did nothing in a turbo R, and behind our MSX-DOS 2 cartridge it did not start either
 - Deleting several files at once (`KILL "*.BAS"`, `DEL *.BAS`) writes each directory sector once, like the originals: ten files go in one second instead of three, and a write-protected disk asks once and not for every file
 - MSX-DOS 2: `BSAVE` and `BLOAD` with `,S` use the free memory, like the original, and are about five times faster. A `BSAVE` that finds the disk full leaves the header and an end mark, not a part of the picture, and the rest of the disk stays free
