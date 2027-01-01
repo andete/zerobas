@@ -190,15 +190,8 @@ fc_2:   push hl
         jr nc,fc_1
         ret
 
-; HL = a free cluster, the lowest, now the end of a chain. Carry, and A = the error: the disk is full.
-newclus:
-        ; Clusters are about to be allocated: both FATs are the same again.
-        ld a,(iy+D_UNDEL)
-        or a
-        jr z,undelend_x
-        call flushdrv
-        xor a
-        call undelput
+; Every sector of the FAT read, and when the second FAT holds no deleted files, to be written again.
+fatsame:
         ld b,(iy+D_SPF)
         ld e,(iy+D_FAT)
         ld d,(iy+D_FAT + 1)
@@ -207,9 +200,24 @@ ue_1:   call getbuf
         ld ix,(curbuf)
         ld (ix+B_FAT),3
         pop ix
-        call setdirty
+        ld a,(iy+D_UNDEL)
+        or a
+        call z,setdirty
         inc de
         djnz ue_1
+        ret
+
+; HL = a free cluster, the lowest, now the end of a chain. Carry, and A = the error: the disk is full.
+newclus:
+        ; Clusters are about to be allocated: both FATs are the same again.
+        ld a,(iy+D_UNDEL)
+        or a
+        jr z,undelend_x
+        call fatsame            ; first with the mark still there: a sector that cannot be read does not come from the second FAT (fat2nd)
+        call flushdrv           ; after it: when that fails, a new file's entry has not been written
+        xor a
+        call undelput
+        call fatsame
 undelend_x:
         ld l,(iy+D_HINT)
         ld h,(iy+D_HINT + 1)

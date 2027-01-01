@@ -788,5 +788,65 @@ true
 ],
 0
 ]
+},
+"61": {
+"Panasonic_FS-A1GT": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL C\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DEL C\n A>COPY BIG.TXT+BIG.TXT NEW.TX\n T\n BIG.TXT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" A>DEL C\n A>COPY BIG.TXT+BIG.TXT NEW.TX\n T\n BIG.TXT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>E\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n Terminate batch file (Y/N)?",
+" T\n BIG.TXT\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>E\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n Terminate batch file (Y/N)? C\n\n Terminate batch file (Y/N)?",
+" Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>E\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n Terminate batch file (Y/N)? C\n\n Terminate batch file (Y/N)? C\n\n Terminate batch file (Y/N)?",
+" Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>E\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n Terminate batch file (Y/N)? C\n\n Terminate batch file (Y/N)? C\n\n Terminate batch file (Y/N)? T\n\n Terminate batch file (Y/N)?",
+" *** Disk operation aborted\n A>E\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n Terminate batch file (Y/N)? C\n\n Terminate batch file (Y/N)? C\n\n Terminate batch file (Y/N)? T\n\n Terminate batch file (Y/N)? D\n\n Terminate batch file (Y/N)?",
+" Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n Terminate batch file (Y/N)? C\n\n Terminate batch file (Y/N)? C\n\n Terminate batch file (Y/N)? T\n\n Terminate batch file (Y/N)? D\n\n Terminate batch file (Y/N)? C\n\n Terminate batch file (Y/N)?"
+],
+0
+]
+},
+"74": {
+"Panasonic_FS-A1GT": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 21K in 11 files 684K\n free\n A>",
+" A>VERIFY OFF\n A>DIR\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 21K in 11 files 684K\n free\n A>CONCAT BIG.TXT + BIG.TXT Q.\n DAT\n BIG.TXT\n BIG.TXT\n A>",
+" A>DIR\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 21K in 11 files 684K\n free\n A>CONCAT BIG.TXT + BIG.TXT Q.\n DAT\n BIG.TXT\n BIG.TXT\n A>DEL *.TXT\n A>",
+" COMMAND2 COM 12160\n A TXT 17\n B TXT 8\n LONG DAT 1960\n C 7\n D X 5\n AB TXT 0\n E BAT 38\n AA DAT 1024\n BIG TXT 4640\n 21K in 11 files 684K\n free\n A>CONCAT BIG.TXT + BIG.TXT Q.\n DAT\n BIG.TXT\n BIG.TXT\n A>DEL *.TXT\n A>MD SUB\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" DAT\n BIG.TXT\n BIG.TXT\n A>DEL *.TXT\n A>MD SUB\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DIR *.TXT\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n 0 bytes in 0 files\n Data error reading drive A:\n Abort or Retry (A/R)? R\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAA\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAA\n A>ATTRIB +R LONG.DAT\n A>",
+" AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n AAAAAAAAA\n A>ATTRIB +R LONG.DAT\n A>CONCAT BIG.TXT + BIG.TXT A.\n TXT\n\n *** File not found\n A>"
+],
+0
+]
+},
+"121": {
+"Panasonic_FS-A1GT": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR/W\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K\n free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR/W\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K\n free\n A>VERIFY ON\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR/W\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K\n free\n A>VERIFY ON\n A>COPY LONG.DAT A.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR/W\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K\n free\n A>VERIFY ON\n A>COPY LONG.DAT A.TXT\n A>DEL *.TXT\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>DIR/W\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K\n free\n A>VERIFY ON\n A>COPY LONG.DAT A.TXT\n A>DEL *.TXT\n A>DEL AA.DAT\n A>",
+" LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K\n free\n A>VERIFY ON\n A>COPY LONG.DAT A.TXT\n A>DEL *.TXT\n A>DEL AA.DAT\n A>COPY LONG.DAT+C NEW.TXT\n LONG.DAT\n\n Data error reading drive A:\n Abort or Retry (A/R)? R\n\n Data error reading drive A:\n Abort or Retry (A/R)? R\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" Data error reading drive A:\n Abort or Retry (A/R)? R\n\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DIR\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n 16K in 6 files\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>",
+" Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>DIR\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n MSXDOS2 SYS 2612\n COMMAND2 COM 12160\n LONG DAT 1960\n C 7\n D X 5\n E BAT 38\n 16K in 6 files\n Data error reading drive A:\n Abort or Retry (A/R)? A\n\n *** Disk operation aborted\n A>COPY BIG.TXT+AA.DAT A.TXT\n\n *** File not found\n A>"
+],
+0
+]
+},
+"10090": {
+"Panasonic_FS-A1GT": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>COPY LONG.DAT SUB\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>COPY LONG.DAT SUB\n A>COPY LONG.DAT Q.DAT/V\n A>",
+" zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>COPY LONG.DAT SUB\n A>COPY LONG.DAT Q.DAT/V\n A>E\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files 673K free\n no type\n A>",
+" B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>COPY LONG.DAT SUB\n A>COPY LONG.DAT Q.DAT/V\n A>E\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files 673K free\n no type\n A>COPY LONG.DAT+BIG.TXT Q.DAT\n\n LONG.DAT\n Q.DAT -- Cannot overwrite pre\n vious destination file\n 1 file copied\n A>",
+" A>E\n Volume in drive A: has no na\n me\n Directory of A:\u00a5\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files 673K free\n no type\n A>COPY LONG.DAT+BIG.TXT Q.DAT\n\n LONG.DAT\n Q.DAT -- Cannot overwrite pre\n vious destination file\n 1 file copied\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>",
+" Directory of A:\u00a5\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files 673K free\n no type\n A>COPY LONG.DAT+BIG.TXT Q.DAT\n\n LONG.DAT\n Q.DAT -- Cannot overwrite pre\n vious destination file\n 1 file copied\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>MD SUB\n\n *** File exists\n A>",
+" A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files 673K free\n no type\n A>COPY LONG.DAT+BIG.TXT Q.DAT\n\n LONG.DAT\n Q.DAT -- Cannot overwrite pre\n vious destination file\n 1 file copied\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>MD SUB\n\n *** File exists\n A>VERIFY ON\n A>"
+],
+0
+]
 }
 }

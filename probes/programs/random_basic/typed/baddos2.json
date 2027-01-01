@@ -758,5 +758,35 @@ true
 true
 ]
 ]
+},
+"10090": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>COPY LONG.DAT SUB\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>COPY LONG.DAT SUB\n A>COPY LONG.DAT Q.DAT/V\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>COPY LONG.DAT SUB\n A>COPY LONG.DAT Q.DAT/V\n A>E\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files 673K free\n no type\n A>",
+" A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>COPY LONG.DAT SUB\n A>COPY LONG.DAT Q.DAT/V\n A>E\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files 673K free\n no type\n A>COPY LONG.DAT+BIG.TXT Q.DAT\n LONG.DAT\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>",
+" A>COPY LONG.DAT SUB\n A>COPY LONG.DAT Q.DAT/V\n A>E\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files 673K free\n no type\n A>COPY LONG.DAT+BIG.TXT Q.DAT\n LONG.DAT\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>",
+" Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files 673K free\n no type\n A>COPY LONG.DAT+BIG.TXT Q.DAT\n LONG.DAT\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>MD SUB\n\n *** File exists\n A>",
+" Directory of A:\\\n\n A TXT 17\n B TXT 8\n AB TXT 0\n BIG TXT 4640\n 4K in 4 files 673K free\n no type\n A>COPY LONG.DAT+BIG.TXT Q.DAT\n LONG.DAT\n Q.DAT -- Cannot overwrite previous de\n stination file\n 1 file copied\n A>COPY *.TXT *.BAK\n A.TXT\n B.TXT\n AB.TXT\n BIG.TXT\n 4 files copied\n A>MD SUB\n\n *** File exists\n A>VERIFY ON\n A>"
+],
+0
+]
+},
+"10098": {
+"Philips_NMS_8250+msxdos2": [
+[
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>VERIFY ON\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>VERIFY ON\n A>DIR/W\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K free\n A>",
+" MSX-DOS version 2.30\n zerobas-dos, BSD-2-Clause\n\n A>\n A>VERIFY OFF\n A>VERIFY ON\n A>DIR/W\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K free\n A>REN BIG.TXT Q.DAT\n A>",
+" A>\n A>VERIFY OFF\n A>VERIFY ON\n A>DIR/W\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K free\n A>REN BIG.TXT Q.DAT\n A>DIR *.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n B TXT 8\n AB TXT 0\n 25 bytes in 3 files 684K free\n A>",
+" A>DIR/W\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n BIG .TXT\n 21K in 11 files 684K free\n A>REN BIG.TXT Q.DAT\n A>DIR *.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n B TXT 8\n AB TXT 0\n 25 bytes in 3 files 684K free\n A>TYPE BIG.TXT\n\n *** File not found\n A>",
+" A>REN BIG.TXT Q.DAT\n A>DIR *.TXT\n Volume in drive A: has no name\n Directory of A:\\\n\n A TXT 17\n B TXT 8\n AB TXT 0\n 25 bytes in 3 files 684K free\n A>TYPE BIG.TXT\n\n *** File not found\n A>DIR/W\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n Q .DAT\n 21K in 11 files 684K free\n A>",
+" Directory of A:\\\n\n A TXT 17\n B TXT 8\n AB TXT 0\n 25 bytes in 3 files 684K free\n A>TYPE BIG.TXT\n\n *** File not found\n A>DIR/W\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n Q .DAT\n 21K in 11 files 684K free\n A>COPY BIG.TXT A.TXT\n\n *** File not found\n A>",
+" AB TXT 0\n 25 bytes in 3 files 684K free\n A>TYPE BIG.TXT\n\n *** File not found\n A>DIR/W\n Volume in drive A: has no name\n Directory of A:\\\n\n MSXDOS2 .SYS COMMAND2.COM\n A .TXT B .TXT\n LONG .DAT C\n D .X AB .TXT\n E .BAT AA .DAT\n Q .DAT\n 21K in 11 files 684K free\n A>COPY BIG.TXT A.TXT\n\n *** File not found\n A>TYPE A.TXT\n file a\n line 2\n\n A>"
+],
+0
+]
 }
 }

@@ -548,12 +548,16 @@ dskio:  call dskio1
         ret z
         jr dskio
 ; A sector could not be read. One of the first FAT: the second FAT has it too, as 2.20 does it, and nobody is told. Carry, and A = the
-; error A: it is another sector, or that one cannot be read either.
+; error A: it is another sector, or that one cannot be read either. Nor is anybody told when the second FAT cannot be written.
 fat2nd: push af
         ld hl,(io_sec)
         push hl
         ld a,(io_wr)
+        add a,a
+        ccf
+        jr nc,f2_1              ; written to the second FAT: as if it was done
         or h
+        or (iy+D_UNDEL)         ; the second FAT still has the deleted files: no copy of the first
         jr nz,f2_no
         ld a,l
         sub (iy+D_FAT)          ; in front of it: far above the FAT's length
@@ -902,18 +906,9 @@ gb_7:   ld (ix+B_FAT),a
         pop af
         push af
         jr c,gb_6
-        ld (io_sec),de
-        ld l,(ix+B_ADR)
-        ld h,(ix+B_ADR + 1)
-        ld (io_adr),hl
+        ex de,hl
         xor a
-        ld (io_wr),a
-        ld a,(ix+B_FAT)
-        or 8
-        ld (io_flg),a
-        push ix
-        call dskio
-        pop ix
+        call bufio
 gb_6:   ld a,(iy+D_NUM)
         ld (ix+B_DRV),a
 gb_got: ld (curbuf),ix
@@ -961,14 +956,29 @@ flush1: ld a,(ix+B_DIRTY)
         ld b,(iy+D_NFAT)
 fl_1:   ld l,(ix+B_SEC)
         ld h,(ix+B_SEC + 1)
+        ld a,1
 fl_lp:  push bc
         push hl
-        ld (io_sec),hl
+        call bufio
+        pop hl
+        ld e,(iy+D_SPF)
+        ld d,0
+        add hl,de
+        pop bc
+        jr z,fl_ign             ; ignored: the second copy of the FAT is left out, as on 2.20
+        ld a,81h                ; that copy may fail, and nobody is told, as on 2.20 and 2.31 (fat2nd)
+        djnz fl_lp
+fl_ign:
+        pop iy
+        ld (u_ptr),iy
+        ret
+
+; Sector HL into buffer IX (A = 0), or the buffer to the sector (1; 81h: an error does not matter). Z: an error was ignored. Keeps IX and IY.
+bufio:  ld (io_sec),hl
+        ld (io_wr),a
         ld l,(ix+B_ADR)
         ld h,(ix+B_ADR + 1)
         ld (io_adr),hl
-        ld a,1
-        ld (io_wr),a
         ld a,(ix+B_FAT)
         and 2
         or 8
@@ -976,16 +986,6 @@ fl_lp:  push bc
         push ix
         call dskio
         pop ix
-        pop hl
-        ld e,(iy+D_SPF)
-        ld d,0
-        add hl,de
-        pop bc
-        jr z,fl_ign             ; ignored: the second copy of the FAT is left out, as on 2.20
-        djnz fl_lp
-fl_ign:
-        pop iy
-        ld (u_ptr),iy
         ret
 
 ; Forgets the buffers of drive IY that hold no change.

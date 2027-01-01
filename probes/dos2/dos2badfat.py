@@ -6,7 +6,8 @@
     python3 probes/dos2/dos2badfat.py --record      kernel 2.20, to evidence/dos2k_badfat_220.out
     python3 probes/dos2/dos2badfat.py --check       our kernel (the extension zerobas-dos2, build/dos2.rom) against it
 
-The first sector of the first FAT cannot be read, that of both FATs, or the second sector of both. The programs count the free
+The first sector of the first FAT cannot be read, that of both FATs, or the second sector of both. With a volume id the second FAT
+keeps what a deleted file had, so that after a KILL it is no copy of the first. The programs count the free
 clusters, read, load, write, delete and copy. Both kernels run on the same machine, a Philips NMS 8250. CLEAN-ROOM: our own
 programs and disk; what comes back is the printer's output.
 """
@@ -24,7 +25,7 @@ import probe_tmp  # noqa: E402
 OUT = os.path.join(ROOT, "evidence", "dos2k_badfat_220.out")
 LINE = "THE QUICK BROWN FOX 0123456789 ABCDEFGHI\n"
 IMAGE = msxrun.disk({"T.TXT": LINE * 100, "B.BIN": b"\xfe\x00\xa0\xff\xa7\x00\xa0" + bytes(2048), "K.TXT": "K\n", "S.TXT": "SMALL,1\n"})
-BAD = {"first": {1}, "both": {1, 4}, "both, second sector": {2, 5}}
+BAD = {"first": {1}, "both": {1, 4}, "both, second sector": {2, 5}, "first, volume id": {1}, "first, second sector, volume id": {2}}
 COUNT = ["A=DSKF(0)", 'LPRINT S;"D";A']
 PROGRAMS = {
     "DSKF": COUNT,
@@ -32,6 +33,7 @@ PROGRAMS = {
     "BLOAD": ['BLOAD"B.BIN"'],
     "PRINT#": ['OPEN"N.TXT"FOR OUTPUT AS#1', 'PRINT#1,"HELLO"', "CLOSE", 'OPEN"N.TXT"FOR INPUT AS#1', "INPUT#1,A$", "LPRINT S;A$", "CLOSE"] + COUNT,
     "KILL": ['KILL"K.TXT"'] + COUNT,
+    "KILL, SAVE": ['KILL"K.TXT"', 'SAVE"N.BAS"'] + COUNT,
     "COPY": ['COPY"S.TXT"TO"V.TXT"', 'OPEN"V.TXT"FOR INPUT AS#1', "LINE INPUT#1,A$", "LPRINT S;A$", "CLOSE"],
 }
 
@@ -43,7 +45,7 @@ def one(job):
     lines += ['800 LPRINT"done":PRINT"x":END', '900 PRINT S:LPRINT S;"E";ERR:RESUME NEXT']
     path = probe_tmp.tmp("".join(c for c in machine + bad + name if c.isalnum())) + ".dmk"
     with open(path, "wb") as f:
-        f.write(dskierr_probe.dmk(IMAGE, BAD[bad]))
+        f.write(dskierr_probe.dmk(IMAGE[:0x20] + b"VOL_ID\0\x12\x34\x56\x78" + IMAGE[0x2B:] if "volume" in bad else IMAGE, BAD[bad]))
     s = msxrun.session(machine, ['LOAD"P.BAS"', "!diska {%s}" % path, "RUN"], disks={"a": msxrun.disk({"P.BAS": "\n".join(lines) + "\n"})},
                        silent=22, limit=300, timeout=120)
     rows = [" ".join(x.split()) for x in s.printer.decode("latin-1").replace("\r", "").split("\n")]

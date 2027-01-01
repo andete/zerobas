@@ -4,16 +4,33 @@ first: INPUT$: 3 4201 THE Q; done
 first: BLOAD: done
 first: PRINT#: 6 HELLO; 9 D 702; done
 first: KILL: 3 D 704; done
+first: KILL, SAVE: 4 D 703; done
 first: COPY: 4 SMALL,1; done
 both: DSKF: 1 E 69; 2 D 0; done
 both: INPUT$: 3 4201 THE Q; done
 both: BLOAD: 1 E 69; done
 both: PRINT#: 3 E 69; 4 E 54; 5 E 61; 6; 8 E 69; 9 D 0; done
 both: KILL: 1 E 69; 2 E 69; 3 D 0; done
+both: KILL, SAVE: 1 E 69; 2 E 69; 3 E 69; 4 D 0; done
 both: COPY: 1 E 69; 2 E 53; 3 E 59; 4; done
 both, second sector: DSKF: 1 E 69; 2 D 0; done
 both, second sector: INPUT$: 3 4201 THE Q; done
 both, second sector: BLOAD: done
 both, second sector: PRINT#: 6 HELLO; 8 E 69; 9 D 0; done
 both, second sector: KILL: 2 E 69; 3 D 0; done
+both, second sector: KILL, SAVE: 3 E 69; 4 D 0; done
 both, second sector: COPY: 4 SMALL,1; done
+first, volume id: DSKF: 2 D 703; done
+first, volume id: INPUT$: 3 4201 THE Q; done
+first, volume id: BLOAD: done
+first, volume id: PRINT#: 6 HELLO; 9 D 702; done
+first, volume id: KILL: 1 E 69; 2 E 69; 3 D 0; done
+first, volume id: KILL, SAVE: 1 E 69; 2 E 69; 3 E 69; 4 D 0; done
+first, volume id: COPY: 4 SMALL,1; done
+first, second sector, volume id: DSKF: 2 D 703; done
+first, second sector, volume id: INPUT$: 3 4201 THE Q; done
+first, second sector, volume id: BLOAD: done
+first, second sector, volume id: PRINT#: 6 HELLO; 9 D 702; done
+first, second sector, volume id: KILL: 2 E 69; 3 D 0; done
+first, second sector, volume id: KILL, SAVE: 2 E 69; 3 E 69; 4 D 0; done
+first, second sector, volume id: COPY: 4 SMALL,1; done

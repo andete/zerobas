@@ -13,7 +13,7 @@
     --two in front: two drives, one of them with the disk that fails; also with --dos2 (typed/baddosb.json, baddos2b.json)
 
 Each seed is eight commands on a disk that is write-protected or full, or has an unreadable sector: in a file, the directory, the FAT or a free
-cluster. `Abort, Retry, Ignore?` gets A or R. I is left out: there ours differs on purpose (docs/known-differences.md). Compared are the screens
+cluster; from seed 10001 on it can't be written either. `Abort, Retry, Ignore?` gets A or R. I is left out: there ours differs on purpose (docs/known-differences.md). Compared are the screens
 and, without an unreadable sector, the disk."""
 import os
 import random
@@ -25,6 +25,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "lib"), os.path.join(HERE, "..", 
 import dskierr_probe  # noqa: E402
 import msxrun  # noqa: E402
 import probe_tmp  # noqa: E402
+import random_baddisk  # noqa: E402
 import random_msxdos as base  # noqa: E402
 import random_msxdos2  # noqa: E402
 import random_msxdosb  # noqa: E402
@@ -92,7 +93,7 @@ def run(job):
     kind, letters, image, bad = disk(seed)
     path = probe_tmp.tmp(f"baddos{seed}{machine.replace('+', '-')}") + (".dsk" if bad is None else ".dmk")
     with open(path, "wb") as f:
-        f.write(image if bad is None else dskierr_probe.dmk(image, {bad}))
+        f.write(image if bad is None else random_baddisk.unwritable(image, bad) if seed > random_baddisk.DEAD else dskierr_probe.dmk(image, {bad}))
     if kind == "prot":
         os.chmod(path, 0o444)
     lines = ["", "VERIFY OFF" if DOS2 else "MODE 37", random_msxdosb.CALM, ANSWER % letters]

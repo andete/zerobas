@@ -90,9 +90,15 @@ JOIN closes the files of the processes that end one after the other. An abort th
 aborted JOIN 0 the open handles are there again on ours; on 2.20 they come back only with the next JOIN 0.
 
 When a sector of the first FAT cannot be read, the kernel takes that sector from the second FAT and tells nobody. The next write of that sector
-goes to both FATs. Only when the second FAT's sector cannot be read either comes the error, with the first FAT's sector in DE. MSX-DOS 1
+goes to both FATs. Only when the second FAT's sector cannot be read either comes the error, with the first FAT's sector in DE. A
+write that fails in the second FAT is passed over in silence too; one that fails in the first FAT is an error. MSX-DOS 1
 reads the whole second FAT then, and its next write puts both right. Measured on 2.20 ([programs in Disk BASIC](../../evidence/dos2k_badfat_220.out); calls: `badfat1`, `badfat2` and `badfat12` in
 [the recording](../../evidence/dos2k_files_220.out)).
+
+On a disk with a volume id the second FAT is no copy of the first from the moment a file is deleted until clusters are allocated again
+([below](#deleted-files)). In that time a sector of the first FAT that cannot be read is an error, and when the second FAT is made a copy again, every sector comes from the
+first. They are all read before anything is written: when one cannot be read, a new file leaves no entry behind. 2.20 and 2.31 also forget the sectors of the FAT that they have in memory at both moments, and read them again. Ours keeps them, so on a damaged disk it can
+go on where the originals give an error.
 
 A chain of clusters that goes to a cluster the disk does not have gives disk error F2h: DOS 1 code 8Ch, flags 04h, no sector. A chain that ends before the file's size gives C8h.
 
