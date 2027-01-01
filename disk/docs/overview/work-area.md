@@ -23,8 +23,9 @@ keeps the same things, so programs that peek at the CF-3300's cells find them he
 |---|---|---|---|
 | $DE90–$DEB4 | 37 B | FCB #0: the file LOAD and SAVE use | the same |
 | $DEB5–$DF92 | 6 × 37 B | FCBs #1–#6, one per file number | the same |
+| $DF93 | 1 B | the state of drive B's image | the same |
 | $DF94–$E593 | 1536 B | drive B's FAT image | the same |
-| $E594 | 1 B | the image's state | the same |
+| $E594 | 1 B | the state of drive A's image | the same |
 | $E595–$EB94 | 1536 B | drive A's FAT image | the same |
 | $EB95–$ED94 | 512 B | the directory / FAT sector buffer | the same |
 | $ED95–$EF94 | 512 B | the data buffer | the same |

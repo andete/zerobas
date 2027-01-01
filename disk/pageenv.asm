@@ -126,34 +126,35 @@ fmd_ent:
 ; Each bridge pages the main BIOS into page 0 and enters the BIOS's own RDSLT /
 ; WRSLT / CALSLT / ENASLT / CALLF with the caller's registers, so a slot argument
 ; is honoured as on a stock machine.
-; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
-; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not the geometry cells: Disk BASIC's output channel
+; img_inval -- the image may not be this disk's FAT any more: bit 0 of its state := 0, so the next fat_mount loads in full
+; and mnt_if (WRBLK / RDBLK) mounts again. Not the geometry cells: Disk BASIC's output channel
 ; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses them at every later PRINT# / CLOSE
 ; without a test. Called by FORMAT (dskfmt_body), WRABS (wrabs_body), DSKO$ (hk_dsk) and a write through the $4010 entry (dskio_ext). (bdos_dskio's failed transfer
-; and mnt_keep's full mount clear bit 0 inline, keeping a dirty image.)
+; and mnt_keep's full mount use mk_full, which keeps a dirty image.)
 ; A dirty image is written back first (img_flush), while its disk is still in the drive, and then dropped
 ; whatever the write-back answered. A failed write-back leaves its code pending (DISKOP_ERR; DISKVE's
 ; Retry / Ignore / Abort under MSX-DOS) and the FAT on disk as it was; nothing here returns it (no caller
 ; has an error path at these points).
-; img_drop: the same but for the data buffer's held sector, which stays: a change of the drive (cur_set).
-;   out: A = 0, Cy = 0. Keeps BC, DE, HL, IX.
+; img_drop: the same but for the data buffer's held sector, which stays: a change of the drive with more than two drives (cur_set).
+; img_off: the image is not trusted any more, and nothing is written: a change of the drive with one or two.
+;   out: A = 0, Cy = 0. Keeps BC, DE, HL (IX as MSX-DOS's error handler leaves it, when a write fails).
 img_inval:
                 call    dbuf_out
 img_drop:
                 push    hl
                 push    de
                 push    bc
-                push    ix
                 call    img_fl2
-                ld      hl, DBUF_TAG + 1
-                set     7, (hl)             ; the buffer's sector is another drive's now: no read matches it
-                pop     ix
                 pop     bc
                 pop     de
                 pop     hl
-img_none:
+img_off:
+                push    hl
+                call    mk_full
+                ld      hl, DBUF_TAG + 1
+                set     7, (hl)             ; the buffer's sector is another drive's now: no read matches it
+                pop     hl
                 xor     a
-                ld      (IMG_ST), a
                 ret
 ; bdos_open ($0F) -- open the file named in the FCB (bdos_tab's row).
 ;   in:  DE = FCB pointer

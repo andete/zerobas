@@ -420,6 +420,17 @@ msi_z:
 msi_out:
                 ld      iy,8
                 jr      ch_dropall
+; bsv_num -- `,` and an address: DE. Syntax error without the `,`.
+bsv_num:
+                call    bsv_arg
+                jp      nz,hsy_syn
+; hkd_num -- FRMQNT ($542F, through CALBAS) at HL: the value as an integer in DE (-32768..65535, a fraction
+; truncated; Overflow past it, Type mismatch for a string), HL past the expression. DSKI$ / DSKO$ convert both
+; arguments this way on the CF-3300: 7.9 reads sector 7, 1E4 and 40000 are sectors, 70000 is Overflow.
+; Evidence: evidence/dskiarg/ref.out.
+hkd_num:
+                ld      ix, $542F
+                jp      hkd_calbas
 ws_at:
                 ld      (FAT_CURCLUS), hl
                 ld      a, (WRBLK_RECSEC)
@@ -460,6 +471,13 @@ ms_ntfl:
                 call    dout_part
                 call    msc_ent
                 jr      mnt_cls
+; at_end -- Z: the statement ends at HL (blanks skipped), A = 0 or `:`. Keeps BC and DE.
+at_end:
+                call    skip_sp
+                or      a
+                ret     z
+                cp      ':'
+                ret
 mnt_rnd:
                 cp      4                   ; a random file, and SAVE's in tokens ($80): the entry
                 call    nc,msc_rnd
@@ -485,11 +503,6 @@ msc_ent:
                 call    derr
                 ret     z
                 jp      dwf_ent
-err_pend:                                   ; raise the disk's pending error, or come back with A = 0
-                call    derr
-                ret     z
-err_pend_x:
-                jp      hk_err_exit
 ; wrrnd_ext: WRRND / WRZER past the end of the file. rrnd_position refuses there, yet the CF-3300 writes it.
 ; WRBLK already grows a file from the FCB's own state (mnt_if / wroe_ext) and leaves the sectors an
 ; extension skips unwritten, which is WRRND's face on the CF-3300 (the disk's bytes kept). So: one record

@@ -111,10 +111,11 @@ def run():
     cpu, lg = rs(7)
     check(lg == [("R", 7)] and held() == "S7      DAT", f"... then 7: {lg} (want [R7]), {held()!r}")
 
-    # 3. without a kept mount (a full mount, a swap, FORMAT, DSKO$ clear IMG_ST bit 0) the tag is not trusted
-    m.poke(s["IMG_ST"], 0)
+    # 3. what ends a kept mount (a full mount, a swap, FORMAT, DSKO$: mk_full) forgets the tag
+    call("mk_full")
+    check(m.mem[s["IMG_ST"]] == 0, f"mk_full: IMG_ST ${m.mem[s['IMG_ST']]:02X} (want 0)")
     cpu, lg = rs(7)
-    check(lg == [("R", 7)], f"IMG_ST bit 0 clear, 7 held: {lg} (want [R7])")
+    check(lg == [("R", 7)], f"after mk_full, 7 held before: {lg} (want [R7])")
     m.poke(s["IMG_ST"], 1)
 
     # 4. a failed read leaves no tag: the next read of that sector, and of the one held before, both read

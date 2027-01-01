@@ -225,7 +225,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DEDA-$DEDA` | 1 |   | H:D B:D | H:D B:D | H:D | H:D |   | H:D | H:D |  |
 | `$DEDB-$DF23` | 73 |   | H:D | H:D | H:D | H:D |   | H:D | H:D |  |
 | `$DF24-$DF25` | 2 |   | H:D | H:D | H:D | H:D |   | H:DR | H:D |  |
-| `$DF26-$DF93` | 110 |   | H:D | H:D | H:D | H:D |   |   |   | DOS_RESV_TOP |
+| `$DF26-$DF93` | 110 |   | H:D | H:D | H:D | H:D |   |   |   | DOS_RESV_TOP/IMG_STB |
 | `$DF94-$DF94` | 1 |   | H:D | H:D |   |   |   |   |   | FAT_IMG_B |
 | `$DF95-$E293` | 767 |   |   |   |   |   |   |   |   | (in FAT_IMG_B) |
 | `$E294-$E29C` | 9 |   |   |   | H:D | H:D |   |   |   | (in FAT_IMG_B) |

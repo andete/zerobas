@@ -3200,6 +3200,7 @@ laterdrive-acceptance: machines
 twodrives-acceptance: machines
 	python3 probes/disk/twodrives_acceptance.py
 	python3 evidence/heldsector_probe.py --check
+	python3 evidence/fatwaits_probe.py --check
 # --- pad-acceptance: GTPAD with a scripted pen in an openMSX replay: no window, no mouse ---
 pad-acceptance: machines
 	python3 probes/bios/pad_replay.py

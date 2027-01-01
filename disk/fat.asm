@@ -30,8 +30,7 @@ dsk_phyd:
                 ld      e, c
                 call    hkd_drvb
                 call    dsel_bdos           ; DSKIO moves the sector, past fat_mount
-                ld      a, (IMG_ST)
-                add     a, a                ; a FAT waits to be written: no look, the buffer holds DSKO$'s sector
+                call    img_st              ; a FAT waits to be written: no look, the buffer holds DSKO$'s sector
                 ccf
                 call    c, drv_aged         ; another disk by now? Then its layout first: no disk and one without a format end here
                 call    c, fat_mount
@@ -54,6 +53,14 @@ hkd_chk:                                    ; after the sector I/O: CF = failed
                 ld      a, (DISKOP_ERR)     ; the mapped code (70 offline, 69 I/O, ...)
                 ret     nc
 hkd_raise:
+                jp      hk_err_exit
+; --- MSX-DOS-1 kernel LOGIN entry: $504E (disk/docs/bdos/LOGIN.md, Kernel entry) ---
+; The relocated kernel CALLs this page-1 entry while processing BDOS LOGIN ($18), for the
+; online-drive bitmap. Body = login_body.
+; CLEAN-ROOM: published LOGIN online-drive-bitmap contract (map.grauw.nl) +
+; our own DRVCNT cell; no stock routine internals decoded.
+hdl_oom:                                    ; the file does not fit
+                ld      a,7                 ; Out of memory
                 jp      hk_err_exit
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
@@ -252,13 +259,13 @@ fmt_key:
                 ds      $4788 - $, $00      ; pad up to the $4788 entry
 k_4788:         jp      rdrnd_body          ; $4788: BDOS $21 RDRND canonical entry
 ; imf_clean -- the disk system's reset write-back, for DSKRST ($509F into $50A9), the warm start's $50A9 and
-; bb_dskrst: img_flush (the held WRSEQ sector, then a dirty FAT image, marked clean before its write). A failed
+; bb_dskrst: img_both (the held WRSEQ sector, then the dirty FAT image of each drive, marked clean before its write). A failed
 ; write is DISKVE's under MSX-DOS; an Abort there comes back through $50A9 at the warm start with nothing left to
 ; write, so it is asked once, as on the CF-3300 (evidence/AE_wpabort.out). Out: A = $FF (w50a9_stub's $F346
 ; value). BC kept; trashes F, DE, HL.
 imf_clean:
                 push    bc
-                call    img_flush
+                call    img_both
                 pop     bc
                 ld      a, $FF
                 ret
@@ -652,14 +659,6 @@ bp_set:
                 call    sdate_body          ; A = 0 stored / $FF not a date
                 rlca
                 ret
-; --- MSX-DOS-1 kernel LOGIN entry: $504E (disk/docs/bdos/LOGIN.md, Kernel entry) ---
-; The relocated kernel CALLs this page-1 entry while processing BDOS LOGIN ($18), for the
-; online-drive bitmap. Body = login_body.
-; CLEAN-ROOM: published LOGIN online-drive-bitmap contract (map.grauw.nl) +
-; our own DRVCNT cell; no stock routine internals decoded.
-hdl_oom:                                    ; the file does not fit
-                ld      a,7                 ; Out of memory
-                jp      hk_err_exit
 dke_file:       db      "File ", 0          ; hk_errp's prefix for 64..65
 ; bd_ord -- the order of a date on this machine: A = 0, CF = 1 the year first; 16, Z the month; 32 the day. The rest is kept.
 bd_ord:
@@ -699,21 +698,14 @@ init_dev:
 hl_zero:
                 ld      hl, 0
                 ret
-; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
-dta_from_dos:
-                ld      hl, (DOS_DTAPTR)
-                jp      dta_next
 ; dsel_img -- the drive this operation named, selected (the swap prompt when it is the other one, MSX-DOS too);
 ; Cy = the FAT image is loaded and valid (IMG_ST bit 0).
 dsel_img:
                 ld      a, (DK_FCB_DRV)
                 call    dsel_bdos
-                call    img_base
-                ld      a, (de)
-                cp      $F8                 ; not a media ID: a program had this memory (ram_ours), so the image is
-                ld      a, (IMG_ST)         ; no FAT any more and is not written either
-                call    c, img_none
-                rrca
+                call    img_st
+                rra
+                rra
                 ret
 ; bd_two -- the same for one or two digits
 bd_two:
@@ -918,6 +910,23 @@ nmf_star:
                 inc     hl
                 djnz    nmf_star
                 ret
+; hkd_dse -- hkd_ds, and the statement has to end behind it: DSKO$ writes nothing otherwise.
+hkd_dse:
+                call    hkd_ds              ; (falls through)
+; hkd_end -- the statement has to end at HL (blanks skipped), else Syntax error: GET, PUT and DSKO$ look before
+; they do anything, as on the CF-3300 (evidence/before_error_disk.out). out A = 0 or `:`, Z. Keeps BC and DE.
+hkd_end:
+                call    at_end
+                ret     z
+                jp      hsy_syn
+boot_back:
+                ld      hl, 0
+                ld      (BASENT_REQ), hl
+; page0_ram_out -- the BIOS back in page 0. Where the RAM has a primary slot of its own, page 0's subslot there stays the RAM's, as on
+; the references after a disk's boot code: a program that puts that slot in page 0 by itself finds the RAM. Clobbers A..L.
+; Evidence: evidence/subslot_ref.out.
+page0_ram_out:
+                jp      br_mainin_tmpl
 ; drv_pfx -- HL at "X:": Z, A = the drive (1 on, or 0 for `@:`, the default drive), HL past it; "::" raises 56, one past the last
 ; drive 62. Else NZ, A = (HL+1), cp ':'.
 drv_pfx:

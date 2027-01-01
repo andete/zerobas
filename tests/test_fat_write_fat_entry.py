@@ -127,6 +127,7 @@ def run():
     ist = m.addr("IMG_ST")
     m.poke(m.addr("DSK_CURDRV"), 0)
     m.poke(ist, 1)                           # drive A's image loaded and valid, clean
+    m.poke(m.addr("FAT_IMG"), 0xF9)          # an image starts with the media ID; without one its state is not trusted (img_st)
     for cluster, value in CHAIN:
         writes.clear()
         cpu = m.call("fat_write_fat_entry", hl=cluster, de=value)
@@ -150,17 +151,21 @@ def run():
     img_b = m.addr("FAT_IMG_B")
     for i in range(SECPERFAT * SECSIZE):
         m.poke(img_b + i, 0xEE)
+    m.poke(img_b, 0xF9)
     a_before = bytes(m.mem[img:img + SECPERFAT * SECSIZE])
     m.poke(m.addr("DSK_CURDRV"), 1)
     m.set_layout(drive=1, **m.layout(0))            # a disk of the same format in B:
+    m.poke(ist, 0x01)                        # A's state, which B's entries leave alone
+    ist_a, ist = ist, m.addr("IMG_STB")
     m.poke(ist, 0)
     writes.clear()
     for cluster, value in CHAIN:
         cpu = m.call("fat_write_fat_entry", hl=cluster, de=value)
         check(not carry(cpu), f"B: write({cluster}={value:#05x}) Cy=0")
-    check(not writes and m.mem[ist] == 0x80, f"B: nothing written yet, IMG_ST ${m.mem[ist]:02X} (want $80: dirty)")
+    check(not writes and m.mem[ist] == 0x80 and m.mem[ist_a] == 1,
+          f"B: nothing written yet, IMG_STB ${m.mem[ist]:02X} (want $80: dirty), A's ${m.mem[ist_a]:02X} (want $01)")
     cpu = m.call("img_flush")
-    check(not carry(cpu) and m.mem[ist] == 0, f"B: img_flush Cy=0, IMG_ST ${m.mem[ist]:02X} (want 0: clean)")
+    check(not carry(cpu) and m.mem[ist] == 0, f"B: img_flush Cy=0, IMG_STB ${m.mem[ist]:02X} (want 0: clean)")
     check(writes == [1, 2, 3, 4, 5, 6], f"B: img_flush writes every copy whole {writes} (want [1..6])")
     on_disk = bytes(fat[0:SECPERFAT * SECSIZE])
     check(on_disk == bytes(m.mem[img_b:img_b + SECPERFAT * SECSIZE]), "B: FAT copy 0 on disk == B's image (FAT_IMG_B)")

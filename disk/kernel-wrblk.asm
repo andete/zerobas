@@ -175,6 +175,16 @@ wzp_decided:
                 call    nz, wzp_grow        ; past it: the size, and the chain to ceil(size / cluster) clusters (Z, equal: Cy = 0)
                 jp      c, wrblk_full       ; disk full mid-grow: A = 1, as the record path
                 jr      wzp_keep
+fmt_t_paren:    db      ") ",0              ; (disk/kernel-dskfmt.asm)
+; hke_cp -- the string at HL goes behind what is at DE, without its 0; A = 0, HL past the 0, DE behind the copy.
+hke_cp:
+                ld      a, (hl)
+                inc     hl
+                or      a
+                ret     z
+                ld      (de), a
+                inc     de
+                jr      hke_cp
 wzp_shrink:
                 call    wrblk_shrink        ; frees the tail chain + EOF-marks; sets the size too
                 jp      c, wrblk_ioerr2
@@ -326,12 +336,28 @@ wrblk_full:                                 ; A 1, HL 0: the CF-3300's answer to
                 ld      hl, 0               ; it answered HL = the request
                 ld      (ix+24), h          ; +24 := 0, the CF-3300's FCB after a refusal; IX = the FCB
                 jp      wrblk_finish        ; copy on every way in (wrblk_body's)
-; at_end -- Z: the statement ends at HL (blanks skipped), A = 0 or `:`. Keeps BC and DE.
-at_end:
-                call    skip_sp
-                or      a
-                ret     z
-                cp      ':'
+; date_fat_word -- DE := DATE_DAYS as a FAT date word: (year - 1980) << 9 |
+; month << 5 | day (1984-01-01 = 0821h, 1999-12-31 = 279Fh). Trashes AF, BC, HL.
+date_fat_word:
+                call    gdate_core          ; HL = year, D = month, E = day
+                ; built in place in DE, one rotate of the month serving both bytes, and year - 1980
+                ; from L alone (1980 = $07BC; year - 1980 < 120)
+                ld      a, l
+                sub     $BC
+                add     a, a                ; (year - 1980) << 1: bits 15..9
+                ld      h, a
+                ld      a, d
+                rrca
+                rrca
+                rrca                        ; bit 0 = month >> 3, bits 7..5 = month << 5
+                ld      l, a
+                and     1                   ; month >> 3: bit 8
+                or      h
+                ld      d, a
+                ld      a, l
+                and     $E0                 ; (month << 5) & $E0: bits 7..5
+                or      e                   ; day: bits 4..0
+                ld      e, a
                 ret
 drb_n:
                 ld      de, 37

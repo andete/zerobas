@@ -169,9 +169,9 @@ mls_copy:
                 jr      mls_copy
 wf_count:
                 call    fcf_count           ; DE = the free clusters, counted up to BC (kept), in the FAT image as
-                ex      de, hl              ; FOPEN / FMAKE left it: no mount, as the CF-3300 (no FAT read at a
-                or      a                   ; growing WRBLK, evidence/AE_blkseccache_grow.out); a disk taken out
-                sbc     hl, bc              ; fails at the first sector read instead. CF iff free < needed
+                ex      de, hl              ; FOPEN / FMAKE left it: no mount, as the CF-3300 (no FAT read at a growing WRBLK,
+                                            ; evidence/AE_blkseccache_grow.out); a disk taken out fails at the first sector read
+                sbc     hl, bc              ; instead (fcf_count's Cy = 0). CF iff free < needed
                 ret
 mls_end:
                 call    mls_bl              ; LSET: the blanks after the bytes

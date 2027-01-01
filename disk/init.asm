@@ -321,7 +321,8 @@ res_print_end:
                 ld      (DK_FCB_DRV), a     ; power-on RAM until BASIC parses a name; a boot
                                             ; loader that mounts before then must not meet a
                                             ; stray 2 there and wait for a key
-                ld      (IMG_ST), a         ; no FAT image (power-on RAM) --
+                ld      (IMG_STB), a        ; no FAT image (power-on RAM) --
+                ld      (IMG_ST), a         ;
                                             ; before INIT's getdpb, whose mount must not skip
                 ; --- RAMAD0-3 -------------------------------------------------
                 ; Software that finds RAM through these cells (MemMan's installer, DOS programs) reads them in plain Disk BASIC too.

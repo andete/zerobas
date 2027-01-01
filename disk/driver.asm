@@ -862,11 +862,6 @@ fdc_seek:
                 ld      (FDC_DATA), a
                 ld      a, CMD_SEEK
                 jp      fdc_cmd         ; fdc_restore's store
-hoc_hit:
-                pop     de
-                pop     bc
-                scf
-                ret
 
 
 

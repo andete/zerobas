@@ -30,6 +30,7 @@ disk fat.asm unused k_47B2
 disk fat.asm unused k_47BE
 disk fat.asm unused k_47D1
 disk fat.asm unused mdg_xfer
+disk fat.asm unused page0_ram_out
 disk fat.asm unused wzg_pos
 disk init.asm unused boot_disk
 disk init.asm unused boot_disk_go
@@ -66,7 +67,6 @@ disk kernel-dskfmt.asm unused hke_last
 disk kernel-errtext.asm unused ho_run
 disk kernel-errtext.asm unused hrunc_tail
 disk kernel-errtext.asm unused k_782B
-disk kernel-errtext.asm unused page0_ram_out
 disk kernel-errtext.asm unused ws_first
 disk kernel-filecmd.asm unused hkc_ref
 disk kernel-filecmd.asm unused hkc_to

@@ -84,7 +84,7 @@ def run():
         return m.layout(m.mem[s["DSK_CURDRV"]])
 
     def img_st():
-        return m.mem[s["IMG_ST"]]
+        return m.mem[s["IMG_STB" if m.mem[s["DSK_CURDRV"]] else "IMG_ST"]]
 
     # 1. power-on state (IMG_ST 0): the full mount -- the media sector, then the image
     m.poke(s["IMG_ST"], 0)

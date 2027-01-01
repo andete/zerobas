@@ -26,9 +26,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (8)
+### TIER 5 (7)
 
-- [ ] **D-FATOTHERDRIVE — A failed FAT write is lost when a statement uses the other drive** -> [D-FATOTHERDRIVE](todo/open/D-FATOTHERDRIVE.md) <!-- item:open/D-FATOTHERDRIVE -->
 - [ ] **D-CTRLKANJITOP — CTRL at power-on, `CALL KANJI`, `CALL SYSTEM`: 768 bytes less for a program** -> [D-CTRLKANJITOP](todo/open/D-CTRLKANJITOP.md) <!-- item:open/D-CTRLKANJITOP -->
 - [ ] **D-SLOT0MSX1 — MSX1: RDSLT and WRSLT into page 0 of another subslot of slot 0 hang** -> [D-SLOT0MSX1](todo/open/D-SLOT0MSX1.md) <!-- item:open/D-SLOT0MSX1 -->
 - [ ] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
@@ -37,15 +36,16 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (37)
+### TIER 6 (38)
 
 - [ ] **D-IGNOREWRITE — MSX-DOS 1: fewer questions for a new file on a protected disk when each is ignored** -> [D-IGNOREWRITE](todo/open/D-IGNOREWRITE.md) <!-- item:open/D-IGNOREWRITE -->
-- [ ] **D-MVDIRPARENT — MSX-DOS 2: `MVDIR SUB SUB\..` gives another error text** -> [D-MVDIRPARENT](todo/open/D-MVDIRPARENT.md) <!-- item:open/D-MVDIRPARENT -->
+- [ ] **D-MVDIRPARENT — MSX-DOS 2: MVDIR by way of the directory itself: 2.20 refuses, ours looks only at the end** -> [D-MVDIRPARENT](todo/open/D-MVDIRPARENT.md) <!-- item:open/D-MVDIRPARENT -->
 - [ ] **D-DOS2QUOTENAME — MOVE to a name with a quote asks for the other disk before it refuses the name** -> [D-DOS2QUOTENAME](todo/open/D-DOS2QUOTENAME.md) <!-- item:open/D-DOS2QUOTENAME -->
 - [ ] **D-DOS2LOFERR — MSX-DOS 2: LOF after a failed write does not count the bytes that were not written** -> [D-DOS2LOFERR](todo/open/D-DOS2LOFERR.md) <!-- item:open/D-DOS2LOFERR -->
 - [ ] **D-DOS2DSKFERR — Disk BASIC 2: DSKF reports the write error of another drive** -> [D-DOS2DSKFERR](todo/open/D-DOS2DSKFERR.md) <!-- item:open/D-DOS2DSKFERR -->
 - [ ] **D-ASKEMPTYGET — One drive as A: and B:: GET from an empty file asks for its disk** -> [D-ASKEMPTYGET](todo/open/D-ASKEMPTYGET.md) <!-- item:open/D-ASKEMPTYGET -->
 - [ ] **D-SAVEHELDERR — SAVE as text that fails on another file's sector: 0 bytes where the originals leave 1** -> [D-SAVEHELDERR](todo/open/D-SAVEHELDERR.md) <!-- item:open/D-SAVEHELDERR -->
+- [ ] **D-SAVEFULLBAD — SAVE as text on a full, damaged disk: error 66 where the original gives 69** -> [D-SAVEFULLBAD](todo/open/D-SAVEFULLBAD.md) <!-- item:open/D-SAVEFULLBAD -->
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
@@ -106,8 +106,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (576)
+## Done (577)
 
+- [x] **D-FATOTHERDRIVE — A failed FAT write is lost when a statement uses the other drive** -> [D-FATOTHERDRIVE](todo/done/D-FATOTHERDRIVE.md) <!-- item:done/D-FATOTHERDRIVE -->
 - [x] **D-DOS2FATSECOND — MSX-DOS 2.31 stops using the second copy of the FAT after a change** -> [D-DOS2FATSECOND](todo/done/D-DOS2FATSECOND.md) <!-- item:done/D-DOS2FATSECOND -->
 - [x] **D-DOS2FATERR — Disk BASIC 2: with a bad sector in the first FAT, `DSKF` and `SAVE` after a KILL give no error** -> [D-DOS2FATERR](todo/done/D-DOS2FATERR.md) <!-- item:done/D-DOS2FATERR -->
 - [x] **D-DOS2FAT2WRITE — MSX-DOS 2: a file is lost when only the FAT's second copy cannot be written** -> [D-DOS2FAT2WRITE](todo/done/D-DOS2FAT2WRITE.md) <!-- item:done/D-DOS2FAT2WRITE -->

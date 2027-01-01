@@ -64,6 +64,20 @@ hl_plus_dbuf:
                 ld      de,FAT_DBUF
                 add     hl,de
                 ret
+rsm_rd:
+                ld      (DIR_TAG), a
+                ld      a, (DSK_CURDRV)
+                ld      (DIR_TAG + 1), a    ; its drive
+                ld      hl, FAT_MBUF
+                call    read_sector
+                ret     nc
+; dtag_clr -- FAT_MBUF holds no disk sector any more (DIR_TAG := $FF). Keeps every register and flag.
+dtag_clr:
+                push    hl
+                ld      hl, DIR_TAG
+                ld      (hl), $FF
+                pop     hl
+                ret
 rdrnd_body:
                 call    fcb_ix              ; IX = kernel FCB-copy pointer, its drive
                 call    rrnd_position       ; CR / EX first: past the end of the file too (A = 1)

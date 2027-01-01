@@ -124,6 +124,10 @@ g_ok:
                 ld      b, a
                 or      a
                 ret
+; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
+dta_from_dos:
+                ld      hl, (DOS_DTAPTR)
+                jp      dta_next
 
 ; hkd_frestr -- FRESTR ($67D0): HL = the string's descriptor, its temporary freed; interrupts on after.
 hkd_frestr:
@@ -185,13 +189,11 @@ fb_keep:
 ; test (a swap invalidates the image).
 ; Evidence: evidence/dskibuf_probe.out.
 fat_geom_read:
-                ld      a, (IMG_ST)
-                rla
+                call    img_st
+                inc     hl                  ; the image
+                call    dtag_clr            ; whatever FAT_MBUF holds is the old disk's (flags kept)
+                jr      nc, fgr_read
                 ld      hl, FAT_MBUF
-                call    dtag_clr            ; whatever it holds is the old disk's (flags kept)
-                jr      c, fgr_read
-                call    img_base
-                ex      de, hl
 fgr_read:
                 ld      de, 1
                 push    hl
@@ -223,10 +225,6 @@ fgr_bad:
 fgr_fail:
                 ld      a, 12               ; no media ID: DSKIO's "other error" (69)
                 jp      dc_fail
-; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
-hkd_chr:
-                ld      ix, $4666
-                jp      hkd_calbas
 ; cart_basic -- NZ: a cartridge is what the machine starts, so nothing starts from the disk, no date is asked and BASIC starts by
 ; itself, without our line and AUTOEXEC.BAS. That is one that has taken H.STKE, which BASIC calls when its start-up is over, or one
 ; with a BASIC program (bit 7, the TEXT word, of a slot's page 2 in SLTATR, the published table the slot scan fills).
@@ -256,13 +254,13 @@ ed_second:
                 ccf
                 ret
 ; dbuf_hold -- the sector DE, written into FAT_DBUF, is held there unwritten: the buffer's header names it (the
-; tag, the drive) and DBUF_HELD := 1, as the CF-3300 (evidence/WSEQHELD_cf.out). Out: Cy = 0; A trashed.
+; tag, the drive) and DBUF_HELD := 1, as the CF-3300 (evidence/WSEQHELD_cf.out). Out: Cy = 0; A, HL trashed.
 dbuf_hold:
                 call    srd_tag
                 ld      a, (DSK_CURDRV)
-                ld      (DBUF_DRV), a
-                ld      a, 1
-                ld      (DBUF_HELD), a
+                ld      l, a
+                ld      h, 1
+                ld      (DBUF_DRV), hl      ; and DBUF_HELD
                 or      a
                 ret
 ; drv_count -- DRVCNT := the drives of all entries of DRVTBL, and a later disk ROM's DPBs (dpb_far). Clobbers AF, BC, DE, HL.
@@ -342,7 +340,7 @@ bdos_dskio:
                 ; A failed transfer of a disk that may be another one now (taken out, write-protected): the next mount loads in full,
                 ; not the 2-second skip. After a sector that cannot be read the disk is the same, and the sector buffer stays: a program
                 ; that reads such a sector in small records gets one question, not one for each record (evidence/ignore_probe.out).
-                ; IMG_ST only: the geometry stays, since an Ignore lets the operation carry on with its geometry. A dirty image (bit 7)
+                ; The image's state only: the geometry stays, since an Ignore lets the operation carry on with its geometry. A dirty image (bit 7)
                 ; stays dirty (a failed data or directory write leaves the FAT changes pending, as the CF-3300's $50A9 writes them),
                 ; and the full mount keeps it rather than read the disk's older FAT over it. A failed FAT write itself has cleared
                 ; bit 7 first (img_flush).
@@ -383,6 +381,10 @@ seldsk_set:
                 ld      (CURDRV_CELL), a
                 pop     af
                 ret
+; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
+hkd_chr:
+                ld      ix, $4666
+                jp      hkd_calbas
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 
@@ -522,11 +524,9 @@ dir_rd:
                 scf
                 sbc     hl, de
                 ret     c
-; rs_mbuf -- logical sector DE into FAT_MBUF, the metadata buffer (directory sectors, the mount's
-; sector 1). The read is skipped when FAT_MBUF holds that sector already (DIR_TAG) and the mount is
-; kept (IMG_ST bit 0): a full mount, a swap, FORMAT, DSKO$ and the $4010 writes clear the bit, and the
-; full mount reads sector 1 through here before img_load sets it again, so a tag from another disk
-; never survives. Both references skip the same reads.
+; rs_mbuf -- logical sector DE into FAT_MBUF, the metadata buffer (directory sectors). The read is skipped when FAT_MBUF holds that
+; sector already (DIR_TAG). A full mount, a change of the drive, FORMAT, DSKO$ and the $4010 writes forget the tag (mk_full), so one
+; from another disk never survives. Both references skip the same reads.
 ; Out: Cy = 0, A = 0 held or read; Cy = 1 the read failed (A = the DSKIO code), no tag.
 ; Evidence: evidence/AE_dirtag.out, evidence/AE_closedir.out.
 rs_mbuf:
@@ -538,9 +538,6 @@ rs_mbuf:
                 ld      a, l
                 sub     e
                 pop     de
-                ld      hl, IMG_ST
-                bit     0, (hl)
-                jp      z, rsm_rd           ; no kept mount: read
                 ld      hl, DIR_TAG
                 cp      (hl)
                 jp      nz, rsm_rd
@@ -591,16 +588,22 @@ hl_word:
                 ld      d, (hl)
                 ex      de, hl
                 ret
-fmd_02c:
+; img_st -- HL = the state of the current drive's FAT image, the byte under it (IMG_ST, IMG_STB). An image that does not begin with
+; a media ID is no FAT any more, a program had this memory (ram_ours): its state becomes 0. Out: Cy = its bit 7, A = the state
+; shifted left. Keeps BC, DE.
+img_st:
+                push    de
+                call    img_base
+                ex      de, hl
+                pop     de
+                ld      a, (hl)
+                dec     hl
+                cp      $F8
+                jr      nc, ims_ok
                 ld      (hl), 0
-                inc     hl
-                ld      (hl), 2
-                inc     hl
-fmd_copy:
-                ld      a, (de)
-                ld      (hl), a
-                inc     de
-                inc     hl
+ims_ok:
+                ld      a, (hl)
+                rla
                 ret
 ; img_base -- DE = the current drive's FAT image: A's at FAT_IMG, B's at FAT_IMG_B (the CF-3300's places,
 ; evidence/ALLOCIXIY_run.out). Clobbers AF.
@@ -921,7 +924,7 @@ k_509F:
                 jr      w50a9_stub
                 ds      $50A9 - $, $00  ; pinned: the kernel's $50A9 target
 ; $50A9: the MSX-DOS kernel calls it at every warm start (and DSKRST runs into it). The held WRSEQ sector and a
-; dirty FAT image go out first (imf_clean), as the CF-3300 writes its FAT back here after an aborted COPY
+; dirty FAT images go out first (imf_clean), as the CF-3300 writes its FAT back here after an aborted COPY
 ; (evidence/AE_wpabort.out); the DTA is left alone (evidence/AE_dskrst50.out).
 w50a9_stub:
                 call    imf_clean       ; BC kept; A = $FF

@@ -123,6 +123,11 @@ k47b2_ok:
                 pop     de
                 xor     a                   ; A = $00: all requested records delivered
                 ret
+err_pend:                                   ; raise the disk's pending error, or come back with A = 0
+                call    derr
+                ret     z
+err_pend_x:
+                jp      hk_err_exit
 ; mnt_keep -- fat_mount's first act, the CF-3300's "unchanged" mount. The drive select comes
 ; first (DK_FCB_DRV -> dsel_bdos: the swap prompt, which invalidates the image). Then, when
 ; IMG_ST bit 0 says the image is loaded and valid (every change of DSK_CURDRV after INIT is a
@@ -130,7 +135,7 @@ k47b2_ok:
 ; under 2 s old (dsk_aged, DSKCHG's own rule), no read: the layout is in the current drive's
 ; DPB (dpb_w) and Cy = 0. The CF-3300's mount within the window reads
 ; nothing; past it, the media sector, then the whole image. Otherwise the image is invalidated
-; (IMG_ST bit 0 := 0) and Cy = 1: fat_mount's full mount, which sets bit 0 again only when it
+; (bit 0 of its state := 0, mk_full) and Cy = 1: fat_mount's full mount, which sets bit 0 again only when it
 ; succeeds. A skipped mount issues no sector command, so DSK_STAMP -- and the window -- does
 ; not move.
 ; The invalidation clears bit 0 only: a dirty image (bit 7) survives into the full mount, which
@@ -144,9 +149,10 @@ mnt_keep:
                 call    drv_aged
                 jp      nc, dc_ok           ; within the window (dsk_aged: 60 interrupts): kept, and as after a read no earlier
 mk_full:                                    ; error is pending: KILL of a missing file would give it
-                ld      hl, IMG_ST          ; bit 0 only: a dirty image (bit 7) is
+                call    img_st              ; bit 0 only: a dirty image (bit 7) is
                 res     0, (hl)             ; kept across the full mount (the CF-3300 reads the media
-                scf                         ; sector and keeps it); img_load skips its read then
+                call    dtag_clr            ; sector and keeps it); img_load skips its read then. A directory sector in
+                scf                         ; FAT_MBUF is not held any more either (rs_mbuf)
                 ret
 dke_disk:       db      "Disk ", 0          ; hk_errp's prefix for 66 / 68..70, and fmt_etxt's
 ; k47b2_run: the transfer loop's run copy. A byte at a time would cost ~750 T a byte, ~110 ms of CPU a sector, so every next
@@ -558,7 +564,7 @@ bnr_out:
 ; DSKIO / DSKCHG entries. One physical drive, two logical ones. Addressing the one the drive does not hold prints,
 ; after a CR LF even at a line's start, "Insert diskette for drive B:" / "and strike a key when ready", waits for a
 ; key typed after it (no echo, consumed), prints CR LF and carries on; the same drive again is silent, as the CF-3300. DSK_CURDRV
-; is the drive held now. A swap writes a dirty FAT image first and drops the image (cur_set).
+; is the drive held now. A swap leaves a dirty FAT image waiting in its place (cur_set).
 ; Text and key go through the console bodies, which page the BIOS in themselves.
 ;   in   A = a drive code (0 the default, 1 A:, 2 B:; bit 7 ignored, attr_hl). The default is $F247 + 1:
 ;        A: under BASIC unless a $F37D SELDSK moved it. Past B: nothing happens.
@@ -586,26 +592,22 @@ dsb_ok:
                 in      a, ($A8)
                 and     3                   ; page 0's primary slot: 0 = the BIOS (BASIC)
                 call    z, dsl_bcheck
-                ld      a, e
-                ; the old diskette's writes first; keeps A
-; cur_set -- a swap's first act: a dirty FAT image written while the old diskette is still the drive's (img_drop),
-; the image dropped (the other disk's FAT is not the image's), then DSK_CURDRV := A.
-; The CF-3300 writes the cell after its writes: a two-disk COPY whose pass ends mid-sector keeps that sector
-; on the destination's diskette (evidence/AE_copyab2_twodisks.out). The data buffer's held sector stays, with its drive
-; (DBUF_DRV): it goes out when the buffer is needed or its file is closed, and that call has the error, as on two
-; references with two drives (evidence/heldsector_probe.out). In: HL = DSK_CURDRV. Keeps A, HL.
-                push    af
-                call    img_drop            ; (A, F only)
-                pop     af
-                ld      e, a
-                or      (hl)                ; C: or D: selected, now or before: they and B: share one image
-                ld      (hl), e
-                and     2
-                jr      z, dsb_own
-                ld      a, $FF
+; cur_set -- a swap's first act. The FAT of the drive that is left waits in its own image when it is not written yet, and its own
+; CLOSE writes it, with the error if there is one; DSKRST writes both (imf_clean). As on the originals with one drive and with two
+; (evidence/fatwaits_probe.out). The image is not trusted for a mount any more (img_off). C: and D: share B:'s image, so with more than
+; two drives it is written here, while the old diskette is still the drive's. The data buffer's held sector stays too, with its drive
+; (DBUF_DRV): it goes out when the buffer is needed or its file is closed, and that call has the error (evidence/heldsector_probe.out).
+; In: HL = DSK_CURDRV, E = the drive.
+                ld      a, (DRVCNT)
+                cp      3
+                jr      c, cs_two
+                call    img_drop            ; C: and D: share B:'s image: it is written now (A = 0)
+                dec     a
                 ld      (DIR_LAST), a       ; so the next use mounts (mnt_if)
-dsb_own:
+cs_two:
+                call    img_off             ; not looked at any more, but a FAT that waits to be written stays (bit 7)
                 ld      a, e
+                ld      (hl), a
                 call    own_drv
                 ccf
                 ret     c                   ; a later ROM's drive: that one asks for its diskettes itself

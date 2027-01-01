@@ -360,20 +360,6 @@ hk_kill:
                 call    fdel_body           ; every match: A = 0 deleted, $FF none, 2 an I/O error
                 inc     a                   ; -> 1 / 0 / 3
                 jr      hkn_fcb
-rsm_rd:
-                ld      (DIR_TAG), a
-                ld      a, (DSK_CURDRV)
-                ld      (DIR_TAG + 1), a    ; its drive
-                ld      hl, FAT_MBUF
-                call    read_sector
-                ret     nc
-; dtag_clr -- FAT_MBUF holds no disk sector any more (DIR_TAG := $FF). Keeps every register and flag.
-dtag_clr:
-                push    hl
-                ld      hl, DIR_TAG
-                ld      (hl), $FF
-                pop     hl
-                ret
 ; --- hk_name: NAME's body, run in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.NAME.md) ---
 ;
 ;   in   TEMP2 = the statement cursor, just past the NAME token

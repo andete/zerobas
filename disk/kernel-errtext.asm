@@ -167,15 +167,6 @@ ram_chr:
                 call    ram_ours
                 ld      a, (hl)
                 ret
-; hkd_dse -- hkd_ds, and the statement has to end behind it: DSKO$ writes nothing otherwise.
-hkd_dse:
-                call    hkd_ds              ; (falls through)
-; hkd_end -- the statement has to end at HL (blanks skipped), else Syntax error: GET, PUT and DSKO$ look before
-; they do anything, as on the CF-3300 (evidence/before_error_disk.out). out A = 0 or `:`, Z. Keeps BC and DE.
-hkd_end:
-                call    at_end
-                ret     z
-                jp      hsy_syn
 ; ms_mki -- H.MKI. Contract: disk/docs/hooks/H.MKI.md. BASIC hands the argument unconverted (DAC / VALTYP). A single or
 ; a double is cut toward zero by BASIC's address conversion, which takes -32768 to 65535: the number goes in negative,
 ; and as a single, whose digits are not rounded.
@@ -621,14 +612,6 @@ hdb_set:
                 ld      a, e
                 ld      (DK_FCB_DRV), a
                 ret
-boot_back:
-                ld      hl, 0
-                ld      (BASENT_REQ), hl
-; page0_ram_out -- the BIOS back in page 0. Where the RAM has a primary slot of its own, page 0's subslot there stays the RAM's, as on
-; the references after a disk's boot code: a program that puts that slot in page 0 by itself finds the RAM. Clobbers A..L.
-; Evidence: evidence/subslot_ref.out.
-page0_ram_out:
-                jp      br_mainin_tmpl
 ; fcl_ix -- bdos_close's start: IX = DE, the FCB. NZ, Cy = 0: a file not written, or a device; its drive is left alone, so with one
 ; drive nothing asks for the other disk. Z: written, and its drive is selected. A drive that does not exist: as fcb_ixn.
 ; Evidence: probes/programs/random_basic/typed/baddisk.json.
@@ -647,6 +630,17 @@ fcl_ix:
 key_new:
                 call    hold_get
                 jp      key_fresh
+fmd_02c:
+                ld      (hl), 0
+                inc     hl
+                ld      (hl), 2
+                inc     hl
+fmd_copy:
+                ld      a, (de)
+                ld      (hl), a
+                inc     de
+                inc     hl
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

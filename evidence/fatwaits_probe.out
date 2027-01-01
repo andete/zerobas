@@ -1,0 +1,22 @@
+# command: python3 evidence/fatwaits_probe.py --record
+# two, sector: Philips_NMS_8255 and National_FS-5500F2; one: National_CF-3300 and Philips_NMS_8250; the same on both
+two     waits waits 0            REM
+two     waits waits 0            FILES"A:ONE.TXT"
+two     waits waits 0            FILES"A:ONE.TXT" : FILES"B:ONE.TXT"
+two     waits waits 0            KILL"A:MID.TXT"
+two     written written 0        KILL"B:MID.TXT"
+two     waits waits 0            SAVE"A:P.BAS"
+two     waits waits 0            X=DSKF(1):X=DSKF(2)
+two     written written 0        BDOS call 0Dh
+two     written written 0        FILES"A:ONE.TXT" : BDOS call 0Dh
+two     written written 6001     FILES"A:ONE.TXT" : NEW
+two     written written 6001     FILES"A:ONE.TXT" : CLOSE
+one     waits waits 0            REM
+one     waits waits 0            FILES"A:ONE.TXT"
+one     written written 6001     FILES"A:ONE.TXT" : CLOSE
+one     written written 0        FILES"A:ONE.TXT" : BDOS call 0Dh
+sector  0 5888 69                CLOSE
+sector  0 5888 0 69 0            FILES"A:ONE.TXT" : CLOSE : CLOSE
+sector  0 5888 0 69              FILES"A:ONE.TXT" : KILL"B:MID.TXT"
+sector  0 5888 0 69 54 61 0      FILES"A:ONE.TXT" : CLOSE : OPEN"B:P.TXT"FOR OUTPUT AS#1 : PRINT#1,"X" : CLOSE
+sector  0 5888 0 69 0            FILES"A:ONE.TXT" : BDOS call 0Dh : CLOSE

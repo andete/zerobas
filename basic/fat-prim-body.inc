@@ -135,11 +135,9 @@ fat_mount:
 img_load:
                 rra                         ; dpb_mnt's A, the root's first sector, 1 + two copies; its Cy = 0
                 ld      b, a                ; B = the sectors of a copy
-                ld      a, (IMG_ST)
-                rla                         ; Cy = bit 7: dirty
+                call    img_st              ; Cy = bit 7: dirty
+                inc     hl                  ; HL = the image
                 jr      c, il_kept          ; a dirty image is kept: no read over it
-                call    img_base            ; DE = the current drive's image
-                ex      de, hl              ; HL = the image
                 ld      de, 1               ; the first copy
                 xor     a                   ; drive 0, Cy = 0: read
                 ld      c, a                ; not a media ID: the mounted disk's seating
@@ -156,7 +154,7 @@ img_load:
                 call    dskio_calslt        ; Cy, A = 0 / the DISKOP_ERR mapping (dc_result)
                 jr      c, fat_mount_bad
 il_kept:
-                ld      hl, IMG_ST
+                call    img_st
                 set     0, (hl)             ; the image is loaded and valid, for the current drive
 fm_keep:
                 xor     a
@@ -468,7 +466,7 @@ fwe_same_odd:
                 rrca                        ; A = d.lo : e.hi
                 ld      (hl), a
 fwe_finish:
-                ld      hl, IMG_ST
+                call    img_st
                 set     7, (hl)             ; dirty: the image holds what the disk does not; img_flush writes it back
                 or      a                   ; Cy = 0
                 ret

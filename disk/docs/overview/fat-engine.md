@@ -37,6 +37,22 @@ the write cursor `FWR_*`. Each ROM that assembles them binds those names with an
 A body never spells another ROM's buffer name in code: it would assemble without error and name a buffer no
 fill writes. `make shared-body-check` refuses such a reference, and a `.inc` that nothing includes.
 
+## When the FAT goes to the disk
+
+The whole FAT of a mounted disk is in memory, one image for A: and one for B:, each with a byte of status just
+under it ([The work area](work-area.md)). A change to a file's clusters changes the image only. It is written,
+to both copies on the disk, when:
+
+- the file is closed, also by NEW, END, CLEAR or RUN
+- KILL removes a file on that drive
+- a program calls BDOS function 0Dh, which writes the FATs of both drives
+
+Using the other drive does not write it. A FAT that waits for its disk stays in its own image, and the error of
+a FAT that cannot be written comes from the CLOSE. The originals do the same, with two drives and with one drive
+whose disks are changed ([measured](../../../evidence/fatwaits_probe.out)).
+
+With more than two drives, C: and D: share B:'s image. Then the FAT is written when the drive changes.
+
 ## Reaching BASIC
 
 The engine reaches BASIC only through the published entries ([How a hook works](basic-hooks.md)). A routine

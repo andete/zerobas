@@ -97,7 +97,7 @@ def run():
         m.poke(s["DSKCHG_CNT"], max(0, 60 - (now - stamp)))      # ms_timi's countdown after the last sector command
 
     def img_st():
-        return m.mem[s["IMG_ST"]]
+        return m.mem[s["IMG_STB" if m.mem[s["DSK_CURDRV"]] else "IMG_ST"]]
 
     def img():
         return bytes(m.mem[s["FAT_IMG"]:s["FAT_IMG"] + 1536])
@@ -193,7 +193,8 @@ def run():
     call("fat_mount")
     m.poke(s["DSK_CURDRV"], 1)
     m.set_layout(drive=1, **m.layout(0))            # B holds a disk of the same format
-    m.poke(s["IMG_ST"], 0)
+    m.poke(s["IMG_STB"], 0)
+    m.poke(s["FAT_IMG_B"], 0xF9)                     # the media ID: without one the state is not trusted (img_st)
     cpu = call("fat_write_fat_entry", hl=10, de=EOC)
     check(not carry(cpu) and log == [] and img_st() == 0x80, f"drive B: {log} (want []), IMG_ST ${img_st():02X} (want $80)")
     cpu = call("img_flush")
