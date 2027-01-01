@@ -38,6 +38,9 @@ SESSION = r"""
 set ::groups [list %(groups)s]
 set ::lines [lindex $::groups 0]; set ::g 0
 set ::n -1; set ::rest ""; set ::last ""; set ::since 0; set ::typed 0; set ::dated 0; set ::again 0; set ::notes ""; set ::began 0
+# mr_step answers the date question; omsx_preflight's answer would be a second RETURN, which can stay behind as a waiting key.
+# It is defined after this script and looks for the first time at 0.1 s.
+after time 0.05 { proc ::__zb_dateans {n} {} }
 proc mr_note {text} { append ::notes $text }
 proc mr_end {} {
   puts $::out "=== notes"; puts $::out $::notes; puts $::out "=== end"; flush $::out
