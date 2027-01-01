@@ -2311,8 +2311,8 @@ evidence/bfbyte_knives.md	fa251938097b				n/a
 evidence/bigcopy_row.patch	2fb5818be9fd				n/a	
 evidence/binform_probe.out	4c9e5ec1bd15	evidence/binform_probe.py			stated	file
 evidence/bios_contract_inventory.md	25dea0c823e5				n/a	
-evidence/bioscome_probe.out		evidence/bioscome_probe.py	--record		stated	file
-evidence/bioscome_probe.py					n/a	
+evidence/bioscome_probe.out	28f6d01a56ec	evidence/bioscome_probe.py	--record		stated	file
+evidence/bioscome_probe.py	28f6d01a56ec				n/a	
 evidence/bioseif_run1.out	e0071c284aaa	probes/programs/random_basic/bios.py			inferred	name
 evidence/biosfmt.asm	18f67abce59c				n/a	
 evidence/biosint_probe.out	cdaff14a4e2c	evidence/biosint_probe.py			inferred	name

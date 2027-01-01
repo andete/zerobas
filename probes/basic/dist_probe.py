@@ -12,6 +12,7 @@ CLEAN-ROOM: only our own ROMs run.
 """
 import glob
 import os
+import re
 import sys
 import tempfile
 import zipfile
@@ -28,10 +29,17 @@ VERSION = {"MSX1": "1.0", "MSX2": "2.0", "MSX2P": "3.0", "MSX2+": "3.0", "MSXTR"
 def one(home, machine, ext=""):
     drive = machine.endswith("_DISK") or "turboR" in machine       # C-BIOS's turbo R always has one
     image = os.path.join(ROOT if "C-BIOS" in machine else home, "disk" if "C-BIOS" in machine else "", "test720.dsk")
-    got = msxrun.session([machine, ext] if ext else [machine], ["PRINT 6*7"], disks={"a": image} if drive else {}, limit=60, timeout=200)
+    arabic, plus = "_AR" in machine, re.match(r"(C-BIOS_MSX2\+|zerobas_MSX2P)", machine)
+    lines = ["PRINT 6*7"] + ["CALL LATIN"] * arabic + ["PRINT 70+(PEEK(&HFB20)AND 1)"] * bool(plus)
+    empty = "turboR" in machine            # with an MSX-DOS 1 disk in the drive a turbo R starts as if it had MSX-DOS 1 only
+    got = msxrun.session([machine, ext] if ext else [machine], lines, disks={"a": image} if drive and not empty else {}, limit=60, timeout=200)
     rows = [x.strip() for s in got.screens for x in s if x.strip()]
     disk = drive or ext in ("zerobas-disk", "C-BIOS_Disk", "C-BIOS_Disk_2drives")
-    ok = ("42" in rows and "C-BIOS BASIC version " + VERSION[machine.split("_")[1]] in rows and any("Disk BASIC" in x for x in rows) == disk)
+    dos2 = "turboR" in machine or ext == "C-BIOS_MSX-DOS2"         # MSX-DOS 2 is there when its Disk BASIC gives the title
+    ok = ("42" in rows and "C-BIOS BASIC version " + VERSION[machine.split("_")[1]] in rows and any("Disk BASIC" in x for x in rows) == disk
+          and (not dos2 or "Disk BASIC version 2.01" in rows)
+          and "Syntax error" not in rows                            # CALL LATIN: the Arabic ROM is there
+          and (not plus or "71" in rows))                           # the kanji dictionary gives the extended BIOS
     return ok, " | ".join(rows[:5]) or got.messages[-300:]
 
 
@@ -59,7 +67,7 @@ def main():
         got = list(ex.map(lambda c: one(home, *c), cases))
     for (m, e), (ok, text) in zip(cases, got):
         print("ok  " if ok else "FAIL", m + (" + " + e if e else ""), "" if ok else text)
-    bad = sum(not ok for ok, _ in got) + (machines != (28 if cbios else 36))
+    bad = sum(not ok for ok, _ in got) + (machines != (32 if cbios else 36))
     print(f"dist: {machines} machines, {len(cases)} cases, {'PASS' if not bad else 'FAIL'}")
     return bool(bad)
 

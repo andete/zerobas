@@ -11,52 +11,42 @@ date.
 ### Added
 - Typing kanji on the MSX2+ and turbo R machines: after CALL KANJI, CTRL+SPACE opens an input line that turns sounds into kanji, with a dictionary that remembers choices. It is a new ROM, cbios_kanji_dict.rom, in slot 0-3, and programs can use it through MSX-JE. The words are from Pubdic+
 - Arabic MSX1 and MSX2 machines: a ROM with joined Arabic letters, text from right to left, typing with the CODE key and 13 CALL statements such as ARB1 and LATIN
-- Keyboard entry at `$0D89`, as in the BIOS of real machines: it handles the keys of one row as if they were just pressed. Nextor calls it and hung at its start ([#28])
+- The turbo R machines have an MSX-DOS 2 ROM of their own, cbios_dos2_msxtr.rom, which does as version 2.31 of the FS-A1GT. The cartridge stays 2.20
+- Nextor 2.1 and 3.0 start: the keyboard entry at `$0D89` that they call ([#28]), and our disk ROMs give way to a newer kernel
 
 ### Changed
 - openMSX: slot 0 of the MSX2+ machines is expanded, with the main ROM in 0-0
-- The turbo R machines have an MSX-DOS 2 ROM of their own, cbios_dos2_msxtr.rom, which does as version 2.31 of the FS-A1GT. The cartridge stays 2.20
+- CLS and CLRSPR on an MSX1, and CLRSPR on MSX2 and up, take as long as on real machines. They were faster, and a few cartridges stopped there
+- VERIFY ON costs less time: a write of 16 KB takes 1.7 seconds instead of 7.3. VERIFY OFF works under MSX-DOS 2
+- Deleting several files writes each directory sector once, and a write-protected disk asks once
 
 ### Fixed
-- MSX2 and up: the calls that set a screen mode or a page (CHGMOD, INITXT, SETTXT, SETPAG and so on) wait until the VDP has just finished a picture, as on real machines. They came back at any moment: eight cartridges started into an interrupt they were not ready for, and `SET PAGE` could change the page halfway down the picture. `COLOR=(…)` waits too, so a program that fades with it runs at the real speed
-- A call of `$0115`, or on an MSX1 of `$0171`, comes back without harm, as on real machines. They are no entries, but a few cartridges and demos call them
-- `$1504` gives the address of a music queue, and `$0800` comes back, as on real machines. They are no entries, but Boing Boing calls the first and restarted on an MSX1, and Mailshots the second and crashed on an MSX2
-- MSX2: a cartridge's INIT is called two rows before the end of the picture, as on real machines; it was a third of a picture after the interrupt
-- MSX1: `FILVRM` takes 65 clock cycles for a byte, as on real machines, instead of 30. With it `CLS`, `CLRSPR` and `INIGRP` take as long as there. Arkos hung after its menu
-- MSX2 and up: `CLRSPR` takes 33 ms, as on real machines, instead of 18. Psycho Pig U.X.B. did not start
-- `CALSLT` leaves the same flags in `AF'` as on real machines when the slot is not expanded
-- SHIFT held at the start of a machine with the MSX-DOS 2 ROM gives the beep that real machines give
-- A boot sector that has BASIC run `CALL SYSTEM`, as the system disk of the FS-A1GT does on an MSX1, starts MSX-DOS, with its title and the date question. The machine hung, because one of BASIC's files looked open
-- SHIFT held at the start: the disk ROM looks at it only when it is the first one, as on real machines, and no longer clears the drive table of the one before it. Nextor 2.1.1 stopped with a "Boot error"
-- With the disk ROM of a real machine: `LSET` and `RSET` of a variable whose text stands in the program itself, as after `X$="x"`, no longer hang
-- With the disk ROM of a real machine: `FIELD` with a file number above MAXFILES gives Bad file number. It gave Illegal function call or File not open
-- With the disk ROM of a real machine: `RUN "X"` or `LOAD "X",R` of a program in text, after MAXFILES, CLEAR or CLOSE, could take it for a program in tokens: "Syntax error in 20556", or a hang
-- With the disk ROM of a real machine: `RUN "X",R` and `LOAD "X",R` of a program in tokens leave the open files open. They were closed
-- MSX-DOS 2: beside a newer kernel, such as Nextor, ours gives way, as 2.20 and 2.31 do. A Nextor cartridge did nothing in a turbo R, and behind our MSX-DOS 2 cartridge it did not start either
-- Deleting several files at once (`KILL "*.BAS"`, `DEL *.BAS`) writes each directory sector once, like the originals: ten files go in one second instead of three, and a write-protected disk asks once and not for every file
-- MSX-DOS 2: `BSAVE` and `BLOAD` with `,S` use the free memory, like the original, and are about five times faster. A `BSAVE` that finds the disk full leaves the header and an end mark, not a part of the picture, and the rest of the disk stays free
-- The disk ROM leaves as much memory free as the originals when it copies, or loads and saves video memory
-- `DSKF` hands its value to the disk ROM as it is, as on real machines. Without a disk ROM `DSKF("A")` is Illegal function call. The MSX-DOS 2 ROM refuses a string or a number past 32767 itself, also in a machine with another BASIC
-- `VDP(n)`, `BASE(n)`, `SPRITE$(n)`, `PLAY(n)`, `VARPTR(#n)`, `COLOR SPRITE(n)` and `CALL MEMINI(n)` with a number out of range and no closing bracket give the error of the number, as on real machines, not Syntax error
-- The published BASIC routines IMULT (`$3193`), IDIV (`$31E6`) and IMOD (`$323A`) leave an integer result in DAC too, as on real machines. It was only in HL
-- INT of a number between -1 and 0 gives the integer -1, as on real machines. It was the same value as a double number, which machine code and cartridges could see
-- SAVE and BSAVE that fail: when the disk is full and its last sector cannot be written either, the error is Disk I/O error, and the file that stays ends in its end mark (1Ah), as on real machines
-- Disk ROM: when a file on B: has grown and A: is used before the CLOSE, an error while writing the FAT of B: is reported by the CLOSE. It was lost, and the file with it. With one drive, the disk reset call (0Dh) asks once for the disk of B:, and not three times
-- COPY of a picture or an array to a disk file: names that OPEN refuses are refused here too, and on the turbo R with MSX-DOS 2 the file can be in a directory. A long name in a directory was written under another name before
-- MSX-DOS 2: a disk error in a disk call of a BASIC program's own machine code ends the program with that error, as Disk offline. It went on with wrong data before
-- MSX-DOS 2 on the turbo R: DSKI$ and DSKO$ on a disk without a format give Disk I/O error
-- After a SAVE as text that fails in a program, RESUME NEXT goes on with the next statement
-- Disk calls of MSX-DOS programs refuse a name that no file can have, as `A+B`, before the disk is read. FMAKE made such a file
-- Disk ROM: a disk with an unreadable sector in the first copy of its FAT works, from the second copy
-- MSX-DOS 2: a COPY that is aborted because the FAT cannot be read leaves no empty file behind
-- MSX-DOS 2: after a file is deleted, a damaged sector of the first FAT is an error. The second FAT, which still has the deleted file, was used for it
-- MSX-DOS 2: a file is saved when only the second copy of the FAT cannot be written. It gave an error and the file was lost
-- BSAVE gives Disk I/O error when its first sector cannot be written. The file was damaged without a word
-- After a SAVE or BSAVE that failed, the next one works. It gave File already open
-- KILL and NAME of a missing file, within a second of a disk error, give File not found and not that error again
-- One drive as A: and B:: CLOSE of a file on B: asked for the disks of B:, A: and B: where once B: is enough
-- Two drives: a write error on the drive that is not in use gives Disk I/O error. The data was lost without a word
-- After a Disk I/O error in OPEN for INPUT or APPEND the file is open, as on real machines, so the file has to be closed
+- **One drive as A: and B:, under MSX-DOS: `DEL B:*.*` could empty the disk of A:. The Enter after "Are you sure" also answered the question for the disk of B:**
+- **Two drives: a write error on the drive that was not in use said nothing, and the data was lost**
+- **BSAVE said nothing when its first sector could not be written: the file was damaged**
+- **MSX-DOS 2: LSET and RSET on a text constant changed the program**
+- **MSX-DOS 2: OPEN ":" FOR OUTPUT could overwrite the file that the statement before had named**
+- **MSX-DOS 2: a file whose name begins with character 229 was lost as soon as it was made**
+- **MSX-DOS 2: after Abort at a disk error, closing a new file could write over another file's directory entry, and other files could stay in use**
+- **CALL SYSTEM in the kanji mode or after CALL MUSIC broke MSX-DOS**
+- A disk with an unreadable sector in the first copy of its FAT works, from the second copy. MSX-DOS 2 also saves a file when only the second copy cannot be written
+- Disk errors come from the statement or call that causes them, with the right drive. After a SAVE, BSAVE or COPY that fails, the next one works and no half file looks whole
+- Two drives: DEL of a long file on B: took over two minutes
+- One drive as A: and B:: CLOSE asked for more disks than it needed
+- FMAKE refuses a name that no file can have, such as `A+B`; COPY and REN no longer make a file NUL
+- PRINT# went to the printer after LFILES under MSX-DOS 2
+- RESUME NEXT goes on after a SAVE that failed
+- MSX-DOS 2: BSAVE and BLOAD with ,S are five times faster. COPY of a picture takes a path
+- Beside another maker's disk ROM: LSET and RSET no longer hang, programs in text load after MAXFILES, CLEAR or CLOSE, RUN with ,R keeps the files open, and FIELD gives the right error
+- The system disk of the FS-A1GT starts on an MSX1
+- SHIFT held at the start counts for the first disk ROM only, and MSX-DOS 2 beeps for it too
+- Kanji mode: GRAPH and KANA, PRINT and the key line on graphics screens, file names with kanji, PRINT USING, and LPRINT to a kanji printer
+- MSX2 and up: calls that set a screen mode or a page wait for the end of the picture, and a cartridge starts at the moment it does on a real machine. Eight cartridges did not start
+- CALSLT leaves the flags in AF' that programs count on
+- Calls of addresses inside the BIOS and BASIC that cartridges make: `$0115`, `$0171`, `$0800`, `$1504`, and the integer routines at `$3193`, `$31E6` and `$323A`
+- STOP pressed during INPUT$ or at "Insert diskette" left BASIC paused
+- X-BASIC's PAINT with a border colour above 15
+- INT of a number between -1 and 0 is an integer, a number with a line feed in it is read by INPUT#, and a number out of range gives its error before a missing bracket does
 
 ## [0.39] - 2026-12-31
 
