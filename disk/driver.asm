@@ -655,8 +655,8 @@ bdos_close:
                 call    has_q               ; a `?` in the name fits no entry. Evidence: probes/basic/answers/closewild.out
                 scf
                 jr      z, cr_end
-                call    dbuf_flush
-                call    mnt_if              ; a mount if one is due
+                call    dbuf_flush          ; an error ends the call here: reading the directory would clear it
+                call    nc, mnt_if          ; a mount if one is due
                 jr      c, cr_end
                 call    root_pos_ix         ; the entry's sector and its place in it
                 push    hl

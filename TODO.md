@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (74)
+## Open (73)
 
 ### TIER 1 (1)
 
@@ -37,7 +37,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (40)
+### TIER 6 (39)
 
 - [ ] **D-IGNOREWRITE — MSX-DOS 1: fewer questions for a new file on a protected disk when each is ignored** -> [D-IGNOREWRITE](todo/open/D-IGNOREWRITE.md) <!-- item:open/D-IGNOREWRITE -->
 - [ ] **D-DOS2FATERR — Disk BASIC 2: with a bad sector in the first FAT, `DSKF` and `SAVE` after a KILL give no error** -> [D-DOS2FATERR](todo/open/D-DOS2FATERR.md) <!-- item:open/D-DOS2FATERR -->
@@ -47,7 +47,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOS2LOFERR — MSX-DOS 2: LOF after a failed write does not count the bytes that were not written** -> [D-DOS2LOFERR](todo/open/D-DOS2LOFERR.md) <!-- item:open/D-DOS2LOFERR -->
 - [ ] **D-DOS2DSKFERR — Disk BASIC 2: DSKF reports the write error of another drive** -> [D-DOS2DSKFERR](todo/open/D-DOS2DSKFERR.md) <!-- item:open/D-DOS2DSKFERR -->
 - [ ] **D-ASKEMPTYGET — One drive as A: and B:: GET from an empty file asks for its disk** -> [D-ASKEMPTYGET](todo/open/D-ASKEMPTYGET.md) <!-- item:open/D-ASKEMPTYGET -->
-- [ ] **D-ASKONCEMORE — One drive for A: and B:: ours asks for a disk again where the originals don't, in two cases** -> [D-ASKONCEMORE](todo/open/D-ASKONCEMORE.md) <!-- item:open/D-ASKONCEMORE -->
 - [ ] **D-SAVEHELDERR — SAVE as text that fails on another file's sector: 0 bytes where the originals leave 1** -> [D-SAVEHELDERR](todo/open/D-SAVEHELDERR.md) <!-- item:open/D-SAVEHELDERR -->
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
@@ -109,8 +108,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (572)
+## Done (573)
 
+- [x] **D-ASKONCEMORE — One drive for A: and B:: ours asks for a disk again where the originals don't, in two cases** -> [D-ASKONCEMORE](todo/done/D-ASKONCEMORE.md) <!-- item:done/D-ASKONCEMORE -->
 - [x] **D-FCBCHARS — A BDOS call with an impossible file name goes to the disk on ours; the originals refuse it first** -> [D-FCBCHARS](todo/done/D-FCBCHARS.md) <!-- item:done/D-FCBCHARS -->
 - [x] **D-KEYSDOWN — $0D89 in the main BIOS: Nextor calls it and hung** -> [D-KEYSDOWN](todo/done/D-KEYSDOWN.md) <!-- item:done/D-KEYSDOWN -->
 - [x] **D-HELDOTHERDRIVE — A write error is lost when the waiting sector belongs to the other drive** -> [D-HELDOTHERDRIVE](todo/done/D-HELDOTHERDRIVE.md) <!-- item:done/D-HELDOTHERDRIVE -->

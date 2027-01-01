@@ -471,12 +471,7 @@ msc_rnd:
                 call    ms_row              ; random: the entry only
 msc_ent:
                 call    dc_ok               ; no disk code yet: only the disk sets one
-                ; The sector held in memory goes out first, on its own: the directory read inside FCLOSE would
-                ; clear its error.
-                ; Evidence: probes/disk/disk_probe_closefail.py (wp).
-                call    dbuf_flush
-                call    err_pend
-                call    ix_close            ; FCLOSE: the directory entry, then the FAT (CF = a failure)
+                call    ix_close            ; FCLOSE: the sector held in memory, the directory entry, then the FAT (CF = a failure)
                 ret     nc
                 ; FCLOSE answers $FF also when the entry no longer carries the file's name (it was killed or
                 ; renamed while open): the CF-3300's CLOSE says nothing then. A disk error has left its code.
