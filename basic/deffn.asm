@@ -100,30 +100,46 @@ dfv_next:
                 jr      dfv_close
 ; $54F7: where MS-BASIC turns the program's line addresses into numbers for a tokenised save; a disk ROM's SAVE calls it.
 ; Ours has done that before H.BINS.
-; exec_stmt's: a STOP or CTRL-STOP was pressed
-es_bl:
-                call    skipsp_test         ; CONT goes on at the separator, past the blanks before it
-                call    iscntc
-                jp      es_next             ; no trap test at this boundary
+; --- relop_bit: A = token -> CF set & B = relation bit, else CF clear -------
+; '<' -> 1 (less), '=' -> 2 (equal), '>' -> 4 (greater). --- relop_id: A = the token - GT_TOKEN, one of the three.
+relop_bit:
+                sub     GT_TOKEN
+                cp      3
+                ret     nc
+relop_id:
+                ld      b,a
+                inc     b
+                ld      a,8
+rb_down:
+                rrca
+                djnz    rb_down
+                ld      b,a
+                scf
+                ret
 
-; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
-; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
-; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
-; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
-; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
-ex_ff_stmt:
-                inc     c
-                jp      nz,err_syntax
-                inc     hl                  ; -> the selector byte
-                ld      a,(hl)
-                inc     hl
-                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
-                jp      z,ex_strig_stmt
-                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
-                jp      z,ex_mid_stmt
-                call    iv_match            ; INTERVAL ON|OFF|STOP
-                jp      z,ex_interval
-                jp      ff_ext              ; basic/expr.asm
+; --- cmp16_bits: signed compare HL(lhs) vs DE(rhs) -> A = 1/2/4 -------------
+; 1 = lhs<rhs, 2 = equal, 4 = lhs>rhs. Clobbers A, HL, flags (DE preserved).
+;
+; Lives in basic/float-arith.asm (page-0 low region), so the page-0 float core can reach it
+; while main-ROM page 1 is switched out; callers here resolve to it by label.
+
+; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
+; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
+; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
+; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
+; Clobbers A, BC, DE, IX.
+zb_frmevl:
+                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
+                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
+                rst     $28
+                ret     p                   ; a float is already in DAC, a string's descriptor in DAC+2
+zf_int:                                     ; DAC := the integer DE; keeps A and HL
+                push    hl
+                ld      hl,0
+                ld      (DAC),hl
+                pop     hl
+                ld      (DAC+2),de
+                ret
 
                 ds      $54F7 - $, $00
                 ret
@@ -225,50 +241,63 @@ fn_formal:
                 jr      fn_arg_done
 
 ; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
-; The empty program above BOTTOM, which a cartridge's INIT raises to keep RAM for itself. No H.STKE yet: it comes after the banner.
-; Evidence: probes/basic/basic_probe_cartclaim.py.
-boot_prog:
-                ld      hl,(BOTTOM)
-                ld      (hl),0              ; the 0 before the first line
-                inc     hl
-                ld      (TXTTAB),hl         ; new_prog_quiet keeps the base it finds
-new_prog_quiet:
-                xor     a
-                ld      h,a                 ; A = 0
-                ld      l,a
-                ld      (OLDTXT),hl         ; NEW wipes the program -> no CONT resume
-                ld      (TRACEFLAG),a       ; NEW is the only thing that clears TRON
-                ld      (PTRFLG),a          ; no line addresses in an empty program
-                ; The base is TXTTAB as it stands: a program may have moved it
-                ; (`POKE &HF677,&HC0:POKE &HC000,0:NEW` puts the program at $C001).
-                ; The cold start seeds $8001.
-                ld      hl,(TXTTAB)
-                ld      (hl),a              ; $0000 end marker at the base (A = 0)
-                inc     hl
-                ld      (hl),a
-                inc     hl
-                ld      (VARTAB),hl
-                jp      vars_reset          ; rebase the scalar and array regions
+; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
+; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
+; expr.asm, right after var_name_key; ev_f reaches that only for a plain
+; letter, never a function token, so a '(' after a plain name is a subscript).
+; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
+; FACTYP and FAC or DE like var_load_fac's value-field read.
+; An error in a subscript or in the resolve raises and does not return here.
+ev_f_arr:
+                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
+                push    hl
+                ex      de,hl               ; HL = elem addr = the value field (DE dead)
+                ld      a,(FACTYP)
+                call    vlf_value           ; var_load_fac's value-field read:
+                pop     hl                  ; FACTYP, then DE = int16 or FAC
+                ret
 
-; --- zb_frestr: FRESTR ($67D0), for code outside BASIC: VALTYP must be 3, or Type mismatch; DAC+2 = a string's descriptor,
-; which goes if it is the newest temporary. Out: HL = the descriptor. Clobbers A, DE.
-zb_frestr:
-                rst     $28
-                jp      nz,err_type
-                ld      hl,(DAC+2)
-; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Keeps HL; clobbers A, DE.
-; H.FRET finds the string in DE, as on the references (evidence/hooksweep.py).
-str_drop:
-                ex      de,hl
-                call    H_FRET
-                ld      hl,(TEMPPT)
-                dec     hl
-                dec     hl
-                dec     hl
-                rst     $20
-                ex      de,hl
-                ret     nz
-                ld      (TEMPPT),hl
+; =============================================================================
+; String arrays (docs/spec-basic-arrays-slice3-strings.md).
+; A string element is a 3-byte descriptor, stored like a string variable's. What is
+; here is the glue at the two dispatch sites, reached from page-1 call sites through a
+; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
+; ev_f_svar), both built on ary_op0_vt.
+; =============================================================================
+
+evabs_float:
+                ld      a,(FAC)
+                and     $7F
+                ld      (FAC),a
+                ret
+
+; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
+nr_skip:
+                inc     hl
+nr_char:
+                ld      a,(hl)
+                call    nr_blank
+                jr      z,nr_skip
+                jp      upcase
+
+; --- ex_restore: RESTORE [<line>] --------------------------------------------
+; Set the DATA position to the program start, or to a given line. The optional
+; line arrives as the $0E line-number reference (branch_lineno tokenises it).
+ex_restore:
+                jr      z,ers_bare
+                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
+                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
+                call    z,lref_bc           ; BC = the line
+                push    hl                  ; keep the exec cursor
+                call    goto_find
+                jr      restore_done
+ers_bare:
+                push    hl
+                ld      hl,(TXTTAB)          ; HL = the program start
+restore_done:
+                dec     hl                  ; the zero in front of the line: READ searches from there
+                ld      (DATPTR),hl
+                pop     hl
                 ret
 
                 ds      $5597 - $, $00

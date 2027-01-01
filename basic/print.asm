@@ -138,25 +138,20 @@ pch_done:
                 pop     de
                 pop     hl
                 ret
-; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
-; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
-; Evidence: tools/pin_plan.py.
-eval_addr:
-                call    eval_any            ; a string is refused after H.FRQI, as on the references
-                push    hl
-                call    fac_to_int_addr
+; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
+; and the place goes there. Out: Z iff a comma follows, HL on it.
+psp_merge:
+                call    RDVRM
+                and     c
+                or      b
+                call    WRTVRM
+                ex      de,hl
+                pop     bc
                 pop     hl
-                ret
-
-; et_find: HL = text number A, from 1, of the list whose first 0 HL is at. Clobbers A, B.
-et_find:
-                ld      b,a
-et_skip:
+                push    de
+                push    bc
                 ld      a,(hl)
-                inc     hl
-                or      a
-                jr      nz,et_skip
-                djnz    et_skip
+                cp      ','
                 ret
 
 ; cas_say -- "Found:" or "Skip :", the text at HL, and the name of the file found on the tape, for a typed line only.

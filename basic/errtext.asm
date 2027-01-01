@@ -27,226 +27,159 @@ EW_AL           equ     16
 EW_LE           equ     17
 EW_ILLEGAL      equ     18
 
-; Evidence: evidence/uplus_probe.py@75c35e018.
-ev_f_neg:
-                inc     hl
-                call    ev_pw               ; DE = operand (`^` binds tighter
-                                            ; than unary minus: -2^2=-4 and
-                                            ; 2^-3^2=2^-(3^2) fall out)
-                push    hl
-                ld      bc,fn_back
-                push    bc                  ; HL comes back there
-                call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
-                                            ; the int16 operand $8000, which is its
-                                            ; own negation: 0-(-32768) = +32768 is
-                                            ; out of range
-                push    af                  ; carry P/V across the FACTYP read --
-                                            ; `cp 2` overwrites it with parity
-                ex      de,hl
-                rst     $28
-                jp      z,err_type
-                jp      p,evfn_flt
+; --- fn_int: INT(x) -> the largest whole number not above x, of x's own type; a negative single that lost a fraction
+; becomes a double, as on the references ---
+fn_int:
+                call    num_only
+                ret     m                   ; an integer is whole already
+                jp      ms_int
+
+; --- cxt: CHRGTR for code outside BASIC, docs/bios/CHRGTR.md. A number in the text is read as a whole, as on the originals: CONSAV := the
+; token, CONTYP := the type, CONLO := the value, CONTXT := the text behind it, A = the token and HL = $46E6. The ROM holds two marks there:
+; CON_TOKEN gives CONSAV again, and CONX_TOKEN behind it goes on at CONTXT. BASIC's own RST $10 leaves HL on the token in the text.
+cxt:
+                rst     $10
+                push    af
+                cp      CON_TOKEN
+                jr      z,cxt_con
+                cp      CONX_TOKEN
+                jr      z,cxt_on
+                sub     OCT_TOKEN
+                cp      ' '-OCT_TOKEN
+                jr      c,cxt_num
                 pop     af
-                ret     po                  ; int, no overflow -> DE is the answer
-                jp      sng_32768           ; int $8000: the true value is +32768,
-                                            ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
-
-; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
-inp_console:
+                ret
+cxt_on:
+                pop     af
+                ld      hl,(CONTXT)
+                dec     hl
+                jr      cxt
+cxt_num:
+                push    de
+                push    bc
+                ld      a,(hl)
+                ld      (CONSAV),a
                 push    hl
-                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
-                pop     hl
-                call    inp_prompt
-                push    hl
-                call    inp_question
-                ex      de,hl               ; DE = the comma in front of the line
-                pop     hl
-                jr      z,inp_blank
+                inc     hl
+                call    tsk_low
+                ld      (CONTXT),hl
+                pop     de
+                or      a
+                sbc     hl,de
+                dec     hl                  ; the value's bytes: 0 for a digit, else 1, 2, 4 or 8
+                ld      b,h
+                ld      c,l
+                ex      de,hl
+                inc     hl
+                ld      a,(CONSAV)
+                sub     INT_DIGIT_BASE      ; a digit's value; the others write over it
+                ld      de,CONLO
+                ld      (de),a
+                ld      a,c
+                or      a
+                jr      z,cxt_int
+                ldir
+                cp      2
+                jr      nc,cxt_type
+cxt_int:
                 xor     a
-                jp      rdi_start
-; inp_more -- the typed line is used up (data_item): `?? ` and another one.
-inp_more:
-                ld      a,'?'
-                rst     $18
-                call    inp_question
-                jp      nz,di_item
-                pop     hl                  ; data_item's return
-                pop     hl                  ; the target
-                pop     hl                  ; the text cursor
-; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
-inp_blank:
-                ld      c,COLON
-                jp      tok_skip_to
-
-; dac_below: CF := |DAC| < .nn, A = nn packed
-dac_below:
-                ld      hl,(DAC)            ; L = the lead byte, H = two digits
-                ld      b,a
-                ld      a,l
-                and     $7F
-                cp      64
-                ret     nz                  ; another scale tells
-                ld      a,h
-                cp      b
+                ld      (CONLO+1),a
+                ld      a,2
+cxt_type:
+                ld      (CONTYP),a
+                pop     bc
+                pop     de
+                ld      hl,con_marks
+cxt_con:
+                pop     af
+                ld      a,(CONSAV)
+                or      a
                 ret
 
-; --- ex_next: NEXT [<variable>[,<variable>]...] ----------------------------------
-; A loop is found by the address of its variable, so an array element matches none, though
-; its subscript is worked out: `NEXT A(99)` is Subscript out of range. A variable that does
-; not exist is made, as any other target. The search goes up from SAVSTK, the newest frame,
-; as long as the frames are FORs: the innermost GOSUB ends it. The loops inside the one found are closed; if none is, all stay.
-; `NEXT B,A` is `NEXT B : NEXT A`; the comma is read only when B's loop has ended.
-ex_next:
-                jr      nz,nx_item
-                call    nx_first            ; no variable: the newest loop
-                jr      nx_have
-nx_comma:
-                dec     hl
-                rst     $10
-                ld      de,0                ; `NEXT B,`: matches none
-                jr      z,nx_find
-nx_item:
-                call    ptr_named           ; DE = the variable's value
-nx_find:                                    ; DE = the variable's value, HL = the cursor
-                call    nx_first
-nx_scan:
-                push    hl
-                call    pu_deref_body       ; the address of its variable's value
-                rst     $20
-                pop     hl
-                jr      z,nx_found
-                ld      bc,FOR_FRAME
-                add     hl,bc
-                call    nx_more
-                jr      nx_scan
-
-; nx_first: the cursor HL waits in TEMP, as on the references; HL = the newest frame, checked as nx_more does. Keeps BC, DE.
-; nx_more: back if a FOR frame is at HL, else NEXT without FOR. Keeps BC, DE, HL.
-nx_first:
-                ld      (TEMP),hl
-                ld      hl,(SAVSTK)
-nx_more:
-                ld      a,(hl)
-                cp      FOR_TOKEN
-                ret     z
-                ld      a,1
-                jp      raise_error
-
-; HL = the frame. Its fields are read in their order.
-nx_found:
-                ld      (SAVSTK),hl
-nx_have:
-                ld      (hl),0              ; while the variable is counted on, the frame is no loop: after an Overflow the originals find
-                inc     hl                  ; neither it nor what is under it, though it keeps its space
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the variable's value
-                inc     hl
-                ld      b,(hl)              ; B = what ends the loop
-                inc     hl
-                ld      a,(hl)              ; A = the type
-                inc     hl
-                push    bc                  ; [what ends it]
-                cp      2
-                jr      nz,nx_real
-                ld      bc,FOR_INT
-                add     hl,bc
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the step
-                inc     hl
-                push    hl                  ; [the limit]
+; =============================================================================
+; + - * / ^ and the comparisons
+; =============================================================================
+; --- op_int: HL = the left operand, DE = the right one, both integers; FACTYP 2. C = the operator's id (3..7 + - * / ^,
+; or $10 | the relation bits asked for). Out: the result in DE under FACTYP 2, or in DAC under 4 or 8.
+; Clobbers A, B, C, DE, HL.
+; Evidence: evidence/loopprof_host.out, evidence/loopprof_host.py@75c35e018.
+op_int:
+                ld      a,c
+                sub     PLUS_TOKEN-GT_TOKEN
+                jr      nz,opi_sub
+                adc     hl,de               ; CF = 0
+                jp      pe,opi_undo
+opi_ok:
                 ex      de,hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                ex      de,hl
+                ret
+opi_undo:                                   ; past the integers: HL = the left operand again
                 or      a
-                adc     hl,bc
-                jp      pe,err_overflow     ; past the integers: nothing is stored
+                sbc     hl,de
+                jp      opi_dbl
+opi_sub:
+                dec     a
+                jr      nz,opi_mul
+                sbc     hl,de               ; CF = 0
+                jp      po,opi_ok
+                ; -32768 on the right: the reference's result wraps (`0-cint(-32768)` is -32768,
+                ; `32767-cint(-32768)` is -1), and is a double. With `+` it does not wrap.
+                ; Evidence: docs/fixpoint8000-msx1-sweep.md §5.4.
+                ld      a,d
+                xor     $80
+                or      e
                 ex      de,hl
-                ld      (hl),d
-                dec     hl
-                ld      (hl),e
-                pop     hl
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the limit
-                inc     hl
-                push    hl                  ; [the line]
+                jp      z,fac_to_dbl
                 ex      de,hl
-                ld      d,b
-                ld      e,c
-                call    cmp16_bits
-                jr      nx_test
-nx_real:
-                push    af
-                push    de
-                call    ld_arg              ; ARG := the step
-                pop     de
-                pop     af
-                push    hl                  ; [the limit]
-                push    af
-                push    de
-                ex      de,hl
-                ld      bc,DAC
-                call    opd_dbl             ; DAC := the variable
-                call    fp_add
-                pop     de
-                pop     af
-                push    af
-                push    de
-                cp      8
-                jr      z,nx_put
-                ld      hl,DAC              ; a single: the digits past the sixth are cut off, not rounded, as on the originals
-                call    dbl_tail
-nx_put:
-                pop     de
-                pop     bc
-                ld      c,b                 ; 4 or 8, its size too
-                ld      b,0
-                ld      hl,DAC
-                ldir
-                pop     hl
-                call    ld_arg              ; ARG := the limit
-                push    hl                  ; [the line]
-                call    fp_cmp
-nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, > the limit
-                pop     hl
-                pop     bc
-                cp      b
-                jr      z,nx_end
-                ex      de,hl
-                ld      hl,(SAVSTK)
-                ld      (hl),FOR_TOKEN
-                ex      de,hl
-                ld      e,(hl)              ; on with the body
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      (CURLIN),de
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                jp      go_stmt
-nx_end:
-                ld      de,4                ; the loop is over: its frame goes
-                add     hl,de
-                ld      (SAVSTK),hl
-                ld      hl,(TEMP)
-                call    skip_comma
-                jp      z,nx_comma
-                jp      go_stmt
+                add     hl,de               ; the left operand again
+                jp      opi_dbl
+opi_mul:
+                dec     a
+                jp      z,opi_times         ; (page 0, for IMULT)
+                bit     4,c
+                jp      z,opi_dbl           ; `/` and `^` work on doubles
+                jp      cmp16_bits
+
+repl_out:
+                call    lpt_flush
+                call    file_close0         ; an error in SAVE or LOAD has left its file open
+                jp      scr_plain           ; the prompt and any output go to the screen
+
+rp_end:
+                call    H_PRGE
+                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
+                call    ms_crdonz
+                call    is_direct
+                jp      z,repl
+                ld      a,(ONEFLG)
+                or      a
+                ld      a,21                ; No RESUME
+                jp      nz,raise_error
+                ld      hl,(SAVTXT)
+                call    cont_record
+                jp      repl
+
+; --- end_line_end: the run or the typed line is over ------------------------
+; From any depth: to the prompt, which takes the stack back.
+; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
+; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
+; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
+; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
+; program that no longer exists. Sited immediately above `end_line_end` so the stop
+; is a fall-through.
+; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
+                                            ; (ex_new and the end_line_end it falls
+                                            ; into live in basic/files.asm in the
+                                            ; shipping build)
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    31
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    7
+                include "basic/circle.asm"
+CIRCLE_PART     defl    3
+                include "basic/circle.asm"
     ELSE
-MCL_PART        defl    37
-                include "basic/mcl.asm"
-MCL_PART        defl    22
+CIRCLE_PART     defl    7
+                include "basic/circle.asm"
+MCL_PART        defl    21
                 include "basic/mcl.asm"
     ENDIF

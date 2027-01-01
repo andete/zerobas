@@ -39,7 +39,8 @@ One argument, always.
 - **No argument, or two** (`DSKF()`, `DSKF(0,0)`) is `Syntax error` (error 2).
 - **An argument error is raised before any counting.**
 - **On a machine without a disk ROM** `DSKF` is `Illegal function
-  call` (error 5).
+  call` (error 5) whatever its value is, also for a string or 40000: the disk
+  ROM is what looks at it ([program](../../probes/basic/answers/diskwords.nodisk.bas)).
 
 | you write | you get |
 |---|---|

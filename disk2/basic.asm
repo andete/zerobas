@@ -20,6 +20,7 @@ B_GETBYT  equ 521Ch
 B_FILEVL  equ 6A0Eh             ; a file name's device: A = up to 8 for a drive; it raises the error for one it does not know
 B_FRMQNT  equ 542Fh             ; an address, -32768 to 65535
 B_DACADR  equ 5432h             ; the same of the number in DAC
+B_CONINT  equ 521Fh             ; the value in DAC as a byte: A, E, and D = 0. Its errors: Type mismatch, Overflow, Illegal function call
 B_INTIDX  equ 4756h             ; a number from 0 to 32767, to DE
 B_PTRGET  equ 5EA4h
 B_STRINI  equ 6627h

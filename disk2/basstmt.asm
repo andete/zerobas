@@ -412,10 +412,10 @@ room:   ld hl,-256
 
 ; --- sectors ---
 
-; DSKF(drive): the free clusters. The drive is in DAC.
-h_dskf: ei
-        ld de,(DAC + 2)
-        call bytedrive
+; DSKF(drive): the free clusters. The argument is in DAC, a value of any type.
+h_dskf: ld ix,B_CONINT
+        call calb
+        call needdrive
         push de
         call newfib             ; (32 bytes are used)
         ld l,(ix+FIBLEN)
