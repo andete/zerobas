@@ -18,6 +18,7 @@ date.
 - The turbo R machines have an MSX-DOS 2 ROM of their own, cbios_dos2_msxtr.rom, which does as version 2.31 of the FS-A1GT. The cartridge stays 2.20
 
 ### Fixed
+- SAVE and BSAVE that fail: when the disk is full and its last sector cannot be written either, the error is Disk I/O error, and the file that stays ends in its end mark (1Ah), as on real machines
 - Disk ROM: when a file on B: has grown and A: is used before the CLOSE, an error while writing the FAT of B: is reported by the CLOSE. It was lost, and the file with it. With one drive, the disk reset call (0Dh) asks once for the disk of B:, and not three times
 - COPY of a picture or an array to a disk file: names that OPEN refuses are refused here too, and on the turbo R with MSX-DOS 2 the file can be in a directory. A long name in a directory was written under another name before
 - MSX-DOS 2: a disk error in a disk call of a BASIC program's own machine code ends the program with that error, as Disk offline. It went on with wrong data before

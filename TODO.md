@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (71)
+## Open (69)
 
 ### TIER 1 (1)
 
@@ -36,7 +36,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (38)
+### TIER 6 (36)
 
 - [ ] **D-IGNOREWRITE — MSX-DOS 1: fewer questions for a new file on a protected disk when each is ignored** -> [D-IGNOREWRITE](todo/open/D-IGNOREWRITE.md) <!-- item:open/D-IGNOREWRITE -->
 - [ ] **D-MVDIRPARENT — MSX-DOS 2: MVDIR by way of the directory itself: 2.20 refuses, ours looks only at the end** -> [D-MVDIRPARENT](todo/open/D-MVDIRPARENT.md) <!-- item:open/D-MVDIRPARENT -->
@@ -44,8 +44,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOS2LOFERR — MSX-DOS 2: LOF after a failed write does not count the bytes that were not written** -> [D-DOS2LOFERR](todo/open/D-DOS2LOFERR.md) <!-- item:open/D-DOS2LOFERR -->
 - [ ] **D-DOS2DSKFERR — Disk BASIC 2: DSKF reports the write error of another drive** -> [D-DOS2DSKFERR](todo/open/D-DOS2DSKFERR.md) <!-- item:open/D-DOS2DSKFERR -->
 - [ ] **D-ASKEMPTYGET — One drive as A: and B:: GET from an empty file asks for its disk** -> [D-ASKEMPTYGET](todo/open/D-ASKEMPTYGET.md) <!-- item:open/D-ASKEMPTYGET -->
-- [ ] **D-SAVEHELDERR — SAVE as text that fails on another file's sector: 0 bytes where the originals leave 1** -> [D-SAVEHELDERR](todo/open/D-SAVEHELDERR.md) <!-- item:open/D-SAVEHELDERR -->
-- [ ] **D-SAVEFULLBAD — SAVE as text on a full, damaged disk: error 66 where the original gives 69** -> [D-SAVEFULLBAD](todo/open/D-SAVEFULLBAD.md) <!-- item:open/D-SAVEFULLBAD -->
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
@@ -106,8 +104,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (577)
+## Done (579)
 
+- [x] **D-SAVEHELDERR — SAVE as text that fails on another file's sector: 0 bytes where the originals leave 1** -> [D-SAVEHELDERR](todo/done/D-SAVEHELDERR.md) <!-- item:done/D-SAVEHELDERR -->
+- [x] **D-SAVEFULLBAD — SAVE as text on a full, damaged disk: error 66 where the original gives 69** -> [D-SAVEFULLBAD](todo/done/D-SAVEFULLBAD.md) <!-- item:done/D-SAVEFULLBAD -->
 - [x] **D-FATOTHERDRIVE — A failed FAT write is lost when a statement uses the other drive** -> [D-FATOTHERDRIVE](todo/done/D-FATOTHERDRIVE.md) <!-- item:done/D-FATOTHERDRIVE -->
 - [x] **D-DOS2FATSECOND — MSX-DOS 2.31 stops using the second copy of the FAT after a change** -> [D-DOS2FATSECOND](todo/done/D-DOS2FATSECOND.md) <!-- item:done/D-DOS2FATSECOND -->
 - [x] **D-DOS2FATERR — Disk BASIC 2: with a bad sector in the first FAT, `DSKF` and `SAVE` after a KILL give no error** -> [D-DOS2FATERR](todo/done/D-DOS2FATERR.md) <!-- item:done/D-DOS2FATERR -->

@@ -362,7 +362,7 @@ bv_done:
 bin_end:
                 call    bin_wr
                 jp      z,bin_ld
-                ld      (hl),4              ; nothing but the entry left to write
+                ld      (hl),6              ; nothing but the entry left to write; bit 1: a Ctrl-Z when that fails (dwr_fail)
                 call    bin_cls
                 pop     hl
 ; bin_fin -- BASIC's $4AFF (H.FINP), the end of BSAVE, BLOAD and FILES. HL kept.

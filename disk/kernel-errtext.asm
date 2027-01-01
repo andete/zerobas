@@ -851,13 +851,6 @@ k47b2_at:
                 call    set_c28
                 ex      de, hl
                 jr      set_c30
-; bsv_blk -- BSAVE's block: wr_blk, but a full disk's file ends in a Ctrl-Z, from the record (dwr_fail).
-bsv_blk:
-                call    wr_blk0
-                ret     z
-                ld      a,$1A
-                call    dout_put
-                jp      dwr_fail
 ; srd_pos -- SEQREAD's first act (wrseq_rd, IX = the FCB). The CF-3300 reads the record the FCB names,
 ; EX * 128 + CR: after RDRND RR 6 (CR 6) it reads record 6 and leaves CR 7.
 ; Positioned per call from the FCB, as RDBLK: O = R x 128; O at or past the size is end of file with nothing
@@ -1057,6 +1050,15 @@ rnp_flt:
                 cp      8
                 call    nz, $3042           ; to a double
                 jp      rnp_big             ; (disk/kernel-date.asm)
+; at_end -- Z: the statement ends at HL (blanks skipped), A = 0 or `:`. Keeps BC and DE.
+at_end:
+                call    skip_sp
+                or      a
+                ret     z
+                cp      ':'
+                ret
+mfl_syn:
+                jp      hsy_syn             ; Syntax error
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---

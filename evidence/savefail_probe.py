@@ -41,17 +41,27 @@ ROWS += [(FAT, x.split("|")) for x in (
     'KILL"ONE.TXT"|OPEN"NO.TXT"FOR INPUT AS#1|LOAD"NO.BAS"|BLOAD"NO.BIN"')]
 
 
+# a disk with one or two free clusters, and a sector of its last cluster: the first error is a full disk, or the closing one is the sector's
+ROWS += [((free, bad), [x, 'OPEN"' + x.split('"')[1] + '"AS#1', "LPRINT LOF(1);", "CLOSE", "LPRINT DSKF(0);"]) for free, bad in ((1, 1438), (1, 1439), (2, 1437), (2, 1439)) for x in (
+    'SAVE"S.ASC",A', 'SAVE"S.BAS"', 'BSAVE"S.BIN",&HC000,&HCBFF', 'BSAVE"S.BIN",&HC000,&HC07F')]
+
+
 def run(job):
     machine, i = job
     bad, statements = ROWS[i]
-    image = msxrun.disk(FILES)
+    files, padding = dict(FILES), []
+    if isinstance(bad, tuple):
+        free, bad = bad
+        files["FILL"] = b"F" * 1024 * (713 - free - sum(max(1, (len(x) + 1023) // 1024) for x in files.values()))
+        padding = [f"{1000 + k} REM {'x' * 50}" for k in range(50)]
+    image = msxrun.disk(files)
     path = probe_tmp.tmp(f"savefail{i}{machine.replace('+', '-')}") + ".dmk"
     with open(path, "wb") as f:
         f.write(random_baddisk.unwritable(image, bad))
     program = ["10 CLEAR 900,&HBFFF:MAXFILES=2:ON ERROR GOTO 90"]
     for k, x in enumerate(statements):
         program += [f"{20 + 2 * k} {x}", f"{21 + 2 * k} LPRINT E;:E=0"]
-    program += ['80 LPRINT "END":END', "90 E=ERR:RESUME NEXT", "RUN"]
+    program += ['80 LPRINT "END":END', "90 E=ERR:RESUME NEXT"] + padding + ["RUN"]
     date = [""] if "3300" in machine or "8020" in machine or "MSX1" in machine else []
     s = msxrun.session(machine, date + ["SCREEN 0:WIDTH 40:KEY OFF", "!diska {%s}" % path] + program, disks={"a": image}, silent=90, limit=600)
     return " ".join(bytes(s.printer).decode("latin1").split())
@@ -64,11 +74,11 @@ def answers(machines):
 
 
 def main(argv):
-    names = [f"{b:2d} {'|'.join(s)}" for b, s in ROWS]
+    names = [f"{b if isinstance(b, int) else '%d free, %d' % b:2} {'|'.join(s)}" for b, s in ROWS]
     if argv == ["--record"]:
         got = answers(REFS)
         with open(OUT, "w") as f:
-            f.write("# command: python3 evidence/savefail_probe.py --record\n# the bad sector, the statements, and the error after each one; of four original machines\n")
+            f.write("# command: python3 evidence/savefail_probe.py --record\n# the bad sector (and how many clusters are free), the statements, and the error after each one; of four original machines\n")
             for i, n in enumerate(names):
                 each = {got[m, i] for m in REFS}
                 if len(each) != 1 or "END" not in min(each):

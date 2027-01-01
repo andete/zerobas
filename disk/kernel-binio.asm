@@ -76,7 +76,7 @@ bsv_rng:
                 jp      nz,bld_vram         ; ,S: through the free RAM, as BLOAD ,S
                 xor     a
                 ld      (FLBMEM),a
-                call    bsv_blk             ; the RAM, one WRBLK straight from the start (the CF-3300's last)
+                call    wr_blk              ; the RAM, one WRBLK straight from the start (the CF-3300's last)
                 jp      bin_end
 ; bsv_arg -- Z: a `,` was there, HL on the argument's first character, in A. NZ: no `,`. BC, DE kept.
 bsv_arg:

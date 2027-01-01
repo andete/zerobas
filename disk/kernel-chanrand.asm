@@ -319,8 +319,6 @@ month_len:
 fbp_baddrv:
                 ld      a, 62               ; Bad drive name
                 jp      fbf_raise
-mfl_syn:
-                jp      hsy_syn             ; Syntax error
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

@@ -51,8 +51,11 @@ dout_put:
                 ret     nz
                 ld      hl,256
                 jr      dout_write
-; dout_part -- the first A bytes of the record out, when A is not 0; as dout_write.
+; dout_part -- what the record holds out, as dout_write, when it is not empty. Emptied first: a write that fails drops it.
 dout_part:
+                call    dout_pos
+                ld      a,(hl)
+                ld      (hl),0
                 or      a
                 ret     z
                 ld      l,a
@@ -74,29 +77,29 @@ dout_write:
 wr_blk:
                 call    wr_blk0
                 ret     z
-; dwr_fail -- a record write failed: the disk is full, or a sector cannot be written. A file of FCB #0 (SAVE, BSAVE)
-; keeps what is already on the disk, and what its record still holds is written first: the CF-3300 and the NMS 8250
-; stamp SAVE ,A's file with the records that fit, SAVE's with its marker alone, BSAVE's with its header and a Ctrl-Z.
-; Then the error. A numbered file raises with the chain kept: it is still open.
-; Evidence: evidence/savefull_run.out, evidence/AE_diskfullstamp.out, probes/programs/random_baddisk.py.
+; dwr_fail -- a record write failed, or a close (msc_ent): the disk is full, or a sector cannot be written. A file of FCB #0
+; (SAVE, BSAVE) keeps what is already on the disk. All but a tokenised SAVE, and a text whose own Ctrl-Z was being written (ms_ntfl),
+; end in a Ctrl-Z when there is room for it. Then the file is closed, without a sector that cannot be written, so that the next SAVE opens it,
+; and the last error is raised: a full disk whose waiting sector cannot be written gives the sector's. A numbered file raises with the
+; chain kept: it is still open.
+; Evidence: evidence/savefail_probe.out, evidence/savefull_run.out, evidence/AE_diskfullstamp.out, probes/programs/random_baddisk.py.
 dwr_fail:
                 call    derr
                 push    af                  ; [the code]
                 call    row_is0
                 jr      nz,dwf_err          ; FCB #0 only, not a numbered file
-                call    dout_pos
-                ld      a,(hl)
-                ld      (hl),0              ; emptied first: a write that fails again lands here with nothing
-                call    dout_part           ; what the record holds: BSAVE's Ctrl-Z (wr_head)
-                pop     af
-; dwf_ent -- A = the code of a close that failed: FCB #0 is closed without the sector that waited, so that the next SAVE
-; opens it. Evidence: evidence/bdosprot_probe.out
-dwf_ent:
-                push    af                  ; [the code]
-                call    row_is0
-                jr      nz,dwf_err
+                call    bin_wr              ; Z = no Ctrl-Z
+                res     1,(hl)              ; once: a write that fails below lands here again
+                ld      a,$1A
+                call    nz,dout_put
+                call    dout_part
                 call    ix_close            ; (its DSKIO clears the code)
-                call    c,ix_close          ; the sector that waited is given up by now
+                jr      nc,dwf_shut
+                pop     af                  ; the sector that waited cannot be written
+                call    derr
+                push    af
+                call    ix_close            ; the sector is given up by now
+dwf_shut:
                 call    ms_close
 dwf_err:
                 pop     af
@@ -465,19 +468,9 @@ ms_ntfl:
                 call    ms_row
                 ld      a,$1A               ; CP/M text EOF
                 call    dout_put
-                ; the FCB at IX's partial last record, if any, to the disk (dout_write; a failure raises).
-                call    dout_pos
-                ld      a,(hl)
-                call    dout_part
+                call    dout_part           ; the partial last record; a failure raises
                 call    msc_ent
                 jr      mnt_cls
-; at_end -- Z: the statement ends at HL (blanks skipped), A = 0 or `:`. Keeps BC and DE.
-at_end:
-                call    skip_sp
-                or      a
-                ret     z
-                cp      ':'
-                ret
 mnt_rnd:
                 cp      4                   ; a random file, and SAVE's in tokens ($80): the entry
                 call    nc,msc_rnd
@@ -502,7 +495,7 @@ msc_ent:
                 ; Evidence: probes/disk/disk_probe_namecase.py (kill_open, name_open).
                 call    derr
                 ret     z
-                jp      dwf_ent
+                jp      dwr_fail
 ; wrrnd_ext: WRRND / WRZER past the end of the file. rrnd_position refuses there, yet the CF-3300 writes it.
 ; WRBLK already grows a file from the FCB's own state (mnt_if / wroe_ext) and leaves the sectors an
 ; extension skips unwritten, which is WRRND's face on the CF-3300 (the disk's bytes kept). So: one record
