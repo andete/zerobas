@@ -9,7 +9,7 @@
     python3 probes/programs/random_programs.py --record KIND FIRST-LAST    run the originals and write probes/programs/random_basic/answers/KIND.json
 
 KIND is a generator in probes/programs/random_basic/. Each has gen(seed) -> the program's text; line 100+i of it prints `100+i:` and that test's answer on the
-printer. A seed always gives the same program; the record holds its checksum, so a generator that was changed asks for a new recording.
+printer. A kind with disk_files(program) puts more files on the disk. A seed always gives the same program; the record holds its checksum, so a generator that was changed asks for a new recording.
 --check runs each program on two of our generations, a next program on the next two: that is half the time.
 An answer of ours is right when an original of the same generation gives it. The 14th digit of a number may differ, as ours is more exact there.
 --hunt keeps programs and answers in scratch/random/. With --dos2 it compares our MSX-DOS 2 ROM with the cartridge of kernel 2.20, both in an NMS 8250; with
@@ -63,7 +63,7 @@ def generations(kind):
 
 
 def answers(kind, program, machines):
-    got = basrun.run(program, machines, limit=getattr(kind, "LIMIT", 300), before=getattr(kind, "BEFORE", ""), volume=bool(VOLUME))
+    got = basrun.run(program, machines, files=kind.disk_files(program) if hasattr(kind, "disk_files") else None, limit=getattr(kind, "LIMIT", 300), before=getattr(kind, "BEFORE", ""), volume=bool(VOLUME))
     for m, a in got.items():
         if a.error and not a.printer:
             print(f"{kind.__name__}: {m} gave no answer: {a.error}")
