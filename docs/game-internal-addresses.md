@@ -66,6 +66,8 @@ work-area cells in, the same out) and given its own entry at that address
 | BeeZ | stack | start of a cartridge | takes its entry in `SLTATR` ($FCC9) from the stack when its INIT is called, 10 bytes above the stack pointer, to give itself a `CALL` statement: [initstack_probe.out](../evidence/initstack_probe.out) |
 | GraCo | $0040 | BIOS | calls the last byte of the `INIFNK` jump for `DISSCR` ($0041), so that byte must be a harmless instruction; ours is $0D (`dec c`) |
 | 1942 (cartridge) | $016B | BIOS, on an MSX1 only | on an MSX2 this is the published [BIGFIL](msx2/main/BIGFIL.md); the game calls it on an MSX1 too, where the VG-8020 comes back with the stack intact. zerobas has a `ret` there |
+| A text adventure of 2020 (cartridge) | $0115 | BIOS | one past FETCHC ($0114), so the CPU takes the address in the jump there for instructions. In zerobas that address, $0D85, is two instructions that do no harm: [oddcall_probe.out](../evidence/oddcall_probe.out) |
+| Three demos of 2026 (cartridges) | $0171 | BIOS, on an MSX1 only | on an MSX2 this is the published [NSETWR](msx2/main/NSETWR.md). On an MSX1 it comes back: [oddcall_probe.out](../evidence/oddcall_probe.out) |
 
 ## Recorded, not supported
 

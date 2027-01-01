@@ -226,36 +226,31 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-; AND OR XOR EQV IMP MOD \, C = the id
-cl_red_int:
-                push    bc
-                call    fac_to_int_strict ; DE = the right operand; FACTYP := 2
-                pop     bc
-                ld      a,c
-                ld      b,0
-                ld      hl,cl_leaf-16
-                add     hl,bc
-                add     hl,bc
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the leaf
-                pop     hl                  ; HL = the left operand
-                cp      MOD_TOKEN-GT_TOKEN
-                jp      c,lg_apply
-                push    bc
-                ex      de,hl               ; DE = the dividend, HL = the divisor
-                ret                         ; to signed_mod or signed_div
+; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
+; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
+ext_fn:
+                push    af
+                ld      a,e
+                call    ms_blk
+                call    blk_ext
+                jr      c,exf_go
+                pop     af
+                ret
+exf_go:
+                pop     af
+                pop     af                  ; the caller
+                ld      (DAC+2),de
+                call    set_factyp2
+                ld      a,18
+                sub     c                   ; 14, 12, 10
+                call    ext_call
+                jp      usr_value           ; the value in DAC, by VALTYP
 
-; --- REM, ' and DATA: on to the line's end byte, or to DATA's `:` outside quotes. Run or skipped (tok_skip), it is the same text.
-; The bytes decide, as on the VG-8020: a 0 inside a REM ends the line there. BC and DE kept.
-ex_rem:
-                push    bc
-                xor     a
-                ld      b,a
-                ld      c,a
-                cpir
+; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.
+skipsp_test:
                 dec     hl
-                pop     bc
+                rst     $10
+                or      a
                 ret
 
                 ds      $7323 - $, $00
@@ -291,31 +286,31 @@ ptr_named:
                 jp      ptr_get
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
-for_type:                                   ; A = the loop variable's type, from its entry
-                ld      hl,(TEMP)
-                dec     hl
-                dec     hl
-                dec     hl
+ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
+                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
+                                            ; 256..: ERR 5); E = N.
+                                            ; ON 0 is a valid no-branch (falls through).
                 ld      a,(hl)
-                ret
-
-; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
-; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
-; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
-str_temp_alloc:
-                call    str_room
-str_push:
-                ld      hl,(TEMPPT)
-                ld      bc,-(TEMPBASE-2)
-                add     hl,bc
-                ld      hl,(TEMPPT)
-                jp      c,err_formula
-                push    hl
-                call    sst_put
-                ld      (TEMPPT),hl
-                pop     hl
-                ld      (STRPTR),hl
-                ret
+                ld      d,a
+                cp      GOTO_TOKEN
+                jr      z,eon_list
+                cp      GOSUB_TOKEN
+                jp      nz,err_syntax
+; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
+; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
+eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
+                dec     e
+                jr      z,eon_jump
+                rst     $10
+                call    is_lref
+                call    z,lref_bc           ; an empty place counts too
+                call    skip_comma
+                ret     nz
+                dec     hl
+                jr      eon_list
+eon_jump:
+                ld      a,d
+                jp      es_word
 
 ; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
 ; blank, which does not.
@@ -334,19 +329,16 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
-; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
-dl_crunch:
-                call    curlin_direct
-                ld      hl,LINEBUF
-                ld      de,0                ; H.CRUN's line number
-                jp      tokenise
-
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers A, HL.
-; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
-; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
-; array area's "no arrays" sentinel (docs/concepts/variables.md;
-; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
+; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
+; untouched start (exec_stmt captures it on entry), so re-executing it prints the
+; prompt as the first time. A bad field on a `??` line comes here too, and starts
+; over from the first variable. go_stmt sets the stack.
+inp_redo:
+                ld      hl,msg_redo
+                call    print_string        ; "?Redo from start"
+                ld      hl,(SAVTXT)
+                jp      go_stmt
 
                 ds      $73AC - $, $00
 basicint_run:
@@ -357,46 +349,41 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py@75c35e018.
-; lg_apply: HL = lhs, DE = rhs, BC = apply leaf -> DE = result.
-; The byte loop is shared; each leaf is the 2-3 byte ALU core that actually
-; distinguishes the six operators. `ld e,d` slides the rhs high byte into E so
-; every leaf can name its operand as `e` in both passes.
-lg_apply:
-                ld      a,l
-                call    lg_go
-                ld      l,a
-                ld      a,h
-                ld      e,d
-                call    lg_go
-                ld      h,a
-                ex      de,hl               ; DE = result
-                ret
-
-; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
-inp_end:
-                call    isflio              ; its hook once more, as on the references
-                push    hl
-                ld      a,(de)
+; inp_inlin / inp_qinlin -- LINE INPUT's and INPUT's typed line (basic/input.asm). Ctrl-C or Ctrl-STOP breaks and does not come back.
+; With a program from a cartridge (BASROM), or a STOP trap, it counts as an empty line.
+inp_inlin:
+                call    INLIN
+                jr      inp_brk
+inp_qinlin:
+                call    QINLIN
+inp_brk:
+                ret     nc
+                ld      a,(BASROM)
                 or      a
-                ld      hl,msg_extra        ; `?Extra ignored`
-                call    nz,print_string
-                pop     hl
-                jp      H_FINP
-
-; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n
-; and CSAVE ,n. The tables are seeded at boot. HL kept; A, F, BC, DE clobbered.
-; Evidence: evidence/cstables.out.
-cas_sel:
+                ret     nz
                 push    hl
-                ld      hl,CS240_LOW
-                or      a
-                jr      nz,css_cp
-                ld      hl,CS120_LOW
-css_cp:
-                ld      de,ACT_LOW
-                ld      bc,5
-                ldir
+                call    stop_trap           ; basic/program.asm
                 pop     hl
+                jp      nz,iscntc           ; the trap hears of CTRL-STOP now, not of CTRL-C
+                xor     a
+                ld      (INTFLG),a
+                ld      hl,(SAVTXT)         ; CONT asks again
+                jp      do_break            ; what was typed behind the CTRL-C stays in the key buffer
+
+; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
+; and the place goes there. Out: Z iff a comma follows, HL on it.
+psp_merge:
+                call    RDVRM
+                and     c
+                or      b
+                call    WRTVRM
+                ex      de,hl
+                pop     bc
+                pop     hl
+                push    de
+                push    bc
+                ld      a,(hl)
+                cp      ','
                 ret
 
                 ds      $73E5 - $, $00

@@ -138,18 +138,22 @@ pch_done:
                 pop     de
                 pop     hl
                 ret
-ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
-                call    ms_get
-                ld      (PTRFIL),hl
+for_type:                                   ; A = the loop variable's type, from its entry
+                ld      hl,(TEMP)
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      a,(hl)
                 ret
 
-ex_out:
-                call    eval_addr
-                call    vdp_comma_byte      ; BC = the port, DE = the byte value. No HL
-                                            ; guard around `out (c),a` (out preserves HL).
-                ld      a,e                 ; A = low byte of value
-                out     (c),a               ; raw Z80 port write
-                ret                         ; HL still the cursor (out preserves it)
+; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
+nr_skip:
+                inc     hl
+nr_char:
+                ld      a,(hl)
+                call    nr_blank
+                jr      z,nr_skip
+                jp      upcase
 
 ; cas_say -- "Found:" or "Skip :", the text at HL, and the name of the file found on the tape, for a typed line only.
 cas_say:

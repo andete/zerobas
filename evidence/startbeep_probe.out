@@ -4,7 +4,7 @@ National_CF-3300: beeps: 1; tone: 85; CTRL: same more more same; SHIFT: same mor
 Philips_VG_8020+Sony_HBD-F1: beeps: 1; tone: 85; CTRL: same more more same; SHIFT: same more more same;
 National_CF-3300+Sony_HBD-F1: beeps: 1; tone: 85; CTRL: same more more same; SHIFT: same more more same;
 Philips_NMS_8250: beeps: 1; tone: 85; CTRL: same more more same; SHIFT: same more more same;
-Philips_NMS_8250+Philips_NMS_1200: beeps: 1; tone: 85; CTRL: same same more same; SHIFT: same more more same;
+Philips_NMS_8250+Philips_NMS_1200: beeps: 1; tone: 85; CTRL: same more more same; SHIFT: same more more same;
 Sony_HB-F700P: beeps: 1; tone: 85; CTRL: same more more same; SHIFT: same more more same;
 Panasonic_FS-A1WSX: beeps: 1; tone: 85; CTRL: same more more same; SHIFT: same more more same;
 Panasonic_FS-A1GT: beeps: 1; tone: 85; CTRL: same more more same; SHIFT: same more more same;

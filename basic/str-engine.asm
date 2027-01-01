@@ -471,9 +471,15 @@ flt_neg:
 ; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for
 ; VALTYP 2 or 3 and DAC for 4 or 8. Measured on the reference: out HL and DE past the bytes, B = 0,
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
+; ms_bload_end -- MS-BASIC's $6EF4, where a disk ROM goes on after a BLOAD in any form: A = 0, the text on the stack,
+; RUNBNF and SAVENT set. File 0 is closed; `,R` calls the loaded code; the rest of the line runs.
+ms_bload_end:
+                call    ms_close_a
+                jp      load_handoff        ; basic/tape.asm
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    52
+MCL_PART        defl    53
                 include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
@@ -540,7 +546,7 @@ ms_movfm:                                   ; $2F08: (HL) to "DAC"
                 ex      de,hl
                 call    mvm_dac
                 jr      mvm_count
-lg_and:         and     e
+lg_or:          or      e
                 ret
 
                 ds      $2F10 - $, $00
@@ -597,16 +603,19 @@ ms_strini:
                 call    sst_put
                 pop     hl
                 ret
+; --- list_num: DE as a line number, without blanks. ln_div_entry: the same for HL.
+ln_div_entry:
+                ex      de,hl
+list_num:
+                call    line_text
+                jp      print_string
+
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    50
-                include "basic/mcl.asm"
-MCL_PART        defl    37
+MCL_PART        defl    30
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    22
-                include "basic/mcl.asm"
-MCL_PART        defl    39
+MCL_PART        defl    5
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2F5C - $, $00
@@ -617,53 +626,36 @@ MCL_PART        defl    39
                 ret     c
                 dec     a
                 ret
-; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
-; from Ctrl-C and Ctrl-STOP.
-inp_question:
-                call    inp_qinlin          ; basic/basicrom.asm
-                push    hl
-                rst     $10
-                or      a
-                pop     hl
+; lg_apply: HL = lhs, DE = rhs, BC = apply leaf -> DE = result.
+; The byte loop is shared; each leaf is the 2-3 byte ALU core that actually
+; distinguishes the six operators. `ld e,d` slides the rhs high byte into E so
+; every leaf can name its operand as `e` in both passes.
+lg_apply:
+                ld      a,l
+                call    lg_go
+                ld      l,a
+                ld      a,h
+                ld      e,d
+                call    lg_go
+                ld      h,a
+                ex      de,hl               ; DE = result
                 ret
 
-; --- ex_wait: WAIT port,mask[,xor] -------------------------------------------
-; Spin until `(INP(port) XOR xor) AND mask` is non-zero.
-; `mask = 0` never terminates, on the reference too: that is the documented
-; behaviour (WAIT blocks on a hardware line), not a bug to guard.
-; Registers in the loop: D = mask, E = xor, C = port.
-;   in:  HL -> the WAIT token (the stmt_table contract, as for ex_out)
-ex_wait:
-                call    eval_addr           ; DE = port (checked, as OUT's is)
-                call    vdp_comma_byte      ; BC = the port, DE = the mask
-                push    bc
-                push    de                  ; the mask is not optional; both bytes 0..255: `WAIT 1,256` is
-                                            ; error 5, `WAIT 256*256,1` error 6
-                                            ; Evidence: evidence/t6enum_b9.out.
-                ld      e,d                 ; E = the xor: 0 when it is left out
-                dec     hl
-                rst     $10
-                jr      z,wt_go             ; two-argument form
-                call    comma_byte       ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
-wt_go:
-                pop     bc
-                ld      d,c                 ; D = the mask
-                pop     bc                  ; C = the port number
-wt_lp:
-                in      a,(c)
-                xor     e
-                and     d
-                ret     nz                  ; HL = the text behind, untouched since
-                call    ckcntc              ; CTRL+STOP ends a wait that never comes true
-                jr      wt_lp
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    21
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    21
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $2F8A - $, $00
                 jp      ms_frcint           ; $2F8A: FRCINT (basic/pubent-math.inc)
 ; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
 RND_A:          db      $40,$21,$13,$24,$86,$54,$05,$19
-msc0_back:                                  ; where ms_close_a's work ends, for a disk's file and a cartridge's
-                ei
-                jp      out_nofile          ; no file is current after a close, as in the references: PTRFIL := 0, A = 0
+fmk_back:
+                ei                          ; a CALLF returns DI
+                jp      usr_value
 
                 ds      $2F99 - $, $00
 makint:                                     ; $2F99
@@ -774,79 +766,105 @@ ems_end:
 
 ; $3042, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC to a double.
 ; The body is basic/pubent-math.inc's; 
-; tap_ins -- B bytes (0 = 256) from the tape to HL. HL is behind them.
-tap_ins:
-                call    tap_in
-                ld      (hl),a
-                inc     hl
-                djnz    tap_ins
+; --- gfx_mode_gate: a drawing statement needs SCREEN 2 or 3 -----------------
+; (docs/spec-basic-lineerr.md.) The ordering rule:
+;
+;   a graphics statement moves the work area to the point its mandatory
+;   arguments resolve to, and refuses a wrong SCREEN mode immediately after
+;   that -- after every fault the mandatory arguments can raise, and before the
+;   first optional argument is looked at.
+;
+; Measured on the VG-8020 and the CF-3300 at all five verbs that have a precheck:
+; in SCREEN 0 `PSET((Q$<5),21)` is ERR 13 and `PSET(20,21),0*(1/0)` is ERR 5, so
+; the gate lies strictly between the coordinate and the colour; the second also
+; leaves GRPACX/GRPACY and GXPOS/GYPOS on (20,21), so the work-area write lies
+; before the gate. The same holds for LINE, for CIRCLE across its two mandatory
+; arguments (a bad radius is ERR 13, a bad colour ERR 5) and for PAINT.
+;
+; parse_coord and coord_first (basic/pubent-coord.inc) move the work area; the gate is called behind them, and for
+; CIRCLE behind the radius. That site gates on every int request, not just the first: gating twice is the same as
+; gating once (the second test can only pass).
+;
+; BC, DE and HL are all preserved --
+; every caller still holds the cursor in HL, and PSET's caller still needs the
+; point in BC/DE for its own range test. Clobbers A only.
+gfx_mode_gate:
+                call    text_mode               ; carry: SCREEN 0/1
+                ret     nc
+                jp      err_illegal            ; SCREEN 0/1 -> Illegal function call
+
+; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
+; from Ctrl-C and Ctrl-STOP.
+inp_question:
+                call    inp_qinlin          ; basic/basicrom.asm
+                push    hl
+                rst     $10
+                or      a
+                pop     hl
                 ret
 
-; HL = a descriptor: if its bytes lie between DE and BC it is the best so far. HL ends behind it.
-sgc_see:
-                ld      a,(hl)
-                inc     hl
-                or      a
-                ld      a,(hl)
-                inc     hl
-                jr      z,sgcs_next          ; an empty one has no bytes
-                push    hl
-                ld      h,(hl)
-                ld      l,a
-                rst     $20
-                jr      c,sgcs_no
-                push    hl
-                or      a
-                sbc     hl,bc
-                pop     hl
-                jr      nc,sgcs_no
-                ex      de,hl
-                pop     ix
-                push    ix
-sgcs_no:
-                pop     hl
-sgcs_next:
-                inc     hl
-                ret
-
-; out_of_memory: every Out of memory a statement or an expression runs into, as on the
-; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
-; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
-; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
-out_of_memory:
-                call    ctl_reset
-                ld      a,ERRNO_OOM
-                jp      raise_error
+; --- ex_wait: WAIT port,mask[,xor] -------------------------------------------
+; Spin until `(INP(port) XOR xor) AND mask` is non-zero.
+; `mask = 0` never terminates, on the reference too: that is the documented
+; behaviour (WAIT blocks on a hardware line), not a bug to guard.
+; Registers in the loop: D = mask, E = xor, C = port.
+;   in:  HL -> the WAIT token (the stmt_table contract, as for ex_out)
+ex_wait:
+                call    eval_addr           ; DE = port (checked, as OUT's is)
+                call    vdp_comma_byte      ; BC = the port, DE = the mask
+                push    bc
+                push    de                  ; the mask is not optional; both bytes 0..255: `WAIT 1,256` is
+                                            ; error 5, `WAIT 256*256,1` error 6
+                                            ; Evidence: evidence/t6enum_b9.out.
+                ld      e,d                 ; E = the xor: 0 when it is left out
+                dec     hl
+                rst     $10
+                jr      z,wt_go             ; two-argument form
+                call    comma_byte       ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
+wt_go:
+                pop     bc
+                ld      d,c                 ; D = the mask
+                pop     bc                  ; C = the port number
+wt_lp:
+                in      a,(c)
+                xor     e
+                and     d
+                ret     nz                  ; HL = the text behind, untouched since
+                call    ckcntc              ; CTRL+STOP ends a wait that never comes true
+                jr      wt_lp
 
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042
                 jp      ms_todbl
 
-ev_f_paren:
-                rst     $08
-                db      '('
-                call    ev_logic            ; DE = inner value (full expression)
-                rst     $08                 ; the `)` must follow
-                db      ')'
-                ret
+; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
+fch_use:
+                ld      a,e
+                call    ms_blkptr
+                jp      z,err_notopen_raise
+                jp      H_SETF              ; A = the mode, HL = the block
 
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers everything.
-; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
-new_prog:
-                call    new_prog_quiet
-                call    hrunc
-                jp      clear_vars
+; get_vram_arg: FAC -> DE = a VRAM address 0..16383, else abort (ERR 6 if >int16,
+; ERR 5 if in-int16 but outside 0..16383 -- top two address bits set, incl. any
+; negative). Serves VPOKE (statement) and VPEEK (function; see expr.asm). A/HL kept.
+get_vram_arg:
+                call    get_int16_checked
+                ld      a,d
+                and     $C0                 ; 0..16383 iff $0000..$3FFF (top 2 bits clear)
+                ret     z
+                jp      err_illegal
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    6
+MCL_PART        defl    14
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    9
                 include "basic/circle.asm"
     ELSE
-MCL_PART        defl    17
+MCL_PART        defl    14
                 include "basic/mcl.asm"
-MCL_PART        defl    29
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    9
+                include "basic/circle.asm"
     ENDIF
 ; radix_text: HL in base C+1 (C = 1, 7 or 15) -> DE = its digits, which end at FOUTBUF+16 with a 0 behind them.
 ; Clobbers A, B, HL.
@@ -972,11 +990,16 @@ ev_byte:
                 call    ev_arg
                 jp      get_byte_arg
 
-; --- is_lref: Z iff A is a line reference token, $0E (a number) or $0D (a
-; pointer); A preserved.
-is_lref:
-                cp      LINENO_TOKEN
-                ret     z
-                cp      LINEADDR_TOKEN
-                ret
+; --- req_operand: a value is required at the cursor -------------------------
+; PLAY's strings, PRINT USING's format and values, and SCREEN's arguments ask with it.
+;   in:  HL = cursor.
+;   out: A = the token, HL on it, so every caller's following `cp ','` reads the
+;        same byte and re-sets its own flags. Does not return when the slot is
+;        empty: err_missop owns that exit (ERR 24).
+; Evidence: tools/ngram_sweep.py.
+req_operand:
+                dec     hl
+                rst     $10
+                ret     nz
+                jp      err_missop
 

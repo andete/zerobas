@@ -99,17 +99,19 @@ for_real:
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    48
+MCL_PART        defl    46
                 include "basic/mcl.asm"
-MCL_PART        defl    43
+MCL_PART        defl    51
                 include "basic/mcl.asm"
     ELSE
-CIRCLE_PART     defl    2
-                include "basic/circle.asm"
-MCL_PART        defl    52
+MCL_PART        defl    30
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    1
+MCL_PART        defl    48
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    7
                 include "basic/circle.asm"
+MCL_PART        defl    6
+                include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies

@@ -20,6 +20,8 @@ goes off. `SCRMOD` doesn't change: the BIOS and BASIC still think that the old m
 
 This is a call in the sub-ROM: put its address, `$00F1`, in IX and call [EXTROM](../main/EXTROM.md).
 
+The call waits until the VDP has just finished a picture, and comes back at that moment ([measured](../../../evidence/modeframe_probe.out)). That takes up to one picture, 1/50 or 1/60 second.
+
 ## Differences from the reference
 
 None on the screen. The registers return other values: on the original machines A is 0 when the display page is 0.

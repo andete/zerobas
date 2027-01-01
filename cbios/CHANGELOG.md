@@ -18,6 +18,10 @@ date.
 - The turbo R machines have an MSX-DOS 2 ROM of their own, cbios_dos2_msxtr.rom, which does as version 2.31 of the FS-A1GT. The cartridge stays 2.20
 
 ### Fixed
+- MSX2 and up: the calls that set a screen mode or a page (CHGMOD, INITXT, SETTXT, SETPAG and so on) wait until the VDP has just finished a picture, as on real machines. They came back at any moment: eight cartridges started into an interrupt they were not ready for, and `SET PAGE` could change the page halfway down the picture. `COLOR=(…)` waits too, so a program that fades with it runs at the real speed
+- A call of `$0115`, or on an MSX1 of `$0171`, comes back without harm, as on real machines. They are no entries, but a few cartridges and demos call them
+- SHIFT held at the start of a machine with the MSX-DOS 2 ROM gives the beep that real machines give
+- A boot sector that has BASIC run `CALL SYSTEM`, as the system disk of the FS-A1GT does on an MSX1, starts MSX-DOS, with its title and the date question. The machine hung, because one of BASIC's files looked open
 - SHIFT held at the start: the disk ROM looks at it only when it is the first one, as on real machines, and no longer clears the drive table of the one before it. Nextor 2.1.1 stopped with a "Boot error"
 - With the disk ROM of a real machine: `LSET` and `RSET` of a variable whose text stands in the program itself, as after `X$="x"`, no longer hang
 - With the disk ROM of a real machine: `FIELD` with a file number above MAXFILES gives Bad file number. It gave Illegal function call or File not open

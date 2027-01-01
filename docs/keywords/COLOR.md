@@ -87,7 +87,9 @@ It takes as much memory as on the original machine.
 
 - The colours run from 0 to 15, in `SCREEN 6` to 31 and in `SCREEN 8`, 11 and 12 to 255 ([measured](../../probes/basic/answers/yjkdraw.msx2p.bas)).
 - `COLOR` alone, `COLOR=NEW` and `COLOR=(…)` change the palette and its copy in video memory ([measured](../../probes/basic/answers/bsavevram.msx2.bas)). `COLOR` alone and `COLOR=NEW` give the standard palette back; `COLOR=RESTORE` takes the palette from its copy in video memory.
-- `COLOR=(colour,red,green,blue)` sets one palette colour, each part 0 to 7; a part left out stays.
+- `COLOR=(colour,red,green,blue)` sets one palette colour, each part 0 to 7; a part left out stays. It waits until the VDP has
+  finished the picture, so it takes one picture and the colour never changes halfway down the screen
+  ([measured](../../evidence/modeframe_probe.py)).
 - `COLOR SPRITE(plane)=colour` gives all 16 lines of a sprite one colour, 0 to 127; `COLOR SPRITE$(plane)=text` gives each line the
   byte of its own, as far as the text goes. Both need `SCREEN 4` or up (error 5), and take the byte as it is: 64 and 32 are the
   VDP's bits for sprites that mix and do not collide, and in `COLOR SPRITE$` 128 is the shift to the left.

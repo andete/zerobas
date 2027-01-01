@@ -82,6 +82,8 @@ hrunc_tail:
                 ld      a, $C9
                 ld      (WA_JMPTAB), a
                 ld      (WA_JMPTAB + 3), a
+                ld      a, $F3              ; MSX-DOS starts warm from here on (CALL SYSTEM): no title, date question or AUTOEXEC.BAT.
+                ld      (DOS_F340), a       ; The references' value. Evidence: evidence/bootcall_probe.out.
                 call    lr_abs              ; the last claim; DE = FCB #1
                 xor     a
                 ld      (de), a             ; FCB #1's mode := 0 (closed)

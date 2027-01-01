@@ -15,6 +15,8 @@ SPDX-License-Identifier: BSD-2-Clause
 It programs the video chip, copies the font to VRAM, fills the colour table, takes the 32 sprites off the screen, clears the text, puts the cursor at the top
 left and draws the function keys when they are on. The rules are on [INITXT's page](INITXT.md).
 
+From the MSX2 on, the call waits until the VDP has just finished a picture, and comes back at that moment ([measured](../../evidence/modeframe_probe.out)). That takes up to one picture, 1/50 or 1/60 second. On an MSX1 it does not wait.
+
 ## Differences from the reference
 
 As on [INITXT's page](INITXT.md#differences-from-the-reference): the font, and the function keys at unusual widths (D-INITEDGES).

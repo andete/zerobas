@@ -2598,10 +2598,36 @@ setgrp:
 setmlt:
                 ld      a,3
 setmode_dppage:
+                push    af
+                call    wait_retrace
+                pop     af
                 ld      bc,(DPPAGE)     ; C = the page shown
-                di
                 call    setmode
                 ei
+                ret
+
+; Waits until the VDP has just finished the picture (bit 6 of S#2 goes to 1): all calls that set a mode or a page do,
+; and come back right after it. Evidence: evidence/modeframe_probe.py.
+; Output   : interrupts are off, with that moment's interrupt waiting, so the clock loses no tick
+; Registers: AF
+wait_retrace:
+                ld      a,2
+                call    vdpsta          ; with interrupts on between two looks
+                and     $40
+                jr      nz,wait_retrace
+                ld      a,2
+                di
+                out     (VDP_ADDR),a
+                ld      a,$80 + 15
+                out     (VDP_ADDR),a
+wait_retrace_lp:
+                in      a,(VDP_STAT)
+                and     $40
+                jr      z,wait_retrace_lp
+                xor     a
+                out     (VDP_ADDR),a
+                ld      a,$80 + 15
+                out     (VDP_ADDR),a
                 ret
 
 ;-------------------------------------
@@ -2802,9 +2828,15 @@ chgmod_graphic:
 ; Out: A = 0, F = $40, B = the value of R#1, C = 1. A game that starts in
 ; SCREEN 2 with INIGRP uses that 0.
 chgmod_end:
-                call    enascr
-                di
+                call    wait_retrace
+                ld      a,(RG1SAV)
+                or      $40             ; the screen on; ENASCR would let the interrupt in
+                ld      (RG1SAV),a
                 ld      b,a
+                out     (VDP_ADDR),a
+                ld      a,$80 + 1
+                ld      c,1
+                out     (VDP_ADDR),a
                 xor     a
                 add     a,a
                 ret

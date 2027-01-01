@@ -62,7 +62,7 @@ Evidence: [dos2k_boot_probe.out](../../evidence/dos2k_boot_probe.out), [trbasicc
 
 | Key | |
 |---|---|
-| SHIFT | no disk ROM takes part: INIT stores FFh in DEVICE, and the ones after it stay out |
+| SHIFT | no disk ROM takes part: INIT stores FFh in DEVICE, and the ones after it stay out; a beep says that the key was seen |
 | CTRL | one mechanism is one drive |
 | 1 | DOS 1 mode, on a turbo R |
 

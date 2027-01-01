@@ -24,6 +24,8 @@ DE, HL and F return other values (rule R-TX-REGS, D-SETREGSCBIOS). They are not 
 
 ## On later generations (MSX2, MSX2+)
 
+From the MSX2 on, the call waits until the VDP has just finished a picture, and comes back at that moment ([measured](../../evidence/modeframe_probe.out)). That takes up to one picture, 1/50 or 1/60 second. On an MSX1 it does not wait.
+
 The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xset.out](../../evidence/AE_m1on2/xset.out); triage: [evidence/m1on2-triage-slots.md](../../evidence/m1on2-triage-slots.md).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |

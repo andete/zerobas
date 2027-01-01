@@ -24,6 +24,7 @@ CHGET     equ 009Fh
 CHPUT     equ 00A2h
 LPTOUT    equ 00A5h
 LPTSTT    equ 00A8h
+BEEP      equ 00C0h
 SNSMAT    equ 0141h
 
 ; work area

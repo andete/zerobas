@@ -1,0 +1,6 @@
+# command: python3 evidence/bootcall_probe.py --record
+National_CF-3300: after CALL SYSTEM from the boot sector: MSX-DOS, with its title
+Philips_NMS_8250: after CALL SYSTEM from the boot sector: MSX-DOS, with its title
+Sony_HB-F700P: after CALL SYSTEM from the boot sector: MSX-DOS, with its title
+Panasonic_FS-A1WSX: after CALL SYSTEM from the boot sector: MSX-DOS, with its title
+Panasonic_FS-A1GT: after CALL SYSTEM from the boot sector: MSX-DOS, with its title

@@ -45,6 +45,8 @@ The display stays off until all of it is written ([modeorder_probe.py](https://g
 
 ## On later generations (MSX2, MSX2+)
 
+From the MSX2 on, the call waits until the VDP has just finished a picture, and comes back at that moment ([measured](../../evidence/modeframe_probe.out)). That takes up to one picture, 1/50 or 1/60 second. On an MSX1 it does not wait.
+
 The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xinit.out](../../evidence/AE_m1on2/xinit.out), [evidence/AE_m1on2/xinit3.out](../../evidence/AE_m1on2/xinit3.out), [evidence/AE_m1on2/xinit4.out](../../evidence/AE_m1on2/xinit4.out), [evidence/AE_m1on2/b1text.out](../../evidence/AE_m1on2/b1text.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md) (xinit3 and xinit4 were read after it, with an H.KEYI guard in the probe: see R-I-R0).
 
 | rule | MSX2 (HB-F900, NMS 8250) | MSX2+ (FS-A1WSX) |

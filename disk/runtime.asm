@@ -516,6 +516,9 @@ bpn_x55:        and     $03
                 xor     b
                 and     $C0
                 jr      z, bpn_sub          ; (behind the part that has to work from BASIC)
+br_closed:      nop                         ; The copy's byte here is the first of BASIC's file block 1, and 0 there says that
+                                            ; the file is closed: a boot sector that lets BASIC run a statement (CALL SYSTEM)
+                                            ; has BASIC close its files (disk/disk.asm checks the place).
                 scf                         ; P is not page 3's primary: its $FFFF is out of reach
                 in      a, ($A8)
                 ret
@@ -799,20 +802,16 @@ dskio_ext:
                 jp      nz, dskio
                 push    af
                 push    bc
-                push    de
                 push    hl
+                push    de
                 ld      b, 128
                 call    dskio
-                pop     hl
-                pop     de
-; dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
+                pop     hl                  ; the sector
                 jp      c, db_fail
-                ld      a, 128
-                add     a, e
-                ld      e, a
-                adc     a, d
-                sub     e
-                ld      d, a                ; DE + 128
+                ld      de, 128
+                add     hl, de
+                ex      de, hl              ; DE + 128
+                pop     hl
                 pop     bc
                 ld      b, 128
 db_go:

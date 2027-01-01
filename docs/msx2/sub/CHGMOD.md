@@ -25,6 +25,8 @@ Before the call, switch the line interrupt (bit 4 of `RG0SAV`) off, or have a ro
 
 This is a call in the sub-ROM: put its address, `$00D1`, in IX and call [EXTROM](../main/EXTROM.md).
 
+The call waits until the VDP has just finished a picture, and comes back at that moment ([measured](../../../evidence/modeframe_probe.out)). That takes up to one picture, 1/50 or 1/60 second.
+
 ## Differences from the reference
 
 None that a program can see. As on the original machines, the call lets interrupts in while it works, also when it was entered with them off.

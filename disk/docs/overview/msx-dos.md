@@ -27,6 +27,11 @@ MSXDOS.SYS calls [$4030](../fixed/4030.md) for the work area, which decides wher
 ($D606 on the CF-3300), then loads COMMAND.COM. COMMAND.COM prints its banner and asks the date, or runs
 AUTOEXEC.BAT if the disk has one. The disk ROM clears $F340 so that COMMAND.COM sees a cold start.
 
+$F340 is 0 until BASIC starts and $F3 from then on. So `CALL SYSTEM` typed in BASIC comes back to MSX-DOS without the
+banner, the date question and AUTOEXEC.BAT. A boot sector may call BASIC too, before it has started: the system disk of
+the FS-A1GT lets it run `CALL KANJI0` and then `CALL SYSTEM`, and that is a cold start with all three (evidence/bootcall_probe.py).
+BASIC closes its files at `CALL SYSTEM`, so the file blocks below HIMEM say "closed" when the boot sector is called.
+
 ## The BDOS
 
 A program calls `CALL 5` with the function number in C. The kernel in RAM handles the call and, for most

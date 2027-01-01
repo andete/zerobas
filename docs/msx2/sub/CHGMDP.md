@@ -20,6 +20,8 @@ It changes the mode as [CHGMOD](CHGMOD.md) does, so it does not come back either
 
 This is a call in the sub-ROM: put its address, `$01B5`, in IX and call [EXTROM](../main/EXTROM.md).
 
+The call waits until the VDP has just finished a picture, and sets the palette after that ([measured](../../../evidence/modeframe_probe.out)). That takes up to one picture, 1/50 or 1/60 second.
+
 ## Differences from the reference
 
 None: C-BIOS gives the same results in every measured case.

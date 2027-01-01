@@ -456,7 +456,7 @@ KEYINT_ENTRY:   equ     $0038           ; by name: no piece of BASIC may be put 
 
 ; $0114 FETCHC
                 ds      $0114 - $
-                jp      fetchc
+                jp      fetchc_entry    ; its address must be two harmless instructions: see there
 
 ; $0117 STOREC
                 ds      $0117 - $
@@ -1112,19 +1112,7 @@ search_roms_init_waitv:
                 rlca
                 jr      nc,search_roms_init_waitv
                 rrca                    ; A = $9F: 0.8 ms, then 1.3 ms for each more in B
-        IF MODEL_MSX = MODEL_MSX1
-                ld      b,9             ; 11.1 ms
-        ELSE
-        IF MODEL_MSX = MODEL_MSX2
-                ld      b,6             ; 7.2 ms
-        ELSE
-                ld      b,5             ; 6.0 ms
-        ENDIF
-        ENDIF
-search_roms_init_later:
-                dec     a
-                jr      nz,search_roms_init_later
-                djnz    search_roms_init_later
+                call    search_roms_init_wait
                 ld      a,c             ; A = the ROM's slot, too
                 push    hl
                 push    bc              ; B is 0 after the wait
@@ -1153,6 +1141,12 @@ search_roms_init_variables:
                 ex      de,hl
                 jr      search_roms_page_done
 
+; FETCHC's entry jumps here. A cartridge calls $0115, one past that entry, so the CPU takes this address for instructions:
+; $85 is ADD A,L and $0D is DEC C. STOREC's entry behind them then returns. Evidence: evidence/oddcall_probe.py.
+                ds      $0D85 - $
+fetchc_entry:
+                jp      fetchc
+
 ; $0D89
 ; Not a documented entry, but Nextor's start calls it, to see which character a key gives. As measured on real MSX:
 ; Function : Handles keys of one row as if they were just pressed, the lowest bit first
@@ -1171,6 +1165,23 @@ keys_down_bit:
                 djnz    keys_down_bit
                 pop     hl
                 pop     bc
+                ret
+
+; The wait before a cartridge starts, from A = $9F on
+search_roms_init_wait:
+        IF MODEL_MSX = MODEL_MSX1
+                ld      b,9             ; 11.1 ms
+        ELSE
+        IF MODEL_MSX = MODEL_MSX2
+                ld      b,6             ; 7.2 ms
+        ELSE
+                ld      b,5             ; 6.0 ms
+        ENDIF
+        ENDIF
+search_roms_init_later:
+                dec     a
+                jr      nz,search_roms_init_later
+                djnz    search_roms_init_later
                 ret
 
 ;----------------------

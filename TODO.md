@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (74)
+## Open (76)
 
 ### TIER 1 (1)
 
@@ -26,7 +26,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (9)
+### TIER 5 (10)
 
 - [ ] **D-NEXTORVERIFY — Nextor on our turbo R starts with VERIFY off; on the FS-A1GT it is on** -> [D-NEXTORVERIFY](todo/open/D-NEXTORVERIFY.md) <!-- item:open/D-NEXTORVERIFY -->
 - [ ] **D-RAMDISKLOC — On the RAM disk, `LOC` after some `INPUT#`s is one lower than on the originals** -> [D-RAMDISKLOC](todo/open/D-RAMDISKLOC.md) <!-- item:open/D-RAMDISKLOC -->
@@ -37,8 +37,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-NAMECAPS — European disk ROMs make capitals of accented letters in file names; ours keeps them** -> [D-NAMECAPS](todo/open/D-NAMECAPS.md) <!-- item:open/D-NAMECAPS -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
+- [ ] **D-INITMOMENT — MSX2: cartridges start 7 ms after the timer interrupt, on the NMS 8250 19.5 ms** -> [D-INITMOMENT](todo/open/D-INITMOMENT.md) <!-- item:open/D-INITMOMENT -->
 
-### TIER 6 (39)
+### TIER 6 (40)
 
 - [ ] **D-CLEARTOP1 — MSX1: after `CLEAR n,address` the originals have one byte more string memory at first** -> [D-CLEARTOP1](todo/open/D-CLEARTOP1.md) <!-- item:open/D-CLEARTOP1 -->
 - [ ] **D-RENMANY — renaming with a wildcard writes the directory sector once per file in a small directory** -> [D-RENMANY](todo/open/D-RENMANY.md) <!-- item:open/D-RENMANY -->
@@ -49,6 +50,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOS2EXTRASWAP — MSX-DOS 2 with one drive: now and then one swap of the disks more than 2.20** -> [D-DOS2EXTRASWAP](todo/open/D-DOS2EXTRASWAP.md) <!-- item:open/D-DOS2EXTRASWAP -->
 - [ ] **D-DOS2DSKFERR — Disk BASIC 2: DSKF reports the write error of another drive** -> [D-DOS2DSKFERR](todo/open/D-DOS2DSKFERR.md) <!-- item:open/D-DOS2DSKFERR -->
 - [ ] **D-ASKEMPTYGET — One drive as A: and B:: GET from an empty file asks for its disk** -> [D-ASKEMPTYGET](todo/open/D-ASKEMPTYGET.md) <!-- item:open/D-ASKEMPTYGET -->
+- [ ] **D-TRTWOBASIC — Turbo R with a drive: a cartridge with a maker's Disk BASIC of its own stops with a blue screen** -> [D-TRTWOBASIC](todo/open/D-TRTWOBASIC.md) <!-- item:open/D-TRTWOBASIC -->
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
 - [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->

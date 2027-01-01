@@ -23,6 +23,8 @@ In SCREEN 5 and up the picture gets 212 lines, also when you had set 192, and th
 
 This is a call in the sub-ROM: put its address, `$013D`, in IX and call [EXTROM](../main/EXTROM.md).
 
+The call waits until the VDP has just finished a picture, and comes back at that moment ([measured](../../../evidence/modeframe_probe.out)). That takes up to one picture, 1/50 or 1/60 second. So the page changes between two pictures, never halfway down one.
+
 ## Differences from the reference
 
 None: C-BIOS gives the same results in every measured case.

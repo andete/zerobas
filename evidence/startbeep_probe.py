@@ -57,7 +57,10 @@ def machine(m):
     if on:
         t = on[0][0]
         for key in ("CTRL", "SHIFT"):
-            out[key] = " ".join("same" if start(m, key, a, b)[1] == free else "more" for a, b in ((0.3, t - 0.8), (0.3, t + 0.03), (0.3, t + 1), (t + 0.025, t + 1)))
+            beeps, held = start(m, key, 0.3, 15)        # a key held can make the start a picture or two longer: its beep counts
+            k = [b for b in beeps if b[1]][0][0]
+            free4 = [start(m, key, a, b)[1] for a, b in ((0.3, k - 0.8), (0.3, k + 0.03))] + [held, start(m, key, t + 0.025, t + 1)[1]]
+            out[key] = " ".join("same" if x == free else "more" for x in free4)
     return " ".join(f"{k}: {v};" for k, v in out.items())
 
 

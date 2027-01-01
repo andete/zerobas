@@ -309,8 +309,17 @@ bas_palette_set:
                 pop     bc
                 pop     de                      ; D = the colour
                 ld      e,c
+                call    wait_retrace            ; the colour changes between two pictures: before the interrupt,
+                ld      a,d                     ; which can take long with music
+                out     (VDP_ADDR),a
+                ld      a,$80 + 16
+                out     (VDP_ADDR),a
                 ld      a,b
-                jp      setplt
+                out     (VDP_PALT),a
+                ld      a,e
+                out     (VDP_PALT),a
+                ld      a,b
+                jp      setplt                  ; and its copy in VRAM
 bas_rgb:                                        ; A = E = 0-7
                 call    bas_byte
                 cp      8

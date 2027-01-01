@@ -36,6 +36,7 @@ init:   ld a,(DEVICE)
         jr c,in_go
         ld a,0FFh
         ld (DEVICE),a
+        call BEEP               ; the key has been seen
         jp extinit
 in_go:  di
         call staletimi

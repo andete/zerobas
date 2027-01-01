@@ -242,10 +242,9 @@ bv_adv:
 ;   * a disk in the drive that does not boot: Syntax error; `SYSTEM("DIR")` or any
 ;     tail: Syntax error; a program line behaves as a typed one.
 ; So this runs INIT's own hand-off (init.asm boot_disk_go: steps 4-7) from BASIC,
-; with MSX-DOS's cold/warm seed $F340 set non-zero (WARM) and without
-; INIT's screen clear (dos_clear_screen). Without the seed DOS starts cold here -- banner and
-; date prompt. On the CF-3300 $F340 reads 243 after both kinds of boot, so the
-; cell is DOS's warm flag, not a "booted DOS" mark.
+; without INIT's screen clear (dos_clear_screen). MSX-DOS starts warm because $F340 is not 0: BASIC's start
+; sets it (hrunc_tail). A boot sector that has BASIC run CALL SYSTEM before that gets a cold start, with the
+; banner and the date prompt (evidence/bootcall_probe.out).
 ; BASIC's stack ($F380 down) is already in the area INIT's boot stack uses,
 ; clear of everything the boot loads, so it stays.
 ; "Booted into MSX-DOS" is the work-area cell $F346, as on the CF-3300: set_ramad
@@ -282,8 +281,6 @@ ss_yes:
                 jr      nz,hsy_syn
                 ; The boot sector it just read is entered once, with Cy = 1, on BASIC's stack, as on the references
                 ; (evidence/bootsp_ref.out).
-                ld      a,1
-                ld      ($F340),a           ; MSX-DOS's cold/warm seed: WARM
                 call    dos_go
                 call    boot_back
                 ei
@@ -496,6 +493,15 @@ wpe_fresh:
 wpe_seek:
                 call    wrblk_seek          ; BC = the wrblk_read_or_extend_sector steps left
                 jp      wpe_walk
+; dsk_aged -- DSKCHG's rule: Cy = 1 when the last sector command (fdc_prep) is 60 timer interrupts old or more, Cy = 0
+; within them: DSKCHG_CNT counted down to 0 (ms_timi). The CF-3300 answers B 1 at 56 and reads at 64 (black-box probes
+; on the CF-3300). (The VG-8020's NMS 1200 reads at 56 already: 49 .. 56; one count cannot be both, and the disk ROM
+; follows the CF-3300.) Clobbers A.
+; Evidence: probes/bios/spec/xdent9.asm, evidence/XDENT9_cf3300.out, evidence/doscells.out.
+dsk_aged:
+                ld      a, (DSKCHG_CNT)
+                sub     1
+                ret
                 ds      $5FE5 - $, $00
                 ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---
@@ -593,14 +599,12 @@ inval_wr:
                 ret
 ; db_fail -- the first run of 128 failed: A the code, Cy, B = its sectors left + the second run's 128.
 db_fail:
-                ld      h, a
                 pop     de
-                pop     de                  ; the saved BC / AF dropped
-                ld      a, b
-                add     a, 128
-                ld      b, a
-                ld      a, h
-                scf
+                pop     de
+                pop     de                  ; the saved HL / BC / AF dropped
+                rl      b
+                ccf
+                rr      b                   ; B + 128; Cy kept
                 ret
 abd_bad:
                 pop     af
