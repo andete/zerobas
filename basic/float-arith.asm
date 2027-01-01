@@ -156,18 +156,22 @@ cpy8:                                       ; (DE) := (HL), 8 bytes; HL and DE p
 
 ; $3425 FOUT and $3426 PUFOUT, the math pack's: the number in DAC as text, as PRINT, and as PRINT USING with A, B and C for num_fmt.
 ; Evidence: evidence/cartentry_probe.py.
-; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
-; a constant may hold a 0. relink_from: only from the line at HL on.
-relink:
-                ld      hl,(TXTTAB)
-                call    relink_from
-                jp      vars_reset
-
-tap_wordout:                                ; the two bytes of HL
-                ld      a,l
-                call    tap_out
-                ld      a,h
-                jp      tap_out
+; --- sub_first ---------------------------------------------------------------
+; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
+; Evidence: probes/bios/biosl/b5sound.asm.
+sub_first:
+                ld      a,1                 ; key scan on from here
+                ld      (SCNCNT),a
+                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
+                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
+                                            ; boot has scanned by then; ours scans from
+                                            ; here; docs/bios/INITIO.md case XI 1)
+                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
+                out     ($A0),a             ; cartridge starts; its GICINI does not write
+                out     ($A1),a             ; R11, so it is set once, at boot. Register
+                                            ; and value are both 11. No PSG writer runs
+                                            ; from the interrupt yet.
+                ret
 
                 ds      $3425 - $, $00
                 xor     a
@@ -501,23 +505,21 @@ m32_skip:
                 pop     bc
                 ret
 
-; --- auto_num: the number of the next line, for AUTO --------------------------
-; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
-; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
-; `*`. Clobbers all.
-auto_num:
-                ld      de,(AUTLIN)
-                push    de
-                call    list_num
-                pop     bc
-                call    find_line_bc        ; CF set = that line exists
-                ld      a,' '
-                jr      nc,an_mark
-                ld      a,'*'
-an_mark:
-                ld      (AUTFLG),a
-                rst     $18
-                ret
+; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
+; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
+ex_strig_stmt:
+                rst     $08
+                db      '('
+                call    eval_byte_arg
+                cp      5                   ; triggers 0..4
+                jp      nc,err_illegal       ; STRIG(5..255) -> ERR 5
+                add     a,ZTI_STRIG0
+                push    af
+                rst     $08
+                db      ')'
+                pop     af
+                call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
+                jp      trap_state_done     ; set_state, then the rest of the line
 
 opi_times:
                 ; The magnitudes' full 32-bit product, against 32767 or, for a negative one, 32768.

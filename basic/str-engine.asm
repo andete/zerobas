@@ -473,7 +473,7 @@ flt_neg:
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    31
+MCL_PART        defl    52
                 include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
@@ -529,9 +529,11 @@ mvm_dac:
                 inc     hl
                 inc     hl                  ; an integer or a descriptor: DAC+2
                 ret
-msc0_back:                                  ; where ms_close_a's work ends, for a disk's file and a cartridge's
-                ei
-                jp      out_nofile          ; no file is current after a close, as in the references: PTRFIL := 0, A = 0
+; --- eval_any: eval for a caller that takes either type ---------------------
+; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
+eval_any:
+                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
+                ret
 
                 ds      $2F08 - $, $00
 ms_movfm:                                   ; $2F08: (HL) to "DAC"
@@ -595,29 +597,16 @@ ms_strini:
                 call    sst_put
                 pop     hl
                 ret
-; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
-; exception for channel 0.
-fch_check:
-                ld      a,e
-                or      a
-                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
-                                            ; merely not open
-; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
-; of channel 0 themselves. Falls in from fch_check above.
-fch_check_nz:
-                ld      b,a
-                ld      a,(MAXF)
-                cp      b                   ; CF set iff ch > MAXF
-                jp      c,oo_fail_bfn       ; -> ERR 52
-                ld      a,b
-                ret
-
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    9
-                include "basic/circle.asm"
-    ELSE
+MCL_PART        defl    50
+                include "basic/mcl.asm"
 MCL_PART        defl    37
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    22
+                include "basic/mcl.asm"
+MCL_PART        defl    39
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2F5C - $, $00
@@ -628,49 +617,53 @@ MCL_PART        defl    37
                 ret     c
                 dec     a
                 ret
-; --- sub_first ---------------------------------------------------------------
-; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
-; Evidence: probes/bios/biosl/b5sound.asm.
-sub_first:
-                ld      a,1                 ; key scan on from here
-                ld      (SCNCNT),a
-                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
-                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
-                                            ; boot has scanned by then; ours scans from
-                                            ; here; docs/bios/INITIO.md case XI 1)
-                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
-                out     ($A0),a             ; cartridge starts; its GICINI does not write
-                out     ($A1),a             ; R11, so it is set once, at boot. Register
-                                            ; and value are both 11. No PSG writer runs
-                                            ; from the interrupt yet.
+; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
+; from Ctrl-C and Ctrl-STOP.
+inp_question:
+                call    inp_qinlin          ; basic/basicrom.asm
+                push    hl
+                rst     $10
+                or      a
+                pop     hl
                 ret
 
-; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. go_stmt sets the stack.
-inp_redo:
-                ld      hl,msg_redo
-                call    print_string        ; "?Redo from start"
-                ld      hl,(SAVTXT)
-                jp      go_stmt
-
-; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
-; ATTR$ is an extension's: HL = the text, on the word, A = the word's token. The extension drops the word under H.ATTR and returns with its
-; value in DAC, the type in VALTYP and HL behind what it read. Evidence: evidence/hookadd_probe.out.
-attr_hook:
-                ld      a,ATTR_TOKEN
-                call    H_ATTR
-                jp      err_illegal
+; --- ex_wait: WAIT port,mask[,xor] -------------------------------------------
+; Spin until `(INP(port) XOR xor) AND mask` is non-zero.
+; `mask = 0` never terminates, on the reference too: that is the documented
+; behaviour (WAIT blocks on a hardware line), not a bug to guard.
+; Registers in the loop: D = mask, E = xor, C = port.
+;   in:  HL -> the WAIT token (the stmt_table contract, as for ex_out)
+ex_wait:
+                call    eval_addr           ; DE = port (checked, as OUT's is)
+                call    vdp_comma_byte      ; BC = the port, DE = the mask
+                push    bc
+                push    de                  ; the mask is not optional; both bytes 0..255: `WAIT 1,256` is
+                                            ; error 5, `WAIT 256*256,1` error 6
+                                            ; Evidence: evidence/t6enum_b9.out.
+                ld      e,d                 ; E = the xor: 0 when it is left out
+                dec     hl
+                rst     $10
+                jr      z,wt_go             ; two-argument form
+                call    comma_byte       ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
+wt_go:
+                pop     bc
+                ld      d,c                 ; D = the mask
+                pop     bc                  ; C = the port number
+wt_lp:
+                in      a,(c)
+                xor     e
+                and     d
+                ret     nz                  ; HL = the text behind, untouched since
+                call    ckcntc              ; CTRL+STOP ends a wait that never comes true
+                jr      wt_lp
 
                 ds      $2F8A - $, $00
                 jp      ms_frcint           ; $2F8A: FRCINT (basic/pubent-math.inc)
 ; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
 RND_A:          db      $40,$21,$13,$24,$86,$54,$05,$19
-fmk_back:
-                ei                          ; a CALLF returns DI
-                jp      usr_value
+msc0_back:                                  ; where ms_close_a's work ends, for a disk's file and a cartridge's
+                ei
+                jp      out_nofile          ; no file is current after a close, as in the references: PTRFIL := 0, A = 0
 
                 ds      $2F99 - $, $00
 makint:                                     ; $2F99
@@ -781,104 +774,80 @@ ems_end:
 
 ; $3042, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC to a double.
 ; The body is basic/pubent-math.inc's; 
-; exec_stmt's: a STOP or CTRL-STOP was pressed
-es_bl:
-                call    skipsp_test         ; CONT goes on at the separator, past the blanks before it
-                call    iscntc
-                jp      es_next             ; no trap test at this boundary
+; tap_ins -- B bytes (0 = 256) from the tape to HL. HL is behind them.
+tap_ins:
+                call    tap_in
+                ld      (hl),a
+                inc     hl
+                djnz    tap_ins
+                ret
 
-ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
-                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
-                                            ; 256..: ERR 5); E = N.
-                                            ; ON 0 is a valid no-branch (falls through).
+; HL = a descriptor: if its bytes lie between DE and BC it is the best so far. HL ends behind it.
+sgc_see:
                 ld      a,(hl)
-                ld      d,a
-                cp      GOTO_TOKEN
-                jr      z,eon_list
-                cp      GOSUB_TOKEN
-                jp      nz,err_syntax
-; The Nth line of the list is GOTO's or GOSUB's own operand, and that is a statement of its own, for H.GONE too, as on the references. A
-; list that is too short, or N = 0 (which counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
-eon_list:                                   ; HL on GOTO or GOSUB, and then on each comma
-                dec     e
-                jr      z,eon_jump
-                rst     $10
-                call    is_lref
-                call    z,lref_bc           ; an empty place counts too
-                call    skip_comma
-                ret     nz
-                dec     hl
-                jr      eon_list
-eon_jump:
-                ld      a,d
-                jp      es_word
+                inc     hl
+                or      a
+                ld      a,(hl)
+                inc     hl
+                jr      z,sgcs_next          ; an empty one has no bytes
+                push    hl
+                ld      h,(hl)
+                ld      l,a
+                rst     $20
+                jr      c,sgcs_no
+                push    hl
+                or      a
+                sbc     hl,bc
+                pop     hl
+                jr      nc,sgcs_no
+                ex      de,hl
+                pop     ix
+                push    ix
+sgcs_no:
+                pop     hl
+sgcs_next:
+                inc     hl
+                ret
+
+; out_of_memory: every Out of memory a statement or an expression runs into, as on the
+; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
+; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
+; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
+out_of_memory:
+                call    ctl_reset
+                ld      a,ERRNO_OOM
+                jp      raise_error
 
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042
                 jp      ms_todbl
 
-; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
-; from Ctrl-C and Ctrl-STOP.
-inp_question:
-                call    inp_qinlin          ; basic/basicrom.asm
-                push    hl
-                rst     $10
-                or      a
-                pop     hl
+ev_f_paren:
+                rst     $08
+                db      '('
+                call    ev_logic            ; DE = inner value (full expression)
+                rst     $08                 ; the `)` must follow
+                db      ')'
                 ret
 
-; --- ex_wait: WAIT port,mask[,xor] -------------------------------------------
-; Spin until `(INP(port) XOR xor) AND mask` is non-zero.
-; `mask = 0` never terminates, on the reference too: that is the documented
-; behaviour (WAIT blocks on a hardware line), not a bug to guard.
-; Registers in the loop: D = mask, E = xor, C = port.
-;   in:  HL -> the WAIT token (the stmt_table contract, as for ex_out)
-ex_wait:
-                call    eval_addr           ; DE = port (checked, as OUT's is)
-                call    vdp_comma_byte      ; BC = the port, DE = the mask
-                push    bc
-                push    de                  ; the mask is not optional; both bytes 0..255: `WAIT 1,256` is
-                                            ; error 5, `WAIT 256*256,1` error 6
-                                            ; Evidence: evidence/t6enum_b9.out.
-                ld      e,d                 ; E = the xor: 0 when it is left out
-                dec     hl
-                rst     $10
-                jr      z,wt_go             ; two-argument form
-                call    comma_byte       ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
-wt_go:
-                pop     bc
-                ld      d,c                 ; D = the mask
-                pop     bc                  ; C = the port number
-wt_lp:
-                in      a,(c)
-                xor     e
-                and     d
-                ret     nz                  ; HL = the text behind, untouched since
-                call    ckcntc              ; CTRL+STOP ends a wait that never comes true
-                jr      wt_lp
+; --- new_prog: clear the stored program (NEW) --------------------------------
+; Empty program = a $0000 link word at the text base. Clobbers everything.
+; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
+new_prog:
+                call    new_prog_quiet
+                call    hrunc
+                jp      clear_vars
 
-; --- fn_hex / fn_oct / fn_bin: the radix-text family -------------
-; HEX$(n) / OCT$(n) / BIN$(n) -> text of n viewed as an unsigned 16-bit value,
-; base 16 / 8 / 2, no leading zeros, always >=1 digit (HEX$(0)="0",
-; HEX$(-1)="FFFF"). One body, three entries: the only parameter is the mask of a
-; digit's bits, kept across `eval` on the stack.
-fn_hex:
-                ld      c,$0F
-                jr      fn_radix
-fn_oct:
-                ld      c,$07
-                jr      fn_radix
-fn_bin:
-                ld      c,$01
-fn_radix:                                   ; C = the mask
-                push    bc
-                call    fac_to_int_addr     ; DE = n: the address domain
-                pop     bc
-                ex      de,hl
-                call    radix_text
-                ex      de,hl
-                jp      fn_text
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
+    ELSE
+MCL_PART        defl    17
+                include "basic/mcl.asm"
+MCL_PART        defl    29
+                include "basic/mcl.asm"
+    ENDIF
 ; radix_text: HL in base C+1 (C = 1, 7 or 15) -> DE = its digits, which end at FOUTBUF+16 with a 0 behind them.
 ; Clobbers A, B, HL.
 radix_text:
@@ -1003,10 +972,11 @@ ev_byte:
                 call    ev_arg
                 jp      get_byte_arg
 
-; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
-; caller's return address, THEN the sentinel, then the loop, which returns at it)
-evnf_rel:
-                ld      b,CL_REL-1          ; a relational and tighter join
-                push    bc                  ; [sentinel]
-                jp      cl_opnd
+; --- is_lref: Z iff A is a line reference token, $0E (a number) or $0D (a
+; pointer); A preserved.
+is_lref:
+                cp      LINENO_TOKEN
+                ret     z
+                cp      LINEADDR_TOKEN
+                ret
 

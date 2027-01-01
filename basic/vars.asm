@@ -172,9 +172,7 @@ vnk_types:      db      4,0,8,DEFTBL_STR,2
                 ; for code outside BASIC. Body: cxt, below.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    45
-                include "basic/mcl.asm"
-MCL_PART        defl    40
+MCL_PART        defl    49
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    28
@@ -188,37 +186,28 @@ chrgtr_ent:     jp      cxt                 ; $4666
 ; as the references do (evidence/progflow_probe.out: PTRGET comes first in LET, FOR, READ, SWAP, MID$). Its address stays
 ; good until the store: working out a value makes no variable, and an array it makes goes behind the others.
 
-; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
-; BC=key, (FACTYP)=type, HL=cursor at '(' on entry (reached from ev_f_name,
-; expr.asm, right after var_name_key; ev_f reaches that only for a plain
-; letter, never a function token, so a '(' after a plain name is a subscript).
-; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
-; FACTYP and FAC or DE like var_load_fac's value-field read.
-; An error in a subscript or in the resolve raises and does not return here.
-ev_f_arr:
-                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
-                push    hl
-                ex      de,hl               ; HL = elem addr = the value field (DE dead)
-                ld      a,(FACTYP)
-                call    vlf_value           ; var_load_fac's value-field read:
-                pop     hl                  ; FACTYP, then DE = int16 or FAC
-                ret
-
-; =============================================================================
-; String arrays (docs/spec-basic-arrays-slice3-strings.md).
-; A string element is a 3-byte descriptor, stored like a string variable's. What is
-; here is the glue at the two dispatch sites, reached from page-1 call sites through a
-; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
-; ev_f_svar), both built on ary_op0_vt.
-; =============================================================================
-
-; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
-; Evidence: evidence/hooksweep.out.
-fn_chan:
-                add     a,a                 ; an extension finds twice the function's row, as on the references
-                call    H_SAVD
-                call    get_byte2
-                jp      fch_check           ; 5 / 59 / 52
+; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
+; If a CONT resume point is live (recorded by cont_record at the last run stop,
+; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
+; go on at OLDTXT. Otherwise report "Can't CONTINUE".
+; Reached as a direct-mode statement from the REPL.
+; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
+; re-resumes the
+; same point, and after a run that has finished that point is the $0000 end
+; marker, so it resumes past the end, runs nothing and returns silently to Ok.
+ex_cont:
+                ld      hl,(OLDTXT)
+                ld      a,h
+                or      l
+                jr      z,ex_cont_no        ; nothing to continue
+                ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
+                ; line, as the VG-8020 does.
+                ld      de,(OLDLIN)
+                ld      (CURLIN),de
+                jp      go_stmt
+ex_cont_no:
+                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
+                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
 
 ; --- str_target_parse: ptr_named for a string target; any other is Type mismatch.
 str_target_parse:
@@ -237,23 +226,21 @@ con_marks:                                  ; $46E6: cxt
 sl_full:                                    ; a line does not fit (basic/linestore.asm; the links are right again before the error)
                 call    relink
                 jp      out_of_memory
-; stop_trap -- is there a STOP trap to take CTRL-STOP or CTRL-C? NZ: yes, HL = its entry in the table. Z: no, a break: a typed line, STOP
-; not ON (bit 0; it is set in the handler and after STOP STOP too), or ON without a handler. In this KEY(n) ON is different: it takes the key
-; without a handler too (docs/concepts/interrupts-and-traps.md). Clobbers A.
-; Evidence: evidence/AE_trapref3.out, evidence/trapref_probe.py@75c35e018.
-stop_trap:
-                call    is_direct
-                ret     z
-                ld      hl,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ
-                bit     0,(hl)
-                ret     z
-                inc     hl
-                ld      a,(hl)              ; the handler's line
-                inc     hl
-                or      (hl)
-                dec     hl
-                dec     hl
+; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
+; the one under it). D = the device, HL = the text, which H.BINS gets as well.
+sav_tokens:
+                ld      e,$80
+                call    file_open0
+                push    hl
+                ld      bc,stk_back
+                push    bc
+                call    H_BINS
+                pop     bc                  ; unclaimed: the continuation is still stacked
+stk_back:
+                ei
+                pop     hl
                 ret
+; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
 
                 ds      $46FF - $, $00
 ms_uhl_ent:                                 ; $46FF
@@ -278,33 +265,14 @@ trap_init:
 ; $4756, MS-BASIC's "a number 0..32767" (a disk ROM's OPEN ,LEN=)
 KEY_PART        defl    1
                 include "basic/key.asm"
-rp_end:
-                call    H_PRGE
-                call    txt_mode            ; before H.READ, as on the references; after an error or a Break it is the other way round
-                call    ms_crdonz
-                call    is_direct
-                jp      z,repl
-                ld      a,(ONEFLG)
-                or      a
-                ld      a,21                ; No RESUME
-                jp      nz,raise_error
-                ld      hl,(SAVTXT)
-                call    cont_record
-                jp      repl
-
-; --- end_line_end: the run or the typed line is over ------------------------
-; From any depth: to the prompt, which takes the stack back.
-; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
-; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
-; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
-; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
-; program that no longer exists. Sited immediately above `end_line_end` so the stop
-; is a fall-through.
-; Evidence: evidence/kwdrain_newdefect.py@75c35e018.
-                                            ; (ex_new and the end_line_end it falls
-                                            ; into live in basic/files.asm in the
-                                            ; shipping build)
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    47
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    47
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $4756 - $, $00
                 jp      ms_posint
 ; --- usr_fcerr: $475A, the published "Illegal function call" entry ----------------

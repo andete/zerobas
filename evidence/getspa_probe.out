@@ -1,0 +1,12 @@
+# command: python3 evidence/getspa_probe.py --record
+# $668E, the same on National_CF-3300, Philips_VG_8020, Philips_NMS_8250, Sony_HB-F700P, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
+300 bytes, 0 of garbage, A = 5: DE=FRETOP+ 1 FELL 5 A 5 BC 0 HL 0
+300 bytes, 0 of garbage, A = 0: DE=FRETOP+ 1 FELL 0 A 0 BC 0 HL 0
+300 bytes, 0 of garbage, A = 1: DE=FRETOP+ 1 FELL 1 A 1 BC 0 HL 0
+300 bytes, 0 of garbage, A = 255: DE=FRETOP+ 1 FELL 255 A 255 BC 0 HL 0
+300 bytes, 0 of garbage, A = 200: DE=FRETOP+ 1 FELL 200 A 200 BC 0 HL 0
+100 bytes, 0 of garbage, A = 100: DE=FRETOP+ 1 FELL 100 A 100 BC 0 HL 0
+100 bytes, 0 of garbage, A = 101: ERROR 14
+200 bytes, 150 of garbage, A = 100: DE=FRETOP+ 1 FELL-50 A 100 BC 0 HL 0
+200 bytes, 150 of garbage, A = 200: DE=FRETOP+ 1 FELL 50 A 200 BC 0 HL 0
+200 bytes, 150 of garbage, A = 201: ERROR 14

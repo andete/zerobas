@@ -2486,7 +2486,7 @@ evidence/cassayprog_probe.out	6a78195dfa62				unknown
 evidence/castrace_lead.py	fbeed94545fe				n/a	
 evidence/castype_after.out	734d39f39c71				unknown	
 evidence/caswbrk_diag4.out	c6b706b4bc5a				unknown	
-evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/fat.asm
+evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/main.asm
 evidence/caswbrk_knives.py	c6b706b4bc5a				n/a	
 evidence/catalias_design.md	51c771cb7160				n/a	
 evidence/catalias_probe.py	161963cd0440				n/a	
@@ -3390,6 +3390,8 @@ evidence/getdpb_entry.out	bacde488f9f3				unknown
 evidence/geteject_run.out	be9d4c4d5f8e				unknown	
 evidence/getput_run.out	dd6676b9b952				unknown	
 evidence/getputhook_run.out	347452e034a1				unknown	
+evidence/getspa_probe.out		evidence/getspa_probe.py	--record		stated	file
+evidence/getspa_probe.py					n/a	
 evidence/getypr_run.out	ec85d2af8f14				unknown	
 evidence/gicini_knives.py	445d3182b806				n/a	
 evidence/gicini_probe.py	445d3182b806				n/a	
@@ -3522,7 +3524,7 @@ evidence/intfast_after.out	508043a20674				unknown
 evidence/intfast_before.out	508043a20674				unknown	
 evidence/intflg_isr_probe.py	e86da8e7d36e				n/a	
 evidence/intflg_isr_run6.out	e86da8e7d36e	intflg_isr_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
-evidence/intflg_left_run.out	e86da8e7d36e	evidence/ctrlstop_probe.py			inferred	cite:basic/errtext.asm
+evidence/intflg_left_run.out	e86da8e7d36e	evidence/ctrlstop_probe.py			inferred	cite:basic/expr.asm
 evidence/intnest.asm	d2c2234b1fba				n/a	
 evidence/intnest_probe.py	d2c2234b1fba				n/a	
 evidence/intnest_ref.out	d2c2234b1fba	evidence/intnest_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
@@ -3933,7 +3935,7 @@ evidence/loc_probe.py	ecb27e0f2f7a				n/a
 evidence/loflive_run.out	f2f0dd329c8a				unknown	
 evidence/loopprof_1108.out	ac116f7f8663				unknown	
 evidence/loopprof_1111.out	ada5cd6fc52c				unknown	
-evidence/loopprof_host.out	2659f210d138	evidence/loopprof_host.py			inferred	cite:basic/graphics.asm
+evidence/loopprof_host.out	2659f210d138	evidence/loopprof_host.py			inferred	cite:basic/main.asm
 evidence/loopprof_nxi.out	ac116f7f8663				unknown	
 evidence/loops4_n3000.out	2c8d1cde5c7a	evidence/loops4_run.py			inferred	cite:todo/done/D-LOOPPROF.md
 evidence/loops4_n3000b.out	2c8d1cde5c7a				unknown	
@@ -4703,7 +4705,7 @@ evidence/strscrbuf_fremem.out	870a60049367				unknown
 evidence/strscrbuf_knife.out	870a60049367	evidence/strscrbuf_knife.py			inferred	name
 evidence/strscrbuf_knife.py	870a60049367				n/a	
 evidence/strspace_probe.py	6b4059f6800d				n/a	
-evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/fat.asm
+evidence/strspace_run5.out	6b4059f6800d	evidence/herro_probe.py			inferred	cite:basic/main.asm
 evidence/strtemp_p2.out	92ad8fb07878				unknown	
 evidence/strtemp_pol.out	9caa9383ed81				unknown	
 evidence/strtemp_probe.py	e4dc715e3796				n/a	

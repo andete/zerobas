@@ -53,6 +53,29 @@ cfd_found:
                 ret
 cas_s_found:    db      "Found:",0
 cas_s_skip:     db      "Skip :",0
+evabs_float:
+                ld      a,(FAC)
+                and     $7F
+                ld      (FAC),a
+                ret
+
+lg_eqv:         xor     e
+                cpl                         ; EQV = NOT (a XOR b)
+                ret
+
+; BC, DE := the last point + (BC,DE), for STEP, DRAW and CIRCLE. Clobbers HL, F.
+gr_from_last:
+                ld      hl,(GRPACX)
+                add     hl,bc
+                ld      b,h
+                ld      c,l
+                ld      hl,(GRPACY)
+                add     hl,de
+                ex      de,hl
+                ret
+
+                ds      $668E - $, $00
+                jp      str_room            ; $668E: room for A bytes, DE = their place: a disk ROM's LSET and RSET (evidence/getspa_probe.out)
 
 ; ex_cload -- CLOAD[?] [name]. What stands behind the name is not looked at, and the run is over in any case. The program in
 ; memory goes when the file is found, not before. The file's end is ten zeros in a row; the program's end is then found by its lines.

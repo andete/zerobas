@@ -46,6 +46,8 @@ STATEMENTS = {
                'PRINT LOF(1);LOC(1):CLOSE:PRINT "OK"'],
     "random3": ['OPEN "R.DAT" AS #1 LEN=16:FIELD #1,16 AS A$:LSET A$="Q":PUT #1,3:PRINT LOF(1);LOC(1);DSKF(0)',
                 'GET #1,3:PRINT A$;"/":CLOSE #1:NAME "R.DAT" AS "S.DAT":FILES "*.DAT":PRINT', 'KILL "S.DAT":FILES "*.*":PRINT'],
+    # LSET and RSET of a text that stands in the program: it gets a place of its own first
+    "lsetlit": ['X$="x":Y$="abc":LSET X$="q":RSET Y$="z":PRINT X$;"/";Y$;"/"', 'X$="x":LSET X$="qrs":LSET X$=X$+"t":PRINT X$', 'PRINT "OK"'],
     # a file number above MAXFILES
     "fieldnum": ['MAXFILES=2:ON ERROR GOTO 60:OPEN "R.DAT" AS #1 LEN=4', "FIELD #3,4 AS A$", "FIELD 18,4 AS A$", "FIELD #2,4 AS A$", "GOTO 70", "PRINT ERR;ERL:RESUME NEXT",
                  'PRINT "OK"'],

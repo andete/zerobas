@@ -8,10 +8,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 ## Open (74)
 
-### TIER 1 (2)
+### TIER 1 (1)
 
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
-- [ ] **D-LSETLIT — With a maker's disk ROM, `LSET X$="q"` hangs when X$ is a text from the program itself** -> [D-LSETLIT](todo/open/D-LSETLIT.md) <!-- item:open/D-LSETLIT -->
 
 ### TIER 2 (2)
 
@@ -39,8 +38,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (38)
+### TIER 6 (39)
 
+- [ ] **D-CLEARTOP1 — MSX1: after `CLEAR n,address` the originals have one byte more string memory at first** -> [D-CLEARTOP1](todo/open/D-CLEARTOP1.md) <!-- item:open/D-CLEARTOP1 -->
 - [ ] **D-RENMANY — renaming with a wildcard writes the directory sector once per file in a small directory** -> [D-RENMANY](todo/open/D-RENMANY.md) <!-- item:open/D-RENMANY -->
 - [ ] **D-IGNOREWRITE — MSX-DOS 1: fewer questions for a new file on a protected disk when each is ignored** -> [D-IGNOREWRITE](todo/open/D-IGNOREWRITE.md) <!-- item:open/D-IGNOREWRITE -->
 - [ ] **D-MVDIRPARENT — MSX-DOS 2: MVDIR by way of the directory itself: 2.20 refuses, ours looks only at the end** -> [D-MVDIRPARENT](todo/open/D-MVDIRPARENT.md) <!-- item:open/D-MVDIRPARENT -->
@@ -109,8 +109,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (586)
+## Done (587)
 
+- [x] **D-LSETLIT — With a maker's disk ROM, `LSET X$="q"` hangs when X$ is a text from the program itself** -> [D-LSETLIT](todo/done/D-LSETLIT.md) <!-- item:done/D-LSETLIT -->
 - [x] **D-FILIDXMAX — With a maker's disk ROM, `FIELD` with a file number above MAXFILES gives a random error inste...** -> [D-FILIDXMAX](todo/done/D-FILIDXMAX.md) <!-- item:done/D-FILIDXMAX -->
 - [x] **D-FILEFLAG — With a maker's disk ROM, `RUN"X"` after MAXFILES or CLOSE can load a text program as tokens** -> [D-FILEFLAG](todo/done/D-FILEFLAG.md) <!-- item:done/D-FILEFLAG -->
 - [x] **D-CLSALLR — With a maker's disk ROM, `RUN"X",R` of a program in tokens closes the files that should stay open** -> [D-CLSALLR](todo/done/D-CLSALLR.md) <!-- item:done/D-CLSALLR -->
