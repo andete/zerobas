@@ -157,39 +157,6 @@ bld_ofs:
                 jp      nz,bld_vram
                 call    rd_blkc
                 jp      bin_end
-; sfirst_body: BDOS SFIRST ($11): find the first matching root-dir entry.
-;   in:  DE -> search FCB (name pattern at DE+1) ; out: A=$00 found / $FF none
-; SFIRST is "from the start, then SNEXT". The index is reset before the mount, so a SFIRST whose mount fails
-; leaves it reset; fat_mount and the DTA copy do not read it.
-snx_full:
-                call    fat_mount           ; no image: the full mount
-                jp      c, ds_none          ; disk error -> no entry
-snx_go:
-                ; falls through
-
-; dirscan_match: walk the root dir from the entry behind BDOS_SRCHIDX; on the first entry matching the pattern (name_cmp,
-; `?` = any) copy its drive byte + 32-byte image to the DTA, leave its index in BDOS_SRCHIDX, return
-; A=$00. On a $00 end-mark, past the root, or a read error, return A=$FF. Each entry comes from fr_entry by
-; its index, which reads a root sector only when it changes; a
-; sector held across calls is served by the read cache's tag (DIR_TAG), as the references read it once.
-dirscan_match:
-                ld      hl, BDOS_SRCHIDX
-                inc     (hl)
-                ld      hl, (BDOS_SRCHIDX)  ; a byte
-                ld      h, 0
-                call    fr_entry            ; HL = the entry in FAT_MBUF; Cy: past the root, or the read failed
-                jp      c, dsm_past
-                ld      a, (hl)
-                or      a
-                jp      z, dsm_end          ; $00 = end of directory -> exhausted
-                cp      $E5
-                jr      z, dirscan_match    ; deleted entry -> skip
-                push    hl                  ; Z if the 8.3 name matches the pattern and attr_hl lets the entry
-                call    nc_ptr              ; by: not the volume label, nor a hidden, system or
-                pop     hl                  ; directory entry, unless the FCB asked for them
-                jr      nz, dirscan_match
-                call    dsm_last            ; a real entry matched: the search stopped there (DLOC steps 4, 5);
-                jr      dsm_found           ; sf_dev's made-up device entry does not pass here
 ; ed_at -- HL := ED_LINE + B.
 ed_at:
                 ld      a, b

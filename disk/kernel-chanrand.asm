@@ -319,6 +319,11 @@ month_len:
 fbp_baddrv:
                 ld      a, 62               ; Bad drive name
                 jp      fbf_raise
+; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
+hl_plus_dbuf:
+                ld      de,FAT_DBUF
+                add     hl,de
+                ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls
@@ -365,6 +370,11 @@ ch_drop:
                 ld      sp,hl
                 pop     af
                 exx
+                ret
+ep_full:
+                pop     af
+                pop     de
+                scf
                 ret
 ; dck_wr -- dbuf_chk's held sector written before a read into its buffer: when that fails, so does the read (Cy = 1).
 dck_wr:
@@ -431,12 +441,25 @@ sd_store:
                 ld      (DATE_DAYS), hl
                 xor     a
                 ret
-dsm_end:
-                call    dsm_last            ; the end mark: the search stopped there (FILES on an empty disk:
-                                            ; $00, evidence/MSTATE_cf.out)
-dsm_past:
-                ld      hl, BDOS_SRCHIDX
-                dec     (hl)                ; another SNEXT ends here again
+; snx_full: a search goes on after a full mount (an image is there but old). Its index is reset before the mount, so a SFIRST whose
+; mount fails leaves it reset; fat_mount and the DTA copy do not read it.
+snx_full:
+                call    fat_mount           ; no image: the full mount
+                jr      c, ds_none          ; disk error -> no entry
+; dirscan_match: walk the root directory from the entry behind BDOS_SRCHIDX (fat_find's walk, so what a search passes by is the same);
+; the first entry that matches goes to the DTA with the drive byte, its index to BDOS_SRCHIDX, A = 0. At the end mark, past the root
+; or after a read error: A = $FF, and the index is the one before, so another SNEXT ends there again.
+dirscan_match:
+                ld      hl, (BDOS_SRCHIDX)  ; a byte
+                inc     l
+                call    ff_index            ; HL = the entry, E = its index; or Cy, and HL = where the walk ended
+                jr      nc, dsm_idx
+                dec     l
+                ld      e, l
+dsm_idx:
+                ld      a, e
+                ld      (BDOS_SRCHIDX), a
+                jp      nc, dsm_found
 ; ds_none: no (more) matching entry: A $FF, carry set, HL $00FF. Both references set the carry on every $FF
 ; answer (disk/docs/bdos/SFIRST.md, Errors); L is A, as in CP/M. fren_miss: the same with HL left alone.
 ; Evidence: evidence/AE_carry_sfirst.out.
@@ -501,17 +524,6 @@ gc_yr:
                 jr      c, gc_yrd           ; inside this year
                 inc     c
                 jr      gc_yr
-abs_ign:
-                ; After Ignore the CF-3300 returns A = $FF, B = 1, C = the code the handler
-                ; was given (bdos_dskio's B / C), DE = the sector, H = 1, L = $FF.
-                ; Evidence: evidence/XE2_ign_stock.out.
-                pop     hl                  ; (the count)
-                pop     de                  ; the sector
-                ld      hl, $01FF
-                ld      ($F306), a          ; dispatcher-flag rule (A = 0 here: the `inc a`
-                                            ; above gave Z); clr_f306 inlined
-                dec     a                   ; A = $FF
-                ret
 ; dp_err -- dskio_phy's F for a failure code A: 2 (past the disk) $41, 8 (a write past it) $11, 12 (a media byte
 ; not taken) $89, as both references. A write past the disk also leaves B = the count as entered (H), as the
 ; CF-3300 does after writing the sectors before the end (the VG-8020's NMS 1200 leaves the sectors not written).

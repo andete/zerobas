@@ -397,6 +397,39 @@ bsw_hold:                                   ; HL = where the rest of the sector 
 bsw_ok:
                 xor     a                   ; A = $00 success
                 ret
+ep_byte:                                    ; the byte E
+                push    hl
+                call    ed_at
+                ld      (hl), e
+                pop     hl
+                inc     b
+; cinl_echo -- conin_line_body's echo of a STORED key (E): a control key shows as caret + letter (^E, ^S),
+; under MSX-DOS and under Disk BASIC alike as on the CF-3300; TAB and printable keys as they are.
+cinl_echo:
+                ld      a, e
+                cp      $20
+                jr      nc, ce_out          ; to the `jp` below
+                cp      $09
+                jr      z, ce_out
+                dec     a                   ; $01, the first byte of a graphic character, as it is
+                jr      z, ce_out
+                push    de
+                ld      e, '^'
+                call    conout_body
+                pop     de
+                ld      a, e
+                add     a, $40
+                ld      e, a
+ce_out:
+                jp      conout_body
+; hke_pr -- print the 0-ended string at HL through CHPUT; A = 0, HL past the 0.
+hke_pr:
+                ld      a, (hl)
+                inc     hl
+                or      a
+                ret     z
+                call    CHPUT
+                jr      hke_pr
 ; --- conin_line_body - the $50E0 CONIN line routine (disk/docs/bdos/BUFIN.md) ---
 ; BDOS $0A's line read, with the template keys, as the CF-3300 does it (evidence/AE_buftmpl.out, AE_buftmpl_watch.out):
 ; the template is the buffer as it arrives ([DE+1] the count, [DE+2..] the characters; a count above the length [DE+0]

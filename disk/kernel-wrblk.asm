@@ -612,8 +612,7 @@ fw_q1:
                 pop     hl
                 push    hl
                 ld      a, l
-                call    root_pos            ; DE = its sector
-                call    fws_mbuf            ; (a failed write leaves FAT_MBUF untagged)
+                call    fws_ent             ; (a failed write leaves FAT_MBUF untagged)
                 jp      c, fw_io
                 pop     hl
                 pop     de

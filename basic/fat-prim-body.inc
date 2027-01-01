@@ -34,6 +34,8 @@
 ; In disk.rom FAT_MBUF is tagged (DIR_TAG, disk/equates.inc): rs_mbuf (disk/kernel-errtext.asm) skips
 ; the read of the sector it already holds, and a failed write through it leaves no tag (it may follow
 ; a patch, so the buffer is no longer the disk's sector).
+fws_ent:                                    ; the sector of the entry with index A
+                call    root_pos
 fws_mbuf:
                 ld      hl, FAT_MBUF
                 call    fatprim_write_sector
@@ -179,14 +181,15 @@ fat_find:
                 ret     c                   ; no name: not found, and no place for it
 ; ff_built: entry for a name that is in SRCH_NAME already (DIR_FREE is of no use then).
 ff_built:
-                ld      hl, 0
-; The walk: the entry's index is on the stack, so a search that runs off a full root leaves DIR_LAST as it was, as the
-; references do. A sector is read when the walk enters it.
+                ld      l, 0
+; The walk, from the entry with index HL: that index is on the stack, so a search that runs off a full root leaves DIR_LAST as it was,
+; as the references do. A sector is read when the walk enters it. Found: E = the entry's index too; not found: HL = where it ended.
+ff_index:                                   ; the index L
+                ld      h, 0
 ff_sector:
                 push    hl
                 call    fr_entry            ; HL = the entry with index HL (disk/fat.asm)
                 jp      c, sh_no            ; every sector scanned, or an FDC error
-ff_entloop:
                 ld      a, (hl)
                 or      a
                 jp      z, ff_endslot       ; $00 = end of directory (a free slot too: disk/fat.asm)
@@ -205,21 +208,10 @@ ff_deleted:
                 pop     de
                 call    ff_slot             ; a deleted entry: a free slot
                 jr      ff_next
-; ff_resume -- the walk continued past the entry fat_find found: HL = it, in FAT_MBUF, its index in DIR_LAST.
-ff_resume:
-                ld      a, (DIR_LAST)
-                ld      e, a
-                ld      d, 0
 ff_next:
-                inc     de
-                ld      a, e
-                and     15
-                ex      de, hl              ; HL = the next index, DE = the entry
-                jr      z, ff_sector
-                push    hl
-                ld      hl, 32
-                add     hl, de
-                jr      ff_entloop
+                ex      de, hl
+                inc     hl
+                jr      ff_sector
 ; name_cmp — compare a directory entry's 8.3 name with a search name, byte for byte, and on a match
 ; ask attr_hl whether the entry is one the operation sees.
 ;   in:  HL = directory entry name, DE = search name
@@ -604,8 +596,7 @@ fmk_dir:
                 call    dir_stamp_date      ; +22..25 := the time and date
                 ; write the dir sector back.
                 ld      a, (DIR_FREE)
-                call    root_pos            ; DE = the slot's sector
-                jp      fws_mbuf            ; a tail jump: dc_result's success exit is `xor a`
+                jp      fws_ent             ; the slot's sector; a tail jump: dc_result's success exit is `xor a`
                                             ; (A = 0, Z, Cy = 0); its error exit is the same Cy = 1
 
 ; dir_stamp_date — a directory entry's +22..25 := the time (0 without a clock), the date. 0821h is 1984-01-01,

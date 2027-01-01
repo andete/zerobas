@@ -1,0 +1,49 @@
+# command: python3 evidence/killmany_probe.py --record
+time 99 12       National_CF-3300             62 | 701
+time 99 12       Philips_VG_8020+Sony_HBD-F1  5 | 701
+time 99 12       Philips_NMS_8250             9 | 701
+time 99 12       Sony_HB-F700P                16 | 701
+time 4 12        National_CF-3300             62 | 703
+time 4 12        Philips_VG_8020+Sony_HBD-F1  5 | 703
+time 4 12        Philips_NMS_8250             9 | 703
+time 4 12        Sony_HB-F700P                16 | 703
+time 1 14        National_CF-3300             62 | 712
+time 1 14        Philips_VG_8020+Sony_HBD-F1  5 | 712
+time 1 14        Philips_NMS_8250             9 | 712
+time 1 14        Sony_HB-F700P                16 | 712
+time 4 28        National_CF-3300             64 | 691
+time 4 28        Philips_VG_8020+Sony_HBD-F1  10 | 691
+time 4 28        Philips_NMS_8250             17 | 691
+time 4 28        Sony_HB-F700P                22 | 691
+time 4 42        National_CF-3300             73 | 681
+time 4 42        Philips_VG_8020+Sony_HBD-F1  15 | 681
+time 4 42        Philips_NMS_8250             15 | 681
+time 4 42        Sony_HB-F700P                25 | 681
+time 16 40       National_CF-3300             70 | 675
+time 16 40       Philips_VG_8020+Sony_HBD-F1  14 | 675
+time 16 40       Philips_NMS_8250             18 | 675
+time 16 40       Sony_HB-F700P                26 | 675
+protected 4 12   National_CF-3300             68 700 ABC
+protected 4 12   Philips_VG_8020+Sony_HBD-F1  68 703
+protected 4 12   Philips_NMS_8250             68 700 ABC
+protected 4 12   Sony_HB-F700P                68 700 ABC
+protected 4 28   National_CF-3300             68 684 ABCDEFG
+protected 4 28   Philips_VG_8020+Sony_HBD-F1  68 688 BCDEFG
+protected 4 28   Philips_NMS_8250             68 684 ABCDEFG
+protected 4 28   Sony_HB-F700P                68 684 ABCDEFG
+ignore 4 12      National_CF-3300             asked 3: NA 6, NB 6, NC 6, 3 files 708608 bytes free
+ignore 4 12      Philips_VG_8020+Sony_HBD-F1  asked 3: File not found
+ignore 4 12      Philips_NMS_8250             asked 3: NA 6, NB 6, NC 6, 3 files 708608 bytes free
+ignore 4 12      Sony_HB-F700P                asked 3: NA 6, NB 6, NC 6, 3 files 708608 bytes free
+ignore 4 28      National_CF-3300             asked 4: NA 6, NB 6, NC 6, ND 6, NE 6, NF 6, NG 6, 7 files 692224 bytes free
+ignore 4 28      Philips_VG_8020+Sony_HBD-F1  asked 4: NA 6, NB 6, NC 6, ND 6, NE 6, NF 6, NG 6, 7 files 699392 bytes free
+ignore 4 28      Philips_NMS_8250             asked 4: NA 6, NB 6, NC 6, ND 6, NE 6, NF 6, NG 6, 7 files 692224 bytes free
+ignore 4 28      Sony_HB-F700P                asked 4: NA 6, NB 6, NC 6, ND 6, NE 6, NF 6, NG 6, 7 files 692224 bytes free
+abort 4 12       National_CF-3300             asked 1: NA 6, NB 6, NC 6, 3 files 707584 bytes free
+abort 4 12       Philips_VG_8020+Sony_HBD-F1  asked 1: NA 6, NB 6, NC 6, 3 files 707584 bytes free
+abort 4 12       Philips_NMS_8250             asked 1: NA 6, NB 6, NC 6, 3 files 707584 bytes free
+abort 4 12       Sony_HB-F700P                asked 1: NA 6, NB 6, NC 6, 3 files 707584 bytes free
+abort 4 28       National_CF-3300             asked 1: NA 6, NB 6, NC 6, ND 6, NE 6, NF 6, NG 6, 7 files 691200 bytes free
+abort 4 28       Philips_VG_8020+Sony_HBD-F1  asked 1: NA 6, NB 6, NC 6, ND 6, NE 6, NF 6, NG 6, 7 files 691200 bytes free
+abort 4 28       Philips_NMS_8250             asked 1: NA 6, NB 6, NC 6, ND 6, NE 6, NF 6, NG 6, 7 files 691200 bytes free
+abort 4 28       Sony_HB-F700P                asked 1: NA 6, NB 6, NC 6, ND 6, NE 6, NF 6, NG 6, 7 files 691200 bytes free

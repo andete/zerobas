@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (70)
+## Open (71)
 
 ### TIER 1 (1)
 
@@ -36,8 +36,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (37)
+### TIER 6 (38)
 
+- [ ] **D-RENMANY — renaming with a wildcard writes the directory sector once per file in a small directory** -> [D-RENMANY](todo/open/D-RENMANY.md) <!-- item:open/D-RENMANY -->
 - [ ] **D-IGNOREWRITE — MSX-DOS 1: fewer questions for a new file on a protected disk when each is ignored** -> [D-IGNOREWRITE](todo/open/D-IGNOREWRITE.md) <!-- item:open/D-IGNOREWRITE -->
 - [ ] **D-MVDIRPARENT — MSX-DOS 2: MVDIR by way of the directory itself: 2.20 refuses, ours looks only at the end** -> [D-MVDIRPARENT](todo/open/D-MVDIRPARENT.md) <!-- item:open/D-MVDIRPARENT -->
 - [ ] **D-DOS2QUOTENAME — MOVE to a name with a quote asks for the other disk before it refuses the name** -> [D-DOS2QUOTENAME](todo/open/D-DOS2QUOTENAME.md) <!-- item:open/D-DOS2QUOTENAME -->
@@ -105,8 +106,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (580)
+## Done (581)
 
+- [x] **D-KILLMANY — deleting many files writes the same directory sector once per file** -> [D-KILLMANY](todo/done/D-KILLMANY.md) <!-- item:done/D-KILLMANY -->
 - [x] **D-DOS2BSAVEFULL — MSX-DOS 2: a BSAVE that finds the disk full leaves another file than 2.20** -> [D-DOS2BSAVEFULL](todo/done/D-DOS2BSAVEFULL.md) <!-- item:done/D-DOS2BSAVEFULL -->
 - [x] **D-SAVEHELDERR — SAVE as text that fails on another file's sector: 0 bytes where the originals leave 1** -> [D-SAVEHELDERR](todo/done/D-SAVEHELDERR.md) <!-- item:done/D-SAVEHELDERR -->
 - [x] **D-SAVEFULLBAD — SAVE as text on a full, damaged disk: error 66 where the original gives 69** -> [D-SAVEFULLBAD](todo/done/D-SAVEFULLBAD.md) <!-- item:done/D-SAVEFULLBAD -->

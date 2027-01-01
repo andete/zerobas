@@ -473,6 +473,17 @@ fx_out:
                 pop     de
                 pop     bc
                 ret
+abs_ign:
+                ; After Ignore the CF-3300 returns A = $FF, B = 1, C = the code the handler
+                ; was given (bdos_dskio's B / C), DE = the sector, H = 1, L = $FF.
+                ; Evidence: evidence/XE2_ign_stock.out.
+                pop     hl                  ; (the count)
+                pop     de                  ; the sector
+                ld      hl, $01FF
+                ld      ($F306), a          ; dispatcher-flag rule (A = 0 here: the `inc a`
+                                            ; above gave Z); clr_f306 inlined
+                dec     a                   ; A = $FF
+                ret
 ; the RANDOM record reader (disk/kernel-chanrand.asm ms_dget)
 ; IX = the channel's FCB row.
 

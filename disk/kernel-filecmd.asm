@@ -111,6 +111,16 @@ hk_files:
                 jr      z,hkf_all           ; `FILES:...` -> ditto
                 call    hk_patarg           ; HL = the text past the pattern
                 jr      hkf_run
+ga_fail:
+                call     clr_f306   ; as the success path (A = 0 already forces free_bytes = 0)
+                ld      d, a                     ; DE = HL = 0 from clr_f306's A = 0
+                ld      e, a
+                ld      h, a
+                ld      l, a
+ga_bc:
+                ld      bc, $0200                ; BC := bytes/sector
+                or      a                        ; Cy = 0 (A = 0 on the failure path)
+                ret
 
 hkf_all:
                 call    fcb_all
@@ -406,6 +416,22 @@ fs_fat:
                 ld      e, a                ; DE = 0
                 scf
                 jp      dskio               ; A = B = 0, Cy = 0 once written
+
+
+; seldsk_set: BDOS $0E SELDSK: E = the drive (0 A:, 1 B:) -> A = the logical-drive count (DRVCNT, $F347). The drive is stored in
+; $F247 (CURDRV_CELL) as on the CF-3300 (measured), so CURDRV answers it. An E past the count leaves $F247
+; alone (not measured on the reference). Every register but A / F kept.
+; Evidence: evidence/XB_stock.out.
+seldsk_set:
+                ld      a, (DRVCNT)
+                cp      e
+                ret     c
+                ret     z               ; E >= the count: not a drive
+                push    af
+                ld      a, e
+                ld      (CURDRV_CELL), a
+                pop     af
+                ret
 ; Evidence: probes/disk/dskchg.asm, probes/disk/rndfcb.asm, evidence/bisect_A_inpquote.out,
 ;   evidence/diskngram.py@75c35e018, evidence/dskchg_stock2.out, evidence/rndfcb_stock.out.
 

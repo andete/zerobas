@@ -102,3 +102,5 @@ H_PTRG           CLOBBER  an extension's hook: A is anything after it; the load 
 hkd_calbas       CLOBBER  a call into BASIC: A and HL are that routine's; ms_blk reads the mode at the block it returns (disk/fat.asm)
 ff_built         CLOBBER  the directory search answers in the carry and leaves its last sector or status in A; the load reads the FCB's drive byte (disk/kernel-wrblk.asm)
 ram_ours  CLOBBER  returns with A = the high byte of HIMEM
+fr_index  POINTER  returns HL = the directory entry in the buffer, A what the sector's read left; the load reads the entry's first letter (disk/driver.asm)
+img_st    POINTER  returns HL = the FAT image's status byte; the load reads it

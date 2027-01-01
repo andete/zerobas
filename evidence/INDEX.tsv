@@ -3609,6 +3609,8 @@ evidence/keytrapref_vg3.out	368fc19db617				unknown
 evidence/keytrapref_vg4.out	368fc19db617				unknown	
 evidence/keytrapref_vg5.out	368fc19db617				unknown	
 evidence/keytrapref_zb3.out	368fc19db617				unknown	
+evidence/killmany_probe.out		evidence/killmany_probe.py	--record		stated	file
+evidence/killmany_probe.py					n/a	
 evidence/killopen_after_run.out	8212cb588a5f				unknown	
 evidence/killopen_probe.py	8212cb588a5f				n/a	
 evidence/killopen_run.out	8212cb588a5f				unknown	
@@ -4478,7 +4480,7 @@ evidence/savedate_run.out	6dab796d117d				unknown
 evidence/savedev_gate.out	e11981b0782e				unknown	
 evidence/saveerr_probe.out	9796fb30d298	evidence/saveerr_probe.py	Philips_VG_8020 REF_VG_8020_NMS_1200 Philips_NMS_8250		stated	file
 evidence/saveerr_probe.py	9796fb30d298				n/a	
-evidence/savefail_dos2.out		evidence/savefail_probe.py	--record2		stated	file
+evidence/savefail_dos2.out	74d961e57d40	evidence/savefail_probe.py	--record2		stated	file
 evidence/savefail_probe.out	605d50bf9b74	evidence/savefail_probe.py	--record		stated	file
 evidence/savefail_probe.py	605d50bf9b74				n/a	
 evidence/savefull_run.out	a10d2fbecfd3	probes/programs/random_baddisk.py			inferred	cite:disk/kernel-chanout.asm

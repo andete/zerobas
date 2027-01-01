@@ -25,7 +25,8 @@ Every match is deleted: `Z?.TMP` over Z1.TMP and Z2.TMP leaves neither. A delete
 in every copy of the FAT, and its directory entry is marked free ($E5 in its first byte), so the entry can
 be taken by the next [FMAKE](FMAKE.md).
 
-The directory entry is written first, the FAT after it. When the directory write fails (a write-protected disk,
+A directory sector is written once, however many of its files go, so on a write-protected disk the question comes once for each directory sector,
+and not for each file ([killmany_probe.out](../../../evidence/killmany_probe.out)). The directory is written first, the FAT after it. When the directory write fails (a write-protected disk,
 answered Abort), the FAT is left as it was: nothing is pending, so the next warm start ([$50A9](../fixed/50A9.md))
 has nothing to write and asks nothing more.
 
@@ -41,8 +42,8 @@ A hidden, system or directory entry is deleted only when the drive byte has bit 
 
 ## Our implementation
 
-`fdel_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). It walks the root once, as both references
-do: each matching entry is marked and its sector written at once, then its clusters are freed in the RAM FAT image;
+`fdel_body` in [disk/driver.asm](../../driver.asm). It walks the root once, as the references do: the matching entries of a
+directory sector are marked and their clusters freed in the RAM FAT image, and the sector is written once, before the next one is read;
 the walk goes on to the end, and the FAT is written once after it ([the reads and writes, three machines](https://github.com/andete/zerobas/blob/f85ea3b6d9a6/evidence/AE_doswalks.out)). BASIC's KILL and COPY's removal of an old destination call it too,
 as the CF-3300's Disk BASIC calls its FDEL ([the kernel calls per statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out)).
 

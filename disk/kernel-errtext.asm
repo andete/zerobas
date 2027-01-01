@@ -583,11 +583,6 @@ bios_in:
                 pop     bc
                 pop     de
                 ret
-; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
-dsm_last:
-                ld      a, (BDOS_SRCHIDX)
-                ld      (DIR_LAST), a
-                ret
 ; ml_feb -- month_len's February (disk/driver.asm): A = its days in year C.
 ml_feb:
                 ld      a, c

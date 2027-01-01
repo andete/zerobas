@@ -363,23 +363,8 @@ ff_endslot:
                 call    ff_slot
                 ld      a, e
                 ld      (DIR_LAST), a
+                ex      de, hl
                 scf
-                ret
-
-
-; seldsk_set: BDOS $0E SELDSK: E = the drive (0 A:, 1 B:) -> A = the logical-drive count (DRVCNT, $F347). The drive is stored in
-; $F247 (CURDRV_CELL) as on the CF-3300 (measured), so CURDRV answers it. An E past the count leaves $F247
-; alone (not measured on the reference). Every register but A / F kept.
-; Evidence: evidence/XB_stock.out.
-seldsk_set:
-                ld      a, (DRVCNT)
-                cp      e
-                ret     c
-                ret     z               ; E >= the count: not a drive
-                push    af
-                ld      a, e
-                ld      (CURDRV_CELL), a
-                pop     af
                 ret
 ; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
 hkd_chr:
@@ -699,7 +684,7 @@ snext_body:
                                             ; then a mount SFIRST left loaded is kept, however old: the CF-3300
                                             ; and the VG-8020 read no media sector between a DIR's root sectors,
                 jp      nc, snx_full        ; 2.7 s apart (evidence/AE_dirsnext.out)
-                jp      snx_go
+                jp      dirscan_match
 ; WRBLK's exits (disk/kernel-wrblk.asm): an I/O error answers A = 2; every exit returns HL = the requested count.
 wrblk_ioerr:
 wrblk_ioerr2:

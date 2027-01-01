@@ -190,24 +190,22 @@ k_436C:
                                             ; $436C: BDOS $13 FDEL canonical entry
 ; fdel_body: MSX-DOS-1 kernel FDEL ($13), the body of canonical entry $436C.
 ; Contract: disk/docs/bdos/FDEL.md.
-; CLEAN-ROOM. One walk of the root (fat_find, then ff_resume after each match), as both references (evidence/AE_dirkeepdos.out, DKD): each entry that matches
-; the name gets $E5, its sector is written at once, and only then is its
-; chain freed in the FAT image, so a refused write (Abort) leaves the FAT untouched (evidence/AE_wpdel.out); the
-; walk goes on to the end for more matches, and the FAT goes out once after it. Entry: DE = the kernel's FCB copy
+; CLEAN-ROOM. One walk of the root, as the references: every entry with the name gets $E5, its sector is written once, when the walk
+; leaves it, and the FAT goes out once at the end. The chains are freed in the FAT image before the sector is written; the image
+; counts as clean during that write, so after a failed one or an Abort it is read again and the disk's FAT stays as it was. What was
+; still to be written of it goes out first. Entry: DE = the kernel's FCB copy
 ; (IX from fcb_ix, the name at IX+1). A miss -- nothing matched, no disk, or a read error before any match --
 ; answers $FF as SFIRST's (ds_none); a read error after a match ends the walk there. A failed write: A = 2.
 ; fat_find keeps its own rules: the name with `?`, and attr_hl's (the label, hidden and system entries).
-; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_2.out.
+; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_2.out, evidence/killmany_probe.out.
 fdel_body:
                 call    fcb_ixn             ; IX = the FCB, its drive
                 call    mnt_find            ; the first match: HL = it; none: A $FF, carry set, HL $00FF, as the CF-3300
-fdx_lp:
-                call    fdx_del             ; $E5, the sector written, the chain freed (disk/kernel-date.asm)
-                jr      c, fdx_err
-                call    ff_resume           ; the walk goes on past it (disk/kernel.asm)
-                jr      nc, fdx_lp
-; The end after a deletion: the FAT, every copy, once; then A = HL = 0, or the I/O error.
                 call    img_fl2
+                jp      nc, fdx_find        ; the first match again: a later disk ROM may have used the buffer to write the FAT
+                jr      fdx_err
+fdx_end:
+                call    img_fl2             ; the FAT, every copy, once; then A = HL = 0, or the I/O error
 fdx_err:
                 jp      c, fren_ioerr       ; clr_f306, CF, A = 2
                 jp      fw_hl0              ; $F306 := 0, A = HL = 0
@@ -597,6 +595,7 @@ fr_entry:
                 scf
                 ret     nz                  ; an index is a byte: no root goes on past 255
                 ld      a, l
+fr_index:                                   ; the index A
                 call    root_pos            ; DE = its sector, HL = its place in it
                 push    hl
                 call    dir_rd

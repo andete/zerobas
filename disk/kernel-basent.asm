@@ -59,18 +59,19 @@ name_e5:
                 xor     $E0
                 ld      (hl), a
                 ret
-; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
-hl_plus_dbuf:
-                ld      de,FAT_DBUF
-                add     hl,de
-                ret
+; rsm_rd -- rs_mbuf's read; the tag (A, and the drive) is set after it: a later disk ROM's transfer clears it (fio_regs).
 rsm_rd:
-                ld      (DIR_TAG), a
-                ld      a, (DSK_CURDRV)
-                ld      (DIR_TAG + 1), a    ; its drive
+                push    af
                 ld      hl, FAT_MBUF
                 call    read_sector
-                ret     nc
+                pop     hl
+                jr      c, dtag_clr
+                ld      l, h
+                ld      a, (DSK_CURDRV)
+                ld      h, a
+                ld      (DIR_TAG), hl
+                xor     a
+                ret
 ; dtag_clr -- FAT_MBUF holds no disk sector any more (DIR_TAG := $FF). Keeps every register and flag.
 dtag_clr:
                 push    hl
@@ -107,14 +108,6 @@ fr_put:
                 dec     c
                 jr      nz, fmt_rle
                 ret
-; hke_pr -- print the 0-ended string at HL through CHPUT; A = 0, HL past the 0.
-hke_pr:
-                ld      a, (hl)
-                inc     hl
-                or      a
-                ret     z
-                call    CHPUT
-                jr      hke_pr
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,
@@ -516,7 +509,7 @@ ed_put:
                 ld      a, b
                 adc     a, 0                ; (a line has 255 characters at most)
                 cp      c
-                jr      nc, ep_full
+                jp      nc, ep_full
                 pop     af
                 jr      nc, ep_one
                 ld      d, e
@@ -528,16 +521,6 @@ ep_one:
                 or      a
                 pop     de
                 ret
-ga_fail:
-                call     clr_f306   ; as the success path (A = 0 already forces free_bytes = 0)
-                ld      d, a                     ; DE = HL = 0 from clr_f306's A = 0
-                ld      e, a
-                ld      h, a
-                ld      l, a
-ga_bc:
-                ld      bc, $0200                ; BC := bytes/sector
-                or      a                        ; Cy = 0 (A = 0 on the failure path)
-                ret
 ; clk_rd1 -- A := the clock chip's register C (four bits), C - 1. B kept.
 clk_rd1:
                 ld      a, c
@@ -546,51 +529,47 @@ clk_rd1:
                 in      a, (CLK_DATA)
                 and     $0F
                 ret
-; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (its index in DIR_LAST). $E5, the sector
-; written at once, then the entry's chain freed in the FAT image (fat_free_chain). HL kept. Cy: the write or the
-; free failed.
-fdx_del:
+; fdx_hit -- fdel_body's walk, from its first match on.
+fdx_hit:
                 ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3)
-                push    hl
                 call    ent_first
-                push    hl                  ; its chain
-                ld      a, (DIR_LAST)
-                call    root_pos            ; DE = the entry's sector
-                call    fws_mbuf            ; the directory first
-                pop     hl
-                call    nc, fat_free_chain  ; then the chain, in the image
-                pop     hl
-                ret
-ep_full:
-                pop     af
-                pop     de
-                scf
-                ret
-ep_byte:                                    ; the byte E
+                call    fat_free_chain
+fdx_next:
+                ld      hl, DIR_LAST
+                inc     (hl)
+                ld      a, (hl)
+                and     15
+                jr      z, fdx_put          ; the sector's end
+                ld      a, (hl)
+                call    fr_index
+                ld      a, (hl)
+                or      a
+                jr      z, fdx_put          ; the directory's
+                cp      $E5
+                jr      z, fdx_next
                 push    hl
-                call    ed_at
-                ld      (hl), e
+                call    nc_ptr
                 pop     hl
-                inc     b
-; cinl_echo -- conin_line_body's echo of a STORED key (E): a control key shows as caret + letter (^E, ^S),
-; under MSX-DOS and under Disk BASIC alike as on the CF-3300; TAB and printable keys as they are.
-cinl_echo:
-                ld      a, e
-                cp      $20
-                jr      nc, ce_out          ; to the `jp` below
-                cp      $09
-                jr      z, ce_out
-                dec     a                   ; $01, the first byte of a graphic character, as it is
-                jr      z, ce_out
-                push    de
-                ld      e, '^'
-                call    conout_body
-                pop     de
-                ld      a, e
-                add     a, $40
-                ld      e, a
-ce_out:
-                jp      conout_body
+                jr      z, fdx_hit
+                jr      fdx_next
+fdx_put:
+                call    img_st
+                ld      a, (hl)
+                res     7, (hl)
+                push    hl
+                push    af
+                ld      a, (DIR_LAST)
+                dec     a
+                call    fws_ent
+                pop     bc
+                pop     hl
+                jp      c, fdx_err
+                ld      (hl), b
+fdx_find:
+                ld      hl, (DIR_LAST)
+                call    ff_index            ; the next match, in another sector
+                jr      nc, fdx_hit
+                jp      fdx_end
 ; abs_drv -- RDABS / WRABS: the drive L selected, with the swap prompt when the other diskette is in, as the references.
 ; A drive the machine does not have ends the call with code 12 (own choice: a CF-3300 hangs). A WRABS may write the FAT
 ; behind the engine's back, so the image is dropped. AF (the direction), BC, DE kept; clobbers HL.
