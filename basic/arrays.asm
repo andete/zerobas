@@ -124,74 +124,53 @@ arr_at:                                     ; the same for the character at HL
                 ret     z
                 cp      '['
                 ret
-; AND OR XOR EQV IMP MOD \, C = the id
-cl_red_int:
-                push    bc
-                call    fac_to_int_strict ; DE = the right operand; FACTYP := 2
-                pop     bc
-                ld      a,c
-                ld      b,0
-                ld      hl,cl_leaf-16
-                add     hl,bc
-                add     hl,bc
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the leaf
-                pop     hl                  ; HL = the left operand
-                cp      MOD_TOKEN-GT_TOKEN
-                jp      c,lg_apply
-                push    bc
-                ex      de,hl               ; DE = the dividend, HL = the divisor
-                ret                         ; to signed_mod or signed_div
+; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
+exc_tape:
+                ld      a,b
+                cp      8
+                jp      z,cas_get           ; the next byte
+                cp      6
+                jp      z,cas_wbyte_c
+                cp      14
+                jp      z,ext_eof2
+                cp      2
+                jp      z,ext_close
+                jp      err_illegal         ; LOC, LOF, FPOS
 
-; NLONLY is a published cell: bit 7 leaves all files open (LOAD and RUN with ,R), bit 0 file 0 (a load is going on).
-; Evidence: evidence/nlonly_probe.out.
-; fch_close_all -- close every open channel (flushing OUTPUT ones), unless NLONLY says not to; bare CLOSE enters at fch_close_any. Used by bare
-; CLOSE and by MAXFILES (which reinitialises the channel table). Guard HL caller-
-; side (CALSLT). Clobbers everything.
-fch_close_all:
-                ld      a,(NLONLY)
-                rla
-                ret     c
-fch_close_any:
-                ld      a,(MAXF)            ; from the last down to 1, as on the references: that is the order in which their last sectors
-fcla_lp:                                    ; get a place on the disk. Evidence: evidence/closeorder_probe.out.
-                or      a
-                jr      nz,fcla_one
-                ld      a,(NLONLY)
-                rra
-                ret     c                   ; file 0 is being loaded, and PTRFIL stays: a LOAD in ASCII stores a line and reads on
-                xor     a
-                jp      fch_do_close_ch
-fcla_one:
-                push    af
-                call    fch_do_close_ch
-                pop     af
-                dec     a
-                jp      p,fcla_lp
+; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
+; FILNAM. in: D = the drive, E = NULO's mode (1 reads, 2 writes); PTRFIL = the block after it. HL and DE kept.
+; Evidence: evidence/xdiskentries_regs.out.
+ms_open0:
+                push    de
+                call    file_open0
+                pop     de
                 ret
 
-; --- KILL "name" -- delete a file -------------------------------------------
-; The body is `hk_kill` in disk.rom, reached through H_KILL. The hook is called the
-; way MS-BASIC does: HL = the text past the token, A = its first byte (CHRGTR's).
-; The disk ROM does the rest: the names (FRMEVL / FRESTR), the errors (ERROR), the
-; exit (NEWSTT). A claimed cell never returns here; an unclaimed one is a bare `ret`,
-; so with no disk ROM the verb answers ERR 5 before any filename is evaluated.
-; See basic/PROVENANCE.md §KILL.
-; --- NAME "old" AS "new" -- rename a file -----------------------------------
-; The body is `hk_name` in disk/kernel.asm, reached through H_NAME, with the same
-; hook protocol as KILL. The disk ROM looks the OLD file up first, then evaluates
-; the NEW name (`NAME"X.DAT"AS 5` is ERR 53 with the old file absent, ERR 13 with it
-; present; docs/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
-; Evidence: evidence/nameexist_probe.py@75c35e018, evidence/sweep_tranche65.py@75c35e018.
-
-; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers everything.
-; Every open file is closed first, but not file 0, from which LOAD reads. The cold boot's early reset enters at new_prog_quiet, without the hooks.
-new_prog:
-                call    new_prog_quiet
-                call    hrunc
-                jp      clear_vars
+; --- gosub_push: a GOSUB frame, for GOSUB and for a trap -----------------------
+; As on the references (docs/control-stack.md): [GOSUB token][trap entry:2][CURLIN:2][where to go on:2], 7 bytes right
+; under the frame before it, on the machine stack.
+;   IN:  HL = where to go on, a `:` or an end byte; CURLIN = the line; DE = the entry of the trap, 0 for GOSUB.
+;   OUT: CF set = no room, nothing done. CF clear = pushed, and the stack starts anew under the frame.
+;        BC kept. Clobbers A, DE, HL, IX.
+gosub_push:
+                push    hl
+                push    de
+                ld      de,GOSUB_ROOM
+                call    frame_room
+                pop     de
+                pop     hl
+                ret     c
+                pop     ix                  ; the way back
+                ld      sp,(SAVSTK)
+                push    hl
+                ld      hl,(CURLIN)
+                push    hl
+                push    de
+                ld      a,GOSUB_TOKEN
+                push    af
+                inc     sp
+                ld      (SAVSTK),sp         ; (CF is still clear)
+                jp      (ix)
 
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------
 ; docs/spec-basic-arrays-slice2-erase.md §4.1.

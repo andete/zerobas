@@ -7,12 +7,9 @@ The cartridge has the devices DV0: to DV3:, each a small file in RAM at $D200, a
 OPEN, the kind of a GET or PUT. A test opens a few of them, and sometimes a file on the disk beside them, uses PRINT#, PRINT# USING, INPUT#, LINE INPUT#,
 INPUT$, EOF, LOC, LOF, FPOS, GET, PUT and CLOSE on them, also in the wrong mode, and prints the answers, the errors and then the list of questions.
 PRINT# has no `,` between its items and no TAB(: the column these count from in a file differs between the originals."""
-import os
 import random
-import subprocess
-import threading
 
-import probe_tmp
+import testcart
 
 LINES = 24
 LIMIT = 500
@@ -186,24 +183,9 @@ no:     pop hl
 """
 
 
-LOCK, MADE = threading.Lock(), []
-
-
-def cartridge():
-    """The cartridge's file."""
-    with LOCK:
-        if not MADE:
-            source, path = probe_tmp.tmp("device.asm"), probe_tmp.tmp("device.rom")
-            with open(source, "w") as f:
-                f.write(ASM)
-            subprocess.run([os.environ.get("PASMO", "pasmo"), "--bin", source, path], check=True)
-            MADE.append(path)
-    return MADE[0]
-
-
 def __getattr__(name):
     if name == "BEFORE":
-        return f"cartb {{{cartridge()}}}\n"
+        return testcart.insert("device", ASM)
     raise AttributeError(name)
 
 
