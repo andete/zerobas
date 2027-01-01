@@ -84,7 +84,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/linerefs.asm basic/renum.asm basic/auto.asm basic/numtext.asm basic/numwrite.asm \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
          basic/deffn.asm \
-         basic/island-0160.asm basic/island-0b18.asm basic/island-0f36.asm basic/island-font.asm \
+         basic/island-0160.asm basic/island-0b18.asm basic/island-0f36.asm basic/island-1502.asm basic/island-font.asm \
          basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-coord.inc basic/drawentry.asm basic/pubent-ptrget.inc basic/fileopen.inc basic/filename.asm basic/filestmt.asm basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
          basic/sysvars.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/aliases-early.inc
 
@@ -3553,6 +3553,7 @@ startbeep-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 evidence/initmoment_probe.py --check
 	python3 evidence/screentime_probe.py --check
 	python3 evidence/calsltflags_probe.py --check
+	python3 evidence/bioscome_probe.py --check
 
 # --- beeplength-acceptance: BEEP's four sounds last as long as on the FS-A1GT, with the Z80 and with the R800 --
 .PHONY: beeplength-acceptance

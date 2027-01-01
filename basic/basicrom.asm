@@ -17,178 +17,225 @@
 ; Clean-room: the header layout is the published cartridge format; the rest is
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
-lg_imp:         cpl
-                or      e                   ; IMP = (NOT a) OR b
-                ret
-
-ex_lfiles:
-                ld      bc,err_illegal
-                push    bc
-                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
-                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
-                jp      H_FILE
-; ===========================================================================
-; Sequential file channel. Verbs:
-;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
-;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
-;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
-;   LINE INPUT #n, A$                  read one line (to CR) into a string var
-;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
-;                                      string variables
-;   PRINT #n, <items>                  write PRINT-formatted items to the file
-;   CLOSE [#n]                         close the channel
-; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
-; sends to the file PTRFIL names. Every disk channel's
-; bytes live in disk.rom (its FCB, one row per channel).
-;
-; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
-; read+write model from the public MSX-BASIC language reference and the black-box
-; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
-; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
-;
-; Divergences (own design, quarantined; documented in PROVENANCE.md):
-;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
-;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
-;     267 B of FRE(0) a channel, the reference's figure
-;     (evidence/fcbs12_chancost.out).
-;   * a value longer than STRMAX is truncated (the string layer's own limit).
-
-; file_line -- a line of the text in file 0 into LINEBUF, and into the program. A line that is too long goes on as another one. At the end
-; the file is closed, and FILNAM's first byte says whether the program runs.
-file_line:
-                call    H_DSKC
-                ld      hl,LINEBUF
-fll_byte:
-                push    hl
-                call    arl_getbyte
-                pop     hl
-                jr      c,fll_end
-                cp      $0A
-                jr      z,fll_byte
-                cp      $0D
-                jr      z,fll_line
-                ld      c,a
-                ld      a,l
-                cp      low (LINEBUF+LINEMAX)
-                jr      nz,fll_put
-                push    bc
-                call    fll_store
-                pop     bc
-                ld      hl,LINEBUF
-fll_put:
-                ld      (hl),c
+; --- brom_set: map the cartridge into page 2, and point at its program -------------
+; Returns at once without one.
+brom_set:
+                call    brom_find
+                ret     z
+                ld      h,$80
+                call    ENASLT              ; page 2 := the cartridge, for good
+                ei
+                ld      hl,($8008)          ; its TEXT word
                 inc     hl
-                jr      fll_byte
-fll_line:
-                call    fll_store
-                jp      repl_quiet
-fll_end:
-                ld      a,l
-                cp      low LINEBUF
-                jr      z,fll_close
-                call    fll_store           ; the last line has no Return
-                call    H_MAIN
-fll_close:
-                xor     a
-                call    fch_do_close_ch
-                call    scr_plain           ; no file is in use any more
-                ld      hl,NLONLY           ; ,R: the clearing before the run leaves the other files open
-                res     0,(hl)
-                ld      a,(FILNAM)
-                or      a
-                jp      nz,run_prog
-                jp      repl
+                ld      (TXTTAB),hl         ; the program starts at TEXT + 1
+                ld      a,h
+                ld      (BASROM),a          ; not 0: CTRL+STOP and STOP do nothing from here on, also after the program
+                ld      hl,$C000            ; as on the references (measured)
+                ld      (VARTAB),hl
+                ret
 
-; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
-; from Ctrl-C and Ctrl-STOP.
-inp_question:
-                call    inp_qinlin          ; basic/basicrom.asm
+; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
+; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
+; Evidence: tools/pin_plan.py.
+eval_addr:
+                call    eval_any            ; a string is refused after H.FRQI, as on the references
                 push    hl
-                rst     $10
-                or      a
+                call    fac_to_int_addr
                 pop     hl
                 ret
 
-; --- ex_wait: WAIT port,mask[,xor] -------------------------------------------
-; Spin until `(INP(port) XOR xor) AND mask` is non-zero.
-; `mask = 0` never terminates, on the reference too: that is the documented
-; behaviour (WAIT blocks on a hardware line), not a bug to guard.
-; Registers in the loop: D = mask, E = xor, C = port.
-;   in:  HL -> the WAIT token (the stmt_table contract, as for ex_out)
-ex_wait:
-                call    eval_addr           ; DE = port (checked, as OUT's is)
-                call    vdp_comma_byte      ; BC = the port, DE = the mask
-                push    bc
-                push    de                  ; the mask is not optional; both bytes 0..255: `WAIT 1,256` is
-                                            ; error 5, `WAIT 256*256,1` error 6
-                                            ; Evidence: evidence/t6enum_b9.out.
-                ld      e,d                 ; E = the xor: 0 when it is left out
-                dec     hl
-                rst     $10
-                jr      z,wt_go             ; two-argument form
-                call    comma_byte       ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
-wt_go:
+; --- dispatch_line: decide what to do with the freshly read LINEBUF ----------
+; Called by the REPL after read_line. Leading digit -> store/replace/delete a
+; numbered line; anything else -> direct execution.
+; Tail-calls into a handler that returns to the REPL.
+dispatch_line:
+                ld      hl,LINEBUF
+                call    skipsp_test
+                ret     z                   ; blank line -> nothing to do, no prompt
+                cp      '0'
+                jr      c,dl_cmd
+                cp      '9'+1
+                jr      c,dl_store          ; leading digit -> numbered line
+dl_cmd:
+                ; direct mode: crunch the whole line and execute it now, RUN and NEW as any other
+                ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
+                ; through the run loop, so GOTO, RETURN and NEXT work from it.
+                call    dl_crunch           ; an error here ends the line before it starts
+                xor     a
+                ld      (AUTFLG),a          ; a command ends an AUTO, one that is refused does not
+                ld      hl,KBFMIN           ; the `:` before the line
+                push    hl
+                call    H_DIRD              ; a typed line is about to run
+                call    isflio              ; (no file is in use here)
+                pop     hl
+                ld      sp,(SAVSTK)         ; takes back room a CLEAR gave; unwinds to the REPL at end of line
+                jp      es_typed
+dl_store:
+                call    parse_lineno        ; HL -> first digit; BC = number, HL at the
+                                            ; body (parse_lineno eats the one separator
+                                            ; blank itself, so no skip_spaces here)
+                ; A typed line number past 65529 is refused (as both references): `Syntax error`,
+                ; nothing stored, ERR reads 2. parse_lineno stops in front of the digit that would
+                ; pass it, so a digit is left at HL then and only then.
+                ld      a,(hl)
+                sub     '0'
+                cp      10
+                jr      nc,dl_lnok
+                call    curlin_direct
+                jp      err_syntax
+dl_file:                                    ; a line of a text file, HL on its number: what is left
+                call    parse_lineno        ; of a number past 65529 begins the body
+dl_lnok:
+                push    de                  ; [the line's number]
+                push    hl
+                call    curlin_direct       ; an error in storing the line is a typed line's
+                pop     hl
+                call    tokenise            ; the rest of the line; DE = its last zero
                 pop     bc
-                ld      d,c                 ; D = the mask
-                pop     bc                  ; C = the port number
-wt_lp:
-                in      a,(c)
-                xor     e
-                and     d
-                ret     nz                  ; HL = the text behind, untouched since
-                call    ckcntc              ; CTRL+STOP ends a wait that never comes true
-                jr      wt_lp
-
-; --- err_text: HL = the text of the error, which ends in a 0. In: E and HL as H.ERRP leaves them ---
-; H.ERRP gets A = 0, DE = the code and HL = the 0 in front of the list. Its handler may change E and HL: the text printed is
-; then number E, from 1, behind the 0 it leaves HL at; a text in RAM is printed as it is. The list is packed (et_put), and the text
-; comes back written out in the line buffer, where the disk ROM puts its own. Clobbers A, B, DE.
-err_text:
-                ld      a,e
-                cp      26
-                jr      c,et_go
-                cp      60
-                jr      nc,et_none
-                cp      50
-                jr      nc,et_files
-et_none:
-    IF DEFINED MSX2_BASIC
-                ld      ix,SUB_ERRTEXT      ; the RAM disk's texts are the sub-ROM's: CF = 1, HL = a copy of one in BUF
-                call    $015F               ; EXTROM; else HL and E are kept
-                ret     c
-    ENDIF
-                ld      a,23 + 24
-et_files:
-                sub     24                  ; 50 follows 25
-et_go:
-                call    et_find
-                bit     7,h
-                ret     nz                  ; a handler's own text, in RAM: as it is
-                ld      de,BUF+$A6
                 push    de
-                call    et_put              ; A = 0
-                ld      (de),a
+                ld      hl,KBFMIN
+                call    H_DIRD              ; the line is crunched, as for one that runs
+                ; AUTLIN is the number of the next line, with or without an AUTO, as on the references. An AUTO
+                ; ends where there is none, past LINENO_CEIL, and does not store a line without text.
+                ; Evidence: evidence/autocells_probe.out.
+                ld      hl,(AUTINC)
+                add     hl,bc
+                jr      c,dl_last
+                ld      (AUTLIN),hl
+                ld      de,-(LINENO_CEIL+1)
+                add     hl,de               ; CF set = past it
+dl_last:
+                ld      hl,AUTFLG
+                ld      a,(hl)
+                jr      nc,dl_next
+                ld      (hl),0
+dl_next:
+                pop     de
+                or      a
+                jr      z,dl_put            ; no AUTO: a number alone deletes the line
+                ld      a,(TOKBUF)
+                or      a
+                ret     z
+dl_put:
+                jp      store_line          ; (basic/linestore.asm)
+
+; --- sink_col: A = the 0-based column of the sink PRINT is writing to; CF set: B = the column from which a comma starts a new line, CF clear: a file ---
+; Shared by the comma zones and TAB. Clobbers A, B and F only.
+; A file's column is the byte at +8 of its block. No original writes it for a disk's file or CRT:, LPT:, GRP:, so it holds what was in memory there;
+; ours is 0. A cartridge's device keeps its own there.
+sink_col:
+                call    isflio              ; its hook first, as on the references
+                ld      a,(PRTFLG)
+                or      a
+                ld      a,(LPTPOS)          ; already 0-based
+                ld      b,238
+                scf
+                ret     nz
+                push    hl
+                ld      hl,(PTRFIL)
+                ld      a,h
+                or      l
+                jr      z,pcz_scr
+                call    blk_dev
+                cp      16 + 4
+                ld      a,0
+                jr      c,pcz_ret
+                ld      a,8
+                add     a,l
+                ld      l,a
+                jr      nc,pcz_nc
+                inc     h
+pcz_nc:
+                ld      a,(hl)
+pcz_ret:
                 pop     hl
+                or      a
+                ret
+pcz_scr:
+                pop     hl
+                ld      a,(CLMLST)
+                ld      b,a
+                scf
+                ld      a,(TTYPOS)          ; BASIC's own column: CLS leaves it alone
                 ret
 
-; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
-; ATTR$ is an extension's: HL = the text, on the word, A = the word's token. The extension drops the word under H.ATTR and returns with its
-; value in DAC, the type in VALTYP and HL behind what it read. Evidence: evidence/hookadd_probe.out.
-attr_hook:
-                ld      a,ATTR_TOKEN
-                call    H_ATTR
-                jp      err_illegal
+; --- cxt: CHRGTR for code outside BASIC, docs/bios/CHRGTR.md. A number in the text is read as a whole, as on the originals: CONSAV := the
+; token, CONTYP := the type, CONLO := the value, CONTXT := the text behind it, A = the token and HL = $46E6. The ROM holds two marks there:
+; CON_TOKEN gives CONSAV again, and CONX_TOKEN behind it goes on at CONTXT. BASIC's own RST $10 leaves HL on the token in the text.
+cxt:
+                rst     $10
+                push    af
+                cp      CON_TOKEN
+                jr      z,cxt_con
+                cp      CONX_TOKEN
+                jr      z,cxt_on
+                sub     OCT_TOKEN
+                cp      ' '-OCT_TOKEN
+                jr      c,cxt_num
+                pop     af
+                ret
+cxt_on:
+                pop     af
+                ld      hl,(CONTXT)
+                dec     hl
+                jr      cxt
+cxt_num:
+                push    de
+                push    bc
+                ld      a,(hl)
+                ld      (CONSAV),a
+                push    hl
+                inc     hl
+                call    tsk_low
+                ld      (CONTXT),hl
+                pop     de
+                or      a
+                sbc     hl,de
+                dec     hl                  ; the value's bytes: 0 for a digit, else 1, 2, 4 or 8
+                ld      b,h
+                ld      c,l
+                ex      de,hl
+                inc     hl
+                ld      a,(CONSAV)
+                sub     INT_DIGIT_BASE      ; a digit's value; the others write over it
+                ld      de,CONLO
+                ld      (de),a
+                ld      a,c
+                or      a
+                jr      z,cxt_int
+                ldir
+                cp      2
+                jr      nc,cxt_type
+cxt_int:
+                xor     a
+                ld      (CONLO+1),a
+                ld      a,2
+cxt_type:
+                ld      (CONTYP),a
+                pop     bc
+                pop     de
+                ld      hl,con_marks
+cxt_con:
+                pop     af
+                ld      a,(CONSAV)
+                or      a
+                ret
 
-                include "basic/traps.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    14
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
+MCL_PART        defl    53
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    1
+CIRCLE_PART     defl    9
                 include "basic/circle.asm"
     ELSE
-MCL_PART        defl    14
+MCL_PART        defl    5
                 include "basic/mcl.asm"
-MCL_PART        defl    43
+MCL_PART        defl    17
+                include "basic/mcl.asm"
+MCL_PART        defl    12
+                include "basic/mcl.asm"
+MCL_PART        defl    31
                 include "basic/mcl.asm"
     ENDIF

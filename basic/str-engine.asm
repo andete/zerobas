@@ -471,18 +471,18 @@ flt_neg:
 ; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for
 ; VALTYP 2 or 3 and DAC for 4 or 8. Measured on the reference: out HL and DE past the bytes, B = 0,
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
-; --- BEEP: the BIOS's BEEP, which stops the music and resets the PSG and PLAY's settings (GICINI), as on the
-; references. On MSX2 it sounds what SET BEEP chose.
-; Evidence: evidence/soundreset_probe.out.
-ex_beep:
-                push    hl
-                call    BEEP
-                pop     hl
-                ret
+; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
+; caller's return address, THEN the sentinel, then the loop, which returns at it)
+evnf_rel:
+                ld      b,CL_REL-1          ; a relational and tighter join
+                push    bc                  ; [sentinel]
+                jp      cl_opnd
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    53
+MCL_PART        defl    18
+                include "basic/mcl.asm"
+MCL_PART        defl    37
                 include "basic/mcl.asm"
     ENDIF
 ; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
@@ -538,18 +538,16 @@ mvm_dac:
                 inc     hl
                 inc     hl                  ; an integer or a descriptor: DAC+2
                 ret
-; --- eval_any: eval for a caller that takes either type ---------------------
-; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
-eval_any:
-                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
-                ret
+fmk_back:
+                ei                          ; a CALLF returns DI
+                jp      usr_value
 
                 ds      $2F08 - $, $00
 ms_movfm:                                   ; $2F08: (HL) to "DAC"
                 ex      de,hl
                 call    mvm_dac
                 jr      mvm_count
-lg_and:         and     e
+lg_or:          or      e
                 ret
 
                 ds      $2F10 - $, $00
@@ -606,32 +604,44 @@ ms_strini:
                 call    sst_put
                 pop     hl
                 ret
-; --- zb_frestr: FRESTR ($67D0), for code outside BASIC: VALTYP must be 3, or Type mismatch; DAC+2 = a string's descriptor,
-; which goes if it is the newest temporary. Out: HL = the descriptor. Clobbers A, DE.
-zb_frestr:
-                rst     $28
-                jp      nz,err_type
-                ld      hl,(DAC+2)
-; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Keeps HL; clobbers A, DE.
-; H.FRET finds the string in DE, as on the references (evidence/hooksweep.py).
-str_drop:
-                ex      de,hl
-                call    H_FRET
-                ld      hl,(TEMPPT)
-                dec     hl
-                dec     hl
-                dec     hl
-                rst     $20
-                ex      de,hl
-                ret     nz
-                ld      (TEMPPT),hl
-                ret
+; --- gfx_mode_gate: a drawing statement needs SCREEN 2 or 3 -----------------
+; (docs/spec-basic-lineerr.md.) The ordering rule:
+;
+;   a graphics statement moves the work area to the point its mandatory
+;   arguments resolve to, and refuses a wrong SCREEN mode immediately after
+;   that -- after every fault the mandatory arguments can raise, and before the
+;   first optional argument is looked at.
+;
+; Measured on the VG-8020 and the CF-3300 at all five verbs that have a precheck:
+; in SCREEN 0 `PSET((Q$<5),21)` is ERR 13 and `PSET(20,21),0*(1/0)` is ERR 5, so
+; the gate lies strictly between the coordinate and the colour; the second also
+; leaves GRPACX/GRPACY and GXPOS/GYPOS on (20,21), so the work-area write lies
+; before the gate. The same holds for LINE, for CIRCLE across its two mandatory
+; arguments (a bad radius is ERR 13, a bad colour ERR 5) and for PAINT.
+;
+; parse_coord and coord_first (basic/pubent-coord.inc) move the work area; the gate is called behind them, and for
+; CIRCLE behind the radius. That site gates on every int request, not just the first: gating twice is the same as
+; gating once (the second test can only pass).
+;
+; BC, DE and HL are all preserved --
+; every caller still holds the cursor in HL, and PSET's caller still needs the
+; point in BC/DE for its own range test. Clobbers A only.
+gfx_mode_gate:
+                call    text_mode               ; carry: SCREEN 0/1
+                ret     nc
+                jp      err_illegal            ; SCREEN 0/1 -> Illegal function call
+
+repl_out:
+                call    lpt_flush
+                call    file_close0         ; an error in SAVE or LOAD has left its file open
+                jp      scr_plain           ; the prompt and any output go to the screen
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    51
+MCL_PART        defl    44
                 include "basic/mcl.asm"
-MCL_PART        defl    10
+    ELSE
+MCL_PART        defl    23
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2F5C - $, $00
@@ -642,36 +652,32 @@ MCL_PART        defl    10
                 ret     c
                 dec     a
                 ret
-; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
-; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
-; are Syntax errors (measured) because the cursor is left on the argument and
-; exec_stmt's no-entry path rejects it.
-ex_tron:
-                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
-                jr      tr_set
-ex_troff:
-                xor     a
-tr_set:
-                ld      (TRACEFLAG),a
+fpw_half:                                   ; y := y / 2, CF = its lowest bit
+                ld      hl,MATH_N+1
+                srl     (hl)
+                dec     hl
+                rr      (hl)
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    7
+MCL_PART        defl    8
                 include "basic/mcl.asm"
-SCREEN_PART     defl    5
-                include "basic/screenmsx1.asm"
     ELSE
-MCL_PART        defl    31
+MCL_PART        defl    19
+                include "basic/mcl.asm"
+MCL_PART        defl    22
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2F8A - $, $00
                 jp      ms_frcint           ; $2F8A: FRCINT (basic/pubent-math.inc)
 ; RND's multiplier (basic/math-rnd.asm), MSD first, as a double, whose lead byte nothing reads
 RND_A:          db      $40,$21,$13,$24,$86,$54,$05,$19
-msc0_back:                                  ; where ms_close_a's work ends, for a disk's file and a cartridge's
-                ei
-                jp      out_nofile          ; no file is current after a close, as in the references: PTRFIL := 0, A = 0
+; --- eval_any: eval for a caller that takes either type ---------------------
+; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
+eval_any:
+                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
+                ret
 
                 ds      $2F99 - $, $00
 makint:                                     ; $2F99
@@ -782,124 +788,86 @@ ems_end:
 
 ; $3042, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC to a double.
 ; The body is basic/pubent-math.inc's; 
-; --- relop_bit: A = token -> CF set & B = relation bit, else CF clear -------
-; '<' -> 1 (less), '=' -> 2 (equal), '>' -> 4 (greater). --- relop_id: A = the token - GT_TOKEN, one of the three.
-relop_bit:
-                sub     GT_TOKEN
-                cp      3
-                ret     nc
-relop_id:
-                ld      b,a
-                inc     b
-                ld      a,8
-rb_down:
-                rrca
-                djnz    rb_down
-                ld      b,a
-                scf
-                ret
+ex_out:
+                call    eval_addr
+                call    vdp_comma_byte      ; BC = the port, DE = the byte value. No HL
+                                            ; guard around `out (c),a` (out preserves HL).
+                ld      a,e                 ; A = low byte of value
+                out     (c),a               ; raw Z80 port write
+                ret                         ; HL still the cursor (out preserves it)
 
-; --- cmp16_bits: signed compare HL(lhs) vs DE(rhs) -> A = 1/2/4 -------------
-; 1 = lhs<rhs, 2 = equal, 4 = lhs>rhs. Clobbers A, HL, flags (DE preserved).
-;
-; Lives in basic/float-arith.asm (page-0 low region), so the page-0 float core can reach it
-; while main-ROM page 1 is switched out; callers here resolve to it by label.
-
-; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
-; the one under it). D = the device, HL = the text, which H.BINS gets as well.
-sav_tokens:
-                ld      e,$80
-                call    file_open0
-                push    hl
-                ld      bc,stk_back
-                push    bc
-                call    H_BINS
-                pop     bc                  ; unclaimed: the continuation is still stacked
-stk_back:
-                ei
-                pop     hl
-                ret
-; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
-
-pch_filo:
-                push    hl
-                push    de
-                push    bc
-                push    af                  ; the byte, in the high half
-                call    H_FILO
-                pop     af                  ; unclaimed (no disk ROM, so no disk file is open):
-                pop     bc                  ; the four words are still stacked
-                pop     de
-                pop     hl
-                ret
-
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+SCREEN_PART     defl    3
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    7
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    47
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042
                 jp      ms_todbl
 
-; INSTR([p,]a$,b$) -> the 1-based place of b$ in a$, from place p (1) on; 0 if it is not there. The first argument's
-; type tells the forms apart. a$ is held as one word (str_hold) while b$ is evaluated. Entered with HL on the token.
-ev_f_instr:
+; inp_prompt -- the optional prompt literal and its `;`. Out: HL behind them.
+; The separator is checked BEFORE the prompt is shown: a `,` after the literal is a Syntax error, with nothing
+; printed first.
+; Evidence: evidence/inputcomma_measure.out.
+inp_prompt:
+                dec     hl
+                rst     $10
+                cp      '"'
+                ret     nz
+                call    str_eval_lit
+                dec     hl
                 rst     $10
                 rst     $08
-                db      '('
-                call    ev_logic
-                rst     $28
-                jr      nz,efi_place
-                ld      de,1
-                push    de                  ; [p]
-                jr      efi_have_a
-efi_place:
-                call    get_byte_arg
-                call    err_ill_0
-                push    de                  ; [p]
-                rst     $08
-                db      ','
-                call    ev_arg
-                call    str_only
-efi_have_a:
+                db      ';'                 ; an unterminated literal has none either
                 push    hl
-                call    str_hold            ; HL = the word that keeps a$
-                ex      (sp),hl             ; [p][a$]
-                rst     $08
-                db      ','
-                call    ev_arg
-                rst     $08
-                db      ')'                 ; before the look at the type
-                call    str_only
-                ; Nothing is evaluated after b$, so its descriptor is used where it is.
-                ex      (sp),hl
-                pop     de                  ; the text
-                pop     bc                  ; C = p
-                push    de
-                call    str_two             ; HL = a$'s descriptor, DE = b$'s
-                call    instr_search        ; HL = the 1-based match, or 0
-                ex      de,hl
+                call    print_strval
                 pop     hl
-                jp      set_factyp2
+                ret
 
-; ===========================================================================
-; String compare: the six relational operators on two string
-; operands (spec-basic-string-compare.md). ev_rel (expr.asm) factors a comparison
-; into "requested bits" (relop_bit + the compound-form merge) AND'd against an
-; "actual bit" (1=less/2=equal/4=greater) from the two operands, as cmp16_bits
-; does. This substitutes one thing: an unsigned-byte string comparator
-; (str_cmp_bits) producing that same 1/2/4 encoding, plus a type-mismatch signal
-; when a string meets a non-string.
-;
-; Clean-room: original code. Comparison semantics (unsigned byte-by-byte,
-; shorter-is-less, case-sensitive, §2) are the standard MSX-BASIC string-ordering
-; contract (public language reference), checked black-box on the Philips VG-8020
-; (probes/basic/basic_probe_str_cmp.py). The relation-bit encoding is zerobas's own
-; (matches cmp16_bits, expr.asm). No disassembly.
-; ===========================================================================
+; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
+; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
+; no limit, whatever the width. Clobbers A, B, C.
+; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
+print_comma_zone:
+                call    sink_col            ; A = the sink's column, B = its limit
+                jr      nc,pcz_mod          ; a file
+                cp      b
+                jp      nc,print_crlf
+pcz_mod:
+                sub     14
+                jr      nc,pcz_mod
+                neg                         ; spaces to the next zone (1..14)
+                ld      b,a
+pcz_pad:
+                ld      a,' '
+                rst     $18                 ; screen, printer or file; preserves BC
+                djnz    pcz_pad
+                ret
 
-; --- DSKO$ d,s: write the sector buffer to sector s --------------------------
-; (docs/spec-basic-dskio.md.)
-; H.DSKO is called as MS-BASIC calls it (HL past DSKO$, A = its byte): the disk ROM
-; parses, writes and leaves through NEWSTT, as KILL (ex_kill). Unclaimed (no disk
-; ROM): Illegal function call, before any argument is read.
-                ; Evidence: evidence/AE_sliceB_hooks.out.
+; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
+; ATTR$ is an extension's: HL = the text, on the word, A = the word's token. The extension drops the word under H.ATTR and returns with its
+; value in DAC, the type in VALTYP and HL behind what it read. Evidence: evidence/hookadd_probe.out.
+attr_hook:
+                ld      a,ATTR_TOKEN
+                call    H_ATTR
+                jp      err_illegal
+
+evh_done:
+                pop     bc                  ; the operand is done: back to who asked for it
+                jr      eva_value
+ev_f_attr:
+                call    attr_hook
+eva_value:
+                push    hl
+usr_ret:
+                call    usr_value
+                pop     hl                  ; the text
+                ret
 
 ; radix_text: HL in base C+1 (C = 1, 7 or 15) -> DE = its digits, which end at FOUTBUF+16 with a 0 behind them.
 ; Clobbers A, B, HL.
@@ -1025,11 +993,12 @@ ev_byte:
                 call    ev_arg
                 jp      get_byte_arg
 
-; --- is_lref: Z iff A is a line reference token, $0E (a number) or $0D (a
-; pointer); A preserved.
-is_lref:
-                cp      LINENO_TOKEN
-                ret     z
-                cp      LINEADDR_TOKEN
+; --- BEEP: the BIOS's BEEP, which stops the music and resets the PSG and PLAY's settings (GICINI), as on the
+; references. On MSX2 it sounds what SET BEEP chose.
+; Evidence: evidence/soundreset_probe.out.
+ex_beep:
+                push    hl
+                call    BEEP
+                pop     hl
                 ret
 

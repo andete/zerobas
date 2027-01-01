@@ -28,53 +28,42 @@
 ; language reference; tokens from Table 2.20; USRTAB from C-BIOS sysvars. No
 ; disassembly.
 
-; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2. The hook comes before the argument is looked at.
-; Evidence: evidence/hooksweep.out.
-fn_chan:
-                add     a,a                 ; an extension finds twice the function's row, as on the references
-                call    H_SAVD
-                call    get_byte2
-                jp      fch_check           ; 5 / 59 / 52
-
-; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
-; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
-; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
-str_temp_alloc:
-                call    str_room
-str_push:
-                ld      hl,(TEMPPT)
-                ld      bc,-(TEMPBASE-2)
-                add     hl,bc
-                ld      hl,(TEMPPT)
-                jp      c,err_formula
+; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
+inp_console:
                 push    hl
-                call    sst_put
-                ld      (TEMPPT),hl
+                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
                 pop     hl
-                ld      (STRPTR),hl
-                ret
-
-; --- op_rel2: FACTYP := 2; DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C, else 0.
-; Clobbers A, B. A comparison's op_int, op_dbl or str_cmp_bits returns here.
-op_rel2:
-                ld      b,a
-                call    set_factyp2
-                ld      a,b
-                ld      de,0
-                and     c
-                ret     z
-                dec     de
-                ret
+                call    inp_prompt
+                push    hl
+                call    inp_question
+                ex      de,hl               ; DE = the comma in front of the line
+                pop     hl
+                jr      z,inp_blank
+                xor     a
+                jp      rdi_start
+; inp_more -- the typed line is used up (data_item): `?? ` and another one.
+inp_more:
+                ld      a,'?'
+                rst     $18
+                call    inp_question
+                jp      nz,di_item
+                pop     hl                  ; data_item's return
+                pop     hl                  ; the target
+                pop     hl                  ; the text cursor
+; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
+inp_blank:
+                ld      c,COLON
+                jp      tok_skip_to
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    8
-                include "basic/circle.asm"
-    ELSE
-MCL_PART        defl    15
+MCL_PART        defl    46
                 include "basic/mcl.asm"
-SCREEN_PART     defl    6
-                include "basic/screenmsx1.asm"
+MCL_PART        defl    40
+                include "basic/mcl.asm"
+    ELSE
+CIRCLE_PART     defl    2
+                include "basic/circle.asm"
     ENDIF
 ; --- usr_index: read an optional USR number 0..9 from (HL) ------------------
 ; out: A = index (0 if none present); HL advanced past a digit token if taken.

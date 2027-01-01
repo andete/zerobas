@@ -38,12 +38,13 @@ ems_bad:
                 dec     hl
                 rst     $10
                 ret
-; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
-; caller's return address, THEN the sentinel, then the loop, which returns at it)
-evnf_rel:
-                ld      b,CL_REL-1          ; a relational and tighter join
-                push    bc                  ; [sentinel]
-                jp      cl_opnd
+; --- is_lref: Z iff A is a line reference token, $0E (a number) or $0D (a
+; pointer); A preserved.
+is_lref:
+                cp      LINENO_TOKEN
+                ret     z
+                cp      LINEADDR_TOKEN
+                ret
 
                 ds      $521B - $, $00
                 rst     $10                 ; $521B: past the next character first (a disk ROM's FIELD)

@@ -68,6 +68,8 @@ work-area cells in, the same out) and given its own entry at that address
 | 1942 (cartridge) | $016B | BIOS, on an MSX1 only | on an MSX2 this is the published [BIGFIL](msx2/main/BIGFIL.md); the game calls it on an MSX1 too, where the VG-8020 comes back with the stack intact. zerobas has a `ret` there |
 | A text adventure of 2020 (cartridge) | $0115 | BIOS | one past FETCHC ($0114), so the CPU takes the address in the jump there for instructions. In zerobas that address, $0D85, is two instructions that do no harm: [oddcall_probe.out](../evidence/oddcall_probe.out) |
 | Three demos of 2026 (cartridges) | $0171 | BIOS, on an MSX1 only | on an MSX2 this is the published [NSETWR](msx2/main/NSETWR.md). On an MSX1 it comes back: [oddcall_probe.out](../evidence/oddcall_probe.out) |
+| Boing Boing (cartridge) | $1504 | BIOS | a music queue's block: A = the queue, and on return HL = its block in the table at `QUEUES`, A and C = its distance, B = 0. From the MSX2 on the originals have this two instructions earlier, so there $1504 gives the distance 2 * A + B: [bioscome_probe.out](../evidence/bioscome_probe.out) |
+| A cartridge of 1986 | $0800 | BIOS | it returns there by mistake, with a value left on its stack. The originals come back, and zerobas has a `ret` there: [bioscome_probe.out](../evidence/bioscome_probe.out) |
 
 ## Recorded, not supported
 

@@ -148,9 +148,9 @@ do_break:
     IF DEFINED MSX2_BASIC
 CIRCLE_PART     defl    10
                 include "basic/circle.asm"
-MCL_PART        defl    46
+MCL_PART        defl    2
                 include "basic/mcl.asm"
-MCL_PART        defl    39
+MCL_PART        defl    18
                 include "basic/mcl.asm"
     ENDIF
 ; cont_record sits here, at the hole before the $6CF3 pin, so

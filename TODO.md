@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (76)
+## Open (75)
 
 ### TIER 1 (1)
 
@@ -39,7 +39,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **D-SCREENTIME — INITXT, INIT32 and the key scan take less time than on the originals** -> [D-SCREENTIME](todo/open/D-SCREENTIME.md) <!-- item:open/D-SCREENTIME -->
 
-### TIER 6 (40)
+### TIER 6 (39)
 
 - [ ] **D-CLEARTOP1 — MSX1: after `CLEAR n,address` the originals have one byte more string memory at first** -> [D-CLEARTOP1](todo/open/D-CLEARTOP1.md) <!-- item:open/D-CLEARTOP1 -->
 - [ ] **D-RENMANY — renaming with a wildcard writes the directory sector once per file in a small directory** -> [D-RENMANY](todo/open/D-RENMANY.md) <!-- item:open/D-RENMANY -->
@@ -53,7 +53,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TRTWOBASIC — Turbo R with a drive: a cartridge with a maker's Disk BASIC of its own stops with a blue screen** -> [D-TRTWOBASIC](todo/open/D-TRTWOBASIC.md) <!-- item:open/D-TRTWOBASIC -->
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
-- [ ] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/open/D-RET0800.md) <!-- item:open/D-RET0800 -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
 - [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
 - [ ] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B** -> [D-REFUSALREGS](todo/open/D-REFUSALREGS.md) <!-- item:open/D-REFUSALREGS -->
@@ -111,8 +110,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (588)
+## Done (590)
 
+- [x] **D-QUEUEADDR — A cartridge calls $1504 in the BIOS, a music queue's address, and restarts on our MSX1** -> [D-QUEUEADDR](todo/done/D-QUEUEADDR.md) <!-- item:done/D-QUEUEADDR -->
+- [x] **D-RET0800 — A cartridge returns to `$0800` in the BIOS ROM by its own fault, and needs a `RET` there** -> [D-RET0800](todo/done/D-RET0800.md) <!-- item:done/D-RET0800 -->
 - [x] **D-INITMOMENT — MSX2: cartridges start 7 ms after the timer interrupt, on the NMS 8250 19.5 ms** -> [D-INITMOMENT](todo/done/D-INITMOMENT.md) <!-- item:done/D-INITMOMENT -->
 - [x] **D-LSETLIT — With a maker's disk ROM, `LSET X$="q"` hangs when X$ is a text from the program itself** -> [D-LSETLIT](todo/done/D-LSETLIT.md) <!-- item:done/D-LSETLIT -->
 - [x] **D-FILIDXMAX — With a maker's disk ROM, `FIELD` with a file number above MAXFILES gives a random error inste...** -> [D-FILIDXMAX](todo/done/D-FILIDXMAX.md) <!-- item:done/D-FILIDXMAX -->

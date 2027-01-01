@@ -650,7 +650,15 @@ KEYINT_ENTRY:   equ     $0038           ; by name: no piece of BASIC may be put 
         ENDIF
         ENDIF
                 include "basic/island-0160.asm" ; BASIC's code in this padding
+; The code from here on starts where it puts a RET at $0800: a cartridge returns there by mistake, with a value left on its stack.
+        IF VDP = TMS99X8
+                ds      $0215 - $
+        ELSE
                 ds      $0200 - $
+        IF MODEL_MSX = MODEL_MSX2
+                ds      42              ; less video code in front of $0800 than on an MSX2+
+        ENDIF
+        ENDIF
 
                 include "util.asm"
                 ;include "slot.asm"
@@ -1858,17 +1866,6 @@ lptout_wait:
                 call    lptstt
                 jr      z,lptout_wait
                 pop     af
-                jr      lptout_write
-
-lptout_abort:
-                ld      a,13
-                call    lptout_write
-                xor     a
-                ld      (LPTPOS),a
-                pop     af
-                scf
-                ret
-
 lptout_write:
                 push    af
                 out     (PRN_DATA),a
@@ -1878,6 +1875,15 @@ lptout_write:
                 out     (PRN_STAT),a
                 pop     af
                 and     a
+                ret
+
+lptout_abort:
+                ld      a,13
+                call    lptout_write
+                xor     a
+                ld      (LPTPOS),a
+                pop     af
+                scf
                 ret
 
 ;--------------------------------
@@ -1897,6 +1903,10 @@ lptstt:
                 ret
 
                 include "cnvchr.asm"
+
+        IF VDP != TMS99X8
+                include "queue.asm"
+        ENDIF
 
 ;--------------------------------
 ; $00B7 BREAKX
@@ -2136,12 +2146,19 @@ totext:
                 ret
         ENDIF
 
+;--------------------------------
+; $0147 FORMAT
+; Initialises mass-storage media like formatting of diskettes.
+; All this routine does is call H_FORM, which should be installed by the main
+; disk ROM.
+; Changes:   all
+format:
+                call    H_FORM
+                ret
 
-
-
-
-
-
+        IF VDP = TMS99X8
+                include "queue.asm"
+        ENDIF
 
 ;--------------------------------
 ; $00C0 BEEP
@@ -2381,16 +2398,6 @@ phydio:
                 ret
 
 ;--------------------------------
-; $0147 FORMAT
-; Initialises mass-storage media like formatting of diskettes.
-; All this routine does is call H_FORM, which should be installed by the main
-; disk ROM.
-; Changes:   all
-format:
-                call    H_FORM
-                ret
-
-;--------------------------------
 ; $014A ISFLIO
 ; Function : Tests if I/O to device is taking place
 ; Output   : A  - #00 if not taking place
@@ -2528,123 +2535,6 @@ istrg_a:
                 sbc     a,a             ; pressed: A = $FF, else 0
                 ret
 
-
-;--------------------------------
-; $00F6 LFTQ
-; Give the number of bytes left in a queue.
-; In:      A  = queue number
-; Out:     HL = number of bytes left
-;          B  = the next put position, (putpos + 1) & size
-;          C  = the get position
-; Changes: AF, BC, HL
-lftq:
-                call    calc_queue_address
-                ld      a,(hl)          ; put position
-                inc     a
-                inc     hl
-                ld      c,(hl)          ; C = get position
-                inc     hl
-                inc     hl
-                and     (hl)
-                ld      b,a             ; B = (putpos + 1) & size
-                ld      a,c
-                sub     b
-                and     (hl)            ; (getpos - B) & size
-                ld      l,a
-                ld      h,$00           ; Queues are smaller than 256 bytes.
-                ret
-
-;--------------------------------
-; $00F9 PUTQ
-; Put a byte in a queue.
-; In:      A  = queue number
-;          E  = data
-; Out:     ZF = set if the queue is full; then B = the put position,
-;          C = the get position, HL = the queue's entry + 3
-; Changes: AF, BC, HL
-putq:
-                call    calc_queue_address
-                ld      b,(hl)          ; put position
-                ld      a,b
-                inc     a
-                push    hl
-                inc     hl
-                ld      c,(hl)          ; C = get position
-                inc     hl
-                inc     hl
-                and     (hl)            ; A = (putpos + 1) & size
-                cp      c
-                jr      z,putq_full     ; it would reach get: full
-                inc     hl
-                ld      c,a
-                ld      a,(hl)          ; the buffer address
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                ld      b,0
-                add     hl,bc
-                ld      (hl),e          ; the byte goes at the new put position
-                pop     hl
-                ld      (hl),c          ; ZF is still clear from the cp
-                ret
-putq_full:
-                inc     sp              ; drop the entry: HL stays at its size
-                inc     sp
-                ret
-
-                ; Calculate the address to the start of queue control block.
-                ; A = queue number
-calc_queue_address:
-                ld      hl,(QUEUES)     ; See QUETAB in systemvars.asm.
-                ld      b,a             ; (queue number * 6)
-                rlca
-                rlca
-                add     a,b
-                add     a,b
-                ld      c,a
-                ld      b,0
-                add     hl,bc
-                ret
-
-;--------------------------------
-; $0150 GETVCP
-; Returns pointer to a variable at offset 2 in a voice structure.
-; TODO: find out the purpose of this variable.
-; Address  : #0150
-; Function : Returns pointer to play queue
-; Input    : A  - Channel number
-; Output   : HL - Pointer
-; Registers: AF
-; Remark   : Only used to play music in background
-getvcp:
-                ld      l,2
-                jr      getvc2_a
-
-;--------------------------------
-; $0153 GETVC2
-; Returns pointer to a given variable in a voice structure.
-; Input    : L        - Pointer in play buffer
-;            (VOICEN) - Voice structure number
-; Output   : HL - Pointer
-; Registers: AF
-getvc2:
-                ld      a,(VOICEN)
-getvc2_a:
-                push    de
-                ld      d,0
-                ld      e,l
-                ld      hl,VCBA
-                add     hl,de
-                ld      e,37            ; Size of a structure
-                or      a
-                jr      z,getvc2_exit
-getvc2_loop:
-                add     hl,de
-                dec     a
-                jr      nz,getvc2_loop  ; ends with the flags of the last dec a
-getvc2_exit:
-                pop     de
-                ret
 
 ;--------------------------------
 ; $0156 KILBUF

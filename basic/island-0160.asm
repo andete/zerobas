@@ -81,12 +81,14 @@ outdo:
                 db      ISLAND_BEFORE_JUMPTABLE_OVERRAN_0200__IT_WOULD_OVERWRITE_CBIOS
     ENDIF
 ; DRAW and PLAY's parts here
+    IF DEFINED MSX2_BASIC
+CIRCLE_PART     defl    1
+                include "basic/circle.asm"
+    ENDIF
+; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    10
-                include "basic/circle.asm"
-    ELSE
-MCL_PART        defl    10
+MCL_PART        defl    12
                 include "basic/mcl.asm"
-CIRCLE_PART     defl    3
-                include "basic/circle.asm"
+MCL_PART        defl    3
+                include "basic/mcl.asm"
     ENDIF

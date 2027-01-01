@@ -20,6 +20,7 @@ date.
 ### Fixed
 - MSX2 and up: the calls that set a screen mode or a page (CHGMOD, INITXT, SETTXT, SETPAG and so on) wait until the VDP has just finished a picture, as on real machines. They came back at any moment: eight cartridges started into an interrupt they were not ready for, and `SET PAGE` could change the page halfway down the picture. `COLOR=(…)` waits too, so a program that fades with it runs at the real speed
 - A call of `$0115`, or on an MSX1 of `$0171`, comes back without harm, as on real machines. They are no entries, but a few cartridges and demos call them
+- `$1504` gives the address of a music queue, and `$0800` comes back, as on real machines. They are no entries, but Boing Boing calls the first and restarted on an MSX1, and Mailshots the second and crashed on an MSX2
 - MSX2: a cartridge's INIT is called two rows before the end of the picture, as on real machines; it was a third of a picture after the interrupt
 - MSX1: `FILVRM` takes 65 clock cycles for a byte, as on real machines, instead of 30. With it `CLS`, `CLRSPR` and `INIGRP` take as long as there. Arkos hung after its menu
 - MSX2 and up: `CLRSPR` takes 33 ms, as on real machines, instead of 18. Psycho Pig U.X.B. did not start
