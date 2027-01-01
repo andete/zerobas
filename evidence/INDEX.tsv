@@ -2375,8 +2375,8 @@ evidence/blockoverpart.bas	37f9c38e2e7c				n/a
 evidence/blockoverpart.out	37f9c38e2e7c	probes/lib/basrun.py	--limit 200 evidence/blockoverpart.bas refs; then the same for zerobas_MSX1_EU_DISK		stated	file
 evidence/boolaxis_probe.py	e43e1c43a032				n/a	
 evidence/boot5e10_gate.out	1192bf95f108	probes/disk/disk_probe_5e10.py			inferred	cite:disk/docs/fixed/5E10.md
-evidence/bootcall_probe.out		evidence/bootcall_probe.py	--record		stated	file
-evidence/bootcall_probe.py					n/a	
+evidence/bootcall_probe.out	a084fe365f12	evidence/bootcall_probe.py	--record		stated	file
+evidence/bootcall_probe.py	a084fe365f12				n/a	
 evidence/bootcallf_gen.out	daf15c8de46e	evidence/bootcallf_gen_probe.py	National_CF-3300 REF_VG_8020_NMS_1200 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Sony_HB-F1XD zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK		stated	file
 evidence/bootcallf_run.out	0b417fb308a2				unknown	
 evidence/bootcallf_run2.out	0b417fb308a2				unknown	
@@ -4024,8 +4024,8 @@ evidence/mixedfiles_probe.py	0a1febeee9f3				n/a
 evidence/mkcv_type.out	cf4995d21b1d	22 calls of the MKI$ and CVI families, one per line of a typed program with ON ERROR GOTO (the lines below), on four machines			stated	file
 evidence/mkirange_after.out	6de68e42a52e				unknown	
 evidence/mkirange_run.out	6de68e42a52e				unknown	
-evidence/modeframe_probe.out		evidence/modeframe_probe.py	--record		stated	file
-evidence/modeframe_probe.py					n/a	
+evidence/modeframe_probe.out	a084fe365f12	evidence/modeframe_probe.py	--record		stated	file
+evidence/modeframe_probe.py	a084fe365f12				n/a	
 evidence/modeorder_probe.out	0e9920e3b478	evidence/modeorder_probe.py			stated	file
 evidence/modes_probe.out	943e909090cb	evidence/modes_probe.py		Philips_VG_8020	stated	file
 evidence/msx2_speed.out	bc15e67f4686	probes/bios/msx2_speed.py	--dir C-BIOS-0.35=CHECKOUT Philips_NMS_8250 Sony_HB-F900 zerobas_CBIOS_MSX2_EU_DISK		stated	file
@@ -4090,8 +4090,8 @@ evidence/nxdd_prof.out	05e7aa5c6229				unknown
 evidence/nxdirect_c3c6.out	258eb60e1d47				unknown	
 evidence/nxdirect_gap_c3.out	258eb60e1d47	asavedi_pc_probe.py			inferred	cite:todo/done/D-LOOPPROF.md
 evidence/nxdirect_s3.out	258eb60e1d47				unknown	
-evidence/oddcall_probe.out		evidence/oddcall_probe.py	--record		stated	file
-evidence/oddcall_probe.py					n/a	
+evidence/oddcall_probe.out	a084fe365f12	evidence/oddcall_probe.py	--record		stated	file
+evidence/oddcall_probe.py	a084fe365f12				n/a	
 evidence/official_knife.out	5f2e0e5e6fb6				unknown	
 evidence/officialcell_before.out	5f2e0e5e6fb6				unknown	
 evidence/officialcell_probe.out	5f2e0e5e6fb6	evidence/officialcell_probe.py			inferred	name
