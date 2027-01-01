@@ -52,12 +52,14 @@ def send(pid, sig):
         pass
 
 
-def look(top, limit):
+def look(top, limit, running):
+    """`running`: how long the watch itself runs. ps gives a process that started while ps was looking an age below zero, which comes out as a
+    number of many digits; nothing below `top` can be older than the watch."""
     rows = below(processes(), top)
     scripts = {pid for pid, r in rows.items() if SCRIPT.match(r[2]) and "tools/hang_watch.py" not in r[2]}
     for pid in sorted(scripts):
         parent, age, command = rows[pid]
-        if age <= limit or parent in scripts:           # a worker or a helper goes with the script that started it
+        if not limit < age <= running + 60 or parent in scripts:           # a worker or a helper goes with the script that started it
             continue
         family = [pid] + sorted(set(below(rows, pid)) & scripts)
         print(f"hang_watch: {age} s, processes {family}: {command[:150]}", file=sys.stderr, flush=True)
@@ -74,12 +76,12 @@ def look(top, limit):
 
 def main(argv):
     limit = int(argv[0])
-    command = subprocess.Popen(["/usr/bin/env", *argv[1:]])
+    command, start = subprocess.Popen(["/usr/bin/env", *argv[1:]]), time.time()
     while True:
         try:
             return command.wait(timeout=min(10, limit / 3))
         except subprocess.TimeoutExpired:
-            look(command.pid, limit)
+            look(command.pid, limit, time.time() - start)
 
 
 if __name__ == "__main__":
