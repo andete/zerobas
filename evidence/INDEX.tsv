@@ -2444,8 +2444,8 @@ evidence/callsystem_swap.out	aa2385286106	evidence/callsystem_swap.py			inferred
 evidence/callsystem_swap.py	aa2385286106				n/a	
 evidence/callsystem_swap_zb.out	aa2385286106	evidence/callsystem_swap.py			inferred	name
 evidence/callsystem_warm.out	aa2385286106	probes/programs/random_basic/calls.py			inferred	name
-evidence/calsltflags_probe.out		evidence/calsltflags_probe.py	--record		stated	file
-evidence/calsltflags_probe.py					n/a	
+evidence/calsltflags_probe.out	7663fee556f1	evidence/calsltflags_probe.py	--record		stated	file
+evidence/calsltflags_probe.py	7663fee556f1				n/a	
 evidence/cartentry2_probe.out	7257ffa71e2c	evidence/cartentry2_probe.py	--record		stated	file
 evidence/cartentry2_probe.py	7257ffa71e2c				n/a	
 evidence/cartentry_probe.out	259c0b18b758	evidence/cartentry_probe.py	--record		stated	file
@@ -3488,8 +3488,8 @@ evidence/initcells_probe.out	00ab16eed071	evidence/initcells_probe.py	--record		
 evidence/initcells_probe.py	00ab16eed071				n/a	
 evidence/initio_cf.out	d5a7316d5008				unknown	
 evidence/initio_run4.out	d5a7316d5008	make initio-acceptance			inferred	cite:docs/TODO-done.md
-evidence/initmoment_probe.out		evidence/initmoment_probe.py	--record		stated	file
-evidence/initmoment_probe.py					n/a	
+evidence/initmoment_probe.out	7663fee556f1	evidence/initmoment_probe.py	--record		stated	file
+evidence/initmoment_probe.py	7663fee556f1				n/a	
 evidence/initslot_probe.py	6365bc1c840e				n/a	
 evidence/initstack_probe.out	835b636000f6	evidence/initstack_probe.py	--record		stated	file
 evidence/initstack_probe.py	835b636000f6				n/a	
@@ -4519,8 +4519,8 @@ evidence/screencsr_measure.out	fed975298dd5	probes/programs/random_basic/screen.
 evidence/screensweep.py	7fe7df630fd0				n/a	
 evidence/screensweep_cases.py	7fe7df630fd0				n/a	
 evidence/screensweep_ref.out	7fe7df630fd0	evidence/screensweep.py	--record		stated	file
-evidence/screentime_probe.out		evidence/screentime_probe.py	--record		stated	file
-evidence/screentime_probe.py					n/a	
+evidence/screentime_probe.out	7663fee556f1	evidence/screentime_probe.py	--record		stated	file
+evidence/screentime_probe.py	7663fee556f1				n/a	
 evidence/scrstmt2_probe.out	22eeb53d6163	evidence/scrstmt2_probe.py			stated	file
 evidence/scrstmt2_probe.py	22eeb53d6163				n/a	
 evidence/sdatebad.out	4191f4d72946				unknown	

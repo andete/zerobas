@@ -15,7 +15,7 @@ The sector goes into the buffer whose address is the word at $F351; the function
 string**. A program reads the bytes with PEEK, and writes them back with [DSKO$](H.DSKO.md).
 
 The sector number is taken as 16 bits without a sign, and the track that comes out of it modulo 128. So some numbers past the end of the
-disk do read a sector: on a 720 KB disk -1 reads sector 1023, 2880 reads 576. All six machines do this ([diskphys_probe.py](https://github.com/andete/zerobas/blob/05fe06ab2284/evidence/diskphys_probe.py)).
+disk do read a sector: on a 720 KB disk -1 reads sector 1023, 2880 reads 576. All six machines do this ([diskphys_probe.py](https://github.com/andete/zerobas/blob/7663fee556f1/evidence/diskphys_probe.py)).
 
 ## Errors
 

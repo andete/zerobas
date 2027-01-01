@@ -40,7 +40,7 @@ Measured on the CF-3300 by watching the printer ports, with and without a printe
 
 [The keys that wait, at each console call](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.out), six original machines alike · [probe](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.py)
 
-Without a printer, and with one again: [diskphys_probe.py](https://github.com/andete/zerobas/blob/05fe06ab2284/evidence/diskphys_probe.py), six original machines alike.
+Without a printer, and with one again: [diskphys_probe.py](https://github.com/andete/zerobas/blob/7663fee556f1/evidence/diskphys_probe.py), six original machines alike.
 
 ## Not yet measured
 
