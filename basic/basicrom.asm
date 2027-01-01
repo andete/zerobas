@@ -17,243 +17,188 @@
 ; Clean-room: the header layout is the published cartridge format; the rest is
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
-ex_lfiles:
-                ld      bc,err_illegal
-                push    bc
-                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
-                ld      (PRTFLG),a          ; the disk ROM prints through OUTDO
-                jp      H_FILE
-; ===========================================================================
-; Sequential file channel. Verbs:
-;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
-;   OPEN "name" FOR OUTPUT AS #n       create/truncate the file for sequential write
-;   OPEN "name" FOR APPEND AS #n       open it for writing at its end
-;   LINE INPUT #n, A$                  read one line (to CR) into a string var
-;   INPUT #n, v[,v...]                 read fields (to ',' or CR) into numeric or
-;                                      string variables
-;   PRINT #n, <items>                  write PRINT-formatted items to the file
-;   CLOSE [#n]                         close the channel
-; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
-; sends to the file PTRFIL names. Every disk channel's
-; bytes live in disk.rom (its FCB, one row per channel).
-;
-; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
-; read+write model from the public MSX-BASIC language reference and the black-box
-; CF-3300 DSKIO trace (file-channel-protocol.md §2/§3); the byte stream reuses
-; fat.asm. No disassembly. See basic/PROVENANCE.md §file channel.
-;
-; Divergences (own design, quarantined; documented in PROVENANCE.md):
-;   * up to FCH_CEIL channels open at once (FCH_CEIL is 15, the reference's
-;     ceiling). Channel numbers are range-checked to MAXF. MAXFILES charges
-;     267 B of FRE(0) a channel, the reference's figure
-;     (evidence/fcbs12_chancost.out).
-;   * a value longer than STRMAX is truncated (the string layer's own limit).
+for_type:                                   ; A = the loop variable's type, from its entry
+                ld      hl,(TEMP)
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      a,(hl)
+                ret
 
-; --- ex_next: NEXT [<variable>[,<variable>]...] ----------------------------------
-; A loop is found by the address of its variable, so an array element matches none, though
-; its subscript is worked out: `NEXT A(99)` is Subscript out of range. A variable that does
-; not exist is made, as any other target. The search goes up from SAVSTK, the newest frame,
-; as long as the frames are FORs: the innermost GOSUB ends it. The loops inside the one found are closed; if none is, all stay.
-; `NEXT B,A` is `NEXT B : NEXT A`; the comma is read only when B's loop has ended.
-ex_next:
-                jr      nz,nx_item
-                call    nx_first            ; no variable: the newest loop
-                jr      nx_have
-nx_comma:
+; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
+ex_open:
+                call    file_name
+                ld      a,(hl)
+                ld      e,4                 ; D stays the device
+                cp      FOR_TOKEN
+                jr      nz,opn_as
+                rst     $10
+                ld      e,1
+                cp      INPUT_TOKEN
+                jr      z,opn_mode
+                inc     e
+                cp      OUT_TOKEN
+                jr      z,opn_out
+                ld      e,8
+                ld      bc,opn_app
+opn_char:
+                ld      a,(bc)
+                or      a
+                jr      z,opn_as
+                cp      (hl)
+                jr      nz,opn_wrong
+                inc     bc
+                rst     $10                 ; blanks may stand inside every word here, as on the VG-8020
+                jr      opn_char
+opn_out:                                    ; OUTPUT is OUT and PUT
+                rst     $10
+                cp      PUT_TOKEN
+                jr      nz,opn_wrong
+opn_mode:
+                inc     hl
+opn_as:
+                push    de                  ; [D = the device, E = the mode]
                 dec     hl
                 rst     $10
-                ld      de,0                ; `NEXT B,`: matches none
-                jr      z,nx_find
-nx_item:
-                call    ptr_named           ; DE = the variable's value
-nx_find:                                    ; DE = the variable's value, HL = the cursor
-                call    nx_first
-nx_scan:
-                push    hl
-                call    pu_deref_body       ; the address of its variable's value
-                rst     $20
-                pop     hl
-                jr      z,nx_found
-                ld      bc,FOR_FRAME
-                add     hl,bc
-                call    nx_more
-                jr      nx_scan
+                call    upcase
+                cp      'A'
+                jr      nz,opn_wrong
+                rst     $10
+                call    upcase
+                cp      'S'
+opn_wrong:
+                jp      nz,err_syntax
+                rst     $10
+                call    file_num
+                jp      z,err_badfnum_raise ; file 0 is BASIC's own
+                pop     bc                  ; C = the mode
+                push    de
+                push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
+                call    H_NOFO
+                ei
+                call    stmt_must_end
+                pop     de                  ; D = the device, E = the mode
+                pop     bc                  ; C = the file number
+                ld      a,c
+                call    file_open
+                jp      exp_done
 
-; nx_first: the cursor HL waits in TEMP, as on the references; HL = the newest frame, checked as nx_more does. Keeps BC, DE.
-; nx_more: back if a FOR frame is at HL, else NEXT without FOR. Keeps BC, DE, HL.
-nx_first:
-                ld      (TEMP),hl
-                ld      hl,(SAVSTK)
-nx_more:
+; et_put: the packed text at HL, written out at DE. A byte below a space is a word of et_words, a keyword's token the keyword.
+et_put:
                 ld      a,(hl)
-                cp      FOR_TOKEN
-                ret     z
-                ld      a,1
-                jp      raise_error
-
-; HL = the frame. Its fields are read in their order.
-nx_found:
-                ld      (SAVSTK),hl
-nx_have:
-                ld      (hl),0              ; while the variable is counted on, the frame is no loop: after an Overflow the originals find
-                inc     hl                  ; neither it nor what is under it, though it keeps its space
-                ld      e,(hl)
                 inc     hl
-                ld      d,(hl)              ; DE = the variable's value
-                inc     hl
-                ld      b,(hl)              ; B = what ends the loop
-                inc     hl
-                ld      a,(hl)              ; A = the type
-                inc     hl
-                push    bc                  ; [what ends it]
-                cp      2
-                jr      nz,nx_real
-                ld      bc,FOR_INT
-                add     hl,bc
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the step
-                inc     hl
-                push    hl                  ; [the limit]
-                ex      de,hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                ex      de,hl
                 or      a
-                adc     hl,bc
-                jp      pe,err_overflow     ; past the integers: nothing is stored
-                ex      de,hl
-                ld      (hl),d
-                dec     hl
-                ld      (hl),e
+                ret     z
+                jp      m,et_kw
+                cp      ' '
+                jr      c,et_word
+                ld      (de),a
+                inc     de
+                jr      et_put
+et_kw:
+                call    kw_text
+                jr      et_put
+et_word:
+                push    hl
+                ld      hl,et_words
+                call    et_find
+                call    et_put
                 pop     hl
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the limit
-                inc     hl
-                push    hl                  ; [the line]
-                ex      de,hl
-                ld      d,b
-                ld      e,c
-                call    cmp16_bits
-                jr      nx_test
-nx_real:
-                push    af
-                push    de
-                call    ld_arg              ; ARG := the step
-                pop     de
-                pop     af
-                push    hl                  ; [the limit]
-                push    af
-                push    de
-                ex      de,hl
-                ld      bc,DAC
-                call    opd_dbl             ; DAC := the variable
-                call    fp_add
-                pop     de
-                pop     af
-                push    af
-                push    de
-                cp      8
-                jr      z,nx_put
-                ld      hl,DAC              ; a single: the digits past the sixth are cut off, not rounded, as on the originals
-                call    dbl_tail
-nx_put:
-                pop     de
-                pop     bc
-                ld      c,b                 ; 4 or 8, its size too
-                ld      b,0
-                ld      hl,DAC
-                ldir
-                pop     hl
-                call    ld_arg              ; ARG := the limit
-                push    hl                  ; [the line]
-                call    fp_cmp
-nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, > the limit
-                pop     hl
-                pop     bc
-                cp      b
-                jr      z,nx_end
-                ex      de,hl
-                ld      hl,(SAVSTK)
-                ld      (hl),FOR_TOKEN
-                ex      de,hl
-                ld      e,(hl)              ; on with the body
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      (CURLIN),de
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                jp      go_stmt
-nx_end:
-                ld      de,4                ; the loop is over: its frame goes
-                add     hl,de
-                ld      (SAVSTK),hl
-                ld      hl,(TEMP)
-                call    skip_comma
-                jp      z,nx_comma
-                jp      go_stmt
+                jr      et_put
 
-; --- ex_return: RETURN [<line>] -----------------------------------------------
-; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the
-; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
-; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
-ex_return:
-                call    H_RETU
-                ld      (TEMP),hl           ; RETURN's own text, as on the references
-                ld      hl,(SAVSTK)
-                ld      de,FOR_FRAME
-ret_walk:
-                ld      a,(hl)
-                cp      FOR_TOKEN
-                jr      nz,ret_found
-                add     hl,de
-                jr      ret_walk
-ret_found:
-                ld      (SAVSTK),hl
-                sub     GOSUB_TOKEN
-                ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
-                jp      nz,raise_error
-                ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
-                inc     sp
-                pop     hl                  ; the trap's entry, or 0
+; --- ex_restore: RESTORE [<line>] --------------------------------------------
+; Set the DATA position to the program start, or to a given line. The optional
+; line arrives as the $0E line-number reference (branch_lineno tokenises it).
+ex_restore:
+                jr      z,ers_bare
+                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
+                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
+                call    z,lref_bc           ; BC = the line
+                push    hl                  ; keep the exec cursor
+                call    goto_find
+                jr      restore_done
+ers_bare:
+                push    hl
+                ld      hl,(TXTTAB)          ; HL = the program start
+restore_done:
+                dec     hl                  ; the zero in front of the line: READ searches from there
+                ld      (DATPTR),hl
+                pop     hl
+                ret
+
+; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
+; the one under it). D = the device, HL = the text, which H.BINS gets as well.
+sav_tokens:
+                ld      e,$80
+                call    file_open0
+                push    hl
+                ld      bc,stk_back
+                push    bc
+                call    H_BINS
+                pop     bc                  ; unclaimed: the continuation is still stacked
+stk_back:
+                ei
+                pop     hl
+                ret
+; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
+
+; --- sink_col: A = the 0-based column of the sink PRINT is writing to; CF set: B = the column from which a comma starts a new line, CF clear: a file ---
+; Shared by the comma zones and TAB. Clobbers A, B and F only.
+; A file's column is the byte at +8 of its block. No original writes it for a disk's file or CRT:, LPT:, GRP:, so it holds what was in memory there;
+; ours is 0. A cartridge's device keeps its own there.
+sink_col:
+                call    isflio              ; its hook first, as on the references
+                ld      a,(PRTFLG)
+                or      a
+                ld      a,(LPTPOS)          ; already 0-based
+                ld      b,238
+                scf
+                ret     nz
+                push    hl
+                ld      hl,(PTRFIL)
                 ld      a,h
                 or      l
-                call    nz,trap_return_check
-                pop     de                  ; DE = the line
-                pop     hl                  ; where to go on
-                ld      (SAVSTK),sp
-                push    hl
-                ld      hl,(TEMP)
-                dec     hl
-                rst     $10                 ; Z iff the statement ends here
-                jp      nz,ex_goto
-                ld      (CURLIN),de
-                ; The end of the GOSUB is looked for now, not when it ran: `GOSUB 100 ZZ` runs, the ZZ never does, and behind a
-                ; typed GOSUB there may be another typed line by now. Evidence: probes/programs/random_direct.py.
+                jr      z,pcz_scr
+                call    blk_dev
+                cp      16 + 4
+                ld      a,0
+                jr      c,pcz_ret
+                ld      a,8
+                add     a,l
+                ld      l,a
+                jr      nc,pcz_nc
+                inc     h
+pcz_nc:
+                ld      a,(hl)
+pcz_ret:
                 pop     hl
-                call    skip_stmt_tail
-                jp      go_stmt
+                or      a
+                ret
+pcz_scr:
+                pop     hl
+                ld      a,(CLMLST)
+                ld      b,a
+                scf
+                ld      a,(TTYPOS)          ; BASIC's own column: CLS leaves it alone
+                ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    46
+CIRCLE_PART     defl    7
+                include "basic/circle.asm"
+MCL_PART        defl    27
                 include "basic/mcl.asm"
-MCL_PART        defl    30
-                include "basic/mcl.asm"
-MCL_PART        defl    44
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    3
+                include "basic/circle.asm"
     ELSE
-MCL_PART        defl    21
-                include "basic/mcl.asm"
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
 MCL_PART        defl    17
                 include "basic/mcl.asm"
-MCL_PART        defl    37
+MCL_PART        defl    47
                 include "basic/mcl.asm"
-MCL_PART        defl    24
+MCL_PART        defl    26
                 include "basic/mcl.asm"
+CIRCLE_PART     defl    9
+                include "basic/circle.asm"
     ENDIF

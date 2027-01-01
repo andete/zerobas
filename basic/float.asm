@@ -9,59 +9,67 @@
                 include "basic/numtext.asm"
 ; $325C, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC (a single) times
 ; BC:DE (a single), a double. The body is basic/pubent-math.inc's.
-; dac_below: CF := |DAC| < .nn, A = nn packed
-dac_below:
-                ld      hl,(DAC)            ; L = the lead byte, H = two digits
-                ld      b,a
-                ld      a,l
-                and     $7F
-                cp      64
-                ret     nz                  ; another scale tells
-                ld      a,h
-                cp      b
+; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
+exc_tape:
+                ld      a,b
+                cp      8
+                jp      z,cas_get           ; the next byte
+                cp      6
+                jp      z,cas_wbyte_c
+                cp      14
+                jp      z,ext_eof2
+                cp      2
+                jp      z,ext_close
+                jp      err_illegal         ; LOC, LOF, FPOS
+
+; --- nr_char: HL to the next character that is not a blank; A = it, a capital. nr_blank: Z = A is a blank.
+nr_skip:
+                inc     hl
+nr_char:
+                ld      a,(hl)
+                call    nr_blank
+                jr      z,nr_skip
+                jp      upcase
+
+; --- zb_frestr: FRESTR ($67D0), for code outside BASIC: VALTYP must be 3, or Type mismatch; DAC+2 = a string's descriptor,
+; which goes if it is the newest temporary. Out: HL = the descriptor. Clobbers A, DE.
+zb_frestr:
+                rst     $28
+                jp      nz,err_type
+                ld      hl,(DAC+2)
+; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Keeps HL; clobbers A, DE.
+; H.FRET finds the string in DE, as on the references (evidence/hooksweep.py).
+str_drop:
+                ex      de,hl
+                call    H_FRET
+                ld      hl,(TEMPPT)
+                dec     hl
+                dec     hl
+                dec     hl
+                rst     $20
+                ex      de,hl
+                ret     nz
+                ld      (TEMPPT),hl
                 ret
 
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    43
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    46
-                include "basic/mcl.asm"
-    ENDIF
 ; IMOD, the math pack's published entry: HL := the remainder of DE divided by HL, two integers, FACTYP 2, with DE's sign; DE = twice the
 ; remainder, without a sign. HL = 0 is Division by zero. Page 0 alone, as IDIV. Evidence: evidence/idiv_probe.py --mod.
                 ds      $323A - $, $00
                 call    signed_mod
+int_hl:                                     ; the integer DE in HL and in DAC; a product past the integers is in DAC already
                 ex      de,hl
-                ret
-
-; --- is_lref: Z iff A is a line reference token, $0E (a number) or $0D (a
-; pointer); A preserved.
-is_lref:
-                cp      LINENO_TOKEN
-                ret     z
-                cp      LINEADDR_TOKEN
-                ret
-
-pch_filo:
-                push    hl
-                push    de
-                push    bc
-                push    af                  ; the byte, in the high half
-                call    H_FILO
-                pop     af                  ; unclaimed (no disk ROM, so no disk file is open):
-                pop     bc                  ; the four words are still stacked
-                pop     de
-                pop     hl
-                ret
+                rst     $28
+                ret     p
+                jp      makint
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    10
+MCL_PART        defl    4
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    19
+MCL_PART        defl    38
+                include "basic/mcl.asm"
+MCL_PART        defl    13
                 include "basic/mcl.asm"
     ENDIF
                 ds      $325C - $, $00
@@ -105,16 +113,30 @@ nf_sign:                                        ; A = '-', '+' if the format wan
 ; $3297 must hold `pop hl / ret` (Punch & Judy and Harry Fox call it, docs/
 ; game-internal-addresses.md): a fixed address (tools/pin_plan.py), placed after an
 ; unconditional `ret`; the `ds` pads up to it.
-; BC, DE := the last point + (BC,DE), for STEP, DRAW and CIRCLE. Clobbers HL, F.
-gr_from_last:
-                ld      hl,(GRPACX)
-                add     hl,bc
-                ld      b,h
-                ld      c,l
-                ld      hl,(GRPACY)
-                add     hl,de
-                ex      de,hl
-                ret
+; --- run_prog: execute the stored program (RUN) ------------------------------
+; RUN closes the files, clears the variables and the control stacks, then runs lines from the one in HL on.
+;
+; Where a run is, is two cells, as in MS-BASIC (evidence/runcells_probe.out): CURLIN, the number of the line,
+; $FFFF for a typed one, and the place in the text. A place is always a separator: the `:` before a
+; statement, or the end byte of the line before, behind which the next line's link and number follow.
+; The loop goes from line to line by the text alone, not by the links, as MS-BASIC does.
+;
+; There is one place where a program goes on: go_line for GOTO, GOSUB, a trap and an error handler, go_stmt
+; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at: the stack is taken
+; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (END, a Break,
+; an error) goes to the prompt the same way (repl, basic/repl.asm).
+run_prog:
+                call    ms_runc             ; HL = the end byte before the first line; (RUN <lineno> does not call H.RUNC)
+                inc     hl
+; go_line: HL = the line to go on with (its link field).
+go_line:
+                dec     hl                  ; the end byte before it
+; go_stmt: HL = the place to go on at, a `:` or a line's end byte; CURLIN = the line it is in. A statement that moved
+; SAVSTK ends here too (FOR, the end of a NEXT loop).
+go_stmt:
+                ld      sp,(SAVSTK)
+; STOP, CTRL-STOP and the traps are looked at by exec_stmt, on every separator.
+                jp      exec_stmt
 
                 ds      $3297 - $, $00
 basicint_3297:

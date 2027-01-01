@@ -96,8 +96,8 @@ disk runtime.asm unused dskio_ext
 main basic/biosfnk.asm unused BIOS_DOWNC
 main basic/biosfnk.asm unused BIOS_UPC
 main basic/biosfnk.asm unused nsx_px
-main basic/catalias.asm unused repl_file
 main basic/cload.asm unused frestr_ent
+main basic/drawentry.asm unused repl_file
 main basic/expr.asm unused basicint_4d86
 main basic/expr.asm unused basicint_4ef8
 main basic/expr.asm unused frmevl_ent
