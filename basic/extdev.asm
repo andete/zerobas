@@ -23,287 +23,446 @@
 ; (evidence/devcart_probe.py). See basic/PROVENANCE.md.
 
 
-fn_eof:                                     ; EOF(n): -1 at end of the input file n
-                ; The disk ROM says whether the file's next byte is the end (fat_io_eof, H.EOF), asked with its
-                ; block: PTRFIL stays what it is, as on the references (a PRINT#1,EOF(2) goes on in file 1).
-                call    fn_chan             ; 5 / 59 / 52
-                call    fch_mode_class      ; device/cassette channels have no length
-                ; An open device channel is a function-domain error, not a syntax one:
-                ; `OPEN"CRT:"FOR OUTPUT AS#1:A=EOF(1)` is ERR 5. A tape opened FOR
-                ; INPUT answers EOF on the CF-3300 (0, 0, then -1 after the last line).
-                ; Evidence: evidence/eofcas_run.out.
-                ld      c,4
-                call    ext_fn              ; a cartridge's file answers itself, and so do the screens, the printer and the tape
-                ; A disk channel answers EOF only when it is open FOR INPUT:
-                ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
-                ; A = the mode, INPUT = 1. INPUT$'s own 61
-                ; raise is the tail.
-                ; Evidence: evidence/eofmode_run.out.
-                dec     a
-                jp      nz,gp_bfm
-                call    fat_io_eof          ; H.EOF: DAC+2 = -1 at the end (a Ctrl-Z next
-                                            ; counts), else 0. Only mode 1 gets here
-                ld      a,(FAC+3)
-                add     a,a                 ; CF = at the end
-                sbc     a,a
-                inc     a                   ; Z iff at the end
-                ld      de,0
-                ret     nz                  ; bytes remain -> not EOF -> 0
-                dec     de                  ; all delivered -> EOF -> -1 ($FFFF)
+; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
+exc_tape:
+                ld      a,b
+                cp      8
+                jp      z,cas_get           ; the next byte
+                cp      6
+                jp      z,cas_wbyte_c
+                cp      14
+                jp      z,ext_eof2
+                cp      2
+                jp      z,ext_close
+                jp      err_illegal         ; LOC, LOF, FPOS
+
+; blk_ext -- HL = a block: CF = 1 when ext_call has to do with its file: a cartridge's, or one on GRP:, CRT:, LPT: or CAS:. All
+; registers are kept.
+blk_ext:
+                push    bc
+                ld      b,a
+                call    blk_dev
+                jr      c,bex_yes
+                cp      16 + 4              ; page 0 of slot 0-1: the first behind the drives'
+                ccf
+bex_yes:
+                ld      a,b
+                pop     bc
                 ret
 
-; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
-; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
-fn_fpos:
-                add     a,a
-                call    H_SAVD
-                call    get_byte2
-                ld      a,d
-                or      e
-                call    nz,fch_check        ; 5 / 52
-                ld      a,e
-                call    ms_blk              ; HL = the block, Z = closed
-                jr      z,fps_hook
-                ld      c,2                 ; ext_fn asks 18 - C
-                call    ext_fn
-fps_hook:
-                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
-                call    set_factyp2
-                call    H_FPOS
-                ld      a,51                ; Internal error
+et_words:       db      0
+                db      " ",EW_ER,"ror",0                       ; ' error'
+                db      "Ou",EW_T,"of ",0                       ; 'Out of '
+                db      " withou",EW_T,0                        ; ' without '
+                db      "v",EW_ER,"flow",0                      ; 'verflow'
+                db      "i",EW_LE," ",0                         ; 'ile '
+                db      "tr",EW_IN,"g ",0                       ; 'tring '
+                db      "Undef",EW_IN,"ed ",0                   ; 'Undefined '
+                db      " function",0                           ; ' function'
+                db      "Bad f",EW_ILE,"n",0                    ; 'Bad file n'
+                db      "F",EW_ILE,"no",EW_T,0                  ; 'File not '
+                db      "irect",0                               ; 'irect'
+                db      "umb",EW_ER,0                           ; 'umber'
+                db      "er",0                                  ; 'er'
+                db      "t ",0                                  ; 't '
+                db      "in",0                                  ; 'in'
+                db      "al",0                                  ; 'al'
+                db      "le",0                                  ; 'le'
+                db      "Il",EW_LE,"g",EW_AL,0                  ; 'Illegal'
+
+; --- ex_next: NEXT [<variable>[,<variable>]...] ----------------------------------
+; A loop is found by the address of its variable, so an array element matches none, though
+; its subscript is worked out: `NEXT A(99)` is Subscript out of range. A variable that does
+; not exist is made, as any other target. The search goes up from SAVSTK, the newest frame,
+; as long as the frames are FORs: the innermost GOSUB ends it. The loops inside the one found are closed; if none is, all stay.
+; `NEXT B,A` is `NEXT B : NEXT A`; the comma is read only when B's loop has ended.
+ex_next:
+                jr      nz,nx_item
+                call    nx_first            ; no variable: the newest loop
+                jr      nx_have
+nx_comma:
+                dec     hl
+                rst     $10
+                ld      de,0                ; `NEXT B,`: matches none
+                jr      z,nx_find
+nx_item:
+                call    ptr_named           ; DE = the variable's value
+nx_find:                                    ; DE = the variable's value, HL = the cursor
+                call    nx_first
+nx_scan:
+                push    hl
+                call    pu_deref_body       ; the address of its variable's value
+                rst     $20
+                pop     hl
+                jr      z,nx_found
+                ld      bc,FOR_FRAME
+                add     hl,bc
+                call    nx_more
+                jr      nx_scan
+
+; nx_first: the cursor HL waits in TEMP, as on the references; HL = the newest frame, checked as nx_more does. Keeps BC, DE.
+; nx_more: back if a FOR frame is at HL, else NEXT without FOR. Keeps BC, DE, HL.
+nx_first:
+                ld      (TEMP),hl
+                ld      hl,(SAVSTK)
+nx_more:
+                ld      a,(hl)
+                cp      FOR_TOKEN
+                ret     z
+                ld      a,1
                 jp      raise_error
 
-; --- ev_f_point: POINT(x,y) function -> the pixel's colour ------------------
-; Reached from expr.asm's function dispatch (HL on the word). No SCREEN-mode precheck
-; (works in any mode). Off-screen -> -1. POINT is read-only: it resolves STEP
-; against the last point but does not move it. Returns DE = value with FACTYP int.
-ev_f_point:
-                inc     hl                  ; past the POINT token
-                push    af                  ; five words as the references hold: FRE(0) in a coordinate counts the stack
+; HL = the frame. Its fields are read in their order.
+nx_found:
+                ld      (SAVSTK),hl
+nx_have:
+                ld      (hl),0              ; while the variable is counted on, the frame is no loop: after an Overflow the originals find
+                inc     hl                  ; neither it nor what is under it, though it keeps its space
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)              ; DE = the variable's value
+                inc     hl
+                ld      b,(hl)              ; B = what ends the loop
+                inc     hl
+                ld      a,(hl)              ; A = the type
+                inc     hl
+                push    bc                  ; [what ends it]
+                cp      2
+                jr      nz,nx_real
+                ld      bc,FOR_INT
+                add     hl,bc
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the step
+                inc     hl
+                push    hl                  ; [the limit]
+                ex      de,hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                ex      de,hl
+                or      a
+                adc     hl,bc
+                jp      pe,err_overflow     ; past the integers: nothing is stored
+                ex      de,hl
+                ld      (hl),d
+                dec     hl
+                ld      (hl),e
+                pop     hl
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the limit
+                inc     hl
+                push    hl                  ; [the line]
+                ex      de,hl
+                ld      d,b
+                ld      e,c
+                call    cmp16_bits
+                jr      nx_test
+nx_real:
                 push    af
+                push    de
+                call    ld_arg              ; ARG := the step
+                pop     de
+                pop     af
+                push    hl                  ; [the limit]
                 push    af
+                push    de
+                ex      de,hl
+                ld      bc,DAC
+                call    opd_dbl             ; DAC := the variable
+                call    fp_add
+                pop     de
+                pop     af
                 push    af
-                push    af
-                call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
-                pop     af
-                pop     af
-                pop     af
-                pop     af
-                pop     af
-                push    hl                  ; save the advanced cursor across the call
-                call    $010E               ; SCALXY: C-flag set iff it is on the screen. The BIOS's pixel calls
-                jr      nc,pt_offscreen     ; leave GXPOS / GYPOS and GRPAC alone, as both references do
-                call    $0111               ; MAPXYC
-                call    $011D               ; READC
-                ld      e,a
-                ld      d,0
-                jr      pt_return
-pt_offscreen:
-                ld      de,$FFFF            ; off-screen POINT -> -1 (signed int16)
-pt_return:
-                ld      a,2
-                ld      (FACTYP),a          ; result is an int16
-                pop     hl                  ; HL = advanced cursor
-                ret
-
-; et_put: the packed text at HL, written out at DE. A byte below a space is a word of et_words, a keyword's token the keyword.
-et_put:
+                push    de
+                cp      8
+                jr      z,nx_put
+                ld      hl,DAC              ; a single: the digits past the sixth are cut off, not rounded, as on the originals
+                call    dbl_tail
+nx_put:
+                pop     de
+                pop     bc
+                ld      c,b                 ; 4 or 8, its size too
+                ld      b,0
+                ld      hl,DAC
+                ldir
+                pop     hl
+                call    ld_arg              ; ARG := the limit
+                push    hl                  ; [the line]
+                call    fp_cmp
+nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, > the limit
+                pop     hl
+                pop     bc
+                cp      b
+                jr      z,nx_end
+                ex      de,hl
+                ld      hl,(SAVSTK)
+                ld      (hl),FOR_TOKEN
+                ex      de,hl
+                ld      e,(hl)              ; on with the body
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      (CURLIN),de
                 ld      a,(hl)
                 inc     hl
-                or      a
-                ret     z
-                jp      m,et_kw
-                cp      ' '
-                jr      c,et_word
-                ld      (de),a
-                inc     de
-                jr      et_put
-et_kw:
-                call    kw_text
-                jr      et_put
-et_word:
-                push    hl
-                ld      hl,et_words
-                call    et_find
-                call    et_put
-                pop     hl
-                jr      et_put
+                ld      h,(hl)
+                ld      l,a
+                jp      go_stmt
+nx_end:
+                ld      de,4                ; the loop is over: its frame goes
+                add     hl,de
+                ld      (SAVSTK),hl
+                ld      hl,(TEMP)
+                call    skip_comma
+                jp      z,nx_comma
+                jp      go_stmt
 
-err_texts:      db      0
-                db      NEXT_TOKEN,EW_WITHOUT,FOR_TOKEN,0       ; 1 NEXT without FOR
-                db      "Syntax",EW_ERROR,0                     ; 2 Syntax error
-                db      RETURN_TOKEN,EW_WITHOUT,GOSUB_TOKEN,0   ; 3 RETURN without GOSUB
-                db      EW_OUTOF,DATA_TOKEN,0                   ; 4 Out of DATA
-                db      EW_ILLEGAL,EW_FUNCTION," c",EW_AL,"l",0 ; 5 Illegal function call
-                db      "O",EW_VERFLOW,0                        ; 6 Overflow
-                db      EW_OUTOF,"memory",0                     ; 7 Out of memory
-                db      EW_UNDEFINED,"l",EW_IN,"e n",EW_UMBER,0 ; 8 Undefined line number
-                db      "Subscrip",EW_T,"ou",EW_T,"of range",0  ; 9 Subscript out of range
-                db      "Redimensioned array",0                 ; 10 Redimensioned array
-                db      "Division by z",EW_ER,"o",0             ; 11 Division by zero
-                db      EW_ILLEGAL," d",EW_IRECT,0    ; 12 Illegal direct
-                db      "Type mismatch",0                       ; 13 Type mismatch
-                db      EW_OUTOF,"s",EW_TRING,"space",0         ; 14 Out of string space
-                db      "S",EW_TRING,"too long",0               ; 15 String too long
-                db      "S",EW_TRING,"formula too comp",EW_LE,"x",0 ; 16 String formula too complex
-                db      "Can'",EW_T,CONT_TOKEN,"INUE",0         ; 17 Can't CONTINUE
-                db      EW_UNDEFINED,"us",EW_ER,EW_FUNCTION,0   ; 18 Undefined user function
-                db      "Device I/O",EW_ERROR,0                 ; 19 Device I/O error
-                db      "V",EW_ER,"ify",EW_ERROR,0              ; 20 Verify error
-                db      "No ",RESUME_TOKEN,0                    ; 21 No RESUME
-                db      RESUME_TOKEN,EW_WITHOUT,EW_ER,"ror",0   ; 22 RESUME without error
-                db      "Unpr",EW_IN,"tab",EW_LE,EW_ERROR,0     ; 23 Unprintable error
-                db      "Miss",EW_IN,"g op",EW_ER,"and",0       ; 24 Missing operand
-                db      "L",EW_IN,"e buff",EW_ER," o",EW_VERFLOW,0 ; 25 Line buffer overflow
-                db      FIELD_TOKEN," o",EW_VERFLOW,0           ; 50 FIELD overflow
-                db      "Int",EW_ER,"n",EW_AL,EW_ERROR,0        ; 51 Internal error
-                db      EW_BADFILE,EW_UMBER,0                   ; 52 Bad file number
-                db      EW_FILENOT,"found",0                    ; 53 File not found
-                db      "F",EW_ILE,EW_AL,"ready open",0         ; 54 File already open
-                db      "Inpu",EW_T,"pas",EW_T,"end",0          ; 55 Input past end
-                db      EW_BADFILE,"ame",0                      ; 56 Bad file name
-                db      "D",EW_IRECT," statemen",EW_T,EW_IN," fi",EW_LE,0 ; 57 Direct statement in file
-                db      "Sequenti",EW_AL," I/O only",0          ; 58 Sequential I/O only
-                db      EW_FILENOT,OPEN_TOKEN,0                 ; 59 File not OPEN
-
-; --- sink_col: A = the 0-based column of the sink PRINT is writing to; CF set: B = the column from which a comma starts a new line, CF clear: a file ---
-; Shared by the comma zones and TAB. Clobbers A, B and F only.
-; A file's column is the byte at +8 of its block. No original writes it for a disk's file or CRT:, LPT:, GRP:, so it holds what was in memory there;
-; ours is 0. A cartridge's device keeps its own there.
-sink_col:
-                call    isflio              ; its hook first, as on the references
-                ld      a,(PRTFLG)
-                or      a
-                ld      a,(LPTPOS)          ; already 0-based
-                ld      b,238
-                scf
-                ret     nz
+ex_print_using:
+                inc     hl                      ; past USING
+                call    req_operand
+                call    str_eval
+                rst     $08
+                db      ';'
                 push    hl
-                ld      hl,(PTRFIL)
-                ld      a,h
-                or      l
-                jr      z,pcz_scr
-                call    blk_dev
-                cp      16 + 4
-                ld      a,0
-                jr      c,pcz_ret
-                ld      a,8
+                ld      hl,(STRPTR)
+                ex      (sp),hl                 ; [the format]
+                xor     a
+                push    af                      ; [the format][state]
+pu_again:
+                push    hl                      ; [the format][state][cursor]
+                ld      b,0
+pu_resume:                                      ; B = what is left of the format, 0 for all of it
+                ld      hl,4
+                add     hl,sp
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ld      a,b
+                or      a
+                ld      a,(hl)                  ; its length
+                jr      nz,pu_from
+                ld      b,a
+pu_from:
+                sub     b
+                call    pu_deref_body
                 add     a,l
                 ld      l,a
-                jr      nc,pcz_nc
+                jr      nc,pu_scan
                 inc     h
-pcz_nc:
-                ld      a,(hl)
-pcz_ret:
-                pop     hl
+pu_scan:
+                ld      a,b
                 or      a
-                ret
-pcz_scr:
-                pop     hl
-                ld      a,(CLMLST)
-                ld      b,a
-                scf
-                ld      a,(TTYPOS)          ; BASIC's own column: CLS leaves it alone
-                ret
-
-; =============================================================================
-; + - * / ^ and the comparisons
-; =============================================================================
-; --- op_int: HL = the left operand, DE = the right one, both integers; FACTYP 2. C = the operator's id (3..7 + - * / ^,
-; or $10 | the relation bits asked for). Out: the result in DE under FACTYP 2, or in DAC under 4 or 8.
-; Clobbers A, B, C, DE, HL.
-; Evidence: evidence/loopprof_host.out, evidence/loopprof_host.py@75c35e018.
-op_int:
-                ld      a,c
-                sub     PLUS_TOKEN-GT_TOKEN
-                jr      nz,opi_sub
-                adc     hl,de               ; CF = 0
-                jp      pe,opi_undo
-opi_ok:
-                ex      de,hl
-                ret
-opi_undo:                                   ; past the integers: HL = the left operand again
-                or      a
-                sbc     hl,de
-                jp      opi_dbl
-opi_sub:
-                dec     a
-                jr      nz,opi_mul
-                sbc     hl,de               ; CF = 0
-                jp      po,opi_ok
-                ; -32768 on the right: the reference's result wraps (`0-cint(-32768)` is -32768,
-                ; `32767-cint(-32768)` is -1), and is a double. With `+` it does not wrap.
-                ; Evidence: docs/fixpoint8000-msx1-sweep.md §5.4.
-                ld      a,d
-                xor     $80
-                or      e
-                ex      de,hl
-                jp      z,fac_to_dbl
-                ex      de,hl
-                add     hl,de               ; the left operand again
-                jp      opi_dbl
-opi_mul:
-                dec     a
-                jp      z,opi_times         ; (page 0, for IMULT)
-                bit     4,c
-                jp      z,opi_dbl           ; `/` and `^` work on doubles
-                jp      cmp16_bits
-
-rp_break:
-                ; CTRL-STOP. In: HL = where CONT goes on, 0 for nowhere (CKCNTC). The press is used up: INTFLG 0, and the keyboard buffer empty,
-                ; the press's own ^C and what was typed before it. With a STOP trap the program goes on: the trap's event is noted, for
-                ; the next look at the traps, HL is kept and Z is reset. Otherwise the break, which does not return.
-                ; A press under STOP STOP, or in the trap's handler, cannot fire then; the next STOP ON, or RETURN, counts it in TRAPPEND.
-                ; Evidence: evidence/intflg_left_run.out, evidence/breakbuf_probe.out, evidence/ctrlstop_probe.py, evidence/brkcont_probe.out.
+                jp      z,pu_end
                 push    hl
-                xor     a
-                ld      (INTFLG),a
-                call    KILBUF
-                call    stop_trap
-                jr      z,rp_real_break
-                call    trap_event          ; the event waits, and counts for the run loop
+                push    bc
+; A number's field? D = num_fmt's format, E and C = its columns and places, B = what is left.
+                ld      de,$8000
+                ld      c,e
+                ld      a,(hl)
+                cp      '+'
+                jr      nz,pu_first
+                ld      de,$8801
+                call    pu_next
+pu_first:
+                cp      '#'
+                jr      z,pu_digits
+                cp      '.'
+                jr      nz,pu_twice
+                call    pu_next                 ; .#
+                cp      '#'
+                jr      nz,pu_nonumber
+                inc     c
+                jr      pu_places
+pu_twice:                                       ; ** $$ **$
+                cp      '*'
+                jr      z,pu_star
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_nonumber
+                inc     e
+                jr      pu_dollar
+pu_star:
+                call    pu_next
+                cp      '*'
+                jr      nz,pu_nonumber
+                set     5,d
+                inc     e
+                inc     e
+                call    pu_next
+                cp      PU_CURRENCY
+                jr      nz,pu_columns
+pu_dollar:
+                set     4,d
+                jr      pu_digits
+pu_comma:
+                set     6,d
+pu_digits:
+                inc     e
+                call    pu_next
+pu_columns:
+                cp      '#'
+                jr      z,pu_digits
+                cp      ','
+                jr      z,pu_comma
+                cp      '.'
+                jr      nz,pu_carets
+pu_places:
+                inc     c
+                call    pu_next
+                cp      '#'
+                jr      z,pu_places
+pu_carets:                                      ; ^^^^
+                push    hl
+                push    bc
+                ld      c,4
+pu_caretlp:
+                cp      '^'
+                jr      nz,pu_nocarets
+                call    pu_next
+                dec     c
+                jr      nz,pu_caretlp
+                ex      (sp),hl
+                ld      c,l                     ; the places again
                 pop     hl
-                inc     a                   ; 1 or 5: NZ
+                pop     af
+                inc     d
+                jr      pu_sign
+pu_nocarets:
+                pop     bc
+                pop     hl
+pu_sign:                                        ; a sign behind, if there is none in front
+                bit     3,d
+                jr      nz,pu_width
+                call    pu_char
+                cp      '-'
+                jr      z,pu_behind
+                cp      '+'
+                jr      nz,pu_width
+                set     3,d
+pu_behind:
+                set     2,d
+                dec     b
+                jr      pu_width
+pu_nonumber:
+                pop     bc
+                pop     hl
+                push    hl
+                push    bc
+                ld      a,(hl)
+                ld      de,1                    ; D = 0: a string, E = its columns
+                cp      '!'
+                jr      z,pu_string
+                dec     e                       ; 0: as long as it is
+                cp      PU_WHOLE
+                jr      z,pu_string
+                cp      PU_FIELD
+                jr      nz,pu_literal
+pu_blanks:
+                inc     e
+                call    pu_next
+                cp      ' '
+                jr      z,pu_blanks
+                inc     e
+                cp      PU_FIELD
+                jr      z,pu_string
+pu_literal:
+                pop     bc
+                pop     hl
+                ld      a,(hl)
+                rst     $18
+                inc     hl
+                dec     b
+    IF MODEL_MSX = MODEL_MSXTR
+                jp      pu_half                 ; in the kanji mode with its second half
+    ELSE
+                jp      pu_scan
+    ENDIF
+pu_string:
+                dec     b
+pu_width:
+                jp      pu_field
+
+; --- num_base: the digits behind `&H`, `&O` or `&B`, HL on the `&`. out: as val_read, always an integer.
+num_base:
+                inc     hl
+                call    nr_char             ; blanks may stand before the letter
+                inc     hl
+                ld      bc,$0410            ; B = the bits of a digit, C = the base
+                cp      'H'
+                jr      z,nb_go
+                ld      bc,$0308
+                cp      'O'
+                jr      z,nb_go
+                ld      bc,$0102
+                cp      'B'
+                jr      z,nb_go
+                ld      a,2
+                scf
                 ret
-rp_real_break:
-                pop     hl
+nb_go:
+                ld      de,0
+nb_digit:
+                ld      a,(hl)
+                call    upcase
+                sub     '0'
+                jr      c,nb_end
+                cp      10
+                jr      c,nb_value
+                sub     'A'-'0'-10
+                cp      10
+                jr      c,nb_end
+nb_value:
+                cp      c
+                jr      nc,nb_end
+                push    bc
+                ex      de,hl
+nb_shift:
+                add     hl,hl
+                jr      c,nb_over
+                djnz    nb_shift
+                or      l
+                ld      l,a
+                ex      de,hl
+                pop     bc
+                inc     hl
+                jr      nb_digit
+nb_over:
+                pop     bc
+                ld      a,6
+                ret                         ; CF set
+nb_end:
+                ld      a,2
+                ld      (FACTYP),a
+                or      a
+                ret
 
-; --- do_break: record a CONT resume point and report "Break in <line>" -------
-; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line.
-; Prints the break message and ends the run, from any depth.
-do_break:
-                ld      sp,(SAVSTK)
-                call    cont_record         ; the shared record (below); a DIRECT-mode
-                                            ; break records and invalidates nothing
-                call    scr_plain
-                call    ms_crdonz
-                ld      hl,brk_msg
-                ld      de,(CURLIN)
-                jp      say_in_line
-
-; --- cont_record: record a CONT resume point ---------------------------------
-; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line. Clobbers A, DE.
-; OLDTXT and OLDLIN are the published cells for it, used as MS-BASIC uses them: OLDTXT = 0 is "Can't
-; CONTINUE" (evidence/runcells_probe.out). Every run stop records: STOP and CTRL-STOP, END, an error (the
-; failing statement), the program's end. A typed line records nothing and leaves an older point alone; CONT
-; does not use it up. RUN, NEW, CLEAR, MAXFILES and a program edit clear it.
-                                            ; (cont_record lives in basic/fat.asm in
-                                            ; the shipping build)
+; --- num_read: a number without a sign at HL. out: as val_read. Blanks between its characters are passed over, those
+; behind it are not. DE = where the point stands: the value is 0.<digits> times 10^DE; B = how many digits, from the
+; first that is not 0; C = what was seen:
+NRF_POINT       equ     0                   ; a `.`
+NRF_INTEGER     equ     1                   ; `%`: bits 1 to 3 are the type's own number, 2, 4 or 8
+NRF_SINGLE      equ     2                   ; `!`
+NRF_DOUBLE      equ     3                   ; `#` or a D exponent
+NRF_EXP         equ     4                   ; an exponent
+NRF_MINUS       equ     7                   ; the exponent's sign
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
 CIRCLE_PART     defl    8
                 include "basic/circle.asm"
-MCL_PART        defl    3
+MCL_PART        defl    7
                 include "basic/mcl.asm"
-MCL_PART        defl    29
+MCL_PART        defl    6
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    41
+MCL_PART        defl    2
                 include "basic/mcl.asm"
-SCREEN_PART     defl    6
-                include "basic/screenmsx1.asm"
-MCL_PART        defl    26
+MCL_PART        defl    29
                 include "basic/mcl.asm"
     ENDIF
 ; slt_word -- HL = an entry of SLTATR, A = 4 or 6: IX = that word of the ROM's header, IYh = its slot, for CALSLT.

@@ -126,15 +126,13 @@ arr_at:                                     ; the same for the character at HL
                 ret
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    41
-                include "basic/mcl.asm"
-MCL_PART        defl    49
-                include "basic/mcl.asm"
-    ELSE
-CIRCLE_PART     defl    11
+CIRCLE_PART     defl    10
                 include "basic/circle.asm"
-MCL_PART        defl    9
+    ELSE
+MCL_PART        defl    50
                 include "basic/mcl.asm"
+SCREEN_PART     defl    6
+                include "basic/screenmsx1.asm"
     ENDIF
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------
 ; docs/spec-basic-arrays-slice2-erase.md §4.1.

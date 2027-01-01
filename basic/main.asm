@@ -166,6 +166,14 @@ ms_todbl:
     ENDIF
 ; Measurement label: low-region free = $4000 - __MEAS_LOW_END. Emits no bytes.
 __MEAS_LOW_END:
+ev_f_paren:
+                rst     $08
+                db      '('
+                call    ev_logic            ; DE = inner value (full expression)
+                rst     $08                 ; the `)` must follow
+                db      ')'
+                ret
+
 hook_jp:        jp      (hl)
 ; arl_getbyte -- the next byte of the file in use, whose block it is, on
 ; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
@@ -183,161 +191,109 @@ arl_file:                                   ; HL = the block
                 ei                          ; a hook is a CALLF
                 ret
 
-; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
-ni_take:
-                push    hl
-                push    bc
-                call    arl_getbyte
-                pop     bc
-                pop     hl
-                ret
-
-; --- str_room: A = a length -> DE = that many bytes of string space (for length 0 the lowest one in use).
-; Keeps A; clobbers BC, HL, IX. Out of string space is raised.
-str_room:
-                ld      c,a
-                call    srm_try
-                jr      nc,srm_ok
-                push    bc
-                call    str_gc
-                pop     bc
-                call    srm_try
-                ld      a,ERRNO_STROOM
-                jp      c,raise_now
-srm_ok:
-                ld      a,c
-                ret
-srm_try:                                    ; C = the length -> DE; CF: no room
-                ld      hl,(FRETOP)
-                ld      b,0
-                or      a
-                sbc     hl,bc
-                ld      de,(STKTOP)
-                rst     $20
-                ret     c
-                ld      (FRETOP),hl
-                ex      de,hl
-                inc     de                  ; (no string ends at $FFFF: CF stays clear)
-                ret
-
-; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill.
-; --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
-; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
-str_temp_alloc:
-                call    str_room
-str_push:
-                ld      hl,(TEMPPT)
-                ld      bc,-(TEMPBASE-2)
-                add     hl,bc
-                ld      hl,(TEMPPT)
-                jp      c,err_formula
-                push    hl
-                call    sst_put
-                ld      (TEMPPT),hl
-                pop     hl
-                ld      (STRPTR),hl
-                ret
-
-; INSTR([p,]a$,b$) -> the 1-based place of b$ in a$, from place p (1) on; 0 if it is not there. The first argument's
-; type tells the forms apart. a$ is held as one word (str_hold) while b$ is evaluated. Entered with HL on the token.
-ev_f_instr:
+; --- cxt: CHRGTR for code outside BASIC, docs/bios/CHRGTR.md. A number in the text is read as a whole, as on the originals: CONSAV := the
+; token, CONTYP := the type, CONLO := the value, CONTXT := the text behind it, A = the token and HL = $46E6. The ROM holds two marks there:
+; CON_TOKEN gives CONSAV again, and CONX_TOKEN behind it goes on at CONTXT. BASIC's own RST $10 leaves HL on the token in the text.
+cxt:
                 rst     $10
-                rst     $08
-                db      '('
-                call    ev_logic
-                rst     $28
-                jr      nz,efi_place
-                ld      de,1
-                push    de                  ; [p]
-                jr      efi_have_a
-efi_place:
-                call    get_byte_arg
-                call    err_ill_0
-                push    de                  ; [p]
-                rst     $08
-                db      ','
-                call    ev_arg
-                call    str_only
-efi_have_a:
-                push    hl
-                call    str_hold            ; HL = the word that keeps a$
-                ex      (sp),hl             ; [p][a$]
-                rst     $08
-                db      ','
-                call    ev_arg
-                rst     $08
-                db      ')'                 ; before the look at the type
-                call    str_only
-                ; Nothing is evaluated after b$, so its descriptor is used where it is.
-                ex      (sp),hl
-                pop     de                  ; the text
-                pop     bc                  ; C = p
-                push    de
-                call    str_two             ; HL = a$'s descriptor, DE = b$'s
-                call    instr_search        ; HL = the 1-based match, or 0
-                ex      de,hl
-                pop     hl
-                jp      set_factyp2
-
-; ===========================================================================
-; String compare: the six relational operators on two string
-; operands (spec-basic-string-compare.md). ev_rel (expr.asm) factors a comparison
-; into "requested bits" (relop_bit + the compound-form merge) AND'd against an
-; "actual bit" (1=less/2=equal/4=greater) from the two operands, as cmp16_bits
-; does. This substitutes one thing: an unsigned-byte string comparator
-; (str_cmp_bits) producing that same 1/2/4 encoding, plus a type-mismatch signal
-; when a string meets a non-string.
-;
-; Clean-room: original code. Comparison semantics (unsigned byte-by-byte,
-; shorter-is-less, case-sensitive, §2) are the standard MSX-BASIC string-ordering
-; contract (public language reference), checked black-box on the Philips VG-8020
-; (probes/basic/basic_probe_str_cmp.py). The relation-bit encoding is zerobas's own
-; (matches cmp16_bits, expr.asm). No disassembly.
-; ===========================================================================
-
-; --- DSKO$ d,s: write the sector buffer to sector s --------------------------
-; (docs/spec-basic-dskio.md.)
-; H.DSKO is called as MS-BASIC calls it (HL past DSKO$, A = its byte): the disk ROM
-; parses, writes and leaves through NEWSTT, as KILL (ex_kill). Unclaimed (no disk
-; ROM): Illegal function call, before any argument is read.
-                ; Evidence: evidence/AE_sliceB_hooks.out.
-
-pch_filo:
-                push    hl
+                push    af
+                cp      CON_TOKEN
+                jr      z,cxt_con
+                cp      CONX_TOKEN
+                jr      z,cxt_on
+                sub     OCT_TOKEN
+                cp      ' '-OCT_TOKEN
+                jr      c,cxt_num
+                pop     af
+                ret
+cxt_on:
+                pop     af
+                ld      hl,(CONTXT)
+                dec     hl
+                jr      cxt
+cxt_num:
                 push    de
                 push    bc
-                push    af                  ; the byte, in the high half
-                call    H_FILO
-                pop     af                  ; unclaimed (no disk ROM, so no disk file is open):
-                pop     bc                  ; the four words are still stacked
+                ld      a,(hl)
+                ld      (CONSAV),a
+                push    hl
+                inc     hl
+                call    tsk_low
+                ld      (CONTXT),hl
                 pop     de
-                pop     hl
+                or      a
+                sbc     hl,de
+                dec     hl                  ; the value's bytes: 0 for a digit, else 1, 2, 4 or 8
+                ld      b,h
+                ld      c,l
+                ex      de,hl
+                inc     hl
+                ld      a,(CONSAV)
+                sub     INT_DIGIT_BASE      ; a digit's value; the others write over it
+                ld      de,CONLO
+                ld      (de),a
+                ld      a,c
+                or      a
+                jr      z,cxt_int
+                ldir
+                cp      2
+                jr      nc,cxt_type
+cxt_int:
+                xor     a
+                ld      (CONLO+1),a
+                ld      a,2
+cxt_type:
+                ld      (CONTYP),a
+                pop     bc
+                pop     de
+                ld      hl,con_marks
+cxt_con:
+                pop     af
+                ld      a,(CONSAV)
+                or      a
                 ret
 
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-CIRCLE_PART     defl    2
+SCREEN_PART     defl    2
+                include "basic/screenmsx1.asm"
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+CIRCLE_PART     defl    3
                 include "basic/circle.asm"
     ELSE
-CIRCLE_PART     defl    2
+CIRCLE_PART     defl    7
+                include "basic/circle.asm"
+CIRCLE_PART     defl    11
                 include "basic/circle.asm"
     ENDIF
                 ds      $4000 - $, $00
 
 ; This ROM has no cartridge header, and the byte at $4000 must not be $41 ("A"): a cartridge that looks for its own slot
 ; takes the first one with an "A" there. Puzzle Panic does. tools/check_reloc.py checks the byte.
-; exc_tape -- exc_hook's for the tape: B = the function, HL = the block, C = the byte to write.
-exc_tape:
+evnf_not:
+; NOT where an operand of another operator begins: `2*NOT 0`, `2+NOT 0=0`, `-NOT 0=1`. The VG-8020
+; takes NOT there as at an expression's start (over a whole comparison-level expression) and its
+; result is the operand: -2, 2, 1.
+; Evidence: evidence/KOP_run1.out.
+                inc     hl                  ; past NOT
+                call    evnf_rel            ; DE / FAC = the comparison-level operand
+                call    get_int16_checked   ; -> int16 (else Overflow), FACTYP 2
+                call    neg_de              ; NOT x = -x - 1
+                dec     de
+                ret
+
+; --- op_rel2: FACTYP := 2; DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C, else 0.
+; Clobbers A, B. A comparison's op_int, op_dbl or str_cmp_bits returns here.
+op_rel2:
+                ld      b,a
+                call    set_factyp2
                 ld      a,b
-                cp      8
-                jp      z,cas_get           ; the next byte
-                cp      6
-                jp      z,cas_wbyte_c
-                cp      14
-                jp      z,ext_eof2
-                cp      2
-                jp      z,ext_close
-                jp      err_illegal         ; LOC, LOF, FPOS
+                ld      de,0
+                and     c
+                ret     z
+                dec     de
+                ret
 
 
 ; Interpreter front-end: defines `init`,
@@ -567,116 +523,128 @@ __MEAS_PAGE1_END:
 
 ; --- pad to the $8000 page ceiling -----------------------------------------
 ; The rest of page 1 is $00.
-; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
-; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
-; Evidence: tools/pin_plan.py.
-eval_addr:
-                call    eval_any            ; a string is refused after H.FRQI, as on the references
-                push    hl
-                call    fac_to_int_addr
-                pop     hl
-                ret
-
-; --- ptr_get: the variable or array element named at HL, made if it does not exist ---
-; in:  HL = the name's first letter.
-; out: DE = its value (a string: its descriptor), A = its type, HL past the reference and the blanks behind it.
-; Clobbers BC, IX.
-ptr_get:
-                call    vnk_paren           ; BC = the name, (FACTYP) = its type; Z: `(` follows
-                jr      z,ptg_ary
-ptg_scalar:                                 ; FOR's, which takes no element: BC, (FACTYP) as var_name_key leaves them
-                push    hl
-                call    var_alloc_or_find
-                ex      de,hl
-                pop     hl
-                jr      ptg_type
-ptg_ary:
-                call    ary_op0_vt          ; makes the array on its first use
-ptg_type:
-                ld      a,(FACTYP)
-                ret
-
-                include "basic/numwrite.asm"
-; --- cxt: CHRGTR for code outside BASIC, docs/bios/CHRGTR.md. A number in the text is read as a whole, as on the originals: CONSAV := the
-; token, CONTYP := the type, CONLO := the value, CONTXT := the text behind it, A = the token and HL = $46E6. The ROM holds two marks there:
-; CON_TOKEN gives CONSAV again, and CONX_TOKEN behind it goes on at CONTXT. BASIC's own RST $10 leaves HL on the token in the text.
-cxt:
-                rst     $10
-                push    af
-                cp      CON_TOKEN
-                jr      z,cxt_con
-                cp      CONX_TOKEN
-                jr      z,cxt_on
-                sub     OCT_TOKEN
-                cp      ' '-OCT_TOKEN
-                jr      c,cxt_num
-                pop     af
-                ret
-cxt_on:
-                pop     af
-                ld      hl,(CONTXT)
-                dec     hl
-                jr      cxt
-cxt_num:
-                push    de
-                push    bc
-                ld      a,(hl)
-                ld      (CONSAV),a
-                push    hl
+; list_all: the whole program, for SAVE ,A.
+list_all:
+                ld      hl,(TXTTAB)         ; the program's start (a cartridge's is TEXT+1)
+                ld      bc,$FFFF
+                ld      (CURLIN),bc         ; ERL is 65535 in an error now, but RESUME NEXT finds the program's next statement
+; --- list_walk: the lines from HL on up to number BC, each as its number, a blank, its text and CR LF, through pchar: on the screen for
+; LIST, on the printer for LLIST (PRTFLG), into file 0 for SAVE ,A (PTRFIL).
+list_walk:
+                ld      e,(hl)
                 inc     hl
-                call    tsk_low
-                ld      (CONTXT),hl
-                pop     de
-                or      a
-                sbc     hl,de
-                dec     hl                  ; the value's bytes: 0 for a digit, else 1, 2, 4 or 8
-                ld      b,h
-                ld      c,l
-                ex      de,hl
+                ld      d,(hl)
                 inc     hl
-                ld      a,(CONSAV)
-                sub     INT_DIGIT_BASE      ; a digit's value; the others write over it
-                ld      de,CONLO
-                ld      (de),a
+                ld      a,d
+                or      e
+                ret     z                   ; the program's end
+                call    isflio              ; its hook, as on the references
+                push    de                  ; [the next line]
+                push    bc                  ; [the last number]
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
                 ld      a,c
-                or      a
-                jr      z,cxt_int
-                ldir
-                cp      2
-                jr      nc,cxt_type
-cxt_int:
-                xor     a
-                ld      (CONLO+1),a
-                ld      a,2
-cxt_type:
-                ld      (CONTYP),a
+                sub     e
+                ld      a,b
+                sbc     a,d
+                jr      c,lst_stop          ; the lines stand in order
+                push    hl                  ; [its text]
+                ; `.` is the last line listed, by LIST and by SAVE ,A (docs/spec-basic-dotline.md, 2; measured on the CF-3300).
+                ld      (DOT),de
+                call    list_num
+                ld      a,' '
+                rst     $18
+                pop     hl
+                call    list_body
+                call    text_line           ; the text is no string for the hooks, only the number is
+                pop     bc
+                pop     hl
+                jr      list_walk
+lst_stop:
                 pop     bc
                 pop     de
-                ld      hl,con_marks
-cxt_con:
-                pop     af
-                ld      a,(CONSAV)
-                or      a
                 ret
 
-; stop_trap -- is there a STOP trap to take CTRL-STOP or CTRL-C? NZ: yes, HL = its entry in the table. Z: no, a break: a typed line, STOP
-; not ON (bit 0; it is set in the handler and after STOP STOP too), or ON without a handler. In this KEY(n) ON is different: it takes the key
-; without a handler too (docs/concepts/interrupts-and-traps.md). Clobbers A.
-; Evidence: evidence/AE_trapref3.out, evidence/trapref_probe.py@75c35e018.
-stop_trap:
-                call    is_direct
-                ret     z
-                ld      hl,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ
-                bit     0,(hl)
-                ret     z
-                inc     hl
-                ld      a,(hl)              ; the handler's line
-                inc     hl
-                or      (hl)
-                dec     hl
-                dec     hl
+din_len:
+                ld      bc,din_out
+                push    bc                  ; where the handler returns
+                cp      6
+                jr      z,din_lof
+                jr      nc,din_loc
+                call    H_EOF
+                ret                         ; unclaimed: to din_out
+din_lof:
+                call    H_LOF
+                ret
+din_loc:
+                call    H_LOC
                 ret
 
+; --- ex_return: RETURN [<line>] -----------------------------------------------
+; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the
+; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
+; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
+ex_return:
+                call    H_RETU
+                ld      (TEMP),hl           ; RETURN's own text, as on the references
+                ld      hl,(SAVSTK)
+                ld      de,FOR_FRAME
+ret_walk:
+                ld      a,(hl)
+                cp      FOR_TOKEN
+                jr      nz,ret_found
+                add     hl,de
+                jr      ret_walk
+ret_found:
+                ld      (SAVSTK),hl
+                sub     GOSUB_TOKEN
+                ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
+                jp      nz,raise_error
+                ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
+                inc     sp
+                pop     hl                  ; the trap's entry, or 0
+                ld      a,h
+                or      l
+                call    nz,trap_return_check
+                pop     de                  ; DE = the line
+                pop     hl                  ; where to go on
+                ld      (SAVSTK),sp
+                push    hl
+                ld      hl,(TEMP)
+                dec     hl
+                rst     $10                 ; Z iff the statement ends here
+                jp      nz,ex_goto
+                ld      (CURLIN),de
+                ; The end of the GOSUB is looked for now, not when it ran: `GOSUB 100 ZZ` runs, the ZZ never does, and behind a
+                ; typed GOSUB there may be another typed line by now. Evidence: probes/programs/random_direct.py.
+                pop     hl
+                call    skip_stmt_tail
+                jp      go_stmt
+
+; --- BEEP: the BIOS's BEEP, which stops the music and resets the PSG and PLAY's settings (GICINI), as on the
+; references. On MSX2 it sounds what SET BEEP chose.
+; Evidence: evidence/soundreset_probe.out.
+ex_beep:
+                push    hl
+                call    BEEP
+                pop     hl
+                ret
+
+                include "basic/traps.asm"
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    15
+                include "basic/mcl.asm"
+MCL_PART        defl    11
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    42
+                include "basic/mcl.asm"
+MCL_PART        defl    38
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $8000 - $, $00
 
 

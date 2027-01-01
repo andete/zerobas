@@ -46,6 +46,9 @@ STATEMENTS = {
                'PRINT LOF(1);LOC(1):CLOSE:PRINT "OK"'],
     "random3": ['OPEN "R.DAT" AS #1 LEN=16:FIELD #1,16 AS A$:LSET A$="Q":PUT #1,3:PRINT LOF(1);LOC(1);DSKF(0)',
                 'GET #1,3:PRINT A$;"/":CLOSE #1:NAME "R.DAT" AS "S.DAT":FILES "*.DAT":PRINT', 'KILL "S.DAT":FILES "*.*":PRINT'],
+    # a file number above MAXFILES
+    "fieldnum": ['MAXFILES=2:ON ERROR GOTO 60:OPEN "R.DAT" AS #1 LEN=4', "FIELD #3,4 AS A$", "FIELD 18,4 AS A$", "FIELD #2,4 AS A$", "GOTO 70", "PRINT ERR;ERL:RESUME NEXT",
+                 'PRINT "OK"'],
     # the record's number as a variable of every type, and past an integer
     "recnum": ['OPEN "R.DAT" AS #1 LEN=4:FIELD #1,4 AS A$:I=3:LSET A$="ABC":PUT #1,I:PRINT LOF(1);LOC(1)',
                'FOR I=1 TO 2:LSET A$=STR$(I):PUT #1,I:NEXT:PRINT LOC(1)', 'I!=2:GET #1,I!:PRINT A$:I%=1:GET #1,I%:PRINT A$:I#=3:GET #1,I#:PRINT A$',

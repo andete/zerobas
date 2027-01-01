@@ -6,11 +6,12 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (71)
+## Open (74)
 
-### TIER 1 (1)
+### TIER 1 (2)
 
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
+- [ ] **D-LSETLIT — With a maker's disk ROM, `LSET X$="q"` hangs when X$ is a text from the program itself** -> [D-LSETLIT](todo/open/D-LSETLIT.md) <!-- item:open/D-LSETLIT -->
 
 ### TIER 2 (2)
 
@@ -26,8 +27,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (7)
+### TIER 5 (9)
 
+- [ ] **D-NEXTORVERIFY — Nextor on our turbo R starts with VERIFY off; on the FS-A1GT it is on** -> [D-NEXTORVERIFY](todo/open/D-NEXTORVERIFY.md) <!-- item:open/D-NEXTORVERIFY -->
+- [ ] **D-RAMDISKLOC — On the RAM disk, `LOC` after some `INPUT#`s is one lower than on the originals** -> [D-RAMDISKLOC](todo/open/D-RAMDISKLOC.md) <!-- item:open/D-RAMDISKLOC -->
 - [ ] **D-CTRLKANJITOP — CTRL at power-on, `CALL KANJI`, `CALL SYSTEM`: 768 bytes less for a program** -> [D-CTRLKANJITOP](todo/open/D-CTRLKANJITOP.md) <!-- item:open/D-CTRLKANJITOP -->
 - [ ] **D-SLOT0MSX1 — MSX1: RDSLT and WRSLT into page 0 of another subslot of slot 0 hang** -> [D-SLOT0MSX1](todo/open/D-SLOT0MSX1.md) <!-- item:open/D-SLOT0MSX1 -->
 - [ ] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
@@ -106,8 +109,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (585)
+## Done (586)
 
+- [x] **D-FILIDXMAX — With a maker's disk ROM, `FIELD` with a file number above MAXFILES gives a random error inste...** -> [D-FILIDXMAX](todo/done/D-FILIDXMAX.md) <!-- item:done/D-FILIDXMAX -->
 - [x] **D-FILEFLAG — With a maker's disk ROM, `RUN"X"` after MAXFILES or CLOSE can load a text program as tokens** -> [D-FILEFLAG](todo/done/D-FILEFLAG.md) <!-- item:done/D-FILEFLAG -->
 - [x] **D-CLSALLR — With a maker's disk ROM, `RUN"X",R` of a program in tokens closes the files that should stay open** -> [D-CLSALLR](todo/done/D-CLSALLR.md) <!-- item:done/D-CLSALLR -->
 - [x] **D-SHIFTFB21 — SHIFT held at the start: our disk ROM clears the drive count of a disk ROM in front of it** -> [D-SHIFTFB21](todo/done/D-SHIFTFB21.md) <!-- item:done/D-SHIFTFB21 -->

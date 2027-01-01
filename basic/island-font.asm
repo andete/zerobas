@@ -200,18 +200,16 @@ brk_msg:        db      "Break",0
     ENDIF
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    9
+MCL_PART        defl    10
                 include "basic/mcl.asm"
-MCL_PART        defl    18
-                include "basic/mcl.asm"
-MCL_PART        defl    43
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
+MCL_PART        defl    29
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    13
+MCL_PART        defl    44
                 include "basic/mcl.asm"
-MCL_PART        defl    24
-                include "basic/mcl.asm"
-MCL_PART        defl    36
+MCL_PART        defl    3
                 include "basic/mcl.asm"
     ENDIF
     IF NOT DEFINED MSX2_BASIC

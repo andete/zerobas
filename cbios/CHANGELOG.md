@@ -19,6 +19,7 @@ date.
 
 ### Fixed
 - SHIFT held at the start: the disk ROM looks at it only when it is the first one, as on real machines, and no longer clears the drive table of the one before it. Nextor 2.1.1 stopped with a "Boot error"
+- With the disk ROM of a real machine: `FIELD` with a file number above MAXFILES gives Bad file number. It gave Illegal function call or File not open
 - With the disk ROM of a real machine: `RUN "X"` or `LOAD "X",R` of a program in text, after MAXFILES, CLEAR or CLOSE, could take it for a program in tokens: "Syntax error in 20556", or a hang
 - With the disk ROM of a real machine: `RUN "X",R` and `LOAD "X",R` of a program in tokens leave the open files open. They were closed
 - MSX-DOS 2: beside a newer kernel, such as Nextor, ours gives way, as 2.20 and 2.31 do. A Nextor cartridge did nothing in a turbo R, and behind our MSX-DOS 2 cartridge it did not start either
