@@ -49,7 +49,7 @@ to both copies on the disk, when:
 
 Using the other drive does not write it. A FAT that waits for its disk stays in its own image, and the error of
 a FAT that cannot be written comes from the CLOSE. The originals do the same, with two drives and with one drive
-whose disks are changed ([measured](../../../evidence/fatwaits_probe.out)).
+whose disks are changed ([measured](https://github.com/andete/zerobas/blob/ec4471b0842e/evidence/fatwaits_probe.out)).
 
 With more than two drives, C: and D: share B:'s image. Then the FAT is written when the drive changes.
 
