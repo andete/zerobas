@@ -24,6 +24,9 @@ date.
 - After a SAVE as text that fails in a program, RESUME NEXT goes on with the next statement
 - Disk calls of MSX-DOS programs refuse a name that no file can have, as `A+B`, before the disk is read. FMAKE made such a file
 - Disk ROM: a disk with an unreadable sector in the first copy of its FAT works, from the second copy
+- BSAVE gives Disk I/O error when its first sector cannot be written. The file was damaged without a word
+- After a SAVE or BSAVE that failed, the next one works. It gave File already open
+- KILL and NAME of a missing file, within a second of a disk error, give File not found and not that error again
 - One drive as A: and B:: CLOSE of a file on B: asked for the disks of B:, A: and B: where once B: is enough
 - Two drives: a write error on the drive that is not in use gives Disk I/O error. The data was lost without a word
 - After a Disk I/O error in OPEN for INPUT or APPEND the file is open, as on real machines, so the file has to be closed

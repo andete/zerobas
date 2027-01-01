@@ -56,6 +56,7 @@ that a program could see are listed first.
   - A block over a whole sector of which a part was read or written just before, without a FCLOSE: the originals lose the new bytes at the close; ours keeps them. A deliberate difference.
 - **A copy over a longer file:** `COPY` on the originals leaves the longer file's length when the byte at `$F5E3` (BASIC's line buffer `BUF`) is not 0. Ours always gives the copy the source's length. A deliberate difference.
 - **A file longer than its chain of clusters:** `COPY` on the originals reads the last, partly filled sector even when the chain has ended, from a place outside the disk. Ours stops at the end of the chain. A deliberate difference.
+- **BSAVE with a sector that cannot be written:** the error and the length of the file are the same. On the CF-3300 and the NMS 8250, clusters that belong to no file can stay taken; on ours they don't. A deliberate difference.
 - **[H.NTFL](../hooks/H.NTFL.md):** At the end of a BSAVE the mode is 4 on ours, 2 on the references; the file is the same.
 
 **See also:** [Index by address](../index-by-address.md) · the README's reference pages

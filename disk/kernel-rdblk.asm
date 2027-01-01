@@ -142,8 +142,8 @@ mnt_keep:
                 call    dsel_img
                 jr      nc, mk_full
                 call    drv_aged
-                ret     nc                  ; within the window (dsk_aged: 60 interrupts): kept
-mk_full:
+                jp      nc, dc_ok           ; within the window (dsk_aged: 60 interrupts): kept, and as after a read no earlier
+mk_full:                                    ; error is pending: KILL of a missing file would give it
                 ld      hl, IMG_ST          ; bit 0 only: a dirty image (bit 7) is
                 res     0, (hl)             ; kept across the full mount (the CF-3300 reads the media
                 scf                         ; sector and keeps it); img_load skips its read then

@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (73)
+## Open (74)
 
 ### TIER 1 (1)
 
@@ -26,7 +26,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (8)
+### TIER 5 (9)
 
 - [ ] **D-FATOTHERDRIVE — A failed FAT write is lost when a statement uses the other drive** -> [D-FATOTHERDRIVE](todo/open/D-FATOTHERDRIVE.md) <!-- item:open/D-FATOTHERDRIVE -->
 - [ ] **D-CTRLKANJITOP — CTRL at power-on, `CALL KANJI`, `CALL SYSTEM`: 768 bytes less for a program** -> [D-CTRLKANJITOP](todo/open/D-CTRLKANJITOP.md) <!-- item:open/D-CTRLKANJITOP -->
@@ -36,6 +36,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-NAMECAPS — European disk ROMs make capitals of accented letters in file names; ours keeps them** -> [D-NAMECAPS](todo/open/D-NAMECAPS.md) <!-- item:open/D-NAMECAPS -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
+- [ ] **D-DOS2FAT2WRITE — MSX-DOS 2: a file is lost when only the FAT's second copy cannot be written** -> [D-DOS2FAT2WRITE](todo/open/D-DOS2FAT2WRITE.md) <!-- item:open/D-DOS2FAT2WRITE -->
 
 ### TIER 6 (39)
 

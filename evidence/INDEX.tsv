@@ -4476,7 +4476,9 @@ evidence/savedate_run.out	6dab796d117d				unknown
 evidence/savedev_gate.out	e11981b0782e				unknown	
 evidence/saveerr_probe.out	9796fb30d298	evidence/saveerr_probe.py	Philips_VG_8020 REF_VG_8020_NMS_1200 Philips_NMS_8250		stated	file
 evidence/saveerr_probe.py	9796fb30d298				n/a	
-evidence/savefull_run.out	a10d2fbecfd3				unknown	
+evidence/savefail_probe.out		evidence/savefail_probe.py	--record		stated	file
+evidence/savefail_probe.py					n/a	
+evidence/savefull_run.out	a10d2fbecfd3	probes/programs/random_baddisk.py			inferred	cite:disk/kernel-chanout.asm
 evidence/savetrap_after.out	8ab05e190210				unknown	
 evidence/savetrap_run.out	8ab05e190210				unknown	
 evidence/savstk_probe.out	896b8d178175	evidence/savstk_probe.py	--record		stated	file

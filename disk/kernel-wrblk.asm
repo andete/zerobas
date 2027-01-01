@@ -254,10 +254,10 @@ wr_run:
 ; wh_pre: WRBLK's whole-sector chunk, before its copy: a held sector that is the target is dropped
 ; (the write covers it -- WRSEQ's record 0 held in sector 0, then a WRBLK of sector 0 whole; the
 ; CF-3300 writes it once), any other held sector is written first (nothing read the buffer in, so it
-; would be overwritten). Keeps HL, BC. Cy = 0 for the sbc: rrnd_sector's clus_sec ends in an `add`
-; that does not carry for a data sector, and `ld` keeps it. A failed flush is dropped, as dbuf_chk's.
-                push    hl
-                push    bc
+; would be overwritten). When that write fails the call ends with its error, as on the references: BSAVE's
+; first sector waits here. Cy = 0 for the sbc: rrnd_sector's clus_sec ends in an `add` that does not carry
+; for a data sector, and `ld` keeps it.
+; Evidence: probes/programs/random_baddisk.py.
                 call    rrnd_sector         ; DE = the target
                 ld      a, (DBUF_HELD)
                 dec     a                   ; (Cy kept)
@@ -265,10 +265,9 @@ wr_run:
                 jr      nz, whp_fl
                 sbc     hl, de
 whp_fl:
-                call    nz, dbuf_flush      ; another one: written (keeps BC, DE, HL)
+                call    nz, dbuf_flush      ; another one: written
+                ret     c
                 call    dbuf_drop           ; the target itself: dropped
-                pop     bc
-                pop     hl
                 ld      a, (WRBLK_CNT + 1)
                 srl     a
                 ld      c, a                ; C = the whole sectors owed (1..127)

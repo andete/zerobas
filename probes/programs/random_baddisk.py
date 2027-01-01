@@ -6,13 +6,15 @@
 
     python3 probes/programs/random_baddisk.py --check [PAIR...]            ours against the recorded answers
     python3 probes/programs/random_baddisk.py --hunt FIRST-LAST [PAIR...]  new programs, original and ours side by side
-    python3 probes/programs/random_baddisk.py --record FIRST-LAST [PAIR...]  run the originals and write random_basic/typed/baddisk.json (the other pairs stay)
+    python3 probes/programs/random_baddisk.py --record FIRST-LAST [PAIR...]  run the originals and write random_basic/typed/baddisk.json (the other pairs stay, and
+                                                                           the seeds on the other side of 10000)
 
 A program is some ten disk statements. The disk is write-protected, full, not there, or has an unreadable sector: in a file, the directory, the FAT
 or a free cluster. After each statement the error is printed, of a string its length and whether it is text of ours. SAVE as text ends the program when it succeeds. The seeds below 0 are SAVE as
 text on such disks. A pair is a generation's original and our machine: 1, 2, 2p, and with MSX-DOS 2 220 (version 2.20) and 231 (2.31).
 2b and 220b have two drives: the names get a drive, the failing disk is in B: for an odd seed and in A: for an even one, and the other drive holds a good disk with
 files of other lengths. At the end the names and lengths on both disks are compared, and the clusters in use.
+From seed 10001 on, the bad sector can't be written either.
 The pairs with an s have one drive that is A: and B:. At each question for the other disk that one goes in; which disks were asked for is compared too."""
 import json
 import os
@@ -44,6 +46,7 @@ SWAP = """proc sw_l {} { set s [get_screen]; if {!$::sw_d && $s ne $::sw_s && [p
  mr_note $d; if {$d eq "A"} { eval $::sw_a } else { eval $::sw_b }; after time 1 { __key " " }; after time 1.3 { set ::sw_d 0 } };
  after time 0.2 sw_l }; set ::sw_d 0; set ::sw_s ""; sw_l""".replace("\n", "")
 TEXT = "0123456789ABCDE\r\n"
+DEAD = 10000        # a seed above it: the bad sector cannot be written either
 FILES = {"PROG.BAS": "", "SMALL.TXT": TEXT * 20, "BIG.TXT": TEXT * 260, "P.ASC": "10 REM\r\n20 A=1\r\n",
          "D.BIN": b"\xFE\x00\xC0\xFF\xC1\x00\xC0" + b"\x55" * 512, "ONE.TXT": TEXT, "MID.TXT": TEXT * 70}
 GOOD = {**FILES, "SMALL.TXT": TEXT * 25, "BIG.TXT": TEXT * 150, "MID.TXT": TEXT * 90, "ONE.TXT": TEXT * 2}
@@ -101,6 +104,7 @@ def drives(line, r):
 
 def gen(seed, two=False):
     """The program's lines, what is wrong with the disk, and the random numbers for the rest."""
+    dead, seed = seed > DEAD, seed - DEAD if seed > DEAD else seed
     if seed < 0:
         long, disk = SAVES[seed]
         return ["10 ON ERROR GOTO 90", '20 LPRINT "go":SAVE "S.ASC",A:LPRINT "after"', "30 IF R=0 THEN R=1:GOTO 20", '40 ON ERROR GOTO 0:END',
@@ -112,12 +116,21 @@ def gen(seed, two=False):
         lines.append(f"{100 + 10 * i} K={i + 1}:{s}:GOSUB 800")
         if s.startswith("OPEN"):        # an OPEN that cannot read the file: it is open, but what a read gives is what the memory held
             n = s.split("#")[1][0]
-            lines.append(f'{101 + 10 * i} IF F=69 THEN LPRINT LOF({n});:GOSUB 800:PRINT#{n},"A":GOSUB 800:CLOSE#{n}:GOSUB 800')
+            lines.append(f'{101 + 10 * i} IF F=69{" OR F=70" * dead} THEN LPRINT LOF({n});:GOSUB 800:PRINT#{n},"A":GOSUB 800:CLOSE#{n}:GOSUB 800')
     lines += ['600 CLOSE:K=99:GOSUB 800:END',
               '705 W=1:FOR I=1 TO LEN(A$):IF INSTR(T$+CHR$(13)+CHR$(10)+"QABCZ ",MID$(A$,I,1))=0 THEN W=0', '710 NEXT:LPRINT "(";LEN(A$);W;")";:RETURN',
               '800 LPRINT K;"e";E:F=E:E=0:RETURN', "900 E=ERR:RESUME NEXT"]
     lines.insert(-4, "700 REM")
     return lines, r.choice(("prot", "bad", "bad", "bad", "none", "full", "fullbad")), r
+
+
+def unwritable(image, n):
+    """The image as DMK, with a wrong checksum in the header of sector n: it can be neither read nor written."""
+    disk = bytearray(dskierr_probe.dmk(image, set()))
+    track = 16 + n // 9 * (dskierr_probe.TRACK + 128)
+    mark = int.from_bytes(disk[track + 2 * (n % 9):track + 2 * (n % 9) + 2], "little") & 0x3FFF
+    disk[track + mark + 5] ^= 0xFF
+    return bytes(disk)
 
 
 def make(seed, machine):
@@ -147,7 +160,7 @@ def make(seed, machine):
         else:
             bad = r.choice((7, 8, 9)) if what == "dir" else r.choice((1, 2, 4)) if what == "fat" else at + r.randrange(6)
         with open(base + ".dmk", "wb") as f:
-            f.write(dskierr_probe.dmk(image, {bad}))
+            f.write(unwritable(image, bad) if seed > DEAD else dskierr_probe.dmk(image, {bad}))
         return lines, f"{kind} {what} {bad}", image, base + ".dmk"
     if kind == "none":
         return lines, kind, image, None
@@ -226,18 +239,18 @@ def main(argv):
         print(__doc__)
         return 2
     first, last = (int(x) for x in argv[1].rsplit("-", 1))
-    seeds, pairs = [*SAVES, *range(first, last + 1)] if argv[0] == "--record" else range(first, last + 1), argv[2:] or list(PAIRS)
+    seeds, pairs = [*(SAVES if first <= DEAD else ()), *range(first, last + 1)] if argv[0] == "--record" else range(first, last + 1), argv[2:] or list(PAIRS)
     if argv[0] == "--hunt":
         got = answers([(s, m) for p in pairs for s in seeds for m in PAIRS[p]])
         return max([compare(p, {s: got[s, PAIRS[p][0]] for s in seeds}, {s: got[s, PAIRS[p][1]] for s in seeds}) for p in pairs])
     jobs = {p: [s for s in seeds if s > 0 or p[-1] not in "bs"] for p in pairs}
     got, stored = answers([(s, PAIRS[p][0]) for p in pairs for s in jobs[p]]), json.load(open(ANSWERS)) if argv[2:] else {}
     for p in pairs:             # an answer that another original gave is named by its pair
-        stored[p] = {}
+        stored[p] = {s: a for s, a in stored.get(p, {}).items() if (int(s) > DEAD) != (first > DEAD)}
         for s in jobs[p]:
             a = got[s, PAIRS[p][0]]
             if "END" in a:
-                stored[p][s] = next((q for q in stored if q != p and stored[q].get(s) == a), a)
+                stored[p][str(s)] = next((q for q in stored if q != p and stored[q].get(str(s)) == a), a)
     with open(ANSWERS, "w") as f:
         json.dump(stored, f, indent=0)
     return 0

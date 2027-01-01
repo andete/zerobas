@@ -74,26 +74,32 @@ dout_write:
 wr_blk:
                 call    wr_blk0
                 ret     z
-; dwr_fail -- a record write failed. A file of FCB #0 (SAVE, BSAVE) on a full disk keeps what is already on
-; it, and what its record still holds is written first: the CF-3300 stamps SAVE ,A's file with the records that
-; fit, SAVE's with its marker alone, BSAVE's with its header and a Ctrl-Z. Any other failure raises with the
-; chain kept: the file is still open.
-; Evidence: evidence/savefull_run.out, evidence/AE_diskfullstamp.out.
+; dwr_fail -- a record write failed: the disk is full, or a sector cannot be written. A file of FCB #0 (SAVE, BSAVE)
+; keeps what is already on the disk, and what its record still holds is written first: the CF-3300 and the NMS 8250
+; stamp SAVE ,A's file with the records that fit, SAVE's with its marker alone, BSAVE's with its header and a Ctrl-Z.
+; Then the error. A numbered file raises with the chain kept: it is still open.
+; Evidence: evidence/savefull_run.out, evidence/AE_diskfullstamp.out, probes/programs/random_baddisk.py.
 dwr_fail:
-                ld      a,(DISKOP_ERR)
-                cp      66
-                scf                         ; (hkd_chk raises when CF = 1)
-                jp      nz,hkd_chk
+                call    derr
+                push    af                  ; [the code]
                 call    row_is0
-                jr      nz,dwf_66           ; FCB #0 only, not a numbered file
+                jr      nz,dwf_err          ; FCB #0 only, not a numbered file
                 call    dout_pos
                 ld      a,(hl)
                 ld      (hl),0              ; emptied first: a write that fails again lands here with nothing
                 call    dout_part           ; what the record holds: BSAVE's Ctrl-Z (wr_head)
+                pop     af
+; dwf_ent -- A = the code of a close that failed: FCB #0 is closed without the sector that waited, so that the next SAVE
+; opens it. Evidence: evidence/bdosprot_probe.out
+dwf_ent:
+                push    af                  ; [the code]
+                call    row_is0
+                jr      nz,dwf_err
                 call    ix_close            ; (its DSKIO clears the code)
-                call    ms_close            ; and #0 is closed: the next SAVE opens it. Evidence: evidence/bdosprot_probe.out
-dwf_66:
-                ld      a,66
+                call    c,ix_close          ; the sector that waited is given up by now
+                call    ms_close
+dwf_err:
+                pop     af
                 jp      hk_err_exit
 ; ms_nulo -- H.NULO, an open. Contract: disk/docs/hooks/H.NULO.md. Mode 4 keeps the file, or makes it when
 ; missing, with H.NOFO's LEN= as its record length; the record (+9) is not touched, as the CF-3300 leaves it.
@@ -476,6 +482,9 @@ msc_ent:
                 ; FCLOSE answers $FF also when the entry no longer carries the file's name (it was killed or
                 ; renamed while open): the CF-3300's CLOSE says nothing then. A disk error has left its code.
                 ; Evidence: probes/disk/disk_probe_namecase.py (kill_open, name_open).
+                call    derr
+                ret     z
+                jp      dwf_ent
 err_pend:                                   ; raise the disk's pending error, or come back with A = 0
                 call    derr
                 ret     z
