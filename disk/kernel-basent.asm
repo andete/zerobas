@@ -36,11 +36,16 @@ dnb_ok:
                 or      a                   ; Cy = 0
                 ret
 ; name_set -- SRCH_NAME := the 11 bytes at HL as the directory has them: 229 marks a deleted entry there, so a name that begins
-; with it is stored with 5, as on the originals; and in capitals. Cy: no name (cpy_up11). Clobbers AF, BC, DE, HL. name_own: the same for the name in SRCH_NAME.
+; with it is stored with 5, as on the originals; and in capitals. Cy: no name (cpy_up11). Clobbers AF, BC, DE, HL.
+; name_fcb: the same for the FCB at DE; a name that begins with a blank is none either. Evidence: evidence/fcbodd_probe.out.
 ; name_e5 -- (HL) = A: 229 becomes 5 and 5 becomes 229; another byte stays. Keeps BC, DE, HL.
 ; Evidence: evidence/fcbname229.out.
-name_own:
-                ld      hl, SRCH_NAME
+name_fcb:
+                ex      de, hl
+                inc     hl
+                ld      a, (hl)
+                cp      ' ' + 1
+                ret     c
 name_set:
                 ld      de, SRCH_NAME
                 call    cpy_up11
@@ -241,7 +246,8 @@ bv_adv:
 ;   in   HL = the text after the name (sys_stmt, from stmt_hdl)
 ;   out  never returns: MSX-DOS, or an error raised in main (DISKOP_ERR)
 ; Evidence: evidence/callsystem_gate_noseed.out, evidence/callsystem_run.out.
-hsy_end:
+ss_yes:
+                pop     hl                  ; the text after the name
                 call    call_end
                 call    ram_ours
                 ; The CF-3300 goes by the work-area cell $F346 -- 0 after a data-disk boot, 255

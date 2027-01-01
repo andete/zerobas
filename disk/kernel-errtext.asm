@@ -547,10 +547,6 @@ gsl_go:
                 exx
                 ex      af, af'
                 ret
-; ms_cvi -- H.CVI: ms_cv with C = 2 (disk/kernel-rdblk.asm).
-ms_cvi:
-                ld      c,2
-                jp      ms_cv
 ; dskchg_body: A = the drive (drv_sel: a missing one answers A 12, Cy, B 1). After a swap the answer is "unknown"
 ; whatever the time. Else the window test (60 interrupts), dsk_aged, shared with mnt_keep (fat_mount's skip).
 ; Evidence: evidence/phydrv.out.

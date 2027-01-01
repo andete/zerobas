@@ -873,7 +873,7 @@ CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
 ; fw_done -- fren_wild's end (disk/kernel.asm), [idx][cnt] dropped: A =
 ; $FF when nothing was renamed, else 0.
 fw_done:                                    ; Z = nothing renamed (fw_end's `or`)
-                jp      z, fren_miss        ; nothing matched: $FF
+                jp      z, ds_none          ; nothing matched: $FF
 fw_hl0:                                     ; (fdel_body's and wrrnd_zero's exit too)
                 call     clr_f306   ; dispatcher-flag rule
                 ld      h, a
@@ -913,11 +913,11 @@ conout_emit_e:
                 jp      ce_col              ; the column rule (ce_col) and this routine's exit: A := the
                                             ; updated column. A JP, not a call: no deeper on the stack than
                                             ; before -- a `call` here (2 B more) broke calculus.dsk's boot loader
-; fcb_ixn, and fcb_drv in disk/kernel-console.asm -- fcb_ix (disk/kernel-errtext.asm) for the calls that take a name: a drive that does not exist gives A = $FF.
-fcb_ixn:
-                push    de
-                pop     ix
-                jp      fcb_drv
+; ldir_11 -- LDIR of 11 bytes.
+ldir_11:
+                ld      bc,11
+                ldir
+                ret
 ; const_take -- const_body's: the waiting key out of the BIOS buffer (CHGET) into the hold; A = $FF.
 const_take:
                 call    $009F

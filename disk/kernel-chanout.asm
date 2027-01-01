@@ -232,9 +232,7 @@ set_ex:
 
 
 msn_out:
-                push    ix
-                pop     de
-                call    bdos_create_body    ; FMAKE: an old file's chain freed, the entry made or truncated
+                call    mk_file
                 or      a
                 jr      nz,msn_io
                 jr      msn_rs

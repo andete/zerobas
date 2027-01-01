@@ -102,21 +102,16 @@ stk_move:
                 ex      de, hl
                 ldir
                 ret
-; fdc_seek -- seek to track D, wait. Entered only by `call`.
-fdc_seek:
-                ; No seek when the head is already on track D: with verify, each seek's ID read
-                ; lets the wanted sector pass (about a rotation lost per sector): a 32 KB COPY issued
-                ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
-                ; register costs one failed attempt, which restores and seeks again (fdc_again).
-                ; CLEAN-ROOM: WD2793 datasheet; own code.
-                ; Evidence: evidence/AE_copyslow_fdc32.out.
-                ld      a, (FDC_TRACK)
-                cp      d
-                ret     z               ; on track: nothing to do
-                ld      a, d            ; track number via the Data register
-                ld      (FDC_DATA), a
-                ld      a, CMD_SEEK
-                jp      fdc_cmd         ; fdc_restore's store
+; fmd_ent -- DE = the entry of format A, 0 to 7, C = A. A clobbered.
+fmd_ent:
+                ld      c, a
+                add     a, a
+                add     a, a
+                add     a, c                ; A = 5 * index
+                add     a, low fmd_tab
+                ld      e, a
+                ld      d, high fmd_tab
+                ret
 ; dos_go writes a JP-vector table into those cells pointing at our own
 ; handlers. None may live in page 1: MSX-DOS runs programs with RAM there, and
 ; $0038 fires asynchronously, including after COMMAND.COM reclaims page 1 as the
@@ -178,10 +173,16 @@ med_c:
                 ld      c, e
                 pop     de
                 ret
-; fcb_ixn's second half (disk/runtime.asm).
-fcb_drv:
-                call    drv_ff
-                jp      fcb_go
+
+; rd_blkc -- rd_blk, and an error as rd_chk treats it.
+rd_blkc:
+                call    rd_blk
+; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
+rd_chk:
+                call    derr
+                ret     z
+msn_fail_x:
+                jp      msn_fail
 ; dskio_phy -- the $4010 DSKIO entry, and H.PHYD's through it: dskio_ext, then the registers the CF-3300's DSKIO
 ; leaves (the VG-8020's NMS 1200 the same but C $32 on a good transfer). DE = the entry A / F; a good transfer A 0,
 ; F $42, B 0, C $3C; a failure C 0, B the sectors not transferred, and F (and for a write past the disk B) by the

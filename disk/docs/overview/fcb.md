@@ -40,6 +40,15 @@ FREN and FSIZE answer A = $FF. The calls that read or write a record answer A = 
 there it is the same drive with another diskette. MSX-DOS programs get the same answers.
 ([The calls and their answers, on five machines](https://github.com/andete/zerobas/blob/ed5b3f907d64c77b4b1cade6563b3ac7c39e862b/evidence/bdosprot_probe.out).)
 
+## A name that no file can have
+
+A name with a control character or one of `" + , . / : ; = [ ]` in it, or with a blank as its first letter, is refused before the
+disk is touched: no question for another diskette, no error when the disk cannot be read. FOPEN, FCLOSE, SFIRST, FDEL, FMAKE, FREN
+(either name) and FSIZE then answer A = $FF. FMAKE refuses a `?` too.
+([The characters, on six machines](../../../evidence/fcbodd_probe.out); [for FMAKE](https://github.com/andete/zerobas/blob/d0b09693f809/evidence/fcbchars_probe.out).)
+
+`TYPE` without a name in MSX-DOS is such a call: it says `File not found`.
+
 ## When the disk fails
 
 A disk that is write-protected, missing or unreadable is not an answer in A. Who hears of it depends on who runs:

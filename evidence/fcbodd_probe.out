@@ -1,0 +1,176 @@
+# command: python3 evidence/fcbodd_probe.py --record National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# The codes for which a call fails (S SFIRST, O FOPEN, C FCLOSE of an open file, Z FSIZE, N FREN to the name, R FREN from it, D FDEL).
+== National_CF-3300
+S place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S code 01, a bad FAT: refused without the disk
+S place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O code 01, a bad FAT: refused without the disk
+O place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C code 01, a bad FAT: reads the disk
+C place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z code 01, a bad FAT: refused without the disk
+Z place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N code 01, a bad FAT: reads the disk
+N place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+R place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R code 01, a bad FAT: refused without the disk
+R place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+D place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D code 01, a bad FAT: refused without the disk
+D place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+== Philips_VG_8020+Sony_HBD-F1
+S place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S code 01, a bad FAT: refused without the disk
+S place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+O place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O code 01, a bad FAT: refused without the disk
+O place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+C place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C code 01, a bad FAT: reads the disk
+C place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z code 01, a bad FAT: refused without the disk
+Z place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+N place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N code 01, a bad FAT: reads the disk
+N place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+R place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R code 01, a bad FAT: refused without the disk
+R place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+D place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D code 01, a bad FAT: refused without the disk
+D place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+== Philips_NMS_8250
+S place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S code 01, a bad FAT: refused without the disk
+S place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+O place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O code 01, a bad FAT: refused without the disk
+O place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+C place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C code 01, a bad FAT: reads the disk
+C place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z code 01, a bad FAT: refused without the disk
+Z place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+N place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N code 01, a bad FAT: reads the disk
+N place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+R place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R code 01, a bad FAT: refused without the disk
+R place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+D place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D code 01, a bad FAT: refused without the disk
+D place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+== Sony_HB-F700P
+S place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S code 01, a bad FAT: refused without the disk
+S place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+O place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O code 01, a bad FAT: refused without the disk
+O place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+C place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C code 01, a bad FAT: reads the disk
+C place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z code 01, a bad FAT: refused without the disk
+Z place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+N place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N code 01, a bad FAT: reads the disk
+N place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+R place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R code 01, a bad FAT: refused without the disk
+R place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+D place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D code 01, a bad FAT: refused without the disk
+D place 2: 01-1F 20 21 22 2A 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D 7F
+== Panasonic_FS-A1WSX
+S place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S code 01, a bad FAT: refused without the disk
+S place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O code 01, a bad FAT: refused without the disk
+O place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C code 01, a bad FAT: reads the disk
+C place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z code 01, a bad FAT: refused without the disk
+Z place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N code 01, a bad FAT: reads the disk
+N place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+R place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R code 01, a bad FAT: refused without the disk
+R place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+D place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D code 01, a bad FAT: refused without the disk
+D place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+== Panasonic_FS-A1GT
+S place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+S code 01, a bad FAT: refused without the disk
+S place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+O code 01, a bad FAT: refused without the disk
+O place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+C code 01, a bad FAT: reads the disk
+C place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+Z code 01, a bad FAT: refused without the disk
+Z place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+N code 01, a bad FAT: reads the disk
+N place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D
+R place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+R code 01, a bad FAT: refused without the disk
+R place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 3F 5B 5D
+D place 0: 01-1F 20 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D place 1: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F
+D code 01, a bad FAT: refused without the disk
+D place 2: 01-1F 22 2B 2C 2E 2F 3A 3B 3D 5B 5D 7F

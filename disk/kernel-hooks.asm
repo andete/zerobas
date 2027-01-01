@@ -418,18 +418,9 @@ hk_name:
                 jp      nz,hnd_raise
 hkn_same:
                 ex      de,hl               ; DE = the FCB
-                call    fren_wild           ; A 0 renamed; $FF Cy none, $FF NC the new name exists; 2 I/O
-                ld      b,a
-                sbc     a,a
-                ld      c,a                 ; C = $FF: Cy
-                inc     b
-                ld      a,b                 ; 1 renamed, 3 an I/O error, 0 $FF
-                jr      nz,hkn_fcb
-                ; A new name that already exists is 65 `File already exists` (CF-3300).
-                ; Evidence: evidence/t6enum_b8_zb.out.
-                inc     c
-                jr      nz,hkn_exists
-                                            ; A = 0: none renamed (a hidden file FREN skips): File not found
+                call    fren_wild           ; A 0 renamed; 2 an I/O error; $FF refused. The old file is there, so
+                inc     a                   ; that is 65 `File already exists`, also for a new name that no file can
+                jr      z,hkn_exists        ; have. Evidence: probes/basic/answers/kanjirefuse.out
 hkn_fcb:                                    ; A = FDEL's / FREN's answer + 1
                 cp      3
                 jr      nz,hkn_done

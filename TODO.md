@@ -26,7 +26,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (9)
+### TIER 5 (8)
 
 - [ ] **D-FATOTHERDRIVE — A failed FAT write is lost when a statement uses the other drive** -> [D-FATOTHERDRIVE](todo/open/D-FATOTHERDRIVE.md) <!-- item:open/D-FATOTHERDRIVE -->
 - [ ] **D-CTRLKANJITOP — CTRL at power-on, `CALL KANJI`, `CALL SYSTEM`: 768 bytes less for a program** -> [D-CTRLKANJITOP](todo/open/D-CTRLKANJITOP.md) <!-- item:open/D-CTRLKANJITOP -->
@@ -34,11 +34,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
 - [ ] **D-DOS2CTRLRAM — With MSX-DOS 2, CTRL held at the start gives 21 bytes more on the originals, none on ours** -> [D-DOS2CTRLRAM](todo/open/D-DOS2CTRLRAM.md) <!-- item:open/D-DOS2CTRLRAM -->
 - [ ] **D-NAMECAPS — European disk ROMs make capitals of accented letters in file names; ours keeps them** -> [D-NAMECAPS](todo/open/D-NAMECAPS.md) <!-- item:open/D-NAMECAPS -->
-- [ ] **D-FCBCHARS — A BDOS call with an impossible file name goes to the disk on ours; the originals refuse it first** -> [D-FCBCHARS](todo/open/D-FCBCHARS.md) <!-- item:open/D-FCBCHARS -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (39)
+### TIER 6 (40)
 
 - [ ] **D-IGNOREWRITE — MSX-DOS 1: fewer questions for a new file on a protected disk when each is ignored** -> [D-IGNOREWRITE](todo/open/D-IGNOREWRITE.md) <!-- item:open/D-IGNOREWRITE -->
 - [ ] **D-DOS2FATERR — Disk BASIC 2: with a bad sector in the first FAT, `DSKF` and `SAVE` after a KILL give no error** -> [D-DOS2FATERR](todo/open/D-DOS2FATERR.md) <!-- item:open/D-DOS2FATERR -->
@@ -48,6 +47,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOS2LOFERR — MSX-DOS 2: LOF after a failed write does not count the bytes that were not written** -> [D-DOS2LOFERR](todo/open/D-DOS2LOFERR.md) <!-- item:open/D-DOS2LOFERR -->
 - [ ] **D-DOS2DSKFERR — Disk BASIC 2: DSKF reports the write error of another drive** -> [D-DOS2DSKFERR](todo/open/D-DOS2DSKFERR.md) <!-- item:open/D-DOS2DSKFERR -->
 - [ ] **D-ASKEMPTYGET — One drive as A: and B:: GET from an empty file asks for its disk** -> [D-ASKEMPTYGET](todo/open/D-ASKEMPTYGET.md) <!-- item:open/D-ASKEMPTYGET -->
+- [ ] **D-ASKONCEMORE — One drive for A: and B:: ours asks for a disk again where the originals don't, in two cases** -> [D-ASKONCEMORE](todo/open/D-ASKONCEMORE.md) <!-- item:open/D-ASKONCEMORE -->
 - [ ] **D-SAVEHELDERR — SAVE as text that fails on another file's sector: 0 bytes where the originals leave 1** -> [D-SAVEHELDERR](todo/open/D-SAVEHELDERR.md) <!-- item:open/D-SAVEHELDERR -->
 - [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
 - [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
@@ -109,8 +109,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (571)
+## Done (572)
 
+- [x] **D-FCBCHARS — A BDOS call with an impossible file name goes to the disk on ours; the originals refuse it first** -> [D-FCBCHARS](todo/done/D-FCBCHARS.md) <!-- item:done/D-FCBCHARS -->
 - [x] **D-KEYSDOWN — $0D89 in the main BIOS: Nextor calls it and hung** -> [D-KEYSDOWN](todo/done/D-KEYSDOWN.md) <!-- item:done/D-KEYSDOWN -->
 - [x] **D-HELDOTHERDRIVE — A write error is lost when the waiting sector belongs to the other drive** -> [D-HELDOTHERDRIVE](todo/done/D-HELDOTHERDRIVE.md) <!-- item:done/D-HELDOTHERDRIVE -->
 - [x] **D-DOS2NAMEFLUSH — Disk BASIC 2: a NAME that fails does not write out the other files' changes first** -> [D-DOS2NAMEFLUSH](todo/done/D-DOS2NAMEFLUSH.md) <!-- item:done/D-DOS2NAMEFLUSH -->

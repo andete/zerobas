@@ -1,0 +1,30 @@
+ 15 [A+B     TXT] 255  0
+ 16 [A+B     TXT] 0  0
+ 17 [A+B     TXT] 255  0
+ 19 [A+B     TXT] 255  0
+ 23 [A+B     TXT] 255  0
+ 35 [A+B     TXT] 255  0
+ 15 [Q1      T=T] 255  0
+ 16 [Q1      T=T] 0  0
+ 17 [Q1      T=T] 255  0
+ 19 [Q1      T=T] 255  0
+ 23 [Q1      T=T] 255  0
+ 35 [Q1      T=T] 255  0
+ 15 [ Q1     TXT] 0  0
+ 16 [ Q1     TXT] 0  0
+ 17 [ Q1     TXT] 0  0
+ 19 [ Q1     TXT] 0  0
+ 23 [ Q1     TXT] 255  0
+ 35 [ Q1     TXT] 255  0
+ 15 [NONE    TXT] 255  0
+ 17 [NONE    TXT] 255  0
+ 19 [NONE    TXT] 255  0
+ 23 [NONE    TXT] 255  0
+ 35 [NONE    TXT] 255  0
+ 23 [Q1      TXT] 255  0
+ 23 [Q1      TXT] 255  0
+ 23 [Q1      TXT] 255  0
+ 23 [Q1      TXT] 255  0
+ 23 [NONE    TXT] 255  0
+A:\
+AUTOEXEC.BAS PROGRAM .BAS

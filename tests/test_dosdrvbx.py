@@ -60,7 +60,7 @@ def run():
         print(f"{'PASS' if ok else 'FAIL'}  {msg}")
 
     def fcb(drive_byte):
-        m.poke(FCB, bytes([drive_byte]) + b"MSX     SYS" + bytes(25))
+        m.poke(FCB, bytes([drive_byte]) + b"MSX     SYS" + bytes(5) + b"NEW     SYS" + bytes(9))  # (FREN's new name at +17)
 
     def dos(on):
         m.cpu.io_in = (lambda port: 0xFF) if on else (lambda port: 0xF0 if port & 0xFF == 0xA8 else 0xFF)

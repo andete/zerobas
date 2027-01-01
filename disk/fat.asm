@@ -652,16 +652,6 @@ bp_set:
                 call    sdate_body          ; A = 0 stored / $FF not a date
                 rlca
                 ret
-; fmd_ent -- DE = the entry of format A, 0 to 7, C = A. A clobbered.
-fmd_ent:
-                ld      c, a
-                add     a, a
-                add     a, a
-                add     a, c                ; A = 5 * index
-                add     a, low fmd_tab
-                ld      e, a
-                ld      d, high fmd_tab
-                ret
 ; --- MSX-DOS-1 kernel LOGIN entry: $504E (disk/docs/bdos/LOGIN.md, Kernel entry) ---
 ; The relocated kernel CALLs this page-1 entry while processing BDOS LOGIN ($18), for the
 ; online-drive bitmap. Body = login_body.
@@ -722,9 +712,7 @@ dsel_img:
                 ld      a, (de)
                 cp      $F8                 ; not a media ID: a program had this memory (ram_ours), so the image is
                 ld      a, (IMG_ST)         ; no FAT any more and is not written either
-                jr      nc, dsi_out
-                call    img_none
-dsi_out:
+                call    c, img_none
                 rrca
                 ret
 ; bd_two -- the same for one or two digits
@@ -855,6 +843,8 @@ cpy_up11:
                 ld      bc, 11 * 256 + 255
 cu11_lp:
                 ld      a, (hl)
+                call    k56_chk             ; a control character or a separator
+                ret     c
                 call    toupper
                 ld      (de), a
                 inc     hl
@@ -916,7 +906,7 @@ nmf_lp:
                 call    is_blank            ; Cy = C is a blank
                 ld      a, (hl)
 f83_char_x:
-                jr      c, fbf_bad
+                jp      c, fbf_bad
                 cp      '*'
                 jr      z, nmf_star
                 ld      c, a

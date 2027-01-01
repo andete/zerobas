@@ -337,7 +337,7 @@ cc_basic:
 ; It returns with interrupts ON: CALSLT returns DI and the FDC driver keeps the caller's state per
 ; sector, so without the `ei` every disk verb that called back would run masked to its end (TIME
 ; stands still, typed keys are lost). Every caller is a BASIC-facing hook handler; the one that hands
-; over to MSX-DOS masks again itself (hsy_end).
+; over to MSX-DOS masks again itself (ss_yes).
 ; Evidence: evidence/verbclock_run.out, evidence/xslot_abi.py@75c35e018.
 calbak:
                 ld      iy,(EXPTBL-1)   ; IYh = main-ROM slot id (MSX2 TH idiom)
@@ -688,7 +688,7 @@ cr_end:
                 ret
 ; sys_stmt -- CALL SYSTEM, reached from the header's STATEMENT handler (stmt_hdl).
 ; In: stmt_hdl's frame (text pointer pushed), PROCNM = the name. On a match jumps to the CALL SYSTEM
-; body (hsy_end, disk/kernel-basent.asm) with HL = the text after the name; otherwise CF = 1 (not ours).
+; body (ss_yes, disk/kernel-basent.asm) with HL = the text after the name; otherwise CF = 1 (not ours).
 sys_stmt:
                 ld      de,hsy_name         ; "SYSTEM",0
                 call    nm_cmp
@@ -847,24 +847,26 @@ fdc_wr_loop:
                 bit     0, a            ; BUSY?
                 jr      nz, fdc_wr_loop
                 ret
-
-; rd_blkc -- rd_blk, and an error as rd_chk treats it.
-rd_blkc:
-                call    rd_blk
-; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
-rd_chk:
-                call    derr
-                ret     z
-msn_fail_x:
-                jp      msn_fail
+; fdc_seek -- seek to track D, wait. Entered only by `call`.
+fdc_seek:
+                ; No seek when the head is already on track D: with verify, each seek's ID read
+                ; lets the wanted sector pass (about a rotation lost per sector): a 32 KB COPY issued
+                ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
+                ; register costs one failed attempt, which restores and seeks again (fdc_again).
+                ; CLEAN-ROOM: WD2793 datasheet; own code.
+                ; Evidence: evidence/AE_copyslow_fdc32.out.
+                ld      a, (FDC_TRACK)
+                cp      d
+                ret     z               ; on track: nothing to do
+                ld      a, d            ; track number via the Data register
+                ld      (FDC_DATA), a
+                ld      a, CMD_SEEK
+                jp      fdc_cmd         ; fdc_restore's store
 hoc_hit:
                 pop     de
                 pop     bc
                 scf
                 ret
-ss_yes:
-                pop     hl                  ; the text after the name
-                jp      hsy_end
 
 
 

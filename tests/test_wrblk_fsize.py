@@ -7,7 +7,7 @@ arithmetic (no FDC I/O), so they can be host-unit-tested directly:
 
   * fsize_body's ceil-divide: r0..r2 (fcb copy+33..35) = ceil(size/128), a
     32-bit-add-127-then-shift-right-7. Exercised via the real fsize_body with
-    fat_mount/fat_find MOCKED (same technique as test_fat_find.py) so the test
+    fat_mount/ff_built MOCKED (same technique as test_fat_find.py) so the test
     stays focused on the arithmetic + not-found contract, not the dir walk
     (already covered by test_fat_find.py).
   * wrblk_mul_rr_rs: the 24-bit RR * 16-bit RS -> 32-bit shift-add multiply
@@ -60,7 +60,7 @@ def run():
 
     # === fsize_body: ceil-divide + found/not-found contract ===================
     def fsize_case(size, expect_r0r1r2, mount_ok=True, found=True):
-        # mock fat_mount / fat_find so the test isolates the arithmetic + A/L
+        # mock fat_mount / ff_built so the test isolates the arithmetic + A/L
         # contract from the directory-walk machinery (already covered by
         # test_fat_find.py).
         def mock_mount(mm):
@@ -75,9 +75,10 @@ def run():
                 mm.cpu.f |= 0x01
 
         m.trap("fat_mount", mock_mount)
-        m.trap("fat_find", mock_find)
-        # FCB copy: name field content is irrelevant (fat_find mocked); zero the
+        m.trap("ff_built", mock_find)
+        # FCB copy: any name a file can have (the walk is mocked); zero the
         # r0..r2 field first so a false pass can't be masked by leftover state.
+        m.poke(FCB + 1, b"MSX     SYS")
         m.poke(FCB + 33, bytes(3))
         cpu = m.call("fsize_body", de=FCB)
         a = cpu.a

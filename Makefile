@@ -2787,6 +2787,7 @@ filename-acceptance: machines
 saveerr-acceptance: machines
 	python3 -u evidence/saveerr_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 blankname-acceptance: machines
+	python3 -u evidence/fcbodd_probe.py --check
 	python3 -u evidence/blankname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 	python3 -u evidence/bloadcall_probe.py --check
 	python3 -u evidence/stmtcall_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk

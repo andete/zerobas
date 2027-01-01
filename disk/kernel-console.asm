@@ -24,7 +24,7 @@ ms_fiel:
                 inc     hl
 mfl_n:
                 call    hkd_byt             ; A = E = the file number
-                jr      z,mfl_syn           ; nothing follows: 2, before the file is looked at
+                jp      z,mfl_syn           ; nothing follows: 2, before the file is looked at
                 push    hl
                 call    ms_blk              ; HL = the block; raises 52 / 59
                 push    hl
@@ -61,7 +61,7 @@ mfl_item:
                 call    hkd_byt             ; E = the width
                 push    de
                 call    skip_as
-                jr      nz,mfl_syn
+                jp      nz,mfl_syn
                 call    ms_strvar           ; DE = the variable
                 pop     bc                  ; C = the width
                 push    hl
@@ -86,8 +86,6 @@ mfl_item:
                 ld      (hl),d              ; ... and the place
                 pop     hl
                 jr      mfl_item
-mfl_syn:
-                jp      hsy_syn             ; Syntax error
 
 ; ms_lset / ms_rset -- H.LSET / H.RSET. Contract: disk/docs/hooks/H.LSET.md, H.RSET.md.
 ms_rset:
@@ -102,7 +100,7 @@ ms_lset:
                 push    de                  ; [the target's descriptor]
                 call    skip_sp
                 cp      $EF                 ; `=`
-                jr      nz,mfl_syn
+                jp      nz,mfl_syn
                 inc     hl
                 call    ms_strfrm
                 pop     de                  ; the target's descriptor
@@ -169,21 +167,11 @@ mls_copy:
                 inc     hl
                 inc     de
                 jr      mls_copy
-
-
-; seldsk_set: BDOS $0E SELDSK: E = the drive (0 A:, 1 B:) -> A = the logical-drive count (DRVCNT, $F347). The drive is stored in
-; $F247 (CURDRV_CELL) as on the CF-3300 (measured), so CURDRV answers it. An E past the count leaves $F247
-; alone (not measured on the reference). Every register but A / F kept.
-; Evidence: evidence/XB_stock.out.
-seldsk_set:
-                ld      a, (DRVCNT)
-                cp      e
-                ret     c
-                ret     z               ; E >= the count: not a drive
-                push    af
-                ld      a, e
-                ld      (CURDRV_CELL), a
-                pop     af
+wf_count:
+                call    fcf_count           ; DE = the free clusters, counted up to BC (kept), in the FAT image as
+                ex      de, hl              ; FOPEN / FMAKE left it: no mount, as the CF-3300 (no FAT read at a
+                or      a                   ; growing WRBLK, evidence/AE_blkseccache_grow.out); a disk taken out
+                sbc     hl, bc              ; fails at the first sector read instead. CF iff free < needed
                 ret
 mls_end:
                 call    mls_bl              ; LSET: the blanks after the bytes
@@ -220,13 +208,17 @@ mls_tm:
                 ld      a,13                ; Type mismatch
 hdg_raise:
                 jp      hk_err_exit         ; A = the code; never returns
-; drv_ff -- fcb_drv's check: no such drive is answered here, for the body's caller, as a file that is not there.
+; drv_ff -- fcb_drv's check: an impossible name (name_fcb) and a drive that does not exist are answered here, for the body's
+; caller, as a file that is not there. The name goes into SRCH_NAME. Clobbers AF, BC, HL.
 drv_ff:
-                call    drv_chk
+                push    de
+                call    name_fcb
+                pop     de
+                call    nc, drv_chk
                 ret     nc
                 pop     hl
                 pop     hl                  ; the body's own return
-                jp      fren_miss
+                jp      ds_none
 ; mpd_scan -- a name without a drive prefix: no `:` in it is a disk name on the default drive. HL = the
 ; name, E = its length; HL, DE and BC kept.
 mpd_scan:

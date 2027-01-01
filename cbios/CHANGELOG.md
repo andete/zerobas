@@ -22,7 +22,9 @@ date.
 - MSX-DOS 2: a disk error in a disk call of a BASIC program's own machine code ends the program with that error, as Disk offline. It went on with wrong data before
 - MSX-DOS 2 on the turbo R: DSKI$ and DSKO$ on a disk without a format give Disk I/O error
 - After a SAVE as text that fails in a program, RESUME NEXT goes on with the next statement
+- Disk calls of MSX-DOS programs refuse a name that no file can have, as `A+B`, before the disk is read. FMAKE made such a file
 - Disk ROM: a disk with an unreadable sector in the first copy of its FAT works, from the second copy
+- Two drives: a write error on the drive that is not in use gives Disk I/O error. The data was lost without a word
 - After a Disk I/O error in OPEN for INPUT or APPEND the file is open, as on real machines, so the file has to be closed
 
 ## [0.39] - 2026-12-31

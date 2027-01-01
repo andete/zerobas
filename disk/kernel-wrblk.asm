@@ -527,8 +527,14 @@ rrnd_finish:                                ; shared tail: dispatcher-flag rule,
 ; Neither the DTA nor SFIRST / SNEXT's BDOS_SRCHIDX is touched. Evidence for a device's name: probes/basic/answers/renamedevice.out.
 ; Evidence: probes/disk/dosl/d5rendel.asm, evidence/dosl_d5_1.out.
 fren_wild:
-                call    fcb_mount             ; IX = the FCB, its drive selected
-                jp      c, fren_miss
+                push    de
+                ld      hl, 16
+                add     hl, de
+                ex      de, hl
+                call    name_fcb            ; the new name first, as the originals: nothing is read for one that is none
+                pop     de
+                call    nc, fcb_mount       ; IX = the FCB, its drive selected
+                jp      c, ds_none
                 ld      hl, 0
                 push    hl                  ; [cnt]
                 push    hl                  ; [idx][cnt]
@@ -558,7 +564,8 @@ fw_q1:
                 inc     ix
                 djnz    fw_q
                 pop     ix
-                call    name_own            ; HL = SRCH_NAME
+                ld      hl, SRCH_NAME
+                call    name_set            ; HL = SRCH_NAME
                 jp      c, fw_refuse
                 ex      de, hl
                 dec     de

@@ -159,10 +159,10 @@ hfb_end:
                 pop     hl
                 ld      (DOS_DTAPTR),hl     ; the DTA as it was
                 ld      a,2                 ; hkn_done raises the pending disk code
-                jr      nz,hkf_x
+                jp      nz,hkc_done
                 xor     a                   ; File not found
                 cp      b
-                jr      nz,hkf_x
+                jp      nz,hkc_done
                 pop     hl
 ; The end: stmt_ret by way of BASIC's $4AFF (H.FINP), as FILES ends on the references.
                 call    bin_fin
@@ -178,8 +178,6 @@ bsv_num:
 hkd_num:
                 ld      ix, $542F
                 jp      hkd_calbas
-hkf_x:
-                jp      hkc_done            ; (-> hkn_done)
 ; df_emit -- print one directory entry's 8.3 name field. HL -> the 32-byte
 ; directory entry (name at +0..10). Clobbers regs; the entry index lives in RAM
 ; so the caller re-derives the pointer.

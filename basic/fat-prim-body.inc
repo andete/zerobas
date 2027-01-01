@@ -112,7 +112,7 @@ dc_pop:
 ; skips the image read, leaving the media sector and the geometry only.
 ; fcb_mount -- IX := the FCB at DE, its drive selected (DE kept), then fat_mount.
 fcb_mount:
-                call    fcb_ix
+                call    fcb_ixn
 fat_mount:
                 call    mnt_keep        ; drive select; Cy = 0: kept
                 jr      nc, fm_keep
@@ -230,17 +230,8 @@ ff_next:
 nc_ptr:
                 ld      de, SRCH_NAME
 name_cmp:
-                ld      b, 11
-nc_loop:
-                ld      a, (de)
-                cp      '?'                 ; '?' in the pattern (DE) matches ANY entry
-                jr      z, nc_wild          ; char (FILES/KILL wildcard; MSX FCB '?')
-                cp      (hl)
-                ret     nz
-nc_wild:
-                inc     hl                  ; 16-bit inc: leaves flags intact
-                inc     de
-                djnz    nc_loop             ; a match: falls into attr_hl with HL = the attribute
+                call    hoc_cmp             ; `?` in the pattern (DE) matches any character
+                ret     nz                  ; a match: falls into attr_hl with HL = the attribute
 ; attr_hl -- whether a directory entry's attribute (at HL) is a file the operation sees: Z yes,
 ; NZ skip. A hidden (02h), system (04h) or directory (10h) entry and the volume label (08h) only when the FCB's
 ; drive byte had bit 7 (DK_FCB_DRV bit 7, kept by fcb_drv under MSX-DOS). Disk BASIC's names never set it. Read-only
@@ -263,9 +254,9 @@ attr_hl:
 ; Evidence: evidence/diskngram.py@75c35e018.
 toupper         equ     hkn_up
 
-; hoc_cmp -- the open check's compare (OPEN, KILL, NAME, COPY): HL = an open row's
+; hoc_cmp -- name_cmp's compare, and the open check's (OPEN, KILL, NAME, COPY): HL = an open row's
 ; name, DE = DISK_FCB_NAME. Z = equal, byte for byte, with `?` in DE matching any
-; character as name_cmp does -- but CASE-SENSITIVE: on the CF-3300 a second OPEN of
+; character. For the open check it is CASE-SENSITIVE: on the CF-3300 a second OPEN of
 ; `ts.dat`, and KILL / NAME / COPY of it, all go through while `TS.DAT` is open; only
 ; the same spelling is refused (measured as a black box). Names keep the typed case.
 ; Clobbers A, B, DE, HL.
@@ -592,7 +583,8 @@ fmk_dir:
                 ld      a, (DIR_FREE)       ; the slot ff_free's walk found (the file's own, or the first free
                 ld      l, a                ; one, ff_slot): no second walk, as both references
                 inc     a
-                jp      z, fmk_full         ; none noted: the root is full, or a read error
+                scf
+                ret     z                   ; none noted: the root is full, or a read error
                 ld      h, 0
                 call    fr_entry            ; HL = it, its sector read (held when it was the walk's last)
                 ret     c

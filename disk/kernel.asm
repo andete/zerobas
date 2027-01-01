@@ -15,14 +15,8 @@ hsy_name:       db      "SYSTEM",0          ; (the 0 ends sys_stmt's whole-name 
 ; caller's own caller gets that answer; nothing else may be on the stack.
 mnt_find:
                 call    fat_mount
-                jr      c, mf_miss
-                ; fat_find on the 8.3 name at IX+1 (an FCB, or its copy).
-                push    ix
-                pop     hl
-                inc     hl
-                call    fat_find
+                call    nc, ff_built        ; the name is in SRCH_NAME (drv_ff)
                 ret     nc
-mf_miss:
                 pop     af                  ; (A and the flags are fren_miss's)
                 jp      ds_none
 ; boot_rd -- read drive A's boot sector (sector 0) to BOOT_LOAD ($C000) and test its
@@ -373,6 +367,22 @@ ff_endslot:
                 ld      (DIR_LAST), a
                 scf
                 ret
+
+
+; seldsk_set: BDOS $0E SELDSK: E = the drive (0 A:, 1 B:) -> A = the logical-drive count (DRVCNT, $F347). The drive is stored in
+; $F247 (CURDRV_CELL) as on the CF-3300 (measured), so CURDRV answers it. An E past the count leaves $F247
+; alone (not measured on the reference). Every register but A / F kept.
+; Evidence: evidence/XB_stock.out.
+seldsk_set:
+                ld      a, (DRVCNT)
+                cp      e
+                ret     c
+                ret     z               ; E >= the count: not a drive
+                push    af
+                ld      a, e
+                ld      (CURDRV_CELL), a
+                pop     af
+                ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 
@@ -678,10 +688,7 @@ sfirst_body:
 ; snext_body: BDOS SNEXT ($12): resume from BDOS_SRCHIDX, find the NEXT match.
 ;   in:  DE -> search FCB (name pattern at DE+1) ; out: A=$00 found / $FF exhausted
 snext_body:
-                call    fcb_drv             ; the search's drive (SNEXT's DE is the search FCB, as SFIRST's)
-                ex      de, hl
-                inc     hl                  ; HL -> the 11-byte 8.3 pattern (FCB+1)
-                call    name_set            ; dirscan_match compares against this
+                call    fcb_drv             ; the search's drive (SNEXT's DE is the search FCB, as SFIRST's), its name in SRCH_NAME
                 ld      a, (BDOS_SRCHIDX)   ; $FF: SFIRST (sf_dev), which mounts as any call: past the 1 s
                 inc     a                   ; window the CF-3300 reads the media sector and the FAT again
                 jp      z, snx_full
@@ -734,6 +741,10 @@ cec_inc:        inc     (hl)
 cec_zero:       ld      (hl), 0
 cec_done:       ld      a, (hl)
                 jp      dirioin_done        ; page 0 back, EI, the pops
+; ms_cvi -- H.CVI: ms_cv with C = 2 (disk/kernel-rdblk.asm).
+ms_cvi:
+                ld      c,2
+                jp      ms_cv
                 ds      $5006 - $, $00  ; pinned: SNEXT entry
 snext:
                 jr      snext_body      ; find the next matching dir entry
@@ -865,10 +876,7 @@ getalloc_body:
                 ; the cell is its parser's: left alone.
                 in      a, ($A8)
                 and     3
-                jr      z, ga_mnt
-                ; Evidence: evidence/AE_getalloc_b_scr.out.
-                call    hdb_set
-ga_mnt:
+                call    nz, hdb_set             ; Evidence: evidence/AE_getalloc_b_scr.out.
                 call    fat_mount               ; geometry -> FAT_* scratch, the FAT -> its image
                 jp      c, ga_fail
                 call    dpb_ptr                 ; HL = the drive's DPB

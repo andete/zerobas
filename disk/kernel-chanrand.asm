@@ -153,12 +153,6 @@ fac_free:
                 scf
                 pop     de
                 ret
-wf_count:
-                call    fcf_count           ; DE = the free clusters, counted up to BC (kept), in the FAT image as
-                ex      de, hl              ; FOPEN / FMAKE left it: no mount, as the CF-3300 (no FAT read at a
-                or      a                   ; growing WRBLK, evidence/AE_blkseccache_grow.out); a disk taken out
-                sbc     hl, bc              ; fails at the first sector read instead. CF iff free < needed
-                ret
 ; bde_err -- A = the disk error's code after a call through $F37D (bde_ret; the answer's AF on the stack). While Disk BASIC runs
 ; ($F368 a RET, hrunc_tail's) and no program has put a handler at DISKVE, it is BASIC's error, as on the original machines.
 ; Not a full disk (66) and no place in the directory (67): these are answers. Nor in a boot sector or MSX-DOS. Evidence: evidence/bdosprot_probe.out, probes/basic/answers/kanjifcb.out.
@@ -321,11 +315,6 @@ f83_tab:
 f83_out:
                 pop     hl
                 ret
-; ldir_11 -- LDIR of 11 bytes.
-ldir_11:
-                ld      bc,11
-                ldir
-                ret
 ; month_len -- A := the length of month B (0 = January) in year 1980 + C.
 ; Keeps BC, DE, HL.
 month_len:
@@ -340,6 +329,8 @@ month_len:
 fbp_baddrv:
                 ld      a, 62               ; Bad drive name
                 jp      fbf_raise
+mfl_syn:
+                jp      hsy_syn             ; Syntax error
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls
@@ -406,25 +397,25 @@ fcb_first:
 sd_days:
                 ld      bc, -1980
                 add     hl, bc
-                jr      nc, sd_bad          ; before 1980
+                jr      nc, frm_ff          ; before 1980
                 ld      a, h
                 or      a
-                jr      nz, sd_bad
+                jr      nz, frm_ff
 sd_year:
                 ld      a, l
                 cp      120
-                jr      nc, sd_bad          ; after 2099
+                jr      nc, frm_ff          ; after 2099
                 ld      c, a                ; C = year - 1980
                 ld      a, d
                 dec     a
                 cp      12
-                jr      nc, sd_bad          ; month not 1..12 (0 wraps to 255)
+                jr      nc, frm_ff          ; month not 1..12 (0 wraps to 255)
                 ld      b, a                ; B = month - 1
                 dec     e                   ; E = day - 1 (day 0 wraps to 255)
                 call    month_len           ; A = this month's length (keeps DE)
                 dec     a
                 cp      e                   ; length - 1 < day - 1, tested in E
-                jr      c, sd_bad           ; past the month's last day
+                jr      c, frm_ff           ; past the month's last day
                 ld      l, e
                 ld      h, 0                ; HL = day - 1
 sd_mon:
@@ -452,7 +443,21 @@ sd_store:
                 ld      (DATE_DAYS), hl
                 xor     a
                 ret
-sd_bad:
+dsm_end:
+                call    dsm_last            ; the end mark: the search stopped there (FILES on an empty disk:
+                                            ; $00, evidence/MSTATE_cf.out)
+dsm_past:
+                ld      hl, BDOS_SRCHIDX
+                dec     (hl)                ; another SNEXT ends here again
+; ds_none: no (more) matching entry: A $FF, carry set, HL $00FF. Both references set the carry on every $FF
+; answer (disk/docs/bdos/SFIRST.md, Errors); L is A, as in CP/M. fren_miss: the same with HL left alone.
+; Evidence: evidence/AE_carry_sfirst.out.
+ds_none:
+                ld      hl, $00FF
+fren_miss:
+                call     clr_f306   ; dispatcher-flag rule
+                scf
+frm_ff:
                 ld      a, $FF
                 ret
 
@@ -518,24 +523,6 @@ abs_ign:
                 ld      ($F306), a          ; dispatcher-flag rule (A = 0 here: the `inc a`
                                             ; above gave Z); clr_f306 inlined
                 dec     a                   ; A = $FF
-                ret
-dsm_end:
-                call    dsm_last            ; the end mark: the search stopped there (FILES on an empty disk:
-                                            ; $00, evidence/MSTATE_cf.out)
-dsm_past:
-                ld      hl, BDOS_SRCHIDX
-                dec     (hl)                ; another SNEXT ends here again
-; ds_none: no (more) matching entry: A $FF, carry set, HL $00FF. Both references set the carry on every $FF
-; answer (disk/docs/bdos/SFIRST.md, Errors); HL $00FF is the CF-3300's after an SFIRST that finds nothing.
-; fren_miss is FOPEN's miss exit (clr_f306, scf, A $FF).
-; Evidence: evidence/AE_carry_sfirst.out.
-ds_none:
-                ld      hl, $00FF
-fren_miss:
-                call     clr_f306   ; dispatcher-flag rule
-                scf
-frm_ff:
-                ld      a, $FF
                 ret
 ; dp_err -- dskio_phy's F for a failure code A: 2 (past the disk) $41, 8 (a write past it) $11, 12 (a media byte
 ; not taken) $89, as both references. A write past the disk also leaves B = the count as entered (H), as the

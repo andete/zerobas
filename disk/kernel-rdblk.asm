@@ -226,8 +226,15 @@ kr_copy:
                 jp      nz, kc_ldir
                 call    P1_BLIT
                 jp      kc_put
-; fmk_full -- fmk_dir found no slot: Cy = 1, and 67 (Too many files) pending unless reading the directory failed.
-fmk_full:
+; mk_file -- FMAKE for OPEN and COPY: a new file for the FCB at IX, an old file's chain freed, the entry made or
+; truncated. Out: A = 0 made; else a BASIC error is pending: the disk's own, or 67 (Too many files), for a full directory
+; and for a name that no file can have. Evidence: probes/basic/answers/kanjirefuse.out.
+mk_file:
+                push    ix
+                pop     de
+                call    bdos_create_body
+                or      a
+                ret     z
                 call    din_err
                 ret     nz
                 ld      a,67

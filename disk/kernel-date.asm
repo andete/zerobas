@@ -364,6 +364,13 @@ ska_ch:
                 ret     nz
                 inc     hl
                 ret
+; fcb_ixn and fcb_drv -- fcb_ix (disk/kernel-errtext.asm) for the calls that take a name: a drive that does not exist gives A = $FF.
+fcb_ixn:
+                push    de
+                pop     ix
+fcb_drv:
+                call    drv_ff
+                jp      fcb_go
 ; --- hkc_body: COPY through the kernel, as the CF-3300's Disk BASIC ---------
 ; Entered by hk_copy's absolute `call` (disk/docs/hooks/H.COPY.md).
 ;
@@ -442,9 +449,7 @@ hkc_open:
                 jr      nz,hkc_fail
                 call    rr_set              ; from the first byte
                 ld      ix,COPY_DFCB        ; the destination's FCB: made before the source is read, as on the
-                push    ix                  ; CF-3300 (its diskette is asked for first; evidence/copydrive_probe.py)
-                pop     de
-                call    bdos_create_body    ; FMAKE: an old file's chain freed, the entry made or truncated
+                call    mk_file             ; CF-3300 (its diskette is asked for first; evidence/copydrive_probe.py)
                 call    msn_rs              ; Z: made, A = 0
                 jr      nz,hkc_fail
                 call    rr_set

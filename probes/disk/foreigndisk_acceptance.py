@@ -24,8 +24,6 @@ import random_programs  # noqa: E402
 MACHINES = {"1": "ZB_FOREIGN_VG_8020", "2": "ZB_FOREIGN_MSX2B", "2+": "ZB_FOREIGN_MSX2P", "r": "ZB_FOREIGN_MSXTR"}
 KINDS = ["bdos", "files", "memory", "mistakes3", "mix", "mix2", "mix3", "names", "pages", "ramdisk", "rawfile"]
 DISK = re.compile(r"OPEN *\"(?!CRT|LPT|GRP|CAS)|FILES|KILL|NAME|COPY|SAVE|LOAD|DSK|MERGE|F37D", re.I)
-# not for these machines: name -> why
-SKIP = {n: "D-FCBCHARS: our disk ROM's create and open take a name no file can have; an original's COPY of a picture leaves that check to them" for n in ("picname.msx2", "picpath.tr")}
 
 
 def recorded(name):
@@ -37,7 +35,7 @@ def recorded(name):
 
 def main(argv):
     names = [n for n in (os.path.basename(p)[:-4] for p in sorted(glob.glob(os.path.join(answers.DIR, "*.bas"))))
-             if not n.endswith(".jp") and n not in SKIP and DISK.search(open(os.path.join(answers.DIR, n + ".bas")).read())]
+             if not n.endswith(".jp") and DISK.search(open(os.path.join(answers.DIR, n + ".bas")).read())]
     if argv:
         names = [n for n in names if n in argv]
     red = 0
