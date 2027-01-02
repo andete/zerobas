@@ -1,4 +1,4 @@
-- [ ] **The --say surface is still un-gated outside ONLY=lnrd-** Split
+- [x] **The --say surface is still un-gated outside ONLY=lnrd-** Split
       out 2026-08-09 from the `dir-name` item above, whose *payload* is now green
       (D-NAMSPC) but whose *apparatus* half never was. `--say` rows are filtered
       out of `lnblank-acceptance` entirely; `make lnblank-say-acceptance` exists
@@ -31,3 +31,4 @@
       battery time, not about correctness.**
       🎚️ APPARATUS — --say gating
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).
+      ✅ **CLOSED 2027-01-02**: all 771 rows were run and agree; the daily check keeps its 208, for time.

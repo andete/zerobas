@@ -1,4 +1,4 @@
-- [ ] **basic_probe_kwsweep.py prints rows no runner can parse; its exit-2 path prints another table** Found 2026-08-07 by
+- [x] **basic_probe_kwsweep.py prints rows no runner can parse; its exit-2 path prints another table** Found 2026-08-07 by
       D-ROWSHAPE's walk ([`docs/archive/spec-probe-rowshape.md`](../../docs/archive/spec-probe-rowshape.md)
       §2.4) — the hand-list in the residual above did not have it, and the walk
       did. `kwsweep`'s scored rows print `{state:5}  {key:9} {body}` with the
@@ -39,3 +39,4 @@
       re-run this entry prices, and it is still not bought.
       🎚️ APPARATUS — kwsweep output
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).
+      ✅ **CLOSED 2027-01-02**: the sweep's own exit code and last line say how it ended, and nothing reads its rows any more.

@@ -259,6 +259,12 @@ believing it.
 
 ### Smaller standing records
 
+- **Up to 20 bytes of the main ROM's page 1 without asking** (Joost 2026-09-09: *"yes, with the cap"*,
+  [X-STANDING-BUDGET-JOOST-2026-09-09](../todo/done/X-STANDING-BUDGET-JOOST-2026-09-09.md)): for a difference that was measured against an
+  original. More than that, RAM in page 3 or a change of design: ask. Read the free room from `make basic-reloc`, never from a text.
+- **Originals that differ only in style: the VG-8020's value** (Joost 2026-09-04: *"when there is stylish differences (color, screen) between the
+  oracles, pick the VG8020"*, [X-STANDING-JOOST-2026-09-04-A](../todo/done/X-STANDING-JOOST-2026-09-04-A.md)): on every machine, also those with
+  a disk. Not for what comes from Disk BASIC, nor for how numbers are formatted.
 - **Speed is part of the charter, correctness first** (Joost 2026-09-02,
   [X-STANDING-SEQUENCING-JOOST-2026-09-02](../todo/done/X-STANDING-SEQUENCING-JOOST-2026-09-02.md)); its order is now
   the tier table above.

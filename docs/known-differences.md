@@ -54,7 +54,8 @@ A difference that is not here and not on the page of its statement is a fault. P
 | `DSKI$` and `DSKO$` on a disk whose first FAT sector cannot be read | `Disk I/O error` for every sector | the other sectors can be read and written | helps to save such a disk |
 | `TYPE` or `COPY` under MSX-DOS of a file with a sector that cannot be read, answered with `I` (Ignore) | the question comes again and again | the question comes once, and you get the rest of the file | helps to save such a file |
 | [`CLEAR 200,&HE800`](keywords/CLEAR.md) with a disk drive: a top from `&HE595` to `&HEBFF` | gives that memory to the program, and the disk goes on working | the disk works too, but BASIC stays below `&HE595` | zerobas keeps its copy of the FAT there. With MSX-DOS 2 as on the real machine |
-| `CALL SYSTEM` after `MSXDOS.SYS` was deleted from a disk that the original formatted | `Boot error` | starts Disk BASIC again | rare; [MSX-DOS](concepts/msx-dos.md) has one more such case |
+| `CALL SYSTEM` after `MSXDOS.SYS` was deleted from a disk that the original formatted | `Boot error` | starts Disk BASIC again | rare |
+| `CALL SYSTEM` with no disk in the drive, after MSX-DOS has been started | starts Disk BASIC again: the program and its variables are gone | `Syntax error`, and the program stays | losing the program helps nobody |
 | [FM music](concepts/fm-music.md): the voices from the ROM | the maker's | C-BIOS's own, with the same names | the originals are copyrighted; the fifteen in the sound chip are the same |
 
 ## A program in machine code can see it
@@ -65,6 +66,9 @@ A difference that is not here and not on the page of its statement is a fault. P
 - **[The hooks of BASIC](concepts/extension-hooks.md#differences-from-the-reference)** are called at the same places, some in another order.
 - **A cartridge that lowers `HIMEM` by more than 473 bytes at its start** leaves a machine without its disk drives, as on the CF-3300; the original MSX2 machines
   take more ([table](concepts/cartridge-start.md#memory-for-an-extension)).
+- **Some work is done sooner.** `INITXT` and `INIT32` take 0.3 s on an MSX1 and 0.5 to 0.7 s on the later machines, and 0.03 to 0.04 s here
+  ([measured](../evidence/screentime_probe.out)); the timer interrupt with its key scan takes 1.5 ms there and 0.9 ms here. One translated game for the MSX2 is known to need the longer
+  interrupt. `CLS`, `CLRSPR`, `INIGRP` and `FILVRM` take about as long as on the originals, because games count on that.
 - **Registers a BIOS call is not documented to return** can hold something else. Each [BIOS page](bios/index.md) says so.
 - **[The disk ROM](../disk/docs/overview/differences.md)** has its own page, entry by entry.
 - **[Tape routines](concepts/cassette.md#differences-from-the-reference)** called in the middle of a block.

@@ -1,4 +1,4 @@
-- [ ] **A trailing blank at end of line is not measurable through the keyboard**
+- [x] **A trailing blank at end of line is not measurable through the keyboard**
       Found 2026-07-31 in D-DECBLANK (`dec-eol` / `dec-eolctl`, both
       informational **by construction**). At `--repeat 2` the references drop a
       trailing blank and zerobas keeps it — in a `REM` tail as well as after a
@@ -42,3 +42,4 @@
       informational rows could become scored rows through it. Not built here.
       🎚️ APPARATUS — keyboard measurability
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).
+      ✅ **CLOSED 2027-01-02**: typed lines ending in blanks (`REM`, a number, a string, `DATA`, `'`, a colon), the program read back from RAM: the VG-8020, the CF-3300, the HB-F700P, the FS-A1WSX and ours all drop the blanks and hold the same bytes.

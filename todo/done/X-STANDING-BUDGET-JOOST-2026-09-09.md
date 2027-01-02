@@ -1,4 +1,4 @@
-- [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** Asked as *"do you want to
+- [x] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** Asked as *"do you want to
       (Standing budget ruled by Joost, 2026-09-09.)
       keep approving these one at a time, or give me a standing budget?"*;
       answered **"yes, with the cap"**.
@@ -23,3 +23,4 @@
       [[measure-the-wall-from-clean]].
       🎚️ STANDING — ruling
       🤖 AUTONOMOUS — the ruling is given; applying it is mine.
+      ✅ **CLOSED 2027-01-02**: a ruling, not work. It is in [the roadmap](../../docs/roadmap.md), section 6.

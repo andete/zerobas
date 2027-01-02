@@ -1,4 +1,4 @@
-- [ ] **Standing ruling: a purely stylistic oracle split goes to the VG-8020, on both targets** *"when there is stylish differences (color,
+- [x] **Standing ruling: a purely stylistic oracle split goes to the VG-8020, on both targets** *"when there is stylish differences (color,
       (Standing ruling by Joost, 2026-09-04.)
       screen) between the oracles, pick the VG8020"*. So a references-split row
       that is only presentational is neither a NO-ORACLE park nor a per-target
@@ -22,3 +22,4 @@
       🔁 STANDING — a ruling of Joost's, kept open so it stays visible. NOT
       pickable work: the /loop reads it, it does not do it.
       🎚️ STANDING — ruling
+      ✅ **CLOSED 2027-01-02**: a ruling, not work. It is in [the roadmap](../../docs/roadmap.md), section 6.

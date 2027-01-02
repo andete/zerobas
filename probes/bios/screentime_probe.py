@@ -30,12 +30,13 @@ OURS = {"zerobas_MSX1_EU": REFS[:1], "zerobas_MSX1_JP": REFS[1:2], "zerobas_MSX2
         "zerobas_MSXTR_JP": REFS[6:]}
 MODE = {0: 0x6C, 1: 0x6F, 2: 0x72, 3: 0x75}
 # name, entry, screen mode set up before it
-CALLS = [("INIGRP", 0x72, 0), ("CLRSPR", 0x69, 2), ("CLS-0", 0xC3, 0), ("CLS-1", 0xC3, 1), ("CLS-2", 0xC3, 2), ("FILVRM", 0x56, 2)]
+CALLS = [("INIGRP", 0x72, 0), ("CLRSPR", 0x69, 2), ("CLS-0", 0xC3, 0), ("CLS-1", 0xC3, 1), ("CLS-2", 0xC3, 2), ("FILVRM", 0x56, 2), ("INITXT", 0x6C, 1), ("INIT32", 0x6F, 0)]
 
 
 def KEYS(machine):
-    """On an MSX2 and up INIGRP ends with a picture, so its time is a whole number of them: left out."""
-    return [n for n, _, _ in CALLS if "MSX1" in machine or n != "INIGRP"]
+    """Not compared: INITXT and INIT32, which copy the letters much faster here on purpose, and INIGRP on an MSX2 and up, where it ends with a
+    picture, so that its time is a whole number of them."""
+    return [n for n, _, _ in CALLS if n not in ("INITXT", "INIT32") and ("MSX1" in machine or n != "INIGRP")]
 
 
 def SAME(a, b):
@@ -61,7 +62,7 @@ def run(machine):
     script = "set throttle off\nproc sc_note {w} { puts stderr \"SC $w [machine_info time]\" }\n"
     for name, before, after in marks:
         script += "debug set_bp 0x%04X %s {sc_note %s/a}\ndebug set_bp 0x%04X %s {sc_note %s/b}\n" % (before, here, name, after, here, name)
-    script += "after time 14 exit\nafter realtime 80 exit\n"
+    script += "after time 18 exit\nafter realtime 80 exit\n"
     with tempfile.TemporaryDirectory(prefix="screentime_") as d:
         name = os.path.join(d, "c.rom")
         with open(name, "wb") as f:

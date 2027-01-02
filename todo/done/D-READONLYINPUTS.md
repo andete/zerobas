@@ -1,4 +1,4 @@
-- [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes**
+- [x] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes**
       🎚️ APPARATUS — a probe that writes (`SAVE`, `BSAVE`, `FORMAT`, `CSAVE` ...) to a mounted image writes the
       tracked fixture or an external sample itself: one suite's run silently moves another's results.
       🤖 AUTONOMOUS — the rule is ruled (docs/roadmap.md, *Inputs are read-only*); this item enforces it.
@@ -30,3 +30,4 @@
         exits (a 400-launch probe on a 720 KB image holds ~290 MB), and a probe that reads its image back by the
         original path would silently read the untouched source. The check above catches any launcher that
         writes an input; take the central copy if it ever does.
+      ✅ **CLOSED 2027-01-02**: the launchers mount copies, and every local run compares the 1,098 watched files before and after. It has been green since 2026-12-15, so nothing writes to an input.

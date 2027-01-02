@@ -14,7 +14,7 @@ that a program could see are listed first.
 - **CALL SYSTEM with MSXDOS.SYS deleted, on a disk the CF-3300 formatted:** the CF-3300 repeats "Boot error"; ours restarts Disk BASIC with its
   banner (D-SYSBOOTERR).
 - **CALL SYSTEM with no disk in the drive:** the originals start Disk BASIC again, without the program that was in memory; ours
-  answers Syntax error and keeps it (D-SYSTEMNODISK).
+  answers Syntax error and keeps it. This one stays so: losing the program helps nobody.
 - **A cartridge that claims RAM before the disk ROM:** the CF-3300 moves its drive-A DPB down; ours keeps it
   at $F195 (D-DPBMOVE).
 
