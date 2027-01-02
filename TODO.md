@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (75)
+## Open (76)
 
 ### TIER 1 (1)
 
@@ -21,10 +21,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (2)
+### TIER 4 (3)
 
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
+- [ ] **D-SYSTEMNEWDISK — `CALL SYSTEM` does not notice that another disk was put in the drive** -> [D-SYSTEMNEWDISK](todo/open/D-SYSTEMNEWDISK.md) <!-- item:open/D-SYSTEMNEWDISK -->
 
 ### TIER 5 (10)
 

@@ -16,7 +16,7 @@ MSX-DOS is a system with a command line, which starts from a disk. C-BIOS has th
     openmsx -machine C-BIOS_MSX2_DISK -diska msxdos1.dsk
     openmsx -machine C-BIOS_MSXturboR -diska msxdos2.dsk
 
-MSX-DOS 1 shows the prompt `A>`, MSX-DOS 2 `A:\>` (on a Japanese machine `A:¥>`). Type `DIR` to see the files, and the name of a program to start it.
+You get the prompt `A>`. Type `DIR` to see the files, and the name of a program to start it.
 
 ## From MSX-DOS to BASIC and back
 
@@ -26,7 +26,18 @@ MSX-DOS 1 shows the prompt `A>`, MSX-DOS 2 `A:\>` (on a Japanese machine `A:¥>`
 | `BASIC GAME.BAS` | MSX-DOS | BASIC starts and runs that program |
 | `CALL SYSTEM` | BASIC | back to MSX-DOS. The program in memory is gone, so save it first |
 
-`CALL SYSTEM` only works if the machine was started from a system disk. Otherwise it is an `Illegal function call`: put the system disk in and start the machine again.
+### To MSX-DOS without a reset
+
+If the machine was not started from a system disk, `CALL SYSTEM` is an `Illegal function call`. A `POKE` gets you there without starting again. Put the system disk in and type:
+
+    FILES
+    POKE &HF346,1
+    CALL SYSTEM
+
+At `&HF346` the disk ROM keeps whether MSX-DOS has been started, and the 1 says yes. Don't leave out `FILES`: it makes C-BIOS notice that there is another disk in the drive. Without it
+`CALL SYSTEM` can end in a `Syntax error`.
+
+If the title says `Disk BASIC version 2.01`, you don't need the `POKE`: put an MSX-DOS 2 disk in and type `CALL SYSTEM`.
 
 ## MSX-DOS 2
 
