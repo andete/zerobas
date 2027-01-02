@@ -3115,9 +3115,10 @@ msxtr-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 evidence/chgcpuframe_probe.py --check zerobas_MSXTR_JP
 	python3 evidence/turbor_calls_probe.py --check zerobas_MSXTR_JP
 	python3 evidence/kernelyield_probe.py --check
-# --- fmcart-acceptance: our FM music cartridge's registers and SRAM against an FM-PAC's recorded answers ---
+# --- fmcart-acceptance: our FM music cartridge's registers and SRAM against an FM-PAC's recorded answers; the player in docs/concepts/fm-bios.md ---
 fmcart-acceptance: machines
 	python3 evidence/fmpac_probe.py check
+	python3 evidence/fmexample_probe.py
 # --- the keyword list beside the reference of each newer generation, whose answers are recorded: tests/recorded/kwsweep_<generation>.json ---
 KWSWEEP_REF_msx2  := Philips_NMS_8250
 KWSWEEP_REF_msx2p := Panasonic_FS-A1WSX

@@ -2,6 +2,7 @@
 
 Every MSX2+ and turbo R has a second sound chip, MSX-MUSIC, with nine channels of FM sound. BASIC reaches it with `CALL MUSIC` and an
 extended [`PLAY`](../keywords/PLAY.md). The statements are in the music ROM, so an MSX1 or MSX2 has them too when an MSX-MUSIC cartridge is in a slot.
+Machine code has [its own calls](fm-bios.md) in that ROM.
 
 ```basic
 10 CALL MUSIC

@@ -3272,6 +3272,7 @@ evidence/flowspeed_run.out	2d8ff6cd421f	evidence/flowspeed_probe.py		Philips_VG_
 evidence/flowtail_after.out	44ab6477bbb5	probes/programs/random_basic/flow.py			inferred	name
 evidence/flowtail_sep.out	ebac843547ee	probes/programs/random_basic/flow.py			inferred	name
 evidence/fmbasic_probe.out	b0274c85910e	evidence/fmbasic_probe.py	Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250 zerobas_MSX2P_JP zerobas_MSXTR_JP		stated	file
+evidence/fmexample_probe.py					n/a	
 evidence/fmpac_probe.out	1989bad72dc7	evidence/fmpac_probe.py			stated	file
 evidence/fmpac_probe.py	1989bad72dc7				n/a	
 evidence/fmsound_probe.out	011fd9a0b10d	evidence/fmsound_probe.py	Panasonic_FS-A1WSX Philips_NMS_8250+fmpac		stated	file

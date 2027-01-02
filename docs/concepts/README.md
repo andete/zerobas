@@ -33,6 +33,7 @@ VG-8020, or a National CF-3300 for disk.
 | [Generations and countries](generations.md) | where the same program does something else on another MSX |
 | [The RAM disk](ram-disk.md) | files in memory on MSX2 and up: `CALL MEMINI`, `MEM:` |
 | [FM music](fm-music.md) | `CALL MUSIC`, `PLAY #2`, voices and drums |
+| [FM music from machine code](fm-bios.md) | the music ROM's seven calls, the form of a tune, a player |
 | [Japanese text](kanji.md) | the kanji text screen, `CALL KANJI`, and kanji in strings: `CALL KLEN`, `KMID`, `AKCNV` and seven more, on MSX2+ and turbo R |
 | [Arabic MSX machines](arabic-msx.md) | Arabic letters, text from right to left and the second keyboard, on MSX1 and MSX2 |
 | [MSX-JE](msx-je.md) | how a program reaches a kanji dictionary |
