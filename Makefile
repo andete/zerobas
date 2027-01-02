@@ -3104,6 +3104,10 @@ zerobas-dos-disk: $(ZEROBAS_DOS_DSK)
 $(ZEROBAS_DOS_DSK): tools/zerobas-dos.pin tools/fetch_zerobas_dos.py
 	python3 tools/fetch_zerobas_dos.py $@
 
+# The differences that docs/known-differences.md names: ours against the recording, so that a repair takes its page along
+knowndiff-acceptance: machines
+	python3 evidence/knowndiff_probe.py --check
+
 # --- msxtr-acceptance: C-BIOS's turbo R calls against the FS-A1GT (docs/turbor), and the machine's start-up ---
 msxtr-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 probes/bios/msxtr_acceptance.py --selftest

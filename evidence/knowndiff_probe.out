@@ -1,22 +1,29 @@
-# command: python3 evidence/knowndiff_probe.py
-## digits: a division: PRINT 2/1.4142135623731#;1/1.00625
-Philips_VG_8020      1.4142135623729  .99378881987577
-zerobas_MSX1_EU      1.4142135623731  .99378881987578
-## digits: SQR, EXP, LOG: PRINT SQR(3);EXP(-50);LOG(3)
-Philips_VG_8020      1.7320508075688  1.928749847997E-22 / 1.0986122886681
-zerobas_MSX1_EU      1.7320508075689  1.9287498479639E-22 / 1.0986122886681
-## digits: SIN, COS, TAN, ATN: PRINT SIN(1);COS(1);TAN(1);ATN(2)
-Philips_VG_8020      .84147098480792  .54030230586811 / 1.5574077246549  1.1071487177941
-zerobas_MSX1_EU      .84147098480792  .54030230586811 / 1.557407724655  1.1071487177941
-## VAL of 192 digits: PRINT VAL(STRING$(192,"1"))
-Philips_VG_8020      0
-zerobas_MSX1_EU      Overflow
-## VAL of 200 digits: PRINT VAL(STRING$(200,"1"))
-Philips_VG_8020      1.1111111111111E-57
-zerobas_MSX1_EU      Overflow
-## VAL with -32768%: PRINT VAL("-32768%")
-Philips_VG_8020      -32768
-zerobas_MSX1_EU      Overflow
-## RESUME NEXT behind a leftover number: 10 ON ERROR GOTO 90 / 20 X=(1)10 / 30 PRINT "L30":END / 90 N=1:RESUME NEXT / RUN
-Philips_VG_8020      RESUME without error in 20
-zerobas_MSX1_EU      L30
+# command: python3 evidence/knowndiff_probe.py --record
+a division: Philips_VG_8020: 1.4142135623729  8388608
+a division: zerobas_MSX1_EU: 1.4142135623731  8388608.0000001
+SQR, EXP: Philips_VG_8020: 1.7320508075688  2.7182818284588 / .13533528329591
+SQR, EXP: zerobas_MSX1_EU: 1.7320508075689  2.7182818284591 / .13533528323661
+ATN, TAN: Philips_VG_8020: .78539816339745  1.4703241557953
+ATN, TAN: zerobas_MSX1_EU: .78539816339744  1.4703241557954
+a negative result too small to exist: Philips_VG_8020: -1E-65
+a negative result too small to exist: zerobas_MSX1_EU: 0
+VAL of 192 digits: Philips_VG_8020: 0
+VAL of 192 digits: zerobas_MSX1_EU: Overflow
+VAL with -32768%: Philips_VG_8020: -32768
+VAL with -32768%: zerobas_MSX1_EU: Overflow
+DATA with -32768%: Philips_VG_8020: -32768
+DATA with -32768%: zerobas_MSX1_EU: Overflow in 10
+a blank behind a &B number: Philips_VG_8020: 5  1
+a blank behind a &B number: zerobas_MSX1_EU: 6
+LSET of a joined text into a constant: National_CF-3300: abcdabcdab
+LSET of a joined text into a constant: zerobas_MSX1_EU_DISK: abcdefghij
+RENUM, two numbers and a space: Philips_VG_8020: 100 GOTO 57000 110
+RENUM, two numbers and a space: zerobas_MSX1_EU: 100 GOTO 120 110
+RESUME NEXT behind a leftover number: Philips_VG_8020: RESUME without error in 20
+RESUME NEXT behind a leftover number: zerobas_MSX1_EU: L30
+one more byte after CLEAR: Philips_VG_8020: Ok
+one more byte after CLEAR: zerobas_MSX1_EU: Out of string space
+CONT after LOAD in a program: National_CF-3300: Syntax error in 10
+CONT after LOAD in a program: zerobas_MSX1_EU_DISK: Can't CONTINUE
+PUT of a record just before 4 GB: National_CF-3300: Ok
+PUT of a record just before 4 GB: zerobas_MSX1_EU_DISK: Disk full

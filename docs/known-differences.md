@@ -34,7 +34,6 @@ A difference that is not here and not on the page of its statement is a fault. P
 | [`CLOAD`](keywords/CLOAD.md) on an MSX1, of a program that ends in a number with zeros, such as `10 A=1#` | the program's end is set inside its last line, and the first variable damages it. After any other program `FRE(0)` is one less than after typing it | the end is where it belongs | MSX2 machines do it as zerobas |
 | [`PLAY`](keywords/PLAY.md) after a `PLAY` that failed in its second or third string | fails once more, or plays only voice A | plays what it says | rare; not repaired |
 | [`RENUM`](keywords/RENUM.md) of a line with two numbers and only a space between them, `10 GOTO 57000 30` | leaves the first number and renumbers the second | renumbers both | on the originals the jump then goes to the wrong line |
-| Two mistakes at once in `VDP(`, `BASE(` and `COLOR SPRITE(`, a number out of range and no `)`: `A=BASE(65` | `Illegal function call` | `Syntax error` | |
 | A line that ends in the character 255 (`ÿ` on a European MSX), in a [`REM`](keywords/REM.md), in [`DATA`](keywords/DATA.md) or in a string without its closing quote, when BASIC passes over it | runs on into the next line: `Syntax error` in a line that does not exist | goes on with the next line | inside a line, 255 takes the character behind it along on both, also a closing quote |
 | [`RESUME NEXT`](keywords/RESUME.md) after a line with a number too many, `20 X=(1)10` | `RESUME without error` | goes on in the next line | rare; not repaired |
 | [`PLAY`](keywords/PLAY.md) with computed strings in two or three voices | plays longer than the notes given | plays the notes given | |
@@ -49,7 +48,6 @@ A difference that is not here and not on the page of its statement is a fault. P
 | The first file opened `FOR INPUT` after a [`BLOAD`](keywords/BLOAD.md) that failed with 53 or 56 | the first byte of that file is missing | the whole file is read | the original loses a byte |
 | [Inserting](concepts/screen-editor.md) in the top row of a line that fills the whole screen, once the screen has to scroll | the line loses one character | the line stays whole | rare; the original's own fault |
 | `CONT` after a program has loaded a tokenised program with [`LOAD`](keywords/LOAD.md) | goes on in the new program at the old address: `Syntax error` | `Can't CONTINUE` | no program can use it |
-| The question for the date at the start, on a Japanese machine with a drive | in Japanese letters | in English; the order is year, month, day on both | |
 | [`PUT SPRITE`](keywords/SPRITE.md#on-msx2-and-up) with combined planes up to the last one, 31 | moves them, and writes two more bytes, behind the sprite table | stops at plane 31 | a mistake in the originals |
 | [`PAD(0)`](keywords/PAD.md) with a mouse in port 1 | never comes back | answers -1 | a program that hangs helps nobody |
 | A disk statement after [`CLEAR 200,&HF000`](keywords/CLEAR.md): the program has taken the disk ROM's own memory, from `&HEC00` up | the machine starts again or hangs | `Disk offline`; the disk works again after a `CLEAR` to a lower top | protects the disk |
@@ -72,5 +70,5 @@ A difference that is not here and not on the page of its statement is a fault. P
 - **[The disk ROM](../disk/docs/overview/differences.md)** has its own page, entry by entry.
 - **[Tape routines](concepts/cassette.md#differences-from-the-reference)** called in the middle of a block.
 
-The cases of the second table that a short program can show are in [`knowndiff_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/knowndiff_probe.py)
+Fourteen of the cases that a few typed lines can show are run regularly, and the answers of both sides are recorded
 ([`knowndiff_probe.out`](../evidence/knowndiff_probe.out)); the rest is measured on the pages it links to.
