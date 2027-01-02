@@ -8,8 +8,8 @@
       here. LEN is 8 on both (the session now reads only that). Whether to copy a stale
       buffer is a question in itself: first measure what fills the hole when nothing was
       written before (a fresh disk), and whether the sector on disk or the buffer is read.
-      📏 **MEASURED 2026-11-08 on a FRESH disk** ([`rechole_fresh.ses`](../../evidence/rechole_fresh.ses), [`rechole_fresh_cf.out`](../../evidence/rechole_fresh_cf.out) /
-      [`rechole_fresh_zb.out`](../../evidence/rechole_fresh_zb.out)): records 1 and 3 of an 8-byte file PUT, record 2 never; GET #1,2
+      📏 **MEASURED 2026-11-08 on a FRESH disk** ([`rechole_fresh.ses`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rechole_fresh.ses), [`rechole_fresh_cf.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rechole_fresh_cf.out) /
+      [`rechole_fresh_zb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rechole_fresh_zb.out)): records 1 and 3 of an 8-byte file PUT, record 2 never; GET #1,2
       reads **255 x 8 on the CF-3300** -- live AND after CLOSE + re-open (it is on the disk)
       -- and 32 x 8 here. The fresh image's data area is $00 (tools/make_test_dsk.py), so it
       is NOT the disk sector: a record sector created past the end of the file keeps WHATEVER

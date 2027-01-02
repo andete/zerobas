@@ -7,7 +7,7 @@
 `patch-freshness-check` in `make gates`. Falsification:
 `evidence/patchfresh_falsify.py@75c35e018`, 7 arms. Battery **39/39 green, wall 438 s**
 (the new unit costs 6 s, in parallel with the rest):
-`evidence/citepath_gates.out`.
+`evidence/citepath_gates.out@a5bdd1314`.
 
 `dist/zerobas-main-eu.ips` / `.bps` **are** the shipped BASIC (Makefile header): the
 merged repack main ROM diffed against the pristine stock C-BIOS from the pinned

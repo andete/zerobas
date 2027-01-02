@@ -16,7 +16,7 @@ useful answer is negative**: two of the three standing routes are measured shut.
 
 ## 1. Route A — the dup-span collapse: **EXHAUSTED, 4 B**
 
-`evidence/dupspan_sweep.py` then `tools/dupspan_indep.py`, whole main image,
+`evidence/dupspan_sweep.py@a5bdd1314` then `tools/dupspan_indep.py`, whole main image,
 denominator printed: **1440 non-empty spans, 27 byte-identical groups, 190 B
 nominal.**
 

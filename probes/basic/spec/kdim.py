@@ -74,7 +74,7 @@ FX = [
      "a refused CLEAR changes nothing"),
 ]
 
-# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwdim.md): the cases that separate the rules' rivals
+# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwdim.md@a5bdd1314): the cases that separate the rules' rivals
 FY = [
     ("CLEAR", ["10 CLEAR 32768", "RUN"], "CLEAR 32768"),
     ("CLEAR", ["10 CLEAR 40000", "RUN"], "CLEAR 40000"),

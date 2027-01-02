@@ -10,7 +10,7 @@
       ✅ DONE 2026-12-24: 11 cells gone from $F7AB and $FAF5-$FB02. The line editor starts at the published FSTPOS and the cursor saves its
       character in the published CURSAV, as measured on the references (evidence/linecells_probe.out); the write cursor is on the stack; our
       overflow ROM's slot is the build constant OVF_SLOT; the text ceiling is worked out from H.PHYD.
-      ✅ LISTED 2026-12-24: evidence/owncells.md, every cell read in the source: 12 cells (18 bytes) in addresses MSX1 leaves undefined, 62 (207
+      ✅ LISTED 2026-12-24: evidence/owncells.md@a5bdd1314, every cell read in the source: 12 cells (18 bytes) in addresses MSX1 leaves undefined, 62 (207
       bytes) in published cells of something else where the value stays visible, 223 in scratch areas used in our own way, 136 as published.
       Two were bugs, repaired: DRAW set the disk error code, and OPEN"CRT:" wrote in the key buffer (idioms-acceptance w44, w45).
       ✅ DONE 2026-12-24: ERRMARK and DISKOP_OP, the kana lock's cells on a Japanese machine. Only our tests read ERRMARK; they read ERRFLG now.
@@ -34,7 +34,7 @@
       (evidence/operands_probe.out). 9000 random expressions give the same bytes, type and error as before; main ROM +127 bytes.
       LEFT: the references put the operator's number in $F664 and a byte of the product in $F7F5; ours writes neither.
       ✅ DONE 2026-12-24: GFX_DTX / GFX_DTY (4 bytes). DRAW keeps its target in registers and on the stack; ENDPRG is the fixed empty line and
-      SAVTXT points at it at the prompt (evidence/drawcells_probe.out; SAVTXT equals the VG-8020 in all 148 steps of runcells_probe).
+      SAVTXT points at it at the prompt (evidence/drawcells_probe.out@a5bdd1314; SAVTXT equals the VG-8020 in all 148 steps of runcells_probe).
       ✅ DONE 2026-12-24: RL_AUTO (1 byte). AUTO is a state of the prompt in AUTFLG / AUTLIN / AUTINC, as on three references
       (evidence/autocells_probe.out, all steps alike): `AUTO n,` keeps the last increment, a refused line does not end AUTO, every
       numbered line sets AUTLIN, RENUM leaves both cells alone. A typed RUN is crunched like any other line.

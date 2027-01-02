@@ -15,4 +15,4 @@
       front of the $6CF3 pin's pad): `&` as before, and NOT now takes a comparison-level operand (the climber
       entered at CL_REL-1) and complements it with NOT's own int16 conversion. ROM: 0 B on the page-1 wall; the
       $4EF8 pad 3 -> 5 B, the $6CF3 pad 325 -> 289 B (pin pads are free space). KOP FX 53, FY 17-19 now agree
-      (spec-live, evidence/AE_minusnot_live.out; run file refreshed).
+      (spec-live, evidence/AE_minusnot_live.out@a5bdd1314; run file refreshed).

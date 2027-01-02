@@ -2,7 +2,7 @@
       (Reported 2026-12-18 by the DOS companion: COMMAND's PAUSE in a batch, then Ctrl-C.)
       🎚️ TIER 3 — a batch can't be stopped at PAUSE, and any program waiting in CONIN misses the break.
       🤖 **AUTONOMOUS** — measured; the fix is small but needs disk-ROM room (a carve first).
-      📏 [AE_dosctl_pause.out](../../evidence/AE_dosctl_pause.out) (`make dosctl-acceptance`, rows mkbat .. pausey):
+      📏 [AE_dosctl_pause.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_dosctl_pause.out) (`make dosctl-acceptance`, rows mkbat .. pausey):
         the CF-3300 shows `Strike a key when ready ^C` / `Terminate batch file (Y/N)?`. Ours echoes $03 raw, returns
         it as a key, and the batch goes on. The rows pausec, pausey and printer are pinned KNOWN in
         probes/disk/disk_probe_dosctl.py until the fix lands.

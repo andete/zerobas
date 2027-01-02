@@ -83,7 +83,7 @@ fallbacks.** The mark is legal here because the readout is an **error code**, no
 an address (`probe_signal` rule 3).
 
 Readout is `[ERR]`: **0 means the statement COMPLETED**, otherwise the MSX error
-code. Predictions were pinned in `evidence/evferr_predictions.md` before the
+code. Predictions were pinned in `evidence/evferr_predictions.md@a5bdd1314` before the
 probe ran once.
 
 ---

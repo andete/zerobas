@@ -7,7 +7,7 @@
       (`basic_probe_key_trap.py`, T2/T4 probes) if the argument is ever attacked.
       ✅ **THE CODE ARGUMENT IS NOW A MEASUREMENT — ON `SPRITE`, 2026-08-26**
       ([`evidence/clrtrapstk_sprite_probe.py`](../../evidence/clrtrapstk_sprite_probe.py),
-      [`evidence/clrtrapstk_sprite.out`](../../evidence/clrtrapstk_sprite.out)).
+      [`evidence/clrtrapstk_sprite.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/clrtrapstk_sprite.out)).
       🎯 **THE `CLEAR`/`TRAPSTK` DEFECT MEASURED THE SAME DAY IS A DISCRIMINATOR
       FOR EXACTLY THIS CLAIM**: it lives in `trap_return_check`, the routine the
       argument says all five traps share verbatim. Replaying that 2×2 with
@@ -48,7 +48,7 @@
       BASIC, so it needed no device at all. ~~**1 of 4 converted.**~~
       🟢 **`STOP` CONVERTED 2026-09-05 — 2 of 4 — AND IT DOES NOT REPRODUCE**
       ([`evidence/clrtrapstk_stop_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/clrtrapstk_stop_probe.py),
-      [`.out`](../../evidence/clrtrapstk_stop.out)). Same 2×2, driven through
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/clrtrapstk_stop.out)). Same 2×2, driven through
       `basic_probe_stop_trap.run()` (imported, not copied — a second copy would
       sit outside `make latch-check` and re-open the delivery race that gate
       exists for), with its tap length and `run_gap` inherited for its reasons:
@@ -79,7 +79,7 @@
       two verbs through the same routine gave different answers.
       🟢 **`STRIG` CONVERTED THE SAME DAY — 3 of 4 — AND IT AGREES TOO**
       ([`evidence/clrtrapstk_strig_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/clrtrapstk_strig_probe.py),
-      [`.out`](../../evidence/clrtrapstk_strig.out)). Same 2×2 plus the same positive
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/clrtrapstk_strig.out)). Same 2×2 plus the same positive
       control, through `basic_probe_strig_trap.run()` (imported; trigger 0 IS the
       SPACE key, matrix row 8 bit 0). All four cells **1/1**, `c.twofire` **2/2**.
       📏 **SO THE SHAPE IS: SPRITE DIVERGES, STOP AND STRIG DO NOT.** The code
@@ -96,7 +96,7 @@
       guessed at** [[a-mechanism-inferred-from-one-observation]].
       🟢 **`KEY` CONVERTED THE SAME DAY — 4 of 4, THE CONVERSION IS COMPLETE, AND
       IT AGREES** ([`evidence/clrtrapstk_key_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/clrtrapstk_key_probe.py),
-      [`.out`](../../evidence/clrtrapstk_key.out)). Same 2×2, same positive control,
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/clrtrapstk_key.out)). Same 2×2, same positive control,
       through `basic_probe_key_trap.run()` (imported; F1 is matrix row 6 bit 5).
       All four cells **1/1**, `c.twofire` **2/2**. The windows are
       ITERATION-bounded, never timed — `TIME` does not exist on zerobas and the
@@ -221,7 +221,7 @@
       beside the state showed **fires = 1 in ALL THREE cases**, never advancing —
       so the run whose state I had just tabulated was a run in which the defect
       did not occur. Re-running the ORIGINAL 2×2 settles it
-      ([`evidence/clrtrapstk_sprite_recheck.out`](../../evidence/clrtrapstk_sprite_recheck.out)):
+      ([`evidence/clrtrapstk_sprite_recheck.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/clrtrapstk_sprite_recheck.out)):
       **`CLEAR, still SERVICING` reads 1 vs 1, and the whole 2×2 reports 0
       divergences**, where 2026-08-26 read **1 vs 250 (SATURATED)**.
       🎯 **SO THE STATE TABLE WAS RIGHT AND MY FRAMING OF IT WAS WRONG.** I wrote

@@ -214,7 +214,7 @@
         at the time.**
         ⚠️ **AND THE SCOUT'S OWN HEADLINE IS NOW REFUTED, 2026-08-22**, by
         [`docs/archive/deffn-design-2026-08-22.md`](../../docs/archive/deffn-design-2026-08-22.md)
-        (rounds 5–10, `evidence/deffn_round5.out` … `deffn_round10.out`,
+        (rounds 5–10, `evidence/deffn_round5.out@a5bdd1314` … `deffn_round10.out`,
         **82 rows, both references agreeing on every scored one**).
         ❌ **THERE IS NO SAVE AND NO RESTORE.** The scout read *"the formal is
         SAVED AND RESTORED … that is the fact the design turns on"*; the
@@ -266,7 +266,7 @@
         filing `var_find`/`var_get_key`/`var_set_key` as an available carve —
         R1 took them three weeks ago.
         💰 **THE FUNDING SURVEY IS MEASURED**:
-        `evidence/dupspan_sweep.py` (calibrated with a planted pair, prints
+        `evidence/dupspan_sweep.py@a5bdd1314` (calibrated with a planted pair, prints
         its 1467-span denominator) finds ~150–190 B of byte-identical spans on
         the D-PAINTBORD `gfx_absent equ gfx_err5` precedent — the biggest being
         **8 copies of `ld a,5 / jp raise_error` (35 B)** and **6 of `ld a,2 /

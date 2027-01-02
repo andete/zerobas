@@ -37,6 +37,6 @@
       in basic/tokenise.inc, sub/arrays.asm, sub/strheap.asm, sub/deffn.asm, sub/filestmt.asm; tools/check_tenant_closure.py
       learned that `jr p0cb` is the same IX-target transfer as `jp p0cb`, selftest arms B1j / B1n). Now SAME as the
       reference: READ of `1<TAB>2` / `1<LF>2` 12, `1E<TAB>2` 100, `VAL("1"+CHR$(9)+"2")` 12, and a LOADed
-      `A=1<TAB>2` stored as `A=12` (evidence/AE_readtab_after.out, AE_readtab_load_after.out); VAL.md's R-VAL-SPACE
+      `A=1<TAB>2` stored as `A=12` (evidence/AE_readtab_after.out@a5bdd1314, AE_readtab_load_after.out); VAL.md's R-VAL-SPACE
       holds on zerobas (spec-live). The `&` half -- a gap after `&`, a TAB before it -- needs ~8 B per site and is
       D-AMPGAP (TIER 6).

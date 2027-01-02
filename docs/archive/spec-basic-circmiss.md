@@ -59,7 +59,7 @@ LEGITIMATE *"no more optional fields, draw"* exits — so the fix could not go o
 
 ## 3. The measurement — 17 rows × 3 machines, boot-per-case
 
-`evidence/circmiss_probe.py` → `circmiss_before.out` / `circmiss_after.out`.
+`evidence/circmiss_probe.py@a5bdd1314` → `circmiss_before.out` / `circmiss_after.out`.
 Readout `[ERR R]`: `ERR` is `0` when the statement COMPLETED and the MSX code
 when it aborted; **`R` is `POINT(30,50)`** — the left cardinal point of the
 radius-20 circle, read BEFORE the exit line's `SCREEN0:CLS`. SCREEN 2
@@ -135,7 +135,7 @@ label and eight retargeted jumps, and that is the point.**
 
 ## 5. 🔬 Knives — 4 of 4 EXACT, and two of them are the trap
 
-`evidence/circmiss_knives.py` → `circmiss_knives.out`. Each cut is
+`evidence/circmiss_knives.py@a5bdd1314` → `circmiss_knives.out`. Each cut is
 size-neutral, cuts a VALUE (never a call — a deleted call fails `make deadcode`
 and builds no ROM), is preceded by `rm -rf build`, restores by WRITING THE
 BYTES, and **asserts `overflow.rom` moved while `basic-reloc.rom` and the merged
@@ -236,7 +236,7 @@ and are correct as they stand.
 
 ## 8. Gates — 34 of 34 green
 
-`evidence/circmiss_gates.out` + `circmiss_gates/*.log`, from `rm -rf build`.
+`evidence/circmiss_gates.out@a5bdd1314` + `circmiss_gates/*.log`, from `rm -rf build`.
 ROMs `abfefa7f` / **`490ffc49`** / `a8173c25` throughout.
 
 `basic-reloc`, `unit-test`, `deadcode`, `wall-assertion-check`,

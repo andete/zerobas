@@ -10,7 +10,7 @@
       general `CTL_STACK_MARGIN` (256) and a simple fill with ~266 B free raised
       ERR 7 where the VG-8020 completes — the probe caught it.
       📏 [`evidence/paintsp_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/paintsp_probe.py) →
-      [`evidence/paintsp_run.out`](../../evidence/paintsp_run.out): combs at the
+      [`evidence/paintsp_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/paintsp_run.out): combs at the
       default ceiling and under `CLEAR 200,&H8500`/`&H8800`, and simple fills with
       1200/600/300 B free — ERR 0 on BOTH machines in every row.
       ⚠️ **NO ROW YET DISCRIMINATES OLD FROM NEW, AND WHY IS MEASURED:** (1)

@@ -6,7 +6,7 @@
       nothing where the reference says Input past end.
       🤖 **AUTONOMOUS** — every row is measured; split off an item per shape
       as each is fixed.
-      📏 [`evidence/t6enum_b8_zb.out`](../../evidence/t6enum_b8_zb.out): every case
+      📏 [`evidence/t6enum_b8_zb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/t6enum_b8_zb.out): every case
       booted ALONE on both machines (a private disk image each). 94 agree; of
       the 32 that do not, two are `RUN 99` / `RUN 1,2`, which the reference
       cannot report to an ON ERROR handler (RUN disarms it). The rest,
@@ -21,8 +21,8 @@
         `OPEN "Q:F.TXT"` made the file on A:. It goes to `pdf_baddrive` (62,
         page 1, bound per build like D-FSPEC's `pdf_badname`; the BLOAD tenant
         keeps its unmeasured answer). [`evidence/drvname_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/drvname_probe.py):
-        before [`drvname_run.out`](../../evidence/drvname_run.out), after
-        [`drvname_after_run.out`](../../evidence/drvname_after_run.out) — C: .. H:
+        before [`drvname_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/drvname_run.out), after
+        [`drvname_after_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/drvname_after_run.out) — C: .. H:
         and Q: agree at 62. ⚠️ **B: still differs, and it is not an error:**
         the CF-3300 treats B: as its PHANTOM drive and waits for a disk; zerobas
         uses A:. A prompt, not a code — noted, not chased.
@@ -43,9 +43,9 @@
         INPUT, APPEND, RANDOM), the live channel or a saved one, and through a
         wildcard, all measured against the CF-3300:
         [`evidence/killopen_probe.py`](../../evidence/killopen_probe.py) → before
-        [`killopen_run.out`](../../evidence/killopen_run.out) /
-        [`killopen_run2.out`](../../evidence/killopen_run2.out), after
-        [`killopen_after_run.out`](../../evidence/killopen_after_run.out). Zero main
+        [`killopen_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/killopen_run.out) /
+        [`killopen_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/killopen_run2.out), after
+        [`killopen_after_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/killopen_after_run.out). Zero main
         bytes. Row `t8killdeletefile64`; **KILL reaches T6 → 105.**
         🔴 **THE FIRST BUILD REFUSED CORRECTLY AND STILL READ `ERR 0 ERL 0`**
         (D-ERRKEEP): with a file open, `chan_gate`'s restore re-stages the live
@@ -76,8 +76,8 @@
         hole needs a READ failure inside the file being loaded while the open file's
         own sector still reads. openMSX reads every in-range sector of an intact
         image, and an ejected disk fails the channel's re-stage too. A crafted image
-        with a first cluster PAST THE VOLUME ([`errkeep3_probe.py`](../../evidence/errkeep3_probe.py)
-        → [`errkeep3_run.out`](../../evidence/errkeep3_run.out)) does not reach it either:
+        with a first cluster PAST THE VOLUME ([`errkeep3_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/errkeep3_probe.py)
+        → [`errkeep3_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/errkeep3_run.out)) does not reach it either:
         zerobas's FAT walk ends the chain there and never reads (filed as D-BADCLUSTER).
         So these three stay on their own ending until a witness exists — routing them
         through `hk_claim_status` blind is a change no row could check.
@@ -92,11 +92,11 @@
         into the `$5602..$5FE4` fill (above `ds $5FE5 - $`, which shifts nothing),
         and `check_disk_walls` now reads the largest hole 2399 B there. **The disk
         ROM's free space is INTERIOR holes; anything new in the tail must displace
-        into one.** After ([`noasto_after.out`](../../evidence/noasto_after.out)): the four
+        into one.** After ([`noasto_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/noasto_after.out)): the four
         cases and the wildcard COPY cases all agree. Guard rows `t8namenoasmiss` /
         `t8copynotomiss` (kwsweep, SUPPORTED); knife = HEAD's kernel.asm (disk ROM
         `cf40cbbb` → `6af04b37`, restored) turns both DIVERGENT
-        ([`noasto_knife.out`](../../evidence/noasto_knife.out)).
+        ([`noasto_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/noasto_knife.out)).
       ✅ **D-OPENBUSY (2026-09-29): re-`OPEN` of a busy channel is 54 now.**
       `oo_parse_as_chan` — the "AS [#]n" clause every OPEN form shares (disk,
       LPT:/CRT:, CAS:) — checks `FCH_MODES[ch]` after the number is validated and
@@ -147,7 +147,7 @@
       wildcard BEFORE this check and answers 56; the CF-3300's order is unmeasured.
       ✅ **D-EOFMODE (2026-09-30): `EOF` on a channel opened the other way is 61 now**
       (OUTPUT, APPEND and RANDOM alike); batch 8 re-measured the same day leaves 12
-      real rows, listed below ([`t6enum_b8_0930.out`](../../evidence/t6enum_b8_0930.out)).
+      real rows, listed below ([`t6enum_b8_0930.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/t6enum_b8_0930.out)).
       • **the common error paths:** `INPUT #` / `INPUT$(n,#)` past the end
         (55 → ok) — ➡️ **now its own TIER 1 item, D-SEQEOF (below): it is not
         just a missing code, zerobas reads the Ctrl-Z end marker as DATA and the
@@ -166,7 +166,7 @@
       `tools/kwerrset.py` still holds them, so OPEN, KILL, NAME, FILES, EOF,
       LOAD, SAVE, BSAVE, GET #, PUT #, INPUT # and INPUT$ stay T6-.
       📏 **RE-MEASURED 2026-10-06 — 15 DIVERGE, NOT 32**
-      ([`t6enum_b8_zb_1006.out`](../../evidence/t6enum_b8_zb_1006.out), every case
+      ([`t6enum_b8_zb_1006.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/t6enum_b8_zb_1006.out), every case
       booted alone on both machines; the list above is 09-27's). 🎯 Predicted
       ~12 -- near, a miss by 3. Reference → ours:
       • ✅ **channel direction (2) -- FIXED THE SAME DAY as D-CHDIR (below):**
@@ -184,7 +184,7 @@
       • ✅ **no reading at all (2) -- FIXED THE SAME DAY as D-SAVETAIL (below):**
         `SAVE "X.BAS",B`, `SAVE "X.BAS",A,1` (2 on the CF-3300; ours `load error`).
       ✅ **CLOSED 2026-10-07 ON A WHOLE RE-MEASURE**
-      ([`t6enum_b8_zb_1007.out`](../../evidence/t6enum_b8_zb_1007.out), every case
+      ([`t6enum_b8_zb_1007.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/t6enum_b8_zb_1007.out), every case
       booted alone): 4 of 116 diverge. `RUN 99` / `RUN 1,2` are the two the
       reference cannot report (RUN disarms ON ERROR); `BLOAD "X.BIN",Q` is a
       missing FEATURE, filed as D-BLOADOFS; and `A$=INPUT$("A")` 13 → 5 was a

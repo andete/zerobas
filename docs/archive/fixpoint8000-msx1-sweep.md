@@ -204,7 +204,7 @@ this sweep priced becomes necessary exactly when the overflow is fixed.
 > that reaches it *and* the one value for which the whole scale is the
 > **identity**. Skipping the multiply on that arm caps the result at `|v| ≤
 > 32767` there and at 32639 on the multiply arm — `$8000` is never met. Measured
-> over 600 000 cases, `evidence/circovf_asmsim.py`.
+> over 600 000 cases, `evidence/circovf_asmsim.py@a5bdd1314`.
 >
 > ⚠️ **The generalisable half is the sentence's shape, not its site.** "Fixing
 > the truncation makes X reachable" was correct; X was not the fixed point in a

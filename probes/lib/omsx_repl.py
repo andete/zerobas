@@ -1657,7 +1657,7 @@ def _covered_by_live_cell(typed: str, txt: str, linlen: int, live) -> bool:
     `RUN` row: `RUN` decoded as ` UN`, a proper suffix with the screen having
     lost nothing -- all three of MANGLED's conditions, on a line that was
     delivered whole. At the capture the same row read `RUN` and the cursor ($FF)
-    stood at the top (evidence/upcase_cell_probe.py -> upcase_cell_new.out). A
+    stood at the top (evidence/upcase_cell_probe.py@a5bdd1314 -> upcase_cell_new.out). A
     swallowed head leaves a blank where the text was; a cursor leaves a live
     cell, and only the raw byte tells them apart, so the parser keeps which cells
     were live."""

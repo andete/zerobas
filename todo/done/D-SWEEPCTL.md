@@ -10,4 +10,4 @@
       With the next `kwknife --all`: the CSAVE row's note in probes/basic/kwsweep_rows_4.py says CSAVE "ends the program"; it goes on
       (evidence/pagemeasure.out). Any edit of that file voids the knife pin, so it waits for that run.
       ✅ **CLOSED 2026-12-27** (Joost: "yes, remove sysvarsweep and close those six"): the sweep is gone; the cells it was written to find are at their published addresses, and what the work area holds after
-      power-on is compared in [`memboot_diff.out`](../../evidence/memboot_diff.out). The note about CSAVE's row went to D-KWSPEC.
+      power-on is compared in [`memboot_diff.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/memboot_diff.out). The note about CSAVE's row went to D-KWSPEC.

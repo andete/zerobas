@@ -126,7 +126,7 @@
       look at `ntwall_probe` showed 4 rows, none of them the six pinned, and I
       was one step from *"the pin names rows the probe no longer emits"*. The
       file I was reading was **my own `tail -22`**, not the run: the probe's
-      output had gone to `evidence/ntwall_rerun.out`, 115 lines, where all six
+      output had gone to `evidence/ntwall_rerun.out@a5bdd1314`, 115 lines, where all six
       are present and agreeing [[a-readout-blind-to-its-own-subject]].
       ✅ **THE 11 STANDING MARKERS ARE ALL RESOLVED — RE-VERIFIED 2026-09-09,
       AND SIX OF THEM WERE ALREADY STALE WHEN I READ THEM.**
@@ -191,7 +191,7 @@
       SLICES**, which is this entry's standing shape, *"the debt a new probe
       leaves"*, recurring inside a single night. All adjudicated from the RUN:
       `asciidigit_probe` (2), `putdomain_probe` (8), `dskibytes_probe` (3) and
-      [`bareform_probe`](../../evidence/bareform_probe.py) (1, apparatus-bounded: both references read `<none>`
+      [`bareform_probe`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bareform_probe.py) (1, apparatus-bounded: both references read `<none>`
       because `CLOAD` waits for tape). Two more had no verdict channel and are
       now declared NO-VERDICT with their kind established from the probe rather
       than the family name: `deffn_nestdepth_probe`, `dskilow_probe`.
@@ -344,13 +344,13 @@
       scouted for are kwsweep's TIME-synced `playkw_*` rows — `playpsg`'s own
       reads are unsynced (D-PSGLATCH's race), so a channel there would score a
       racy instrument. **Then four more DECLARED** (2026-09-25):
-      [`evidence/cf3300_files_probe.py`](../../evidence/cf3300_files_probe.py)
+      [`evidence/cf3300_files_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/cf3300_files_probe.py)
       (a refresh tool for a frozen constant),
       [`evidence/loadrun_probe.py`](../../evidence/loadrun_probe.py) (a timing
       instrument),
-      [`evidence/mergeshape_probe.py`](../../evidence/mergeshape_probe.py)
+      [`evidence/mergeshape_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/mergeshape_probe.py)
       (characterises the reference's MERGE), and
-      [`evidence/mergewin_probe.py`](../../evidence/mergewin_probe.py) (its
+      [`evidence/mergewin_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/mergewin_probe.py) (its
       window question was retired by D-BUFMERGE). **1 left:**
       [`evidence/clrtrapstk_stop_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/clrtrapstk_stop_probe.py)
       already HAS a channel, but it refused its own run: its two-tap positive

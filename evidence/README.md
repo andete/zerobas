@@ -8,6 +8,10 @@ SPDX-License-Identifier: BSD-2-Clause
 The files the rest of the repository cites as proof: probe and gate run outputs, the one-off scripts that
 produced them, notes, and a few pins the tools keep. A file is here because something cites it.
 
+A file that nothing current cites any more is removed. Old notes name such a file with the last commit that has it:
+`evidence/<name>@<commit>`, or a link to it on GitHub. A bare name in an old note that is not in this directory is in
+[the tree of that commit](https://github.com/andete/zerobas/tree/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence).
+
 New output does not land here. Probes and tools write to `scratch/`, which git ignores; a run that is cited
 is moved here and committed together with the citation.
 

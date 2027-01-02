@@ -8,7 +8,7 @@ Measured on the CF-3300 with our own handler counting calls
 untrapped error call it once each; the start of BASIC once, after the banner;
 a direct statement, GOTO, STOP, CONT and END never. zerobas never called it, and
 MemMan's `No free segment for MemMan` comes from it. The emulator rows on zerobas
-are evidence/stke_when_zb.out; this file pins the helper's contract and the
+are evidence/stke_when_zb.out@a5bdd1314; this file pins the helper's contract and the
 two NEW entries.
 """
 

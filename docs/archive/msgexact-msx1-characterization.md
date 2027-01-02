@@ -148,7 +148,7 @@ Two rig facts the first two runs got wrong, kept because they are reusable:
   `-script` is **too late** — openMSX processes command-line options in sequence,
   so it has to be a `-command` ahead of the insertion.
   🔴 **Not so in today's openMSX (measured 2026-10-11, D-AUTORUN,
-  `evidence/noautorun_diag.out`):** with the setting off as a `-command` ahead
+  `evidence/noautorun_diag.out@a5bdd1314`):** with the setting off as a `-command` ahead
   of `-cassetteplayer`, autorun still fired; the `-command`s run after the
   insertion has armed openMSX's breakpoint. What stops it is removing that
   breakpoint (`::openmsx::auto_run_bp`), which every launch now gets from

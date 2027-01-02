@@ -303,7 +303,7 @@ assert doing its job. It is a measurement, not a candidate to merge.
 
 **The 350 B has to come from two places, and both are measured, not guessed:**
 
-1. **Carve.** `evidence/dupspan_sweep.py` at `b1a01be` reports **53 duplicate
+1. **Carve.** `evidence/dupspan_sweep.py@a5bdd1314` at `b1a01be` reports **53 duplicate
    groups, 403 B recoverable IF every collapse is position-independent** —
    which the tool says out loud it cannot decide. Reading the groups by hand
    (terminator, internal `jr` reach, fallthrough entry) puts the SAFE subset at

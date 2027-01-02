@@ -7,7 +7,7 @@ last statement of the LAST program line, or of a DIRECT line, ends the run.
 Found 2026-10-30 when an unread answer key reached the prompt with a program's
 `ON ERROR GOTO` still set: the VG-8020 ran the handler once and said Ok; zerobas
 ran the bytes past the end marker as statements and the handler caught every
-error forever (evidence/resnextdirect_measure.out). A program whose last line
+error forever (evidence/resnextdirect_measure.out@a5bdd1314). A program whose last line
 errs did the same (resnextlast_measure.out). The third program reads TRON's
 `[100][40]` back across an end-of-line RESUME NEXT: the run loop's own step to
 the next line, which the fix uses, traces it as the VG-8020 does. Each program

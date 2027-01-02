@@ -16,7 +16,7 @@ parallel routines.
 
 ## 1. Characterisation (measured, not assumed)
 
-Host harness `probes/disk/wrblk_perf.py --shape` (reuses `tests/test_wrblk_body_e2e.py`;
+Host harness `probes/disk/wrblk_perf.py@a5bdd1314 --shape` (reuses `tests/test_wrblk_body_e2e.py`;
 only `read_sector`/`write_sector` mocked, everything else real) counted sector I/O as a
 function of workload. Two compounding O(n²) costs plus a constant-factor amplifier
 were found; **this spec fixes only (P)** — the dominant one for the WRBLK workload.
@@ -36,7 +36,7 @@ performs exactly **one** from-head walk (its first positioning), which is the
 
 ### 1.1 Actual before/after (M28 ROM vs M29 ROM, measured)
 
-`probes/disk/wrblk_perf.py --before-after` runs the **identical** workload — ONE
+`probes/disk/wrblk_perf.py@a5bdd1314 --before-after` runs the **identical** workload — ONE
 `wrblk_body` call writing N sequential 128-byte records within an already-allocated
 64-cluster file (within-EOF, so this isolates positioning; no allocation-A noise) —
 on the pre-M29 (M28, commit `6535a59`) ROM and the M29 ROM, on the real-Z80 host

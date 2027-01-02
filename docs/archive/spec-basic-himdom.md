@@ -89,10 +89,10 @@ about the language where the accidental rejection was not.
 
 ## 4. 🔬 Knives — 2 of 2, and one of them has MEASURED predictions
 
-`evidence/himdom_knives.py@75c35e018`, `evidence/himdom_knives.out`.
+`evidence/himdom_knives.py@75c35e018`, `evidence/himdom_knives.out@a5bdd1314`.
 
 * **K-HD1** restores `eval_int16_checked` — **the exact build D-CLRFIX shipped**
-  — so its predicted faces are read off `evidence/himdom_before.out`, a real
+  — so its predicted faces are read off `evidence/himdom_before.out@a5bdd1314`, a real
   run of that ROM, instead of being reasoned out. It is therefore also a
   standing detector for this precise regression. Predicted: **4** rows
   (`d.50000` `d.40000` `d.32768` `d.65535`) → `6 SAME`.
@@ -143,7 +143,7 @@ window instead.
 ## 6. Gates — 36 of 36 green
 
 a himdom_gates.sh battery wrapper (gitignored, not in the repo — its RESULT is,
-at `evidence/himdom_gates.out`), from `rm -rf build`.
+at `evidence/himdom_gates.out@a5bdd1314`), from `rm -rf build`.
 
     GATES: 36 green, 0 red -- 36 run
     build/basic-reloc.rom 0d04f8b7 / build/overflow.rom 490ffc49
@@ -155,7 +155,7 @@ the battery only because D-CLRFIX added it** — the list inherited from
 D-CIRCMISS had no gate owning CLEAR, and this slice touches the same routine.
 
 **And D-CLRFIX's own 26 rows were re-run on this build and are byte-identical**
-(`evidence/himdom_clrfix_recheck.out`, `evidence/himdom_clrhimem_recheck.out`):
+(`evidence/himdom_clrfix_recheck.out@a5bdd1314`, `evidence/himdom_clrhimem_recheck.out@a5bdd1314`):
 `q.ovf` still `6 0`, `q.trail` still `24 0`, `h.set` still `->36864`,
 `h.trail`/`h.div`/`h.str`/`h.ovf` still `SAME`. **Widening the coercion did not
 cost the guard.**

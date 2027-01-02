@@ -50,7 +50,7 @@
       🔬 **M-PLOTCLIP, 2026-09-10: THE ONE ARM 35 MUTATIONS NEVER TRIED — CUT
       THE CLIP SO IT STOPS CLIPPING**
       ([`evidence/plotclip_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/plotclip_knife.py),
-      [`.out`](../../evidence/plotclip_knife.out)). `gfx_plot_cur`'s three bare `ret`s
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/plotclip_knife.out)). `gfx_plot_cur`'s three bare `ret`s
       become `nop`s, so an off-screen coordinate is plotted instead of dropped.
       Of the 35 arms in [`evidence/gate_blindness.json`](../../evidence/gate_blindness.json)
       only `M-YBOUND` touches that routine, and it NARROWS the bound (`cp 192` →
@@ -82,7 +82,7 @@
       so the arm is emphatically not inert; ROM restored byte-identical.
       🟢 **M-PSETPLOT, SAME DAY — EXACT, AND IT ARMS THREE MORE NEVER-REDDENED
       ROWS** ([`evidence/psetplot_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/psetplot_knife.py),
-      [`.out`](../../evidence/psetplot_knife.out)). M-PLOTCLIP's failed prediction
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/psetplot_knife.out)). M-PLOTCLIP's failed prediction
       said where to look, and `basic/graphics.asm`'s own comment said it outright:
       the resident's `jp nc,exec_stmt` *"IS WHAT MAKES GFX_OP=1'S ALIASED
       MARSHALLING SAFE"* — the tenant's op-1 arm reads `GXPOS`/`GYPOS` **LOW

@@ -5,7 +5,7 @@
       copy itself there first. Ours calls CHGCPU with $82 at the end of the start-up (`cbios/src/main.asm`, and `cpu_h_runc` in
       `cbios/src/turbor.asm`) and copies nothing. EXPECTED on such hardware: the BIOS is gone at that moment and the machine hangs.
       Our staging machine has plain ROMs and plain mapped RAM, so it cannot show this.
-      MEASURED ([`xdram.out`](../../evidence/xdram.out)): in openMSX the FS-A1GT reads its BIOS equally fast in ROM and DRAM mode, so the emulator does
+      MEASURED ([`xdram.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/xdram.out)): in openMSX the FS-A1GT reads its BIOS equally fast in ROM and DRAM mode, so the emulator does
       not show the gain in speed that the mode is for. RAM reads take 16% less than ROM reads there.
       1. A staging machine with the turbo R's own memory (openMSX: PanasonicRAM, and the DRAM mapper on main and sub-ROM, which needs one
          firmware image). See the hang first.

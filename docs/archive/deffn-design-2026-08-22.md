@@ -2,11 +2,11 @@
 
 Status: **MEASUREMENT ONLY. No ROM byte changed.** 2026-08-22, from `84e080c`.
 Probe: [`evidence/deffn_scout.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deffn_scout.py), rounds 5–10,
-logs `evidence/deffn_round5.out` … `deffn_round10.out`. Boot-per-case, Philips
+logs `evidence/deffn_round5.out@a5bdd1314` … `deffn_round10.out`. Boot-per-case, Philips
 VG-8020 + National CF-3300. **Both references agree on every scored row.**
 
 The gated row set is **82**: 71 measured here, plus the scout's own 11 round-3
-behaviour rows (`evidence/deffn_scout.out`), which this round re-uses
+behaviour rows (`evidence/deffn_scout.out@a5bdd1314`), which this round re-uses
 unchanged. 🔴 **The `WANT` column was GENERATED from those logs, not
 transcribed** — and the generator refused any row the two references did not
 agree on, so nothing unscored reached the table.
@@ -284,7 +284,7 @@ recorded here.
 
 ## 8. The funding survey — measured, and it is a real supply
 
-[`evidence/dupspan_sweep.py`](../../evidence/dupspan_sweep.py) asks the whole
+[`evidence/dupspan_sweep.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dupspan_sweep.py) asks the whole
 main image the question D-PAINTBORD answered by eye for one pair: **which spans
 between consecutive labels are byte-identical?** That carve — `gfx_absent` was
 identical to `gfx_err5` and became `equ` it, −5 B — is the precedent, and

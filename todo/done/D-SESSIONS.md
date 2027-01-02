@@ -91,11 +91,11 @@
       unconditional) and rl_break waits for the release; inp_readline (basic/input.asm)
       takes read_line's abort to inp_break -- SP back to SAVSTK, do_break at SAVTXT, the
       anchor's `ret`; the REPL's abort path (repl_abort) opens a line without the prompt.
-      After: S8 / S9 SAME ([`sessions_s8c.out`](../../evidence/sessions_s8c.out), [`stopinput_a3.out`](../../evidence/stopinput_a3.out)).
+      After: S8 / S9 SAME ([`sessions_s8c.out`](../../evidence/sessions_s8c.out), [`stopinput_a3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/stopinput_a3.out)).
       ✅ **AND TWO MORE ROUNDS THE SAME DAY.** S10_list showed the VG-8020 opens a line on
       Ctrl-STOP at an EMPTY prompt too (repl_abort's newline is unconditional now); and the
       DISK target's double detection (a second `Ok`, [`sessions_s8b.out`](../../evidence/sessions_s8b.out); two or three
-      blank lines for one 0.2 s press, [`stopempty_a.out`](../../evidence/stopempty_a.out)) was D-STOPTEAR's torn read:
+      blank lines for one 0.2 s press, [`stopempty_a.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/stopempty_a.out)) was D-STOPTEAR's torn read:
       C-BIOS's BREAKX reads the row with interrupts ON, so a longer ISR reads a held key as
       up -- rl_break now confirms the release with a second read, as rp_exec does. After:
       S8 / S9 / S10 ALL SAME on both targets ([`sessions_s8910b.out`](../../evidence/sessions_s8910b.out)). The FULL battery then
@@ -192,36 +192,36 @@
             📏 **ALL THREE VERBS, AND THE BIOS (2026-11-13):** CSAVE and BSAVE "CAS:" the same
             shape ([`savecas_len_csave.out`](../../evidence/savecas_len_csave.out), [`savecas_len_bsave.out`](../../evidence/savecas_len_bsave.out)), and a DIRECT TAPOON + TAPOUT x 64
             from our own code: the VG-8020's signal starts **0.567 s after the motor**, ours at
-            once ([`tapoon_delay_run1.out`](../../evidence/tapoon_delay_run1.out)) -- TAPOON's motor spin-up, a BIOS behaviour. ✅ **D-TAPOONDLY:**
+            once ([`tapoon_delay_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapoon_delay_run1.out)) -- TAPOON's motor spin-up, a BIOS behaviour. ✅ **D-TAPOONDLY:**
             tape/tape.asm@b9fe47e1a's TAPOON waits 0.567 s, motor on, before the leader (13 B; the tape bodies
             had 36 B to $0D01). A first count assumed 26 T a pass and gave 0.654 s -- the MSX's M1
             wait state makes it 30 ([`savecas_len_after.out`](../../evidence/savecas_len_after.out)). After: the leader starts at 0.567 s on
             both ([`savecas_len_after2.out`](../../evidence/savecas_len_after2.out)); ten tape gates green (tapebios, cassave, caswbrk, casrbrk,
             casbrk, cas-ascii, casbin, tapionlead, tapetail, castail; 🔮 "all green": HIT).
-            ✅ **D-TAPLEADN, THE LONGER LEADER (2026-11-13):** counted ([`leader_count_probe.py`](../../evidence/leader_count_probe.py)):
+            ✅ **D-TAPLEADN, THE LONGER LEADER (2026-11-13):** counted ([`leader_count_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/leader_count_probe.py)):
             the VG-8020 writes 15359 / 3839 leader cycles (long / short) at 1200, ours 16000 /
-            4000 ([`leader_count_run1.out`](../../evidence/leader_count_run1.out)) -- the reference's is HEADER x 1024 / x 256, HEADER being
+            4000 ([`leader_count_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/leader_count_run1.out)) -- the reference's is HEADER x 1024 / x 256, HEADER being
             the published work-area cell, 15 at 1200 and **31 at 2400** on both references
             ([`header_cell.out`](../../evidence/header_cell.out)): at 2400 ours was HALF the reference's leader. zerobas also held the
             whole cassette table at $F3FC as 15 zero bytes where both references hold CS120 /
             CS240 / the active copy from power-on ([`cstables.out`](../../evidence/cstables.out)). Fixed: TAPOON computes the leader
             from the resolved baud (15 / 31 x 256 or x 1024; tape/tape.asm@b9fe47e1a, tape bodies to $0CF2).
             (The 15-byte table seed was TRIED and taken out -- the item below.) After: 15360 / 3840 at 1200
-            ([`leader_count_run2.out`](../../evidence/leader_count_run2.out)), 31743 / 7935 at 2400 on both ([`leader_count_2400b.out`](../../evidence/leader_count_2400b.out), the active
+            ([`leader_count_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/leader_count_run2.out)), 31743 / 7935 at 2400 on both ([`leader_count_2400b.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/leader_count_2400b.out), the active
             entry POKEd from CS240). 🔴 It exposed a hole in D-TAPEBIOS's brk_release: BREAKX
             goes false once CTRL is up, and a STOP still held then latched a repeat -- caswbrk's
             phold row read `Break in 90` ([`tapleadn_phold1.out`](../../evidence/tapleadn_phold1.out); the table seed alone passed,
-            [`tapleadn_phold_seedonly.out`](../../evidence/tapleadn_phold_seedonly.out)). brk_release now waits for STOP itself (SNSMAT row 7 bit 4).
-            Ten tape gates green after both ([`tapleadn2_caswbrk.out`](../../evidence/tapleadn2_caswbrk.out) and the nine beside it).
+            [`tapleadn_phold_seedonly.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapleadn_phold_seedonly.out)). brk_release now waits for STOP itself (SNSMAT row 7 bit 4).
+            Ten tape gates green after both ([`tapleadn2_caswbrk.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapleadn2_caswbrk.out) and the nine beside it).
             ➡️ LEFT: between the header and the data the VG-8020 spends ~0.53 s more (BASIC's side).
       - [x] **The cassette tables ($F3FC, 15 B) read 0 at power-on; seeding them exposed a 0.53 s
             MASKED FDC stretch** -- 🎚️ TIER 2 — ✅ **SHIPPED 2026-11-13 (D-CASSEED), see the end.** both references hold CS120 53 5C 26 2D 0F, CS240
             25 2D 0E 16 1F and the active copy from power-on ([`cstables.out`](../../evidence/cstables.out)); zerobas 15 zeros. A
             boot_wa seed (an LDIR of the 15 bytes, basic/catalias.asm) was built and the full
             battery went RED on programs-acceptance: L5_journal's longest frame-interrupt gap
-            0.528 s against the CF-3300's 0.223 ([`tapleadn_journalg1.out`](../../evidence/tapleadn_journalg1.out); D-GCDI's rule) -- and
-            0.036 without the seed ([`tapleadn_journal_noseed.out`](../../evidence/tapleadn_journal_noseed.out)), brk_release ruled out
-            ([`tapleadn_journal_nobrk.out`](../../evidence/tapleadn_journal_nobrk.out)). Nothing reads the tables but the tape code, so the seed
+            0.528 s against the CF-3300's 0.223 ([`tapleadn_journalg1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapleadn_journalg1.out); D-GCDI's rule) -- and
+            0.036 without the seed ([`tapleadn_journal_noseed.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapleadn_journal_noseed.out)), brk_release ruled out
+            ([`tapleadn_journal_nobrk.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapleadn_journal_nobrk.out)). Nothing reads the tables but the tape code, so the seed
             moved TIMING: a disk command now meets the drive at a moment that keeps the CPU
             masked ~0.5 s. fdc_settle is ~0.9 ms and D-FDCDI's windows cover only the first-DRQ
             wait, so the stretch is in another FDC wait.
@@ -233,10 +233,10 @@
             `ld a,i` -- the NMOS erratum: an interrupt accepted DURING it reads P/V 0 though
             interrupts were on; fdc_io_done then left the CPU masked and every later sector
             inherited it. Now asked twice (disk/fat.asm; +1 B). With the seed: the longest gap
-            0.036 s ([`iffread_journal_seed.out`](../../evidence/iffread_journal_seed.out)) -- but **a new difference: `NAME "COPY.TXT" AS
+            0.036 s ([`iffread_journal_seed.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/iffread_journal_seed.out)) -- but **a new difference: `NAME "COPY.TXT" AS
             "OLD.TXT"` answers ERR 65 (File already exists) where the CF-3300 has none** (its line
             190), and only with seed + fix together; the fix alone is SAME
-            ([`iffread_journal_noseed.out`](../../evidence/iffread_journal_noseed.out)). Reading: the false read had masked these transfers BY
+            ([`iffread_journal_noseed.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/iffread_journal_noseed.out)). Reading: the false read had masked these transfers BY
             ACCIDENT; with D-FDCDI's windows working as designed, at the seed's timing one
             directory read comes back wrong. ➡️ That windowed-read fault (L5_journal + the seed
             reproduces it) before the seed ships. Two more single `ld a,i` sites:
@@ -246,7 +246,7 @@
             today's tree -- ROM sources byte-identical to the build that gave ERR 65 (`git diff
             1fb60f86 HEAD` touches only disk/fat.asm's D-IFFREAD, which that build had) -- and
             L5_journal run TWELVE times from a fresh build: SAME every time, t=49.4, 44 gaps, max
-            0.036 s, identical figures run to run ([`WR_journal1.out`](../../evidence/WR_journal1.out) .. [`WR_journal12.out`](../../evidence/WR_journal12.out)). run_programs
+            0.036 s, identical figures run to run ([`WR_journal1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/WR_journal1.out) .. [`WR_journal12.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/WR_journal12.out)). run_programs
             feeds keys through KEYBUF and gives each run its own copy of disk/empty720.dsk, so
             the run is deterministic; the ERR 65 run (t=47.2, 32 gaps) came from a build that
             cannot be reconstructed, and the "windowed-read fault" reading of it is WITHDRAWN as
@@ -255,7 +255,7 @@
             code (`ld d,e` / `ld h,$2D` / `rrca` / ...) on the way into set_clmlst -- harmless
             register traffic, but not the code that was reviewed. The table now follows
             set_clmlst's `ret` (basic/catalias.asm). The boot sweep (`make sysvarsweep
-            ONLY=s0-boot`, [`WR_svs2.out`](../../evidence/WR_svs2.out)) no longer lists $F3FC..$F40A in BASE-DIFF: the 15 B read
+            ONLY=s0-boot`, [`WR_svs2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/WR_svs2.out)) no longer lists $F3FC..$F40A in BASE-DIFF: the 15 B read
             as both references'. The sweep itself had stopped at import -- D-WSZERO S8 renamed
             the VALTYP symbol VALTYP_PUB (probes/basic/basic_probe_sysvarsweep.py, one row).
             ➡️ LEFT (filed, not this item): p1_blit_tmpl / br_back_tmpl's single `ld a,i`.
@@ -277,8 +277,8 @@
             Two new build asserts at the end of disk/disk.asm (the blit against FLD_END, the
             chain against DOS_RESV_TOP), each KNIFED: tightened by a byte, each broke the build.
             tools/check_disk_walls.py crashed on a ROM with no run of 16 B or more; it now
-            reports 0. p1multi-acceptance and p1vec-acceptance PASS ([`IR_p1multi.out`](../../evidence/IR_p1multi.out),
-            [`IR_p1vec.out`](../../evidence/IR_p1vec.out)). ⚠️ NO ROW WITNESSES THE FIX: the false read needs an interrupt
+            reports 0. p1multi-acceptance and p1vec-acceptance PASS ([`IR_p1multi.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/IR_p1multi.out),
+            [`IR_p1vec.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/IR_p1vec.out)). ⚠️ NO ROW WITNESSES THE FIX: the false read needs an interrupt
             accepted during one particular instruction, and neither site was ever SEEN to fail.
       - [x] **SCREEN ,,,n does not select the cassette baud; CSAVE ,n sets only ACT_LOW** --
             🎚️ TIER 3 — on both references `SCREEN ,,,2` copies CS240 (5 B) into the active
@@ -292,20 +292,20 @@
             times in loadsave.asm -> ls_skipsp (a `jp p1cb` tail returns to the caller's site, as
             CLPRIM returns to whatever is on the stack); sub page 1 2 -> 9 B free WITH the feature
             (2026-11-14). New `make casbaud-acceptance` (probes/basic/basic_probe_casbaud.py): boot,
-            SCREEN ,,,2, ,,,1, CSAVE ,2 -- 4 / 4 as the VG-8020 ([`CB_run2.out`](../../evidence/CB_run2.out); 🔮 HIT); KNIFED
-            against the old sub2 -> ,,,2 and CSAVE ,2 DIVERGE ([`CB_knife.out`](../../evidence/CB_knife.out)).
+            SCREEN ,,,2, ,,,1, CSAVE ,2 -- 4 / 4 as the VG-8020 ([`CB_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/CB_run2.out); 🔮 HIT); KNIFED
+            against the old sub2 -> ,,,2 and CSAVE ,2 DIVERGE ([`CB_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/CB_knife.out)).
       - [x] **D-CSAVEREST — `CSAVE` in a program skips the REST OF ITS LINE** -- 🎚️ TIER 1 —
             the happy path of saving from a program: `20 CSAVE "X":PRINT "[C]"` then `30 PRINT
             "[D]"` prints [C] and [D] on the VG-8020, only [D] here (found 2026-11-14 writing
             casbaud-acceptance; present on HEAD before D-CASBAUD). 🤖 AUTONOMOUS.
             ✅ **FIXED 2026-11-14:** BSAVE "CAS:" had it too, SAVE "CAS:" did not -- it ENDS the run
-            on both machines ([`CR_run1.out`](../../evidence/CR_run1.out)). ls_sv_tenant (overflow/loadsave.asm, CSAVE's and BSAVE
+            on both machines ([`CR_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/CR_run1.out)). ls_sv_tenant (overflow/loadsave.asm, CSAVE's and BSAVE
             "CAS:"'s only exit) continued with ls_ret, a handler `ret` that ends the LINE; it
             keeps the cursor across the save engine now and continues at exec_stmt (+3 B; sub
             page 1 6 B free, 2026-11-14). casbaud-acceptance gained the three mid-line rows: 7 / 7
-            ([`CR_gate.out`](../../evidence/CR_gate.out)); KNIFED -> CSAVE / BSAVE rows DIVERGE, SAVE's stays SAME ([`CR_knife.out`](../../evidence/CR_knife.out)).
+            ([`CR_gate.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/CR_gate.out)); KNIFED -> CSAVE / BSAVE rows DIVERGE, SAVE's stays SAME ([`CR_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/CR_knife.out)).
       - [ ] **The 2400-baud high tone is 5013 Hz here, 4811 Hz on the VG-8020** -- 🎚️ TIER 6 —
-            [`leader_count_2400b.out`](../../evidence/leader_count_2400b.out); CAS_HHALF24 (tape/tape.asm@b9fe47e1a) was never measured against an oracle,
+            [`leader_count_2400b.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/leader_count_2400b.out); CAS_HHALF24 (tape/tape.asm@b9fe47e1a) was never measured against an oracle,
             as its own comment says. The 1200 tones are 2390 / 2393 Hz.
       ➡️ NEXT sessions: more disk (the CF-3300 via `# @DISK`). NOT a break inside a scrolling LIST
       (2026-11-07): the screen after the break shows WHERE LIST was cut, which is each

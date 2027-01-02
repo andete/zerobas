@@ -20,6 +20,6 @@
       🎚️ STANDING — ruling
       ⛔ **BLOCKED** — Joost 2026-12-08: "later". (Was NEEDS-JOOST: the question is "is the apparatus worth it", and three
       different pieces of it, so it is his call rather than a loop tick's.
-      📌 Owns the pinned `CLOAD` row of [`bareform_probe`](../../evidence/bareform_probe.py): both references read
+      📌 Owns the pinned `CLOAD` row of [`bareform_probe`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bareform_probe.py): both references read
       `<none>` because `CLOAD` waits for tape, so it stays apparatus-bounded until this item's apparatus exists.
       ✅ **CLOSED 2026-12-29**: `CLOAD`, `CSAVE` and `INKEY$` are at level 3 in docs/tier-status.md.

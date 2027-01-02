@@ -551,7 +551,7 @@ D-STOPRELATCH block below with this one; the diagnosis here stands and the state
 describes is history.** The "zerobas 6" above is stale twice over — the row
 reads **3** at the gate's own schedule, and **1** almost everywhere else. Sweeping knobs
 that should not matter, on the SHIPPED ROM with nothing rebuilt
-([`evidence/rearmsens_probe.py`](../../evidence/rearmsens_probe.py)):
+([`evidence/rearmsens_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rearmsens_probe.py)):
 
 | knob (ROM untouched) | values |
 |---|---|

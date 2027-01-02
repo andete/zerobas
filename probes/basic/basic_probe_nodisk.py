@@ -124,7 +124,7 @@ CASES = [
     # was green, so EVERY verb measured now earns a row — INCLUDING the ones that
     # agree. An agreeing row is what makes the next regression loud.
     # 🟢 ALL EIGHT AGREE WITH THE DISKLESS ORACLE (measured on three sides,
-    # evidence/nodiskden_probe.py). That is a real answer, not an absence: most
+    # evidence/nodiskden_probe.py@a5bdd1314). That is a real answer, not an absence: most
     # claimed hooks do NOT correspond to a divergence here, which is the same
     # lesson `GET`/`PUT` taught — a claimed hook marks a CANDIDATE, not a defect.
     # 🔴 THE `:PRINT""` TAIL IS NOT DECORATION. `run()` appends `;` to the

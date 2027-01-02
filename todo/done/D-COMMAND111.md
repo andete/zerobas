@@ -18,7 +18,7 @@
       ➡️ **TO DO:** the dossession, ctlout, dosdrvbx and fmtdos suites with this disk on the CF-3300 and ours
         (one parameter: the boot disk), compared as with 1.08; the 06h cursor writes and DIR's ESC A are console code the 1.08
         sessions never reach. A 360 KB single-sided disk is new for those suites too.
-      ✅ **DONE (2026-12-20, evidence/COMMAND111_run.out, `make command111-acceptance`):** dossession 31/31, ctlout and
+      ✅ **DONE (2026-12-20, evidence/COMMAND111_run.out@a5bdd1314, `make command111-acceptance`):** dossession 31/31, ctlout and
         dosdrvbx every row SAME, fmtdos 3/3 (choices 1 and 3, the formats this 360 KB medium is), all on the CF-3300
         and ours with COMMAND 1.11. Both boot "COMMAND version 1.11"; the date line's order is the ruled EU one.
         dosdrvbx now reads a listing by DIR's summary, not by a file on test.dsk, and takes the session's disk.

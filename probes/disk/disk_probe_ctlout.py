@@ -15,8 +15,8 @@ and at A> type `TYPE BIG.TXT`; 8 s later -- while the lines print on both machin
 
 Each run's outcome is classed from its own screen (STOPPED / FULL-CLEAN / FULL-X / other); a row is SAME when the two
 machines' classes agree. (The keys go in at 8 s, not earlier: before the file is read, zerobas's disk read masks
-interrupts and loses keys -- D-FDCDI's class, evidence/AE_ctlout_fix1.out.) Measured and fixed 2026-12-02
-(evidence/ctlout_probe.py, AE_ctlout1/2.out, AE_ctlout_fix2.out; disk/kernel.asm con_chk).
+interrupts and loses keys -- D-FDCDI's class, evidence/AE_ctlout_fix1.out@a5bdd1314.) Measured and fixed 2026-12-02
+(evidence/ctlout_probe.py@a5bdd1314, AE_ctlout1/2.out, AE_ctlout_fix2.out; disk/kernel.asm con_chk).
 
 Clean room: typed keys in, the screen out; Microsoft's DOS files run as they are. Exit 0 all SAME; 1 a divergence;
 2 no reading.

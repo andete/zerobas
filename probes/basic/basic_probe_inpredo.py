@@ -6,7 +6,7 @@ closing quote typed at INPUT A$.
 
 On the VG-8020 blanks and a comma may follow it (`"AB"  ` and `"AB" ,CD` read
 AB); anything else -- `"AB"CD`, `"AB" CD`, `"AB""` -- is `?Redo from start`
-and the statement asks again (evidence/inpquote_console.out). zerobas took
+and the statement asks again (evidence/inpquote_console.out@a5bdd1314). zerobas took
 AB until 2026-11-05 (basic/files.asm ris_quoted).
 
 ⚠️ A REDO ROW IS READ BY ITS SECOND ANSWER, NOT BY ITS SILENCE. A machine that

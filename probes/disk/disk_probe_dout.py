@@ -73,7 +73,7 @@ CASES = {
               'F$="T1.TXT"', "GOSUB 800", 'PRINT"R<";N;C;">#"'],
 }
 # S10.B increment 2: APPEND on the same writer. LOF is the FCB's size, LOC its
-# random record -- they differ on APPEND (evidence/applof_run.out): after OPEN
+# random record -- they differ on APPEND (evidence/applof_run.out@a5bdd1314): after OPEN
 # FOR APPEND on a 6 B file LOF 6 / LOC 0; on a 256 B one (its Ctrl-Z the 256th
 # byte) 256 / 0, and the first appended byte overwrites that Ctrl-Z, completing
 # the record: 256 / 256. Then the size reopened and the content's checksum.

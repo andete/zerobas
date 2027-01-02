@@ -359,10 +359,10 @@ KNOWN_GAPS = {
     # error raised through sub2's p0cb skipped ovf_call's `ei`, and the ON ERROR
     # handler ran under DI.
     # L5_house's entry closed 2026-11-06 (D-ASAVEDI: the detokeniser tenant runs with
-    # interrupts live now; its SAVE ,A holes were all there, evidence/asavedi_pc.out).
+    # interrupts live now; its SAVE ,A holes were all there, evidence/asavedi_pc.out@a5bdd1314).
     # L5_chain's entry closed the same day: disk.rom's hk_aopen / hk_agetb take the
     # interrupts back at entry (D-HOOKDI's class) -- its RUN / MERGE holes were the
-    # ASCII open and refills run fully masked (evidence/asavedi_pc_chain3.out).
+    # ASCII open and refills run fully masked (evidence/asavedi_pc_chain3.out@a5bdd1314).
 }
 
 

@@ -5,7 +5,7 @@
 **Status:** target and gate shipped 2026-09-03; **8 divergences pinned, not
 fixed.** **Gate:** `make nodisk-acceptance`
 (`probes/basic/basic_probe_nodisk.py`). **Probe that found it:**
-`evidence/nodisk_probe.py`.
+`evidence/nodisk_probe.py@a5bdd1314`.
 
 ## 0. The decision
 

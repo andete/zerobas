@@ -589,7 +589,7 @@ def measure_verify(*, machine: str = VERIFY_MACHINE, omsx: str | None = None,
              (18.0, "CLOAD?"), (20.0, "\r")]
     # The `-command` below no longer stops autorun in current openMSX;
     # omsx_preflight.guarded() removes the armed breakpoint for every tape launch
-    # instead (evidence/noautorun_diag.out). Kept: harmless.
+    # instead (evidence/noautorun_diag.out@a5bdd1314). Kept: harmless.
     # `autoruncassettes` must be off: openMSX types CLOAD+RUN by itself when a
     # cassette is mounted, which consumes the tape before the probe's own CLOAD?
     # runs, so the readout would measure a tape at its end, not a verify mismatch.

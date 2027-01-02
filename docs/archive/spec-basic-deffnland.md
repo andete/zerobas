@@ -337,7 +337,7 @@ references, one row per rule the verb owes plus one per carve. Its readout shape
 is inherited from `evidence/dupspan2_demo.py@75c35e018` **and its two blind drafts**: the
 value goes inside the brackets, the fall-through line prints nothing so a row
 that produced no value reads `<NO OUTPUT>`, and an error answers through the
-handler. Results: `evidence/deffn_demo.out` — **17 of 19 zerobas readings
+handler. Results: `evidence/deffn_demo.out@a5bdd1314` — **17 of 19 zerobas readings
 match the VG-8020, 18 of 19 references agree with each other.**
 
 | row | before (recorded) | VG-8020 | CF-3300 | zerobas |

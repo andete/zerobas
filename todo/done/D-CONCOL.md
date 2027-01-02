@@ -8,8 +8,8 @@
       ✅ **FIXED 2026-11-26.** BDOSXL (probes/disk/bdosxl.asm, now GATED in bdos-acceptance) read on both machines: the
       rule above plus HOME ($0B) -> 0, cursor-left ($1D) and DEL ($7F) -1 like BS ($FF at 0), and DIRIO's output does
       not touch the count at all nor expand TAB (`XYZ` leaves 0, from 2 it stays 2, a TAB at 36 stays 36) -- 92 bytes
-      apart before ([AE_concol1.out](../../evidence/AE_concol1.out)), 19 after the first rule ([AE_concol_cap.out](../../evidence/AE_concol_cap.out)), 0 after (ce_col +
-      conout_dirio_out, disk/runtime.asm; [AE_concol_cap2.out](../../evidence/AE_concol_cap2.out)). The gated run needs MODE 32 first, as BDOSXC: a C-BIOS host
-      starts at another width ([AE_concol_bdos.out](../../evidence/AE_concol_bdos.out) -> [AE_concol4.out](../../evidence/AE_concol4.out)). conout_emit_e's tail SHRANK (the rule
+      apart before ([AE_concol1.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_concol1.out)), 19 after the first rule ([AE_concol_cap.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_concol_cap.out)), 0 after (ce_col +
+      conout_dirio_out, disk/runtime.asm; [AE_concol_cap2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_concol_cap2.out)). The gated run needs MODE 32 first, as BDOSXC: a C-BIOS host
+      starts at another width ([AE_concol_bdos.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_concol_bdos.out) -> [AE_concol4.out](../../evidence/AE_concol4.out)). conout_emit_e's tail SHRANK (the rule
       lives in front of $7F7C). Not measured: whether DIRIO-out skips Ctrl-P's printer echo on the CF-3300 (it does
       now, CP/M's direct-I/O convention).

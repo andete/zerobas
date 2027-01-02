@@ -97,7 +97,7 @@
       reads" (the screen is as still during a disk write), the cursor's row read as the
       last row, and width 32 scanning past the name table. All 40 programs re-run with
       it: only L5_house's gaps differ
-      ([`ladsettle_programs.out`](../../evidence/ladsettle_programs.out)).
+      ([`ladsettle_programs.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ladsettle_programs.out)).
       ✅ **L4_marks (2026-11-01): SAME after two fixes it FOUND** -- DEFSTR (a string DEF FN
       typed by its letter), LET, ERASE + re-DIM + the Redimensioned trap, LPRINT TAB / LPOS
       columns, MID$= / INSTR, a SCREEN 2 chart rubbed out with PRESET and read with POINT,
@@ -188,13 +188,13 @@
       counts, a partition DP, an integer-array divisor sieve, STR$ / BIN$
       palindromes. All answers match the independent ones; SAME. The first draft
       took 552 s on the VG-8020 and timed out here; it was cut by MEASURING each
-      section first ([`c3_section_times.out`](../../evidence/c3_section_times.out)).
+      section first ([`c3_section_times.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/c3_section_times.out)).
       📏 **TIER 5 (paused), the measurement worth keeping:** per section, zerobas
       against the VG-8020 -- double division 1.6x, STR$ / BIN$ / MID$ 1.7x, string
       building 2.1x, LOG 2.2x, an INTEGER array sieve (`D%(M)=D%(M)+K`) 2.5x, a
       Pascal row in a DOUBLE array 2.8x, the partition DP (`P(K)=P(K)+P(K-M)`)
       3.0x. ARRAY ELEMENT ACCESS is the hotspot, well ahead of the arithmetic.
-      And SQR (C4, [`sqr_speed.out`](../../evidence/sqr_speed.out)): 268 ms a call here
+      And SQR (C4, [`sqr_speed.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/sqr_speed.out)): 268 ms a call here
       against 134 on the VG-8020, 2.0x, the same for singles and doubles -- slow on
       BOTH machines, so a ladder program avoids it in a loop.
       ✅ **G1_snake and C2_euler (2026-10-30).** G1, the first in the hobbyist
@@ -215,7 +215,7 @@
       first, and the VG-8020 matches all of them; zerobas SAME. The runner globs
       `[LCG]*.bas` now. 📏 Speed (TIER 5, paused): zerobas took 263 s where the
       VG-8020 took 139; the Collatz loop alone in doubles (divide, INT, compare)
-      is 1.7x ([`collatz_speed.bas`](../../evidence/collatz_speed.bas): 2698 jiffies
+      is 1.7x ([`collatz_speed.bas`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/collatz_speed.bas): 2698 jiffies
       against 1574 for N = 1..60). The first draft took 561 s on the VG-8020 and
       timed out here; it was trimmed, not left to time out.
       ✅ **L2_survey (2026-10-30)**: INPUT the way people type into it --
@@ -256,12 +256,12 @@
       `":X"`, `"FOO:BAR"`, `"ABCDEFGHI:X"`); zerobas tested only a drive's second
       character, so those went to the cassette -- FOR OUTPUT opened it, FOR INPUT
       waited ~4.5 s with interrupts off and gave ERR 19
-      ([`nodev_measure.out`](../../evidence/nodev_measure.out)). `nodisk_dev` now scans
+      ([`nodev_measure.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/nodev_measure.out)). `nodisk_dev` now scans
       the whole staged name; the scan sits at the low region's END (`ndd_scan`,
       basic/main.asm), past the $3297 pin whose pad was 4 B -- the low region is
       now 1 B free plus that pad's 10 B (reusable, Joost 2026-10-20). Gate
       nodev-acceptance (the diskless target only: the DISK target's reference is
-      the CF-3300), knife K-N ([`nodev_knife.out`](../../evidence/nodev_knife.out)).
+      the CF-3300), knife K-N ([`nodev_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/nodev_knife.out)).
       ✅ **More rungs (2026-10-29): L3_chart, L2_calendar, L3_editor, L2_hexmon, all
       SAME.** The chart (SCREEN 2, 24 POINT checksums) found D-GCDI4 (CIRCLE's arc
       maths under DI); the calendar found D-CATCOPY (INSTR copied its operands). The
@@ -303,10 +303,10 @@
       main, so `htimi_guard` keeps serving PLAY. Not at `ary_engine`'s entry:
       scalar lookups share it and are the hot path (+10 T a NEXT, test_forint I3).
       Gate `gcdi-acceptance` (JIFFY-watchpoint gaps + a line typed during the
-      churn; [`gcdi_gate.out`](../../evidence/gcdi_gate.out)); knives K-S / K-A each
+      churn; [`gcdi_gate.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/gcdi_gate.out)); knives K-S / K-A each
       turn their own row red, ROM hashed around each plant
-      ([`gcdi_knife.out`](../../evidence/gcdi_knife.out)); before:
-      [`gcdi_before.out`](../../evidence/gcdi_before.out). `programs-acceptance` runs
+      ([`gcdi_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/gcdi_knife.out)); before:
+      [`gcdi_before.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/gcdi_before.out). `programs-acceptance` runs
       `--gaps`: more gaps than the reference diverges, except the KNOWN_GAPS
       entries (D-GCDI2), which must STAY gappy until their fix removes them.
       ⚠️ RESIDUAL, NOT MEASURED: the other DI tenants (PRINT USING, READ/DATA,

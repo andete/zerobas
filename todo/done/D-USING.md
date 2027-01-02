@@ -3,8 +3,8 @@
       ROWS — CLOSED 2026-09-09 (D-PUDOLLAR): THE VERB HAS ONE ORACLE, AND ALL
       THREE SPLITS ARE NOW GATED — 14 rows × 3 machines, 0 DIFF but 3 REFS-SPLIT**
       ([`evidence/using_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/using_probe.py),
-      [`.out`](../../evidence/using_run.out),
-      [codes](../../evidence/using_err.out)).
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/using_run.out),
+      [codes](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/using_err.out)).
       `ex_print_using` is the largest thinly-commented handler in the tree — 251
       lines at 0.49 comments per line — which is what the density ranking picked it
       out for. The vocabulary is a DENOMINATOR, so the rows enumerate it rather than
@@ -70,7 +70,7 @@
       ✅ **BUILT 2026-09-09 — D-PUDOLLAR, [`docs/archive/spec-basic-pudollar.md`](../../docs/archive/spec-basic-pudollar.md).
       8 of 8 in-scope rows now read the VG-8020's answer exactly**
       ([`evidence/dollar_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dollar_probe.py),
-      [before](../../evidence/dollar_run.out), [after](../../evidence/dollar_after.out)).
+      [before](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dollar_run.out), [after](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dollar_after.out)).
       💰 **PRICED AND IT DISSOLVED: main page 1 130 → 129 B — ONE byte**, well
       inside the standing 20 B budget. The whole specifier is a sub-ROM change
       (1313 → 1184 B, 129 B) because `basic/pu-render.inc` is a page-0 tenant and
@@ -97,7 +97,7 @@
       code** [[an-unnamed-outcome-reads-as-no-outcome]].
       🔬 **KNIVES 3/3 EXACT, FIRST ROUND**
       ([`evidence/pudollar_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/pudollar_knives.py),
-      [`.out`](../../evidence/pudollar_knives.out)) — and the asymmetry is what makes
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/pudollar_knives.out)) — and the asymmetry is what makes
       the three claims separable. K-PD1 (the pair stops counting toward the
       width) moves 7 rows and **NOT `s.full`, NOT `s.ovf`**; K-PD2 (the emitted
       character becomes a space) moves 9, **including both of them**; K-PD3 (the

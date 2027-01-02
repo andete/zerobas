@@ -56,7 +56,7 @@ Loader total: about 4,870, taken from 21,750. The full column adds up to about 5
 
 **Outside the table and the totals: packed numbers** (two digits per byte, 8 bytes instead of 18), step 4
 of Joost's order in D-ROMSIZE. Estimate: 400 for the loader, 900 to 1,400 for the full BASIC, of which
-600 to 700 is constants (`evidence/romsize_report.md`). High risk: it replaces the float core, and it
+600 to 700 is constants (`evidence/romsize_report.md@a5bdd1314`). High risk: it replaces the float core, and it
 overlaps jobs 3 and 11. With it the loader would be near 16,500, still not surely under 16,315.
 
 ## The jobs

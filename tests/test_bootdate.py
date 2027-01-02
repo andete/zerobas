@@ -169,7 +169,7 @@ def run():
         # set_ramad tells a program's restart by A = 'B'
         check(bool(cpu.f & 0x40) == want_z and cpu.hl == val and (cpu.a == ord('B')) == (val == MARK_BB),
               f"basent_pending, mark {val:04X}: Z={bool(cpu.f & 0x40)} HL={cpu.hl:04X} A={cpu.a:02X}")
-    # stop where the caller's stack is left, with the hooks as they were (evidence/basent_hooks.out, basent_boothook.out)
+    # stop where the caller's stack is left, with the hooks as they were (evidence/basent_hooks.out@a5bdd1314, basent_boothook.out)
     entered = []
     m.trap("bb_leave", lambda mach: entered.append("again"))
     m.trap(m.addr("dbt_clr"), lambda mach: None)

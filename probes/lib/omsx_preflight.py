@@ -539,7 +539,7 @@ AUTORUN_FIX = (
 # only to our disk-ROM machines (a reference's prompt is the runner's business),
 # only with no `-diska` (a runner that mounts a disk already answers the prompt a
 # disk brings), and not when ZEROBAS_DATE_PROMPT=keep (a probe that wants to see
-# the prompt, e.g. evidence/nodiskhimem_probe.py). A `reset` re-arms it (an
+# the prompt, e.g. evidence/nodiskhimem_probe.py@a5bdd1314). A `reset` re-arms it (an
 # execution trace, as UNARM_HOOK's): the machine boots again with the drive still
 # empty and asks again (resetboot-acceptance).
 DATE_ANSWER_MACHINES = ("zerobas_MSX1_EU_DISK", "National_CF-3300_ZEROBASDISK")

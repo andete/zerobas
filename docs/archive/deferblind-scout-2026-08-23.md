@@ -156,8 +156,8 @@ shape can go red before believing a zero.
 
 ## 6. What was run
 
-`evidence/deferblind_probe.out` (9 rows × 3 machines),
-`evidence/deferblind_fn.out` (the 3 calibration rows × 3 machines),
-`evidence/deferblind_calib.out` (12 rows × 2 builds, zerobas only).
+`evidence/deferblind_probe.out@a5bdd1314` (9 rows × 3 machines),
+`evidence/deferblind_fn.out@a5bdd1314` (the 3 calibration rows × 3 machines),
+`evidence/deferblind_calib.out@a5bdd1314` (12 rows × 2 builds, zerobas only).
 36 boot-per-case runs in total. No gate was touched and no source file changed;
 the ROMs are byte-identical to `aafcaa8` throughout.

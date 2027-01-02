@@ -55,5 +55,5 @@ saturated `$FFFF` must not be accepted as 65535. Reject-on-wrap it is.
 
 ## 4. After
 
-10/10 SAME · `evidence/musicf_probe.py` still 5/5 · `make play-acceptance`
+10/10 SAME · `evidence/musicf_probe.py@a5bdd1314` still 5/5 · `make play-acceptance`
 and `make play-trace-acceptance` re-run green · full battery.

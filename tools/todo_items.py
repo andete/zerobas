@@ -16,7 +16,7 @@ Layout:
 
 full_text() rebuilds the old single-file TODO.md exactly -- each stub line replaced by its item file -- so a tool
 that parsed the single file reads full_text() instead and sees the same text (that equality is the migration's
-proof: evidence/todo_split.py). locate(n) maps a line number of that text to (file, line) for messages.
+proof: evidence/todo_split.py@a5bdd1314). locate(n) maps a line number of that text to (file, line) for messages.
 
     python3 tools/todo_items.py --index     # rewrite TODO.md's stub lines from the item files (titles, open / done)
     python3 tools/todo_items.py --check     # exit 1 if a stub names a missing file or a file has no stub

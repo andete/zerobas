@@ -132,7 +132,7 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "DEFSTR": {"single-letter": frozenset({2}), "letter-range": frozenset({2})},
     # Batch 7: graphics statements, device functions, ON/KEY/FN, PLAY, SET.
     # CIRCLE and PAINT have three cases the batch window could not read; they were
-    # read alone (evidence/t6enum_b7_rerun.out): `PAINT(1,1),1,1,1` is 2 and
+    # read alone (evidence/t6enum_b7_rerun.out@a5bdd1314): `PAINT(1,1),1,1,1` is 2 and
     # `PAINT(1,1),1,16` completes (a slow fill, 60 s); `CIRCLE(99,99),-5` completes
     # too, after minutes (a huge circle). Neither is an error, and PAINT's border
     # form gains the 2. zerobas raises 5 on the negative radius, which is not part

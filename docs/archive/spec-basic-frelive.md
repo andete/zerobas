@@ -6,8 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 # FRE(0) against the live stack, per expression shape (D-FREPLUS14)
 
 Status: **as built 2026-12-25**: the evaluator holds on the stack what the references' holds, and `FRE(0)` is the stack
-pointer less the end of the variables. [`freshape_probe.py`](../../evidence/freshape_probe.py) reads the VG-8020's number in all
-54 shapes ([result](../../evidence/freshape_live.out)).
+pointer less the end of the variables. [`freshape_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/freshape_probe.py) reads the VG-8020's number in all
+54 shapes ([result](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/freshape_live.out)).
 
 ## The ruling
 
@@ -18,8 +18,8 @@ construct its evaluator has open when `FRE` runs costs free memory.
 
 ## What the reference spends (measured)
 
-[`freshape_probe.py`](../../evidence/freshape_probe.py) →
-[`freshape_run3.out`](../../evidence/freshape_run3.out), each reading against a
+[`freshape_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/freshape_probe.py) →
+[`freshape_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/freshape_run3.out), each reading against a
 plain `A=FRE(0)` in the same program, variables created first. The cost is
 **additive over what is pending** when `FRE` runs; anything already reduced
 costs nothing (`FRE(0)+0` and `0+0+FRE(0)` read like one `+`).

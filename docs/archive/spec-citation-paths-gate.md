@@ -4,7 +4,7 @@
 `make basic-reloc` (standalone alias `make citation-check`). Falsification:
 `evidence/citepaths_falsify.py@75c35e018`, 12 arms. Battery **39/39 green, wall 438 s**
 against a normal ~420 s (so uncontended — a contended battery calls a unit REAL
-on a non-semantic double failure): `evidence/citepath_gates.out`.
+on a non-semantic double failure): `evidence/citepath_gates.out@a5bdd1314`.
 
 Filed by D-KNIFEGUARD ([`TODO.md`](../../TODO.md)), which hit the class while
 patching the knife runners and discovered that `scratchpad/` is **tracked on

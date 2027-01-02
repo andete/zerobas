@@ -14,7 +14,7 @@ take **24.0 KB** (23,995 bytes) of it. C-BIOS has 16,315 bytes free at $4000-$7F
 
 So step 1 is expected to fit with the pieces below $4000, after a rewrite of four areas.
 For 16 KB alone, another 2.3 KB must go, and nothing here shows where from. The full
-reference BASIC is about 22.4 KB (`evidence/romsize_report.md`), so the target is
+reference BASIC is about 22.4 KB (`evidence/romsize_report.md@a5bdd1314`), so the target is
 reasonable; our code is what is large.
 
 ## (a) What the programs use

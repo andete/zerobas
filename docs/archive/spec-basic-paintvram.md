@@ -9,7 +9,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 **2026-08-25.** Subject: `sub/graphics.asm` `gfx_paint_row` / `gfx_span_bytes`.
 Gate: `probes/basic/basic_probe_graphics.py` **PHASE H-V** (new) and PHASE H's
-new `paint_then_pset`. Scope instrument: `evidence/vram_fidelity.py`.
+new `paint_then_pset`. Scope instrument: `evidence/vram_fidelity.py@a5bdd1314`.
 Stopwatch: `probes/basic/paint_stopwatch.py`, method in
 [`spec-probe-budget.md`](spec-probe-budget.md) §6.
 
@@ -48,7 +48,7 @@ which nibble currently holds what.
 
 ## 3. Scope was MEASURED, and it is PAINT-only
 
-`evidence/vram_fidelity.py`, eight primitives × three machines, **both** tables
+`evidence/vram_fidelity.py@a5bdd1314`, eight primitives × three machines, **both** tables
 captured live (12288 bytes per side):
 
 | primitive | pre-fix |

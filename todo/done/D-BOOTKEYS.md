@@ -85,13 +85,13 @@
       DRVCNT after it runs, and set_ramad's region had no room for the store (pasmo wrote
       an EMPTY disk.rom) -- and stores CTRL_HIMEM $E48D instead of DISK_HIMEM; asserted
       under the engine table rows. 🔮 plain 23320/$DE77, CTRL 24878/$E48D/1 drive on both:
-      HIT ([`ctrlram_bootkeys.out`](../../evidence/ctrlram_bootkeys.out)). 🔮 MAXFILES=3, an
+      HIT ([`ctrlram_bootkeys.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ctrlram_bootkeys.out)). 🔮 MAXFILES=3, an
       OPEN write/read, CLEAR 300,&HD000, MAXFILES=0: every row equal, CTRL 1558 B above
       plain until the CLEAR: HIT ([`ctrlram_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/ctrlram_probe.py) ->
-      [`ctrlram_run.out`](../../evidence/ctrlram_run.out)). Gate: bootkeys-acceptance row
-      `ctrlram` ([`ctrlram_gate.out`](../../evidence/ctrlram_gate.out)); 🔪 K-CR1
+      [`ctrlram_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ctrlram_run.out)). Gate: bootkeys-acceptance row
+      `ctrlram` ([`ctrlram_gate.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ctrlram_gate.out)); 🔪 K-CR1
       ([`ctrlram_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/ctrlram_knife.py)): the four files back to HEAD ->
       `ctrlram` alone DIVERGES (ZB 23313 / $DE77), rc=2, all five images restored
-      ([`ctrlram_knife.out`](../../evidence/ctrlram_knife.out)). probes/disk/omsx_session.py's
+      ([`ctrlram_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ctrlram_knife.out)). probes/disk/omsx_session.py's
       DRV_TRAMP range follows the move. Docs: concepts/disk.md, memory-map.md, rom-layout.md.
       ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** SHIFT and both CTRL halves shipped; the $F347 residual was settled 2026-10-20 as C-BIOS's own fill, kept (TIER 6).

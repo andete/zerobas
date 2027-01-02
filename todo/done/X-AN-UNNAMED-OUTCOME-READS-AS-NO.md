@@ -10,7 +10,7 @@
       covers it; `evidence/circmiss_sib2.py@75c35e018` carries the widened list.
       📏 **THE STANDING QUESTION NOW HAS A NUMBER — SWEPT 2026-08-26**
       ([`evidence/unnamed_outcome_sweep.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/unnamed_outcome_sweep.py),
-      [`evidence/unnamed_outcome_sweep.out`](../../evidence/unnamed_outcome_sweep.out)).
+      [`evidence/unnamed_outcome_sweep.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/unnamed_outcome_sweep.out)).
       Denominator is the ROM's OWN table — every `db "…",0 ; ERR n` in
       `sub/errmsg.asm`, **30 messages** — so it cannot drift
       from what the machine can print.

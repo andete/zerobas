@@ -13,7 +13,7 @@
         `dskf` note (probes/basic/kwsweep_rows_4.py) and D-KWDISK / D-DSKFDRV: which image or which count differs.
       - probes/basic/basic_probe_editverb.py `screen_rows` docstring: column 2 vs 1, the broken "(, where"
         fragment, and "zerobas shows no function-key row" (KEY ON reserves the line now).
-      - docs/archive/spec-basic-graphics-g7.md §5 vs g8 (evidence/g8_vdp_notes.md): RG1SAV's high bits for SCREEN 2,n.
+      - docs/archive/spec-basic-graphics-g7.md §5 vs g8 (evidence/g8_vdp_notes.md@a5bdd1314): RG1SAV's high bits for SCREEN 2,n.
       - A GET past the end of a random file over 64 KB (the old 1..255 record cap): blanks or error 55.
       - `EXP(-1E30)`: 6 on both (ngram14 §5) vs 0 below 1E-129 (D-EXPBAND).
       - `COS` beyond ~1.57E14: VG-8020 0, zerobas 1, with no item.

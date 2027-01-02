@@ -409,7 +409,7 @@ CASES = [
     # (267 B, as on both references), and the reserve a new scalar and DIM keep
     # below the pool top is STK_EDGE_RESERVE (116). The DIM must still fit (with
     # >= 256 B spare) while the 26-scalar chain runs out
-    # (evidence/fcb0_full_arrays.out, evidence/edge_array.out). Re-measure
+    # (evidence/fcb0_full_arrays.out@a5bdd1314, evidence/edge_array.out). Re-measure
     # Z after any change to these reservations; the boundary moves with them.
     # Read the margin, not FRE: the reserve is taken at the array-growth check
     # (sub/arrays.asm), so FRE(0) reports the raw gap and reads higher than the

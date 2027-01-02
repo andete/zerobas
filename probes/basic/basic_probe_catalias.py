@@ -13,7 +13,7 @@ scalar shifting the arrays mid-expression, DEF FN with V$ as its parameter, an e
 inside the expression leaving the variable table intact. Stored programs, the readout
 taken after the RUN echo (the fence is also in the echoed source). VG-8020 against zerobas.
 
-Development copies: evidence/strspace_probe.py (--limit, --design), evidence/
+Development copies: evidence/strspace_probe.py@a5bdd1314 (--limit, --design), evidence/
 catalias_probe.py. Black-box: BASIC output only.
 
     python3 -u probes/basic/basic_probe_catalias.py [--gate] [ROW ...]

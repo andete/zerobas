@@ -52,7 +52,7 @@ round-trip.
 
 ## 1. The divergence, re-measured on both references from a clean build
 
-`evidence/circmiss_probe.py` (reused verbatim — it already carries the row).
+`evidence/circmiss_probe.py@a5bdd1314` (reused verbatim — it already carries the row).
 Readout `[ERR R]`, `R = POINT(30,50)`, the left cardinal of a radius-20 circle at
 (50,50): SCREEN 2 `BAKCLR`=4, so **4 = nothing drawn**, **5 = drawn in the named
 colour 5**.
@@ -134,7 +134,7 @@ correctly left `cpt_at_aspect` in place.
 
 ## 5. Gates
 
-`evidence/circtc_gates.out` + `circtc_gates/*.log`, the 38-gate battery from
+`evidence/circtc_gates.out@a5bdd1314` + `circtc_gates/*.log`, the 38-gate battery from
 `rm -rf build`, `machines` first. `graphics-acceptance` and the
 D-CIRCMISS / D-PAINTBORD rows inside `lineerr-acceptance` are the load-bearing
 ones — a fix inside a grammar walk is exactly the shape whose blast radius a

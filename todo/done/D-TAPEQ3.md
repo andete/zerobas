@@ -17,14 +17,14 @@
         ✅ **FIXED 2026-11-05 (to ~20x; the rest is W3b).** Measured first: the PUT issued 451
         FDC commands -- per new cluster a FAT read and both copies written for the mark, again
         for the link, plus a seek before nearly each -- and the CF-3300 NONE before CLOSE
-        ([`recslow_fdc_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/recslow_fdc_probe.py) -> [`recslow_fdc.out`](../../evidence/recslow_fdc.out)).
+        ([`recslow_fdc_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/recslow_fdc_probe.py) -> [`recslow_fdc.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/recslow_fdc.out)).
         frnd_locate now extends the chain with the FAT sector HELD (frl_ext, disk/kernel.asm):
         FAT_DEFER became two bits (bit 0 "this write may wait", bit 1 "FAT_MBUF dirty"),
         fat_alloc_cluster scans a dirty buffer as cached and writes it out before replacing it
         (fac_cacheinit / fac_flushdirty, disk/fat.asm), and the sector goes to both copies once
         at the end, or on failure. No state outlives the call. 16 commands
-        ([`recslow_fdc_after.out`](../../evidence/recslow_fdc_after.out), 🔮 "~10" close); frames
-        ([`recslow_time_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/recslow_time_probe.py) -> [`recslow_time.out`](../../evidence/recslow_time.out))
+        ([`recslow_fdc_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/recslow_fdc_after.out), 🔮 "~10" close); frames
+        ([`recslow_time_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/recslow_time_probe.py) -> [`recslow_time.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/recslow_time.out))
         32767: 54 vs the CF-3300's 2, 65535: 57 vs 3, LOF and the record read back identical
         (🔮 "30-60" HIT). 🔴 MY FIRST BUILD CORRUPTED THE DISK: frl_defer loaded HL with the
         flag's address between the link's `ex de,hl` and its call, so the link went to a

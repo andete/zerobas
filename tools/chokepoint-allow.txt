@@ -24,14 +24,6 @@ READER:probes/basic/basic_probe_time.py  # marker, with _last() documented again
 # non-empty list where the fenced reader returns None.
 # ⚠️ RETIRE THESE BY DELETING THE PROBES WHEN THE SWEEP RECORD IS SUPERSEDED,
 # not by rewriting them.
-READER:evidence/sweep_paintflood.py  one-shot sweep instrument; output is the record
-READER:evidence/sweep_tranche1.py  one-shot sweep instrument; output is the record
-READER:evidence/sweep_tranche2.py  one-shot sweep instrument; output is the record
-READER:evidence/sweep_tranche3.py  one-shot sweep instrument; output is the record
-READER:evidence/sweep_tranche11.py  one-shot sweep instrument; output is the record
-READER:evidence/sweep_tranche12.py  one-shot sweep instrument; output is the record
-READER:evidence/sweep_tranche16.py  one-shot sweep instrument; output is the record
-READER:evidence/sweep_tranche17.py  one-shot sweep instrument; output is the record
 #
 # --- ROOT: a FROZEN characterization RECORD -----------------------------------
 # It composes an earlier injector body that `make latch-check` row A requires to MANGLE, and

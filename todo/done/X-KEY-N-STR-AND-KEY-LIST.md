@@ -83,7 +83,7 @@
       ✅ **SHIPPED 2026-09-10 (D-KEYSTR) — BOTH FORMS WORK AND THE DEFAULTS ARE
       PRESENT AT COLD BOOT; 11 rows on all three machines agree
       (`make keystr-acceptance`, [`probes/basic/basic_probe_keystr.py`](../../probes/basic/basic_probe_keystr.py)).**
-      The ten defaults are a MEASUREMENT ([`evidence/keydef_probe.py`](../../evidence/keydef_probe.py),
+      The ten defaults are a MEASUREMENT ([`evidence/keydef_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/keydef_probe.py),
       all 160 bytes on both references; they differ only at F6, and the VG-8020
       value ships on both targets by the standing style ruling). Shape: a page-0
       tenant, `SUBROM_IDX_KEYSTR` = 18 ([`sub/keystr.asm`](https://github.com/andete/zerobas/blob/7cb3c208e/sub/keystr.asm)) —

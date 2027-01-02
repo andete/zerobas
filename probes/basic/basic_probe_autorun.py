@@ -11,7 +11,7 @@ Every tape's program prints AUTORAN; the row passes when that appears on the
 screen within the time limit. 🔴 openMSX types NOTHING at H.READ: its callback
 only arms a breakpoint on H.MAIN, and the command is typed there (CLOAD's RUN on
 the NEXT H.MAIN) -- so every type needs BOTH hooks (knife K-AR2,
-evidence/autorun_knives.out). The VG-8020 rows are the control.
+evidence/autorun_knives.out@a5bdd1314). The VG-8020 rows are the control.
 
 Driven directly (the basic_probe_bootkey.py shape) because the setting and the
 insertion must precede the first prompt. Clean room: our own tapes, the

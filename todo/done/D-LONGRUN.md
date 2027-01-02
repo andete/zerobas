@@ -11,7 +11,7 @@
       after. [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]
       Every route in [[carve-routes-measured-shut]] re-measured from a clean
       tree: `clone_scout --min 4 --extend` **0 groups** of 1278 spans;
-      `evidence/jr_mapper.py` **2 sites / 2 B on 2026-09-17** (both page 1,
+      `evidence/jr_mapper.py@a5bdd1314` **2 sites / 2 B on 2026-09-17** (both page 1,
       `jp kill_status` at `basic/files.asm fch_select` and `dl_bare`) — and Route D
       RENEWS on every insertion, so that figure was taken, not predicted; promotion still
       moves the page-1 ↔ low split 1:1 and **cannot raise their sum**;

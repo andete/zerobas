@@ -44,7 +44,7 @@ addresses are the reference's internal detail, noted and never called.
 
 * **35 claimed hook cells**, every one slot `$87` (expanded 3-1, the disk ROM),
   every entry in PAGE 1, every tail `C9`. No page-0 handlers, no RAM stubs, no
-  exceptions ([`evidence/cf3300_arch_probe.py`](../../../evidence/cf3300_arch_probe.py)).
+  exceptions ([`evidence/cf3300_arch_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/cf3300_arch_probe.py)).
 * **The hook is CALLED, not inspected.** A cell keeping its `F7` signature but
   redirected to a `RET` we control behaves exactly like an unclaimed cell, so the
   outcome tracks what the TARGET DOES rather than what the cell LOOKS LIKE
@@ -164,7 +164,7 @@ unmeasured one. §4's phase 0b measures it.
   | armed 1 call | **`16`** = `$10`, main's byte — the switch happened |
   | armed 64 calls | `16` |
 
-  **Bytes, assembled not counted** ([`xslot_bytes.asm`](../../../evidence/xslot_bytes.asm)):
+  **Bytes, assembled not counted** ([`xslot_bytes.asm`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/xslot_bytes.asm)):
   **7 B per call site** with a 7 B shared helper, or 11 B fully inline.
   🎯 **7 B is exactly what `subrom_call` costs per site today** (`ld ix,<entry>`
   + `call`), so a call-back site is the same size as the sub-ROM calls this

@@ -1,6 +1,6 @@
 - [x] **D-DOCLINKS — About 3,400 relative links in docs/ and 900 in scratchpad/ markdown do not resolve**
       🎚️ TIER 6 — doc debt, no behaviour.
-      🤖 **AUTONOMOUS** — mechanical rewrite plus a checker; nothing to ask. Measured 2026-11-23 with `python3 evidence/linkscan.py` (strips `:line`
+      🤖 **AUTONOMOUS** — mechanical rewrite plus a checker; nothing to ask. Measured 2026-11-23 with `python3 evidence/linkscan.py@a5bdd1314` (strips `:line`
       suffixes, skips code spans): of 5,906 broken links in tracked markdown, almost all in top-level docs/*.md (3,432)
       and scratchpad/*.md (893) are written FROM THE REPO ROOT (a docs/spec-*.md page naming a run file as scratchpad-slash-name), which a renderer
       resolves from the file's own directory -- 3,413 of the docs/ ones resolve from the root. The spec pages under

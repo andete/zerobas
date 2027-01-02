@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """oldedges_probe.py -- rare differences filed in the autumn, asked again after BASIC was rewritten for size (December 2026).
 
-    python3 evidence/oldedges_probe.py > evidence/oldedges_probe.out
+    python3 evidence/oldedges_probe.py > evidence/oldedges_probe.out@a5bdd1314
 
 One line per case: same or DIFF, the end of the case, the VG-8020's screen, ours. CLEAN-ROOM: typed lines go in, the screen is read back.
 """

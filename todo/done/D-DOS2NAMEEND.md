@@ -4,7 +4,7 @@
 
   🤖 **AUTONOMOUS** — the FS-A1GT's answers are measured.
 
-  Typed at `A>` of an MSX-DOS 1 disk. FS-A1GT: [`dosbasic_name_gt.out`](../../evidence/dosbasic_name_gt.out).
+  Typed at `A>` of an MSX-DOS 1 disk. FS-A1GT: [`dosbasic_name_gt.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dosbasic_name_gt.out).
 
   | Typed | FS-A1GT | ours (zerobas_MSXTR_JP_DISK) |
   |---|---|---|

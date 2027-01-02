@@ -50,7 +50,7 @@
       `LEFT$("A",-1)` reads 0 on both). 🔴 Type mismatch goes the OTHER way: the
       reference evaluates `USR(0)` after `1+"X"`, zerobas does not -- an evaluation-
       order question for its own measurement. PRINT agrees (items realised one by one).
-      📏 **STEP 1b DONE 2026-10-24** (spec §2b, [`tmorder_run.out`](../../evidence/tmorder_run.out)): the
+      📏 **STEP 1b DONE 2026-10-24** (spec §2b, [`tmorder_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tmorder_run.out)): the
       type-mismatch order is its own divergence, filed as D-TMORDER (TIER 6) below.
       🧹 When this item closes, delete the local branch `deferr-proto` (Joost 2026-12-05: kept only until then).
       📏 **PROTOTYPE MEASURED 2026-10-24, branch `deferr-proto` (local, unpushed;
@@ -72,19 +72,19 @@
       MOD, `0^-1`, SQR / LOG, `(-x)^frac`, `ASC("")` raise AT ONCE through raise_now; CLEAR's
       pool store moved after the memory-top argument; each site leaves VALTYP as measured
       (raise_now8 / raise_now_t) -- 🔮 10/10 VALTYP rows HIT after the fix
-      ([`deferr1_herro.out`](../../evidence/deferr1_herro.out); before it, single `/` left 4, not
-      the predicted 2). Side effects 11/12 as the VG-8020 ([`deferr1_side.out`](../../evidence/deferr1_side.out); the 12th
+      ([`deferr1_herro.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr1_herro.out); before it, single `/` left 4, not
+      the predicted 2). Side effects 11/12 as the VG-8020 ([`deferr1_side.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr1_side.out); the 12th
       is D-TMORDER). +13 B low (pin pad 16 -> 3). Gate: missing-acceptance row `dz-side`
-      ([`deferr1_gate.out`](../../evidence/deferr1_gate.out), 40/40); 🔪 K-DF1 ([`deferr1_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr1_knife.py)): the four
+      ([`deferr1_gate.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr1_gate.out), 40/40); 🔪 K-DF1 ([`deferr1_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr1_knife.py)): the four
       ROM files back to HEAD -> `dz-side` alone FAILs (zb `11 5 2`), all five restored
-      ([`deferr1_knife.out`](../../evidence/deferr1_knife.out)). Unit tests: msxtest's OPT-IN trap_raise_now() (keeps the
+      ([`deferr1_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr1_knife.out)). Unit tests: msxtest's OPT-IN trap_raise_now() (keeps the
       code, abandons the call; opt-in -- automatic, it stopped test_forint's ON ERROR
       handlers, test_deepexpr_guard and test_statements); test_float's `1\0 DE` and test_expr's `5/0 result=0` rows (the
       deferred tail's zero) removed with a note; test_fpdiv_fast ignores FACTYP / DE when
       both images raise the same fault. ➡️ Next family: the SAME-classified writers in
-      [`deferr_sites_table.md`](../../evidence/deferr_sites_table.md), one family per commit.
-      📏 **FAMILY 2 (OVERFLOW) MEASURED 2026-10-28** (spec §2d, [`deferr2_run.out`](../../evidence/deferr2_run.out),
-      [`herro3_run.out`](../../evidence/herro3_run.out)): the VG-8020 raises EXP(1000), VAL("&H1FFFF"), a 17-digit `&B`,
+      [`deferr_sites_table.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr_sites_table.md), one family per commit.
+      📏 **FAMILY 2 (OVERFLOW) MEASURED 2026-10-28** (spec §2d, [`deferr2_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr2_run.out),
+      [`herro3_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/herro3_run.out)): the VG-8020 raises EXP(1000), VAL("&H1FFFF"), a 17-digit `&B`,
       1E38*1E38 and CINT(40000) at once (USR counter 0); a store-time overflow runs on (1) on
       both. zerobas defers four (`&B` already immediate). VALTYP differs for CINT (4 there, 2
       here) and `&B` (8 / 2). ⚠️ CINT's writer (fac_to_int_go) and the float overflow
@@ -92,10 +92,10 @@
       EXP and VAL are single-site and go first.
       ✅ **FAMILY 2, PART SHIPPED 2026-10-28** (spec §2d cont.): EXP, VAL's overflow arm and `&B`
       raise at once (`&B` with VALTYP 8); penderr_de0 deleted (-6 B). Other callers measured
-      ([`deferr2b_run.out`](../../evidence/deferr2b_run.out)): AND / NOT / `\` / float `/` raise at once there; POKE's address runs
-      the USR first on both. After ([`deferr2_after.out`](../../evidence/deferr2_after.out), [`herro3_after.out`](../../evidence/herro3_after.out)): all as the VG-8020
-      except fmul and CINT. Gate `ov-side` ([`deferr2_gate.out`](../../evidence/deferr2_gate.out)); 🔪 K-DF2 ([`deferr2_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr2_knife.py)): `ov-side`
-      alone FAILs (zb `6 6 2`) ([`deferr2_knife.out`](../../evidence/deferr2_knife.out)). 🔴 fac_to_int_go and check_preexp_bounds were
+      ([`deferr2b_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr2b_run.out)): AND / NOT / `\` / float `/` raise at once there; POKE's address runs
+      the USR first on both. After ([`deferr2_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr2_after.out), [`herro3_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/herro3_after.out)): all as the VG-8020
+      except fmul and CINT. Gate `ov-side` ([`deferr2_gate.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr2_gate.out)); 🔪 K-DF2 ([`deferr2_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr2_knife.py)): `ov-side`
+      alone FAILs (zb `6 6 2`) ([`deferr2_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr2_knife.out)). 🔴 fac_to_int_go and check_preexp_bounds were
       converted and the BUILD REFUSED them (check_tenant_closure: the sub-ROM's math
       tenants call both, with main page 1 switched out) -- reverted; they need a
       tenant-safe shape (spec §2d cont.). Docs: concepts/errors.md.
@@ -104,36 +104,36 @@
       raises at once (CINT's VALTYP 4 as there); the float writer keeps deferring for the tenants
       and main's combine_mul / combine_div_float go through page-1 wrappers fp_mul_raise /
       fp_div_raise (17 B of page 1 on 2026-10-28, raise only code 1). 🔮 22/22 rows as the VG-8020
-      ([`deferr2c_after.out`](../../evidence/deferr2c_after.out), [`deferr2bc_after.out`](../../evidence/deferr2bc_after.out), [`herro3c_after.out`](../../evidence/herro3c_after.out)). Gate `ov-side2`
-      ([`deferr2c_gate.out`](../../evidence/deferr2c_gate.out), 42/42); 🔪 K-DF2C ([`deferr2c_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr2c_knife.py)): float-arith.asm + expr.asm back to
-      HEAD -> `ov-side2` alone FAILs (zb `6 6 6 6 4`) ([`deferr2c_knife.out`](../../evidence/deferr2c_knife.out)). ➡️ Next family: syntax
+      ([`deferr2c_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr2c_after.out), [`deferr2bc_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr2bc_after.out), [`herro3c_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/herro3c_after.out)). Gate `ov-side2`
+      ([`deferr2c_gate.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr2c_gate.out), 42/42); 🔪 K-DF2C ([`deferr2c_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr2c_knife.py)): float-arith.asm + expr.asm back to
+      HEAD -> `ov-side2` alone FAILs (zb `6 6 6 6 4`) ([`deferr2c_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr2c_knife.out)). ➡️ Next family: syntax
       (4 -> 2) in deferr_sites_table.md.
       ✅ **FAMILY 3 (SYNTAX) SHIPPED 2026-10-28** (spec §2e): the VG-8020 raises every measured
-      syntax fault in an expression at once ([`deferr3_run.out`](../../evidence/deferr3_run.out), 9 forms; 🔮 HIT). zerobas ran on
+      syntax fault in an expression at once ([`deferr3_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr3_run.out), 9 forms; 🔮 HIT). zerobas ran on
       for `SQR()`, a bare `USR` and `VAL("&")`. ev_f_empty (the code-4 tail, 16 syntax callers)
       raises at once (+3 B page 1 on 2026-10-28); VAL's syntax arm uses it (-2 B low, same date); ev_f_defer itself
       is NOT converted (cl_not_oom, the stack-floor family, calls it). After: 10/10
-      ([`deferr3_after.out`](../../evidence/deferr3_after.out); VALTYP rows unchanged, [`deferr3_herro.out`](../../evidence/deferr3_herro.out)). Gate `sx-side` ([`deferr3_gate.out`](../../evidence/deferr3_gate.out),
+      ([`deferr3_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr3_after.out); VALTYP rows unchanged, [`deferr3_herro.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr3_herro.out)). Gate `sx-side` ([`deferr3_gate.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr3_gate.out),
       43/43); 🔪 K-DF3 ([`deferr3_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr3_knife.py)): expr.asm + str-engine.asm back to HEAD -> `sx-side` alone
-      FAILs (zb `2 2 2 3`) ([`deferr3_knife.out`](../../evidence/deferr3_knife.out)). ➡️ Left: the TM family (D-TMORDER's, UNSURE rows),
+      FAILs (zb `2 2 2 3`) ([`deferr3_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr3_knife.out)). ➡️ Left: the TM family (D-TMORDER's, UNSURE rows),
       the stack-floor family (kept deferred by §1b), string OOM (mostly immediate already),
       and the tenant-side UNSAFE rows (convert after each tenant call returns).
       ✅ **FAMILY 4 (OVERFLOW INSIDE A MATH TENANT) SHIPPED 2026-10-28** (spec §2f): the VG-8020 raises
-      `10^1000`, `.5^-2000`, `10^500.5` at once ([`deferr4_run.out`](../../evidence/deferr4_run.out); 🔮 3/3; `SIN(1E38)*...` was a
+      `10^1000`, `.5^-2000`, `10^500.5` at once ([`deferr4_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr4_run.out); 🔮 3/3; `SIN(1E38)*...` was a
       bad case, it does not overflow). cpow_tail -- every math tenant's way back -- ends in a
       page-1 mt_back that raises code 1 in main (15 B of page 1 on 2026-10-28, 0 low). After:
-      5/5 + family 2's rows unchanged ([`deferr4_after.out`](../../evidence/deferr4_after.out), [`deferr4_f2.out`](../../evidence/deferr4_f2.out), [`deferr4_h3.out`](../../evidence/deferr4_h3.out)). Gate
-      `pw-side` ([`deferr4_gate.out`](../../evidence/deferr4_gate.out), 44/44); 🔪 K-DF4 ([`deferr4_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr4_knife.py)): `pw-side` alone FAILs (zb
-      `6 6 2`) ([`deferr4_knife.out`](../../evidence/deferr4_knife.out)). ➡️ Left: the TM family (UNSURE), the stack floor (kept), the
+      5/5 + family 2's rows unchanged ([`deferr4_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr4_after.out), [`deferr4_f2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr4_f2.out), [`deferr4_h3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr4_h3.out)). Gate
+      `pw-side` ([`deferr4_gate.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr4_gate.out), 44/44); 🔪 K-DF4 ([`deferr4_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr4_knife.py)): `pw-side` alone FAILs (zb
+      `6 6 2`) ([`deferr4_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr4_knife.out)). ➡️ Left: the TM family (UNSURE), the stack floor (kept), the
       remaining tenant rows (EOF on a device in seqio, the strheap slice OOM, hk_mki in
       disk.rom) -- each convertible after its own call returns, measure first.
       ✅ **FAMILY 5 (EOF ON A DEVICE) SHIPPED 2026-10-28** (spec §2g): `EOF(1)` on CRT: / LPT: is ERR 5 at
-      once on the VG-8020 ([`deferr5_run.out`](../../evidence/deferr5_run.out); 🔮 hit); eof_dev raises the tenant's deferred FPERR 3 in
-      main after the seqio call (8 B of page 1 on 2026-10-28). After 3/3 ([`deferr5_after.out`](../../evidence/deferr5_after.out)). Gate
-      `ef-side` ([`deferr5_gate.out`](../../evidence/deferr5_gate.out), 45/45); 🔪 K-DF5 ([`deferr5_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr5_knife.py)): `ef-side` alone FAILs (zb `5 1`)
-      ([`deferr5_knife.out`](../../evidence/deferr5_knife.out)). ➡️ Left: the strheap slice OOM (needs a CLEARPOOL OOM construction),
+      once on the VG-8020 ([`deferr5_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr5_run.out); 🔮 hit); eof_dev raises the tenant's deferred FPERR 3 in
+      main after the seqio call (8 B of page 1 on 2026-10-28). After 3/3 ([`deferr5_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr5_after.out)). Gate
+      `ef-side` ([`deferr5_gate.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr5_gate.out), 45/45); 🔪 K-DF5 ([`deferr5_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deferr5_knife.py)): `ef-side` alone FAILs (zb `5 1`)
+      ([`deferr5_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr5_knife.out)). ➡️ Left: the strheap slice OOM (needs a CLEARPOOL OOM construction),
       hk_mki (Joost: keep the copy), the TM family (D-TMORDER), the stack floor (kept).
-      📏 **STEP 1 CLASSIFICATION DRAFTED 2026-10-24** (spec §1b, [`deferr_sites_table.md`](../../evidence/deferr_sites_table.md)):
+      📏 **STEP 1 CLASSIFICATION DRAFTED 2026-10-24** (spec §1b, [`deferr_sites_table.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deferr_sites_table.md)):
       67 writers -- SAME 36, DIFFERENT 2, UNSAFE 10 (tenant context / CLEAR's restore),
       UNSURE 14. ➡️ Next: reorder CLEAR first (blocker), then prototype Division by zero
       + function domain at their main-only points with a pending-first raise helper.

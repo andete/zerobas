@@ -5,7 +5,7 @@
 `0`, and a leading sign makes a trailing one a literal.
 
 Found measuring D-PUTINY: `PRINT USING "#.##";-.5` is `-.50` on the VG-8020 and
-was `%-0.50` here. Measured (evidence/puneglead_measure.out,
+was `%-0.50` here. Measured (evidence/puneglead_measure.out@a5bdd1314,
 puneglead_both.out):
   * a lone `0.` loses its `0` when the finished field would not fit: `-.50`,
     `-.00`, `#.#`;-.04 `-.0`, `+.##`;.5 `+.50`; with room it stays (`-0.50`), and

@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Measured 2026-08-01 on three sides (Philips VG-8020, National CF-3300, zerobas
 repack) at `--repeat 2`, boot-per-case, jittered. The probe was removed on 2026-12-27, its work done; what the cells
-hold after power-on is in [`memboot_diff.out`](../../evidence/memboot_diff.out).
+hold after power-on is in [`memboot_diff.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/memboot_diff.out).
 
 Probe [`../probes/basic/basic_probe_sysvarsweep.py`](https://github.com/andete/zerobas/blob/f98d780f5/probes/basic/basic_probe_sysvarsweep.py),
 spec [`spec-basic-sysvar-denominator.md`](spec-basic-sysvar-denominator.md).

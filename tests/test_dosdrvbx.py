@@ -93,7 +93,7 @@ def run():
 
     # 3. the bodies that do not always mount SELECT the FCB's drive too, at their head (fcb_drv -> dsel_keep ->
     #    dsel_bdos): D-DOSDRVBX2 (3) (2026-12-02) -- the CF-3300 asks for drive A at an RDSEQ after a search on B:
-    #    (evidence/AE_xd_rdseq_scr.out); before, they only set DK_FCB_DRV and a non-mounting call read on.
+    #    (evidence/AE_xd_rdseq_scr.out@a5bdd1314); before, they only set DK_FCB_DRV and a non-mounting call read on.
     for name, entry in NOT_MOUNTING:
         got = [select(entry, b) for b in (0x82, 0x80, 0x81)]
         check(got == [2, 0, 1], f"MSX-DOS {name} (${entry:04X}): dsel_bdos A for FCB $82/$80/$81 = {got} "

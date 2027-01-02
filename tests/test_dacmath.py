@@ -15,7 +15,7 @@ CLEAN-ROOM: runs our own image only. The expected values are Python's integers.
   S  SQR: a square's root is exact, any other within 1 in the 14th digit of Python's integer square root: squares, their
      neighbours, near ties, every exponent, a random corpus.
   D  T-states (M1 waits included) for named rows, each under its ceiling; the VG-8020 takes about 61000 for the division and
-     480000 for SQR (evidence/mathspeed_probe.out).
+     480000 for SQR (evidence/mathspeed_probe.out@a5bdd1314).
 """
 import concurrent.futures
 import math

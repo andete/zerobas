@@ -17,7 +17,7 @@ because the driver masks interrupts inside each sector command).
 registers. These are I/O registers at `$7FB8..$7FBC` on both machines, the
 permitted side of the clean room. The workload is D-FDCDI's: `OPEN "X" FOR OUTPUT`,
 200 × `PRINT#1` of 19 characters (4200 B), `CLOSE`
-([`fdcseq_run.out`](../../evidence/fdcseq_run.out)).
+([`fdcseq_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcseq_run.out)).
 
 The disk is 720 KB with 9 sectors a track. On track 0, sector 1 is the boot
 sector, sectors 2–4 are FAT copy 1, 5–7 are FAT copy 2, and 8 onward is the root
@@ -73,9 +73,9 @@ FAT_FIRSTROOT`, two cells the mount already keeps. Its five readers call
 `fat_dir_start`. That is −4 B in sub page 1 and −20 B in disk.rom. Only
 `fat_mount` writes the geometry, so the count is as trustworthy across calls
 as `FAT_FIRSTDATA`. Measured: 28 → 23 READs, 36 WRITEs unchanged, every
-`R0/1` gone (predicted exactly, [`fdcseq_w1.out`](../../evidence/fdcseq_w1.out)).
+`R0/1` gone (predicted exactly, [`fdcseq_w1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcseq_w1.out)).
 Knife K-WC1 (the boot read restored) moves only `zb-reads`
-([`wcache_knives.out`](../../evidence/wcache_knives.out)).
+([`wcache_knives.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wcache_knives.out)).
 
 **W2 — the FAT sector kept WITHIN an allocation. ✅ BUILT 2026-10-10, narrower
 than first designed.** A tag kept *across* calls needs all 38 `FAT_MBUF` users
@@ -90,7 +90,7 @@ It is used at exactly two sites: `fac_found` (right after its scan) and
 plain entry.
 - **Measured:** 23 → 14 READs (predicted 13: MISSED by one — the first
   cluster has no link to save), writes unchanged, the file whole on both
-  ([`fdcseq_w2.out`](../../evidence/fdcseq_w2.out)).
+  ([`fdcseq_w2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcseq_w2.out)).
 - **Where it lives:** the body's region in disk.rom (pinned at `$75A5`) had no
   room, even for a 4-byte split of `fat_read_fat_sector`; the build assembled
   EMPTY twice. So the hot entry carries its own copy of the sector arithmetic,
@@ -109,7 +109,7 @@ with both entries.
   power-on garbage before any FAT use) and every failure exit (`ffds_undefer`,
   `ffds_full`).
 - **The flag's byte:** `FAT_DEFER` is `$E5AC` in both maps, MEASURED free
-  ([`ramfree_e5ac.out`](../../evidence/ramfree_e5ac.out): a write watchpoint
+  ([`ramfree_e5ac.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ramfree_e5ac.out): a write watchpoint
   across MSX-DOS, every BASIC disk verb and `CALL SYSTEM` saw only its own
   control).
 - **Where the code went:** disk.rom's copies of `fat_write_buf_allfats`,
@@ -160,10 +160,10 @@ the widest audit, and it comes last. It saves 1 READ and 1 WRITE per data
 sector.
 
 **W4 FOR `PUT` — THE AUDIT (2026-11-08).** The reference's shape first
-(`evidence/fdcput_cf.out`, decoded with the plain WD2793 command bytes): across
+(`evidence/fdcput_cf.out@a5bdd1314`, decoded with the plain WD2793 command bytes): across
 20 `PUT`s of 32 B, the CF-3300 writes a data sector **twice** -- once per 512 B the
 records fill -- and the directory and FAT at `CLOSE`. Zerobas writes the record's
-sector on every `PUT` (`evidence/fdcput_zb.out`: 24 writes). And the buffer is not
+sector on every `PUT` (`evidence/fdcput_zb.out@a5bdd1314`: 24 writes). And the buffer is not
 `FAT_DBUF`: `fat_rand_put` and `fat_rand_get` (disk/kernel.asm, disk/fat.asm) read
 the record's sector into **`FAT_MBUF`** (`rnd_rd`), overlay or copy the record, and
 `PUT` writes it back.

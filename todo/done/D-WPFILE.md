@@ -6,7 +6,7 @@
       📏 New exerciser BDOSXW (probes/disk/bdosxw.asm, build_bdosxw_disk.py; `bdos-acceptance` row BDOSXW): on a
       write-protected disk, FOPEN a file the disk holds (WPFILE.DAT, 1024 B), WRSEQ 128 B, WRBLK 512 B (record size 1),
       FCLOSE; the program's own DISKVE handler records its entry registers and the BDOS function in progress, and
-      answers Ignore ([`AE_g2_xw_bytes2.out`](../../evidence/AE_g2_xw_bytes2.out)):
+      answers Ignore ([`AE_g2_xw_bytes2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g2_xw_bytes2.out)):
         the CF-3300   handler calls: WRBLK, FCLOSE                 (2)
         zerobas       handler calls: WRSEQ, WRBLK, FCLOSE, FCLOSE  (4)
       Every call's registers agree (A = 0 drive A:, B = 1, C = $01 write / write-protect, the same DE / HL); every
@@ -56,7 +56,7 @@
         cr_copy2 -> `jp fat_dir_patch`; close_read -> `call fdu_write`. 🔮 per variant: WRBLK + FCLOSE matches,
         WRSEQ + FCLOSE and the four-call run still one over: HIT, all three ([`AE_wpfile_steps_after.out`](../../evidence/AE_wpfile_steps_after.out)).
         Green: bdos-acceptance 34/34, dosdate, dossession 25/25, diskbasic 35/35, unit-test
-        (evidence/AE_wpfb_*.out). BDOSXW's pins 17 -> 10 ([`AE_wpfb_xw_bytes.out`](../../evidence/AE_wpfb_xw_bytes.out)): what is left is (a), WRSEQ's write-through.
+        (evidence/AE_wpfb_*.out). BDOSXW's pins 17 -> 10 ([`AE_wpfb_xw_bytes.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_wpfb_xw_bytes.out)): what is left is (a), WRSEQ's write-through.
         ➡️ (a) next: what the CF-3300 does on a sector CHANGE between WRSEQs (and with Retry) before designing a
         write-back buffer.
       📏 **(a) THE CF-3300's RULE, MEASURED (2026-12-02).** BDOSXW gained `--wrseq-n` (record 1 is N WRSEQs;
@@ -196,10 +196,10 @@
         change BASIC PUT / GET, which is measured and relied on); WRSEQ's deferral + the flush before a record that
         starts a new sector ~20; the flush / clear points ~33. Against 16 B usable: a carve of ~85 B. Not from the
         main ROM's pads (the disk ROM runs on C-BIOS without zerobas's main ROM), not the sub ROM (full). Disk-ROM
-        candidates ([`AE_wps4_ngram.out`](../../evidence/AE_wps4_ngram.out), today's ROM): the largest repeated span saves ~12 B; several are FDC byte
+        candidates ([`AE_wps4_ngram.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_wps4_ngram.out), today's ROM): the largest repeated span saves ~12 B; several are FDC byte
         loops (fwd_byte / fdc_rd_byte, fwd_blk / fdc_rd_blk) -- a shared jump must stay OUTSIDE the timed loop.
         Disk corpus after S1-S3: tally as before but frayeng2 (the known flip) back to BOTH-RUN
-        ([`AE_wps123_diskcorpus.out`](../../evidence/AE_wps123_diskcorpus.out)).
+        ([`AE_wps123_diskcorpus.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_wps123_diskcorpus.out)).
         🏗️ **RULED (Joost 2026-12-02): "Carve and build S4 now"** -- asked with the ~100 B / ~85 B-carve figure and
         that the same room serves later tier-1 disk-ROM fixes; go ahead: carve, then build the write-back.
       🔨 **S4 piece 1 (2026-12-02): DBUF_DIRTY ($EFEE, word) declared and zeroed at INIT** (rh_init, +3 B in the
@@ -215,7 +215,7 @@
         (one move at a time, a REAL rebuild after each, undo on failure; refuses any block with a jr / djnz) moved
         fcb_setrec -> $4462, p1_patch -> $77B8, dta_put_cnt -> $43A4, dpb_mnt -> $50D5, bb_term -> $47D1, op_lfiles ->
         $461D, hr_rdmain -> $46E6, verify_body -> $553C: the pad before $75A5 is **88 B contiguous** (was 7)
-        ([`AE_wps4_moves.out`](../../evidence/AE_wps4_moves.out)). Undone (did not fit): sltwrk_pub, seldsk_set, hk_format_gate, sv_load_error.
+        ([`AE_wps4_moves.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_wps4_moves.out)). Undone (did not fit): sltwrk_pub, seldsk_set, hk_format_gate, sv_load_error.
         movescout.py@75c35e018 accepts a block ENDING in `jr` (auto_find's `jr hk_srcfind` went out of reach) -- the mover refuses.
         🧮 **S4's code, written out with its byte budget (read from the sites):**
           dbuf_chk (32 B) -- `call` at rh_check's head (+3 in the $44F4 pad's 9 B): HL = FAT_DBUF only; DBUF_DIRTY = DE

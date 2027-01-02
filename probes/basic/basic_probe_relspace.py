@@ -6,7 +6,7 @@ operator (`<=`, `>=`, `<>`, or between its halves) before a STRING right-hand
 side is ignored, as on the VG-8020.
 
 Found 2026-10-31 by a D-REREAD batch 6 reviewer and measured the same day
-(evidence/relspace_run.out): zerobas raised Type mismatch for `"A"<= "B"` and
+(evidence/relspace_run.out@a5bdd1314): zerobas raised Type mismatch for `"A"<= "B"` and
 four relatives, because the string comparison stepped past the second relop
 without skipping the spaces after it. The program prints each answer and ends;
 both zerobas targets against the VG-8020, row for row.

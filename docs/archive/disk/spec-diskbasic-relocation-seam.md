@@ -233,7 +233,7 @@ overtaken them — both are capped at `basic/fat.asm`'s whole 124 B.
 🔴 **CORRECTED 2026-09-15 — IT IS NOT `$4004`, AND THE STEP THIS SECTION CALLED
 FIRST DOES NOT EXIST.** `+0004 STATEMENT` is the `CALL`-statement handler
 (`expansion-protocol.md` §1), not the route for a tokenised keyword. Measured with
-[`evidence/tokscout2.py`](../../../evidence/tokscout2.py): on a machine with no
+[`evidence/tokscout2.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tokscout2.py): on a machine with no
 disk ROM the controls `FROG`/`ZQ` answer **Syntax error** while `FILES`/`KILL`/
 `NAME`/`COPY` answer **Illegal function call**, so the token and its `stmt_table`
 entry live in the MAIN BASIC ROM — only the BODY can move.

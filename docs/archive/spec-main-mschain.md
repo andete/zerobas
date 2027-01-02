@@ -75,7 +75,7 @@ Each family is one slice: built, its rows on both machines, one gate.
    ✅ Built 2026-12-09 (basic/files.asm ms_open, fdcc_disk): NOFO, the statement's end, NULO; NTFL for every disk
    CLOSE. PARD and NODE are called before NOFO (item 4). Not yet: GETP (main finds the block as (FILTAB) + 2*n
    itself), SETF after OPEN's GETP and SAVD before EOF / LOC / LOF, which the reference fires
-   ([AE_getpseq.out](../../evidence/AE_getpseq.out)); they change the hook sequence D-IFACEVALID phase B diffs. Family 1's MKx$ / CVx also needed main's side of the
+   ([AE_getpseq.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_getpseq.out)); they change the hook sequence D-IFACEVALID phase B diffs. Family 1's MKx$ / CVx also needed main's side of the
    function exit (basic/strvar.asm mkf_hook, basic/expr.asm ev_cv_hook), not only the four entries.
 3. **PRINT # and INPUT #**: FILO per byte (pch_disk), INDS per byte (the disk arm of arl_getbyte), H.BAKU behind
    INDS as on MS-BASIC; EOF / LOC / LOF.
@@ -97,7 +97,7 @@ Each family is one slice: built, its rows on both machines, one gate.
    NULO E = 2, the listing through FILO, NTFL.
    ✅ The name's hooks built 2026-12-09 (basic/files.asm ms_fname, ms_fname_merg, ms_fname_save): PARD, NODE
    (with no device in the name), then MERG for LOAD / RUN / MERGE, SAVE for SAVE, nothing more for OPEN, before
-   NOFO / NULO, with the reference's registers ([AE_namehooks.out](../../evidence/AE_namehooks.out)).
+   NOFO / NULO, with the reference's registers ([AE_namehooks.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_namehooks.out)).
 5. **BSAVE, BLOAD**: the H.PARD path the disk ROM answers (D-FOREIGNCHAN).
    ✅ Built 2026-12-09 (basic/files.asm ms_fname, basic/pubent-getbyt.inc ms_bsave / ms_bload): H.PARD in
    MS-BASIC's frame (slot 1 a return address for a drive prefix, slot 3 the parse's own return word), FILNAM and

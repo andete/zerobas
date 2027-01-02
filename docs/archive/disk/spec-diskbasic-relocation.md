@@ -116,7 +116,7 @@ which Joost directed and which supersedes this document's relocation plan.
   header table), i.e. the route for `CALL <name>` / `_<name>` — not for a tokenised
   keyword like `FILES`. Two of this tree's documents disagreed and the spec carried
   the wrong half.
-  **The measurement** ([`evidence/tokscout2.py`](../../../evidence/tokscout2.py)):
+  **The measurement** ([`evidence/tokscout2.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tokscout2.py)):
   run each verb as a bare statement on a machine with NO disk ROM. Controls `FROG`
   and `ZQ` — words BASIC does not know — answer **Syntax error**; `FILES`, `KILL`,
   `NAME`, `COPY` answer **Illegal function call**. A word whose handler refuses is

@@ -2,7 +2,7 @@
       🎚️ BUDGET — ROM size toward the reference; the space every later tier spends.
       🤖 **AUTONOMOUS** — in Joost's order, AFTER the tape fixes (D-TAPELOAD: external
       testers are waiting on those).
-      📏 [`romsize_report.md`](../../evidence/romsize_report.md) (a read-only
+      📏 [`romsize_report.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/romsize_report.md) (a read-only
       measurement of our own ROMs, symbols and sources; no reference byte read):
       75 KB of content in 112 KB of ROM images; BIOS side 0.9x the reference,
       BASIC side ~2.2x, a diskless machine ~1.8x, with disk ~1.6x. No padding,
@@ -88,10 +88,10 @@
       (D-ALIASWCELL) is gone by construction: the sector crosses in BC.
       📏 dskio-acceptance 5/5, nodisk-acceptance PASS, unit tests green,
       D-ALIASWCELL's write probe re-run
-      ([`dsklocal_aliaswrite.out`](../../evidence/dsklocal_aliaswrite.out)): DSKI$ /
+      ([`dsklocal_aliaswrite.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dsklocal_aliaswrite.out)): DSKI$ /
       DSKO$ with an OUTPUT file open CLEAN, as before. 🔪
       [`dsklocal_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dsklocal_knife.py) ->
-      [`dsklocal_knife.out`](../../evidence/dsklocal_knife.out): K-DL1 (hk_dsk's read
+      [`dsklocal_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dsklocal_knife.out): K-DL1 (hk_dsk's read
       cut, byte-neutral) -> dir, boot AND dsko diverge (🔮 "dir, boot": partial
       MISS -- `dsko` reads the sector with DSKI$ before writing it back, so it
       witnesses the read too). Keyword pages DSKI$ / DSKO$ and
@@ -111,8 +111,8 @@
       of $FE4E / $FE80.
       📏 **S10.D's SECOND MEASUREMENT (2026-10-15): WHAT H.DGET RECEIVES -- THE
       RECORD NUMBER IS NOT EVALUATED YET** ([`dget_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dget_probe.py)
-      -> [`dget_run.out`](../../evidence/dget_run.out), [`dget_run2.out`](../../evidence/dget_run2.out),
-      [`dget_run3.out`](../../evidence/dget_run3.out); a breakpoint on the RAM hook
+      -> [`dget_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dget_run.out), [`dget_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dget_run2.out),
+      [`dget_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dget_run3.out); a breakpoint on the RAM hook
       cells $FE80 / $FE4E / $FE53 on the CF-3300, logging registers, 8 stack
       words, PTRFIL, VALTYP, DAC, the BASIC FCB header and the disk FCB it points
       at -- every read guarded to >= $8000, no ROM byte, no target followed).
@@ -250,8 +250,8 @@
       arm): `make pin-check` waste 6 -> 4 B, and its budget tightened to 4.
       ⏱ SPEED, MEASURED ([`seqin_speed_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/seqin_speed_probe.py):
       LINE INPUT # over a 16 400 B file, TIME in frames): CF-3300 1694, C1 1677
-      ([`seqin_speed_c1.out`](../../evidence/seqin_speed_c1.out)), the build before
-      it 960 ([`seqin_speed_head.out`](../../evidence/seqin_speed_head.out)) -- the
+      ([`seqin_speed_c1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/seqin_speed_c1.out)), the build before
+      it 960 ([`seqin_speed_head.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/seqin_speed_head.out)) -- the
       256 B refill reads each sector twice, so C1 is 1.75x slower than zerobas was
       and now ON PAR with the reference (0.99x). 🔮 "slower than before, inside
       10x": HIT. Kept: faithful speed is the charter; a sector-reuse cache would
@@ -287,7 +287,7 @@
           📏 **MEASURED 2026-10-21: THE VG-8020's COLLECTOR IS QUADRATIC, OURS IS
           ~FLAT.** [`gctime_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/gctime_probe.py) times one
           `FRE("")` (it compacts first) in TIME ticks over N live 8-byte strings
-          ([`gctime_run.out`](../../evidence/gctime_run.out)):
+          ([`gctime_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/gctime_run.out)):
           | N | VG-8020, garbage between | VG-8020, none | zerobas |
           |---|---|---|---|
           | 25 | 5 | 5 | 1-2 |

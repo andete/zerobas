@@ -696,7 +696,7 @@ probe: $(DISK_ROM) $(DISK_TEST_DSK) machines
 # D-DISKCONTRACT gap 1 (2026-11-17): "ours" is the SHIPPED machine ($(MACHINE_DISK)): the
 # probes' default host is our disk.rom under the CF-3300's own BIOS (omsx_session.py's
 # OURS_MACHINE), so the C-BIOS seams were never compared. Measured first: 25 / 25 converge
-# there (evidence/DKC_bdos_cbios.out). The CF-3300-host run stays as bdos-cfhost-acceptance
+# there (evidence/DKC_bdos_cbios.out@a5bdd1314). The CF-3300-host run stays as bdos-cfhost-acceptance
 # (the disk ROM as a cartridge under a real MSX's BIOS).
 bdos-acceptance: $(DISK_ROM) machines
 	ZEROBAS_OURS_MACHINE=$(MACHINE_DISK) python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
@@ -3010,7 +3010,7 @@ strout-acceptance: machines
 # logger plugged in, runs LSTOUTX.COM from AUTOEXEC.BAT (5 x BDOS $05) and asserts the
 # printer received exactly 'LP!\r\n'. It sat in the reach allowlist as "archived"; the
 # entry table (tools/entry_table.py) therefore counted LSTOUT NOT MEASURED. Re-run green
-# on 2026-11-08 (evidence/lstout_1108.out), now a gate.
+# on 2026-11-08 (evidence/lstout_1108.out@a5bdd1314), now a gate.
 lstout-acceptance: machines
 	python3 probes/disk/disk_probe_lstout_cbios.py --machine $(MACHINE_DISK)
 
@@ -3035,7 +3035,7 @@ p1multi-acceptance: machines $(DISK_TEST_DSK)
 # --- fdcmasked-acceptance: no FDC operation of a disk program starts masked (D-FDCMASKED) --
 # A breakpoint at our fdc_di_save reads the CPU's IFF over every `# @DISK` program of
 # probes/programs; any IFF 0 fails (hk_ochk / hk_srcfind lost their `ei` until D-FWDWIN:
-# 9 masked in L5_files -- the knife, evidence/FM_knife.out). Zerobas only: the count
+# 9 masked in L5_files -- the knife, evidence/FM_knife.out@a5bdd1314). Zerobas only: the count
 # is of OUR driver's entries.
 fdcmasked-acceptance: machines $(DISK_EMPTY_DSK)
 	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/disk_probe_fdcmasked.py
@@ -3044,13 +3044,13 @@ fdcmasked-acceptance: machines $(DISK_EMPTY_DSK)
 # Through BASIC's $F37D BDOS: FMAKE A, SEQWRITE, an RDBLK / SEQREAD of B, SEQWRITE,
 # FCLOSE both, read back. Pinned to the CF-3300's readings (2026-11-14); the bug left
 # B's sector in A (RDBLK) or A empty with B's entry overwritten (SEQREAD) -- the knife,
-# evidence/SMX_knife.out.
+# evidence/SMX_knife.out@a5bdd1314.
 seqmix-acceptance: machines disk/empty720.dsk
 	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/disk_probe_seqmix.py
 
 # --- allocorder-acceptance: a file's next cluster on a FRAGMENTED disk (D-COPYSLOW step 3 S5 / Q4) ---
 # The CF-3300 extends a file past its OWN last cluster (KILL B, APPEND C: C 11 -> 12 -> 13, B's freed 10 left
-# behind); a first-free-from-2 order gives 11 -> 10. Pinned to the CF's chain (evidence/AE_m5_alloc.out).
+# behind); a first-free-from-2 order gives 11 -> 10. Pinned to the CF's chain (evidence/AE_m5_alloc.out@a5bdd1314).
 allocorder-acceptance: machines $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/allocorder_acceptance.py
 
@@ -3250,7 +3250,7 @@ grphed-acceptance: machines
 
 # --- casbaud-acceptance: the active cassette set after SCREEN ,,,n / CSAVE ,n (D-CASBAUD) ---
 # The VG-8020 copies the whole 5-byte CS120 / CS240 set into $F406; zerobas ignored SCREEN's
-# fourth argument and set CSAVE's LOW word alone (the knife: evidence/CB_knife.out).
+# fourth argument and set CSAVE's LOW word alone (the knife: evidence/CB_knife.out@a5bdd1314).
 casbaud-acceptance: machines
 	python3 -u probes/basic/basic_probe_casbaud.py
 

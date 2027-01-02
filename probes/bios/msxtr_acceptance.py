@@ -301,7 +301,7 @@ def check():
                 ("start-up with a 512 KB memory mapper in a cartridge", boots[3], "r800 0 128 ", "the same", " Ok "),
                 ("zerobas-dos from a disk", boots[1], "z80 96 2 ", "Z80, $FCB1 $02", "A>")):
             got = job.result()
-            # port $A5 is left at 3, sound on, as the FS-A1GT and FS-A1ST do (evidence/pcmboot_probe.out)
+            # port $A5 is left at 3, sound on, as the FS-A1GT and FS-A1ST do (evidence/pcmboot_probe.out@a5bdd1314)
             ok = got.startswith(cpu) and want in got and got.endswith(" A5=3")
             print(f"{'ok  ' if ok else 'FAIL'} {name}: {state}, {want!r}, port $A5 at 3" + ("" if ok else f"\n     got {got[:300]!r}"))
             worst = max(worst, 0 if ok else 1)

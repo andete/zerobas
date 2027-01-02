@@ -279,7 +279,7 @@ CASES += [
     # inside the old overrun; that address is no longer in the crunch's path.)
     # ⚠️ THE ANCHOR MUST FIT ONE 40-COLUMN ROW: its first cut was 55 characters,
     # the echo wrapped, both sides read `<none>` -- and SCORED PASS, knife
-    # included (evidence/ramkbuf_knife.out). See reader(): a missing span is
+    # included (evidence/ramkbuf_knife.out@a5bdd1314). See reader(): a missing span is
     # now None, which never agrees.
     ("corrupt-ovf", "corrupt",
      ["CLS", "10 B=7", "20 A=" + "0#+" * 82 + "0#",

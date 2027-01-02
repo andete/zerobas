@@ -22,7 +22,7 @@
         turns: d := f - n/4 (exact), result d*S(d^2), S(w) = sin(2 pi sqrt w)/sqrt w a new own fit (SIN_COEF, deg 6,
         tools/gen_math_coeffs.py); the cosine branch keeps C(r^2) (in turns its larger coefficients cost 2.3 units);
         only the branch taken runs. A host model of the kernel in zerobas's own arithmetic, checked against zerobas's
-        printed results first ([`sinturns_score.out`](../../evidence/sinturns_score.out)): worst 1.43 (sine) and 1.40
+        printed results first ([`sinturns_score.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/sinturns_score.out)): worst 1.43 (sine) and 1.40
         (cosine) over 8414 angles, the VG-8020's measured worst 1.86; before, 2.58. spec-live on KTR_run1: R-SIN-NEAR
         holds on every case; R-SIN-USE now holds too (the old kernel ran the cosine polynomial last, so SIN(0)'s FAC
         kept C's 1.0 in its mantissa bytes; now 0 * S leaves them zero). tanbig / math / float acceptance PASS.

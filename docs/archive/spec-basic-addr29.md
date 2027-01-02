@@ -9,10 +9,10 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## 0. The ruling
 
-D-RAMFOOT (`evidence/ramfoot_probe.py`, `evidence/ramfoot_run.out`) ran 16
+D-RAMFOOT (`evidence/ramfoot_probe.py@a5bdd1314`, `evidence/ramfoot_run.out@a5bdd1314`) ran 16
 one-line operations on the VG-8020 and on zerobas and recorded every address
 each one writes. The naming pass (`evidence/ramfoot_names.py@c69f01aa2`,
-`evidence/ramfoot_names.out`) found **29 published work-area variables (186
+`evidence/ramfoot_names.out@a5bdd1314`) found **29 published work-area variables (186
 bytes)** that the VG-8020 writes for those operations and zerobas never
 touches. Asked which of them zerobas should maintain at the published address,
 Joost ruled ***"All 29"***, 2026-09-24. He was offered "pointers only"
@@ -143,7 +143,7 @@ declared at the published address.
    differences on both machines. Mostly equates; `VARTAB` and `STREND` may need
    writes.
 3. ✅ **S3 — `ATRBYT` SHIPPED 2026-09-25** (`COLOR` copies the foreground, 6 B;
-   `evidence/s3cells_probe.py`). `CNSDFG` needed no write: zerobas boots with
+   `evidence/s3cells_probe.py@a5bdd1314`). `CNSDFG` needed no write: zerobas boots with
    the key line HIDDEN, so its 0 is true — the divergence is the boot state,
    filed as D-KEYBOOT (TODO). The original plan: `CNSDFG`/`ATRBYT` writes on
    `CLS`/`COLOR` — a few bytes each.

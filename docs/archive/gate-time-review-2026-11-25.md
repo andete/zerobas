@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Gate-battery wall-time review (adversarial, read-only) — 2026-11-25
 
-Method: read-only. Timings come from `evidence/AE_room_full.out` (FULL, 286 units), cross-checked
+Method: read-only. Timings come from `evidence/AE_room_full.out@a5bdd1314` (FULL, 286 units), cross-checked
 against `AE_full_r6.out`, `AE_kif_gatefull.out`, `AE_room_full2.out` and eleven SCOPED / four STATIC
 logs (`AE_k*_gate.out`, `AE_*_static.out`). Per-unit detail (refcache tallies, spec-live rows) comes
 from `evidence/gate_logs/*.log` of the battery that finished at 20:58 (`AE_room_full2`). Nothing was
@@ -193,7 +193,7 @@ Risk: a selftest that reads something outside its fingerprint; `check_probe_reac
 are closed. Verify: a reverse-dependency audit as `unfingerprinted_scripts` does for recipes
 ([run_gates.py `unfingerprinted_scripts`](../../tools/run_gates.py)).
 
-**A6. Re-run the suite census and apply the existing daily rule.** `evidence/suite_census.out`
+**A6. Re-run the suite census and apply the existing daily rule.** `evidence/suite_census.out@a5bdd1314`
 (2026-11-01) is the evidence D-SUITESWEEP used: never red in a logged gate run and ≥ 60 s. By that
 same rule `programs-acceptance` (145 s avg then, 115–191 now, 0 red) and `intarg-acceptance` (0 red in
 696 runs, 82 s now) qualify today.

@@ -20,8 +20,8 @@ Filed by [D-CLRTRAP](spec-basic-clrtrap.md) §3: `CLEAR 200,` raises the right
 error but loses the `ON ERROR` trap and writes `HIMEM = 0`; `CLEAR ,200`
 completes silently where both references answer `Syntax error`.
 
-The baseline sweep (`evidence/clrfix_before.out`,
-`evidence/clrfix_char_before.out`, `evidence/clrfix_himem_before2.out`)
+The baseline sweep (`evidence/clrfix_before.out@a5bdd1314`,
+`evidence/clrfix_char_before.out@a5bdd1314`, `evidence/clrfix_himem_before2.out@a5bdd1314`)
 found **the memory-ceiling slot has no guard of any kind**:
 
 | row | statement | refs | zerobas BEFORE | |
@@ -170,8 +170,8 @@ that does not keep `h.set` at `->36864` is not a fix.**
 
 ## 6. 🔬 Knives — 4 of 4 EXACT, and the two that missed in round 1 missed together
 
-`evidence/clrfix_knives.py@75c35e018`, `evidence/clrfix_knives.out`; round 1 kept at
-`evidence/clrfix_knives_round1.out`. Each knife runs BOTH probes, 26 rows.
+`evidence/clrfix_knives.py@75c35e018`, `evidence/clrfix_knives.out@a5bdd1314`; round 1 kept at
+`evidence/clrfix_knives_round1.out@a5bdd1314`. Each knife runs BOTH probes, 26 rows.
 
 | knife | cut | moved |
 |---|---|---|

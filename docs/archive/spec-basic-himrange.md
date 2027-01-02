@@ -112,7 +112,7 @@ window). The domain is a RANGE, not a sign — the D-CLRFIX §5 STILL-OPEN warni
 Four size-neutral value cuts, one per sub-rule, each moving a disjoint row set:
 
 * **K-HR1** bypasses the whole check (`jr nz`→`jr`), re-creating the PRE-FIX
-  build; its faces are **read off `evidence/himrange_probe.out`** (the real
+  build; its faces are **read off `evidence/himrange_probe.out@a5bdd1314`** (the real
   pre-fix run), so it is a standing regression detector for the slice.
 * **K-HR2** removes the upper edge (`$F380`→`$FFFF`): only the > `$F380` rows move.
 * **K-HR3** drops the floor (`PRGEND`→`0`): only the ERR-7 rows move.

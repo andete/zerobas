@@ -11,7 +11,7 @@
         Predicted "both read from ~75": MISSED (64 already). XDENT3 on the CF-3300 row matches the NMS 1200 on every
         B ([`XDENT3_cf3300.out`](../../evidence/XDENT3_cf3300.out)). One count cannot be both; the disk ROM follows the CF-3300 (D-COPYSLOW's "as the
         CF"): dsk_aged 100 -> 60 interrupts, 0 B. After: XDENT8 / XDENT9 B for B the CF-3300's, XDENT3's XE3 3 / XE3 4
-        too ([`XDENT3_cf3300_fix.out`](../../evidence/XDENT3_cf3300_fix.out), [`XDENT8_cf3300_fix.out`](../../evidence/XDENT8_cf3300_fix.out), [`XDENT9_cf3300_fix.out`](../../evidence/XDENT9_cf3300_fix.out); predicted: hit). mnt_keep's skip shares the
+        too ([`XDENT3_cf3300_fix.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XDENT3_cf3300_fix.out), [`XDENT8_cf3300_fix.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XDENT8_cf3300_fix.out), [`XDENT9_cf3300_fix.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XDENT9_cf3300_fix.out); predicted: hit). mnt_keep's skip shares the
         window: the suites green, the 32 KB WSEEK 20.25 s (0.7x), test_mnt_keep's boundary 59 / 60.
         🧭 JOOST 2026-12-10: keep the CF-3300's 60. The NMS 1200's count stays a difference on DSKCHG's page.
       ➡️ LEFT: XE3 7 -- a GETDPB restarts zerobas's count (its boot-sector read stamps DSK_STAMP), not the CF-3300's

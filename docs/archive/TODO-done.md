@@ -141,7 +141,7 @@ point into it are checked by `make todo-citation-check`.
       Each run now gets its own copy via openMSX's own `-setting`. ⚠️ Side effect,
       and a good one: probe runs no longer write the user's openMSX settings.
       📏 **MEASURED, because a flake count is not causal evidence**
-      (`evidence/flake/repro.py` drives the mechanism instead of waiting for
+      (`evidence/flake/repro.py@a5bdd1314` drives the mechanism instead of waiting for
       it): **SHARED 35/40 starts failed (87.5 %), ISOLATED 0/40**, both arms
       against a COPY so the user's file is never touched.
       🔬 **`make omsx-diag-teeth`** (`probes/lib/omsx_missing_teeth.py`) is the
@@ -206,7 +206,7 @@ point into it are checked by `make todo-citation-check`.
       `basic_probe_lineerr.py` `SLOW_ROWS = {"c.32767": 12.0, "c.m32768": 12.0}`
       raises `step`, and `step` is the inter-line KEYBUF spacing as well as the
       RUN..capture budget. MEASURED (deterministically, off `_tcl`'s own timeline,
-      `evidence/sncap/emutotal.py`): those rows schedule **166.5 emulated s per
+      `evidence/sncap/emutotal.py@a5bdd1314`): those rows schedule **166.5 emulated s per
       case against 43.0** for an ordinary row — 12 slots at 12 s to cover one
       completion that D-SNCAP2's tally shows signalling **0.2 s after `RUN`**.
       Six case-runs (2 rows × 3 sides) ≈ **740 emulated s ≈ 2 s of wall**, so this
@@ -263,7 +263,7 @@ point into it are checked by `make todo-citation-check`.
       [`docs/archive/spec-basic-paintvram.md`](spec-basic-paintvram.md).
       💰 **99 B of sub page 0** (2563 → 2464 free); `basic-reloc.rom`
       byte-identical — a `sub/` tenant edit, exactly as the two-ROM rule predicts.
-      🟢 **`evidence/vram_fidelity.py` NOW READS 0 DIVERGENT CASES**: all eight
+      🟢 **`evidence/vram_fidelity.py@a5bdd1314` NOW READS 0 DIVERGENT CASES**: all eight
       primitives × three machines, **both** SCREEN-2 tables, 12288 bytes a side,
       byte-identical — including the circle-bounded fill's mixed partial/whole
       geometry (the 34 `$FF` pattern bytes the references leave reproduce exactly),
@@ -404,9 +404,9 @@ point into it are checked by `make todo-citation-check`.
       and not the terminator. The other two (`PAINT(x,y)` with no comma at all,
       `PAINT(x,y),15` with no `,B`) are the LEGITIMATE omissions and must keep
       painting. Enumerated as INSTRUCTIONS, never by grepping the symbol.
-      📏 **16 rows × 3 machines, 6 DIFF → 0** (`evidence/paintmiss_after.out`);
+      📏 **16 rows × 3 machines, 6 DIFF → 0** (`evidence/paintmiss_after.out@a5bdd1314`);
       all ten PAINT rows unanimous. **6/6 knives EXACT**
-      (`evidence/paintmiss_knives.out`): K-PM1/K-PM2 each point ONE legitimate
+      (`evidence/paintmiss_knives.out@a5bdd1314`): K-PM1/K-PM2 each point ONE legitimate
       exit at the new raiser and redden exactly one green row — that is what
       makes the trap rows detectors; K-PM4 reverts ONE instruction and moves TWO
       rows, which is the dynamic proof that the B slot is reached by both of its
@@ -541,7 +541,7 @@ point into it are checked by `make todo-citation-check`.
       low-region sites that fund the LOW wall, not page 1.
       ✅ **REMAINDER LANDED (D-JRSLICE2,
       [`docs/archive/spec-basic-jrslice2.md`](spec-basic-jrslice2.md)): 102 more
-      sites via an address->source mapper** (`evidence/jr_mapper.py`,
+      sites via an address->source mapper** (`evidence/jr_mapper.py@a5bdd1314`,
       region+ordinal join, all 104 resolved uniquely). Page 1 53 B -> 120 B,
       low region 10 B -> 45 B (measured 2026-08-24). sub.rom moved this pass
       (shared/both-side files), so the ABI gates were load-bearing -- both green.
@@ -655,7 +655,7 @@ point into it are checked by `make todo-citation-check`.
       prints all four walls — read them, never quote this line.
       `make deffn-acceptance` on a G6/G7/G8-off scaffold:
       **0 of 69 subject rows divergent, 0 of 8 controls failed, 3 of 3 claims
-      PASS**. 🔴 **The 403 B in `evidence/dupspan_sweep.py` is NOT 403 B of
+      PASS**. 🔴 **The 403 B in `evidence/dupspan_sweep.py@a5bdd1314` is NOT 403 B of
       supply** — the tool says out loud it cannot decide position-independence,
       and reading the groups by hand puts the safe subset near 200. The second
       source is evicting the PARSING (name resolve, list open, bind loop,
@@ -3082,7 +3082,7 @@ point into it are checked by `make todo-citation-check`.
       **identity**, so 4 bytes of branch skip the multiply entirely. On that arm
       the result is `|v| ≤ 32767`; on the multiply arm `ASPS ≤ 255` gives at
       most 32639. **No `$8000` arm was needed** (600 000-case sweep,
-      `evidence/circovf_asmsim.py`). What DOES bind is `gfx_cross_ge0`: its
+      `evidence/circovf_asmsim.py@a5bdd1314`). What DOES bind is `gfx_cross_ge0`: its
       two products **were not broken before the slice** and are broken *by* it,
       because their inputs were byte-bounded by exactly the truncation being
       removed. Right structural claim, wrong site, opposite direction.
@@ -3154,7 +3154,7 @@ point into it are checked by `make todo-citation-check`.
       ([`docs/archive/arcmask-msx1-characterization.md`](arcmask-msx1-characterization.md)).
       **NOT FIXED — and the three unwalked candidates above are all wrong.**
       53 further rows measured on both machines (whole planes dumped to
-      `evidence/arcmask_sweep.json` / `arcmask_fine.json`, so every question
+      `evidence/arcmask_sweep.json@a5bdd1314` / `arcmask_fine.json`, so every question
       below is re-answerable with no emulator). Rig clean both runs: dead
       subject 1 px, `ctl_full_*` and `ctl_arc_r15` byte-identical, `lad_r200`
       replicating the §6.1 reading, and an offline zerobas model exact on
@@ -3187,7 +3187,7 @@ point into it are checked by `make todo-citation-check`.
           k   = M − pos           in an ODD octant    (step falls with θ)
 
       both boundaries inclusive. **No fitted constant, no per-side offset.**
-      `evidence/arcmask_refmodel2.py` scores it on whole 6144-byte planes:
+      `evidence/arcmask_refmodel2.py@a5bdd1314` scores it on whole 6144-byte planes:
       **52/54**, against 22/54 axis-folded and 2–4/54 for the exact-ray rule the
       source asserts. ⚠️ 80/80 on the integer boundaries it was FITTED on is the
       shape to distrust — 52/54 is the independent score, and it includes the
@@ -3201,7 +3201,7 @@ point into it are checked by `make todo-citation-check`.
       `arc_big_r400` model and ref **both 97 px** with planes differing — the arc
       is right, only the deferred SPOKE endpoint is not.
       💰 **THE FIX IS DESIGNED AND SIMULATED EXACT — implementation is the
-      remaining work.** `evidence/arcmask_asmsim2.py` runs the whole pipeline
+      remaining work.** `evidence/arcmask_asmsim2.py@a5bdd1314` runs the whole pipeline
       at tenant widths and scores **53/54 planes, 4/4 r=15 point sets, 7/7
       near-cardinal sweep, round-3 spoke** — everything the float model
       achieves (the 54th is the spoke-line row, a separate open item). The
@@ -3229,11 +3229,11 @@ point into it are checked by `make todo-citation-check`.
       `gfx_circ_keep`, single-precision `(oct,u14)` marshalling, octant-point
       spokes; QTAB, the bvec family, `gfx_cross_ge0` and `gfx_circ_arcbig_calc`
       DELETED. Net **−120 B** (sub p0 +33, sub p1 −153). Verified: **18/18
-      previously-red rows byte-identical** (`evidence/arcmask_verify.py`),
+      previously-red rows byte-identical** (`evidence/arcmask_verify.py@a5bdd1314`),
       `graphics-acceptance` **317/0** with seven new rows the gate now owns
       (incl. `arcmask_r200`, this residual's own row), `unit-test` 59/59 with
       the ported arc suite, three source knives cut as predicted
-      (`evidence/arcmask_knives.md`; the misses are scored there).
+      (`evidence/arcmask_knives.md@a5bdd1314`; the misses are scored there).
 
 - [x] 🔴 **THE REFERENCE EVALUATES THE ARC ANGLE IN SINGLE PRECISION — the
       "nudge defect" filed here earlier was MY WRONG DIAGNOSIS.** Filed
@@ -3250,7 +3250,7 @@ point into it are checked by `make todo-citation-check`.
       Scored: 6-digit rounding takes the reference model from 52/54 to 53/54
       whole planes, holds all four r=15 point sets AND the near-cardinal
       1.50..1.60 sweep (the nudge's own pin), and its deletion is knifed at
-      exactly the one row (53→52, `evidence/arcmask_asmsim2.py`).
+      exactly the one row (53→52, `evidence/arcmask_asmsim2.py@a5bdd1314`).
       ✅ **CLOSED 2026-08-17**: shipped as P1 of `cpt_boundary_prep`;
       `ctl_card_r95` byte-identical (135 px `7babb12d` both machines), in the
       gate as `arcmask_card95`, unit teeth pin the round AND the carry chain,
@@ -3260,7 +3260,7 @@ point into it are checked by `make todo-citation-check`.
 - [x] 🔴 **ZEROBAS'S SPOKE ENDPOINT DIVERGES FROM THE REFERENCE AT NEAR-ZERO
       ANGLES — LATENT, measured from BANKED data, no gate row covers it.**
       Filed 2026-08-17 by D-ARCMASK (§5.4). The G4-arcbnd round-3 capture
-      (`evidence/g4_arc_boundary_capture.json`, `PSET(75,60),9:`
+      (`evidence/g4_arc_boundary_capture.json@a5bdd1314`, `PSET(75,60),9:`
       `CIRCLE(60,60),15,6,-0.01,1.57`) has colour 6 in the y=60 row of the
       (72..79) cell — the reference's spoke reaches **(75,60)**, i.e. endpoint
       = offset **(15,0), the OCTANT POINT at the boundary**. zerobas's
@@ -10293,7 +10293,7 @@ headings they were written beneath, byte-identical as before.
 
 - [x] ⚠️ **The rest of the byte-identical-span supply: 53 groups, 403 B
       NOMINAL, and nominal is not a price.** Filed 2026-08-22 by D-DUPSPAN.
-      Re-run `python3 evidence/dupspan_sweep.py` — never quote this figure,
+      Re-run `python3 evidence/dupspan_sweep.py@a5bdd1314` — never quote this figure,
       it rots exactly like a wall. The two error-tail families are gone; what
       remains is 11–20 B pairs (`sav_ascii_flag`/`sav_cas_flag`,
       `esn_p2`/`esn_scan_lp`, `ems_print`/`exps_print`, `ai14_lp`/`ai6_lp`,
@@ -10619,7 +10619,7 @@ the section headings they were written beneath.
       🔬 **FOUND** while measuring RAM order step (2): `drawsub_probe.py` read
       NO READING on zerobas for every array-shaped substitution;
       [`drawarr_mark.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/drawarr_mark.py) ->
-      [`drawarr_mark.out`](../../evidence/drawarr_mark.out) timed it between
+      [`drawarr_mark.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/drawarr_mark.out) timed it between
       program-written marks: the VG-8020 takes 0.010 s, zerobas wrote mark 201
       and never 202 in 120 s (a timing artefact was ruled out -- D-PAINTHANG's
       lesson). Ten PC samples on OUR ROM all sat in `graphics_selftest`'s VRAM
@@ -10634,7 +10634,7 @@ the section headings they were written beneath.
       ✅ **FIX: `ARY_CUR` -> $EB46**, the FREE-RAM span FOR_CUR left (machine-
       checked by ramfree-acceptance; the claim shrinks to $EB48..$EB50), width at
       the end of its line; the pin is gone and RUNFLAG declares its own (1).
-      0 ROM bytes. [`drawarr_mark_after.out`](../../evidence/drawarr_mark_after.out):
+      0 ROM bytes. [`drawarr_mark_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/drawarr_mark_after.out):
       0.017 s; [`drawsub_probe_after.out`](https://github.com/andete/zerobas/blob/f042072de52b/scratchpad/drawsub_probe_after.out):
       every former NO READING reads (`XLEFT$(A$,2);` = ERR 13 as on the VG-8020).
       🔮 Both HIT. Rows `draw_arr_sub`, `draw_xarr_sub`, `vdp_arr_idx` in
@@ -10660,13 +10660,13 @@ the section headings they were written beneath.
       🎚️ TIER 6 — `DRAW` with a constant after `=` or `X`
       (every error: the forms that differ are malformed on the reference).
       🤖 **AUTONOMOUS** — a measured divergence with the reference's rule in hand.
-      📏 [`drawsub_probe.py`](../../evidence/drawsub_probe.py) ->
+      📏 [`drawsub_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/drawsub_probe.py) ->
       [`drawsub_probe_after.out`](https://github.com/andete/zerobas/blob/f042072de52b/scratchpad/drawsub_probe_after.out): both
       accept a variable and an array element (`=A;` `=B(1);` `XA$;` `XC$(1);`);
       the VG-8020 raises ERR 5 for `=(A);`, `=5;` and `X"R2";`, zerobas accepts
       all three. `XLEFT$(A$,2);` is ERR 13 on both.
       📏 [`drawrest_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/drawrest_probe.py) ->
-      [`drawrest_probe.out`](../../evidence/drawrest_probe.out), pixels read with
+      [`drawrest_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/drawrest_probe.out), pixels read with
       POINT: `=A+1;` draws R5, `XA$+D$;` runs A$ alone and `=ABS(A);` draws R0
       (the array element `AB(A)`) -- on BOTH machines, identically. 🔮 Predicted
       "zerobas evaluates the expression: R6, A$+D$, R5": **MISS**, and the first
@@ -10683,7 +10683,7 @@ the section headings they were written beneath.
       BEFORE the fix on both machines, the same probe: `R=;` `R=-A;` `X;` are
       ERR 5 on the VG-8020 and were 24 / 2 / 13 here, so the one test covers
       them too; `R=a;` (lower case) works on both and still does.
-      [`drawsub_probe_fixed.out`](../../evidence/drawsub_probe_fixed.out): **16 of 16
+      [`drawsub_probe_fixed.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/drawsub_probe_fixed.out): **16 of 16
       rows identical** to the VG-8020. 🔮 HIT. Rows `draw_sub_const`,
       `draw_sub_xlit`, `draw_sub_empty`, `draw_sub_neg` in graphics-acceptance
       phase B. Knife K-DS1 ([`drawsubvar_knife.out`](https://github.com/andete/zerobas/blob/e9be56e863e8/scratchpad/drawsubvar_knife.out)):
@@ -10751,7 +10751,7 @@ the section headings they were written beneath.
       it scans the keyboard between its transfers. main's old engine hides
       this only by doing fewer sector ops a statement (7 for the same line).
       ✅ **MEASURED ON main (2026-10-08) -- A DIFFERENCE OF DEGREE: THE CF-3300
-      LOSES KEYS TOO.** [`fdcdi_typeahead.py`](../../evidence/fdcdi_typeahead.py):
+      LOSES KEYS TOO.** [`fdcdi_typeahead.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcdi_typeahead.py):
       4200 B of PRINT# + CLOSE (ours ~14 s, the CF-3300 11.8), and
       `print"z"+"q"+str$(7*6)` (22 keys) TYPED through the key matrix DELAY
       seconds into it. Characters that arrived, of 22:
@@ -10760,11 +10760,11 @@ the section headings they were written beneath.
       | 3 s | 7 (`i"r7*6)`) | 18 (`print"z"+"qr$(7*6)`) |
       | 5 s | 12 | 15 |
       | 8 s | 9 | 18 |
-      ([`fdcdi_typeahead.out`](../../evidence/fdcdi_typeahead.out),
-      [`_d5`](../../evidence/fdcdi_typeahead_d5.out),
-      [`_d8`](../../evidence/fdcdi_typeahead_d8.out)): ours keeps ~42 %, the CF-3300
+      ([`fdcdi_typeahead.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcdi_typeahead.out),
+      [`_d5`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcdi_typeahead_d5.out),
+      [`_d8`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcdi_typeahead_d8.out)): ours keeps ~42 %, the CF-3300
       ~77 %. The CONTROL (the same line typed 20 s in, after the work) arrives
-      whole on both ([`fdcdi_typeahead_after.out`](../../evidence/fdcdi_typeahead_after.out)).
+      whole on both ([`fdcdi_typeahead_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcdi_typeahead_after.out)).
       🔮 Predicted the CF-3300 whole and ours lossy: half MISSED -- the
       reference drops keys during its own disk work. So the faithful target is a
       RATE, not a clean row, and any gate here needs repeats and a tolerance.
@@ -10788,7 +10788,7 @@ the section headings they were written beneath.
       🤖 **AUTONOMOUS** — the CF-3300 settles it.
       📏 **RE-MEASURED 2026-10-10 — THE LEVER IS THE NUMBER OF SECTOR COMMANDS, NOT
       THE MASK.** Interrupt sampling every 5 ms on zerobas during the type-ahead
-      workload ([`fdcdi_iff.out`](../../evidence/fdcdi_iff.out)): masked 62 % of the
+      workload ([`fdcdi_iff.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcdi_iff.out)): masked 62 % of the
       time, and nearly ALL of it inside the FDC's DRQ waits (`fdc_wr_wait` /
       `fdc_rd_wait`: the rotational wait + the transfer); the FAT and channel code
       between commands runs with interrupts ON (predicted the opposite: MISSED —
@@ -10837,9 +10837,9 @@ the section headings they were written beneath.
       📏 Typed keys: **22 of 22 at 3 / 5 / 8 s** — the line arrives whole and
       runs (`zq 42`) — where the CF-3300 keeps 15–18 and we kept 10–13; the
       workload 11.8–12.0 s, the CF-3300's 11.8
-      ([`_win2_d3`](../../evidence/fdcdi_typeahead_win2_d3.out),
-      [`_d5`](../../evidence/fdcdi_typeahead_win2_d5.out),
-      [`_d8`](../../evidence/fdcdi_typeahead_win2_d8.out)). 🔮 Predicted 15–18:
+      ([`_win2_d3`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcdi_typeahead_win2_d3.out),
+      [`_d5`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcdi_typeahead_win2_d5.out),
+      [`_d8`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdcdi_typeahead_win2_d8.out)). 🔮 Predicted 15–18:
       MISSED on the good side. Now BETTER than the reference, which loses keys —
       stated on the pages as a divergence in the user's favour.
       Gate **`fdcdi-acceptance`** ([`disk_probe_fdcdi.py`](../../probes/disk/disk_probe_fdcdi.py),
@@ -10859,7 +10859,7 @@ the section headings they were written beneath.
       now: its longest wait for the frame interrupt is 16 ms, in the sector
       loops (`fwd_wait` / `fdc_rd_wait`: one 512-byte sector at 32 us a byte,
       which cannot be interrupted without losing data); the CF-3300 waits up to
-      212 ms and loses 25 frames ([`irqlat_fdcdi.out`](../../evidence/irqlat_fdcdi.out)).
+      212 ms and loses 25 frames ([`irqlat_fdcdi.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/irqlat_fdcdi.out)).
       So the gate's bound became the reference's BEST: each row keeps at least
       18 of the 22 characters (the CF-3300 kept 15-18; zerobas before the windows
       7-13). After: 22 / 22 / 21 ([`fdcdi_rebound.out`](https://github.com/andete/zerobas/blob/73e4c5a9444e/scratchpad/fdcdi_rebound.out));
@@ -11112,7 +11112,7 @@ the section headings they were written beneath.
       ⚠️ **§6.6q's overlap question is NOT implicated** — it was named a suspect
       by the screen headline, which is withdrawn. It returns to being a
       neighbour, and the same-address item below is unaffected.
-      🧭 **FOUND SIDEWAYS**, while building `evidence/aliasbite_probe.py` for
+      🧭 **FOUND SIDEWAYS**, while building `evidence/aliasbite_probe.py@a5bdd1314` for
       the same-address question — that probe's CONTROL would not run. ➡️ **THAT
       CONTROL IS NOW EXPLAINED AND THE PROBE NEEDS A `run_gap`, NOT A FIX.**
 
@@ -11437,7 +11437,7 @@ the section headings they were written beneath.
       (it blocks with no printer), so the probe REFUSES it rather than counting
       it.
       ✅ **AND `FILES` IS NOW EXPLAINED — IT NEVER TOUCHES MAIN'S BUFFER**
-      (`evidence/aliascell_probe.py`, [`aliascell_run.out`](https://github.com/andete/zerobas/blob/064b0755b031/scratchpad/aliascell_run.out)). Across
+      (`evidence/aliascell_probe.py@a5bdd1314`, [`aliascell_run.out`](https://github.com/andete/zerobas/blob/064b0755b031/scratchpad/aliascell_run.out)). Across
       the verb it moves exactly three cell-bytes, and NONE of them is in
       `$E5C0..$E7BF`: its own `FILES_ENTIDX` (`$E0FC`, `$04`→`$08`) and two
       bytes of the `DISKOP` marshalling block. The corrupting verbs move 19–25,
@@ -11475,7 +11475,7 @@ the section headings they were written beneath.
       staging is NOT per-channel: it keeps ONE shared buffer. `basic/sysvars.inc`
       cites exactly this and calls it *"a CACHE: flush on switch away, re-read on
       switch back"*.
-      **(ii)** and `evidence/aliaswrite_ref.out` now shows that on the
+      **(ii)** and `evidence/aliaswrite_ref.out@a5bdd1314` now shows that on the
       reference a disk verb does NOT disturb an open channel.
       🎯 **SO THE REFERENCE IS (b) PLUS A DISCIPLINE, AND THE DISCIPLINE IS THE
       PART WE ARE MISSING.** We ALREADY have one shared buffer restaged on a
@@ -11677,7 +11677,7 @@ the section headings they were written beneath.
       the RIGHT NUMBER of characters and the WRONG CONTENT, and the write puts
       that wrong content on the medium. No error is raised and no handler fires.
       🔴 **"TRUNCATES" WAS WRONG, AND IT WAS A SCREEN ARTEFACT — CORRECTED
-      2026-09-22 (`evidence/aliascell_probe.py`).** `LEN(B$)` and `ASC(B$)`
+      2026-09-22 (`evidence/aliascell_probe.py@a5bdd1314`).** `LEN(B$)` and `ASC(B$)`
       read out of RAM rather than off VRAM say **4 characters in every arm**:
       control first byte `$45` (`E`, correct), `KILL` `$00`, `DSKF` `$00`,
       `NAME` `$20`. Nothing is truncated and nothing is short. **A NUL is
@@ -11692,7 +11692,7 @@ the section headings they were written beneath.
       does"*, then *"go with the bookkeeping fix"*. Both halves are shipped and
       measured; what remains of the RAM-geometry question is folded into the
       standing RAM-usage comparison, which is his and not started.
-      🔬 **MEASURED** (`evidence/aliasbite_probe.py`, [`aliasbite_run.out`](https://github.com/andete/zerobas/blob/2fef4b0e7ee4/scratchpad/aliasbite_run.out),
+      🔬 **MEASURED** (`evidence/aliasbite_probe.py@a5bdd1314`, [`aliasbite_run.out`](https://github.com/andete/zerobas/blob/2fef4b0e7ee4/scratchpad/aliasbite_run.out),
       `C-BIOS_MSX1_EU_REPACK_DISK`): the same program ± one statement —
       `OPEN"Z.DAT"FOR INPUT` · `A$=INPUT$(4,#1)` · *[verb]* · `B$=INPUT$(4,#1)`.
       The screen shows `[ABCD]` where the control shows `[ABCDEFGH]`; the RAM
@@ -11704,14 +11704,14 @@ the section headings they were written beneath.
       along. Every *"not measured against a reference"* caveat this item carried
       was unnecessary. (⚠️ `National_CF-3300_ZEROBASDISK` is a DIFFERENT machine
       — real BIOS, OUR disk ROM — a provider oracle, not a behaviour reference.)
-      📏 **THE REFERENCE KEEPS THE FILE INTACT** (`evidence/aliaswrite_ref.out`,
+      📏 **THE REFERENCE KEEPS THE FILE INTACT** (`evidence/aliaswrite_ref.out@a5bdd1314`,
       same program, same readout off the host-parsed image): `KILL`, `NAME`,
       `DSKF` and `COPY` all leave it **byte-identical to the control** — the same
       four verbs that destroy it on ours.
       🎯 **SO JOOST'S RULING SETTLES THE DIRECTION: *"we do as the reference
       does"* — a disk verb must not disturb an open channel.**
       🔬 **THE MECHANISM, MEASURED AND NOT GUESSED**
-      (`evidence/aliasscope_probe.py`, [`aliasscope_run.out`](https://github.com/andete/zerobas/blob/e5ffa6fab93e/scratchpad/aliasscope_run.out)): a
+      (`evidence/aliasscope_probe.py@a5bdd1314`, [`aliasscope_run.out`](https://github.com/andete/zerobas/blob/e5ffa6fab93e/scratchpad/aliasscope_run.out)): a
       write watchpoint over main's `FSECTOR_BUF`, counted ONLY between two
       `POKE` markers bracketing the verb, so main's own reads are excluded by
       construction. Control window silent; `KILL` writes **416** bytes into
@@ -11729,7 +11729,7 @@ the section headings they were written beneath.
       own FAT engine reuses `FSECTOR_BUF` for ANY file operation"*. It does reuse
       it, and that does **not** truncate anything: a second `OPEN` (input or
       output) and a `PRINT#` on another channel all leave channel #1 intact.
-      ➡️ **THE EXTENT, MEASURED** (`evidence/aliasbite_probe.py`,
+      ➡️ **THE EXTENT, MEASURED** (`evidence/aliasbite_probe.py@a5bdd1314`,
       [`aliasbite_sweep.out`](https://github.com/andete/zerobas/blob/e5ffa6fab93e/scratchpad/aliasbite_sweep.out) — one interposed statement per arm, same
       control, and a `no-disk` arm that MUST read clean or no row counts):
       | interposed | 2nd read | |
@@ -11756,7 +11756,7 @@ the section headings they were written beneath.
       trash the buffer and main re-reads on the way back; `KILL`/`NAME`/`DSKF`
       trash it and main still believes its staged sector is valid.
       ✅ **AND IT IS NOW THE MEASURED MECHANISM, NOT A HYPOTHESIS**
-      (`evidence/aliascell_probe.py`, [`aliascell_run.out`](https://github.com/andete/zerobas/blob/064b0755b031/scratchpad/aliascell_run.out)): the
+      (`evidence/aliascell_probe.py@a5bdd1314`, [`aliascell_run.out`](https://github.com/andete/zerobas/blob/064b0755b031/scratchpad/aliascell_run.out)): the
       whole channel state was dumped by name at three phases — before the verb,
       after it, and after the second read — and diffed against a non-disk
       control. **NOT ONE ENGINE CELL MOVES.** `FREAD_OFF`, `FREAD_LEFT`, the
@@ -11840,7 +11840,7 @@ the section headings they were written beneath.
       ⚠️ **DO NOT START EITHER WITHOUT HIM** — (a) spends RAM this tree does not
       have and (b) changes an invariant three shipped slices rest on.
       🔬 **THE OVERLAP IS NOW MEASURED LIVE, NOT INFERRED FROM THE MAP
-      (2026-09-22, `evidence/aliasscope_probe.py`).** A write watchpoint over
+      (2026-09-22, `evidence/aliasscope_probe.py@a5bdd1314`).** A write watchpoint over
       main's `FSECTOR_BUF`, bracketed to one verb: `KILL` puts **416 bytes** into
       `$E5C0..$E75F` — exactly the overlap's width — and zero above it; `NAME`
       puts **832** there and **192** more into `$E760..$E7BF`. The control window
@@ -11945,8 +11945,8 @@ the section headings they were written beneath.
       should probably have it's own ID separate from the CD"*; marker chosen:
       **`ZB`** (asked: ZB / ZS / a 4-byte tag). Found while weighing more sub-ROM
       space with two read-only analyses
-      ([`subrom_arch_report.md`](../../evidence/subrom_arch_report.md),
-      [`subrom_demand_report.md`](../../evidence/subrom_demand_report.md)): C-BIOS
+      ([`subrom_arch_report.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/subrom_arch_report.md),
+      [`subrom_demand_report.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/subrom_demand_report.md)): C-BIOS
       MSX1 never scans for `CD`, but C-BIOS MSX2 takes the FIRST `CD` in any
       subslot as the SUB-ROM -- ours in a lower subslot would have captured
       EXBRSA and broken EXTROM. Nothing in the tree read EXBRSA.
@@ -12095,7 +12095,7 @@ the section headings they were written beneath.
       ✅ **FIXED 2026-10-11 -- EVERY TAPE TYPE AUTORUNS ON BOTH BUILDS.**
       📏 Two more facts first: a typed NUMBERED line calls H.MAIN alone, and
       after CLOAD the VG-8020 prints `Ok` yet calls H.MAIN alone
-      ([`autorun_seq_probe.out`](../../evidence/autorun_seq_probe.out), log
+      ([`autorun_seq_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/autorun_seq_probe.out), log
       `RM1RMM2RMM`; the zerobas row valid this time, `12` -- no hooks); no
       machine claims either cell -- 201 201 on the CF-3300, the VG-8020 and
       both builds ([`autorun_cell_probe.out`](../../evidence/autorun_cell_probe.out)),
@@ -12105,7 +12105,7 @@ the section headings they were written beneath.
       Main page 1 10 -> 4 B (clean build, 2026-10-11).
       📏 [`autorun_e2e_after.out`](https://github.com/andete/zerobas/blob/c39c6e596717/scratchpad/autorun_e2e_after.out): 9/9 RAN
       (VG-8020 control, both builds × ASCII / binary / tokenised). 🔮 HIT.
-      🔪 [`autorun_knives.out`](../../evidence/autorun_knives.out): K-AR1 (no
+      🔪 [`autorun_knives.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/autorun_knives.out): K-AR1 (no
       H.READ) -> all three NOT-RUN, predicted. K-AR2 (no H.MAIN) -> all
       three; I predicted the tokenised row ALONE and **MISSED**
       ([`autorun_knives_run1.out`](https://github.com/andete/zerobas/blob/c39c6e596717/scratchpad/autorun_knives_run1.out)): the
@@ -12118,7 +12118,7 @@ the section headings they were written beneath.
       `-cassetteplayer`, autorun is openMSX's default, and now that zerobas
       calls the hooks openMSX typed `RUN"CAS:"` at boot under the probe's
       lines (it was always possible on the VG-8020, which always called them).
-      📏 [`noautorun_diag.out`](../../evidence/noautorun_diag.out): `set
+      📏 [`noautorun_diag.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/noautorun_diag.out): `set
       autoruncassettes off` as a `-command` -- msgexact's documented rule --
       does NOT stop it here (B AUTORAN); removing openMSX's armed breakpoint
       does (C, D quiet). 🔮 Predicted all four: HIT. But lnblank-say still
@@ -12148,7 +12148,7 @@ the section headings they were written beneath.
       🎚️ TIER 1 — happy path: the key line is on screen in every session.
       🤖 **AUTONOMOUS** — the VG-8020 settles it.
       📏 [`keyidle_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/keyidle_probe.py) →
-      [`.out`](../../evidence/keyidle_probe.out) (openMSX driven directly, read
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/keyidle_probe.out) (openMSX driven directly, read
       WHILE the key is held -- omsx_repl releases it before its capture, which
       is why 2026-09-26 could not see this): VG-8020 at rest `color auto goto
       list run`, FNKSWI 1; **SHIFT held `color cload" cont list. run`, FNKSWI
@@ -12288,7 +12288,7 @@ the section headings they were written beneath.
       IF..THEN / ON..GOTO|GOSUB / ON ERROR GOTO / the trap handler lines. NOT
       RESTORE: the VG-8020 answers a RESTORE pointer with 8 (the gate's first run,
       [`basicrom_gate_firstrun.out`](https://github.com/andete/zerobas/blob/18f684639c78/scratchpad/basicrom_gate_firstrun.out)).
-      🎯 Gate `make basicrom-acceptance` ([`basicrom_gate.out`](../../evidence/basicrom_gate.out)):
+      🎯 Gate `make basicrom-acceptance` ([`basicrom_gate.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/basicrom_gate.out)):
       OUR OWN cartridges built per run -- `boot` and `lptr` SAME on both builds.
       Knives ([`basicrom_knife.out`](https://github.com/andete/zerobas/blob/18f684639c78/scratchpad/basicrom_knife.out)): no run ->
       both red; $0E-only -> `lptr` red; HIT both.
@@ -12367,19 +12367,19 @@ the section headings they were written beneath.
       reference's published cell for the same job (the 2026-10-13 rule), else a
       redesign; (4) gate: a synthetic tape that BLOADs over $E98A-$F37F and then
       runs more BASIC, both machines.
-      📐 **INVENTORY (2026-10-14)** -- [`wszero_inventory.md`](../../evidence/wszero_inventory.md)
+      📐 **INVENTORY (2026-10-14)** -- [`wszero_inventory.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_inventory.md)
       (findings, homes, the 12-slice plan) and the full 428-row
-      [`wszero_inventory_table.md`](../../evidence/wszero_inventory_table.md): the
+      [`wszero_inventory_table.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_inventory_table.md): the
       window is 2550 B, 1474 named and 1076 already HOLES; class A (BLOAD/tape)
       55 B, B (interrupt service) 128 B, C (continue BASIC) 290 B, D 999 B; 917 B
       have a published same-job cell. Two findings: the ISR reads the trap table in
       the window EVERY frame, and C-BIOS itself writes $F2B8 and $F33B-$F357.
-      📏 [`refwork_bload_probe.out`](../../evidence/refwork_bload_probe.out): the
+      📏 [`refwork_bload_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/refwork_bload_probe.out): the
       VG-8020's tape `BLOAD ...,R` writes FILNAM $F866-$F876 and $FCBE-$FCC0
       (RUNBNF, SAVENT) and no published start / end cell -- zerobas writes none.
       ✅ **SLICE 0 (apparatus): gate `wszero-acceptance`**
       ([`basic_probe_wszero.py`](../../probes/basic/basic_probe_wszero.py),
-      [`wszero_gate_first.out`](../../evidence/wszero_gate_first.out)): our own tape
+      [`wszero_gate_first.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_gate_first.out)): our own tape
       loads a `ret` + $A5 binary over one slice of the window, then PRINT /
       GOSUB / FOR / a string op run. ctl and w1 ($E98A-$EAFF) SAME; w2 `Device
       I/O error`, w3 nothing, w4 `Unprintable error in 10`, w5 dies after
@@ -12432,7 +12432,7 @@ the section headings they were written beneath.
       FRETOP) are rewritten before they are read. Pin removed; w2 now prints
       nothing instead of `Device I/O error` (slice 1's effect).
       ✅ **SLICE 3 (2026-10-14): the run loop's block out of the window.**
-      📏 w2 bisected first ([`wszero_s3_bisect.out`](../../evidence/wszero_s3_bisect.out)):
+      📏 w2 bisected first ([`wszero_s3_bisect.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s3_bisect.out)):
       $EB00-$EB91, the DEF FN frame and $EC5A-$EC7F are harmless to this program;
       $EC26-$EC37 (PRGEND + marshalling) and $EC38-$EC59 (CURLINE, the GOTO /
       END / RESUME flags, GSP / FSP / TSP, CSP, CTLTOP, CTLLIM, SL_CEIL) are
@@ -12454,7 +12454,7 @@ the section headings they were written beneath.
       moved block is skipped). tools/ram-width-allow.txt lost 7 pins whose
       cells left the window (the good direction).
       ✅ **SLICE 4 (2026-10-14): FPERR and the sub-ROM slot cells; NO PINS LEFT.**
-      📏 w4 / w5 bisected ([`wszero_w45_bisect.out`](../../evidence/wszero_w45_bisect.out)):
+      📏 w4 / w5 bisected ([`wszero_w45_bisect.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_w45_bisect.out)):
       only $F03C-$F0A9 (`Unprintable error in 10`) and $F100-$F109 (stops after
       [A][G]) are fatal to this program. 🔮 FIELD table fatal: MISS (harmless
       here); slot cells fatal: HIT; the $0038 RAM stub "likely fatal": MISS
@@ -12543,7 +12543,7 @@ the section headings they were written beneath.
       run: `noclear` SAME (🔮 HIT), but `q2` stopped after `[A][G]` while `all`,
       a superset, agreed (🔮 "all SAME": MISS). Bisected
       ([`wszero_bisect.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/wszero_bisect.py) ->
-      [`wszero_s5_q2_bisect.out`](../../evidence/wszero_s5_q2_bisect.out)) to $EF9C:
+      [`wszero_s5_q2_bisect.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s5_q2_bisect.out)) to $EF9C:
       POOLSIZE's high byte. The control pool's floor is min(HIMEM, TXTCEIL) -
       POOLSIZE; a load over ONE of the pair gave a floor that broke the next FOR,
       a load over BOTH happened to give a usable one -- and until the packing every
@@ -12600,11 +12600,11 @@ the section headings they were written beneath.
       CLEAR: boot's stack moved ~$E8E9 -> ~$EA14), 🔮 HIT; 🔪
       [`wszero_s6_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/wszero_s6_knife.py): K-WS8 (ceiling back
       at $EBCD) -> `noclear2` diverges, HIT. FRE(0) vs the VG-8020 -1658 in every
-      state ([`wszero_s6_fremem.out`](../../evidence/wszero_s6_fremem.out)), 🔮 HIT.
+      state ([`wszero_s6_fremem.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s6_fremem.out)), 🔮 HIT.
       📏 `CLEAR 27000`: 🔮 "still refused" MISS -- accepted now, 357 B left
       ([`wszero_s6_clear.out`](https://github.com/andete/zerobas/blob/99f966320018/scratchpad/wszero_s6_clear.out)); the first refused
       size is between 27000 and 27500 (the VG-8020 accepts 28000:
-      [`wszero_s6_clear2.out`](../../evidence/wszero_s6_clear2.out)); the memory-map
+      [`wszero_s6_clear2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s6_clear2.out)); the memory-map
       and CLEAR pages updated, their examples re-run.
       📏 **THE REAL TAPES (one-off, outside the repo): the shuffle continues.**
       SAME 9 -> 9. 737 Flight now reaches the reference's line 128 in the same
@@ -12625,12 +12625,12 @@ the section headings they were written beneath.
       SQR / SIN / RND, VAL, VPOKE / VPEEK, LOCATE). All but `rich2` DIVERGED;
       each bisected ([`wszero_bisect.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/wszero_bisect.py), now
       `--prog`) to one tenant:
-      - **FNSP** ($EF07, [`wszero_s7_abort_bisect.out`](../../evidence/wszero_s7_abort_bisect.out)):
+      - **FNSP** ($EF07, [`wszero_s7_abort_bisect.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s7_abort_bisect.out)):
         the error trap unwinds FN frames from it and the GC walks the chain it
         heads -- garbage after a load. 🔮 "SAVSTK": MISS; FNSP alone fixed
         both `abort` and `onerr`. -> PRMSTK $F6E4 (the reference's previous-
         definition-block cell for nested FN calls), FN_FST -> PRMLEN.
-      - **the DATA cursor** ($EF27, [`wszero_s7_rich_bisect.out`](../../evidence/wszero_s7_rich_bisect.out)):
+      - **the DATA cursor** ($EF27, [`wszero_s7_rich_bisect.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s7_rich_bisect.out)):
         READ after the load -> `Syntax error in 90`. DATAPTR -> the published
         DATPTR $F6C8 (same job), DATALINE -> DATLIN, RESTORE_LINE / DATASTATE ->
         ENDFOR / SUBFLG.
@@ -12638,7 +12638,7 @@ the section headings they were written beneath.
         PAINT / CIRCLE tenant ran the loaded bytes. VALUE-DEPENDENT, which
         nearly hid it: with the bisect's `ret` byte at the stub's start it
         survived, so neither half of the span failed alone -- `--noret` (all
-        $A5) found $F125-$F127 ([`wszero_s7_rich_bisect3.out`](../../evidence/wszero_s7_rich_bisect3.out)).
+        $A5) found $F125-$F127 ([`wszero_s7_rich_bisect3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s7_rich_bisect3.out)).
         SUB_INT_RAM / INT_MAIN_PRIM / SUB_INT_DELTA / GRP_HDR -> $F92D-$F953,
         the reference's CIRCLE / PAINT scratch MINDEL..MCLFLG (idle on zerobas
         and C-BIOS).
@@ -12668,7 +12668,7 @@ the section headings they were written beneath.
       into the disk ROM frees main bytes) -- Joost's own order, and now also the
       tape fix's prerequisite.
       📐 **CLASSIFIED (2026-10-15, after S10.C C1 freed main page 1)** --
-      [`wszero_classify.md`](../../evidence/wszero_classify.md) (a read-only subagent:
+      [`wszero_classify.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_classify.md) (a read-only subagent:
       every cell left in $ECF8-$F194, its diskless use, lifetime, users and home,
       with a call-graph exclusivity model whose blind spots it lists). Of 1181 B:
       767 used on the diskless machine (44 B persistent, 7 B while a tape channel
@@ -12701,7 +12701,7 @@ the section headings they were written beneath.
       📏 Gate row `persist` (state SET BEFORE the load, READ AFTER it -- every
       older row sets its state after the load): DRAW"S8A1" then a full-window
       load, DRAW + a POINT scan, then OPEN"A:X" (56 with no disk ROM). SAME
-      ([`wszero_s8_rows.out`](../../evidence/wszero_s8_rows.out)). 🔪
+      ([`wszero_s8_rows.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s8_rows.out)). 🔪
       [`wszero_s8_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/wszero_s8_knife.py) ->
       [`wszero_s8_knife.out`](https://github.com/andete/zerobas/blob/6e0612f82f8a/scratchpad/wszero_s8_knife.out): K-WS12 (DRAW's
       scale / angle back) and K-WS13 (the disk flag back) -> `persist` diverges:
@@ -12743,7 +12743,7 @@ the section headings they were written beneath.
       for `[C]`, VPEEK 165 for 7, nothing for `[A 2 ]`, `Device I/O error in
       100`, `Syntax error in 3346`, `[Y 2 ]` for `[Y 3 ]`); 🔮 six HIT, and the
       predicted values for chan / input / prm exact. After S10: 20/20 SAME
-      ([`wszero_s10_rows.out`](../../evidence/wszero_s10_rows.out)); 🔮 "resume may
+      ([`wszero_s10_rows.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s10_rows.out)); 🔮 "resume may
       stay red (its Device I/O error might not be ERRRESUME's)": MISS, the good
       way. 🔪 [`wszero_s10_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/wszero_s10_knife.py) ->
       [`wszero_s10_knife.out`](https://github.com/andete/zerobas/blob/d7daa2cc93e6/scratchpad/wszero_s10_knife.out): one group back
@@ -12765,7 +12765,7 @@ the section headings they were written beneath.
       ✅ **S9 (2026-10-15): THE DISK-ONLY CELLS MADE DISK-ONLY IN FACT** (the
       code half; the DISK-ONLY / BOOT-ONLY tags and `ram_map --floor-top` are
       S9b, below). Designed by a read-only subagent
-      ([`s9_plan.md`](../../evidence/s9_plan.md), pin geometry first), applied here:
+      ([`s9_plan.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/s9_plan.md), pin geometry first), applied here:
       the FIELD table (96 B) and the disk error cell were read or written on a
       diskless machine, so once the ceiling rises over them a program's own bytes
       there would be read as fields and error codes. Now: `fld_lookup` (every
@@ -12781,7 +12781,7 @@ the section headings they were written beneath.
       inits run before DISKSLOT_OK is known). Main page 1 171 -> 152 B (all of
       it past the $73E5 pin), sub page 0 17 -> 12 B; pin-check 4/4.
       📏 Measured first ([`inpeof_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/inpeof_probe.py) ->
-      [`inpeof_probe.out`](../../evidence/inpeof_probe.out)): 🔮 "LINE INPUT # past
+      [`inpeof_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/inpeof_probe.out)): 🔮 "LINE INPUT # past
       a tape file's end raises the stale code": MISS at power-on -- the OPEN
       clears the cell -- and HIT once 165 is written between the two reads
       (`[E 165 20]` for `[E 55 20]`). Not a shipped defect today; certain once
@@ -12817,7 +12817,7 @@ the section headings they were written beneath.
       ✅ **S11 (2026-10-15): 63 TRANSIENT CELLS INTO IDLE PUBLISHED BYTES, equates
       only, no byte shared between two guests.** Re-verified against the S9 tree
       by a read-only subagent ([`s11_plan.md`](../../evidence/s11_plan.md), exact
-      lines in [`s11_replacements.md`](../../evidence/s11_replacements.md), an
+      lines in [`s11_replacements.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/s11_replacements.md), an
       in-memory dry run: 0 new overlaps). DRAW's 19 cells -> TRPTBL's reserved
       tail + RTYCNT, the MSX1 RS-232 queue bytes and FUNACT; LINE's X1..Y2 (one
       8-byte run: gfx_clamp_coords walks it) -> PARM1 $F70A; CIRCLE's angle
@@ -12861,7 +12861,7 @@ the section headings they were written beneath.
       ✅ **S12 (2026-10-16): 89 TRANSIENT CELLS OVERLAY FOUR HOSTS WHOSE OWN USERS
       PROVABLY NEVER RUN WHILE THEY ARE LIVE -- 290 window bytes freed, 0 ROM.**
       Planned by a read-only subagent ([`s12_plan.md`](../../evidence/s12_plan.md),
-      exact lines in [`s12_replacements.md`](../../evidence/s12_replacements.md), a
+      exact lines in [`s12_replacements.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/s12_replacements.md), a
       proof per placement with file:line, an in-memory dry run): BUF $F5A0-$F5E7
       (72 B: the PAINT / box / CIRCLE draw-phase cells and RENUM's -- none of those
       statements takes a string argument, the graphics tenant calls nothing
@@ -12916,7 +12916,7 @@ the section headings they were written beneath.
       console scratch lies inside the FN parameter area (since S6); ram_map's
       DISK-ONLY test read PLY_NUMOVF's own S9b note as a tag (moot: it moved).
       📐 **S14 DESIGNED (2026-10-16, read-only subagent):**
-      [`s14_plan.md`](../../evidence/s14_plan.md) -- every remaining diskless group
+      [`s14_plan.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/s14_plan.md) -- every remaining diskless group
       has a home: S14a equates (~35 B, 0 ROM), S14b the render window into BUF
       (~114 B, sub p0 +2: the KEY-bar repaint dispatched before db_begin), S14c
       a shared BUF+256 slot + MID$ on the stack (~13 B), S14d INPUT$ into the
@@ -13122,7 +13122,7 @@ the section headings they were written beneath.
       unverified on the VG-8020) and PROCNM (CALL's name buffer), 0 ROM bytes;
       or refuse, and ~21 B (SH_*, WSRC_TYP, FCH_RDMODE) need code -- a
       stack-passed parameter block -- while the rest find BUF / idle-byte homes.
-      S15 (TXTMAX_NODISK $ECF8 -> $F380, evidence/s14_plan.md §6's checklist)
+      S15 (TXTMAX_NODISK $ECF8 -> $F380, evidence/s14_plan.md@a5bdd1314 §6's checklist)
       waits on it.
       📏 **THE REAL TAPES AFTER S8..S14f (2026-10-16, the one-off run outside the
       repo, the same 51-title pick as C1's run; failure CLASSES only, the tapes
@@ -13255,7 +13255,7 @@ the section headings they were written beneath.
       (`[P 0 0]` both, before and after) and `ovprusg` (PRINT # USING on CRT:):
       before [`wszero_s14gc_before.out`](https://github.com/andete/zerobas/blob/afb77dda2710/scratchpad/wszero_s14gc_before.out),
       after 57/57 as pinned
-      ([`wszero_s14gc_rows.out`](../../evidence/wszero_s14gc_rows.out); `ovprusg`,
+      ([`wszero_s14gc_rows.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s14gc_rows.out); `ovprusg`,
       added after it, SAME alone and in the knife's restored run); unit tests
       66/66; docs/keywords/INPUT.md's examples PASS. 🔪
       [`wszero_s14gc_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/wszero_s14gc_knife.py) ->
@@ -13298,7 +13298,7 @@ the section headings they were written beneath.
       another op and diverges. `ram_map --floor-top F380`: 13 names, all SH_*.
       ✅ **S16.0(a) (2026-10-16): THE UNIT HARNESS RUNS A TENANT ON THE CALLER'S
       STACK, AS CALSLT DOES** (first step of the SH_* block,
-      [`shblk_plan.md`](../../evidence/shblk_plan.md) §4). `tests/msxtest.py`'s
+      [`shblk_plan.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/shblk_plan.md) §4). `tests/msxtest.py`'s
       sub-ROM bridge ran a page-0 island on a PRIVATE stack at $F380 and copied
       back everything except [$F300,$F380), so a tenant writing through a pointer
       into the caller's frame -- which is where S16 puts the parameter block --
@@ -13371,7 +13371,7 @@ the section headings they were written beneath.
       `ovinstr` ERR 5, `ovmid` ERR 5, `ovlet`, `ovval` ERR 2 / 6, `ovread` ERR 2 / 6,
       `ovinp` ?Redo, `ovfre`): [`wszero_s16_rows.out`](https://github.com/andete/zerobas/blob/507891b70987/scratchpad/wszero_s16_rows.out)
       73/73 as pinned. Three first cuts of those rows diverged on HEAD's ROM too
-      ([`wszero_s16_rows_head.out`](../../evidence/wszero_s16_rows_head.out)) and are
+      ([`wszero_s16_rows_head.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s16_rows_head.out)) and are
       filed below, not S16's. 🔪
       [`wszero_s16_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/wszero_s16_knife.py) ->
       [`wszero_s16_knife.out`](https://github.com/andete/zerobas/blob/507891b70987/scratchpad/wszero_s16_knife.out): K-WS89 (the tenant
@@ -13387,24 +13387,24 @@ the section headings they were written beneath.
       plan predicted ([`wszero_s15_fremem.out`](https://github.com/andete/zerobas/blob/518f0fccbbfd/scratchpad/wszero_s15_fremem.out));
       the disk machine unchanged. `CLEAR 27500` / `28000` / `28500` / `28800` all fit
       on both, 14 B more left here
-      ([`wszero_s15_clear.out`](../../evidence/wszero_s15_clear.out)). 🔴 **The write
+      ([`wszero_s15_clear.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s15_clear.out)). 🔴 **The write
       census found three mis-tagged cells:** with the floor now [TXTMAX, $F380),
       floorcensus-acceptance named `fatprim_tenant` (DISKOP_ERR $EF06) and
       `fp_stash_ok` (DISKOP_A / DISKOP_HL $EE3A..$EE3C) writing program RAM on a
-      diskless machine ([`floorcensus_s15_fail.out`](../../evidence/floorcensus_s15_fail.out))
+      diskless machine ([`floorcensus_s15_fail.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/floorcensus_s15_fail.out))
       -- the FAT tenant's shared entry and exit run for device-channel ops too, and
       the BLOAD / SAVE tenants clear DISKOP_ERR on the tape path; tagged DISK-ONLY,
       they were not. They take idle published cells as their DISKOP siblings did
       in S14: DISKOP_A -> LIMPNT $FC17, DISKOP_HL (and its alias BN_PTR) -> SAVSP
       $FB36, DISKOP_ERR -> RTYCNT $FC9A (idle on zerobas and C-BIOS, zeroed at
       boot); the census is clean after
-      ([`floorcensus_s15.out`](../../evidence/floorcensus_s15.out)). 📏 Rows:
+      ([`floorcensus_s15.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/floorcensus_s15.out)). 📏 Rows:
       `basic_probe_wszero.py` freezes the pre-S15 window as a constant ($ECF8), so
       every row keeps loading over the same bytes -- program RAM now -- and adds
       `noclear3`, a no-CLEAR load at $E000..$F07F just under the VG-8020's stack:
       zerobas printed nothing before
-      ([`wszero_s15_before.out`](../../evidence/wszero_s15_before.out)), 74/74 as
-      pinned after ([`wszero_s15_rows.out`](../../evidence/wszero_s15_rows.out),
+      ([`wszero_s15_before.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s15_before.out)), 74/74 as
+      pinned after ([`wszero_s15_rows.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s15_rows.out),
       [`wszero_s15_rows2.out`](https://github.com/andete/zerobas/blob/518f0fccbbfd/scratchpad/wszero_s15_rows2.out) after the cell
       move); unit tests 67/67. 🔪
       [`wszero_s15_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/wszero_s15_knife.py) ->
@@ -13444,7 +13444,7 @@ the section headings they were written beneath.
       `CTL_FRAME_MARGIN` (basic/sysvars.inc, D-STACKFLOOR) keeps **768 B** clear below
       every frame. **The reference's edge**
       ([`gosubedge_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/gosubedge_probe.py) ->
-      [`gosubedge_probe.out`](../../evidence/gosubedge_probe.out)): a GOSUB recursion
+      [`gosubedge_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/gosubedge_probe.out)): a GOSUB recursion
       stops with ~130 B left on the VG-8020 (4084 frames x 7 B against 28718; 737
       x 7 against 5290 under `CLEAR 200,&H9800`), at 768 here (3497 / 568 frames).
       🎯 **AND THE REASON FOR 768 DOES NOT HOLD ON THE REFERENCE:** D-STACKFLOOR
@@ -13475,16 +13475,16 @@ the section headings they were written beneath.
       branch and the abort unwind to it, and the run loop re-bases SP on the new
       frontier at the handler's first line (rp_lp, D-SPMERGE step 4).
       CTL_FRAME_MARGIN 768 -> 256. The line-store's own out-of-memory ($CC) still
-      leaves the pool alone. 📏 [`gosubedge_after.out`](../../evidence/gosubedge_after.out):
+      leaves the pool alone. 📏 [`gosubedge_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/gosubedge_after.out):
       `ret` now `RETURN without GOSUB in 100` as on the VG-8020 (it looped), the
       depth 3497 -> 3561 (the reference 4084: 8-byte frames against 7, the GOSUB
       frame item), the handler's FRE(0) 28736 (the reference 28718: D-FREPLUS14's
       live-SP gap). New gate `gosuboom-acceptance`
       (`probes/basic/basic_probe_gosuboom.py`, four rows, VG-8020 text oracle):
-      4/4 SAME ([`gosuboom_after.out`](../../evidence/gosuboom_after.out)); unit tests
+      4/4 SAME ([`gosuboom_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/gosuboom_after.out)); unit tests
       67/67; GOSUB.md's examples PASS. 🔪
       [`gosuboom_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/gosuboom_knife.py) ->
-      [`gosuboom_knife.out`](../../evidence/gosuboom_knife.out): K-GO1 (768 back) ->
+      [`gosuboom_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/gosuboom_knife.out): K-GO1 (768 back) ->
       `edge` alone, HIT; K-GO2 (no pool reset) -> `ret` only, a MISS of the
       prediction "ret and for": the `for` row's overflow lands on a GOSUB push,
       so NEXT answers `NEXT without FOR` whether the frames stand or not -- it
@@ -13524,16 +13524,16 @@ the section headings they were written beneath.
       📏 **THE FULL GATE FOUND THE DIM EDGE (2026-10-17): dimedge-acceptance went red**,
       its rows sizing `DIM A(X)` from `X=INT((FRE(0)-K)/8)`. Measured K by K
       ([`dimedge_scan.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dimedge_scan.py)), it turned out to be TWO things:
-      (1) [`freabs_run.out`](../../evidence/freabs_run.out) -- zerobas's ABSOLUTE FRE(0)
+      (1) [`freabs_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/freabs_run.out) -- zerobas's ABSOLUTE FRE(0)
       equals the VG-8020's when the statement's variables exist (PRINT 0, LET 0), but a
       LET whose TARGET IS NEW reads 11 B higher here: the VG-8020 creates the target (a
       double: 11 B) BEFORE the right side, zerobas after -- filed as D-LETNEWFIRST below;
-      (2) with X created first ([`dimedge_scan_pre.out`](../../evidence/dimedge_scan_pre.out),
+      (2) with X created first ([`dimedge_scan_pre.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dimedge_scan_pre.out),
       [`dimedge_scan_int.out`](https://github.com/andete/zerobas/blob/14428e411109/scratchpad/dimedge_scan_int.out)) zerobas's DIM edge sat
       15 B past the reference's -- the ~30 B "zerobas is stingier" of D-DIMRESERVE was
       FRE(0)'s all along. STK_EDGE_RESERVE 116 -> 131 puts it on the reference's to the
-      byte at both FRE(0) parities ([`dimedge_scan_131e.out`](../../evidence/dimedge_scan_131e.out),
-      [`dimedge_scan_131o.out`](../../evidence/dimedge_scan_131o.out); 132 left the odd parity
+      byte at both FRE(0) parities ([`dimedge_scan_131e.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dimedge_scan_131e.out),
+      [`dimedge_scan_131o.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dimedge_scan_131o.out); 132 left the odd parity
       2 K high). dimedge-acceptance's DIM rows now create X first and bracket the edge
       (108 refused / 109 fitted, both machines); its two KNOWN_DIVERGE pins are gone.
       🔮 "zerobas's edge sits 2-8 below" (the first scan): HIT on its face, wrong cause;
@@ -13601,7 +13601,7 @@ the section headings they were written beneath.
       or ,S; the sub tenant keeps the device dispatch, the diskless 56 and tape; the
       fatio copy and fat-prim-body's read half are gone from sub. Its hook was already
       measured (§6.6ab: $FE5D, DE $0001, HL $DC65; no $FE76). 🔴 BEHAVIOUR, toward the
-      reference ([`bloaderr_run.out`](../../evidence/bloaderr_run.out), both machines):
+      reference ([`bloaderr_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bloaderr_run.out), both machines):
       `BLOAD"Q:X.BIN"` 62, `BLOAD""` 56, missing 53, `"."` 56, `"A:"` 56 -- all SAME;
       the old tenant fell through both rejects into a load with a stale 8.3 name.
       Witness: [`bloadmove_disk_probe_bload_disk.out`](https://github.com/andete/zerobas/blob/b9ab333d1824/scratchpad/bloadmove_disk_probe_bload_disk.out),
@@ -13653,7 +13653,7 @@ the section headings they were written beneath.
       🤖 AUTONOMOUS — measure where the 14 B come from first.
       28829 against 28815 at start-up and after every CLEAR measured
       ([`wszero_s15_fremem.out`](https://github.com/andete/zerobas/blob/518f0fccbbfd/scratchpad/wszero_s15_fremem.out),
-      [`wszero_s15_clear.out`](../../evidence/wszero_s15_clear.out)): HIMEM is $F380 on
+      [`wszero_s15_clear.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s15_clear.out)): HIMEM is $F380 on
       both, so the difference is in what sits between HIMEM and the stack -- the
       channel blocks (`MAXFILES`), the string space, the stack's own start, and the
       ~270 B the VG-8020 spends on channel 0 (docs/concepts/memory-map.md). ➡️
@@ -13695,7 +13695,7 @@ the section headings they were written beneath.
       evaluator's stack use per construct follows the reference's. 🤖 AUTONOMOUS,
       TIER 4 (an evaluator-shape project; measure per construct first).
       📏 **PER-CONSTRUCT TABLE, MEASURED 2026-10-17**
-      ([`freshape_probe.py`](../../evidence/freshape_probe.py) ->
+      ([`freshape_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/freshape_probe.py) ->
       [`freshape_run.out`](https://github.com/andete/zerobas/blob/a31ca9ed4182/scratchpad/freshape_run.out); every reading against a
       plain `A=FRE(0)` in the same program, variables pre-created; zerobas reads 0
       for every row but FN's 13). The reference's depth is ADDITIVE over what is
@@ -13718,7 +13718,7 @@ the section headings they were written beneath.
       its target), a FOR start 2 B less** -- which is the old "18 B in one program,
       14 in another" puzzle: the VG-8020 reads 18 below zerobas in a LET and 14 in
       a PRINT.
-      📏 **ROUNDS 2-3 (2026-10-17, the same probe -> [`freshape_run3.out`](../../evidence/freshape_run3.out)):
+      📏 **ROUNDS 2-3 (2026-10-17, the same probe -> [`freshape_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/freshape_run3.out)):
       A PENDING OPERATOR KEEPS ITS LEFT OPERAND AT ITS OWN WIDTH** (integer 2,
       single 4, double 8 B): arithmetic `+ - * / ^` = 8 + width (`I%+` 10, `S!+`
       12, `D#+` / `E#*` 16); relationals `= <> < > <= >=` = 10 + width (integer
@@ -13787,7 +13787,7 @@ the section headings they were written beneath.
       +2 B, page 1 +1 B (`make basic-reloc`).
       🎚️ BUDGET — route 3 of the 2026-10-17 free-space review Joost asked for
       ("another look at main rom page 0 and 1 free space").
-      `evidence/jr_mapper.py` proposed 11 sites. A byte saved BEHIND the last pin
+      `evidence/jr_mapper.py@a5bdd1314` proposed 11 sites. A byte saved BEHIND the last pin
       of its region is free space; IN FRONT of a pin it only widens that pin's `ds`
       pad (budget 4 B), and `tools/pin_plan.py` found no refill chunk of the right
       size -- the four ahead of $6CF3 also pushed OPEN "CAS:"'s existing
@@ -14085,7 +14085,7 @@ the section headings they were written beneath.
       (always 2 sides x 9), ignoring the media byte C the DSKIO contract passes. On a single-sided
       image the two seatings agree only for sectors 0..17. [`bpbrule_probe.py`](../../evidence/bpbrule_probe.py)
       P8F (a VALID 360 KB $F8 disk, program at cluster 5 = sector 18): AUTOX on the CF-3300 and
-      the VG-8020 + NMS 1200, NOT on zerobas ([`bpbrule_p8f.out`](../../evidence/bpbrule_p8f.out)); P8
+      the VG-8020 + NMS 1200, NOT on zerobas ([`bpbrule_p8f.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bpbrule_p8f.out)); P8
       (sector 12) had passed by that coincidence. 🔮 "refs run, zerobas does not" HIT.
       ✅ FIX: dskio adopts C into DSK_MEDIA ($EFF6, new, in the freed $EF64..$EFF6 run) when it is
       a media ID ($F8+), keeps the last one otherwise; lsec_chs (was div9, disk/fat.asm) divides by
@@ -14106,9 +14106,9 @@ the section headings they were written beneath.
       🤖 **AUTONOMOUS** — both references settle it.
       📏 The three disks install MemMan; the CF-3300 stops at `No free segment for MemMan` (and
       megadoom at `Illegal function call in 8`), zerobas went on. Documented cells PEEKed at the
-      Disk BASIC prompt ([`memman_cells.out`](../../evidence/memman_cells.out),
-      [`memman_cells_eu.out`](../../evidence/memman_cells_eu.out), [`memman_hokvld.out`](../../evidence/memman_hokvld.out),
-      [`memman_hokvld_eu.out`](../../evidence/memman_hokvld_eu.out)): RAMAD0-3 ($F341-$F344) = 83 83 83 83
+      Disk BASIC prompt ([`memman_cells.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/memman_cells.out),
+      [`memman_cells_eu.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/memman_cells_eu.out), [`memman_hokvld.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/memman_hokvld.out),
+      [`memman_hokvld_eu.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/memman_hokvld_eu.out)): RAMAD0-3 ($F341-$F344) = 83 83 83 83
       on the CF-3300 (RAM in 3-0), 03 03 03 03 on the VG-8020 + NMS 1200 (slot 3), C9 C9 C9 C9 on
       zerobas; HOKVLD ($FB20) = 1 on both references, 0 on zerobas; EXTBIO ($FFCA) five RETs on all
       three; EXPTBL / SLTTBL agree. set_ramad filled RAMAD only when RAMAD0 read $FF ("C-BIOS reads
@@ -14121,7 +14121,7 @@ the section headings they were written beneath.
       return -> 4 FAIL. docs/concepts/disk.md (Drives section: the two cells; what we found).
       🔮 "RAMAD 83 x4 after" HIT; "the three MemMan disks then match the references" (60 %, then
       70 % with HOKVLD) MISSED twice -- they still part ways
-      ([`ramad_zb_after.out`](../../evidence/ramad_zb_after.out)): no-waste now WAITS at the prompt with
+      ([`ramad_zb_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ramad_zb_after.out)): no-waste now WAITS at the prompt with
       `bload"memman.bin",r` on screen (it slid through RST 38h before the fix), megadoom sits in line
       7, modedit in line 10. ➡️ Filed back under D-DISKRUN.
 
@@ -14164,13 +14164,13 @@ the section headings they were written beneath.
       nothing -- fat_mount refused a sector size other than 512.
       [`bpbrule_probe.py`](../../evidence/bpbrule_probe.py) (new) builds disks from the
       collection's empty.dsk plus an AUTOEXEC.BAS of our own (`10 PRINT "AUTOX"`), boots
-      them, reads the screen, types FILES. [`bpbrule_run.out`](../../evidence/bpbrule_run.out),
+      them, reads the screen, types FILES. [`bpbrule_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bpbrule_run.out),
       CF-3300 and VG-8020 + NMS 1200 alike: V0 valid, V1 facdemo3's damage, V2 BPB ALL
       ZERO, V3 BPB media $F8 under a $F9 FAT -- all run AUTOX; V4 a $F8 FAT under a valid
       720 KB BPB -- the file is lost (the date question). zerobas: V1 / V2 lost, V4 read --
       the exact inverse. So the layout is the FAT's media ID's standard format and the BPB
       is not read. 🔮 refs V0-V3 run / V4 lost, zerobas V1 / V2 lost: 15 of 15 HIT.
-      📏 The table, measured with the BPB all zero ([`bpbrule_media.out`](../../evidence/bpbrule_media.out),
+      📏 The table, measured with the BPB all zero ([`bpbrule_media.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bpbrule_media.out),
       [`bpbrule_sized.out`](https://github.com/andete/zerobas/blob/8c938ad5d186/scratchpad/bpbrule_sized.out)): every media ID $F8..$FF finds
       its root directory on both references (sectors per FAT confirmed for all eight); the
       program runs (data start, so root entries, confirmed) for $F9 / $FD / $FE on 720 KB
@@ -14207,7 +14207,7 @@ the section headings they were written beneath.
       stub (install_f37d, D-BDOSBASIC slice 2) tests PAGE 0: not slot 0 -> "MSX-DOS is
       running, the disk ROM is in page 1" -> `jp bdos_entry`. With RAM in page 1 that jump
       lands in RAM. The CF-3300 answers the same call with A8 = $FF (its DSKIO calls follow,
-      [`f1sp3d_slotcalls.out`](../../evidence/f1sp3d_slotcalls.out)). CALSLT ($001C) is no way out
+      [`f1sp3d_slotcalls.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/f1sp3d_slotcalls.out)). CALSLT ($001C) is no way out
       either: page 0 is RAM too. ➡️ The stub must put the disk ROM into page 1 itself
       (primary bits in $A8, and the slot-3 subslot in $FFFF for an expanded slot), call
       bdos_entry, and put both back -- under DI; price its RAM ($EFDA holds 28 B now).
@@ -14261,7 +14261,7 @@ the section headings they were written beneath.
       Bisected: without the unconditional P1_BLIT install it passed; with it, the SAVE after
       A>BASIC wrote nothing and the disk banner was missing. A write watch showed nothing
       else touches P1_BLIT's RAM, and a breakpoint trace with NOTHING typed
-      ([`dosbasic_autoexec.out`](../../evidence/dosbasic_autoexec.out)) reached basent_body at
+      ([`dosbasic_autoexec.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dosbasic_autoexec.out)) reached basent_body at
       T14.446 with the mark DOS_SIG: zerobas's DOS runs AUTOEXEC.BAT (SDATEX, BASIC) by itself
       now. disk_probe_wrblk_alt.run_once still typed the command for zerobas on the old premise
       ("C-BIOS's DOS boot does not honour AUTOEXEC.BAT"), so `SDATEX` landed during the BASENT
@@ -14422,8 +14422,8 @@ the section headings they were written beneath.
       fray images changed road). Bisected on worktree builds: good up to 09517d26, broken at
       281b563a (D-TPAP1). frayd1's boot code loads its own program (MSXDOS.SYS is a 0-byte
       file) and found FOUR differences, each measured
-      ([`fray_c01e.out`](../../evidence/fray_c01e.out), [`fray_f37d.out`](https://github.com/andete/zerobas/blob/0b417fb308a2/scratchpad/fray_f37d.out),
-      [`wboot_run.out`](../../evidence/wboot_run.out), [`bootcallf_run.out`](../../evidence/bootcallf_run.out)):
+      ([`fray_c01e.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fray_c01e.out), [`fray_f37d.out`](https://github.com/andete/zerobas/blob/0b417fb308a2/scratchpad/fray_f37d.out),
+      [`wboot_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wboot_run.out), [`bootcallf_run.out`](../../evidence/bootcallf_run.out)):
       (1) the CF-3300 enters $C01E at both steps with DE = $F368, HL = $F323 (ours 0 / junk);
       (2) its `JP 0` goes on into the BDOS with the caller's C (ours: FF FF FF there);
       (3) the boot code switches RAM into page 1 ($F368+3) and then calls the BDOS through
@@ -14456,7 +14456,7 @@ the section headings they were written beneath.
       🎚️ TIER 1 — happy path: `IF PEEK(&HF677)<>X THEN POKE &HF677,X:POKE X*256,0:RUN"loader"` is
       a common loader idiom; on zerobas it RUNs the loader for ever.
       🤖 **AUTONOMOUS** — measured; a multi-site change, so price it first.
-      📏 [`txttab_move.out`](../../evidence/txttab_move.out) (own program): `POKE &HC000,0:POKE
+      📏 [`txttab_move.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/txttab_move.out) (own program): `POKE &HC000,0:POKE
       &HF676,1:POKE &HF677,&HC0:NEW`, then `10 PRINT ...`, RUN -- the CF-3300 TXTTAB $C001,
       VARTAB $C026, FRE(0) 7011; zerobas $8001, $8026, 23395 (the POKE undone).
       The reads already use `(TXTTAB)` (D-BASICROM, 2026-10-12: "LOAD and NEW keep the RAM
@@ -14469,10 +14469,10 @@ the section headings they were written beneath.
       measure that on the CF-3300 too (SAVE at $C001, LOAD at $8001, LIST) before choosing.
       The ceiling (TXTCEIL, $E36A disk / $F380 diskless) is above $C001 / $D001.
       ✅ **PART 1 DONE (2026-10-22) -- D-LOADBASE: a program SAVEd from another base LOADs.**
-      Measured first ([`txttab_saveload.out`](../../evidence/txttab_saveload.out)): the CF-3300
+      Measured first ([`txttab_saveload.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/txttab_saveload.out)): the CF-3300
       SAVEs a program with TXTTAB at $C001 and LOADs it back at $8001 -- LIST and RUN right;
       zerobas listed junk. With `256` / `&H100` in line 1 ($1C $00 $01, $0C $00 $01) too
-      ([`txttab_saveload2.out`](../../evidence/txttab_saveload2.out)): the CF-3300 is token-aware.
+      ([`txttab_saveload2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/txttab_saveload2.out)): the CF-3300 is token-aware.
       🔮 "zerobas garbles it" HIT. 🔧 All three tokenised loaders start CLINK at 0 and SCAN the
       first line to its $00, passing over each constant's bytes (basic/tokpay-body.inc
       tok_payload, a copy in each ROM); later lines keep the link deltas: ctp_line (CLOAD /
@@ -14491,7 +14491,7 @@ the section headings they were written beneath.
       TXTTAB (the cold start seeds $8001 first); load_commit_prog no longer writes TXTTAB; the
       CLOAD / disk-LOAD store cursors and sav_fits start at (TXTTAB). zerobas now reads the
       CF-3300's `C001 C026 7011` exactly, and megadoom ends at `Illegal function call in 8`
-      as the CF-3300 does ([`txttab_move_zb.out`](../../evidence/txttab_move_zb.out)). 🔮 "the
+      as the CF-3300 does ([`txttab_move_zb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/txttab_move_zb.out)). 🔮 "the
       same three values, FRE perhaps not" -- HIT on all three. tests/test_loadbase.py: the
       loaders store at a moved TXTTAB, NEW keeps it (knives K3 / K4 cut 1 / 2,
       [`loadbase_knife.out`](https://github.com/andete/zerobas/blob/a971728c7bde/scratchpad/loadbase_knife.out)). ⚠️ D-BASICROM's note "LOAD and
@@ -14503,15 +14503,15 @@ the section headings they were written beneath.
       🎚️ TIER 1 — happy path: software that hands BASIC work through the published hooks
       (MemMan's "No free segment" message; ROM-resident BASIC programs start the same way).
       🤖 **AUTONOMOUS** — a published MSX hook (MSX2 TH hook list); measured when it fires.
-      📏 [`stke_when.out`](../../evidence/stke_when.out) (our own handler `inc ($D200) / ret` in
+      📏 [`stke_when.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/stke_when.out) (our own handler `inc ($D200) / ret` in
       $FEDA, the count after each action, CF-3300): a direct `PRINT` 0, `CLEAR` +1, `NEW` +1,
       an error in direct mode +1, `RUN` +2, the program's END 0; and once on the $4022 restart
       (MemMan's message). zerobas: 0 everywhere. ➡️ Find zerobas's stack-reset points
       (CLEAR / NEW / error recovery / RUN / the cold start after the banner), call $FEDA from
       them in that count, and price it against the main walls first (READ them: page 1 + low
       share one budget). Then the MemMan disks again: the message should appear.
-      ✅ **FIXED 2026-10-22.** More rows first ([`stke_when2.out`](../../evidence/stke_when2.out):
-      a typed program line +1, `GOTO` / STOP / CONT 0; [`stke_when3.out`](../../evidence/stke_when3.out):
+      ✅ **FIXED 2026-10-22.** More rows first ([`stke_when2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/stke_when2.out):
+      a typed program line +1, `GOTO` / STOP / CONT 0; [`stke_when3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/stke_when3.out):
       LOAD +1, the $4022 restart 1). 🔮 "RUN +2" was a MISREAD: the line typed before it is the
       other one -- RUN is +1. 🔧 `hstke` (basic/files.asm, every register kept: a hook may
       clobber anything and the sites are mid-routine) called from new_prog (NEW, LOAD's ASCII
@@ -14519,7 +14519,7 @@ the section headings they were written beneath.
       clr_wipe (CLEAR), ra_abort (an untrapped error) and the cold start after the banner;
       the cold start's early reset enters new_prog_quiet. 41 B of main page 1, before the
       LOAD site. Every CF-3300 row matches on zerobas, and no-waste prints the message
-      ([`stke_when_zb.out`](../../evidence/stke_when_zb.out)). tests/test_hstke.py: the helper
+      ([`stke_when_zb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/stke_when_zb.out)). tests/test_hstke.py: the helper
       keeps every register, NEW calls it, the quiet entry does not (knives K1 / K2: 2 rows each,
       [`hstke_knife.out`](https://github.com/andete/zerobas/blob/00f0caf42491/scratchpad/hstke_knife.out)). ⚠️ UNMEASURED, own reading: an ASCII
       LOAD stores line by line through store_line, so it calls the hook once per line; CLOAD
@@ -14554,7 +14554,7 @@ the section headings they were written beneath.
       📏 [`rg7_probe_before.out`](https://github.com/andete/zerobas/blob/22407d11748e/scratchpad/rg7_probe_before.out) (RG7SAV,
       [`rg7_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/rg7_probe.py)) and
       [`rg7_vdp_probe_before.out`](https://github.com/andete/zerobas/blob/22407d11748e/scratchpad/rg7_vdp_probe_before.out) (the
-      VDP's own register, [`rg7_vdp_probe.py`](../../evidence/rg7_vdp_probe.py)):
+      VDP's own register, [`rg7_vdp_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rg7_vdp_probe.py)):
       after `COLOR 15,4,7` the VG-8020 has 244 (FORCLR*16+BAKCLR) in SCREEN 0
       and 7 (BDRCLR alone) in SCREEN 1..3; zerobas had 247 (FORCLR*16+BDRCLR)
       in all four. 🔮 SCREEN 1..3: HIT; "SCREEN 0 the same on both": MISS --
@@ -14655,14 +14655,14 @@ the section headings they were written beneath.
       [`tokovf_ab4.out`](https://github.com/andete/zerobas/blob/73e4c5a9444e/scratchpad/tokovf_ab4.out) (no bound + 9 B of
       never-executed pad, the live layout: both green) -- so TIMING, not
       layout. 🔮 Predicted "red in both arms" (MISS on fdcdi), V2 red (MISS),
-      V4 green (HIT). Then measured WHERE: [`irqlat_probe.out`](../../evidence/irqlat_probe.out)
+      V4 green (HIT). Then measured WHERE: [`irqlat_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/irqlat_probe.out)
       -- while geteject's program is typed, the references take every frame
       interrupt within 7 us; zerobas held it off up to 9.2 ms, in the line-store
       tenant's walks (`pfd_lp`, `le_tok_skip`, `skip_to_eol`), which ran under
       the DI subrom_call enters every tenant with. ✅ sub/lineedit.asm now runs
       with interrupts on (`ei` / `call le_dispatch` / `di`, 6 B sub page 1, 67
       -> 61 B, clean build 2026-10-12): max 604 us / 340 us
-      ([`irqlat_after.out`](../../evidence/irqlat_after.out)); geteject green
+      ([`irqlat_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/irqlat_after.out)); geteject green
       ([`toklag_geteject.out`](https://github.com/andete/zerobas/blob/73e4c5a9444e/scratchpad/toklag_geteject.out)). fdcdi d8 stayed
       red -- a different path, the disk write's sector loops: see D-FDCDI's
       re-bound (its gate now asks for the CF-3300's best, 18 of 22).
@@ -14684,7 +14684,7 @@ the section headings they were written beneath.
       on) -- and the ALIVE line is STILL lost at 6 s
       ([`toklag_tokovf.out`](https://github.com/andete/zerobas/blob/73e4c5a9444e/scratchpad/toklag_tokovf.out)). So it was not that.
       No frame interrupt waits long during line entry any more
-      ([`irqlat_after.out`](../../evidence/irqlat_after.out)), which points at time
+      ([`irqlat_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/irqlat_after.out)), which points at time
       spent (zerobas still busy when the next line is typed) rather than keys
       missed -- measure the refused line's duration next.
       🔬 **MEASURED 2026-10-13, AND THE FILING'S PREMISE WAS WRONG TWICE.**
@@ -14723,7 +14723,7 @@ the section headings they were written beneath.
       📏 `pl_voice` (basic/play.asm) keeps the voice-block pointer in IY across `str_eval`. A
       string VARIABLE's lookup is a tenant call (str_get_key -> ary_engine_call -> sc_call ->
       sr_slot), and sr_slot loads IYh with the sub-ROM slot id for CALSLT and never put the
-      caller's IY back ([`iyclobber.out`](../../evidence/iyclobber.out),
+      caller's IY back ([`iyclobber.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/iyclobber.out),
       [`iyclobber_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/iyclobber_probe.py) -- zerobas's own code only). With
       no arrays the descriptor went to $8B02 (slot 3-2); with arrays, elsewhere. Voices 2 and 3
       given through a variable read `0 0 0 0` on `PLAY(0..3)`; both references `-1 0 -1 0`.
@@ -15168,8 +15168,8 @@ the section headings they were written beneath.
       unsigned byte -- so every max_start from 128 up was "no room". Now the
       subtraction's carry decides (b$ longer than a$), and `sis_next` stops when
       start wraps past 255. Sub page 0 4 -> 6 B (clean build, 2026-10-12).
-      [`instr128_before.out`](../../evidence/instr128_before.out) 7/11 wrong ->
-      [`instr128_after.out`](../../evidence/instr128_after.out) 11/11 SAME, VG-8020
+      [`instr128_before.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/instr128_before.out) 7/11 wrong ->
+      [`instr128_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/instr128_after.out) 11/11 SAME, VG-8020
       against both builds. 🔮 Predicted exactly which 7 rows: HIT. Gate `make
       instr128-acceptance` (probes/basic/basic_probe_instr128.py). Knife K-I2
       ([`instr128_knife.out`](https://github.com/andete/zerobas/blob/013906dff3b6/scratchpad/instr128_knife.out)) on the wrap guard:
@@ -15228,7 +15228,7 @@ the section headings they were written beneath.
       ERR 14 is now sub-hosted on both CLEARPOOL settings, so CLEARPOOL=0's
       `Unprintable error` hole for it closes too. **Main low region 0 -> 47 B,
       page 1 0 -> 43 B; sub page 1 171 -> 69 B** (clean build, 2026-10-12).
-      📏 [`c5low_probe.out`](../../evidence/c5low_probe.out): each text by `ERROR
+      📏 [`c5low_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/c5low_probe.out): each text by `ERROR
       n` and by a real raise, VG-8020 against both builds -- 7/7 SAME. Its
       first cut read None on all three machines and called that agreement;
       it now refuses a reference with no reading. msgexact-gate (not in
@@ -15273,7 +15273,7 @@ the section headings they were written beneath.
       anything that prints or raises needs the BIOS; page-1 candidates are hot).
       Carving main stays its own work.
       🤖 **AUTONOMOUS** — once triggered. Staged plan
-      ([`subrom_arch_report.md`](../../evidence/subrom_arch_report.md), Stage 2):
+      ([`subrom_arch_report.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/subrom_arch_report.md), Stage 2):
       (a) the interrupt trampoline restores page 0 to a BOOT-TIME subslot
       (`INT_SUB_SUBSL`) -- save/restore the live $FFFF byte instead (~8 B,
       inside the 64 B reservation), alone, gated; (b) a `sub2.rom` skeleton +
@@ -15290,7 +15290,7 @@ the section headings they were written beneath.
       it read on entry, not `INT_SUB_PRIM` / `INT_SUB_SUBSL` (both retired, -2 B
       RAM). 47 -> 36 B; main low region 47 -> 58 B, page 1 43 -> 60 B (clean
       build, 2026-10-12; `sub_int_install` no longer derives the two fields).
-      `make subrom-inttest` green; [`sub2a_knife.out`](../../evidence/sub2a_knife.out):
+      `make subrom-inttest` green; [`sub2a_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/sub2a_knife.out):
       forcing the restored page-0 subslot to 3 turns it red, restored green.
       🔮 Predicted 36 B and ~+28 B main: HIT.
       ✅ **(b) DONE 2026-10-12:** `sub2/sub2.asm` -> `build/sub2.rom`, slot 3-3
@@ -15301,7 +15301,7 @@ the section headings they were written beneath.
       an all-$FF image is refused (rc 2). Gate `make sub2-acceptance`
       ([`sub2b_ping.out`](https://github.com/andete/zerobas/blob/cf053f5f08e3/scratchpad/sub2b_ping.out)): four CALSLTs by
       injection, four distinct tags, SUBSLOT still $8B -- 10/10 on both.
-      Knives ([`sub2b_knife.out`](../../evidence/sub2b_knife.out)): no sub2 -> red
+      Knives ([`sub2b_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/sub2b_knife.out)): no sub2 -> red
       (every cell $FF: a CALSLT into an empty subslot never returns and the
       runaway wipes RAM -- I had predicted "$00 in the 3-3 rows", signature
       MISS); sub2 marked `"ZB"` -> SUBSLOT $8F, red (discovery keeps the LAST
@@ -15318,9 +15318,9 @@ the section headings they were written beneath.
       predicted exactly). `subrom2_call` is allowlisted in
       tools/deadcode-allow.txt until its first caller (the canary will force
       the line out). Gate rows added
-      ([`sub2c_ping.out`](../../evidence/sub2c_ping.out)): SUBSLOT2 $8F, and a call
+      ([`sub2c_ping.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/sub2c_ping.out)): SUBSLOT2 $8F, and a call
       through main's own `subrom2_call` reaches ROM 2's page-1 ping -- 14/14.
-      Knife K-2C ([`sub2c_knife.out`](../../evidence/sub2c_knife.out)): the store
+      Knife K-2C ([`sub2c_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/sub2c_knife.out)): the store
       dropped -> those two rows $00, red; restored green. HIT.
       ✅ **(d) DONE 2026-10-12:** the first tenant is D-OPENGRP's
       `grpprt_tenant` (sub/grpprt.asm, page-1 index 1). The nested call is
@@ -15339,7 +15339,7 @@ the section headings they were written beneath.
       CUT** — ✅ **FIXED 2026-10-14.**
       🎚️ TIER 1 — happy path: a valid program printed the wrong thing.
       📏 [`pulong_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/pulong_probe.py) ->
-      [`pulong_probe.out`](../../evidence/pulong_probe.out) (before): a 35-char
+      [`pulong_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/pulong_probe.out) (before): a 35-char
       format garbled its last field (`F=A=  6 B=`), a field past column 32 was
       ERR 5 (the copy held no field), on the VG-8020 both print. 🔮 HIT x3.
       🔧 `pu_hold_fmt` (basic/printusing.asm): a body below the heap (a program
@@ -15380,7 +15380,7 @@ the section headings they were written beneath.
       tenant to `pu_ifc`. 🔪 K-PL2 (check unreachable) -> the nine over-24
       rows red; predicted eight -- MISS in the prediction (x25's 25 `#` are
       over 24 before the trailing sign), not in the gate
-      ([`pulong_knife_run1.out`](../../evidence/pulong_knife_run1.out)).
+      ([`pulong_knife_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/pulong_knife_run1.out)).
 
 - [x] 🖥️ **D-KEYBOOT — zerobas BOOTS WITH THE FUNCTION-KEY LINE HIDDEN; THE
       VG-8020 SHOWS IT** — ✅ **FIXED 2026-09-25**, see the end of this item.
@@ -15388,8 +15388,8 @@ the section headings they were written beneath.
       and it moves the text window (the reference scrolls within rows 0..22 at
       boot, zerobas within 0..23 — `docs/archive/missing-vg8020-characterization.md`
       §3 measured 22 vs 23 in the boot state).
-      📏 **MEASURED 2026-09-25** (`evidence/s3cells_probe.py` →
-      `evidence/s3cells_run.out`, and a boot-screen capture): the VG-8020's
+      📏 **MEASURED 2026-09-25** (`evidence/s3cells_probe.py@a5bdd1314` →
+      `evidence/s3cells_run.out@a5bdd1314`, and a boot-screen capture): the VG-8020's
       bottom row at boot reads `color  auto   goto   list   run` and
       `CNSDFG` = 255; zerobas's bottom row is blank and `CNSDFG` = 0. After an
       explicit `KEY ON` the two agree (`KEY ON` paints and reserves the row
@@ -15505,8 +15505,8 @@ the section headings they were written beneath.
       `$DB00..$F37F`**
       🎚️ TIER 4 — RAM usage, goal (b) *same addresses*: the published cell
       carries a value whose MEANING is wrong, not just a different number.
-      📏 **MEASURED 2026-09-25** (`evidence/ramlayout_probe.py` →
-      `evidence/ramlayout_run.out`): `PEEK` of `HIMEM` (`$FC4A`) reads
+      📏 **MEASURED 2026-09-25** (`evidence/ramlayout_probe.py@a5bdd1314` →
+      `evidence/ramlayout_run.out@a5bdd1314`): `PEEK` of `HIMEM` (`$FC4A`) reads
       `$F380` on zerobas's DISK and DISKLESS builds. On the CF-3300 it reads
       `$DE77` — BELOW its 5385 B disk work area — and on the VG-8020 `$F380`,
       where nothing of the system's sits below it. So on both references
@@ -15677,7 +15677,7 @@ the section headings they were written beneath.
       FULL (page 1 1 B, low 0 B, clean build 2026-09-25) and D-STOPTAP, the
       D-ADDR29 slices and every other ROM-growing item wait on bytes; he
       declined evicting hot routines to the sub-ROM. The cheap carve routes
-      are spent (`evidence/jr_mapper.py` ~0, [`pair_scout.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/pair_scout.py) 2 B).
+      are spent (`evidence/jr_mapper.py@a5bdd1314` ~0, [`pair_scout.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/pair_scout.py) 2 B).
       🎚️ TIER 1 — it gates TIER 1 items (D-STOPTAP) and everything after.
       🔬 **SCOUTED THE SAME NIGHT — TWO LEVERS, ~800 B TOGETHER, NEITHER BUILT:**
       | lever | size | what it takes |
@@ -16004,7 +16004,7 @@ the section headings they were written beneath.
       🤖 **AUTONOMOUS** — our own ROM, deterministic reproduction, an oracle that
       answers at every phase; no ruling needed to measure or to fix.
       MEASURED 2026-09-20 (D-REARMSENS,
-      [`evidence/rearmsens_probe.py`](../../evidence/rearmsens_probe.py),
+      [`evidence/rearmsens_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rearmsens_probe.py),
       `docs/archive/spec-diskcode-eviction.md` §6.6af), while doubting the row that
       §6.6t said to doubt.
       🎯 **THE PROPERTY IS NOT IMPLEMENTED.** `stop-trap-acceptance`'s
@@ -16867,7 +16867,7 @@ the section headings they were written beneath.
       byte-for-byte `dpl_oom`'s whole body (its own comment said "mirrors
       dpl_oom"); it is now `jp dpl_oom`.
       [`docs/archive/spec-basic-oomtail.md`](spec-basic-oomtail.md), probe
-      `evidence/oomtail_probe.py` — both exits WITNESSED for the first time
+      `evidence/oomtail_probe.py@a5bdd1314` — both exits WITNESSED for the first time
       (castail's spec records them differentially unreachable; the functional
       rows reach them by exceeding the REAL bound, a fixed `$BB00`, with a
       ~17 KB fixture). zb rows IDENTICAL before/after the carve; the probe was
@@ -16886,7 +16886,7 @@ the section headings they were written beneath.
       audible tone. Both references keep the voice playing (`r.drop`:
       -1/-1/**0**). Fix: OR into `MUSICF` (+2 B sub p1); 5/5 SAME after.
       [`docs/archive/spec-basic-musicf.md`](spec-basic-musicf.md),
-      `evidence/gicini_probe.py`.
+      `evidence/gicini_probe.py@a5bdd1314`.
 
 - [x] ✅ **D-PLAYCORNER (2026-08-31): the three PLAY corners MEASURED — two
       were real, one holds.**
@@ -17171,7 +17171,7 @@ the section headings they were written beneath.
       PRINCIPLE, not one a user can currently reach", because every installed
       machine carries `disk.rom`. **Joost: "it should also be possible to ship
       zerobas without a disk ROM."** That makes it reachable, so it was measured
-      instead ([`evidence/nodisk_probe.py`](../../evidence/nodisk_probe.py)):
+      instead ([`evidence/nodisk_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/nodisk_probe.py)):
       `ZB_REPACK_NODISK`, the shipped repack machine with the disk.rom slot
       removed and nothing else changed, against the VG-8020 — which IS that
       configuration on real hardware.
@@ -17631,7 +17631,7 @@ the section headings they were written beneath.
       converting a "no known gap" word either into a tiered defect or into an honest
       retirement, and this one is a defect
       ([`evidence/kwdrain_newdefect.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/kwdrain_newdefect.py),
-      [readings](../../evidence/kwdrain_newdefect.out)).
+      [readings](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/kwdrain_newdefect.out)).
       | stored program, then `RUN` | zerobas | VG-8020 |
       |---|---|---|
       | `10 NEW` | **`Syntax error in 10`** | `Ok` |
@@ -17878,7 +17878,7 @@ the section headings they were written beneath.
       🎯 **THE REFERENCE MACHINE ANSWERED IT IN ONE READING**, the same way it
       answered the timing: decode ITS OWN recorded `CSAVE` of the same program and
       lay the bytes beside ours ([`kwdrain_casbytes.py`](https://github.com/andete/zerobas/blob/4ac23e96e627/scratchpad/kwdrain_casbytes.py),
-      [readings](../../evidence/kwdrain_casbytes.out)). It wrote 37 bytes, we wrote 30,
+      [readings](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/kwdrain_casbytes.out)). It wrote 37 bytes, we wrote 30,
       and the 7 missing ones were all `$00` at the very end. The clean-room `.cas`
       the VG loads happily carries the same tail — **the oracle had been sitting in
       `cas_encode.build_cas_basic` the whole time**, which is the lesson: our own
@@ -18465,7 +18465,7 @@ the section headings they were written beneath.
       sub-side. TIER 1 (the reference serves record 257; this tree refuses it).
       ✅ **THE `PUT` HALF SHIPPED THE SAME NIGHT (D-PUTU32) — THE ITEM IS CLOSED.**
       All ten [`evidence/putdomain_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/putdomain_probe.py)
-      rows match the CF-3300 ([`.out`](../../evidence/putdomain_put2.out)): `PUT#1,256`
+      rows match the CF-3300 ([`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/putdomain_put2.out)): `PUT#1,256`
       → LOF 65536, `PUT#1,257` → 65792, `PUT#1,300` → 76800, and at LEN=1 records
       256, 32767, 32768 and 65535. `mul_reclen` returns a 24-bit product; `frnd_calc`
       splits it (`GP_SEC` stays 16-bit by construction — 1440 sectors on a 720 KB
@@ -18487,7 +18487,7 @@ the section headings they were written beneath.
 - [x] ✅ **D-PARTSTATE (2026-09-09): LIST verbs execute PARTIALLY on the reference
       TOO — and that BOUNDS D-PARTIAL. 5 rows × 3 machines, 0 DIFF**
       ([`partialstate_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/partialstate_probe.py),
-      [`.out`](../../evidence/partialstate_run.out)).
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/partialstate_run.out)).
       All three of tonight's serious defects were about RUN-TIME STATE rather than
       the argument surface — D-MAXFTAIL (a `CLEAR` that ran before the tail was
       rejected), D-SAVETRAP (a failure that printed instead of raising) and
@@ -18514,7 +18514,7 @@ the section headings they were written beneath.
 - [x] ✅ **D-VDPDOM (2026-09-09): `VDP(n)=` and `BASE(n)=` argument domains —
       CLASS MEASURED EMPTY, 7 rows × 3 machines, 0 DIFF**
       ([`vdpdom_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/vdpdom_probe.py),
-      [`.out`](../../evidence/vdpdom_run.out)).
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/vdpdom_run.out)).
       Picked by ranking every handler by **comment density** — a proxy for how much
       it has been examined — rather than by name; `ex_base_assign` came out near the
       bottom of the substantial handlers. Reading it looked like a hit: both the
@@ -18588,7 +18588,7 @@ the section headings they were written beneath.
 - [x] ✅ **D-FNSPACE (2026-09-09): `LEFT$ ("ABC",2)` — A SPACE BEFORE A STRING
       FUNCTION'S PAREN — WAS `ERR 2` WHERE BOTH REFERENCES ACCEPT. 6 DIFF → 0**
       ([`fnspace_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/fnspace_probe.py),
-      [before](https://github.com/andete/zerobas/blob/d70e7a2aa6c1/scratchpad/fnspace_run.out), [after](../../evidence/fnspace_after2.out),
+      [before](https://github.com/andete/zerobas/blob/d70e7a2aa6c1/scratchpad/fnspace_run.out), [after](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fnspace_after2.out),
       11 rows × 3 machines).
       D-MIDSPACE found the SPACE axis on one verb; this is the axis swept properly.
       | row | vg8020 | cf3300 | zb before |
@@ -18618,7 +18618,7 @@ the section headings they were written beneath.
       **77 B** (2026-09-09).
       ✅ **AND THE AXIS IS MEASURED EMPTY ON THE NUMERIC SIDE (D-NUMSPACE,
       [`numspace_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/numspace_probe.py),
-      [`.out`](../../evidence/numspace_run.out), 10 rows × 3 machines, **0 DIFF**).**
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/numspace_run.out), 10 rows × 3 machines, **0 DIFF**).**
       `ABS (-7)`, `INT (7.9)`, `SGN (7)`, `LEN ("ABCDEFG")`, `ASC ("A")`,
       `VAL ("7")`, `INSTR ("ABCDE","C")`, a **DEF FN call** `FNQ (3)` and an
       **array subscript** `Q (3)` all already accept the space, on all three
@@ -18635,7 +18635,7 @@ the section headings they were written beneath.
 - [x] ✅ **D-MIDSPACE (2026-09-08): `MID$(A$,2) ="X"` — A SPACE BEFORE THE `=` —
       RAISED ERR 2 WHERE BOTH REFERENCES ASSIGN. 1 DIFF → 0, +1 B**
       ([`midspace_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/midspace_probe.py),
-      [before](https://github.com/andete/zerobas/blob/37b78145bad4/scratchpad/midspace_run.out), [after](../../evidence/midspace_after.out)).
+      [before](https://github.com/andete/zerobas/blob/37b78145bad4/scratchpad/midspace_run.out), [after](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/midspace_after.out)).
       A **fourth axis**, after the TAIL (D-MAXFTAIL, D-FMTTAIL, D-FLOWTAIL), the
       ARGUMENT POSITION (D-RAWVAL) and whether a failure RAISES (D-SAVETRAP):
       **a space around a separator**, which no probe in this tree varied.
@@ -18661,7 +18661,7 @@ the section headings they were written beneath.
 - [x] ✅ **D-FLOWTAIL (2026-09-08): A TAIL AFTER `GOSUB <line>` IS ACCEPTED ON
       BOTH REFERENCES AND RAISED ERR 2 HERE — 4 DIFF → 0, SHIPPED FOR 14 B**
       ([`evidence/flowtail_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/flowtail_probe.py),
-      [`.out`](../../evidence/flowtail_sep.out)).
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/flowtail_sep.out)).
       Found by auditing `ex_gosub`, the review-tier entry that flagged its own
       limit (*"Recorded as covered, not as audited"*). The body reads clean; the
       hole is in what the tail sweep does not reach — **`tailjunk_probe` covers 20
@@ -18700,7 +18700,7 @@ the section headings they were written beneath.
       The safe shape is the two branch sites separately at **10 B**
       [[a-shared-tail-is-not-a-decision]].
       🟢 **SHIPPED THE SAME EVENING, ONCE THE DESIGNED CARVE ARRIVED**
-      ([after](../../evidence/flowtail_after.out), 8 rows × 3 machines, **0 DIFF**).
+      ([after](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/flowtail_after.out), 8 rows × 3 machines, **0 DIFF**).
       D-INCSKIP and D-SKIPCOMMA took main page 1 from 2 B to 115 B, and this cost
       **14 B** (page 1 115 → **101 B**, low unchanged at 14 B, 2026-09-08).
       🔴 **AND THE PRICED SHAPE HAD A BUG THE PRICING DID NOT SEE.** `tok_skip_to`
@@ -18721,7 +18721,7 @@ the section headings they were written beneath.
 
 - [x] ✅ **D-RAWVAL (2026-09-08): the raw-I/O trio's SECOND argument had the
       ADDRESS domain, so it WRAPPED** ([`docs/archive/spec-basic-rawval.md`](spec-basic-rawval.md),
-      [`evidence/rawval_probe.py`](../../evidence/rawval_probe.py),
+      [`evidence/rawval_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rawval_probe.py),
       [before](https://github.com/andete/zerobas/blob/4948685264e7/scratchpad/rawval_wide.out), [after](https://github.com/andete/zerobas/blob/4948685264e7/scratchpad/rawval_after.out),
       13 rows × 3 machines, **6 DIFF → 0**, **byte-neutral**). The trio the
       worklist names FIRST, and the review found it by reading rather than by rows:
@@ -18766,7 +18766,7 @@ the section headings they were written beneath.
       🎯 **THE REFUTING TABLE HAD ONE COLUMN FOR A TWO-ARGUMENT VERB.** D-F2-2 §1.1's
       Group-A row is `OUT p,v` **(both args)** with a single `arg=` column, probed at
       40000 / 99999 / −1 — and the answers it records are the **PORT's**. Measured in
-      both positions ([`.out`](../../evidence/rawval_f22.out)), two of its own three
+      both positions ([`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rawval_f22.out)), two of its own three
       probe values separate them:
       | | `OUT <arg>,0` port | `OUT 0,<arg>` value |
       |---|---|---|
@@ -18792,7 +18792,7 @@ the section headings they were written beneath.
       D-DOMAIN put *every negative it tests in position 1* and reached no third
       argument — **now swept and MEASURED EMPTY**
       ([`evidence/argpos_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/argpos_probe.py),
-      [`.out`](../../evidence/argpos_run.out), 8 rows × 3 machines, **0 DIFF**):
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/argpos_run.out), 8 rows × 3 machines, **0 DIFF**):
       `SOUND 0,-1`, `SOUND 0,256`, `LOCATE 0,-1`, `LOCATE 0,0,2`, `LOCATE 0,0,-1`,
       `SCREEN 0,-1`, `SCREEN 0,99`.
       🟢 **THE SWEEP IS NOT BLIND — THE SAME ROW SHAPE WAS RED HOURS EARLIER.** A
@@ -18946,7 +18946,7 @@ the section headings they were written beneath.
 - [x] 🟢 **A TRUNCATED TOKENISED BASIC FILE: THE REFERENCE ACCEPTS IT SILENTLY,
       ZEROBAS REPORTS `load error`.** Measured 2026-08-30 by D-NGRAM13 on the
       UNMODIFIED tree, [`docs/archive/spec-basic-ngram13.md`](spec-basic-ngram13.md)
-      §5, rows in `evidence/ngram13_probe.py`. Nothing in the tree reached
+      §5, rows in `evidence/ngram13_probe.py@a5bdd1314`. Nothing in the tree reached
       `dpl_err_pop` before that slice, so this path had never been read on
       either machine.
       | row | CF-3300 | zerobas |
@@ -18965,7 +18965,7 @@ the section headings they were written beneath.
       sees the EOF -- it simply does not REPORT it.
       📏 **AND THE RULE IS MAPPED AT ALL FIVE EOF SITES**, including a zero-byte
       file: the reference is SILENT at every one. 13 rows,
-      `evidence/truncload_probe.py`.
+      `evidence/truncload_probe.py@a5bdd1314`.
       ✅ **CLOSED 2026-08-30 — 18 scored rows, 18 agree, 0 diverge.** All five
       message divergences gone. Main page 1 −4 B (355 → 351), sub page 1 +1 B.
       🔴 **AND THE FIX WAS NOT IN THE LOADER.** The memory read this item asked
@@ -19002,7 +19002,7 @@ the section headings they were written beneath.
       that motivated it**: repair B's `10 POKE` vs `10` looked like different
       stores and was the same store rendered past its own end.
       ✅ **RE-VERIFIED 2026-09-01, NOT RE-READ** (this block was `- [ ]` and
-      UNMARKED): `evidence/truncload_probe.py` on a clean rebuild reads
+      UNMARKED): `evidence/truncload_probe.py@a5bdd1314` on a clean rebuild reads
       **24 printed, 18 scored, 18 agree, 0 diverge, 6 NO-ORACLE** — the filed
       figure exactly. **Closed.**
 
@@ -19072,7 +19072,7 @@ the section headings they were written beneath.
 - [x] 🟢 **`CLOSE` EMPTIES A FIELDED VARIABLE HERE AND DOES NOT ON THE
       REFERENCE.** Found 2026-08-31 by D-NGRAM17,
       [`docs/archive/spec-basic-reqcomma.md`](spec-basic-reqcomma.md) §5, rows
-      `g.field` / `g.field2` in `evidence/reqcomma_probe.py`.
+      `g.field` / `g.field2` in `evidence/reqcomma_probe.py@a5bdd1314`.
       | | CF-3300 | zerobas |
       |---|---|---|
       | `FIELD#1,10 AS A$` -> `LEN(A$)` | 10 | 10 ✅ |
@@ -19361,7 +19361,7 @@ the section headings they were written beneath.
 
 - [x] ✅ **D-EVSPCLOSE (2026-09-09): THE FIRST N-GRAM CARVE TAKEN —
       `call ev_sp / cp ')' / jp nz,ev_f_empty` AT EIGHT SITES, +24 B MEASURED**
-      ([`evidence/ngram_carve.out`](../../evidence/ngram_carve.out) found it,
+      ([`evidence/ngram_carve.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ngram_carve.out) found it,
       [`ngram_carve2.out`](https://github.com/andete/zerobas/blob/1fa5123fecb8/scratchpad/ngram_carve2.out) is the re-run
       with the row consumed). Joost: *"take the 31 B carve"*.
       📏 **MEASURED FROM A CLEAN TREE, BOTH WALLS**: main page 1 **142 → 161 B**,
@@ -19587,11 +19587,11 @@ the section headings they were written beneath.
       unchanged, 800 still dies with the window wide open, only the threshold moved.
       🟢 **AND THE FIX IS BUILT AND VERIFIED (2026-09-12), ON A SCAFFOLD.** The
       `rp_lp` re-base makes 800 print `[801]`, equal to the VG-8020 on all four rows
-      ([before](../../evidence/spmerge_drain_before.out) vs
-      [after](../../evidence/spmerge_drain_after.out)), and the mechanism is witnessed
+      ([before](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/spmerge_drain_before.out) vs
+      [after](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/spmerge_drain_after.out)), and the mechanism is witnessed
       directly rather than inferred: a breakpoint logging every 25th pass through the
       loop reads `SP=D8F9 CSP=D8FB SAVSTK=D8F9 gap=2` at hit 25 and the IDENTICAL
-      triple at hit 4000 ([`evidence/spmerge_rplp_trace.out`](../../evidence/spmerge_rplp_trace.out)).
+      triple at hit 4000 ([`evidence/spmerge_rplp_trace.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/spmerge_rplp_trace.out)).
       ⚠️ **THE SCAFFOLD IS `SWAP_RESIDENT equ 0`** (SWAP evicted to the sub ROM, 154 B
       of page 1 freed) — a DIFFERENT MACHINE, reverted; the real build overruns by
       exactly 10 B and the assembler refuses, so nothing ran stale.
@@ -19602,8 +19602,8 @@ the section headings they were written beneath.
       It survived five ticks because its own gate cannot see it: same `rc=0`, same
       *"0 of 73 DEF FN rows still divergent"*, while the rows actually SCORED
       collapsed from **86 to 33** and `NOT MEASURED` went from **1 to 55**
-      ([clean](../../evidence/spmerge_deffn_clean.out) vs
-      [patched](../../evidence/spmerge_deffn_patched.out)). A blank reading is excluded
+      ([clean](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/spmerge_deffn_clean.out) vs
+      [patched](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/spmerge_deffn_patched.out)). A blank reading is excluded
       from scoring instead of counted against it, so **the scored DENOMINATOR is the
       signal and nothing watches it** [[an-unnamed-outcome-reads-as-no-outcome]].
       `deffn-acceptance` was also not in the nine suites this arc re-ran.
@@ -19630,7 +19630,7 @@ the section headings they were written beneath.
       remainder from the pair scout: `jp nz,stmt_error | inc hl` (11 sites, net 6 B)
       or `inc hl | ld e,(hl) | inc hl | ld d,(hl)` (10 sites, net 5 B).
       📦 **BASELINE MOVED AGAIN (2026-09-12):**
-      [`evidence/d-spmerge-step5.patch`](../../evidence/d-spmerge-step5.patch) is the
+      [`evidence/d-spmerge-step5.patch`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/d-spmerge-step5.patch) is the
       merge + the re-base + the carve + the `fnf_save` arm + the two harness fixes,
       and supersedes step4 and step3k.
       🟢 **THE CARVE IS DONE AND CAME OUT OF CODE THE RE-BASE MADE DEAD** (§10.4b):
@@ -19647,7 +19647,7 @@ the section headings they were written beneath.
       🔴 **NOT COMMITTED — ONE ROW BLOCKS IT.** `array-acceptance`'s
       `scalar.str.chain.oom` is a byte-precise squeeze that now leaves 123 B instead
       of ~26, so it no longer reaches its case; but walking N toward the new boundary
-      ([readings](../../evidence/spmerge_squeeze_bisect.out)) shows `FRE` NON-MONOTONIC
+      ([readings](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/spmerge_squeeze_bisect.out)) shows `FRE` NON-MONOTONIC
       and **N=1857 and N=1859 producing NO OUTPUT AT ALL** — the machine dies instead
       of raising ERR 7, which is exactly what this row exists to catch. Re-sizing it
       to a passing value would be fixing the test to match a defect.
@@ -19824,7 +19824,7 @@ the section headings they were written beneath.
       produced.
       ✅ **AND `SWAP`'S TYPE CHECK ITSELF IS FINE, WHICH IS MEASURED, NOT ASSUMED**
       ([`evidence/kwt3_swapchk.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/kwt3_swapchk.py),
-      [readings](../../evidence/kwt3_swapchk.out)):
+      [readings](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/kwt3_swapchk.out)):
       | | VG-8020 | zerobas |
       |---|---|---|
       | num,str — both variables UNDEFINED | `Type mismatch` | 🔴 `Illegal function call` |
@@ -19845,7 +19845,7 @@ the section headings they were written beneath.
       `ld hl,SW_TYPE1` + `ld a,(SW_TYPE)` + `cp (hl)` + `jp nz,type_mismatch_error`
       ahead of that raise is the whole change.
       🟢 **FIXED THE SCOUT, AND ROUTE D IS NOW MEASURED EMPTY RATHER THAN WRONG
-      (D-JRFIX, 2026-09-13).** `evidence/jr_mapper.py` had **two independent
+      (D-JRFIX, 2026-09-13).** `evidence/jr_mapper.py@a5bdd1314` had **two independent
       bugs**, and each of its two surviving proposals was killed by a different one
       — which is why the pair looked plausible right up to the assembler:
       | bug | what it did | the proposal it invented |
@@ -19872,7 +19872,7 @@ the section headings they were written beneath.
       stale reading, it is a wrong one: its range test disagrees with pasmo's.
       ⚠️ **THAT MAKES ROUTE D UNUSABLE UNTIL THE SCOUT IS FIXED**, and it is the
       route the tree reaches for first whenever page 1 is tight. Fixing
-      `evidence/jr_mapper.py` to agree with the assembler — or to VERIFY each
+      `evidence/jr_mapper.py@a5bdd1314` to agree with the assembler — or to VERIFY each
       proposal by assembling it — is now the cheapest way to unblock this fix and
       the next one like it [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
       🎯 **NOTHING IS GUESSED HERE**: the fix compiles, the wall refuses it by
@@ -20594,7 +20594,7 @@ the section headings they were written beneath.
       🔴 **AND THE D-DOMAIN FIX IS NOT COMPLETE — IT GOT THE ERROR CODE RIGHT AND
       THE STATE WRONG (D-PARTIAL, 2026-09-08,
       [`partial_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/partial_probe.py),
-      [first run](../../evidence/partial_run.out), [widened](../../evidence/partial_wide.out)).** `clr_eval` validates each component
+      [first run](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/partial_run.out), [widened](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/partial_wide.out)).** `clr_eval` validates each component
       as it is evaluated, so `COLOR 7,99` STORES the foreground and then rejects the
       background. Both references reject the statement **ATOMICALLY**.
       🔴 **RE-MEASURED WIDER 2026-09-08 AND IT IS FOUR DIVERGENCES, NOT ONE.** The
@@ -20665,7 +20665,7 @@ the section headings they were written beneath.
       - `BDRCLR` is NOT shadowed and needs no saving: the border is stored **LAST**,
         and nothing between that store and `clr_apply` can fail.
       🟢 **SHIPPED 2026-09-08 — ALL FOUR ROWS CLOSED, 0 DIFF**
-      ([after](../../evidence/partial_after3.out)). 9 B main page 1 + 16 B low + 2 B
+      ([after](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/partial_after3.out)). 9 B main page 1 + 16 B low + 2 B
       RAM; page 1 88 → **79 B**, low 27 → **11 B**.
       💰 **FUNDED BY REBALANCING THE SPLIT, NOT BY A NEW CARVE (D-REBALANCE).**
       `upcase` and `arl_getbyte` — 9 B and 4 B, as sited 2026-09-08 — had been
@@ -20858,7 +20858,7 @@ the section headings they were written beneath.
       it; recorded so it is not "fixed" later.
       🔴 **AND THE BARE-FORM CLASS IS *NOT* CLEAN: 7 NEW DIVERGENCES FROM ONE
       SWEEP (2026-09-07, D-BAREFORM,
-      `evidence/bareform_probe.py`,
+      `evidence/bareform_probe.py@a5bdd1314`,
       [`.out`](https://github.com/andete/zerobas/blob/d893b02db755/scratchpad/bareform_confirm.out)).** Same method again — `MERGE`
       bare was `ERR 2` against the reference's `ERR 24`, and `ex_locate` already
       carried the identical measured face ("a bare `LOCATE` is Missing operand,
@@ -21531,7 +21531,7 @@ the section headings they were written beneath.
       on every row**. No separate fix, no bytes: the cap WAS the 234 B island.
       🔴 **NESTED `FN` GIVES OUT AT DEPTH 10; BOTH REFERENCES ANSWER 30.**
       Opened 2026-09-10 by D-FNNEST, measured on the machine
-      (`evidence/fnnest4_probe.py`,
+      (`evidence/fnnest4_probe.py@a5bdd1314`,
       [`.out`](https://github.com/andete/zerobas/blob/056fff417740/scratchpad/fnnest4_probe.out)). The identical typed program
 
           10 A$="X" : 20 DEF FNB$(X$)=X$ : 30 PRINT LEN(FNB$(FNB$(...A$...)))
@@ -21561,13 +21561,13 @@ the section headings they were written beneath.
       unmeasured is the references' ceiling ABOVE 30: the 255-character BASIC
       line stopped the ramp, not a reference error.
       🔴 **TWO OF MY OWN READINGS WERE WITHDRAWN GETTING HERE, BOTH FROM ONE
-      PROBE DEFECT.** `evidence/fnnest2_probe.py` scored a case by searching
+      PROBE DEFECT.** `evidence/fnnest2_probe.py@a5bdd1314` scored a case by searching
       the WHOLE flat screen dump for `Out of memory` before looking anywhere
       else; in BATCH mode the screen is not cleared between cases, so it read the
       PREVIOUS case's error as this case's answer. That made a flat 12-call
       expression look like a failure, which made me read the cap as call COUNT,
       which made me suspect an ERR 7 surviving `NEW`. The A/B
-      (`evidence/fnleak_probe.py`) put that on
+      (`evidence/fnleak_probe.py@a5bdd1314`) put that on
       the machine and **refuted it** — alone, after a failed program and after a
       successful one all answer 12. The readout is anchored after the last `RUN`
       now and carries its own control row (`n10r`, a passing depth re-run with
@@ -21575,7 +21575,7 @@ the section headings they were written beneath.
       [[readout-blind-to-its-own-subject]].
       ⚠️ **THIS SLICE DID NOT REACH WHAT IT WENT LOOKING FOR.** It started as an
       attempt to reach `sst_overflow`, one of the four D-DUPOBS2 sites no
-      behavioural gate touches (`evidence/sstovf_probe.py`).
+      behavioural gate touches (`evidence/sstovf_probe.py@a5bdd1314`).
       `sst_overflow` is STILL unreached: the temp-descriptor stack is
       `TEMPD` = 32 deep and every construct that snapshots costs 8–13 characters
       per temp against a 255-character line, so `DEF FN` was picked as the
@@ -22154,7 +22154,7 @@ the section headings they were written beneath.
       | button 2 (the pen SWITCH) | `0 -1 0 0` | `0 0 0 0` ✗ |
       | button 1 (TOUCH) + motion | `-1 0 8 8` → `44 32` → `12 10` | `-1 0 0 0` — sense ✓, coordinates ✗ |
       | released | `0 0 12 10` (latched) | `0 0 0 0` |
-      (`evidence/rigfw_window_touchpad_run.out` / `..._zb_run.out`.) The
+      (`evidence/rigfw_window_touchpad_run.out@a5bdd1314` / `..._zb_run.out`.) The
       first zerobas window read ALL zeros, sense included — Joost had tabbed
       away from an openMSX window around then, and the repeat read the sense
       correctly, so the first run is treated as focus-starved, not as data.
@@ -22176,7 +22176,7 @@ the section headings they were written beneath.
       the VG-8020, windowed, while the rig holds the switch, then touches at three
       places ([`padtrace_run.out`](https://github.com/andete/zerobas/blob/601a44c9fdc4/scratchpad/padtrace_run.out);
       decoded by [`padtrace_decode.py`](https://github.com/andete/zerobas/blob/601a44c9fdc4/scratchpad/padtrace_decode.py) →
-      `evidence/padtrace_decode.out`). Port 1:
+      `evidence/padtrace_decode.out@a5bdd1314`). Port 1:
       R15 b0 = SCK, b1 = DI (the channel select), b4 = /CS; R14 b0 = contact, b1 =
       end of conversion, b2 = SO, **b3 = the switch** (`BB` → `B3` while held).
       A frame reads the conversion the PREVIOUS frame's DI chose (0 = X, 1 = Y):
@@ -22631,7 +22631,7 @@ the section headings they were written beneath.
       caught that a direct command that STORES LINES ITSELF calls dispatch_line
       per line, and those nested stores silenced the command's own prompt. The
       bit protocol separates the top level from nested stores for free.
-      💰 **FUNDED BY A CARVE:** 9 `jp`→`jr` sites (`evidence/jr_mapper.py
+      💰 **FUNDED BY A CARVE:** 9 `jp`→`jr` sites (`evidence/jr_mapper.py@a5bdd1314
       --write`) and `skipsp_test` PROMOTED into the low region's last 5 B. After
       it main read **page 1 1 B, low 0 B** from a clean build 2026-09-24 — main
       is FULL; the next ROM-growing item needs a carve first.
@@ -22794,13 +22794,13 @@ the section headings they were written beneath.
       must stay in `ex_play`). **So on 2026-09-24 `X` was ~27 B of MAIN carve
       from shipping**, and nothing else. Re-read both walls before acting.
       🤖 **AUTONOMOUS NEXT STEP: the carve** — [[carve-routes-measured-shut]]'s
-      instruction-pair route (`evidence/jr_mapper.py`, adjacent-pair ngrams,
+      instruction-pair route (`evidence/jr_mapper.py@a5bdd1314`, adjacent-pair ngrams,
       `inc_skip`/`skip_comma`-style helpers). Then re-apply D-PLAYXBUILD with the
       scan in the tenant. ⚠️ `X` must not ship half-built (§7.11).
       🔬 **THE CARVE, SCOUTED 2026-09-24 (measurement only, nothing spent):**
       | route | offers | source |
       |---|---|---|
-      | D `jp`→`jr` | **9 B** (9 page-1 sites) | `evidence/jr_mapper.py` |
+      | D `jp`→`jr` | **9 B** (9 page-1 sites) | `evidence/jr_mapper.py@a5bdd1314` |
       | instruction pairs | **2 B** (best pair nets 2; the earlier helper carve harvested the rest) | [`pair_scout.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/pair_scout.py) → `pair_scout.out` |
       | C → sub PAGE 1 (706 B free) | only HOT leaves: the ISR/PLAY servicers, the evaluator core, `tok_skip`, the tape byte readers — every cold VERB's closure reaches `eval` in main page 1 | [`evict_scout.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/evict_scout.py) → `evict_scout.out` |
       So D + pairs ≈ 11 B of the ~27. Evicting a hot leaf would fund it but puts
@@ -23168,7 +23168,7 @@ the section headings they were written beneath.
       joins its `(` case (try the string path, allow a decline), not its `"` one,
       for exactly the reason `(` is there: a leading `+` classifies NOTHING.
       💰 **AND "ROUTE D IS FULLY BANKED" WAS A ROTTED WALL READING.**
-      `evidence/jr_mapper.py` reads **19 convertible `jp`→`jr` sites, 14 of them
+      `evidence/jr_mapper.py@a5bdd1314` reads **19 convertible `jp`→`jr` sites, 14 of them
       in main page 1** (2026-09-05). One byte from `str_eval_ix`'s own tail jump
       paid for the first arm; seven more (the four `dpl_eof` sites in
       `basic/cload.asm` and three in
@@ -23889,7 +23889,7 @@ the section headings they were written beneath.
       | a clean `ld a,5 / jp raise_error` | 5 | LOW region — `dw` takes any address |
       | `ATTR$`: `cp $E9 / jp z,…` in `ev_f` | 5 | main page 1 (`ev_f` is at `$4D05`) |
       ~~**Available in main page 1: 2 B free + 5 B from Route D** (`jp`→`jr`;
-      `evidence/jr_mapper.py` re-measured 2026-09-07 →
+      `evidence/jr_mapper.py@a5bdd1314` re-measured 2026-09-07 →
       [`jrmap_0907.out`](https://github.com/andete/zerobas/blob/5d7d9b3d470e/scratchpad/jrmap_0907.out): **15 convertible
       sites, 5 in page 1 and 10 in the low region**) = **7 B as measured 2026-09-07**.~~
       🔴 **THAT 7 B WAS A DIRTY-TREE READING AND IT IS WRONG. THE CARVE IS BANKED
@@ -23973,7 +23973,7 @@ the section headings they were written beneath.
       INVISIBLE — A NESTED CHECKBOX INSIDE A PHASE-2 BLOCK.** Promoted 2026-09-10
       (D-NESTED) from the `LOC(#n)` sub-item under "Direct sector access"
       (its text stays there, with a pointer here). D-LOCSEM measured the CF-3300
-      (`evidence/loc_probe.py`): on a RANDOM file
+      (`evidence/loc_probe.py@a5bdd1314`): on a RANDOM file
       `LOC` reads the record number exactly (`GET #1,3` / `GET #1,7` → `0,3,7`;
       `PUT #1,4` → `0,4,0`), on a SEQUENTIAL file it is constant at the file
       size (`26,26,26`). zerobas has no `LOC`: `LOC(1)` parses as an array
@@ -24211,7 +24211,7 @@ the section headings they were written beneath.
       sites**, one of which is `basic/pdfcb-body.inc` — a shared `*-body.inc`
       that has TWO answers (in range in main, out of range in the sub tenant),
       so it is not 3 spendable bytes. ⚠️ Re-run `make basic-reloc` and
-      `evidence/jr_mapper.py`; both of those figures rot.
+      `evidence/jr_mapper.py@a5bdd1314`; both of those figures rot.
       🟢 **AND THEY DID, IN ONE DAY. THE SLOT-3 HALF SHIPPED 2026-09-06
       (D-SCRBAUD), 11 B — THIS ITEM IS CLOSED**
       (`docs/archive/spec-basic-screenerr.md` §10.1).
@@ -25238,7 +25238,7 @@ the section headings they were written beneath.
       [[a-filed-face-rots-without-the-row-ceasing-to-diverge]]. Both are scored
       now, which is the stricter state: a deferred row cannot fail.
       ⚠️ **THE EMULATOR STRADDLE ROWS STILL CANNOT BE READ, AND NOT BECAUSE OF
-      THIS.** `s.100.r5` / `r6` / `r7` in `evidence/reclen_probe.py` come back
+      THIS.** `s.100.r5` / `r6` / `r7` in `evidence/reclen_probe.py@a5bdd1314` come back
       `<NO OUTPUT>` on zb: their programs issue three `PUT`s and **D-PUT3** (the
       third `PUT` of a session hangs, untrappably) swallows them. 🎯 The proof it
       is not today's change is `ctl.128.r6` — the POWER-OF-TWO control — which is
@@ -26767,7 +26767,7 @@ the phase narrative above still have somewhere to land.
 - [x] 🟢 **`KEY ON` RESERVES THE FUNCTION-KEY LINE — CLOSED 2026-09-17.**
       *(the original finding:)* **`KEY ON` DOES NOT RESERVE THE FUNCTION-KEY
       LINE — THE TEXT WINDOW IS ONE ROW TOO TALL.** Measured 2026-09-17 (D-AKCM,
-      `evidence/akcm_probe.py`), two machines:
+      `evidence/akcm_probe.py@a5bdd1314`), two machines:
       | | `KEY OFF` | `KEY ON` |
       |---|---|---|
       | `LOCATE 0,23 : PRINT CSRLIN` — VG-8020 | 23 | **22** |
@@ -27307,7 +27307,7 @@ the phase narrative above still have somewhere to land.
       included — DIM keeps 256 below the FRONTIER and the statement's own stack
       already sits under that. What runs below a factor that PASSED is a leaf:
       [`leafdepth_probe.py`](https://github.com/andete/zerobas/blob/601a44c9fdc4/scratchpad/leafdepth_probe.py) →
-      `evidence/leafdepth_run.out` (a breakpoint
+      `evidence/leafdepth_run.out@a5bdd1314` (a breakpoint
       on our own `stk_guard` for the lowest passing SP, a painted band for the
       true low point) reads **at most 30 B** over 18 leaves (`ATN`, `EXP`, `^`,
       `VAL`, `STR$`, `HEX$`, `INSTR` the deepest). 128 holds that, an interrupt
@@ -27332,7 +27332,7 @@ the phase narrative above still have somewhere to land.
       FRAME push (`ctl_alloc`, DEF FN's frame) — 16 levels × ~27 B + the statement
       + the guard's 128, whole pages so `cp high` is still the test; DIM, the line
       store and the GC keep 256. Byte-neutral. After
-      (`evidence/poolexh_run.out`): **ALL 16** with
+      (`evidence/poolexh_run.out@a5bdd1314`): **ALL 16** with
       2794 frames. Price: ~64 frames of GOSUB depth (8 B each). Gated:
       `ctllim-acceptance` row `l.nest` (pool exhausted, then 16 nested
       parentheses) passes on all three; **KNIFE K-SF2** (the margin back to 256)
@@ -27393,7 +27393,7 @@ the phase narrative above still have somewhere to land.
       🎚️ TIER 1 — happy path: a program that writes a file and ends without
       CLOSE is common, and RUN is where the reference closes (and so flushes) it.
       📏 [`runclose_probe.py`](https://github.com/andete/zerobas/blob/4dbb6dfb6fed/scratchpad/runclose_probe.py) →
-      `evidence/runclose_run.out`, one boot per
+      `evidence/runclose_run.out@a5bdd1314`, one boot per
       case, CF-3300 against the DISK build: after a program opens #1 and ends,
       a second program's `PRINT #1` is **59 File not OPEN** on the reference —
       RUN closed it — and zerobas wrote to it. **END and NEW do NOT close on the
@@ -27443,7 +27443,7 @@ the phase narrative above still have somewhere to land.
       a variable's lookup clobbers it. Every SOUND row in the gates was a literal.
       D-STACKFLOOR's first cut clobbered BC for literals too, `tests/test_sound.py`
       latched register 128 on every row, and that is what pointed here.
-      `evidence/sndvar_probe.py` (the PSG registers
+      `evidence/sndvar_probe.py@a5bdd1314` (the PSG registers
       read as I/O state at a `POKE` marker): BEFORE, zerobas R8 = 0 for
       `V=12:SOUND 8,V`, `R=8:V=13:SOUND R,V` and `V=7:SOUND 8,V*2` (VG-8020 12, 13,
       14) and R7 unchanged at 184 for `V=63:SOUND 7,V` (VG-8020 191); AFTER
@@ -27644,8 +27644,8 @@ the phase narrative above still have somewhere to land.
       answer there is.
       🤖 **AUTONOMOUS** — the reference settles every row; the frame shape is
       measured (`docs/archive/reference-stack-frames.md` §2).
-      📏 **MEASURED 2026-09-27** (`evidence/forfloat_probe.py`
-      → `evidence/forfloat_run.out`, VG-8020 against
+      📏 **MEASURED 2026-09-27** (`evidence/forfloat_probe.py@a5bdd1314`
+      → `evidence/forfloat_run.out@a5bdd1314`, VG-8020 against
       the diskless build): **AGREE 4/15**. zerobas's FOR frame keeps limit and step
       as int16 (`ex_for`, `basic/program.asm`; the deferral is
       "D-D" in `docs/archive/spec-basic-forvar.md` §5.3, never an
@@ -27683,7 +27683,7 @@ the phase narrative above still have somewhere to land.
       "never worse" frame ruling), FOR's once-per-loop body moved to a sub page 1
       tenant to fund NEXT in main, and `FOR_CUR` grown to 25 B in RAM the machine
       confirms free.
-      ✅ **FIXED 2026-09-27 — AGREE 15/15** (`evidence/forfloat_after_run.out`;
+      ✅ **FIXED 2026-09-27 — AGREE 15/15** (`evidence/forfloat_after_run.out@a5bdd1314`;
       was 4/15). As designed, with two corrections the code forced:
       • **Main-ROM funded by D-CARVECAS, not by moving FOR to a tenant.** `eval`
         and the float operators' callers live in main page 1, which a tenant
@@ -27887,7 +27887,7 @@ the phase narrative above still have somewhere to land.
       down to ~145 and raises `Out of memory in 10` on zerobas already at K=260:
       the pool keeps `CTL_STACK_MARGIN` (256) clear below SP for ANY statement.
       📏 **EDGE BISECTED 2026-09-27** ([`dimedge_probe.py`](https://github.com/andete/zerobas/blob/062d35f0884a/scratchpad/dimedge_probe.py)
-      → `evidence/dimedge_run.out`, `DIM A(X)` with
+      → `evidence/dimedge_run.out@a5bdd1314`, `DIM A(X)` with
       `X = INT((FRE(0)-K)/8)` under a handler): the VG-8020 fits down to K=130 (137 B
       of `FRE(0)` left; ERR 7 at K=100); zerobas fits at K=280 (258 B left) and
       refuses from K=260 down. So the reference reserves ~130 B below what `FRE(0)`
@@ -28151,7 +28151,7 @@ the phase narrative above still have somewhere to land.
       ✅ **THE TOP-LEVEL EDGE MATCHES TO THE BYTE (2026-10-19, D-FREPLUS14):** with FRE(0)
       on the reference's live-stack depth, `X=0:X=INT((FRE(0)-K)/8):DIM A(X)` fits from
       K=109 on both machines, and the 2-byte form at both FRE(0) parities
-      (evidence/dimedge_scan_131e.out / _131o.out) -- STK_EDGE_RESERVE 131;
+      (evidence/dimedge_scan_131e.out@a5bdd1314 / _131o.out) -- STK_EDGE_RESERVE 131;
       dimedge-acceptance 10/10, its pins gone. The "~130 vs ~256" this item opened with
       was largely FRE(0)'s. ➡️ What remains is only the DEEP-EXPRESSION economy above
       (zerobas refuses a few nesting levels earlier near the edge): the per-site guard
@@ -28168,7 +28168,7 @@ the phase narrative above still have somewhere to land.
       `t7circlearc5` reads `Illegal function call in 10` on the VG-8020 and
       nothing on zerobas, which draws; alone, `…,5,1,7`, `…,5,1,6.3` and the END
       angle `…,5,1,1,7` are all 5 on the reference (6.3 > 2π) and all accepted
-      here (`evidence/t6enum_b7_rerun.out` has
+      here (`evidence/t6enum_b7_rerun.out@a5bdd1314` has
       the negative-radius half; these three are the same session's run).
       Blocks CIRCLE's T6 (the `arc` form's code 5 has no agreeing case).
       📏 **THE BOUNDARY IS NOT 2π, AND IT TOOK FIVE ROUNDS TO SAY SO**
@@ -29064,7 +29064,7 @@ the phase narrative above still have somewhere to land.
       another file open. `disk/driver.asm` does test the FDC's write-protect bit
       (bit 6 → DSKIO code 0 → 68 in `dc_fail`), so the first question is whether that
       arm is ever reached: a watchpoint on `DISKOP_ERR` saw only zeros
-      (`evidence/wpsave_trace.py`).
+      (`evidence/wpsave_trace.py@a5bdd1314`).
       ⚠️ The round-1 readings ([`errkeep2_run.out`](https://github.com/andete/zerobas/blob/5da5c0ae03cd/scratchpad/errkeep2_run.out)) are
       CONTAMINATED — every row had a `:` after its verb, i.e. D-SAVECOLON.
       ➡️ AND D-ERRKEEP2 (below the D-DISKERRS item) CANNOT BE MEASURED THIS WAY UNTIL
@@ -31423,7 +31423,7 @@ the phase narrative above still have somewhere to land.
 
 - [x] ❌ **WITHDRAWN 2026-09-24 — THERE IS NO HANG. EVERY "NEVER FINISHES" WAS MY
       PROBES PASSING `cap_gap`, WHICH DOES NOT DELAY THE CAPTURE AFTER `RUN`.**
-      Timed with program-written marks (`evidence/paintclock_probe.py`,
+      Timed with program-written marks (`evidence/paintclock_probe.py@a5bdd1314`,
       emulated time), all four floods take **1.32 s on the VG-8020 and 2.29 s
       here — 1.73×, identical across shapes**: empty screen, one block, a
       full-width line, the box. That is the filed *"`PAINT` 2×"*, not a new
@@ -31440,7 +31440,7 @@ the phase narrative above still have somewhere to land.
       🎚️ TIER 1 — happy path (as filed).
       ~~🤖 **AUTONOMOUS** — a defect with a reproducer; the fix is in
       `sub/graphics.asm` (G5, the span fill).~~
-      🔬 **FIRST SEEN** by `evidence/paintforms_probe.py`'s
+      🔬 **FIRST SEEN** by `evidence/paintforms_probe.py@a5bdd1314`'s
       `s3-leak` case (a border of 7 that the box cannot stop), while proving
       PAINT's other two forms.
       🔬 **MEASURED** ([`evidence/painthang_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/painthang_probe.py),
@@ -31808,7 +31808,7 @@ the phase narrative above still have somewhere to land.
       `jp`→`jr` reserve read **ONE page-1 site** that day — `pdfcb-body.inc`,
       the unspendable shared three-way include. D-SCRBAUD spent the last of it.
       ⚠️ Both figures rot; re-run `make basic-reloc` and
-      `evidence/jr_mapper.py` rather than quoting
+      `evidence/jr_mapper.py@a5bdd1314` rather than quoting
       this paragraph — which is what re-running them today did to the 09-05
       price directly above.
       So this needs a CARVE before it needs a fix, and the carve is the slice.
@@ -33690,7 +33690,7 @@ the section headings they were written beneath.
       ➡️ If yes: characterise $0D12 black-box on the VG-8020 with our own calls
       (registers, the keyboard cells $FBE5-$FBFF and KEYBUF, PUTPNT / GETPNT),
       then a repack patch with the entry at $0D12.
-      ✅ **$0D12 DONE (2026-10-17).** 📏 Black-box (evidence/biosint_probe.py, our
+      ✅ **$0D12 DONE (2026-10-17).** 📏 Black-box (evidence/biosint_probe.py@a5bdd1314, our
       stub under DI, the work area $F380-$FFFF diffed around the call): it is a
       keyboard scan -- with 'A' held and OLDKEY row 2 set to "up" it queues `a`
       at PUTPNT, advances PUTPNT and writes OLDKEY row 2 $BF, and changes no other
@@ -34087,7 +34087,7 @@ the section headings they were written beneath.
       ✅ **INSTRUMENTED 2026-08-24 (`44fe13c`),
       `docs/archive/spec-probe-budget.md`** —
       `_run_batch(settle_n=, settle_out=)`, inert when off (generated Tcl
-      byte-identical to before), driver `evidence/budget_probe.py`.
+      byte-identical to before), driver `evidence/budget_probe.py@a5bdd1314`.
       **MEASURED** (`used` = to the last change in the capture region; the window
       a budget buys is exactly `step`, since `cap_gap` falls AFTER the capture):
 
@@ -34605,7 +34605,7 @@ the phase narrative above still have somewhere to land.
       REFERENCE (D-CIRCNEGR, found 2026-09-27 by T6 batch 7b; FIXED 2026-10-27).**
       🎚️ TIER 6 — `CIRCLE` with a negative radius
       🤖 **AUTONOMOUS** — the reference settles it (Joost ruled 2026-10-27: match the VG-8020).
-      `evidence/t6enum_b7_rerun.out`: the
+      `evidence/t6enum_b7_rerun.out@a5bdd1314`: the
       VG-8020 accepts it and draws for MINUTES (a radius read as unsigned, a
       huge clipped circle) before `[OK]`; zerobas refuses at once with 5. Not a
       T6 blocker — the reference raises nothing there — and matching it means
@@ -34766,7 +34766,7 @@ the phase narrative above still have somewhere to land.
       🎚️ TIER 6 — `GET #` / `PUT #` with a record number above 32767
       🤖 **AUTONOMOUS** — the reference settles it.
       📏 `getput_run.out` `big`: CF-3300 `LOF` 32768,
-      `LOC` 32768; zerobas `ERR 6 IN 50`. `evidence/putdomain_put2.out` (09-10)
+      `LOC` 32768; zerobas `ERR 6 IN 50`. `evidence/putdomain_put2.out@a5bdd1314` (09-10)
       had 32768 and 65535 agreeing at `LEN=1`; D-RECLENERR (2026-10-07,
       69f13961) moved the record parse to `eval_int16_checked`
       (`basic/field.asm`), and the putdomain probe is not a
@@ -35326,7 +35326,7 @@ the section headings they were written beneath.
       found 2026-11-07 by re-running the disk collection after the day's disk-ROM work)**
       🎚️ TIER 1 — happy path: booting a disk (D-DISKRUN's denominator).
       🤖 **AUTONOMOUS** — since 2026-11-07; Joost on the BIOS exit registers: *"if it does no
-      harm, why not?"* (evidence/LOOP-RESTART.md, RULINGS 2026-11-07).
+      harm, why not?"* (evidence/LOOP-RESTART.md@a5bdd1314, RULINGS 2026-11-07).
       🔴 **REOPENED THE SAME DAY: THE "BOOTS AGAIN" BELOW WAS THE CLASSIFIER, NOT THE MACHINE.**
       diskcorpus_run.py called a PC at $FD9A (the H.TIMI hook, one interrupt sampled) "the
       disk's program has the machine"; the stored rows say the CF-3300 ends in SCREEN 2 with
@@ -35468,7 +35468,7 @@ the section headings they were written beneath.
       HOLDS COST NOTHING IN `FRE(0)` (measured and fixed 2026-11-07)**
       🎚️ TIER 4 — RAM usage (VG-8020): what memory a function call takes.
       🤖 **AUTONOMOUS** — Joost on D-FNALIAS: *"measure what reference does? we try to match
-      RAM?"* (evidence/LOOP-RESTART.md, RULINGS 2026-11-07).
+      RAM?"* (evidence/LOOP-RESTART.md@a5bdd1314, RULINGS 2026-11-07).
       📏 [`fnram_probe.py`](https://github.com/andete/zerobas/blob/82f8c0d0ddd5/scratchpad/fnram_probe.py) (BASIC only: FRE(0) before a call against FRE(0) as
       the body, and as the call's LAST actual; `fnram_run.out`,
       `fnram_peak.out`): on the VG-8020 AND the CF-3300 (identical) a call
@@ -35656,7 +35656,7 @@ the section headings they were written beneath.
       rows in `playfn_fixture_probe` had already read ~3.5×**, above the old
       band, and nothing connected them. Measured 2026-09-02 (D-INTERPSPEED,
       `docs/archive/spec-basic-interpspeed.md`,
-      `evidence/interpspeed_probe.py`).
+      `evidence/interpspeed_probe.py@a5bdd1314`).
       **Measurement only, no code change.** `TIME` jiffies read from inside the
       machine, so the harness step is not in the loop:
 
@@ -35926,7 +35926,7 @@ the section headings they were written beneath.
       carve is impossible, only that the cheap routes are spent.
       | route | scanned with | low-region yield |
       |---|---|---|
-      | D (`jp` → `jr`) | `evidence/jr_mapper.py` | **0 sites** — its 2 convertible sites are both in page 1 |
+      | D (`jp` → `jr`) | `evidence/jr_mapper.py@a5bdd1314` | **0 sites** — its 2 convertible sites are both in page 1 |
       | dup-span / clone | `tools/clone_scout.py` | **0 candidate groups** |
       | instruction PAIR | [`lowcarve_pairscan.py`](https://github.com/andete/zerobas/blob/3fa975a38fba/scratchpad/lowcarve_pairscan.py), [readings](https://github.com/andete/zerobas/blob/3fa975a38fba/scratchpad/lowcarve_pairscan.out) | **nothing worth taking** |
       🔴 **WHY THE PAIR ROUTE PAYS NOTHING HERE, AND IT IS ARITHMETIC RATHER THAN
@@ -36323,11 +36323,11 @@ the section headings they were written beneath.
       ⚠️ **AND THE PROBE'S OWN PROSE IS NOW WRONG IN A NEW WAY**: it still says
       the failing rows are "BLIND FOR THAT REASON (they write three records)".
       They are blind because they CLOSE. Corrected in
-      `evidence/reclen_probe.py`.
+      `evidence/reclen_probe.py@a5bdd1314`.
       ~~🤖 AUTONOMOUS — the reference settles it; the subject is `CLOSE` after a
       write, measured at 3.51 s there against >24 s here.~~
       🔴 **THAT MARKER CITED A RETRACTED FIGURE (found 2026-09-27, loop).** The
-      ">24 s" is D-CLOSEFLUSH's, and `evidence/reclen_probe.py`'s own
+      ">24 s" is D-CLOSEFLUSH's, and `evidence/reclen_probe.py@a5bdd1314`'s own
       printout records it as withdrawn by D-PUTFLOOR (two instrument bugs). The
       live mechanism is D-PUTCACHE above: a full read-modify-write per `PUT`,
       where the reference keeps the sector buffered. 💰 **THE LEVER IS PRICED
@@ -36350,7 +36350,7 @@ the section headings they were written beneath.
       🔴 **THE THIRD `PUT` OF A SESSION HANGS ZEROBAS, UNTRAPPABLY — AND A
       RANDOM-ACCESS WRITE LOOP IS AN ORDINARY MSX BASIC PROGRAM.** Measured
       2026-08-30, `docs/archive/spec-basic-put3.md`,
-      probe `evidence/reclen_probe.py` (15 rows, CF-3300 vs repack).
+      probe `evidence/reclen_probe.py@a5bdd1314` (15 rows, CF-3300 vs repack).
       ```
       OPEN"TS.DAT"AS #1 LEN=128 : FIELD#1,128 AS A$
       LSET A$=STRING$(128,"B") : PUT#1,1   ok
@@ -37929,7 +37929,7 @@ the phase narrative above still have somewhere to land.
 - [x] 🔴 **D-BIOSCONTRACT — C-BIOS's SCALXY / GTASPC / READC (and likely DOWNC / MAPXYC) ANSWER
       DIFFERENTLY FROM THE VG-8020 (found 2026-11-08 by D-ENTRYTIERS step 5's first BIOS batch)**
       🎚️ TIER 1 — happy path of main BIOS calls (Joost 2026-11-08: the entry points outrank BASIC).
-      🤖 **AUTONOMOUS** — `evidence/biossweep_probe.py` (basic_probe_biosregs.py's stub: A / BC
+      🤖 **AUTONOMOUS** — `evidence/biossweep_probe.py@a5bdd1314` (basic_probe_biosregs.py's stub: A / BC
       / DE / HL in, the entry called DIRECTLY by a USR stub, HL / DE / BC / A printed; F not
       compared) over 34 safe entries (`biossweep_1108.out`): **20 SAME, 13 DIVERGE, POSIT no
       reading** (it moves the cursor; the probe's print is overwritten -- needs its own shape).
@@ -38469,7 +38469,7 @@ the phase narrative above still have somewhere to land.
       and R11) or filed on its own (CRTCNT UNDER KEY ON, D-PSGINIT's boot R0, D-F37DNODISK).
 
 - [x] 🔴 **D-BDOSSEQ — PUSHED REGRESSION: $F37D WRRND ON AN FMAKE'D, STILL-OPEN FILE NEVER RETURNS
-      (found 2026-11-10 by D-BDOSFCB stage C's check, evidence/bdosset_probe.py)**
+      (found 2026-11-10 by D-BDOSFCB stage C's check, evidence/bdosset_probe.py@a5bdd1314)**
       🎚️ TIER 1 — happy path of a BDOS entry from BASIC (the entry-point ruling).
       🤖 **AUTONOMOUS** — bdosset's sequence (FMAKE PROBE.TMP, one SEQWRITE, RENAME of a
       missing file, SETRND, RDRND, then WRRND): the CF-3300 answers WRRND A = 1 (and FSIZE 0,
@@ -38883,7 +38883,7 @@ the phase narrative above still have somewhere to land.
       falls into. bdos, diskbasic, dosmode, fat-error, dout, programs, lof, recbig,
       wrblkalt, boot5e10, dosdate, dskfmt (choice 1) and the unit tests green.
       🏗️ **RULED (Joost 2026-11-10): FORMAT's prompt WORDING may differ; its keys and results
-      may not** (evidence/LOOP-RESTART.md, the 11-10 table) -- e.g. reuse the ROM's own
+      may not** (evidence/LOOP-RESTART.md@a5bdd1314, the 11-10 table) -- e.g. reuse the ROM's own
       "...and strike a key when ready"; each difference is recorded as a ruled divergence.
       🧱 **THE $4025 ENTRY, WRITTEN AND PARKED (2026-11-10): [`fmtentry_wip.patch`](https://github.com/andete/zerobas/blob/c4efd309c2c2/scratchpad/fmtentry_wip.patch)** --
       `k_4025: jp fmt_dos`, rh_init moved to $543C's slack, CALL FORMAT's new hk_format
@@ -38947,8 +38947,8 @@ the phase narrative above still have somewhere to land.
       buffer's leftovers). Ours: $E5, and only the choice's own system area. Fixed under the
       11-10 ruling ("what DSKFMT writes" stays exact): fmt_sec's data field $40 (0 B) and the
       system-area write a constant 14 sectors (`ld b, FMT_SYS / 512`, -13 B: the computed
-      count went). [`fmtfill_after.out`](../../evidence/fmtfill_after.out): 5/5 rows, all four choices identical; the
-      boot row's knife (a `ret` loader) fails both machines ([`fmtdos_bootknife.out`](../../evidence/fmtdos_bootknife.out)).
+      count went). [`fmtfill_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fmtfill_after.out): 5/5 rows, all four choices identical; the
+      boot row's knife (a `ret` loader) fails both machines ([`fmtdos_bootknife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fmtdos_bootknife.out)).
       Excluded from the battery like dskfmt-acceptance (the DOS disk; ~6 min); gate_wt.py
       runs it with CHOICES=1,4 after every FULL battery. The dialogue's TIER 6 cases are
       filed as D-FMTERR.
@@ -39061,7 +39061,7 @@ the phase narrative above still have somewhere to land.
       BLOAD path and the boot loader go through it -- the design question above.
       🏗️ **RULED (Joost 2026-11-10): "I think D-BDOSFCB makes sense"** -- TIER 1, and done
       BEFORE D-DSKFMT's build, as the combined fix and carve.
-      📏 **STEP 1 MEASURED (2026-11-10):** [`bdosfcb_probe.py`](../../evidence/bdosfcb_probe.py) runs, from a BASIC program
+      📏 **STEP 1 MEASURED (2026-11-10):** [`bdosfcb_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bdosfcb_probe.py) runs, from a BASIC program
       through $F37D, FMAKE + 4 SEQWRITE + FCLOSE, then FOPEN, RDRND, FSIZE, RDBLK at RR 1,
       SETRND, WRRND / WRBLK / WRZER past the end, FCLOSE, FOPEN, reads back
       ([`bdosfcb_run1.out`](../../evidence/bdosfcb_run1.out), CF-3300 and ours). **The CF-3300's $F37D BDOS IS MSX-DOS'S, FILE
@@ -39136,7 +39136,7 @@ the phase narrative above still have somewhere to land.
       bb_rename and bb_name11 are gone: a 95 B hole at $557C (check_disk_walls, taken
       2026-11-10) -- with the $7F0A one, two holes over CHOICE's 85 B. tests/test_bdosbasic.py
       checks the route. 📏 BASIC's $F37D RENAME ->PROBE2 and DELETE PROBE2 A = 0, as the
-      CF-3300 (evidence/bdosset_probe.py, a completing run).
+      CF-3300 (evidence/bdosset_probe.py@a5bdd1314, a completing run).
       📏 **RESIDUAL (2) SETRND, MEASURED (2026-11-10, evidence/setrnd_probe.py@75c35e018 -> [`setrnd_run1.out`](https://github.com/andete/zerobas/blob/bab0743bf4fc/scratchpad/setrnd_run1.out)):**
       ten rows on an open 4-record file, one input moved at a time. **The CF-3300's $F37D
       SETRND ignores EX (+12), CR (+32), +13, +24 and the previous RR**: it writes r0 = 1,
@@ -39146,7 +39146,7 @@ the phase narrative above still have somewhere to land.
       CP/M's S2, which MSX-DOS uses for RS. ❓ So the reference does NOT compute the current
       record here -- it looks like a reference bug. Open question for Joost: match it, or
       follow the documented contract (and drop our stray RS byte)?
-      📏 **THROUGH MSX-DOS ($0005), MEASURED (Joost: "measure MSX-DOS first"; evidence/setrnd_dos.asm +
+      📏 **THROUGH MSX-DOS ($0005), MEASURED (Joost: "measure MSX-DOS first"; evidence/setrnd_dos.asm@a5bdd1314 +
       setrnd_dos_probe.py@75c35e018):** the CF-3300 does THE SAME -- RR $400001 for every EX / CR /
       +13 / +24 / previous RR ([`setrnd_dos_run1.out`](https://github.com/andete/zerobas/blob/bab0743bf4fc/scratchpad/setrnd_dos_run1.out)); over RS alone RR = 1 + (RS >> 1) x 65536
       (RS 1, 2, 3, 4, 64, 127, 128, 129 -> r2 0, 1, 1, 2, $20, $3F, $40, $40; r1 0, r0 1)
@@ -39432,9 +39432,9 @@ the phase narrative above still have somewhere to land.
       VG-8020's SETWRT / SETRD return with interrupts enabled (read IFF2 after each), and what zerobas's interrupt
       path writes to VRAM (the VG-8020's evidently does not move the VDP address). Same class: SETRD.
       ✅ **CLOSED 2026-11-18: NOT A BIOS DIFFERENCE; THE ROW WAS THE FLAW.** probes/bios/spec/xsetw.asm run 1
-      ([`XSETW_run1.out`](../../evidence/XSETW_run1.out)): IFF2 is 1 after SETWRT and SETRD on BOTH machines, entered
+      ([`XSETW_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XSETW_run1.out)): IFF2 is 1 after SETWRT and SETRD on BOTH machines, entered
       with interrupts off or on, so C-BIOS's `EI` matches the VG-8020. In the same run the VG-8020 lost the first byte
-      instead. Run 2 ([`XSETW_run2.out`](../../evidence/XSETW_run2.out)) put two `EX (SP),HL` between the OUTs, and both
+      instead. Run 2 ([`XSETW_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XSETW_run2.out)) put two `EX (SP),HL` between the OUTs, and both
       machines read c33c. Back to back (18 T), the emulated TMS9918 drops the first write when it falls in active display.
       The frame phase picked the machine, so the result flipped with layout. biosvram-acceptance's setwrt / setrd rows
       now space their port accesses the same way, and the row's "DI around call" comment, false since SETWRT
@@ -39465,7 +39465,7 @@ the phase narrative above still have somewhere to land.
       HL = $01FF). The KEY is DISKVE's high byte: MSX-DOS leaves $D609 there on both machines
       ([`XE3_stock.out`](../../evidence/XE3_stock.out), [`XE3_ours.out`](https://github.com/andete/zerobas/blob/0b10c29a588e/scratchpad/XE3_ours.out)), and our init now zeroes it under BASIC (it held $C9C9), so
       BASIC's own disk errors are unchanged. BDOSXE is GATED (bdos-acceptance): Ignore
-      [`DVE_run2.out`](https://github.com/andete/zerobas/blob/0b10c29a588e/scratchpad/DVE_run2.out), Retry [`DVE_retry.out`](../../evidence/DVE_retry.out), Abort's screen [`DVE_abort_ours.out`](../../evidence/DVE_abort_ours.out) -- byte-identical but
+      [`DVE_run2.out`](https://github.com/andete/zerobas/blob/0b10c29a588e/scratchpad/DVE_run2.out), Retry [`DVE_retry.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/DVE_retry.out), Abort's screen [`DVE_abort_ours.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/DVE_abort_ours.out) -- byte-identical but
       for the two RDABS-1440 bytes that are D-DSKIOCYL's (pinned in the gate's allowlist). 🔮 2 B left: HIT;
       🔮 "Abort lands at $F325's target": MISS (a warm boot). WRABS's success F is now $42 as RDABS's (one
       body). ⚠️ Residual: a DOS boot sector's step-5 code (HL = $F323) could leave a page-3 pointer there
@@ -39508,7 +39508,7 @@ the phase narrative above still have somewhere to land.
       🎚️ TIER 1 — a BDOS entry point's happy path (Joost 2026-11-08: entry points first): the plainest
       file copy -- read one file, SEQWRITE another -- writes the wrong bytes or an EMPTY file.
       🤖 **AUTONOMOUS** — the CF-3300 settles it.
-      📏 [`seqmix_probe.py`](../../evidence/seqmix_probe.py) (bdosfcb_probe's machinery from BASIC's $F37D, two FCBs): B.DAT made with a
+      📏 [`seqmix_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/seqmix_probe.py) (bdosfcb_probe's machinery from BASIC's $F37D, two FCBs): B.DAT made with a
       full sector of $AA and closed; FOPEN B; FMAKE A.DAT; SEQWRITE A rec0 $11 (buffered); a READ
       of B; SEQWRITE A rec1 $22; FCLOSE A and B; FOPEN A and RDRND RR0 / RR1.
       • the read is **RDBLK** ([`seqmix_run1.out`](../../evidence/seqmix_run1.out)): CF-3300 $11 / $22; **zerobas $AA / $22** -- A's buffered
@@ -39542,17 +39542,17 @@ the phase narrative above still have somewhere to land.
       📏 [`seqmix_fix_blk.out`](https://github.com/andete/zerobas/blob/4eb6be1bf26d/scratchpad/seqmix_fix_blk.out), [`seqmix_fix_seq.out`](https://github.com/andete/zerobas/blob/4eb6be1bf26d/scratchpad/seqmix_fix_seq.out): both shapes now match the CF-3300 on every row,
       FCB bytes included (🔮 HIT). New `make seqmix-acceptance` (probes/disk/disk_probe_seqmix.py,
       zerobas only, pinned to the CF-3300's readings, both shapes, 10 rows): PASS; KNIFED against
-      the unfixed sources -> 5 rows DIVERGE, exactly the bug's ([`SMX_knife.out`](../../evidence/SMX_knife.out)). Unit tests,
+      the unfixed sources -> 5 rows DIVERGE, exactly the bug's ([`SMX_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/SMX_knife.out)). Unit tests,
       wrblkalt / bdosunop / diskbasic / copy / catcopy / inpquote / diskascii / diskfull /
       wcache green, bdosseq / bdosfcb probes run. bdos-acceptance's DOSL-D3 (COPY by SEQREAD /
       SEQWRITE) went MISALIGNED: it now takes **153.2 s against the CF-3300's 93.0**
-      ([`SMX_d3_400b.out`](../../evidence/SMX_d3_400b.out), capture byte-identical) and its window was 150 s -- now 220, and the
+      ([`SMX_d3_400b.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/SMX_d3_400b.out), capture byte-identical) and its window was 150 s -- now 220, and the
       harness prints BOTH sides' times (the min alone hid ours).
       ➡️ LEFT, filed: the write-through's cost (below). 🏗️ RULED (Joost 2026-11-14): a BASIC
       output channel between $F37D SEQWRITEs is *"an unsupported corner case"* -- a
       recorded difference, not chased.
       ✅ **D-SEQMIX3 (2026-11-14): TWO FILES READ ALTERNATELY BY SEQREAD** (a merge / compare;
-      [`seqmix_inter1.out`](../../evidence/seqmix_inter1.out), `SEQMIX_READ=interleave`): SEQREAD A after FOPEN B read B's records ($AA,
+      [`seqmix_inter1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/seqmix_inter1.out), `SEQMIX_READ=interleave`): SEQREAD A after FOPEN B read B's records ($AA,
       $BB where the CF-3300 gives $11, $22) -- srd_pos trusted the one iterator whenever the
       RECORD matched (0 = 0). Now srd_same (disk/pageenv.asm, the 24 B in front of $41EF --
       exactly 24, one `or a` dropped with its reason) also requires the iterator's file to be
@@ -39569,7 +39569,7 @@ the phase narrative above still have somewhere to land.
       when the closed FCB's +26 is the writer's BDOS_WRFIRST, tested before close_read (whose
       cr_copy1 rewrites it); (2) seq_load (driver.asm, the $461D hole): every SEQWRITE reloads
       BDOS_WRFIRST / BDOS_WRBYTES from its own FCB (+26, +16..19), which another file's FCLOSE /
-      WRBLK rewrite. [`seqmix_close3.out`](../../evidence/seqmix_close3.out): every row as the CF-3300 (🔮 HIT). seqmix-acceptance
+      WRBLK rewrite. [`seqmix_close3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/seqmix_close3.out): every row as the CF-3300 (🔮 HIT). seqmix-acceptance
       gained the shape (15 rows, keyed by label): PASS; KNIFED against D-SEQMIX alone -> the 2
       early-close rows DIVERGE ([`SMX2_knife.out`](https://github.com/andete/zerobas/blob/2ae05d4d1b8c/scratchpad/SMX2_knife.out)). Unit tests, bdos (D3 151.7 s, in its window) /
       wrblkalt / bdosunop / diskbasic / copy / catcopy / inpquote / diskascii / diskfull /
@@ -39690,7 +39690,7 @@ the phase narrative above still have somewhere to land.
 
 - [x] **D-INITIOQUEUES — INITIO WRITES THE VOICE-QUEUE DESCRIPTORS AT $F959; THE VG-8020 WRITES THEM WHERE QUEUES ($F3F3) POINTS**
       🎚️ TIER 6 — every edge (a program that moves QUEUES and then calls INITIO / GICINI; filed 2026-11-18).
-      🤖 **AUTONOMOUS** — docs/bios/INITIO.md R-IO-QUEUES / R-IO-QUEUES6 ([`XINITIO6_run1.out`](../../evidence/XINITIO6_run1.out): INITIO
+      🤖 **AUTONOMOUS** — docs/bios/INITIO.md R-IO-QUEUES / R-IO-QUEUES6 ([`XINITIO6_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XINITIO6_run1.out): INITIO
       itself, no interrupt, QUEUES $9EB7 and $A123 each over a garbage table; [`XINITIO5_run4.out`](../../evidence/XINITIO5_run4.out)). With QUEUES :=
       $9EB7 the VG-8020's INITIO writes the three reset descriptors (0, 0, 0, $7F, $F975 / $F9F5 / $FA75) at $9EB7.. and
       leaves $F959..; QUEUES itself is kept. zerobas writes them at $F959 and leaves $9EB7. As the boot leaves QUEUES at
@@ -40301,7 +40301,7 @@ the phase narrative above still have somewhere to land.
       sub-frame race, and part 2's longer key scan tipped it. A first fix (parse C, B, A) broke row `behind`: right
       after a SHORT PLAY the VG-8020 reads 7, so it does not end the voices before PLAY returns. The fix: a full ring
       no longer ends the window. That voice stays in AUDIO_VMASK, the others still get theirs, and PLAY_MORE is
-      returned when a voice is still to do at the end. B / C now end at jiffy 104 (evidence/PLAYLONG_run1.out,
+      returned when a voice is still to do at the end. B / C now end at jiffy 104 (evidence/PLAYLONG_run1.out@a5bdd1314,
       probe evidence/playlong_probe.py@75c35e018). Bytes (+11): the setters' ten `jp ..,pt_illegal` became `jr` to one
       trampoline (pcs_ill). Sub page 1: 2 B free. strtms 14/14; playeq, playarr, playqueue, gicini, sound, play,
       play-trace and beep green.
@@ -40410,7 +40410,7 @@ the phase narrative above still have somewhere to land.
       🏗️ **RULED (Joost, 2026-11-20): "Move them".** Same ruling as CSAVEA / CSAVEM: off the reference's PAINT scratch.
       ✅ **MOVED 2026-11-20.** No published cell the reference leaves idle fits the role. The home is zerobas's OWN slot 0
       SLTWRK entries ($FD09.., the published per-ROM work area; the reference never writes $FCC9-$FFFE,
-      evidence/REFWRITES_union.out; C-BIOS and the disk ROM do not use SLTWRK). Moves: GRP_HDR $F953 -> $FD0B (the
+      evidence/REFWRITES_union.out@a5bdd1314; C-BIOS and the disk ROM do not use SLTWRK). Moves: GRP_HDR $F953 -> $FD0B (the
       retired SUBSLOT2), SUB_INT_DELTA $F952 -> $FD0D, STRPTR $F954 -> $FD0E-$FD0F. $FD09 / $FD0A (SUBSLOT /
       SUBSLOT_OK) and $FD0C (SUB_PING) were there already; $FD10 stays free. Equates only: no code changes size.
       🔁 **REOPENED (Joost, 2026-11-20): "why not figure what cells the reference uses for this and just use the same?"**
@@ -40584,8 +40584,8 @@ the phase narrative above still have somewhere to land.
       first byte after the leader wrong ($D0 -> $A0, one extra 0 bit) at 1200 AND 2400 baud; zerobas's own reader too at
       2400. The port's fix: the leader loop runs HEADER x 256/1024 - 1 cycles, the last one cas_cycle_last with E = 23
       (24 would equal CAS_HHALF24 and wrap djnz at 2400 baud), `dec de` on BOTH paths: 757-771 T. Reproduce on zerobas first.
-      ✅ **DONE 2026-11-21.** Reproduced on a CSAVE (evidence/castrace_lead.py, a watchpoint on the PPI's cassette-out
-      bit): 1067 T after the header block's leader, 1133 after the data block's (evidence/CASTRACE_LEAD_run1.out);
+      ✅ **DONE 2026-11-21.** Reproduced on a CSAVE (evidence/castrace_lead.py@a5bdd1314, a watchpoint on the PPI's cassette-out
+      bit): 1067 T after the header block's leader, 1133 after the data block's (evidence/CASTRACE_LEAD_run1.out@a5bdd1314);
       the VG-8020's leader ends on a clean 740 and puts its byte-boundary work in the start bit's first half instead
       (1487-1568 T, run 4). Fixed as the port did (tape/tape.asm CAS_LEADCOMP = 23, the `dec de` before the loop):
       795 / 861 T (run 3; the second block's leader still carries CSAVE's own work between the blocks, and 23 is the
@@ -40599,7 +40599,7 @@ the phase narrative above still have somewhere to land.
       in the previous boundary's low half). With this and D-TAPELEADEREND, 1200 / 2400-baud tapes written by the port read
       exactly on the VG-8020, NMS 8250 and C-BIOS (16 / 16). Edge traces: VG-8020 leader end 740 / 756, start bit 1448 / 1492.
       ✅ **DONE 2026-11-21.** Reproduced on a CSAVE: the start bit's second half 1594 / 1597 T, the data 0 bits' 1495 /
-      1498 (evidence/CASTRACE_LEAD_run1.out); the VG-8020's is 1492 (run 4). tape/tape.asm CAS_STARTCOMP = 12:
+      1498 (evidence/CASTRACE_LEAD_run1.out@a5bdd1314); the VG-8020's is 1492 (run 4). tape/tape.asm CAS_STARTCOMP = 12:
       1493-1498 T (run 3).
 - [x] **D-EDITKEYS — THE LINE EDITOR'S CTRL+U / E / N / F / B, MEASURED (23 CASES)**
       🎚️ TIER 3 — common (keys a user types at the prompt) (filed 2026-11-21).
@@ -40698,7 +40698,7 @@ the phase narrative above still have somewhere to land.
       moving rh_init to the hole in front of $75A5. stime_body took ANY time -- harmless while $F37D refused
       them all, wrong on MSX-DOS's $0005 -- and now refuses hour 24, minute 60, second 60 as both references
       (R-BS-TIME2); it moved beside rh_init (15 B). spec_live: R-BS-DATE, R-BS-TIME, R-BS-DATE2, R-BS-DATE3
-      hold on zerobas (evidence/AE_speclive_setdate.out); FILES' XB2 dates stamp 2025-06-15 / 2026-11-22 as
+      hold on zerobas (evidence/AE_speclive_setdate.out@a5bdd1314); FILES' XB2 dates stamp 2025-06-15 / 2026-11-22 as
       the references (evidence/XBFILE2_run1.out re-run).
       🎚️ TIER 3 — a valid call refused (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/SYSTEM.md R-BS-DATE / R-BS-TIME (evidence/XBSYS1_run1.out, run2.out): through
@@ -40711,7 +40711,7 @@ the phase narrative above still have somewhere to land.
       ✅ FIXED 2026-11-22: k47b2_body (disk/kernel.asm) counts the zero-padded record as any record and goes
       back to the count test -- A 0 when it was the last asked, A 1 when the next meets the clean end (it
       jumped straight to the EOF exit); 9 B freed. spec_live: R-BK-RDBLK, R-BK-ROUND2 and R-BK-FOPENRS now
-      hold on zerobas (evidence/AE_speclive_rdblkpart.out); tests/test_rdblk_randrecord.py case (b'').
+      hold on zerobas (evidence/AE_speclive_rdblkpart.out@a5bdd1314); tests/test_rdblk_randrecord.py case (b'').
       One body serves $F37D and MSX-DOS's $0005 (k_47B2's veneer).
       🎚️ TIER 3 — a loader that checks A stops one record early (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/BLOCKS.md R-BK-RDBLK (evidence/XBBLK1_run1.out, run2.out XK 8): RDBLK ($27) through
@@ -40807,9 +40807,9 @@ the phase narrative above still have somewhere to land.
       itself back for every round afterwards").
       ✅ ramfree-acceptance (450 s in f6ad987d's FULL battery, its longest unit; 564 s in bdc7b881's) runs its 11 rows
       on a pool (RAMFREE_JOBS, default 4): 125 s, every row identical to the battery's
-      (evidence/AE_ramfree_pool.out). ctllim-acceptance (186 s) runs zerobas's 5 rows on a pool (CTLLIM_JOBS),
+      (evidence/AE_ramfree_pool.out@a5bdd1314). ctllim-acceptance (186 s) runs zerobas's 5 rows on a pool (CTLLIM_JOBS),
       the references still one call per side for the reference cache's keys: 55 s, rows identical
-      (evidence/AE_ctllim_pool.out). Next in that battery: kwsweep 299, biosregs 261 (D-TESTAUDIT), programs 197,
+      (evidence/AE_ctllim_pool.out@a5bdd1314). Next in that battery: kwsweep 299, biosregs 261 (D-TESTAUDIT), programs 197,
       spec-live 193, graphics 182.
 - [x] **D-F37DCONIN — CONIN, $07, $08 AND BUFIN THROUGH $F37D ANSWER A $FF AND TAKE NO KEY: BDOS_TAB HAS NO ROWS FOR THEM**
       ✅ FIXED 2026-11-22: bdos_tab rows $01 -> conin_body, $07 / $08 -> innoe_body, $0A -> conin_line_body
@@ -40817,7 +40817,7 @@ the phase narrative above still have somewhere to land.
       $47BE / $4E4B (the $4775 / $477D pads left EMPTY: D-LOADFAT). Two answers fixed with them: BUFIN's A is
       $0D (it was the count; 1 B, paid by moving cinl_bs's 4 data bytes in front of $543C) and CONIN of TAB
       returns $09 (conout_body's TAB answers A 0, the DOS CONOUT's; conin_body echoes through bb_conout,
-      A := E). spec_live: R-BC-BUFIN and R-BC-CTRL hold (evidence/AE_speclive_conin.out); R-BC-RAW /
+      A := E). spec_live: R-BC-BUFIN and R-BC-CTRL hold (evidence/AE_speclive_conin.out@a5bdd1314); R-BC-RAW /
       R-BC-ECHO now differ only in the screen the missing hold leaves (XN 02: the references echo the held
       'X', zerobas the waiting 'A') -- moved under D-F37DCONHOLD.
       🎚️ TIER 3 — a valid call refused (filed 2026-11-22).
@@ -40860,7 +40860,7 @@ the phase narrative above still have somewhere to land.
       🤖 **AUTONOMOUS** — gate_wt 35c4032d (docs only, STATIC): 1022 s. From its unit logs' end times
       (zerobas-gate/evidence/gate_logs): selftest-check ~410 s, unit-test ~190 s (100 files, serial), spec-live
       ~145 s, kwsweep ~117 s, tiers-md-check ~66 s, the other ~20 static units + warmup ~90 s.
-      ✅ (1) selftest-check DONE 2026-11-22 (evidence/AE_selftest_times.out: 90 selftests, 283 s alone, two of them
+      ✅ (1) selftest-check DONE 2026-11-22 (evidence/AE_selftest_times.out@a5bdd1314: 90 selftests, 283 s alone, two of them
       256 s): check_disk_deps 191 -> 31 s (the parse and a probes/ index cached; `--list` byte-identical) and
       tier_table 65 -> 26 s (tools/entry_table.py: _dir_asms cached, _differential_scripts by word sets, one witness
       scan per entry; `entry_table.py`, `--bios`, `--bdos` and docs/tier-status.md byte-identical). tiers-md-check
@@ -40872,7 +40872,7 @@ the phase narrative above still have somewhere to land.
       (4) unit-test runs its 100 files serially: a worker pool.
       ✅ (4) DONE 2026-11-22: tests/run.py runs GROUPS on a worker pool (ZB_UNIT_JOBS, default the CPU count; 1 =
       serial) -- files sharing a tp() artifact name or taking another test's build are one group, run in order in
-      one worker (88 groups of 100). 379 serial s -> 91 s (evidence/AE_unit_times.out, AE_unit_par.out); a planted
+      one worker (88 groups of 100). 379 serial s -> 91 s (evidence/AE_unit_times.out@a5bdd1314, AE_unit_par.out); a planted
       failing file still reports FAIL and exit 1. ae56cc33's gate: 1022 -> 534 s before this; ee1ef5fd's 335 s.
       Left after that: spec-live ~42 s and kwsweep ~37 s in a docs-only plan, tiers-md-check ~27 s.
       ✅ (2) DONE 2026-11-22: tools/gate_wt.py's `git clean -fdx` now keeps build/sweeps-rom.txt and the three sweep
@@ -40882,10 +40882,10 @@ the phase narrative above still have somewhere to land.
       a scratchpad run file or tools/spec_* changed (tools/pick_gates.py spec_live_inputs, arms P-SPECLIVE). A ROM
       change is never STATIC, so the pages still run live on every ROM commit.
       ✅ (D-SUITEWIN, cont.) biosregs-acceptance rows pooled (BIOSREGS_JOBS; one call per side kept for the reference
-      cache): 261 -> 38 s, all 143 rows identical to 8525679e's FULL battery (evidence/AE_biosregs_pool.out).
+      cache): 261 -> 38 s, all 143 rows identical to 8525679e's FULL battery (evidence/AE_biosregs_pool.out@a5bdd1314).
       spec-live's zerobas re-runs pooled (SPEC_LIVE_JOBS), each run file in its OWN temp dir -- a probe's disk and
       cf3300 runs build the same .asm: 193 -> 36 s, every page's verdict and all 89 CHANGED lines as the battery's
-      (evidence/AE_speclive_pool.out; one write per line, or two threads ran them together).
+      (evidence/AE_speclive_pool.out@a5bdd1314; one write per line, or two threads ran them together).
 ## Done — storage transports
 
 ➡️ **Moved to [`docs/archive/TODO-done.md`](TODO-done.md) on 2026-08-26** — a prose done-record of disk and tape; no items at all.
@@ -40920,9 +40920,9 @@ the section headings they were written beneath.
       Note GRP_HDR is GRPHED since D-PAINTRAMCLASH.
       ✅ **DONE 2026-11-22 -- BOTH MEASUREMENTS WERE RIGHT; THE SEPARATING CASE IS THE KEY LINE.** zerobas's probe ran
       from BASIC with the key line ON; the C-BIOS port's headless calls had it off. With KEY OFF the VG-8020 keeps
-      GRPHED = 1 through every entry ([`CV_grphed_keyoff.out`](../../evidence/CV_grphed_keyoff.out): zerobas 0 on the five
+      GRPHED = 1 through every entry ([`CV_grphed_keyoff.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/CV_grphed_keyoff.out): zerobas 0 on the five
       text-clear rows -- the patch was wrong); DSPFNK alone clears it, on or off
-      ([`CV_grphed_dspfnk.out`](../../evidence/CV_grphed_dspfnk.out)). 🔮 HIT both. So the rule is "drawing the key line
+      ([`CV_grphed_dspfnk.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/CV_grphed_dspfnk.out)). 🔮 HIT both. So the rule is "drawing the key line
       ends a header" (the reference draws it through CHPUT / CNVCHR). grphed-cls.patch RETIRED (C-BIOS's INIMLT pad
       back to 6 B; REPACKED_SHA1 re-pinned); sub/keystr.asm ks_paint clears GRPHED (4 B: ks_paint moved beside
       keystr_tenant so its `jp z` became `jr z`, 1 B, + the 3 B free -- sub page 0 now 0 B free). The probe runs every
@@ -40953,7 +40953,7 @@ the section headings they were written beneath.
       written by KEY(n); the scan's check as a C-BIOS patch on published cells; key-trap-hook.patch, H_ZKEY and
       zkey_install retired; (4) the BIOS half to C-BIOS through the inbox once the page proves it.
       ✅ **DONE 2026-11-22 (steps 1-3; step 4 = the inbox note with this commit).** MEASURED on the VG-8020
-      (evidence/keytrapref_vg2.out .. vg5.out, matrix presses, a no-trap baseline that MUST deliver 'X'):
+      (evidence/keytrapref_vg2.out@a5bdd1314 .. vg5.out, matrix presses, a no-trap baseline that MUST deliver 'X'):
       KEY(n) ON -> FNKFLG(n) 1, OFF / STOP -> 0; TRPTBL KEY n at entry n-1, status ON 1 / STOP 2 / in handler 3,
       bit 2 = the event. The scan diverts F-key n iff FNKFLG(n) != 0 AND CURLIN != $FFFF (at the prompt it is
       typed); entry ON -> bit 2, and not STOPped -> ONGSBF := 1 (a press in the handler sets bit 2 only; BASIC
@@ -40964,7 +40964,7 @@ the section headings they were written beneath.
       11, STRIG 12-16, INTERVAL 17), PENDING bit 7 -> bit 2 (6 sites + sprtrap-body.inc's, which the sprite gate
       caught), TRAPPEND = ONGSBF ($FBD8), trap_init also clears FNKFLG..ONGSBF, KEY(n) writes FNKFLG, ct_find
       scans DESCENDING (keeps the measured KEY 3 -> 2 -> 1); zkey_hook / zkey_install / H_ZKEY gone (main low
-      region +36 B: 30 -> 66). zerobas = VG-8020 on every case (evidence/keytrapref_zb3.out; zb2 had FNKFLG
+      region +36 B: 30 -> 66). zerobas = VG-8020 on every case (evidence/keytrapref_zb3.out@a5bdd1314; zb2 had FNKFLG
       on the wrong key -- set_state clobbers B -- fixed). All 9 trap gates green.
       LEFT: zerobas's INTERVAL counters / bookkeeping sit in TRPTBL's unused tail (entries 18-25 read non-zero
       where the reference has 0) -- own layout, no program known to read them; the order BETWEEN families firing
@@ -40990,13 +40990,13 @@ the section headings they were written beneath.
       ~12 B in the sub ROM's page 0, which has 3 B free (`make basic-reloc`, 2026-11-18). Same decision as
       D-DSPFNKSCROLL (a carve / promote is Joost's).
 
-      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out).
+      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out@a5bdd1314).
 - [x] **D-INITIOVCB — INITIO / GICINI DO NOT REWRITE THE VOICE CONTROL BLOCKS; THE VG-8020'S RESET THEM TO PLAY'S DEFAULTS**
       🎚️ TIER 6 — every edge (a program that PEEKs the voice control blocks after INITIO / GICINI; filed 2026-11-18).
       🤖 **AUTONOMOUS** — docs/bios/INITIO.md R-IO-VCB / R-IO-SEED ([`XINITIO2_run2.out`](../../evidence/XINITIO2_run2.out)): the
       VG-8020 rewrites all three 37-byte blocks ($FB41, $FB66, $FB8B) to offsets 15-19 = 04 04 78 88 FF (octave 4, length
       4, tempo 120, volume 8, envelope $FF) and every other byte 0, from garbage, in every case. That includes interrupts
-      on with MUSICF 0, and the blocks seeded alone (round 3, [`XINITIO3_run1.out`](../../evidence/XINITIO3_run1.out)). Its boot
+      on with MUSICF 0, and the blocks seeded alone (round 3, [`XINITIO3_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XINITIO3_run1.out)). Its boot
       already leaves them so. zerobas leaves them, apart from writing 0 into voice 0's tempo byte ($FB52), and they hold 0
       after its boot. Its psv_flush zeroes the tempo as the "seed the defaults at the next PLAY" sign (basic/playsvc.asm,
       pt_init in sub/playparse.asm). 🔴 THE TIER RESTS ON AN UNMEASURED INFERENCE: by that code a PLAY after INITIO should
@@ -41006,7 +41006,7 @@ the section headings they were written beneath.
       -- not cheap; match only if a real program reads the blocks.      🏗️ **RULED (Joost, 2026-11-20): LEAVE FILED** (with D-GICINIVCB).
 
 
-      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out).
+      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out@a5bdd1314).
 - [x] **D-LPTOUTF — LPTOUT RETURNS AN OR'S FLAGS ON A; THE VG-8020'S AN AND'S (H SET)**
       🎚️ TIER 6 — every edge (a program testing H after LPTOUT; filed 2026-11-18).
       🤖 **AUTONOMOUS** — docs/bios/LPTOUT.md R-LO-F ([`XLPT_run2.out`](../../evidence/XLPT_run2.out),
@@ -41020,7 +41020,7 @@ the section headings they were written beneath.
       `ld a,b / pop bc / scf` leaves BREAKX's flags; F := $01 with A kept costs bytes in the tape body. Priced when
       picked up.
 
-      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out).
+      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out@a5bdd1314).
 - [x] **D-GTPDLPORT — GTPDL LEAVES OTHER BITS IN PSG R15 ON ZEROBAS**
       🎚️ TIER 6 — every edge (filed 2026-11-19).
       🤖 **AUTONOMOUS** — ([`XINP1_run3.out`](../../evidence/XINP1_run3.out)): the VG-8020 changes only the port select (bit 6). docs/bios/GTPDL.md
@@ -41029,7 +41029,7 @@ the section headings they were written beneath.
       it is also the standalone tape patch's code, so that is a deliverable change: ask).
 
 
-      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out).
+      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out@a5bdd1314).
 - [x] **D-GICINIVCB — GICINI LEAVES THE VOICE BUFFERS UNINITIALISED ON ZEROBAS**
       🎚️ TIER 6 — every edge (filed 2026-11-19).
       🤖 **AUTONOMOUS** — ([`XSND1_run4.out`](../../evidence/XSND1_run4.out) / [`XSND1B_run1.out`](../../evidence/XSND1B_run1.out)): the VG-8020 clears them and sets bytes 15-19 of each to $04
@@ -41041,7 +41041,7 @@ the section headings they were written beneath.
 
 
 
-      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out).
+      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out@a5bdd1314).
 - [x] **D-EDITSTOPHELD — CTRL+STOP ENDS OUR LINE EDITOR ONLY ONCE THE KEYS ARE UP; THE VG-8020'S RETURNS AT THE PRESS**
       🎚️ TIER 6 — every edge (filed 2026-11-21).
       🤖 **AUTONOMOUS** — docs/bios/PINLIN.md R-L-STOPHELD (evidence/XLIN3_run4.out): right after PINLIN / INLIN /
@@ -41051,7 +41051,7 @@ the section headings they were written beneath.
       (rl_release_kil at the next read already waits a held key out, so rl_break's own wait may be the redundant one --
       measure with the typed sessions S2_stopcont / S8_input before moving it). Case 1 returned with the keys held on
       zerobas too, once (BREAKX's torn read, D-STOPTEAR): the rule's zerobas failures can vary by a case.
-      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out).
+      ✅ **DONE 2026-11-22 BY THE REBASE (D-CBIOS032):** zerobas runs C-BIOS d23d87b's own body for this entry now, and its spec page holds on zerobas (tools/spec_live.py, every run file refreshed: evidence/AE_d23_refresh.out@a5bdd1314).
 
 ---
 
@@ -41070,7 +41070,7 @@ the section headings they were written beneath.
       waited for the VDP with `in a,($99)` right before the CALSLT, so A held the VDP status and the hooks / $F37D stub
       pointed at a wrong slot. FIX in C-BIOS's boot (cbios-repack/init-slot-a.patch, `ld a,c`, +1 B; offered to
       C-BIOS): every disk / BDOS page now fails EXACTLY the rules zerobas itself fails, module for module
-      (tools/cbios_review.py spec on 14 modules, evidence/AE_slota_review.out).
+      (tools/cbios_review.py spec on 14 modules, evidence/AE_slota_review.out@a5bdd1314).
 - [x] **D-CBIOS032 — REBASE THE REPACK ON C-BIOS 0.32 (TAPE UPSTREAM; 36 OF OUR 39 PATCHES CONFLICT) AND LEARN FROM ITS FIXES**
       🎚️ TIER 1 — the base every C-BIOS-side fix builds on (filed 2026-11-22, Joost: "cbios 0.32 was released and it
       shipped with tape, so our tape patch is obsolete"; "have a look at each of c-bios 0.32's fixes to see if we can
@@ -41092,7 +41092,7 @@ the section headings they were written beneath.
           (size, technique: shared tails, tables, folded paths) -- adopt the smaller, and carry a technique that
           applies to basic/ or disk/ over as a carve item. Each 0.32 commit body states its bytes and usually the
           technique (Joost: "each commit also mentions the bytes added or saved") -- 116 such lines extracted to
-          evidence/AE_cbios032_bytes.out, e.g. LPTSTT "ccf / sbc a,a gives directly: 4 bytes smaller", CNVCHR
+          evidence/AE_cbios032_bytes.out@a5bdd1314, e.g. LPTSTT "ccf / sbc a,a gives directly: 4 bytes smaller", CNVCHR
           "tests the range with the subtraction itself: 6 bytes smaller", CHSNS 8 smaller, CLS "a djnz loop ... drops
           the ldir set-up: 5 bytes", CHPUT ESC l "reusing the restore at the end of ESC J". Entries where a patch of
           ours and 0.32 both changed the code (LPTSTT, CNVCHR, CHSNS, CHGET, POSIT, GTTRIG, LFTQ, CHPUT DEL ...):
@@ -41114,7 +41114,7 @@ the section headings they were written beneath.
       tools/gen_cbios_abi.py, `make cbios-abi-check` in the static tier) and tools/build_mainrom.py's overlay guards
       are C-BIOS labels (PATCH_SPEC) -- ROMs byte-identical. ISLAND_RANGES is still by hand (re-derived in the rebase).
       📏 STAGE 0 (2) 2026-11-22 -- every BIOS spec page on STOCK v0.32 (tools/cbios_review.py all --tag v032,
-      evidence/AE_cbios032_vs_zerobas.out): on the BIOS pages 0.32 fails 15 rules zerobas passes (TUPC / TDOWNC
+      evidence/AE_cbios032_vs_zerobas.out@a5bdd1314): on the BIOS pages 0.32 fails 15 rules zerobas passes (TUPC / TDOWNC
       edge + position -- our tdownc-ge; GRPPRT position + VRAM; the SET* / CLRSPR / PUTQ / SETC registers or AF),
       and PASSES 40 that zerobas fails, on 12 pages where zerobas runs its OWN body (CHRGTR, CLS, CNVCHR, the
       function-key pages, GICINI, GTPDL, INIT, INITIO, the key line, INLIN, LPTOUT, TOTEXT); 30 fail on both.
@@ -41125,7 +41125,7 @@ the section headings they were written beneath.
       eu-drop-dead-strings and key-trap-bios re-ported; dead-bodies-main new: the bodies zerobas overlays + the
       US GRAPH / CODE scan tables nothing reads + the debug hex printers; grphed-keyline new: DSPFNK clears
       GRPHED). The 35 v0.31 behaviour patches are retired: d23d87b passes their pages
-      (evidence/AE_cbios_review_d23.out; per rule evidence/AE_cbiosd23_vs_zerobas.out). The tape overlay
+      (evidence/AE_cbios_review_d23.out; per rule evidence/AE_cbiosd23_vs_zerobas.out@a5bdd1314). The tape overlay
       (tape/tape.asm) is dropped: C-BIOS's cassette BIOS passes every tape page; tape corpus NEAR 11 / RUNS? 22 /
       SAME 9 (Ballblazer's usual noise). zerobas keeps only the RSTs (CHRGTR / SYNCHR / OUTDO / GETYPR), ISCNTC
       / CKCNTC, ISFLIO, CALBAS, SETC and CHPUT's TTYPOS; 42 bodies + its music player retired (C-BIOS's plays the
@@ -41181,7 +41181,7 @@ the section headings they were written beneath.
       TIER SHEET (asked by Joost 2026-11-08)**
       🎚️ TIER 1 — ⬆️ RE-TAGGED THE SAME DAY: Joost, *"having the bios and such stable and on par is
       of higher priority then having basic stable"* -- the entry-point surface outranks BASIC
-      (evidence/LOOP-RESTART.md, RULINGS 2026-11-08), and this table is how that surface is
+      (evidence/LOOP-RESTART.md@a5bdd1314, RULINGS 2026-11-08), and this table is how that surface is
       counted, so it is the FIRST item. (Was: APPARATUS, a denominator like kwsweep's rows.)
       Serves the disk core's port to C-BIOS ([[disk-core-portable-to-cbios]]).
       🤖 **AUTONOMOUS** — Joost: *"I wonder if it would be useful to have each bios call and
@@ -41214,13 +41214,13 @@ the section headings they were written beneath.
       ✅ **STEP 2, LSTOUT (2026-11-08):** disk_probe_lstout_cbios.py (MSX-DOS on the repack machine,
       LSTOUTX.COM from AUTOEXEC, 5 x BDOS $05, an openMSX printer logger) was ARCHIVED in the
       reach allowlist, which is why the table counted LSTOUT "NOT MEASURED". Re-run green
-      ([`lstout_1108.out`](../../evidence/lstout_1108.out): the printer got exactly 'LP!\r\n'), now `lstout-acceptance` (Makefile,
+      ([`lstout_1108.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/lstout_1108.out): the printer got exactly 'LP!\r\n'), now `lstout-acceptance` (Makefile,
       run_gates' list). setrnd_char / verifyx stay characterisations, not gates: SETRND and
       VERIFY are exercised by the bdosx probes in bdos-acceptance. Left of step 2: BUFIN ($0A,
       typed keys) and AUXIN ($03, may wait for a device).
       ✅ **BUFIN (2026-11-08):** `probes/disk/bufinx.asm` (+ build_bufinx_disk.py): BUFIN with a
       10-character buffer, "AB" + Return typed by the harness (--keys2 at 30 s). On both
-      machines ([`bufinx_both1.out`](../../evidence/bufinx_both1.out)) the BUFFER is byte-identical (max, count 2, "AB"); the
+      machines ([`bufinx_both1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bufinx_both1.out)) the BUFFER is byte-identical (max, count 2, "AB"); the
       exit registers differ (the CF-3300 leaves A = $0D, the CR; ours $02) -- outside the
       published contract. In bdos-acceptance as BUFINX, capturing the buffer only
       ([`bufinx_gate.out`](https://github.com/andete/zerobas/blob/73fc3efc5044/scratchpad/bufinx_gate.out): PASS, 0-byte-diff). 🔮 "count 2, AB; the registers the likeliest
@@ -41274,7 +41274,7 @@ the section headings they were written beneath.
       TAPION / 64 x TAPIN / TAPIOF) were SAME at once ([`tapdiff_run1.out`](https://github.com/andete/zerobas/blob/e3d4a1d9075e/scratchpad/tapdiff_run1.out); 🔮 HIT). **Ctrl-STOP
       DIVERGED in all three waiting entries**: the VG-8020's TAPION, TAPIN and TAPOUT return with
       Cy set WHILE THE KEY IS STILL DOWN (SNSMAT row 7 read the moment they return); ours waited
-      for the release first ([`tapdiff_break3.out`](../../evidence/tapdiff_break3.out), [`tapdiff_lbreak1.out`](https://github.com/andete/zerobas/blob/e3d4a1d9075e/scratchpad/tapdiff_lbreak1.out); the first reading, `Break in
+      for the release first ([`tapdiff_break3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapdiff_break3.out), [`tapdiff_lbreak1.out`](https://github.com/andete/zerobas/blob/e3d4a1d9075e/scratchpad/tapdiff_lbreak1.out); the first reading, `Break in
       40` on the VG-8020 only, [`tapdiff_break1.out`](https://github.com/andete/zerobas/blob/e3d4a1d9075e/scratchpad/tapdiff_break1.out), was that same held key reaching BASIC). The
       wait was D-CASWBRK's, put in the BIOS so an ON ERROR handler is not broken by the held key
       -- a BASIC rule. Fixed: tape/tape.asm's cas_stop is gone (the entries call BREAKX and
@@ -41303,7 +41303,7 @@ the section headings they were written beneath.
       (`wsl2`: page 3's slot into page 2; `wslsame`), our code restoring $A8 itself -- A kept,
       $A8 = the value, BC / DE / HL / F kept, **identical on the CF-3300** ([`wslreg_run4.out`](https://github.com/andete/zerobas/blob/d5a7316d5008/scratchpad/wslreg_run4.out);
       slotregs 12/12, [`wslreg_gate.out`](https://github.com/andete/zerobas/blob/d5a7316d5008/scratchpad/wslreg_gate.out)). Two probe faults first: F compared as BASIC's USR
-      left it ($44 / $42, the entry state, [`wslreg_run3.out`](../../evidence/wslreg_run3.out)) -- now loaded as $A5; and a
+      left it ($44 / $42, the entry state, [`wslreg_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wslreg_run3.out)) -- now loaded as $A5; and a
       `P\64` that stopped the CF-3300 run with Tcl's "missing close-brace" (two runs). The table:
       **105 of 108 witnessed, 2 ruled, 1 NOT MEASURED (INITIO)**. ➡️ INITIO: measure first.
       (lifted to a top-level item on 2026-11-23: **omsx_repl: a typed line whose CHUNK ends on `\` breaks the Tcl** -- 🎚️ APPARATUS — ...)
@@ -41317,7 +41317,7 @@ the section headings they were written beneath.
       **the CF-3300 agrees with the VG-8020 byte for byte** ([`initio_cf.out`](../../evidence/initio_cf.out)). Fixed in
       **cbios-repack/initio.patch** (#21): two writes, 7 B, paid by C-BIOS's INIFNK stub behind
       it (dead under our $003E; build_mainrom.py's guard for that vector updated). After:
-      PSG / $AA identical in all three runs ([`initio_run4.out`](../../evidence/initio_run4.out)); **`make initio-acceptance`** gates
+      PSG / $AA identical in all three runs ([`initio_run4.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/initio_run4.out)); **`make initio-acceptance`** gates
       it ([`initio_gate.out`](https://github.com/andete/zerobas/blob/d5a7316d5008/scratchpad/initio_gate.out)). The exit registers still differ (both references F $54, A $FF,
       E $0B; ours otherwise) -- no documented contract, printed only. 🔴 My own mistakes on the
       way: a 5-byte count for a 7-byte insertion (2561 bytes of the ROM moved, caught by a
@@ -41367,7 +41367,7 @@ the section headings they were written beneath.
       ([`biosmode_run1.out`](https://github.com/andete/zerobas/blob/52c219052880/scratchpad/biosmode_run1.out)). **cbios-repack/grpbase.patch** (#23): those stores padded in place,
       C-BIOS's SCREEN 2 / 3 CLS (the one reader that leaned on them) from GRPCGP / MLTCGP --
       22 bytes, nothing moves; zerobas's own NAMBAS readers (the line editor, the key row) are
-      text-mode only. After: **12 / 12 SAME** ([`biosmode_run2.out`](../../evidence/biosmode_run2.out)); CLS in SCREEN 2 still clears as
+      text-mode only. After: **12 / 12 SAME** ([`biosmode_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/biosmode_run2.out)); CLS in SCREEN 2 still clears as
       the VG-8020's ([`grpbase_cls.out`](https://github.com/andete/zerobas/blob/52c219052880/scratchpad/grpbase_cls.out)).
 - [x] **D-CBIOSC0C0 — REBASE THE REPACK ONTO C-BIOS c0c0b31: DROP init-slot-a, grphed-keyline AND regs-leftovers**
       🎚️ TIER 1 — keeps the repack on C-BIOS's own code (the D-CBIOS032 sequence; C-BIOS took all four offers,
@@ -41384,4 +41384,4 @@ the section headings they were written beneath.
       cbios-abi.inc unchanged (C-BIOS's addresses did not move), walls as before. grphed-acceptance gained dspfnk2 /
       erafnk2 (/off): VG-8020 1, zerobas 1 -- the retired patch's clear-at-entry would read 0 (not run against the
       old build). Battery green: biosregs / outdlp / initio / grphed acceptance, spec-live, kwknife --all / --allfn,
-      the tape corpus (TALLY unchanged: SAME 9, NEAR 11, RUNS? 22), unit tests (evidence/AE_c0c0_battery.out).
+      the tape corpus (TALLY unchanged: SAME 9, NEAR 11, RUNS? 22), unit tests (evidence/AE_c0c0_battery.out@a5bdd1314).

@@ -120,7 +120,7 @@
         gone: the dead sweep took 1,348 B (the selector dispatcher, hk_chin, the OUTPUT / APPEND / SAVE ,A / BSAVE /
         BLOAD / AUTOEXEC arms and the engine only they reached; git has the engine back for each family). `make
         diskmap`-class room after: 1,160 B in runs of 16 B or more. On the VG-8020 with this ROM, the same as the
-        reference ([`AE_loadfamily_zb.out`](../../evidence/AE_loadfamily_zb.out)): LOAD and LOAD ,R of a tokenised
+        reference ([`AE_loadfamily_zb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_loadfamily_zb.out)): LOAD and LOAD ,R of a tokenised
         file, ASCII LOAD ,R, OPEN FOR INPUT + LINE INPUT # + CLOSE, OPEN of a missing file (53). Found on the way:
         +7 = $80 is what sends BASIC's LOAD to BINL; GETP must leave CF clear; LOAD ,R keeps other files open
         (disk-basic-hooks.md, "Hooks that never return").
@@ -178,7 +178,7 @@
           ✅ **THE NAME'S HOOKS BEFORE THE OPEN (2026-12-09):** main's ms_fname now enters H.PARD, H.NODE (no
           device in the name, A = $FF), then H.MERG (LOAD, RUN, MERGE) or H.SAVE (SAVE) with A = D = the drive,
           E = 1, HL = the text past the name; OPEN stops after NODE and goes on to H.NOFO. Order and registers as
-          the reference's ([`AE_namehooks.out`](../../evidence/AE_namehooks.out)). The boot's AUTOEXEC.BAS
+          the reference's ([`AE_namehooks.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_namehooks.out)). The boot's AUTOEXEC.BAS
           look-up no longer restarts DSKCHG's count (R-DC-READ).
           ✅ **BSAVE AND BLOAD BACK (2026-12-09):** for a disk name main parses it as MS-BASIC does: H.PARD with HL =
           the name, A = E = its length, a return address in slot 1 (a drive prefix returns there) and the parse's
@@ -203,7 +203,7 @@
           text, and mpd_div BSAVE / BLOAD's token, from SAVTXT the same way (disk/kernel-basent.asm ms_stmt), so in a
           clause they read the IF. Measure first what the reference's hooks are entered with there (H.FIEL's
           registers; for BSAVE / BLOAD, which register or slot tells them from other PARD callers).
-          📏 **H.FIEL MEASURED (2026-12-09, [`AE_fiel_ref.out`](../../evidence/AE_fiel_ref.out)):** A = the byte
+          📏 **H.FIEL MEASURED (2026-12-09, [`AE_fiel_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_fiel_ref.out)):** A = the byte
           after FIELD (CHRGTR's: $12 for `1`, `#`) in both. In the THEN clause HL = the text after the token
           (`#1,4 AS `); in the plain statement HL is a ROM address and no stack slot (16) holds a text pointer
           near it, while SAVTXT is the `:` before FIELD there and the IF's `:` in the clause. So the reference's
@@ -212,7 +212,7 @@
           📏 **H.PARD in a THEN clause (2026-12-09):** zerobas now fails it too (`IF 1 THEN BLOAD "P.BIN"` is 56;
           the VG-8020 loads it). No work-area cell names the statement at H.PARD: across BSAVE, BLOAD and LOAD,
           plain and after THEN, only the text and pointers that follow its length differ; registers are the same
-          but HL ([`AE_pardstmt_ref.out`](../../evidence/AE_pardstmt_ref.out)). For a literal name HL is on its
+          but HL ([`AE_pardstmt_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_pardstmt_ref.out)). For a literal name HL is on its
           first character in the crunched line and the token is the byte before the quote, in both forms; a name
           given as an expression leaves HL in string space, so that alone does not decide it.
           🔴 **THE ROOT: WE IDENTIFY THE STATEMENT, THE REFERENCE IDENTIFIES THE CALL (measured 2026-12-09).**
@@ -227,7 +227,7 @@
           continues from H.FIELD's own HL / A (a constant already read included: BASIC resumes it), and so does
           ms_fiel now; main calls the hook on the argument as MS-BASIC does. THEN / ELSE / two FIELDs in one IF /
           the error rows match on the VG-8020 with our disk ROM and on zerobas
-          ([`AE_fielhl_ref.out`](../../evidence/AE_fielhl_ref.out)). ms_stmt and the disk ROM's SAVTXT are gone.
+          ([`AE_fielhl_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_fielhl_ref.out)). ms_stmt and the disk ROM's SAVTXT are gone.
           Knowing "which call" on a foreign BASIC means knowing its return address, which the clean-room
           rules forbid recording. 🧭 Joost 2026-12-09: record the two words once (HO_BSAVE_RET $6E95,
           HO_BLOAD_RET $6EC9, [`AE_pardret_ref.out`](../../evidence/AE_pardret_ref.out)). Measured with
@@ -243,7 +243,7 @@
           call for a RAM BSAVE whose start is below $8000 or whose end is below its start; ours saves the first
           and hangs on the second (a wrapped length). A name with a wildcard and no addresses is Syntax error
           there (arguments first), Bad file name here. bsv_go's, so zerobas and a foreign BASIC alike
-          ([`AE_bsvrange_ref.out`](../../evidence/AE_bsvrange_ref.out)).
+          ([`AE_bsvrange_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bsvrange_ref.out)).
           ❓ **BUDGET (2026-12-09): the address checks need ~20 B in bsv_go's segment ($782B..$7F7C, 1 B free).**
           ✅ **Fixed 2026-12-10:** the range checks in 0ac6b8b09 (bsv_chk, moved out of the FDC window by 620189ee7).
           The wildcard rows (Joost 2026-12-10, "lets fix these 3 now"): every open refuses a `?` or `*` name, 56
@@ -266,7 +266,7 @@
           slice. The wildcard ordering costs more again (the name check moves behind the arguments).
           ✅ **BLOAD WITH THE DISK EJECTED MID-FILE IS DISK OFFLINE, AS THE REFERENCE (measured 2026-12-09):** an
           eject partway through an 8 KB BLOAD prints Disk offline on the reference, on our disk ROM under the
-          VG-8020's BASIC and under zerobas ([`AE_bloadeject_ref.out`](../../evidence/AE_bloadeject_ref.out)).
+          VG-8020's BASIC and under zerobas ([`AE_bloadeject_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bloadeject_ref.out)).
           The "swallowed" reading came from test_hk_dpbload's "eject mid-file" row, which fails the sector read
           with CF and 70 pending; an eject on the machine does not end there.
           ✅ **OPEN OF A FILE ALREADY OPEN IS 54 (found and fixed 2026-12-09):** `OPEN "HI.TXT" FOR INPUT AS
@@ -307,7 +307,7 @@
         ([`AE_hookclaim.out`](../../evidence/AE_hookclaim.out), confirmed by a work-area diff at NODE's exit,
         2026-12-08) is the target list. Still unclaimed here: PARD (the
         drive prefix: `"A:X"` returns A = 1, HL past `A:`, and NODE is skipped,
-        [`AE_pard_ref.out`](../../evidence/AE_pard_ref.out)), NOFO (OPEN without FOR), BAKU (INPUT #'s one-byte
+        [`AE_pard_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_pard_ref.out)), NOFO (OPEN without FOR), BAKU (INPUT #'s one-byte
         back-up), POSD (patched, not a call), and H.SETS outside the channel range. Each gets its contract measured,
         then its handler; NODE's prefix parse moves to PARD.
       ✅ **BSAVE / BLOAD CONVERTED (2026-12-09):** H.PARD takes the statement as the reference does: for a disk
@@ -318,10 +318,10 @@
         the file is file 0's block through ms_nulo's open (msn_open). BLOAD of a file without the $FE marker is Bad
         file mode, as on the reference. Rows bsave, bloadr, bsvvram, bsverr agree, 39 of 39
         ([`AE_binio_ref.out`](../../evidence/AE_binio_ref.out),
-        [`foreignbasic_binio_run.out`](../../evidence/foreignbasic_binio_run.out)).
+        [`foreignbasic_binio_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/foreignbasic_binio_run.out)).
         - The reference's word equals no hook cell (H.PARD $FEB2, $FEB7, NULO, GETP;
           [`AE_pardtarget_ref.out`](../../evidence/AE_pardtarget_ref.out)), so its target is its own and
-          unread. What IS observable ([`AE_binhooks_ref.out`](../../evidence/AE_binhooks_ref.out)): BASIC's own
+          unread. What IS observable ([`AE_binhooks_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_binhooks_ref.out)): BASIC's own
           BSAVE / BLOAD carries on after the redirect -- SAVEND / SAVENT are set before H.NULO fires (A = the drive,
           E = 2 or 1, BC = the start or the offset, HL = file 0's block), the bytes move inside NULO, then BASIC's
           close fires GETP and NTFL. Ours fires none of the three. Matching it needs either the point in BASIC the
@@ -334,8 +334,8 @@
         reads the block's +8 for the file's column, and our open left BASIC's $FF there. The reference's open sets
         +5, +7 and +8 to 0 in every mode; dop_link does now. MERGE of an ASCII file already ran the reference's hooks
         and program. Rows printcol, mergea; 43 rows, bakucr OPEN
-        ([`AE_printcol_ref.out`](../../evidence/AE_printcol_ref.out),
-        [`foreignbasic_printcol_run.out`](../../evidence/foreignbasic_printcol_run.out)).
+        ([`AE_printcol_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_printcol_ref.out),
+        [`foreignbasic_printcol_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/foreignbasic_printcol_run.out)).
         - Residual: the reference's APPEND leaves +3 = $1A (the Ctrl-Z it stopped on), ours 0; nothing seen reads it.
           ✅ A known difference (Joost 2026-12-10: "this seems an acceptable difference").
         - H.POSD: BASIC's own name parse calls it when a name starts with `*` (FILES "*.BIN" on the reference:
@@ -347,7 +347,7 @@
         The reference keeps the byte at +3 and returns 8 bytes past the hook's return address (RET<s0+8, the same in
         INPUT # and LINE INPUT #; measured as a slot index and an offset only, Joost 2026-12-09: "allowed, go ahead
         with those limits"). Ours does the same (ms_baku); row bakucr agrees
-        ([`AE_bakuexit_ref.out`](../../evidence/AE_bakuexit_ref.out), [`AE_baku_ref.out`](../../evidence/AE_baku_ref.out)).
+        ([`AE_bakuexit_ref.out`](../../evidence/AE_bakuexit_ref.out), [`AE_baku_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_baku_ref.out)).
         A stack-depth rule in H.INDS that avoided H.BAKU was built first and dropped for this one: it inferred
         BASIC's internals where this measures the contract.
       ✅ **KILL / NAME / COPY OF AN OPEN FILE (2026-12-09):** the reference refuses all three with File still open
@@ -357,21 +357,21 @@
         source name). The reference returns E = 1; ours does, with HL on two 0 bytes. Row openkill; 40 of 40
         ([`AE_openkill_ref.out`](../../evidence/AE_openkill_ref.out),
         [`AE_errpe_ref.out`](../../evidence/AE_errpe_ref.out),
-        [`foreignbasic_openkill_run.out`](../../evidence/foreignbasic_openkill_run.out)).
+        [`foreignbasic_openkill_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/foreignbasic_openkill_run.out)).
         - ~~Residual: main prints the disk ROM's line by a CALSLT to $7F7C, a private crossing.~~ Gone 2026-12-09
           (953f6280b): main serves the reference's hand-over ($7D31 / $4173) and the $7F7C entry was removed.
       ✅ **PARD CLAIMED (2026-12-08):** `A:` / `B:` returns A = the drive, HL past the prefix, the length two less,
         BASIC's return word dropped (NODE skipped); other names return plainly. Row prefix agrees.
       ✅ **RANDOM GET / PUT CONVERTED (2026-12-08):** NOFO parses `LEN=` (FRMQNT; 1..256, A kept: it is the
         file number BASIC uses after), NULO mode 4 keeps or makes the file, DGET takes the verb from SAVTXT
-        ($F6AF points at the `:` or the line end before the statement; [`AE_dget_ref.out`](../../evidence/AE_dget_ref.out))
+        ($F6AF points at the `:` or the line end before the statement; [`AE_dget_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_dget_ref.out))
         and the record from slot 1's text through FRMEVL, and leaves PTRFIL = 0, A = 0 as the reference (with
         PTRFIL left set, the next PRINT went to the file). CLOSE of a random file writes its entry. No main cell is
         touched: the record length goes through GP_RECLEN and FCH_RECLENS (disk work area). Rows randio and
-        randerr agree; 33 of 33 ([`AE_randio_acc.out`](../../evidence/AE_randio_acc.out)).
+        randerr agree; 33 of 33 ([`AE_randio_acc.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_randio_acc.out)).
         - Measured on the way: FIELD, LSET and RSET are whole statements on the reference (H.FIEL / H.LSET /
           H.RSET fire at the statement, the handler parses it and returns past it, the return word replaced;
-          [`AE_rand_ref.out`](../../evidence/AE_rand_ref.out)). Ours still parse through calbak: next.
+          [`AE_rand_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_rand_ref.out)). Ours still parse through calbak: next.
       ✅ **FIELD / LSET / RSET CONVERTED (2026-12-08):** whole statements on published entries only (GETBYT,
         PTRGET, FRMEVL, FRESTR), FIELD's text from SAVTXT, the exit through the statement end; calbak no longer
         reached from them. Rows field and fielderr agree; 35 of 35.
@@ -395,7 +395,7 @@
       ✅ **Fixed 2026-12-09 (Joost's (A), above; evidence/AE_autoexec_ref.out).** Residual: foreignbasic-acceptance
         still has no boot row; the four cases are evidence/autoexec_ref.py's.
         ✅ Boot rows added (2026-12-10): autotok, autoasc, autoempty, each on a disk built on the host holding
-        AUTOEXEC.BAS alone; SAME on both (evidence/AE_fbautoexec_acc.out).
+        AUTOEXEC.BAS alone; SAME on both (evidence/AE_fbautoexec_acc.out@a5bdd1314).
         Was: 🔴 **AUTOEXEC.BAS DOES NOT RUN AT BOOT ON A FOREIGN BASIC (found 2026-12-09, by reading):** hrunc_tail
         (disk/kernel-errtext.asm) copies `0,"RUN",0` to BUF+9 whatever the disk holds; the references write
         `RUN"AUTOEXEC.BAS` when the file is there and cut it to `RUN` when it is not (docs/archive/disk/disk-basic-hooks.md,
@@ -449,7 +449,7 @@
       ✅ **MOVE 1 STEP 1 DONE (2026-12-03):** a TAPE numeric INPUT # item goes through main's `ni_numitem`
         (basic/vars.asm, before the $475A pin; helpers `ni_peek` / `ni_put` / `dev_cas_item` in the $6CF3 pad) --
         din_num's rules over `arl_getbyte`, the peek through cal_getbyte's own held byte (CAL_SAVE + CAL_NEEDFILL bit 7):
-        no RAM added. evidence/xcasnum.py@75c35e018: all six rows SAME against the VG-8020 (evidence/AE_casnum_fix.out; before:
+        no RAM added. evidence/xcasnum.py@75c35e018: all six rows SAME against the VG-8020 (evidence/AE_casnum_fix.out@a5bdd1314; before:
         evidence/AE_casnum.out). Subject suites green: unit, casquote, castype, cas-ascii, eofcas, castail, casrbrk,
         casbrk, input, inputary, inpquote, programs. The disk channel keeps H_CHIN op 4 until step 2.
       ✅ **MOVE 1 STEP 2 DONE (2026-12-03):** the DISK channel's numeric item is ni_numitem too. disk.rom answers
@@ -460,12 +460,12 @@
         clobbers BC, so a CR's LF was swallowed): tests/test_seqin.py's new op-1 row caught it, and its numeric rows
         now run the REAL ni_numitem in a main-ROM Machine trapped into the disk rig (evidence/seqin_test_edit.py@75c35e018).
         End to end, evidence/xdisknum.py@75c35e018 (CF-3300 vs zerobas DISK, the LF lead-in rows): 8 of 9 SAME
-        (evidence/AE_disknum.out). 🔍 **The 9th, `bl_sp` (" " CR LF " "), is a PRE-EXISTING divergence** -- the same
-        on 7d5922cd, before step 2 (evidence/AE_disknum_head.out): when only blanks are left, the CF-3300's next
+        (evidence/AE_disknum.out@a5bdd1314). 🔍 **The 9th, `bl_sp` (" " CR LF " "), is a PRE-EXISTING divergence** -- the same
+        on 7d5922cd, before step 2 (evidence/AE_disknum_head.out@a5bdd1314): when only blanks are left, the CF-3300's next
         numeric INPUT # is 55 Input past end, zerobas's an empty item (0). " " CR LF then the end reads 0 on both, so
         the rule that separates them is unmeasured: blanks-then-end vs a skipped CR / LF. Next rows: " " alone, CR
         alone, CR " ", LF " " -- and the VG-8020's tape, which shares the parser now. 🎚️ TIER 6 (an error edge).
-      🔍 **THE SEPARATING ROWS (2026-12-03, evidence/AE_disknum_end.out; [X Y EOF ERR], one INPUT # then a second
+      🔍 **THE SEPARATING ROWS (2026-12-03, evidence/AE_disknum_end.out@a5bdd1314; [X Y EOF ERR], one INPUT # then a second
         if not EOF):** CF-3300 `" "` / `"  "` / CR `" "` / `" "` CR LF `" "` -> X 0, **EOF 0**, then **55**; `" "` CR,
         CR, CR LF, LF, `" "` CR LF -> X 0, EOF -1; LF `" "` -> X 0, **EOF -1**. zerobas: 0 and EOF -1 for all of them,
         except LF `" "` (0, then an empty Y = 0). So on the CF the lead-in reaching the end with a BLANK as the last
@@ -479,7 +479,7 @@
         (`nnm_tail` / new `nnm_crlf` / `nnm_eat`). It serves the tape too: the VG-8020's tape rules (D-INPQUOTE /
         D-INPQUOTE2) are the CF-3300's, so read_into_strscr's two tape-only arms died with the move (it keeps the
         console's fields and every LINE INPUT). Out of disk.rom: din_str, dst_body, dst_put, dst_quoted, dnm_tail /
-        dnm_delim / dnm_eat, hk_chin's op 5 -- disk free 88 -> 224 B (4 runs; evidence/AE_ni3_walls.out). Main: +18 B
+        dnm_delim / dnm_eat, hk_chin's op 5 -- disk free 88 -> 224 B (4 runs; evidence/AE_ni3_walls.out@a5bdd1314). Main: +18 B
         net, taken by the stmt_table alignment pad (field.asm `ds 256 - (low $)`), which the pin-pad readout does not
         count. Subject suites green (unit incl. 5 new tests/test_seqin.py string rows, inpquote, casquote, castail,
         cas-ascii, eofcas, input, inputary, inpredo, inputdn, seqmix, diskascii, input-devices, programs).

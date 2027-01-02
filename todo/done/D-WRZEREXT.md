@@ -18,8 +18,8 @@
         tail -- stores CR := r0 MOD 128 and calls rdrnd_ex (+12 EX := RR >> 7, +14 := 0, +28..31 the record's cluster),
         RDRND's own tail since D-RNDFCB; RDRND jumps there (-11 B), net -6 B (evidence/rndex_edit.py@56ad77fd1). XRRND1 on the
         CF-3300 row: all nine cases the CF-3300's FCB byte for byte -- WRZER past 255, WRRND 44 (its cluster fields too)
-        and WRRND 300 included ([`XRRND1_wz.out`](../../evidence/XRRND1_wz.out); predicted: hit). BLOCKS.md's runs refreshed live (tools/spec_live.py
-        --refresh, zerobas's side only): R-BK-PAST255FCB and R-BK-ROUND7 hold now ([`AE_wz_speclive.out`](../../evidence/AE_wz_speclive.out)).
+        and WRRND 300 included ([`XRRND1_wz.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XRRND1_wz.out); predicted: hit). BLOCKS.md's runs refreshed live (tools/spec_live.py
+        --refresh, zerobas's side only): R-BK-PAST255FCB and R-BK-ROUND7 hold now ([`AE_wz_speclive.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_wz_speclive.out)).
       ➡️ LEFT: rounds 8-11 -- below the end WRZER keeps +28 / +30, and a growing WRZER with a gap points them at RR's
         cluster where the references hold the one the zero fill ended in. The refusal (wrrnd_ext) is unchanged.
       ✅ **CLOSED 2026-12-28**: a growing WRZER leaves +28 / +30 at the cluster its zero fill ended in, and a refused RDRND, WRRND or WRZER still sets +12, +14

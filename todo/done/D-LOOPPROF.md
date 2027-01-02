@@ -22,13 +22,13 @@
       24 -> 22 -- 🔴 AND THE FULL BATTERY WENT RED TWICE ON IT: (1) S3_editclear -- a NEXT TYPED at
       the prompt continues a PROGRAM's loop, so DIRECTF must be re-derived (derive_directf, not
       curlin_pub); (2) C3_euler / C6_wordsort -- 372 frame-interrupt gaps up to 94 ms, PC in
-      ctl_reloc ([`nxdirect_gap_c3.out`](../../evidence/nxdirect_gap_c3.out), asavedi_pc_probe.py@75c35e018 gained --min=): rp_lp's stack
+      ctl_reloc ([`nxdirect_gap_c3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/nxdirect_gap_c3.out), asavedi_pc_probe.py@75c35e018 gained --min=): rp_lp's stack
       RE-BASE (D-SPMERGE step 4) is what reclaims a freed inner FOR / GOSUB frame, and skipping it
       made every inner FOR relocate the stack under DI. The re-entry now re-bases too (the live
       block is checked to be exactly [loop return][SAVSTK anchor]; anything else takes the old
       road). The honest figures after both: model `%` 3045 T/pass; machine
       ([`loops4_time4.out`](../../evidence/loops4_time4.out)) 71 / 78 / **`%` 18 -> 17** / default **24 -> 23** (🔮 ~17 HIT); C3 /
-      C6 SAME with 0 gaps, S3 SAME ([`nxdirect_c3c6.out`](../../evidence/nxdirect_c3c6.out), [`nxdirect_s3.out`](../../evidence/nxdirect_s3.out)).
+      C6 SAME with 0 gaps, S3 SAME ([`nxdirect_c3c6.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/nxdirect_c3c6.out), [`nxdirect_s3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/nxdirect_s3.out)).
       tests/test_forfast / forint / control_flow / statements / traps green.
       ✅ **D-NXCACHE (2026-11-07): NEXT no longer looks its variable up.** ex_for (live copy
       basic/fat.asm under BASICINT_PINS; program.asm's ELSE copy the same) keeps the loop
@@ -99,8 +99,8 @@
          subagent, measured here. `tests/test_intfast.py` (new): 160 116 leaf calls (every
          type pairing at the int16 walls, products / sums across them, fractions, rhs
          `$8000`, pre-set FPERR; 120 000 random) and 425 programs, all identical to the
-         old image. ON THE MACHINE ([`intfast_before.out`](../../evidence/intfast_before.out)
-         → [`intfast_after.out`](../../evidence/intfast_after.out), ×300 ticks): `A=I+7`
+         old image. ON THE MACHINE ([`intfast_before.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/intfast_before.out)
+         → [`intfast_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/intfast_after.out), ×300 ticks): `A=I+7`
          137 → 120 (VG 70), `A=I*7` 192 → 136 (98), `A=I-J` 210 → 198 (93); **slower:**
          `A=1.5+I` 135 → 142 (the exactness test) and an exact product that overflows
          int16, `A=I*4682`, 210 → 230. float / math / tmfp / intarg acceptance green.
@@ -126,7 +126,7 @@
       re-published CURLIN every pass; when the loop's line is the line already running (a FOR
       and its NEXT on one line) both are that line's already, so derive_directf is skipped (C =
       CURLINE changed). Model `%` loop 2815 -> 2696, default 3693 -> 3574 T/pass
-      ([`nxdd_prof.out`](../../evidence/nxdd_prof.out)); machine ([`loops4_time7.out`](../../evidence/loops4_time7.out)) **66 / 73 / 12 / 20** (from 67 / 75 / 13 / 21;
+      ([`nxdd_prof.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/nxdd_prof.out)); machine ([`loops4_time7.out`](../../evidence/loops4_time7.out)) **66 / 73 / 12 / 20** (from 67 / 75 / 13 / 21;
       VG-8020 69 / 97 / 7 / 24) -- 🔮 "the `%` loop stays 13": MISSED on the good side, every loop
       gained a tick. Page 1 took 12 B (2026-11-07). Looked at and DROPPED: skipping nx_have's
       15-byte frame copy when FOR_CUR already holds that frame -- FOR_CUR is BUFTX, a scratch
@@ -140,7 +140,7 @@
       (basic/interp.asm): past the `:`, SAVTXT, back to the dispatch. es_trap (basic/traps.asm)
       had refused a `:` because the re-entry gave it a second chance; it fires AT the `:`
       now -- the handler's frame resumes there, and the `:` dispatches the same statement.
-      Model (evidence/loopprof_host.py@75c35e018, [`LP_base.out`](../../evidence/LP_base.out) -> [`LP_after.out`](../../evidence/LP_after.out)): exactly
+      Model (evidence/loopprof_host.py@75c35e018, [`LP_base.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/LP_base.out) -> [`LP_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/LP_after.out)): exactly
       **-183 T per `:`** in every case (🔮 ~180 HIT); the empty `%` loop 2382 -> 2199 T a
       pass. Machine ([`loops4_time8.out`](../../evidence/loops4_time8.out), x300 ticks, VG-8020 69 / 97 / 7 / 24): zerobas
       66 / 73 / 12 / 20 -> **64 / 70 / 10 / 19** (🔮 65 / 72 / 11 / 19: MISSED on the good
@@ -151,7 +151,7 @@
       ✅ **D-NXBARE (2026-11-14): a bare NEXT skips is_letter.** nx_head's RST 10 (CHRGTR)
       already returns Z exactly on 0 / `:` -- the terminator nx_notletter accepted after
       is_letter failed -- with A = that byte and NC, as its own tests left them; `jr
-      z,nx_find` right after it (basic/program.asm, +2 B). Model ([`NB_after.out`](../../evidence/NB_after.out)): **-112 T
+      z,nx_find` right after it (basic/program.asm, +2 B). Model ([`NB_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/NB_after.out)): **-112 T
       a pass** in every case (🔮 ~90: HIT, bigger); empty `%` loop 2199 -> 2087. Machine
       ([`loops4_time9.out`](../../evidence/loops4_time9.out)): 64 / 70 / 10 / 19 -> **63 / 70 / 9 / 19** (VG-8020 69 / 97 / 7 / 24).
       Unit tests 97 / 97.
@@ -162,7 +162,7 @@
       hl,de` / push-pop of the cursor; the out contract is unchanged to the register. A first
       cut 256-aligned it in the $6CF3 pad and paid ~124 B of alignment (2026-11-14); the low-byte form
       needs none. The 178 B it left fell in front of the $475A pin -- which the wall readout
-      did not list (it does now: see the crt_rows item). Model ([`EA_after.out`](../../evidence/EA_after.out)): exactly
+      did not list (it does now: see the crt_rows item). Model ([`EA_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/EA_after.out)): exactly
       **-37 T per keyword statement** (🔮 ~-37 HIT; case (e) -111 for GOSUB / NEXT / RETURN).
       Machine ([`loops4_time10.out`](../../evidence/loops4_time10.out), three identical runs): **63 / 70 / 10 / 18** -- the
       default loop gained a tick, the `%` loop LOST one (9 -> 10) although its pass is 37 T
@@ -178,7 +178,7 @@
       the depth es_bound's `jp` gave them; a latch still skips that boundary's trap test, es_bl)
       and skipsp_test (`call skip_spaces / or a`). es_bound is gone from program.asm. Room: the
       $475A pad D-ESIDXAL opened, 188 -> 168 B; page 1's tail 32 -> 47 (2026-11-14). Model
-      ([`EI_after.out`](../../evidence/EI_after.out)): **-106 T a pass** in the empty loops (one full statement + the `:`'s
+      ([`EI_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/EI_after.out)): **-106 T a pass** in the empty loops (one full statement + the `:`'s
       dispatch), -212 in `A=I+7` (🔮 ~1900 for (c): MISSED, 1944 -- the `:` path counted twice).
       Trap / error suites (trapstmt, interval, stop, key, strig, sprite, error-trap, trapdepth,
       trapsvc, error) green; unit tests 97 / 97. Machine, 3000 passes ([`loops4_n3000b.out`](../../evidence/loops4_n3000b.out)):
@@ -186,7 +186,7 @@
       ✅ **D-NXLATCH (2026-11-14): nx_again's INTFLG test is gone.** It sent a latched STOP /
       CTRL-STOP down the old road to rp_exec; since D-BRKLATCH step 2 exec_stmt reads the latch
       at every boundary itself, and nx_again enters exec_stmt at the body's first statement --
-      the same boundary. Model ([`NL_after.out`](../../evidence/NL_after.out)): **-27 T a pass** in every case (🔮 HIT);
+      the same boundary. Model ([`NL_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/NL_after.out)): **-27 T a pass** in every case (🔮 HIT);
       stop-trap / direct-ctrl / iscntc / interval-trap / trapstmt acceptance and unit tests green.
       ➡️ The `%` loop's rest (~1917 T against ~1530): nx_again's re-base checks (~330 T), the
       int16 step (~620), the dispatch of NEXT (~550).
@@ -194,8 +194,8 @@
       black-box the references' FOR frame: the stack RAM a `FOR I%=1 TO N` pushes (size,
       what it holds: the variable's address? the limit / step pre-converted?), read through
       the debugger on the VG-8020 (and the CF-3300), RAM only -- never a ROM byte.
-      📏 **READ (2026-11-14, [`forframe_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/forframe_probe.py) -> [`forframe_run1.out`](../../evidence/forframe_run1.out); the CF-3300's run did not reach
-      its prompt by typed keys at 8 or 25 s -- unread, [`forframe_run2.out`](../../evidence/forframe_run2.out)):** the VG-8020's
+      📏 **READ (2026-11-14, [`forframe_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/forframe_probe.py) -> [`forframe_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/forframe_run1.out); the CF-3300's run did not reach
+      its prompt by typed keys at 8 or 25 s -- unread, [`forframe_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/forframe_run2.out)):** the VG-8020's
       `FOR I%=1 TO 32000` frame, just below STKTOP $F0A0, stable across two samples: the FOR
       token ($82), **a POINTER to I%'s value** ($8019; I%'s entry is at VARTAB $8016), a step-
       sign byte, 10 bytes of $9F $00 (room the int loop leaves unused -- float limit / step

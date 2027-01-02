@@ -22,7 +22,7 @@ Rows:
              ON stream's WRITEs -- COMPARED as a verdict: "every written sector read back" (n == w), "none" (n == 0)
              or the numbers. The raw counts are NOT compared: zerobas's COPY issues fewer writes than the CF-3300's
              (its write caching, D-WCACHE), so 6 of 6 and 9 of 9 are the same behaviour (2026-11-26,
-             evidence/AE_verify3.out).
+             evidence/AE_verify3.out@a5bdd1314).
 
 Clean room: typed keys in; the FDC command register's written values and the cursor/screen out. Microsoft's DOS
 files run as they are.

@@ -1332,7 +1332,7 @@ and the `deadcode` span counts are quoted in full rather than as "0/0" because
 the denominator is what says the sweep was not blind.
 
 ⚠️ **`audit-citations` swept 790 files before and after, and that is NOT because
-this slice added none.** It added `evidence/dscale_predictions.md` — and
+this slice added none.** It added `evidence/dscale_predictions.md@a5bdd1314` — and
 `scratchpad` is in the tool's `SWEEP_SKIP` set, so the count *could not* have
 moved. The unchanged figure is therefore a weaker statement than it looks, and
 saying so is the point: an unchanged counter is evidence only once you know what

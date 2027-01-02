@@ -14,5 +14,5 @@
       ACCEPTANCE: an SDFSCR (+ SETSCR) for C-BIOS's sub ROM restoring mode / width / colours from RTC block 2, measured
       against the NMS 8250 incl. the never-written-RTC case; sent to C-BIOS as a patch item.
       ✅ CLOSED 2026-12-23: SDFSCR and SETSCR were written under D-CBIOSMSX2FIX. MSX-DOS at A> with an empty clock chip has the same screen mode,
-        width, colours and VDP R#1 as the NMS 8250, the HB-F900 and the FS-A1WSX ([`sdfscr_dosboot.out`](../../evidence/sdfscr_dosboot.out));
+        width, colours and VDP R#1 as the NMS 8250, the HB-F900 and the FS-A1WSX ([`sdfscr_dosboot.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/sdfscr_dosboot.out));
         stored settings are compared in [`AE_xbootset_msx2.out`](../../evidence/AE_xbootset_msx2.out).

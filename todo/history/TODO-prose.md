@@ -309,7 +309,7 @@ lesson: a row that mutates machine state is a row that can poison its neighbours
 🌾 **BREADTH BATCH 7 (D-KWBREADTH, 2026-09-14) — `BEEP` IS OBSERVABLE TOO, AND
 THE CONSTANT-MARKER SCREEN IS NOW COMPLETE.** `beep_b` reads `[ 184 ]`,
 **knife-proven LOAD-BEARING**; sweep `DIVERGENT=2 SUPPORTED=197`.
-| case (`evidence/beepobs_probe.py`, all three machines) | PSG reg 7 |
+| case (`evidence/beepobs_probe.py@a5bdd1314`, all three machines) | PSG reg 7 |
 |---|---|
 | at rest — no `SOUND`, no `BEEP` | **184** |
 | `SOUND 7,255`, no `BEEP` | **191** (`$BF`, the write masked) |
@@ -357,7 +357,7 @@ deterministically, and `INT(RND(-1)*10000)` is 438 on the VG-8020, the CF-3300 A
 zerobas** — the generator itself agrees, not merely its range.
 ⚠️ `VARPTR`, `FRE` and `RND`'s ABSOLUTE values are machine-dependent (RAM layouts
 differ; the CF-3300's disk ROM steals RAM the diskless VG-8020 keeps), so each row
-reads a **DELTA** and all four were measured in `evidence/boolaxis_probe.py`
+reads a **DELTA** and all four were measured in `evidence/boolaxis_probe.py@a5bdd1314`
 BEFORE any row was written. `VARPTR` and `FRE` are knife-proven LOAD-BEARING;
 **`RND` is among the 18 the knife refuses**, so its connectedness is unmeasurable.
 Sweep `DIVERGENT=2 SUPPORTED=201`.
@@ -910,7 +910,7 @@ it restored — as a guard against a loop too short to tick. That doubled the ru
 and zerobas is 2.5–3.8× slower (the open TIER 4 item), so the pair **outran the
 capture window**: the reference answered `[0l 0 -1 ]` and zerobas printed NOTHING
 AT ALL. 🎯 **THE APPARATUS WAS THE MEASUREMENT AGAIN.** Separated in
-`evidence/vdpie_probe.py` with five cases, each its own boot: the CONTROL shape
+`evidence/vdpie_probe.py@a5bdd1314` with five cases, each its own boot: the CONTROL shape
 answers on both, the MIRROR write lands on both (`[M 208 240 ]`), the machine
 SURVIVES the write and restores the register on both (`[S 240 ]`), and the
 SINGLE-loop shape reads `[1 0 ]` on both. ✅ **The guard now comes from another row
@@ -1078,7 +1078,7 @@ shape as `LOCATE` at 3/4: **the bar comes from the reference's syntax, not from
 what we chose to build.**
 🔴 **AND AS OF 2026-09-16 THE DEFERRAL HAS A MEASURED REASON, WHERE `TODO-done.md`
 GAVE NONE — 🙋 IT IS NOW A RULING QUESTION FOR JOOST, NOT A TODO ITEM.**
-[`evidence/varptrn_probe.py`](../../evidence/varptrn_probe.py), three sides:
+[`evidence/varptrn_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/varptrn_probe.py), three sides:
 | | `VARPTR(#1)` | `VARPTR(#2)`, default MAXFILES | stride after `MAXFILES=2` |
 |---|---|---|---|
 | VG-8020 | -3465 | ERR 52 | **265** |
@@ -1140,7 +1140,7 @@ a slice with a speed risk attached.
 
 <!-- TODO.md@12f23e9d:1211-1230 (rest of a block whose ruling went to todo/open/D-FCBSHAPE.md) -->
 🔬 **MEASURED 2026-09-17 (D-FCBSTRIDE,
-[`evidence/fcbstride_probe.py`](../../evidence/fcbstride_probe.py)) — 265 AND 267
+[`evidence/fcbstride_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fcbstride_probe.py)) — 265 AND 267
 ARE BOTH RIGHT, AND THE LAYOUT I GUESSED IS WRONG.**
 | | VG-8020 | zerobas |
 |---|---|---|
@@ -1975,7 +1975,7 @@ architecture and write code. Each step is independently oracle-validatable.
             cargo-culted.~~ **`LFILES`** — printer-bound (LPT), no device in zerobas.
             Both observed + documented in PROVENANCE §LOC / LFILES.
             🟢 **THE SEMANTICS ARE NOT UNCLEAR — MEASURED 2026-09-07 (D-LOCSEM),
-            [`evidence/loc_probe.py`](../../evidence/loc_probe.py).** The filed
+            [`evidence/loc_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/loc_probe.py).** The filed
             observation was taken on a SEQUENTIAL file, which is the one case
             where MSX's `LOC` is least legible. On a RANDOM file — where it is
             defined — the CF-3300 is exact:
@@ -2389,7 +2389,7 @@ one sweep row is the shape `openkw_b` needed six sweeps to get right.
 ⚠️ **BOTH NEED AN ISOLATED `scratchpad/` PROBE WITH ITS OWN TIMING**, the way
 `clearhimem_probe.py` and `vdpie_probe.py` settled their questions. *Three
 guesses is where guessing stops.*
-🔴 **AND THE ISOLATED PROBE FAILED ITS OWN CONTROL — `evidence/paintarg_probe.py`
+🔴 **AND THE ISOLATED PROBE FAILED ITS OWN CONTROL — `evidence/paintarg_probe.py@a5bdd1314`
 MEASURES NOTHING YET, AND SAYS SO.** `bounded2`, the known-good TWO-argument shape
 the sweep scores successfully every run, reads EMPTY inside the probe. So the
 capture shape is wrong, not PAINT — **the fourth apparatus fault in a row about
@@ -2714,7 +2714,7 @@ did nothing passed it. **Bit 4 of PPI port C IS the motor line**: `INP(&HAA)AND1
 is 16 with the motor off and 0 with it on, so all three forms are readable, the
 BARE one included — it TOGGLES, and started from OFF it reads 0.
 🔴 **THE MASK IS LOAD-BEARING, NOT TIDINESS.** The WHOLE port reads **90/74 on
-the VG-8020 and 87/71 on zerobas** (`evidence/mdr_probe.py`): the other bits
+the VG-8020 and 87/71 on zerobas** (`evidence/mdr_probe.py@a5bdd1314`): the other bits
 differ between the machines, and a raw `INP(&HAA)` row would report a DIVERGENCE
 THAT IS NOT ONE. Masked to bit 4 both machines agree exactly.
 🟢 **`NAME` 1/1**, which had no row at all. The reading is that the NEW name
@@ -2929,7 +2929,7 @@ that needs an isolated probe with a control, not a third row shape.
 ⚡ **D-KWDRAWX — AND THE ANSWER WAS THAT THEY WERE NEVER MISSING. `DRAW` CLOSES
 AT 10/10. 145 of 163.**
 🔴 **THE PARAGRAPH ABOVE IS REFUTED, AND IT IS KEPT RATHER THAN DELETED.** The
-isolated probe it asked for (`evidence/drawsubst_probe.py`, eight cases with a
+isolated probe it asked for (`evidence/drawsubst_probe.py@a5bdd1314`, eight cases with a
 control) says every one of those spellings WORKS on both machines: `XA$;` draws,
 `XAB$;` draws with a two-letter name, `R=L;` draws, `C=A;R5` reads **7** — the
 substitution supplying a COLOUR — and both spellings WITHOUT the `;` raise ERR 5
@@ -2938,7 +2938,7 @@ apparatus was sound.
 🎯 **THE CAUSE IS A STATE LEAK BETWEEN BATCHED CASES, AND IT IS FAITHFUL MSX:
 `DRAW`'s ANGLE AND SCALE PERSIST ACROSS PROGRAMS.** `drawkw_i` sets `A1`, and
 every later row in that batch then drew ROTATED — measured directly
-(`evidence/drawleak_probe.py`: `A1R5`, then a plain `R5` reads **4**, then the
+(`evidence/drawleak_probe.py@a5bdd1314`: `A1R5`, then a plain `R5` reads **4**, then the
 same `R5` behind an `A0S4` reads **15**). The two rows were correct; their
 NEIGHBOUR was the defect, and running them alone would have said so — which is
 exactly what the isolated probe did.
@@ -3089,7 +3089,7 @@ carries the reference listing at WIDTH 29 as a FROZEN CONSTANT, and its own
 comment records that the second such constant *"froze from the polluted fixture"*
 once already. Its `run()` does not answer the CF-3300's date prompt, so the
 constant cannot be refreshed through the probe itself —
-`evidence/cf3300_files_probe.py` does it with the reset the kwsweep already
+`evidence/cf3300_files_probe.py@a5bdd1314` does it with the reset the kwsweep already
 uses for that machine. The real machine now reads
 `PROG2   .BAS PROG3   .BAS` on the third line, byte-identical to what this tree
 produces.
@@ -3287,7 +3287,7 @@ expansion**. `docs/archive/disk/expansion-protocol.md` §1's own header table sa
 STATEMENT` is the **`CALL`-statement expansion handler** — the route for
 `CALL <name>` / `_<name>`, not for a tokenised keyword like `FILES`.
 🔬 **MEASURED, WITH CONTROLS FIRST**
-([`evidence/tokscout2.py`](../../evidence/tokscout2.py) — every word run as a bare
+([`evidence/tokscout2.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tokscout2.py) — every word run as a bare
 statement under `ON ERROR`, on three machines):
 | word | VG-8020 (diskless) | zerobas NODISK | zerobas DISK |
 |---|---|---|---|

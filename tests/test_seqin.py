@@ -306,7 +306,7 @@ def run():
     p = MainParser(r)
     p.item()
     report("` 1 CR LF`: nothing left after the last number (EOF -1)", r.eof())
-    # Measured on the CF-3300 (evidence/AE_bfiles_bl.out): "blanks only" is not the end. The lead-in
+    # Measured on the CF-3300 (evidence/AE_bfiles_bl.out@a5bdd1314): "blanks only" is not the end. The lead-in
     # skips " " CR, the LF turns blank-skipping off, and the last blank ends an EMPTY item and stays
     # unread (X = 0, EOF 0).
     r = Rig(b" \r\n ")

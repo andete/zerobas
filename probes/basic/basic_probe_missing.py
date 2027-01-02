@@ -528,7 +528,7 @@ TRACE = [
                        'PRINT "K":END', 'PRINT ERR;:RESUME NEXT']),
     # a negative radius drops its sign bit, as on the VG-8020: -32768 is radius 0,
     # one dot; pixel (99,99) is bit 4 of pattern byte 3171
-    # (evidence/circneg_run.out). The long -1 / -5 draws stay in the probe.
+    # (evidence/circneg_run.out@a5bdd1314). The long -1 / -5 draws stay in the probe.
     ("cn-dot",        ['CLS:ON ERROR GOTO 40', 'SCREEN 2:CIRCLE(99,99),-32768:V=VPEEK(3171)',
                        'SCREEN 0:PRINT V:END', 'SCREEN 0:PRINT "E";ERR:END']),
     # a domain fault is raised at once, so a USR call after it in the same
@@ -538,27 +538,27 @@ TRACE = [
                        'A=1/0+USR(0)', 'A=SQR(-1)+USR(0)', 'PRINT PEEK(-12272):END',
                        'PRINT ERR;:RESUME NEXT']),
     # EXP and VAL overflow are raised at once too, so the USR after them never runs
-    # (evidence/deferr2_run.out).
+    # (evidence/deferr2_run.out@a5bdd1314).
     ("ov-side",       ['CLS:POKE-12288,33:POKE-12287,16:POKE-12286,208:POKE-12285,52:POKE-12284,201:POKE-12272,0:DEF USR=&HD000:ON ERROR GOTO 50',
                        'A=EXP(1000)+USR(0)', 'A=VAL("&H1FFFF")+USR(0)', 'PRINT PEEK(-12272):END',
                        'PRINT ERR;:RESUME NEXT']),
     # the shared writers, CINT / AND (fac_to_int_go) and float * / (main's
-    # fp_mul_raise / fp_div_raise), raise at once too (evidence/deferr2b_run.out).
+    # fp_mul_raise / fp_div_raise), raise at once too (evidence/deferr2b_run.out@a5bdd1314).
     ("ov-side2",      ['CLS:POKE-12288,33:POKE-12287,16:POKE-12286,208:POKE-12285,52:POKE-12284,201:POKE-12272,0:DEF USR=&HD000:ON ERROR GOTO 70',
                        'A=CINT(40000)+USR(0)', 'A=(1 AND 40000)+USR(0)', 'A=1E38*1E38+USR(0)',
                        'A=1E38/1E-38+USR(0)', 'PRINT PEEK(-12272):END', 'PRINT ERR;:RESUME NEXT']),
     # a syntax fault inside an expression is raised at once, so the USR after it
-    # never runs (evidence/deferr3_run.out).
+    # never runs (evidence/deferr3_run.out@a5bdd1314).
     ("sx-side",       ['CLS:POKE-12288,33:POKE-12287,16:POKE-12286,208:POKE-12285,52:POKE-12284,201:POKE-12272,0:DEF USR=&HD000:ON ERROR GOTO 60',
                        'A=SQR()+USR(0)', 'A=USR+USR(0)', 'A=VAL("&")+USR(0)', 'PRINT PEEK(-12272):END',
                        'PRINT ERR;:RESUME NEXT']),
     # an overflow found inside the math tenant (`^`) is raised at once when the
-    # tenant returns (evidence/deferr4_run.out).
+    # tenant returns (evidence/deferr4_run.out@a5bdd1314).
     ("pw-side",       ['CLS:POKE-12288,33:POKE-12287,16:POKE-12286,208:POKE-12285,52:POKE-12284,201:POKE-12272,0:DEF USR=&HD000:ON ERROR GOTO 50',
                        'A=10^1000+USR(0)', 'A=.5^-2000+USR(0)', 'PRINT PEEK(-12272):END',
                        'PRINT ERR;:RESUME NEXT']),
     # EOF on a non-tape device channel is ERR 5 raised at once (after the seqio
-    # tenant), as on the VG-8020 (evidence/deferr5_run.out).
+    # tenant), as on the VG-8020 (evidence/deferr5_run.out@a5bdd1314).
     ("ef-side",       ['CLS:POKE-12288,33:POKE-12287,16:POKE-12286,208:POKE-12285,52:POKE-12284,201:POKE-12272,0:DEF USR=&HD000:ON ERROR GOTO 40',
                        'OPEN"CRT:"FOR OUTPUT AS 1:A=EOF(1)+USR(0)', 'CLOSE:PRINT PEEK(-12272):END',
                        'PRINT ERR;:RESUME NEXT']),

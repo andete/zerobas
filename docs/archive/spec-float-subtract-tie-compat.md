@@ -25,7 +25,7 @@ Adding and subtracting give the VG-8020's digits exactly, the last one included.
 
 ## Evidence
 
-305 sums and differences, the same on both machines: [addsub_digit.out](../../evidence/addsub_digit.out) (every distance
-between the operands), [addsub_edge.out](../../evidence/addsub_edge.out) and
-[addsub_edge2.out](../../evidence/addsub_edge2.out) (around a power of ten). `make float-acceptance` holds the halves, and
+305 sums and differences, the same on both machines: [addsub_digit.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/addsub_digit.out) (every distance
+between the operands), [addsub_edge.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/addsub_edge.out) and
+[addsub_edge2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/addsub_edge2.out) (around a power of ten). `make float-acceptance` holds the halves, and
 [tests/test_dacmath.py](../../tests/test_dacmath.py) the rule over all distances and digit counts.

@@ -62,7 +62,7 @@ instead: make the publish **atomic**, and the window stops existing.
 
 ## 3. 🔬 Falsified by driving the mechanism, not by counting flakes
 
-`evidence/machxml_repro.py` — the shape `evidence/flake/repro.py`
+`evidence/machxml_repro.py@a5bdd1314` — the shape `evidence/flake/repro.py@a5bdd1314`
 established: **a flake count is not causal evidence.** Two arms, same readers and
 writers, differing only in how the publish lands. 400 rounds × 3 writers ×
 3 readers, **both arms against a copy under `/tmp/zerobas`** so the user's real

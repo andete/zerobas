@@ -55,10 +55,10 @@ DS.SESSION = [
 NOPROMPT = {"partial", "ctrlp", "ctrlp2", "mkbat", "batline", "batend", "pause", "pausec"}
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MACHINE")
                                          or "zerobas_MSX1_EU_DISK"))
-# D-BUFINCTL (measured 2026-11-26, evidence/AE_dosctl2.out): zerobas's line input stored Ctrl-C and Ctrl-P as
-# characters; FIXED the same day (evidence/AE_bufctl_dosctl4.out) -- every row SAME, the four pins dropped.
+# D-BUFINCTL (measured 2026-11-26, evidence/AE_dosctl2.out@a5bdd1314): zerobas's line input stored Ctrl-C and Ctrl-P as
+# characters; FIXED the same day (evidence/AE_bufctl_dosctl4.out@a5bdd1314) -- every row SAME, the four pins dropped.
 # (A pin set here again would be a new KNOWN difference: its rows must DIVERGE.)
-# D-CTLCBREAKV (measured 2026-12-18, evidence/AE_dosctl_pause.out): Ctrl-C at PAUSE's wait (BDOS 01h) breaks on
+# D-CTLCBREAKV (measured 2026-12-18, evidence/AE_dosctl_pause.out@a5bdd1314): Ctrl-C at PAUSE's wait (BDOS 01h) breaks on
 # both machines, but the CF-3300 then goes through COMMAND's break handler (BREAKV): "Terminate batch file (Y/N)?".
 # Ours did the warm boot, which forgets the batch: A>. FIXED 2026-12-18: ours enters the handler as the CF-3300 does
 # and serves its `^C` echo at $535D (evidence/AE_breakctx.out) -- every row SAME, the three pins dropped.

@@ -4,15 +4,15 @@
       🤖 **AUTONOMOUS** — black box: emulated seconds from the typed COPY to the prompt, the CF-3300 the reference.
       MEASURED (evidence/copytime_probe.py@75c35e018 -- disk_probe_dossession's own driver, snapshots stamped by machine time;
       zerobas DISK machine, the copies byte-identical on both, after D-P1WRITE):
-        32 KB  (MSXBUNSE.ROM):  CF-3300 21.8 s,  zerobas  86.5 s  (4.0x)  [AE_copytime32.out](../../evidence/AE_copytime32.out)
-        128 KB (MSXBUDIC.ROM):  CF-3300 68.8 s,  zerobas 407.3 s  (5.9x)  [AE_copytime128.out](../../evidence/AE_copytime128.out)
+        32 KB  (MSXBUNSE.ROM):  CF-3300 21.8 s,  zerobas  86.5 s  (4.0x)  [AE_copytime32.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copytime32.out)
+        128 KB (MSXBUDIC.ROM):  CF-3300 68.8 s,  zerobas 407.3 s  (5.9x)  [AE_copytime128.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copytime128.out)
       The ratio GROWS with the size: a per-cluster cost that depends on the file's length (a FAT-chain walk from the
       first cluster on each write? a FAT re-read per cluster?) rather than a constant overhead. MEASURE where the time
       goes first (DSKIO calls and sectors per copy, both machines -- the FDC's command traffic is readable).
       Related: D-F37DNODISK's nested note (SEQWRITE writes through: 153 s against 93 s for a SEQREAD/SEQWRITE copy).
       ACCEPTANCE: the 128 KB COPY within ~1.5x the CF-3300's, the copy byte-identical (the session's bigbytes row).
       📏 **WHERE THE TIME GOES (2026-11-27,** evidence/copytime_probe.py@75c35e018 with the FDC's command register watched at every
-      mirror of $7F80-$7FBF -- hardware traffic, no PC; [AE_copyslow_fdc32.out](../../evidence/AE_copyslow_fdc32.out), [AE_copyslow_secs.out](../../evidence/AE_copyslow_secs.out)): the 32 KB COPY issues, on
+      mirror of $7F80-$7FBF -- hardware traffic, no PC; [AE_copyslow_fdc32.out](../../evidence/AE_copyslow_fdc32.out), [AE_copyslow_secs.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copyslow_secs.out)): the 32 KB COPY issues, on
       zerobas, 380 seeks / 241 reads / 139 writes -- ONE SEEK PER SECTOR COMMAND (with verify: the ID it reads lets the
       wanted sector pass) -- against the CF-3300's 5 / 24 / 9 (its counts may miss multi-sector traffic; not relied on).
       And most of zerobas's sector commands are the FAT: track 0 physical sectors 2 / 3 (FAT copy 1) read 49 + 55 times,
@@ -20,7 +20,7 @@
       FAT sectors 2 and 3, and the engine caches ONE FAT sector (FAT_MBUF), so every switch evicts the other: a thrash,
       and every FAT change is written through to both copies at once.
       ✅ STEP 1 (2026-11-27): fdc_seek skips the seek when the Track register already holds the track (moved to the
-      $75A5 hole for room): 380 -> 128 seeks, 86.8 -> 82.8 s ([AE_copyslow_fdc32_fix.out](../../evidence/AE_copyslow_fdc32_fix.out); 🔮 "25-35 s": MISS -- the seeks
+      $75A5 hole for room): 380 -> 128 seeks, 86.8 -> 82.8 s ([AE_copyslow_fdc32_fix.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copyslow_fdc32_fix.out); 🔮 "25-35 s": MISS -- the seeks
       were not the cost, the 380 sector commands and their rotational waits are).
       ➡️ STEP 2 (a design decision, not done): a FAT cache that holds the whole FAT (720 KB disk: 3 sectors, 1.5 KB) or
       at least two sectors, and FAT writes deferred to FCLOSE / a flush -- the FAT engine is SHARED with the sub-ROM
@@ -29,7 +29,7 @@
       writes and when to flush: FCLOSE / disk change / DSKRST, what the CF-3300 does visibly -- its FAT writes per copy,
       measured -- and the expected speed-up), then he chooses. Do not build before that.
       📐 **SIZING (2026-11-27, Joost "Size it first"; zerobas-only call chains, evidence/fatpath_probe.py@75c35e018 --
-      [AE_copyslow_fatpaths.out](../../evidence/AE_copyslow_fatpaths.out)).** The FAT commands of the 32 KB COPY come from three paths:
+      [AE_copyslow_fatpaths.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copyslow_fatpaths.out)).** The FAT commands of the 32 KB COPY come from three paths:
         (a) CHAIN RE-WALKS from the file's first cluster to find the current one -- fat_advance from frs_head (the
             source's reads: 31 + 6) and from wroe_incluster (the copy's writes: 25 + 6): ~68 reads. The cost per sector
             grows with the position in the file -> quadratic: why 4.0x at 32 KB became 5.9x at 128 KB.
@@ -70,7 +70,7 @@
       wrblkalt / dossession / nobasic / diskbasic / bdosf37d acceptance, unit tests green; knife re-pinned; disk corpus
       identical. ➡️ D (the source's read-ahead) needs a 32 B table: RAM first -- $EDBF-$EDFC has no name in any ROM but
       sits under BASIC_WS_CEIL, NOT a safe assumption; find atlas-verified free RAM before building.
-      📏 **WHAT THE CF-3300 DOES (2026-11-28, Joost "Do we know what reference does?"; [AE_copyslow_byarea.out](../../evidence/AE_copyslow_byarea.out)):** its
+      📏 **WHAT THE CF-3300 DOES (2026-11-28, Joost "Do we know what reference does?"; [AE_copyslow_byarea.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copyslow_byarea.out)):** its
       driver issues most commands through the PAGE-2 mirror of the FDC registers ($BFB8-$BFBF; the interface maps
       $4000-$BFFF) -- the page-1-only watch saw 24 reads / 9 writes and was blind. Both mirrors, the 32 KB COPY by area:
                         CF-3300   zerobas (after A')
@@ -129,7 +129,7 @@
         Q4  what the CF-3300 leaves on disk when the disk is swapped mid-COPY (the deferred-write risk, option B)
         Q5  whether the same buffers serve other operations: a sequential write, delete, rename, Disk BASIC SAVE / LOAD
         Q6  drive B: on the one drive -- one FAT image shared, or one per drive
-      📏 **Q1 + Q2 MEASURED (2026-11-28, [cfcells_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/cfcells_probe.py), [AE_cfcells.out](../../evidence/AE_cfcells.out); every RAM write in
+      📏 **Q1 + Q2 MEASURED (2026-11-28, [cfcells_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/cfcells_probe.py), [AE_cfcells.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_cfcells.out); every RAM write in
       $DE77-$F37F for a whole COPY, per 16 B block, addresses only):**
         Q1  the CF-3300's small state lives ABOVE its buffers: $F1A0-$F1C8 (after its DPB at $F195) and the fixed area
             $F230-$F35F, plus one 16 B block at $E590 (just under the FAT image). NOTHING in $DE77-$E58F. Its data buffer
@@ -141,13 +141,13 @@
             w37-w41 (64), then r37-r41 (64), same tracks, same order. zerobas reads each destination sector BEFORE
             writing it (r37 w37 r37 w37 ...): equal counts, different reason, and per-sector alternation costs a
             rotation per sector.
-      📏 **Q3 MEASURED (2026-11-28, [fatcache_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fatcache_probe.py), [AE_fatcache.out](../../evidence/AE_fatcache.out); COPY, DIR, COPY, disk SWAPPED, DIR, COPY):**
+      📏 **Q3 MEASURED (2026-11-28, [fatcache_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fatcache_probe.py), [AE_fatcache.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_fatcache.out); COPY, DIR, COPY, disk SWAPPED, DIR, COPY):**
         the CF-3300's FAT image lives for ONE COMMAND, not the session: each of the three COPYs reads it again
         (12 FAT reads + 6 writes, identical every time) and each DIR reads it again (6 reads). 🔮 "read once, kept
         until the swap": MISS. A swap BETWEEN commands is therefore harmless on the CF-3300 -- and on zerobas: both
         said "File not found" on the swapped-in disk and wrote BIG3.ROM onto it correctly. zerobas: 72 / 8 / 67 / 3 / 72.
         So the cache to follow is PER-OPERATION (a COPY's whole run), with the write-back at its end.
-      📏 **Q4 MEASURED (2026-11-28, [swapmid_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/swapmid_probe.py), [AE_swapmid.out](../../evidence/AE_swapmid.out); the disk swapped after the COPY's 30th
+      📏 **Q4 MEASURED (2026-11-28, [swapmid_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/swapmid_probe.py), [AE_swapmid.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_swapmid.out); the disk swapped after the COPY's 30th
       and, again, 10th data write, for a copy of the original with DUMP.BIN deleted so a stale write would show;
       baseline: test.dsk already has 31 lost clusters):**
         CF-3300: writes the remaining data sectors onto the new disk, seeks back for its read-back, issues ONE read
@@ -161,14 +161,14 @@
         🔮 "the CF-3300 writes its stale FAT onto the new disk": MISS -- it writes nothing to track 0 after the swap.
         So deferring the FAT the CF's way adds no risk that zerobas's write-through avoids today: zerobas already
         leaks clusters on both disks and reports success for a file that exists nowhere.
-      📏 **Q5 (MSX-DOS part) MEASURED (2026-11-28, [dosops_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dosops_probe.py), [AE_dosops.out](../../evidence/AE_dosops.out); COPY of a small file, TYPE, REN,
+      📏 **Q5 (MSX-DOS part) MEASURED (2026-11-28, [dosops_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dosops_probe.py), [AE_dosops.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_dosops.out); COPY of a small file, TYPE, REN,
       DEL, DIR; every track-0 read's landing window):** the CF-3300 runs the SAME mount sequence in every operation:
       sector 2 -> $EF95 (media check), sectors 2,3,4 -> the image $E595 / $E795 / $E995, sectors 2,3 -> $EB95 too,
       directory sectors -> $EB95. The FAT is written back (both copies, each read back) only by COPY and DEL; REN
       writes ONE directory sector and NO FAT; TYPE and DIR write nothing -- so the write-back happens only when the
       image has CHANGED (a dirty flag). zerobas: everything through $E8AD / $EAAD. 🔮 "image every op, directory in
       $EB95, FAT written by COPY / REN / DEL": partial miss (REN writes no FAT). Disk BASIC SAVE / LOAD: still open.
-      📏 **Q5 (Disk BASIC) + Q6 MEASURED (2026-11-28, [sessops_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/sessops_probe.py), [AE_sessops.out](../../evidence/AE_sessops.out)):**
+      📏 **Q5 (Disk BASIC) + Q6 MEASURED (2026-11-28, [sessops_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/sessops_probe.py), [AE_sessops.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_sessops.out)):**
         Q5  the CF-3300's Disk BASIC (reached by `BASIC` at A>) uses the SAME mount sequence, image ($E595) and
             directory buffer ($EB95) as MSX-DOS: SAVE / LOAD / FILES. SAVE writes data, directory, and both FAT copies
             (each read back) before returning (SESS=basic3: 20 s of quiet after SAVE, every write inside the step).
@@ -179,7 +179,7 @@
             🔴 CORRECTED 2026-11-28: "a disk with MSXDOS.SYS and COMMAND.COM deleted still came up at the MSX-DOS date
             prompt" was MY MISREADING -- the bare `Enter date (--):` / `(M-D-Y):` is the DISK ROM's question before
             Disk BASIC starts (docs/concepts/disk.md), not COMMAND.COM's "Current date is ... / Enter new date:".
-            Settled black-box ([bootwho_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bootwho_probe.py), [AE_bootwho.out](../../evidence/AE_bootwho.out); Joost asked "fixed locations?"): MSXDOS.SYS deleted,
+            Settled black-box ([bootwho_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bootwho_probe.py), [AE_bootwho.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bootwho.out); Joost asked "fixed locations?"): MSXDOS.SYS deleted,
             deleted with its sectors zeroed, or merely renamed -> Disk BASIC on both machines; COMMAND.COM renamed ->
             MSX-DOS's "Insert DOS disk" on both. Found BY NAME, not by position; the two machines agree.
         Q6  ONE FAT IMAGE PER DRIVE on the CF-3300: after the drive-B: prompt, B's FAT lands at $DF94-$E593 (1536 B,
@@ -203,7 +203,7 @@
         Q7  where the CF-3300 keeps Disk BASIC channel state (MAXFILES 2, OPEN / PRINT# / CLOSE / INPUT#);
         Q8  whether the CF-3300 ever writes $DE77-$DF93, or drive B's image span, when B: is never used.
       Then a plan that puts each zerobas cell where the CF keeps the same kind of state.
-      📏 **Q7 + Q8 MEASURED (2026-11-28, [bfiles_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bfiles_probe.py), [AE_bfiles.out](../../evidence/AE_bfiles.out); Disk BASIC via `BASIC` at A>, MAXFILES=2,
+      📏 **Q7 + Q8 MEASURED (2026-11-28, [bfiles_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bfiles_probe.py), [AE_bfiles.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles.out); Disk BASIC via `BASIC` at A>, MAXFILES=2,
       OPEN / PRINT# 720 B / CLOSE / OPEN for INPUT / INPUT# / CLOSE; every write in $C000-$F37F per 16 B block):**
         HIMEM ($FC4A): $DF93 at boot, $DE77 in BASIC on BOTH machines, MAXFILES=2 does not move it (🔮 "~300 B per
           file": MISS).
@@ -238,7 +238,7 @@
       MAXFILES 15, U2 its $E590 cells, U3 what zerobas's $E7AD-$E8AC workspace holds), then the steps, each FULL-gated
       and each brought to him: (1) compact the channel table into $DE77-$DF93; (2) the buffers to the CF's places;
       (3) the FAT image(s) with the CF's write-back (dirty-only, both copies, read back); (4) shrink the disk-ROM state.
-      📏 **U1 + U2 + U3 MEASURED (2026-11-28, [bfiles_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bfiles_probe.py) MF15 / MFSTEP / MFHI / MFCRT, [AE_bfiles_u1.out](../../evidence/AE_bfiles_u1.out); per-BYTE write
+      📏 **U1 + U2 + U3 MEASURED (2026-11-28, [bfiles_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bfiles_probe.py) MF15 / MFSTEP / MFHI / MFCRT, [AE_bfiles_u1.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_u1.out); per-BYTE write
       counts in $DE77-$DF93 and $E580-$E59F):**
         U1  the CF-3300's Disk BASIC keeps a disk channel as a STANDARD 37-BYTE MSX-DOS FCB, SIX of them, at
             $DEB5-$DF92: each OPEN fills the next 37 B ($DEB5-$DED9, $DEDA-$DEFE, ... $DF6E-$DF92). Disk files take #1-#6
@@ -250,7 +250,7 @@
         U3  zerobas's $E7AD-$E8AC: no named cell and no offset use in any of the four ROMs, no write in these runs --
             256 B that look unused (a computed-offset cell would be invisible to the search).
         Still unknown: what the CF keeps in $DE77-$DEB4 (62 B, never written in these runs).
-      📏 **FCB SLOTS + FIELDS (2026-11-28, bfiles_probe.py@75c35e018 MFSLOT / MFWR, appended to [AE_bfiles_u1.out](../../evidence/AE_bfiles_u1.out)):** OPEN #3 then #1 ->
+      📏 **FCB SLOTS + FIELDS (2026-11-28, bfiles_probe.py@75c35e018 MFSLOT / MFWR, appended to [AE_bfiles_u1.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_u1.out)):** OPEN #3 then #1 ->
         slot 3 ($DEFF) then slot 1 ($DEB5): the slot IS the file number, FCB(n) = $DEB5 + 37*(n-1). While a file is
         WRITTEN (1.3 KB, past one cluster) the CF-3300 updates FCB +16..+24, +26..+31 and +33..+35 -- never +25 or +32;
         CLOSE the same set but +26..+27. So it tracks its clusters INSIDE the standard FCB.
@@ -269,7 +269,7 @@
       🧭 JOOST 2026-11-28: "Build; measure flags first" -- one more address-only run for the flags byte's two states
       (a full record not yet written; a CLOSE that failed), then build step 1 as drafted (FULL gate, knives, disk corpus,
       a C-BIOS re-pin note).
-      📏 **THE FLAGS BYTE'S TWO STATES (2026-11-28, bfiles_probe.py@75c35e018 MFFLAG / MFFULL, appended to [AE_bfiles_u1.out](../../evidence/AE_bfiles_u1.out); per-byte $DC00-$DF93):**
+      📏 **THE FLAGS BYTE'S TWO STATES (2026-11-28, bfiles_probe.py@75c35e018 MFFLAG / MFFULL, appended to [AE_bfiles_u1.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_u1.out); per-byte $DC00-$DF93):**
       NEITHER EXISTS ON THE CF-3300.
         record full (CLEAR 1000; PRINT #1,STRING$(254,"A") = 256 B): the CF fills $DD77-$DE76 and WRITES THE SECTOR IN
           THE SAME PRINT# (FCB +16.. and $E594 updated in that step); zerobas fills it and writes on the NEXT PRINT#
@@ -302,7 +302,7 @@
       STILL UNPLACED before building: DIN_CRPEND (the flags byte's third bit), DIN_LEFT (perhaps the block's +6
       position the CF already keeps), and the CTRL boot (HIMEM $E48D sits ABOVE $DEB5 -- are the CF's FCB slots fixed
       or do they follow the claim? $DEB5 = $DE77 + 62).
-      📏 **THE LAST THREE PLACED (2026-11-28, bfiles_probe.py@75c35e018 MFCTRL / MFIN, [AE_bfiles_u2.out](../../evidence/AE_bfiles_u2.out)):**
+      📏 **THE LAST THREE PLACED (2026-11-28, bfiles_probe.py@75c35e018 MFCTRL / MFIN, [AE_bfiles_u2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_u2.out)):**
         CTRL boot (one drive, HIMEM $E48D): the CF-3300's FCB slots FOLLOW THE CLAIM -- slot 1 at $E4CB, slot 2 at
           $E4F0 -- i.e. slot 1 = HIMEM + 62 in both boots ($DE77 + 62 = $DEB5). A 517 B run at $E5A9, straight after the
           six slots, is written at OPEN: its disk area is laid out RELATIVE TO THE CLAIM. 🔮 "follows the claim, $E4CB":
@@ -314,7 +314,7 @@
           HIT, with +3 as the unpredicted part.
       ✅ EVERY ROW FIELD NOW HAS A MEASURED CF PLACE OR HAS NO CF COUNTERPART. Step 1 is buildable as ruled.
       📏 **A FAILED CLOSE ON THE CF-3300 IS A MODE CHANGE, NOT A FLAG (2026-11-28, bfiles_probe.py@75c35e018 MFDFULL + header values,
-      appended to [AE_bfiles_u2.out](../../evidence/AE_bfiles_u2.out); channel #1's block header $DD6E-$DD76 READ after every step -- BASIC's data, a
+      appended to [AE_bfiles_u2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_u2.out); channel #1's block header $DD6E-$DD76 READ after every step -- BASIC's data, a
       work-area read, not code):** block +0 (the mode) is 02 after OPEN for OUTPUT; the failing CLOSE sets it to 04 --
       the RANDOM mode -- on a FULL disk AND on a write-protected one. The second CLOSE is then a mode-4 close (the
       directory entry only): on the full disk it succeeds and +0 goes 00 (freed); on the write-protected disk the
@@ -332,12 +332,12 @@
       4" as that close (frees the chain as D-PRINTFULLSTAMP measured, then FCH_MODES := 4); a CLOSE that succeeds
       leaves +0 = 00 (hcc_done), as the CF. DOUT_DEAD is no longer read or written (its equate goes with the row in
       1b). New gate: closefail-acceptance ([disk_probe_closefail.py](../../probes/disk/disk_probe_closefail.py)) -- a write-protected and a full disk,
-      the messages and block +0 after every CLOSE, against the CF-3300: 2/2 ([AE_s1a_closefail.out](../../evidence/AE_s1a_closefail.out)); KNIFE: the
-      previous kernel.asm turns both rows red, ROM hash moved and restored ([AE_s1a_closefail_knife.out](../../evidence/AE_s1a_closefail_knife.out)).
+      the messages and block +0 after every CLOSE, against the CF-3300: 2/2 ([AE_s1a_closefail.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1a_closefail.out)); KNIFE: the
+      previous kernel.asm turns both rows red, ROM hash moved and restored ([AE_s1a_closefail_knife.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1a_closefail_knife.out)).
       🔮 "wp: Disk write protected twice, +0 04 04; full: +0 04 00 04, zerobas the same": HIT (after two parser
       fixes in the new probe -- a wrapped line and repeated CLOSE lines; the machines agreed from the first run).
       Subject suites green: diskfull, nodiskerr, fcbhdr, dout, clearclose, putdir, diskbasic.
-      📏 **DOUT_RFULL'S TWO FACES ON THE CF-3300 (2026-11-28, bfiles_probe.py@75c35e018 MFRFAIL / MFAPP, appended to [AE_bfiles_u2.out](../../evidence/AE_bfiles_u2.out)):**
+      📏 **DOUT_RFULL'S TWO FACES ON THE CF-3300 (2026-11-28, bfiles_probe.py@75c35e018 MFRFAIL / MFAPP, appended to [AE_bfiles_u2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_u2.out)):**
         (1) full disk: the PRINT# that fills a record says "Disk full" and +6 wraps to 00 -- the record is DROPPED;
             the next PRINT# SUCCEEDS (+6 = 03). zerobas retried it ("Disk full" again). D-DISKFULL's "a full disk
             fails every later PRINT#" had never been measured past the first error (its program stopped there).
@@ -353,7 +353,7 @@
       the new app256 row: the CF-3300 writes its WHOLE 256 B record buffer, where dout_write zero-padded past the
       fill (zerobas's first app256 file was "X" CR LF ^Z + 252 zeros, sha1 a1a2dfcb4d4a) -- dout_write now copies the
       whole record; the fill (still the count) moves the random record and the size only. closefail-acceptance
-      grew rfail + app256: 4/4 ([AE_s1a_closefail.out](../../evidence/AE_s1a_closefail.out)). 🔮 "4/4": HIT only after the unpredicted padding fix.
+      grew rfail + app256: 4/4 ([AE_s1a_closefail.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1a_closefail.out)). 🔮 "4/4": HIT only after the unpredicted padding fix.
       Subject suites green: append (differential byte-identical), dout, savetail, loadtail, diskfull, fcbhdr, lof,
       putdir, diskbasic; redundant-load, ramatlas, knife re-pin (verdicts unchanged).
       🧭 JOOST 2026-11-28, on the APPEND overwrite ("that seems a serious bug?"): "Measure first, then decide" --
@@ -368,7 +368,7 @@
       So DIN_LEFT and DIN_CRPEND fold into the CF's +3 / +6 scheme -- a bigger slice than the others (the end of a
       record and of the file are found differently; LOC may move). Unmeasured: how the CF tells "nothing held" from a
       held $00 byte.
-      📏 **WHICH FILES THE CF-3300'S APPEND OVERWRITES (2026-11-28, bfiles_probe.py@75c35e018 MFAPP2, [AE_bfiles_app2.out](../../evidence/AE_bfiles_app2.out); APPEND "X" to
+      📏 **WHICH FILES THE CF-3300'S APPEND OVERWRITES (2026-11-28, bfiles_probe.py@75c35e018 MFAPP2, [AE_bfiles_app2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_app2.out); APPEND "X" to
       each, every result checked against constructed bytes):** ONLY a file WITHOUT a final Ctrl-Z whose size is a
       multiple of 256 -- A256 (256 B) and A512 (512 B: bytes 256-511 overwritten) keep their size and lose their last
       record's start; Z256 / Z512 (ending in Ctrl-Z) and B256 (written by BASIC, which ends every file with one) append
@@ -376,7 +376,7 @@
       HIT. So the loss hits files from MSX-DOS programs or a PC, never a file Disk BASIC wrote. 🙋 Joost to decide.
       🧭 JOOST 2026-11-28: "Keep it: copy the CF" -- the APPEND overwrite stays, documented with its exact condition
       (no final Ctrl-Z, a 256 multiple) on docs/keywords/OPEN.md, gated by closefail's app256 row.
-      📏 **DIN_CRPEND IS A LEAD-IN RULE, NOT STATE (2026-11-28, bfiles_probe.py@75c35e018 MFIN3-6, [AE_bfiles_inlf.out](../../evidence/AE_bfiles_inlf.out)):**
+      📏 **DIN_CRPEND IS A LEAD-IN RULE, NOT STATE (2026-11-28, bfiles_probe.py@75c35e018 MFIN3-6, [AE_bfiles_inlf.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_inlf.out)):**
         a held $00: the CF returns 65 0 66 13 correctly and keeps no visible "held" flag in +0..+8 (🔮 "+7": MISS).
         After INPUT$ took "AB" CR, INPUT #1,X / Y with what FOLLOWS the LF varied -- CF / zerobas:
           LF "12" CR LF "9"       12 9 / 0 12        LF " 12 " ...  0 12 / 0 12
@@ -392,18 +392,18 @@
       in the lead-in is taken and the rest of that lead-in skips only CR / LF (dnm_lf), so a blank or comma ends the
       item empty; hk_chin's INPUT$ no longer marks a CR, din_take no longer clears it, the equate is gone.
       closefail-acceptance grew `inlf` (the nine files, each by its own line; its parser now reads every step from its
-      own snapshot -- the long session scrolled the first ones off): 5/5 ([AE_s1a_closefail.out](../../evidence/AE_s1a_closefail.out)). KNIFE: the
-      previous fat.asm gives P1 0 12 / P3 0 0 / P4 0 12 again, ROM hash moved and restored ([AE_s1a3_knife.out](../../evidence/AE_s1a3_knife.out)).
+      own snapshot -- the long session scrolled the first ones off): 5/5 ([AE_s1a_closefail.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1a_closefail.out)). KNIFE: the
+      previous fat.asm gives P1 0 12 / P3 0 0 / P4 0 12 again, ROM hash moved and restored ([AE_s1a3_knife.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1a3_knife.out)).
       🔮 "5/5, P1 / P3 / P4 now the CF's": HIT. docs/keywords/INPUT.md's D-INPLF paragraph corrected. Subject suites
       green: diskbasic, fcbhdr, lof, readflt, diskascii, dout, inputdn; redundant-load, ramatlas; knife re-pinned
       (verdicts unchanged).
       🔁 **SLICE 3 REFINED (2026-11-28; its first gate RED on tests/test_seqin.py, which pinned "blanks only = the end" --
-      zerobas's own guess, never measured):** the CF-3300 on four blanks files ([AE_bfiles_bl.out](../../evidence/AE_bfiles_bl.out)) -- " " CR LF " "
+      zerobas's own guess, never measured):** the CF-3300 on four blanks files ([AE_bfiles_bl.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_bl.out)) -- " " CR LF " "
       reads 0 with EOF 0, " " CR LF reads 0 with EOF -1, CR LF " " CR LF 0 / 0, LF " 5" 0 / 0. So (a) a BLANK after the LF
       ends an empty item and stays UNREAD (a comma is taken), and (b) the END reached after skipping is an empty item,
       not "Input past end" -- that error is only for a channel already at its end (zerobas raised it, a divergence
       older than slice 3). din_num reworked; the unit test corrected from the readings (+ the " " CR LF row);
-      closefail grew `inbl` (B1-B4): inlf and inbl both agree with the CF-3300 ([AE_s1a3_inbl.out](../../evidence/AE_s1a3_inbl.out)). unit-test and the
+      closefail grew `inbl` (B1-B4): inlf and inbl both agree with the CF-3300 ([AE_s1a3_inbl.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1a3_inbl.out)). unit-test and the
       INPUT subject suites green.
       📏 **+3 = $00 IS THE CF-3300'S "NOTHING HELD" (2026-11-28, bfiles_probe.py@75c35e018 MFIN7, [AE_bfiles_in7.out](../../evidence/AE_bfiles_in7.out); file "A" 00 "B" "C"):**
       INPUT$(1) 65, EOF(1) 0 -- it fetched the NUL into +3 ($00, +6 01) -- then INPUT$(1) gives 66 and the next 67: A
@@ -412,7 +412,7 @@
       record's last index (255, or (size - 1) mod 256 on the file's last record) refills.
       📐 SLICE 4 (next): din_peek / din_take / din_fill onto that model -- DIN_LEFT gone, the NUL-after-EOF loss copied
       (Joost's "copy the CF exactly"); LOC / LOF stay on the FCB (+33 / +16).
-      📏 Disk corpus for this batch ([AE_s1a_diskcorpus.out](../../evidence/AE_s1a_diskcorpus.out), per-image JSON kept as [AE_s1a_diskcorpus.json](../../evidence/AE_s1a_diskcorpus.json) so the next batch can
+      📏 Disk corpus for this batch ([AE_s1a_diskcorpus.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1a_diskcorpus.out), per-image JSON kept as [AE_s1a_diskcorpus.json](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1a_diskcorpus.json) so the next batch can
       diff images, not tallies): BOTH-RUN 102 -> 101, FILES-SAME 11 -> 12, nothing worse. The moved image cannot be named
       (no earlier JSON was kept). 🔮 "no class changes": MISS, in the good direction.
       ✅ **STEP 1a, SLICE 4 BUILT (2026-11-28): THE CF-3300'S ONE-BYTE READ-AHEAD, DIN_LEFT GONE.** block +3 = the byte
@@ -470,7 +470,7 @@
       hk_openfind -- the first build overran the $5C11 region by ~2 B, so the check moved into their common start):
       D-DISKFNUM6's divergence closed. MEASURED: the slots at $DEB5-$DED9 / $DEDA-$DEFE / $DEFF-$DF23 ... $DF6E-$DF92, and
       with CTRL held $E4CB-$E4EF / $E4F0-$E514 -- the CF-3300's ranges byte for byte; #7 / #15 "Bad file number" and
-      PRINT #15 "File not OPEN", as on the CF ([AE_s1b_slots.out](../../evidence/AE_s1b_slots.out)). 🔮 "the CF's slots and its refusal": HIT. The unit
+      PRINT #15 "File not OPEN", as on the CF ([AE_s1b_slots.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1b_slots.out)). 🔮 "the CF's slots and its refusal": HIT. The unit
       rigs moved to the slot formula. DSK_ENGTAB's ~750 B ($E4BF-$E7AC) are free for step 2.
       ⚠️ DISK ROM ROOM: check_disk_walls now says 88 B usable in all (largest hole 24 B) -- step 3's FAT image code will
       need a carve first.
@@ -479,7 +479,7 @@
       the CF's FAT-image span): "Measure per kind first" -- where the CF keeps EACH KIND of zerobas state (mount geometry,
       the FAT engine's scratch, the BDOS / RDBLK / WRBLK cursors, the FDC cells, P1_BLIT, Disk BASIC's GET / PUT / FIELD /
       COPY cells); each cell follows its CF counterpart, the rest goes back to him as a short list.
-      📏 **THE CF-3300'S STATE BY KIND (2026-11-28, bfiles_probe.py@75c35e018 MFKIND, [AE_bfiles_kind.out](../../evidence/AE_bfiles_kind.out) + [AE_bfiles_kindb.out](../../evidence/AE_bfiles_kindb.out); one
+      📏 **THE CF-3300'S STATE BY KIND (2026-11-28, bfiles_probe.py@75c35e018 MFKIND, [AE_bfiles_kind.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_kind.out) + [AE_bfiles_kindb.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_kindb.out); one
       Disk BASIC statement kind per step, the CF's writes outside its buffer spans, per byte in $F195-$F37F):** every kind
       writes the same places, nothing else -- $F196-$F1A7 (the DPB's +1..+18: the MOUNT GEOMETRY lives IN THE DPB; zerobas
       keeps FAT_* copies at $ECAD+), $F1BF-$F1C0 / $F1C6-$F1C7, $F23C-$F246 (the fixed-area cells zerobas already shares),
@@ -487,14 +487,14 @@
       them in these statements), $F33D-$F33F, $F355-$F356; and SAVE / LOAD write $DE90-$DEB4 -- FCB #0, a 7th 37 B slot
       just below slot 1 (the claim + 25). zerobas: nothing outside the CF's buffer spans (its cells all sit inside them).
       ➡️ Next: the zerobas side -- its cells per kind, and what it keeps in $F2B8-$F323 today -- then the mapping.
-      📏 **THE MSX-DOS SIDE BY KIND (2026-11-28, [doskinds_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/doskinds_probe.py), [AE_doskinds.out](../../evidence/AE_doskinds.out); DIR / TYPE / COPY / REN /
+      📏 **THE MSX-DOS SIDE BY KIND (2026-11-28, [doskinds_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/doskinds_probe.py), [AE_doskinds.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_doskinds.out); DIR / TYPE / COPY / REN /
       DEL, the writes in $F195-$F37F per byte):** the CF-3300 writes the same places as under BASIC -- the DPB +1..+18,
       $F1BF-$F1C0 / $F1C6-$F1C7, $F237-$F246, the kernel working cells $F2B8-$F30C, $F336, $F33F, $F355-$F356 -- and NO
       separate cursor store: its BDOS cursors live in the USER's FCB (TPA). 🔮 "no separate cursor store": HIT. zerobas
       writes only $F237, $F23B, $F23D-$F23E, $F304-$F308 there. So the CF's whole per-operation disk state is ~140 B (the
       DPB + a few dozen fixed-area cells) where zerobas spends ~1 KB. ➡️ The zerobas side next: its cells per kind and
       what it keeps in $F2B8-$F30C today.
-      📏 **WHAT THE CF'S KERNEL WORKING CELLS HOLD (2026-11-28, doskinds_probe.py@75c35e018 VALUES=1, [AE_doskinds_val.out](../../evidence/AE_doskinds_val.out); work-area values read
+      📏 **WHAT THE CF'S KERNEL WORKING CELLS HOLD (2026-11-28, doskinds_probe.py@75c35e018 VALUES=1, [AE_doskinds_val.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_doskinds_val.out); work-area values read
       after each MSX-DOS command):** $F2B8-$F2C4 = a WORKING NAME, a lead byte + the 11-byte 8.3 name (DIR B*.* left
       "B??????????", TYPE "README  TXT", COPY "X       SYS") + a byte; $F2DC-$F2FF = a WORKING ENTRY / FCB copy (the
       current file's size, cluster words, its root index 2B / 2C at +34); $F302-$F30C = pointers and flags ($F308 = $F195,
@@ -564,7 +564,7 @@
             boot-written code span in the fixed area is the 15 B above. How the CF stores a sector into page-1 RAM from
             a BASIC-hosted loader (starsh2's case: the CF HAS the record at $4000) is unmeasured -- the next probe:
             which addresses it writes in page 3 during that read (a code span written per call would show).
-      📏 **A PAGE-1 SECTOR READ FROM BASIC (2026-11-28, [p1wa_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/p1wa_probe.py), [AE_p1wa.out](../../evidence/AE_p1wa.out); p1multi's own USR code -- a 2-sector DSKIO into $7E00 through CALSLT -- with marker stores around the call; written ADDRESSES and the $A8 write COUNT only):**
+      📏 **A PAGE-1 SECTOR READ FROM BASIC (2026-11-28, [p1wa_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/p1wa_probe.py), [AE_p1wa.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_p1wa.out); p1multi's own USR code -- a 2-sector DSKIO into $7E00 through CALSLT -- with marker stores around the call; written ADDRESSES and the $A8 write COUNT only):**
         both land the data (the second sector's pattern at $8000: 07 .. EA, Cy 0).
         CF-3300: 15 056 writes, $A8 written 558 times; outside the destinations: the stack ($CCC3-$CD0C, 74 B),
           $BFB8 / $BFBA, its media-check buffer $EF95-$F17C (488 B: the BOUNCE), $F1BF-$F1C0, $F1C7. No RAM-code span
@@ -630,7 +630,7 @@
             WBUF -> $EB95 and SECTOR_BUF (main's FSECTOR_BUF, through the ABI) -> $ED95.
         2.5 DRVTBL published as the CF does on EVERY host (+1 DF93-N, +5 / +7 / +9 the three buffers, +11 0000, +15 AA),
             above set_ramad's gate; DRV_TRAMP and drv_targets go.
-      📏 **THE SNAG MEASURED AWAY (2026-11-28, Joost: *"Is there no way to figure this out correctly?"* / *"the bdos region does not have the RST 30 entry?"*; [door_probe.py](../../evidence/door_probe.py) + [door_probe.asm](../../evidence/door_probe.asm), [AE_door.out](../../evidence/AE_door.out)):**
+      📏 **THE SNAG MEASURED AWAY (2026-11-28, Joost: *"Is there no way to figure this out correctly?"* / *"the bdos region does not have the RST 30 entry?"*; [door_probe.py](../../evidence/door_probe.py) + [door_probe.asm](../../evidence/door_probe.asm), [AE_door.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_door.out)):**
         our own code calls $F37D (BDOS 12) from BASIC twice -- page 0 the BIOS, then page 0 switched to RAM holding OUR
         trap at $0030 and an interrupt acknowledger at $0038 -- recording the ADDRESSES read in $0000-$003F and the VALUES
         written to $A8 (no reference byte, no PC).
@@ -729,7 +729,7 @@
         success tail is dpb_mnt: dpb_ptr (A at (DPBLIST) = $F195, B 21 B above at $F1AA, chosen by DSK_CURDRV), +0 = the
         drive, +1..+18 by dpb_fill (getdpb's encoder, unchanged); getdpb now mounts and COPIES the drive's +1..+18 to the
         caller (dpb_copy). Room: dpb_ptr / dpb_copy in front of $553C, dpb_mnt in front of $75A5 (measured per region).
-        [dpbb_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dpbb_probe.py) ([AE_dpbb.out](../../evidence/AE_dpbb.out)), FILES "B:" then
+        [dpbb_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dpbb_probe.py) ([AE_dpbb.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_dpbb.out)), FILES "B:" then
         "A:" from Disk BASIC: zerobas's B DPB now equals the CF-3300's +0..+18 (01 F9 00 02 0F 04 01 02 01 00 02 70 0E 00
         CA 02 03 07 00); +19..20 (the FAT image's address) are step 3's. Two of the probe's runs caught bugs of mine first:
         dpb_ptr chose by DK_FCB_DRV, which is the FCB's numbering (0 default / 1 A: / 2 B:), so an A: mount wrote B's DPB;
@@ -738,7 +738,7 @@
         `call nc, dpb_boot_b` covers only the CF-BIOS host's gated path, and a first-mount check costs ~33 B the holes do
         not have: with step 3's carve. (b) Under MSX-DOS a B: operation mounts the drive BASIC named last (DK_FCB_DRV /
         DSK_CURDRV do not follow the FCB's drive byte), so B's DPB fills only from Disk BASIC: D-DOSDRVBX's cause.
-      📏 **2.4b-3, THE CF's DATA-BUFFER TAG (2026-11-29, [buftag_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/buftag_probe.py), [AE_buftag.out](../../evidence/AE_buftag.out) / [AE_buftag_hi.out](../../evidence/AE_buftag_hi.out); Disk BASIC reads a file sector by sector, work-area VALUES dumped after each):**
+      📏 **2.4b-3, THE CF's DATA-BUFFER TAG (2026-11-29, [buftag_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/buftag_probe.py), [AE_buftag.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_buftag.out) / [AE_buftag_hi.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_buftag_hi.out); Disk BASIC reads a file sector by sector, work-area VALUES dumped after each):**
         **the word at $F23F-$F240 is the sector the data buffer holds**: $0044..$0047 for a file at sectors 68-71 and
         $01AC..$01AF for one at 428-431 (FILLER=204800), +1 a sector, exact. (zerobas's FDC_LSEC read one higher: it is
         bumped AFTER each sector, dskio_bump.) It sits right after $F23D-$F23E, the DTA pointer (DOS_DTAPTR). zerobas keeps
@@ -746,7 +746,7 @@
         records), $F2EE +1, $F2DD 0 / 1 (the record within the sector); $F1BF-$F1C0 toggle 77 3B / 78 3C. The FAT /
         directory buffer's tag (SAVE ,A's held FAT sector) and PUT's held sector are not measured yet -- the same
         probe with a FAT-touching statement.
-      📏 **2.4b-3, THE DIRECTORY / FAT SIDE (2026-11-29, [fattag_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fattag_probe.py), [AE_fattag.out](../../evidence/AE_fattag.out): F.DAT at cluster 2 (entry 6, FAT sector 1), G.DAT past a 400 KB filler (entry 28 -> directory sector 8, clusters > 341 -> FAT sector 2), 1100 bytes of each read from Disk BASIC):**
+      📏 **2.4b-3, THE DIRECTORY / FAT SIDE (2026-11-29, [fattag_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fattag_probe.py), [AE_fattag.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_fattag.out): F.DAT at cluster 2 (entry 6, FAT sector 1), G.DAT past a 400 KB filler (entry 28 -> directory sector 8, clusters > 341 -> FAT sector 2), 1100 bytes of each read from Disk BASIC):**
         no cell goes 1 -> 2 or 7 -> 8: the CF has no FAT-SECTOR tag -- it holds whole FAT images in RAM ($E595 / $DF94,
         step 3), so only the directory buffer needs one. Candidates: $F245 0 -> 1 (the directory sector RELATIVE to the
         first, entry 6 -> 0 and 28 -> 1, most likely); $F2B8 and $F30B 06 -> 1C (the directory index, as FCB +25 at $DECE).
@@ -790,7 +790,7 @@
         Subject suites green: 12 unit tests (test_bdosbasic, test_p1rdblk, test_rdblk_randrecord, test_wrblk_*,
         test_seqin, test_rand_*, test_getdpb, test_sides) + bdos, dossession, diskbasic, p1dta, p1multi, wcache,
         bdos-cfhost, bootkeys.
-      📏 **2.4b-2's FOUR PREDICTED BUGS, RUN (2026-11-30, [seqbugs_probe.py](../../evidence/seqbugs_probe.py), [AE_seqbugs.out](../../evidence/AE_seqbugs.out); our stub calls $F37D from Disk BASIC; the design: [evidence/copyslow_fcbstate_plan.md](../../evidence/copyslow_fcbstate_plan.md), from reading the source):**
+      📏 **2.4b-2's FOUR PREDICTED BUGS, RUN (2026-11-30, [seqbugs_probe.py](../../evidence/seqbugs_probe.py), [AE_seqbugs.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_seqbugs.out); our stub calls $F37D from Disk BASIC; the design: [evidence/copyslow_fcbstate_plan.md](../../evidence/copyslow_fcbstate_plan.md), from reading the source):**
         R1 SEQREAD, FSIZE, SEQREAD: CF 66 ('B', record 1); zerobas 80 -- the stale-buffer fast path. 🔮 HIT.
         R2 4 x (SEQREAD A / SEQWRITE B): CF CR 4, size 512, ABCD; zerobas CR 5 (512, ABCD) -- the shared SEQREC. 🔮 HIT.
         R3 two FMAKE writers alternating: CF X = ac, Y = bd; zerobas X = ab, Y "Input past end" after 'a'. 🔮 HIT.
@@ -808,7 +808,7 @@
         after a good read. Gone: srd_same, wrseq_writeback, srd_size0, the SEQREAD refill, bsr_borrow's RECIDX ++, OPEN's
         read-iterator seeding (+ its SEQREC := 0). ~51 B of disk ROM freed. Implemented by an agent in a worktree from
         the plan (it could not run the emulator: the machine config names this tree's build), reviewed and applied here.
-        [AE_seqbugs_s2.out](../../evidence/AE_seqbugs_s2.out): R1 now 66 and R2 CR 4 -- the CF-3300's. 🔮 HIT (R3 / R4
+        [AE_seqbugs_s2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_seqbugs_s2.out): R1 now 66 and R2 CR 4 -- the CF-3300's. 🔮 HIT (R3 / R4
         unchanged, S3's). Subject suites green: bdos, seqmix, dossession, diskbasic, wcache, bdosunop, inpquote; test_seqin,
         test_bdosbasic, test_p1rdblk, test_rdblk_randrecord, test_wrblk_body_e2e, test_wrseq_position. Side effects the
         agent named: an OPEN no longer resets an FMAKE'd writer's record count; B on SEQREAD's EOF paths may differ.
@@ -817,7 +817,7 @@
         WRBLK left cannot run a record past the buffer) derived; the write-back CR / EX := this FCB's R + 1, +28 / +30..31 by
         wfk_cache. BDOS_SEQREC has no user (seq_k_adv's counter, seq_k30, seq_dirty / sd_read, CREATE's store gone); wr_reset
         stays in CREATE until S4 (bcw_own needs WRFIRST = 0). ~41 B freed. An agent in a worktree, reviewed and applied here.
-        seqbugs_probe ([AE_seqbugs_s3.out](../../evidence/AE_seqbugs_s3.out)): R3 X = ac, Y = bd -- the CF-3300's. 🔮 HIT. R4 W =
+        seqbugs_probe ([AE_seqbugs_s3.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_seqbugs_s3.out)): R3 X = ac, Y = bd -- the CF-3300's. 🔮 HIT. R4 W =
         "pq" (the agent predicted "pp": MISS -- 'q' is what the program put at its own DTA); the CF writes "pQ" because its
         BASIC moves the shared DTA cell $F23D -- a D-F37DDTA case, noted there; the clobber half of R4 is gone. Subject suites
         green: bdos, seqmix, wcache, diskfull, bdosunop, dossession, diskbasic; test_wrseq_position (rewritten: per-FCB CR /
@@ -847,7 +847,7 @@
         13 unit tests, seqbugs (R1..R4 unchanged), seqwmode, bdos, seqmix, bdosunop, wrblkalt, wcache, diskfull,
         dossession, diskbasic, copy, catcopy, bdosf37d, bdos-cfhost, p1dta, p1multi, inpquote, ramatlas.
       📏 **2.4b-5 S6a (2026-11-30): SAVE ,A, ASCII LOAD, MERGE, BSAVE, BLOAD -- MEASURED ON BOTH, ADDRESSES ONLY**
-        ([bfiles_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bfiles_probe.py) MFKIND2 / MFKIND3, [AE_bfiles_kind2.out](../../evidence/AE_bfiles_kind2.out), [AE_bfiles_kind3.out](../../evidence/AE_bfiles_kind3.out); the plan:
+        ([bfiles_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bfiles_probe.py) MFKIND2 / MFKIND3, [AE_bfiles_kind2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_kind2.out), [AE_bfiles_kind3.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bfiles_kind3.out); the plan:
         [copyslow_fcb0_plan.md](../../evidence/copyslow_fcb0_plan.md), which found that only tokenised SAVE / LOAD had been measured).
         CF-3300: EVERY one of the five writes FCB #0 ($DE90-$DEB4), as tokenised SAVE / LOAD -- 🔮 HIT. And with a
         ~600 B program, SAVE ,A and ASCII LOAD fill BLOCK #0's whole record buffer: $DB5C-$DB60 / $DB62-$DB63 (the
@@ -862,7 +862,7 @@
         match footprint"* -- tokenised SAVE / LOAD, BSAVE, BLOAD fill FCB #0 too (the plan's S6f), no behaviour change.
         The plan's Q3 (field layout) is moot under (1): the channel engine's FCB is the CF's shape. Q4 (homes of the
         per-call cells) is derived, not asked: an overlay sweep.
-      📏 **2.4b-5 S6a, THE FDC COUNT JOOST ASKED FOR (2026-12-01, [fdcchan_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fdcchan_probe.py), [AE_fdcchan.out](../../evidence/AE_fdcchan.out); a ~10 KB ASCII
+      📏 **2.4b-5 S6a, THE FDC COUNT JOOST ASKED FOR (2026-12-01, [fdcchan_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fdcchan_probe.py), [AE_fdcchan.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_fdcchan.out); a ~10 KB ASCII
         program, the WD2793 command register's values per phase -- R = read sector, W = write sector, O = seek / other --
         and the emulated span from the phase's first to its last command):**
           phase                      CF-3300 R / W / O   span     zerobas R / W / O   span
@@ -885,7 +885,7 @@
         but AF) fills FCB #0 with it plus +25, the entry's root index (dout_dirpos -- fat_find and fat_dir_create both
         leave FWR_DIRSEC / DIROFF). Called after the find / create in hk_dpload (LOAD), hk_aopen (ASCII LOAD / MERGE),
         hk_dpbload (BLOAD), hk_asav (SAVE ,A) and disk_write_begin (SAVE, BSAVE). No reader yet: size and clusters come
-        with the channel #0 reader / writer. [AE_s6b_kind2.out](../../evidence/AE_s6b_kind2.out): zerobas now writes
+        with the channel #0 reader / writer. [AE_s6b_kind2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s6b_kind2.out): zerobas now writes
         exactly $DE90-$DEB4 in all six statements, as the CF-3300 (🔮 HIT). Subject suites green: diskascii, asavechan,
         asavedev, diskfull, savedate, diskbasic, programs, dossession (the MSX-DOS round trip over $DE90), bootkeys
         (CTRL: slot 0 at $E4A6), fcb0, loadtail, savetail, bloadofs, bsavevar, loaddi, copy, catcopy, wcache, seqwmode,
@@ -905,7 +905,7 @@
           copy     CF-3300  time   read / write / seek     zerobas  time   read / write / seek     was (11-27)
           32 KB             21.8 s  150 / 72 / 16                    76.5 s  209 / 139 / 128      86.5 s
           128 KB            68.8 s  572 / 281 / 50                  369.3 s 1104 / 530 / 520     407.3 s
-        ([AE_copytime32_cf.out](../../evidence/AE_copytime32_cf.out), [AE_copytime128_cf.out](../../evidence/AE_copytime128_cf.out), [AE_copytime32_s6b.out](../../evidence/AE_copytime32_s6b.out), [AE_copytime128_s6b.out](../../evidence/AE_copytime128_s6b.out).) ~10 % better since the redesign
+        ([AE_copytime32_cf.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copytime32_cf.out), [AE_copytime128_cf.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copytime128_cf.out), [AE_copytime32_s6b.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copytime32_s6b.out), [AE_copytime128_s6b.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copytime128_s6b.out).) ~10 % better since the redesign
         began; still 3.5x / 5.4x. zerobas issues ~1.9x the CF's reads and writes but 8-10x its SEEKS: the head travels
         between the FAT and the data per cluster -- what step 3's in-RAM FAT image with a write-back removes. 🔮 "little
         change, ~85 / ~400 s": roughly HIT (76.5 / 369.3).
@@ -934,8 +934,8 @@
         front of $75A5) -- din_peek / din_take on FCB #0, B kept, CF = the end. IX is set from dout_slot0, never from
         FCH_ACTIVE (a stale channel number would have read channel 1's row). fat_io_getbyte stays for LOAD / BLOAD;
         FREAD_* / FAT_CURCLUS lose ASCII LOAD's cross-call use. Room: f0_fill moved in front of $8000, fmt_err in front
-        of $4FB8. [AE_s6c_kind3.out](../../evidence/AE_s6c_kind3.out): zerobas's ASCII LOAD now fills block #0's record $DB65-$DC64 -- the CF-3300's 256 B
-        exactly (🔮 HIT). [AE_s6c_fdcchan.out](../../evidence/AE_s6c_fdcchan.out): ASCII LOAD 57 reads / 23.9 s (was 35 / 12.1 s; CF 25 / 18.7 s), MERGE
+        of $4FB8. [AE_s6c_kind3.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s6c_kind3.out): zerobas's ASCII LOAD now fills block #0's record $DB65-$DC64 -- the CF-3300's 256 B
+        exactly (🔮 HIT). [AE_s6c_fdcchan.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s6c_fdcchan.out): ASCII LOAD 57 reads / 23.9 s (was 35 / 12.1 s; CF 25 / 18.7 s), MERGE
         55 reads / 48.0 s (was 36.6 s; CF 79.3 s) -- 🔮 "~54 reads, slower": HIT. So ASCII LOAD is now 1.3x the CF:
         din's read side (57 reads for 20 sectors vs 25) is the speed debt, the channel engine's own -- filed as the
         next speed step, not fixed here. Subject suites green: diskascii, programs, diskbasic, loaddi, fcb0, asavechan,
@@ -947,7 +947,7 @@
         order), then the entry (hcc_entry, factored out of hk_chclose). Disk full: dwr_fail stamps channel #0's entry
         with what was written before raising 66 (D-ASAVEFULLSTAMP, the CF's face; diskfull `astamp` green). Gone:
         hco_byte's own FWR_BYTES - BUFLEN stamp; SAVE ,A's use of fat_io_putbyte / sdw_end (tokenised SAVE keeps them).
-        [AE_s6d_kind3.out](../../evidence/AE_s6d_kind3.out): SAVE ,A fills block #0's record $DB65-$DC64 (🔮 HIT). [AE_s6d_fdcchan.out](../../evidence/AE_s6d_fdcchan.out): SAVE ,A of
+        [AE_s6d_kind3.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s6d_kind3.out): SAVE ,A fills block #0's record $DB65-$DC64 (🔮 HIT). [AE_s6d_fdcchan.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s6d_fdcchan.out): SAVE ,A of
         ~10 KB 24 R / 45 W / 13.9 s (was 4 / 26 / 4.7 s; CF-3300 33 / 28 / 26.5 s) -- 🔮 "~34 / 64, ~24 s": MISS low
         (the held FAT saves the PRINT# path's FAT writes); still ~2x faster than the CF. Subject suites green:
         diskascii, asavechan, asavedev, diskfull, savedate, diskbasic, programs, catcopy, copy, wcache, fcb0, seqmix,
@@ -978,7 +978,7 @@
         above set_ramad's $FF gate (it ran only on the CF-3300-BIOS host): +1 DOS_RESV_TOP - N, +3 the work area, +5 0
         (Joost: no buffer at $EF95), +7 SECTOR_BUF, +9 WBUF (= DSKBUF_PTR), +11 0, +15 $AA. The four CALLF trampolines
         (DRV_TRAMP $ED9F-$EDB2), drv_targets and build_drvtbl are deleted -- on the CF those words are buffer addresses,
-        nothing calls through them (AE_drvtbl.out). [AE_b4b_drvtbl.out](../../evidence/AE_b4b_drvtbl.out), zerobas on C-BIOS: 87 / DF93 / DD0E / 0000 / E8AD /
+        nothing calls through them (AE_drvtbl.out). [AE_b4b_drvtbl.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_b4b_drvtbl.out), zerobas on C-BIOS: 87 / DF93 / DD0E / 0000 / E8AD /
         EB95 / 0000 / F195 / AA -- every field defined (+1..+8, +11..+12, +15 were power-on $C9); 🔮 HIT, every field.
         Tools: probes/disk/omsx_session.py OWN_RAM_RANGES re-read from build/disk.sym (P1_BLIT / WA_SEG were stale, the
         $F331 door missing, RES_PRINT 13 B); tools/ram_map.py's A4 self-test arm uses P1_DEST. Subject suites green:
@@ -1026,20 +1026,20 @@
         ➡️ NEXT: S0 -- measure M1 (when the CF's write-backs happen in a 128 KB COPY), M2 (a dirty image after > 2 s),
         M3 (where the CF puts A's image with CTRL held).
       📏 **STEP 3 S0, M1 + M3 MEASURED (2026-12-01):**
-        M1 ([copytime_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/copytime_probe.py) FDCSEQ=1, [AE_m1_fatwb.out](../../evidence/AE_m1_fatwb.out); the CF-3300's 128 KB COPY, every FDC command in order, by
+        M1 ([copytime_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/copytime_probe.py) FDCSEQ=1, [AE_m1_fatwb.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_m1_fatwb.out); the CF-3300's 128 KB COPY, every FDC command in order, by
         area): the FAT is read ONCE (sectors 2-4 at the start, 2-3 again after the first directory reads); then per WRBLK
         chunk (data written 96 / 96 / 62 sectors) ONE write-back at the chunk's end: the directory sector written and read
         back, FAT copy 1 (2-4) written and read back, FAT copy 2 (5-7) written and read back -- three write-backs, at the
         end of each WRBLK call, not only at FCLOSE. 🔮 "at the end of each WRBLK chunk, 3-4": HIT. ALSO SEEN: every data
         write run is followed by an equal data READ run (W 96 then R 96) -- the CF reads back what it wrote (a verify),
         which doubles its data reads; zerobas does not (a speed-faithful choice to decide later, not filed yet).
-        M3 ([bfiles_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bfiles_probe.py) MFCTRL2, [AE_m3_ctrl.out](../../evidence/AE_m3_ctrl.out); CTRL held at boot, MAXFILES=6, six files open, FILES):
+        M3 ([bfiles_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bfiles_probe.py) MFCTRL2, [AE_m3_ctrl.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_m3_ctrl.out); CTRL held at boot, MAXFILES=6, six files open, FILES):
         the CF-3300's six FCB slots sit at $E4CB-$E5A8 (slot 6 ending $E5A8) and drive A's FAT image lands at $E5A9 during
         FILES -- right above slot 6 (its boot HIMEM reads $E5A9 too); its DPB +19 at $F1A8 is not the pointer there (reads
         0 / $FFFF: the DPB itself moves, D-DPBMOVE). 🔮 "above $E5A8": HIT. zerobas's slots are the CF's ($E4CB-$E5A8) --
         and the run CONFIRMS D-CTRLSLOT6: OPEN #6 writes over $E595-$E5A0, the parked FAT cells, and FILES then writes
         $E59B-$E59D (FAT_ALLOCHINT / FAT_DEFER) over the slot's bytes. Step 3's CTRL layout: A's image at $E5A9.
-        M2 ([m2dirty_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/m2dirty_probe.py), [AE_m2_dirty.out](../../evidence/AE_m2_dirty.out); Disk BASIC: OPEN + PRINT# ~8 KB, no CLOSE, 10 s idle, DSKF(0),
+        M2 ([m2dirty_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/m2dirty_probe.py), [AE_m2_dirty.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_m2_dirty.out); Disk BASIC: OPEN + PRINT# ~8 KB, no CLOSE, 10 s idle, DSKF(0),
         CLOSE; every FDC command in order): the CF-3300 writes DATA only during PRINT# (each record read back), never
         the FAT; DSKF 10 s later reads ONE sector -- FAT sector 2, the media check -- and KEEPS the dirty image (no
         reload, no write-back); CLOSE writes the last record, then the directory sector (+ read back), FAT copy 1 (+ read
@@ -1054,7 +1054,7 @@
         deciding (M4). (Q8) *"After D-DOSDRVBX"* -- step 3 caches drive A only. (New, from M1 / M2) *"No, leave it out"*
         -- zerobas does NOT read back its DATA writes (the CF does, roughly doubling its data reads); only the FAT
         write-back gets the CF's read-back. Q7 measured (M2): a dirty image is kept at a > 2 s mount. ➡️ S0 left: M4.
-        M4 ([bpbrule_probe.py](../../evidence/bpbrule_probe.py) B3F / B4F, [AE_m4_bigfat.out](../../evidence/AE_m4_bigfat.out); 720 KB disks whose FAT starts with $F0 -- no MSX media
+        M4 ([bpbrule_probe.py](../../evidence/bpbrule_probe.py) B3F / B4F, [AE_m4_bigfat.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_m4_bigfat.out); 720 KB disks whose FAT starts with $F0 -- no MSX media
         ID -- under a VALID BPB, 3 / 4 sectors per FAT, an AUTOEXEC.BAS in cluster 2): the CF-3300 boots B3F and RUNS its
         AUTOEXEC.BAS (it assumes the standard 720 KB layout there), but FILES then says "Disk I/O error"; B4F's AUTOEXEC
         is not found at all (the date question): a FAT over 3 sectors is NEVER read on the CF. zerobas reads both fully
@@ -1074,7 +1074,7 @@
         $EFEC-$EFF1 (between B5's cells and P1_BLIT). Disk ROM free 57 -> 547 B. Main / sub ROMs byte-identical.
         Retired with it: main's FREE-RAM $EB80..$EB92 (inside the image now; ramfree-acceptance); check_ram_claims' floor
         2 -> 1. MEASURED: 32 KB COPY 76.5 -> 56.8 s (149 R / 139 W / 69 seeks; CF 21.8 s), 128 KB 369.3 -> 220.5 s (570 R /
-        530 W / 280 seeks; CF 68.8 s), both copies byte-identical ([AE_s1_copy32.out](../../evidence/AE_s1_copy32.out), [AE_s1_copy128.out](../../evidence/AE_s1_copy128.out)). 🔮 32 KB
+        530 W / 280 seeks; CF 68.8 s), both copies byte-identical ([AE_s1_copy32.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1_copy32.out), [AE_s1_copy128.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1_copy128.out)). 🔮 32 KB
         "60-65 s": slightly better. Subject suites green: dskib, dskfmt, fmtdos, copy, catcopy, diskbasic, bdos,
         dossession, nobasic, bdos-cfhost, bdosf37d, bdosunop, wcache, diskfull, savedate, programs, asavechan, asavedev,
         diskascii, seqmix, seqwmode, p1dta, p1multi, fdcmasked, bootkeys, diskguard, dskio, loaddi, fcb0, wrblkalt,
@@ -1126,7 +1126,7 @@
         dossession, ramatlas) is not run.
       📏 **STEP 3 S3 MEASURED IN THE MAIN TREE (2026-12-01):** 32 KB COPY 55.8 -> **32.8 s** (147 R / 73 W / 11 seeks;
         CF-3300 21.8 s, 150 R / 72 W / 16 seeks -- the writes now the CF's), 128 KB 219.3 -> **117.5 s** (564 R / 41 seeks;
-        CF 68.8 s), both copies byte-identical ([AE_s3_copy_MSXBUNSE.out](../../evidence/AE_s3_copy_MSXBUNSE.out), [AE_s3_copy_MSXBUDIC.out](../../evidence/AE_s3_copy_MSXBUDIC.out)). 🔮 the implementer's
+        CF 68.8 s), both copies byte-identical ([AE_s3_copy_MSXBUNSE.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s3_copy_MSXBUNSE.out), [AE_s3_copy_MSXBUDIC.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s3_copy_MSXBUDIC.out)). 🔮 the implementer's
         32 KB "~72 W, 35-45 s": writes HIT, time better. Since the item was filed (86.5 / 407.3 s): 2.6x / 3.5x faster;
         now 1.5x / 1.7x the CF. 36 emulator suites green after two apparatus fixes: wcache's budgets (writes 28 -> 24,
         reads 14 -> 15: the +6 are the CF's FAT read-back) and nobasicreach's byte scan (a jp / call to one of the disk
@@ -1148,14 +1148,14 @@
         images with the CF-3300 uses one, so none can tell the two rules apart; if the CF allocates first-free, the
         switch would diverge on a fragmented disk. FAT_ALLOCHINT stays at $EFF0 until the CF's order is measured on a
         fragmented disk ([[two-rules-that-coincide-on-every-row-you-have]]).
-      📏🔨 **Q4 MEASURED, THEN BUILT (2026-12-01).** [m5alloc_probe.py](../../evidence/m5alloc_probe.py) ([AE_m5_alloc.out](../../evidence/AE_m5_alloc.out); A / B / C in clusters 9 / 10 / 11, KILL
+      📏🔨 **Q4 MEASURED, THEN BUILT (2026-12-01).** [m5alloc_probe.py](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/m5alloc_probe.py) ([AE_m5_alloc.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_m5_alloc.out); A / B / C in clusters 9 / 10 / 11, KILL
         B, APPEND to C, the disk's FAT read on the host): the CF-3300 extends C 11 -> 12 -> 13 -- PAST ITS OWN LAST
         cluster, B's freed 10 left behind; zerobas (first free from 2) gave 11 -> 10 -> 12. 🔮 "the CF allocates first
         free": MISS -- Joost's Q4 ruling is the CF's rule, and holding it for this measurement found the divergence it
         would have fixed. Built: fat_alloc_cluster takes HL = the file's last cluster (0 / 1 = a new file) and scans
         from HL + 1, wrapping to 2; its five callers pass their last cluster (wroe_ext WRBLK_PREVCLUS, frl_ext /
         frl_alloc GP_CLUS, ffds_alloc FWR_CLUS, bsw_first 0); M30's FAT_ALLOCHINT and its per-operation resets are gone.
-        zerobas now 11 -> 12 -> 13 ([AE_q4_alloc_zb.out](../../evidence/AE_q4_alloc_zb.out)); new gate allocorder-acceptance pins it. tests: test_fat_alloc_from_last.py
+        zerobas now 11 -> 12 -> 13 ([AE_q4_alloc_zb.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_q4_alloc_zb.out)); new gate allocorder-acceptance pins it. tests: test_fat_alloc_from_last.py
         replaces test_fat_alloc_hint.py; test_wrblk_extend's extend case now expects 7 after 6 (its header always said
         so). Suites green: bdos, copy, catcopy, diskfull, wrblkalt, seqmix, seqwmode, diskbasic, programs, wcache,
         savedate, dossession, nobasic, bdos-cfhost, asavechan, dskfmt, allocorder; 103 unit-test files.
@@ -1178,8 +1178,8 @@
         a 3-record one keeps 1. 🔮 32 KB COPY ~85 R / ~73 W, ~20-25 s; 128 KB ~310 R / ~280 W, ~65-80 s (each skipped
         read saves the read and most of a revolution before the write). ➡️ the emulator battery (copy, catcopy,
         wrblkalt, diskfull, wcache's budgets -- reads drop --, dossession, bdos, seqmix, p1write) is not run.
-        📏 **MEASURED in the main tree (2026-12-01; [copytime_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/copytime_probe.py), [AE_s4_copy_MSXBUNSE.out](../../evidence/AE_s4_copy_MSXBUNSE.out),
-        [AE_s4_copy_MSXBUDIC.out](../../evidence/AE_s4_copy_MSXBUDIC.out)):** 32 KB 19.5 s, FDC 83 R / 73 W (step 3: 32.8 s, 147 R; CF-3300 21.8 s);
+        📏 **MEASURED in the main tree (2026-12-01; [copytime_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/copytime_probe.py), [AE_s4_copy_MSXBUNSE.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s4_copy_MSXBUNSE.out),
+        [AE_s4_copy_MSXBUDIC.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s4_copy_MSXBUDIC.out)):** 32 KB 19.5 s, FDC 83 R / 73 W (step 3: 32.8 s, 147 R; CF-3300 21.8 s);
         128 KB **66.0 s**, 310 R / 284 W (step 3: 117.5 s, 564 R; CF-3300 68.8 s) -- 0.96x the CF's, both copies byte-identical.
         🔮 the agent's reads ~85 / ~310: HIT; my times ~22 s / ~75 s: MISS, both faster (the skipped read also saved the
         revolution it waited for before the write). Suites green: copy, catcopy, wrblkalt, diskfull, dossession, bdos,

@@ -2,7 +2,7 @@
       (Found 2026-12-16 measuring D-DISKVEWINDOW.)
       🎚️ TIER 3 — the screen of a common error (a write-protected disk) under MSX-DOS differs: the same
       MSXDOS.SYS handler prints its message one line lower on the CF-3300 after an answered prompt.
-      🤖 **AUTONOMOUS** — [`WPCOPY_screens1.out`](../../evidence/WPCOPY_screens1.out): `COPY AUTOEXEC.BAT X.TXT` on a
+      🤖 **AUTONOMOUS** — [`WPCOPY_screens1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/WPCOPY_screens1.out): `COPY AUTOEXEC.BAT X.TXT` on a
       write-protected disk, R then I typed. CF-3300: message, "Abort, Retry, Ignore? R", a blank row, the message
       again, "... I", a blank row, the message again. zerobas: the same rows with no blank ones. The first message
       is preceded by one blank row on both.

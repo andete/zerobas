@@ -83,7 +83,7 @@ D-RAWVAL).** This table has a single `arg=` column, so it *cannot express* a
 two-argument verb — and the values recorded are the PORT's. The VALUE is a
 Group-B byte site, and **two of the three probe values above separate the two
 positions**, measured on the VG-8020 and the CF-3300 alike
-(`evidence/rawval_probe.py`, [`.out`](../../evidence/rawval_f22.out)):
+(`evidence/rawval_probe.py@a5bdd1314`, [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rawval_f22.out)):
 
 | | `OUT <arg>,0` (port) | `OUT 0,<arg>` (value) |
 |---|---|---|

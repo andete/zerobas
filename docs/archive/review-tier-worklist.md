@@ -134,7 +134,7 @@ whether the prose reads convincingly:
   that hid the trio, since a negative is the cell that separates the address and
   byte domains (`OUT -1,0` continues, `OUT 0,-1` raises) while a large value like
   `SOUND 0,999` cannot, being out of range for both.
-  `evidence/argpos_probe.py@75c35e018` ([`.out`](../../evidence/argpos_run.out)) sweeps
+  `evidence/argpos_probe.py@75c35e018` ([`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/argpos_run.out)) sweeps
   those cells: **8 rows × 3 machines, 0 DIFF.**
   | row | vg8020 | cf3300 | zb |
   |---|---|---|---|
@@ -187,7 +187,7 @@ MECHANISM before trusting the name — and the filed suspicions.
   audited.
   🔴 **AUDITED 2026-09-08, AND THE SELF-FLAG WAS RIGHT: FOUR DIVERGENCES**
   (D-FLOWTAIL, [`evidence/flowtail_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/flowtail_probe.py),
-  [`.out`](../../evidence/flowtail_sep.out)). The audit found them not in
+  [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/flowtail_sep.out)). The audit found them not in
   `ex_gosub`'s body — which reads clean — but in what the tail sweep does not
   reach: **`tailjunk_probe` covers 20 verbs and NOT ONE of them branches.**
   GOTO, GOSUB, RETURN and ON..GOSUB were never asked the question that produced

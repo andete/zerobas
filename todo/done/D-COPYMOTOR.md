@@ -34,14 +34,14 @@
         byte-identical. Outside page 1 each next sector is caught (20-21 ms); about 1 in 7 still misses when the frame
         interrupt lands in the gap (with DI held, none miss -- not a fix: the clock and keys stop). A page-1 DTA misses
         every sector: dskio's bounce copy (512 B into place, ~3 ms) overruns the gap. The writes are untouched (64 x 220 ms).
-      📏 **HOW THE CF-3300 MOVES A TPA SECTOR (2026-12-11)** ([`AE_copyslots.out`](../../evidence/AE_copyslots.out): the slot
+      📏 **HOW THE CF-3300 MOVES A TPA SECTOR (2026-12-11)** ([`AE_copyslots.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copyslots.out): the slot
         in each page and PC / HL at every FDC command write; register values and slot state only): every data-sector
         read, write and step for COPY's buffer (HL in page 0 or 1: 126 reads, 63 writes, 11 steps) is issued at the
         FDC's page-2 window $BF80-$BFBF, with page 1 = RAM (3-0), page 2 = its own slot (3-1), and PC in page-3 RAM
         ($EFE0 reads, $F095 writes, $F142 steps). Its own buffers ($E595-$EF95) go through $7F80-$7FBF from page 1.
         So it runs its transfer loop from page-3 RAM with the interface in page 2 and the TPA whole in pages 0-1: no
         bounce copy for a page-1 buffer. Ours issues all 166 at $7F80-$7FBF with the ROM in page 1.
-      📏 **THE NMS 1200 DOES THE SAME (2026-12-11)** ([`AE_copyslots_nms.out`](../../evidence/AE_copyslots_nms.out); a stock
+      📏 **THE NMS 1200 DOES THE SAME (2026-12-11)** ([`AE_copyslots_nms.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_copyslots_nms.out); a stock
         VG-8020 with the NMS 1200 as an extension, keys typed at fixed times): with openMSX's own NMS 1200 extension (the
         interface in page 1 only) MSX-DOS never reaches A> -- after the boot's last command it loops in page-3 RAM with
         slot 1 in page 2. With the interface mapped in pages 1-2 (a diagnostic copy), MSX-DOS boots and the COPY takes 9.5 s
@@ -50,7 +50,7 @@
         So both references move TPA sectors from page-3 RAM through the interface's page-2 window, and the NMS 1200's
         own ROM needs that window to boot MSX-DOS. Our REF_VG_8020_NMS_1200 copies the stock extension's page-1-only
         mapping: that, not the screen, is the "blank screen at A>" noted in probes/disk/foreignbasic_acceptance.py.
-      📏 **BY THE DTA'S PAGE, BOTH REFERENCES ALIKE (2026-12-11)** ([`AE_pagecase.out`](../../evidence/AE_pagecase.out);
+      📏 **BY THE DTA'S PAGE, BOTH REFERENCES ALIKE (2026-12-11)** ([`AE_pagecase.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_pagecase.out);
         evidence/pagecase/pagecase.com: RDBLK / WRBLK of 1024 bytes at $1000, $3F00, $5000, $7F00, $9000):
         - a sector wholly in pages 0-1 (across $4000 too): the page-2 window from page-3 RAM (CF-3300 read $EFE0 / write
           $F095, NMS 1200 $F015 / $F013), page 1 = RAM;
@@ -94,9 +94,9 @@
         each next sector as it passes. Estimate: the 64 + 64 data sectors at ~22 ms instead of ~221 ms, the COPY
         about 7-9 s -- below the CF-3300's 21.8 s and near rom-2's. The FAT engine is shared with zerobas BASIC.
         Not the fix: dropping the motor at each DSKIO's end again (fast only in openMSX; the spin-up D-MOTORTIMI removed).
-      📏 **STEP 3: THE TRANSFER WINDOW ON ENASLT, RUN READS (2026-12-12)** ([`AE_copy_step3.out`](../../evidence/copyruns/AE_copy_step3.out),
-        [`AE_copy_step3_gaps.out`](../../evidence/copyruns/AE_copy_step3_gaps.out), [`AE_copy_dta.out`](../../evidence/copyruns/AE_copy_dta.out),
-        [`AE_copy_persector.out`](../../evidence/copyruns/AE_copy_persector.out), [`AE_step3_acceptances.out`](../../evidence/copyruns/AE_step3_acceptances.out)):
+      📏 **STEP 3: THE TRANSFER WINDOW ON ENASLT, RUN READS (2026-12-12)** ([`AE_copy_step3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/copyruns/AE_copy_step3.out),
+        [`AE_copy_step3_gaps.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/copyruns/AE_copy_step3_gaps.out), [`AE_copy_dta.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/copyruns/AE_copy_dta.out),
+        [`AE_copy_persector.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/copyruns/AE_copy_persector.out), [`AE_step3_acceptances.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/copyruns/AE_step3_acceptances.out)):
         COPY reads its 32 KB with ONE RDBLK into $0100-$80FF (half the sectors in page 1, one across $8000) and writes
         it with one WRBLK from $012D. The transfer block (the byte loops, at XFER $EF95 when the sector is in pages 0-1)
         runs with page 2 on this ROM and page 1 on the RAM, opened per sector through $0024; alone it changed nothing
@@ -106,12 +106,12 @@
         Left: the page-1 half still loses one revolution every third sector (the per-sector window is slower than the
         gap -- the once-per-call window would close it), and the 64 writes, one revolution each (~13 s): the same run
         treatment in WRBLK.
-      🔴 **STEP 3 WROTE A GARBAGE SECTOR UNDER MSX-DOS (found 2026-12-12, fixed the same day)** ([`AE_xfer_rndhsec.out`](../../evidence/copyruns/AE_xfer_rndhsec.out)):
+      🔴 **STEP 3 WROTE A GARBAGE SECTOR UNDER MSX-DOS (found 2026-12-12, fixed the same day)** ([`AE_xfer_rndhsec.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/copyruns/AE_xfer_rndhsec.out)):
         the transfer block's copy at $EF95 ran over RND_HSEC ($EFEC), which every read_sector reads, under MSX-DOS too;
         the next read then wrote FAT_MBUF to the garbage "held" sector ($7EFD, the driver's 14:2). ram-map-check had
         flagged the overlap and it was cleared on a wrong argument (only BASIC's cells considered). XFER is now
         $F0C5..$F154, past every kept cell, and disk.asm refuses a block over RND_HSEC. cbios-disk-rom-3 predates the copy.
-      ⏸️ **RUN WRITES PARKED (2026-12-12)** ([`wrrun_parked.patch`](../../evidence/copyruns/wrrun_parked.patch)): wr_run writes whole
+      ⏸️ **RUN WRITES PARKED (2026-12-12)** ([`wrrun_parked.patch`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/copyruns/wrrun_parked.patch)): wr_run writes whole
         sectors straight from the DTA with one DSKIO per run (extending the chain as it goes). On a scratch build with FORMAT
         stubbed for room, COPY took 17.0 s with the copy byte-identical; it needs ~79 B more than the $75A5 region has, and no
         code that does not belong in the disk ROM covers that (the C-BIOS-gap candidates, ERAFNK in CALL SYSTEM and HOKVLD,
@@ -125,7 +125,7 @@
       ✅ **CLOSED 2026-12-18** (Joost: "go ahead with closing D-COPYMOTOR"): the 32 KB COPY takes 17.8 s on the CF-3300
         with our disk ROM and 16.8 s on C-BIOS MSX1 EU, against the CF-3300's own 21.8 s (31.0 s with
         cbios-disk-rom-3 when C-BIOS reported it), the copy byte-identical, the 2 s idle motor-off kept
-        ([AE_copy_close.out](../../evidence/copyruns/AE_copy_close.out)). Run reads (step 3) and run writes
+        ([AE_copy_close.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/copyruns/AE_copy_close.out)). Run reads (step 3) and run writes
         (D-COPYRUNWRITES) did it. rom-2's 7-10 s was an emulator effect, not the target (above); Joost ruled a time
         near the CF-3300's enough. Not measured here: C-BIOS's MSX2 JP and MSX2+ EU configs (no such machine with
         this disk ROM locally) -- the disk ROM is the same, C-BIOS's takeover measures them.

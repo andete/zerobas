@@ -344,7 +344,7 @@ cure `CVI` already carried). Byte-neutral, repack-only.
 
 **Status: characterization round COMPLETE (2026-07-23, commits 1fe02d2 → 559e15d);
 this section is the spec, FOR SIGN-OFF. Nothing is implemented.** The raw record
-is [`../evidence/i2_input_notes.md`](../../evidence/i2_input_notes.md), with
+is [`../evidence/i2_input_notes.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/i2_input_notes.md), with
 probes [`i2_char.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/i2_char.py) (the value matrix),
 [`i2_pinmap.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/i2_pinmap.py) (BASIC-speed terminal identity) and
 [`i2_frame.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/i2_frame.py) (the Z80-speed bit-bang harness).

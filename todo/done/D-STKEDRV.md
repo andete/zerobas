@@ -31,7 +31,7 @@
       [`stkedrv_after.out`](../../evidence/stkedrv_after.out): DRVINF $0287 at 5 s, the body RAN (B = 0, a real read; F = $44 where the
       stock gives $42 -- the same split our ROM shows on the BASIC host's `cf3300` row, gap 4's, not this item's).
       xdskio1 on the new `biosl_run.py --row cf3300nb` now reads OUR side byte-identical to the BASIC host's `--row
-      cf3300` (54 differences against the CF-3300 on each: [`AE_g1r_xdskio1_cf.out`](../../evidence/AE_g1r_xdskio1_cf.out),
-      [`AE_g1r_xdskio1_nb2.out`](../../evidence/AE_g1r_xdskio1_nb2.out); before: every record "call skipped",
-      [`AE_g1r_xdskio1_nb.out`](../../evidence/AE_g1r_xdskio1_nb.out)). cf-ours unchanged (still at our date prompt at 30 s -- see above;
+      cf3300` (54 differences against the CF-3300 on each: [`AE_g1r_xdskio1_cf.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g1r_xdskio1_cf.out),
+      [`AE_g1r_xdskio1_nb2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g1r_xdskio1_nb2.out); before: every record "call skipped",
+      [`AE_g1r_xdskio1_nb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g1r_xdskio1_nb.out)). cf-ours unchanged (still at our date prompt at 30 s -- see above;
       not measured further). Gate: FULL (INIT writes cells earlier on every host).

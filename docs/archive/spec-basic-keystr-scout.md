@@ -193,8 +193,8 @@ different ROMs), or one value everywhere?
 ## D-KEYDEF (2026-09-10) — the exact 160 bytes, and the fix that ships them
 
 §"`KEY LIST` cannot show trailing spaces or a CR" asked for a PEEK read of the
-whole area. [`evidence/keydef_probe.py`](../../evidence/keydef_probe.py)
-([`.out`](../../evidence/keydef_probe.out)) reads all 160 bytes at `$F87F` on both
+whole area. [`evidence/keydef_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/keydef_probe.py)
+([`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/keydef_probe.out)) reads all 160 bytes at `$F87F` on both
 references after a cold boot. **They agree on every byte except F6.**
 
 | slot | VG-8020 bytes (stride 16, NUL-padded) | as text |

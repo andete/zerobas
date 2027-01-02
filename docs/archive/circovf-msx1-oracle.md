@@ -46,7 +46,7 @@ Then the overflowing part of the figure lands on the visible band.
 
 ## §2 The instrument, calibrated before it was trusted
 
-[`evidence/circovf_calib.py`](../../evidence/circovf_calib.py) models the
+[`evidence/circovf_calib.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/circovf_calib.py) models the
 tenant's own octant loop (`gfx_circ_init` / `gfx_circ_next` / `gco_emit8`) and
 both scale arithmetics, and rebuilds the **whole 6144-byte pattern plane**, not a
 summary — D-CIRCDOM's K-CD3 missed precisely because a prediction was computed
@@ -157,7 +157,7 @@ Three sites, one new primitive.
 `gfx_mul16u32` is the full 32-bit product; `gfx_cmp32` a borrow-propagating
 4-byte compare. All three were simulated instruction-for-instruction over
 **600 000 cases** before a single build
-([`circovf_asmsim.py`](../../evidence/circovf_asmsim.py)) — which is how the first
+([`circovf_asmsim.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/circovf_asmsim.py)) — which is how the first
 draft of `gfx_mul16u32` was caught: it used a shift direction that never brings
 the product into the low word, and it was wrong on 200 037 of 200 049 cases.
 

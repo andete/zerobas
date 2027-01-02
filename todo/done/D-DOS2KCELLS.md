@@ -27,7 +27,7 @@
            ✅ the record size of a block read and of a block write is one cell (`$F2CD`; `$F2C8` is free), done 2026-12-28;
            ✅ whether a block write has a position yet (`$F2CA`), done 2026-12-28: `$FFFF` in the cell of the sector in the file says it;
            ✅ the place of a new directory entry (`$F2D8`-`$F2DB`, four bytes), done 2026-12-28: the first free entry's number is in `$F2FE`, as in the originals
-              ([dirfull.out](../../evidence/dirfull.out): a full directory, freed places and files made again, the same on six originals and ours);
+              ([dirfull.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dirfull.out): a full directory, freed places and files made again, the same on six originals and ours);
            ✅ the directory sector a search is in (`$F2CB`), done 2026-12-28: the search counts entries on the stack and leaves the number in `$F2B8` where it stops, as the
               originals do; the sector follows from it. Deleting and renaming over three directory sectors is the same on the CF-3300, the NMS 8250 and ours, and on a Sony drive as C:;
            ✅ the sequential write's two cells (`$F2D2`, `$F2D4`-`$F2D7`), done 2026-12-28: the size goes straight into the FCB, the bytes in the sector are on the stack. The block read's

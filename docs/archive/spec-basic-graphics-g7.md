@@ -172,7 +172,7 @@ expected again**. The procedure is now mechanical:
 
 1. Write both halves, build, read the measured `__MEAS_PAGE1_END` overrun — the
    **measured** deficit, never an estimate (G5's estimate was off by ~2×).
-2. Run `python3 evidence/g6_carve_scout.py <deficit>` and take a single-entry,
+2. Run `python3 evidence/g6_carve_scout.py@a5bdd1314 <deficit>` and take a single-entry,
    page-0-CLEAN candidate. A scout run on today's tree already shows several in
    the 130–180 B band (`psv_fetch`/`psv_env` 130, `fia_walked` 146,
    `read_one_value` 168 with 2 extra entries), so the runway exists — but the

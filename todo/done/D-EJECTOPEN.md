@@ -1,7 +1,7 @@
 - [x] **D-EJECTOPEN — OPEN FOR INPUT of an existing file with the disk taken out said nothing; both references Disk offline**
       🎚️ TIER 2 — a lost I/O error (found while measuring the DOS project's held-directory report).
       🤖 **AUTONOMOUS** — measured, then fixed.
-      📏 **MEASURED (2026-12-19, evidence/AE_ejecthold.out; CF-3300, VG-8020 + NMS 1200, ours):** right after an
+      📏 **MEASURED (2026-12-19, evidence/AE_ejecthold.out@a5bdd1314; CF-3300, VG-8020 + NMS 1200, ours):** right after an
         eject, all three trust the held root sector for ~60 interrupts after the last sector command: a missing
         name's OPEN / KILL says File not found and FILES lists the old directory, with no FDC command; later, the
         media check reads and Disk offline follows. The one difference: OPEN FOR INPUT of a file that exists then

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Host test for D-COPYSLOW step 3 S3: the CF-3300's FAT write-back (img_flush) and the dirty image.
 
-The CF-3300 (evidence/AE_m1_fatwb.out, M1; AE_m2_dirty.out, M2): no FAT write per cluster; at the end of a
+The CF-3300 (evidence/AE_m1_fatwb.out@a5bdd1314, M1; AE_m2_dirty.out, M2): no FAT write per cluster; at the end of a
 WRBLK call / a CLOSE the directory sector is written, then FAT copy 1 (all its sectors), then FAT copy 2. Each copy
 is read back only with VERIFY on (evidence/AE_verifydefault.out: with it off neither reference reads anything back),
 and that read-back is DSKIO's own (dskio_back), which this harness's dskio trap replaces: probes/disk/

@@ -66,7 +66,7 @@ def prog(tag, entry, hl, slot, restore, de):
 # register unchanged. Printed RELATIVE to the value -- A XOR value, $A8-after XOR value
 # -- since the two machines' slot layouts differ; F / BC / DE / HL as they are. F enters
 # as $A5 (a first cut left it as BASIC's USR handed it in, and compared THAT: $44 on the
-# CF-3300, $42 here -- the entry state, not WSLREG's; evidence/wslreg_run3.out).
+# CF-3300, $42 here -- the entry state, not WSLREG's; evidence/wslreg_run3.out@a5bdd1314).
 WSLREG = 0x013B
 
 

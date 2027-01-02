@@ -12,9 +12,9 @@ read with FRE(0), against the VG-8020 (TIER 4: RAM usage, VG-8020). BASIC only.
               on both references, single / double / string variable / literal alike
               (zerobas read 34 whatever N: its FRE model charged an FN call as a
               built-in function and the parked actuals nothing)
-Measured: evidence/fnram_run.out, evidence/fnram_peak.out (before),
-evidence/fnram_after2.out (after). Fixed by a 14-byte FN frame (sub/deffn.asm)
-and the FN rows of evidence/freshape_probe.py.
+Measured: evidence/fnram_run.out@a5bdd1314, evidence/fnram_peak.out@a5bdd1314 (before),
+evidence/fnram_after2.out@a5bdd1314 (after). Fixed by a 14-byte FN frame (sub/deffn.asm)
+and the FN rows of evidence/freshape_probe.py@a5bdd1314.
 
 --gate: every row's differences (the cost) equal the VG-8020's.
 """

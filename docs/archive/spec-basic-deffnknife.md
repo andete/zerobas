@@ -24,8 +24,8 @@ That is this project's own most-repeated lesson
 
 **`evidence/deffn_knives.py@75c35e018`** is the answer: eight knives, every prediction
 written before the run, misses scored. Run 1:
-[`evidence/deffn_knives.out`](../../evidence/deffn_knives.out). The two
-corrected knives: [`evidence/deffn_knives2.out`](../../evidence/deffn_knives2.out).
+[`evidence/deffn_knives.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deffn_knives.out). The two
+corrected knives: [`evidence/deffn_knives2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deffn_knives2.out).
 
 ---
 
@@ -47,7 +47,7 @@ corrected predictions and both are **EXACT**, and the other six were re-cut on
 the enlarged **71-row** set (all still EXACT, predictions unchanged) to capture
 the FACES — because a runner that records only LABELS can say a row moved and
 not what it said:
-[`evidence/deffn_knives3.out`](../../evidence/deffn_knives3.out).
+[`evidence/deffn_knives3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deffn_knives3.out).
 
 | knife | row | reference | zerobas UNDER THE KNIFE |
 |---|---|---|---|
@@ -158,7 +158,7 @@ opened. The guard had **no witness at all**.
 The shape needed is a fault that reaches `jp raise_error` **while the frame is
 live**, where the trap path resets SP outright and `fn_leave` never runs. The
 tenant's own dispositions are exactly that. Both were read off **both**
-references ([`evidence/deffn_fend_probe.out`](../../evidence/deffn_fend_probe.out)):
+references ([`evidence/deffn_fend_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deffn_fend_probe.out)):
 
 | row | program | VG-8020 | CF-3300 | zerobas |
 |---|---|---|---|---|

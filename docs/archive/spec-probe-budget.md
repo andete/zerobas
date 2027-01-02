@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 **Date:** 2026-08-24. **Files:**
 [`probes/lib/omsx_repl.py`](../../probes/lib/omsx_repl.py) (`settle_n` / `settle_out`,
-inert when off), [`evidence/budget_probe.py`](../../evidence/budget_probe.py)
+inert when off), [`evidence/budget_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/budget_probe.py)
 (the driver). **Parent item:** [`TODO.md`](../../TODO.md) *"the real gate-suite lever
 is the emulated-time budgets"*, filed out of
 [`spec-probe-savestate.md`](spec-probe-savestate.md) §4b — which found the
@@ -191,7 +191,7 @@ only when the case never signalled is not a guess at all.
 
 * *"It reclaims ~0.3 s wall, under the noise floor"* — **STILL TRUE, AND STILL
   NOT THE POINT.** Recomputed deterministically over the six error-shaped gates
-  (`evidence/sncap/emutotal.py`, off `_tcl`'s own generated timeline):
+  (`evidence/sncap/emutotal.py@a5bdd1314`, off `_tcl`'s own generated timeline):
   **71 104 → 63 927 emulated s, −10.1 %**, ≈ 21 s of wall at §5's flat
   0.003 s/emulated s. No wall claim is made from it — in the environment that
   measured it, the emulator-free warm-up control moved 7 s → 14 s between the two

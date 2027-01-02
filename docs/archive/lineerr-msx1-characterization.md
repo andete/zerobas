@@ -585,7 +585,7 @@ question?*
 ### 11.1 Round 1 — 10 of 11 exact, and the miss is the finding
 
 Every value below was written down before the run
-(`evidence/dscale_predictions.md`), traced through `sub/graphics.asm`'s
+(`evidence/dscale_predictions.md@a5bdd1314`), traced through `sub/graphics.asm`'s
 `gdo_dir → gdrw_arg_opt → gdrw_scale → gdrw_axis → gdrw_rotate → gdrw_move_rel`
 chain over the probe's `PSET(7,4)` seed.
 

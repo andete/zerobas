@@ -52,7 +52,7 @@ FX = [
     ("RUN", ["RUN"], "RUN with no program"),
 ]
 
-# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwstop.md): the cases that separate the rules' rivals.
+# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwstop.md@a5bdd1314): the cases that separate the rules' rivals.
 P = '10 PRINT "[A]":STOP:PRINT "[B]"'
 FY = [
     ("END", ['10 GOSUB 30:PRINT "[A]":END', "30 END:RETURN", "RUN", "CONT"], "END inside a GOSUB, then CONT"),

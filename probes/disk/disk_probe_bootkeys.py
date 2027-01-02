@@ -14,7 +14,7 @@ emulated seconds later; a program then reports DSKF(0) under ON ERROR.
   ctrlb   CTRL held     -> ONE logical drive: DSKF(2) is 62, $F347 reads 1
   ctrlram CTRL held     -> the CF-3300's CTRL-boot RAM: FRE(0) and HIMEM $E48D,
                            then MAXFILES=3 and CLEAR (Joost 2026-10-27: "Ctrl
-                           boot should behave same as ref"; evidence/ctrlram_run.out)
+                           boot should behave same as ref"; evidence/ctrlram_run.out@a5bdd1314)
 
 Prints `ROW <name> CF=[...] ZB=[...] <SAME|DIVERGES>`; exit 0 all agree, 1 a
 divergence, 2 the CF-3300 gave no reading.

@@ -68,7 +68,7 @@ KNOWN = {
     # FDC -- A 8, the CF-3300's -- and only a read answers 2 at once; the row is SAME now.)
     # (D-DSKIOMEDIA's read_badmedia pin went when the fix landed, 2026-12-02: the row is SAME now.)
 }
-# rows the CF-3300 takes longer than the default 25 s over (write_far: evidence/AE_g3_writefar_cf.out)
+# rows the CF-3300 takes longer than the default 25 s over (write_far: evidence/AE_g3_writefar_cf.out@a5bdd1314)
 RUN_GAP = {"write_far": 60.0}
 
 

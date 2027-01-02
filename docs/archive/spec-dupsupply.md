@@ -6,7 +6,7 @@ nominal, 5 B same-region net** — and all 5 of it is one alias, now taken.
 
 ## 1. The figure had rotted, exactly as the item said it would
 
-The item's own instruction is *"re-run `python3 evidence/dupspan_sweep.py` —
+The item's own instruction is *"re-run `python3 evidence/dupspan_sweep.py@a5bdd1314` —
 never quote this figure, it rots exactly like a wall."* It does:
 
 | | filed 2026-08-22 | measured 2026-08-28 |

@@ -3,7 +3,7 @@
       that keeps writing #1 after a MERGE works here and fails on the CF; one that leaves #1 unclosed before a LOAD has
       it flushed and closed there, left open here).
       MEASURED 2026-12-01 (Joost: *"do you think doing a save load or merge closes all file descriptors?"*;
-      [closeall_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/closeall_probe.py), [AE_closeall.out](../../evidence/AE_closeall.out); per
+      [closeall_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/closeall_probe.py), [AE_closeall.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_closeall.out); per
       statement: OPEN #1 for output, the statement, `PRINT #1,"Z"`, CLOSE, then F.TXT's LOF -- 4 = #1 survived, 1 = it
       was closed empty first; the screen read after each statement, and a garbled typed line voids the row -- the
       first run typed every 4 s and lost keys during disk statements, rerun at 12 s, no row voided):

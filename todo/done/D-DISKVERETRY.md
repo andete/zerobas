@@ -3,7 +3,7 @@
       🎚️ TIER 6 — a handler that tells errors apart by C sees a different code on its second call; Microsoft's
       handler prints the same text for both (WPCOPY_screens1.out), so nothing visible was found.
       🤖 **AUTONOMOUS** — measured by [`bdosxv.asm`](../../probes/disk/bdosxv.asm) ->
-      [`BDOSXV_run1.out`](../../evidence/BDOSXV_run1.out): the handler answers Retry on an operation's first call and
+      [`BDOSXV_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/BDOSXV_run1.out): the handler answers Retry on an operation's first call and
       Ignore on its second. First call, both machines: WRABS on a write-protected disk C=$01, FMAKE there C=$01,
       RDABS past the disk's end C=$02. Second call: CF-3300 C=$0D, $0D, $0C; zerobas C=$01, $01, $02. A, B, D, E,
       $A8 and the BDOS's answers agree.

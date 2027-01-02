@@ -57,7 +57,7 @@ and `tests/`, classified by what it actually opens.
 | `tools/install_machines.py` | no — path + `os.path.isfile` | — |
 | `probes/basic/basic_probe_kwsweep.py _rom_fingerprint` | **all 16384**, `sha256[probes/basic/basic_probe_kwsweep.py@4c2831f:12]` | **NO** — a report fingerprint, printed so a concurrent `make` cannot silently re-target a measurement |
 | `tests/test_getdpb.py` and every other `tests/test_*.py` | no — **re-assembles `disk/disk.asm` into `/tmp`** | (SOURCE reader) |
-| `probes/disk/wrblk_perf.py` | no — re-assembles, optionally at a git ref | (SOURCE reader) |
+| `probes/disk/wrblk_perf.py@a5bdd1314` | no — re-assembles, optionally at a git ref | (SOURCE reader) |
 | `probes/disk/disk_probe_diskrom_crossvendor.py` | other vendors' ROMs, not ours | — |
 | everything else in `probes/disk/` | no — the string is in a *docstring* telling you to run `tools/install_machines.py` | — |
 

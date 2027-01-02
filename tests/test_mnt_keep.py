@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Host test for D-COPYSLOW step 3 S2: fat_mount's 2-second skip (mnt_keep) and the image's invalidation.
 
-The CF-3300 (evidence/AE_m2_dirty.out, M2): a mount within 2 s of the last sector command reads nothing; one
+The CF-3300 (evidence/AE_m2_dirty.out@a5bdd1314, M2): a mount within 2 s of the last sector command reads nothing; one
 after it reads the media sector, then the whole FAT image. zerobas: mnt_keep skips when IMG_ST bit 0 says drive
 A's image is valid and DSKCHG_CNT is not 0 (dsk_aged, DSKCHG's rule; 100 until D-DSKCHGTIME, 2026-12-03), with the layout in drive
 A's DPB; otherwise the full mount (sector 1, then the image's sectors). The harness runs no fdc_prep,

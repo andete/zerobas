@@ -3,7 +3,7 @@
       🎚️ TIER 6 — provisional, until each is isolated (the first may be higher).
       🤖 AUTONOMOUS — measure, isolate, then tier each.
       Found by the first cuts of the S16 behaviour rows, identical before S16
-      ([`wszero_s16_rows_head.out`](../../evidence/wszero_s16_rows_head.out)), and
+      ([`wszero_s16_rows_head.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/wszero_s16_rows_head.out)), and
       narrowed out of those rows:
       (1) **A$ reads `DDDD` on the VG-8020 and `AQCD` on zerobas** after
       `A$="AB"+"CD":B$=LEFT$(A$,3)+MID$(A$,2,2):C$=STRING$(3,"*")+SPACE$(2)+CHR$(65)`,
@@ -19,4 +19,4 @@
       40 -- VG-8020 ERL 30, zerobas 20 (the READ's line). The CF-3300 not run.
       (3) **`FRE(0)=FRE(2)` in ONE expression is 0 on the VG-8020, -1 on zerobas**
       (after `A$="ABC"+"D"`); split into two statements both answer 0.
-      📏 **2026-12-26**: all three agree now ([`oldedges_probe.out`](../../evidence/oldedges_probe.out)): `AQCD` on both, ERL 25 on both, 0 on both.
+      📏 **2026-12-26**: all three agree now ([`oldedges_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/oldedges_probe.out)): `AQCD` on both, ERL 25 on both, 0 on both.

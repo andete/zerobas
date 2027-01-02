@@ -2,7 +2,7 @@
 
 *Fixed 2026-09-02. +26 B on main page 1 (327 → 301 B free). Nine divergent rows closed.*
 *Probes: [`evidence/onerrraw_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/onerrraw_probe.py) (raw screens),
-[`evidence/onerrarm_probe.py`](../../evidence/onerrarm_probe.py) (the D-ONERRARM matrix).
+[`evidence/onerrarm_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/onerrarm_probe.py) (the D-ONERRARM matrix).
 Standing rows: [`probes/basic/basic_probe_onerr0.py`](../../probes/basic/basic_probe_onerr0.py),
 `make onerr0-acceptance`.*
 

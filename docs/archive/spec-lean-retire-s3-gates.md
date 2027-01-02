@@ -300,7 +300,7 @@ BASIC image, `$4000` the disk ROM, `$0000` the sub ROM.
   default base, i.e. **the disk corpus's fixtures were crunched by the LEAN tokeniser.**
   Now `$2812`; `diskbasic-acceptance` still converges **34/34**, so the corpus now passes
   with the shipped tokeniser, which is a strictly stronger reading than before.
-* [`probes/disk/wrblk_perf.py`](../../probes/disk/wrblk_perf.py) loads `disk.rom` — `$4000`,
+* [`probes/disk/wrblk_perf.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/probes/disk/wrblk_perf.py) loads `disk.rom` — `$4000`,
   correct by accident, now stated.
 
 Neither was reachable from `grep` over `tests/`. **Making the argument required is what

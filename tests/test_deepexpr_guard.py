@@ -21,7 +21,7 @@ SP. This file drives each of those pieces on the host Z80, placing the "arrays"
       the first `+`, and the depth is the SAME for 1 and 100 `+`.
 
 Oracle basis: the reference's verdicts on these shapes are the probe rows
-(evidence/deepexpr_probe.py); this file checks zerobas's own mechanism and its
+(evidence/deepexpr_probe.py@a5bdd1314); this file checks zerobas's own mechanism and its
 safety property (no stack write at or below STREND), which no
 reference reading can show directly.
 """

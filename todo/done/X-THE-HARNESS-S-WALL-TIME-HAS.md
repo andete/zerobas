@@ -43,7 +43,7 @@
       environment, including the battery's 476 s / 502 s and
       `graphics-acceptance`'s 347–373 s.
       🎚️ APPARATUS — harness stall
-      ✅ **FOUND AND REMOVED 2026-12-15** ([evidence/coremidi_stall.out](../../evidence/coremidi_stall.out)). The stall
+      ✅ **FOUND AND REMOVED 2026-12-15** ([evidence/coremidi_stall.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/coremidi_stall.out)). The stall
         survives an idle host (harness_tail: stalls at [0, 37], slowest 6 = 48 % of wall). A stalled openMSX, sampled,
         sits in its startup MIDI scan: `MIDIGetNumberOfSources` -> CoreMIDI's first connection to the MIDI server,
         waiting on its reply. So the cost is per launch on macOS, not the GUI. `omsx_preflight.guarded` now starts

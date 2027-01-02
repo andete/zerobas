@@ -1,10 +1,10 @@
 # D-PUDOLLAR — `PRINT USING`'s `$$` floating dollar
 
 **Status:** shipped 2026-09-09. **Measurement:** `evidence/dollar_probe.py@75c35e018`
-(`evidence/dollar_run.out` before, `evidence/dollar_after.out` after).
+(`evidence/dollar_run.out@a5bdd1314` before, `evidence/dollar_after.out@a5bdd1314` after).
 **Gate:** `probes/basic/basic_probe_pusing.py`, rows `d.*`.
 **Knives:** `evidence/pudollar_knives.py@75c35e018` — **3/3 exact, first round**
-(`evidence/pudollar_knives.out`).
+(`evidence/pudollar_knives.out@a5bdd1314`).
 
 D-USING swept `PRINT USING`'s whole format vocabulary — 14 rows — and found the
 implementation broadly right, with **three reference splits and no single
@@ -81,7 +81,7 @@ in `basic/printusing.asm` is the entire resident cost.
 ## 4. The pair without a `#` behind it
 
 `**` and `$$` are whole fields by themselves: `$$`;5 is `$5` and `**`;5 is `*5`
-([measured](../../evidence/before_error_files.out)). `###$$`;42 is ` 42`, because
+([measured](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/before_error_files.out)). `###$$`;42 is ` 42`, because
 the text behind the last value ends where the next field starts. `**$$###`;42
 is `$42$`: the field is `**$`, the next `$` is text, and `###` is the next
 field. The CF-3300 has `**` but not `$$`; zerobas follows the VG-8020.

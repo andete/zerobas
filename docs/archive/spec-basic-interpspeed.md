@@ -7,7 +7,7 @@
 > written so the correction is visible rather than absorbed.
 
 *Measured 2026-09-02. Probe:
-[`evidence/interpspeed_probe.py`](../../evidence/interpspeed_probe.py).
+[`evidence/interpspeed_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/interpspeed_probe.py).
 **Measurement only — no code change.***
 
 ## 1. How this was found, which matters

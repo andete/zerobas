@@ -7,6 +7,6 @@
       returns, so that C-BIOS shows its "no cartridge" message.
       ✅ DONE 2026-12-22: H.RUNC returns when TXTTAB ($F676) is 0, for 5 bytes of the disk ROM. TXTTAB is $8001 there on the CF-3300,
         NMS 8250, FS-A1WSX and zerobas, and 0 on C-BIOS
-        ([`AE_xhrunctxt.out`](../../evidence/AE_xhrunctxt.out)). All three C-BIOS machines then show "No cartridge found.", without a disk
+        ([`AE_xhrunctxt.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xhrunctxt.out)). All three C-BIOS machines then show "No cartridge found.", without a disk
         and with one that does not start: `make nobasicstart-acceptance`, red with the old ROM.
       ➡️ The disk ROM does not use the clock chip: [D-DISKCLOCK](D-DISKCLOCK.md).

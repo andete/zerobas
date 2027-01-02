@@ -11,7 +11,7 @@
       ✅ **MEASURED**: evidence/subrom_use_probe.py@75c35e018 and evidence/subrom_use_probe.out. Four MSX2 and MSX2+ machines agree on which main-ROM calls go to the sub-ROM.
       ✅ **DONE HERE**: step 1, a file per ROM (video_msx1.asm, video_msx2.asm, video_sub.asm): every ROM the same byte for byte.
       ✅ **DONE HERE**: step 3, the calls that go to the sub-ROM are those of the four machines, in every SCREEN 0-8, and SETC in SCREEN 10.
-        evidence/subrom_same_probe.out compares what the 15 moved calls do: the screen, the cells and HL as on the machines; scratch registers differ.
+        evidence/subrom_same_probe.out@a5bdd1314 compares what the 15 moved calls do: the screen, the cells and HL as on the machines; scratch registers differ.
       ✅ **DONE HERE**: step 2, video_shared.asm (36 pieces the MSX2 main ROM and the sub-ROM have alike, 7 of them on MSX1 too) and
         video_main.asm (5 the two main ROMs have alike). Every routine has the same bytes as before but for addresses; one JR in GRPPRT became a JP.
       ✅ **DONE HERE**: the MSX2+ has its own sub-ROM, cbios_sub_msx2+.rom (Joost 2026-12-23: "having a few more tiny files doesn't matter to be more

@@ -2,7 +2,7 @@
       🎚️ TIER 4 — speed and real hardware: invisible in the emulator, a spin-up per sector call on a real drive.
       🤖 **AUTONOMOUS** — measure first, then price; the ROM has ~160 B free in small holes.
       📏 WHAT IS KNOWN: the reference (VG-8020 + NMS 1200) claims H.TIMI ($FD9F) after boot; ours does not
-        ([`AE_ifacecensus.out`](../../evidence/AE_ifacecensus.out)). docs/archive/disk/expansion-protocol.md lists H.TIMI
+        ([`AE_ifacecensus.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_ifacecensus.out)). docs/archive/disk/expansion-protocol.md lists H.TIMI
         among the hooks a disk ROM claims, as motor-off housekeeping. Ours calls mtoff at the end of each DSKIO
         (disk/driver.asm), so a sequential read, one DSKIO per sector, starts the motor every sector.
       ➡️ Measure on the reference, black box: the drive's motor / LED state over time after one sector read (openMSX
@@ -10,7 +10,7 @@
         Then on ours, the same; price a count set by DSKIO and an H.TIMI handler that runs mtoff at zero. Check the
         CF-3300 too: it is the hardware this ROM is written for.
       📏 **MEASURED (2026-12-09)**, every write to the FDC window during one FILES
-        ([`AE_motortimi.out`](../../evidence/AE_motortimi.out)): the CF-3300 turns the motor on once ($49 to
+        ([`AE_motortimi.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_motortimi.out)): the CF-3300 turns the motor on once ($49 to
         $7FBC) and off 2.0 s after its last FDC command, with one write; the NMS 1200 writes $03 (off) to $7FFD on
         every interrupt and its motor goes off 3.0 s after the last command. Ours writes $09 / $00 around every
         DSKIO: three off-on cycles in one FILES, each off within 0.1 s. Also unlike the CF-3300: our motor-on value
@@ -69,14 +69,14 @@
         value for its own market. Joost (12-18) leans to a count from the ID byte ($002B bit 7: 100 at 50 Hz, 120 at
         60 Hz; INIT stores it in a RAM byte, about 11 B of ROM): what neither reference does. The alternative is the
         CF-3300's 120, fixed (0 B).
-      📏 **MEASURED (2026-12-18, [AE_motor_hbdf1.out](../../evidence/AE_motor_hbdf1.out)):** a third reference, the
+      📏 **MEASURED (2026-12-18, [AE_motor_hbdf1.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_motor_hbdf1.out)):** a third reference, the
         Sony HBD-F1 on the 50 Hz VG-8020 and the 60 Hz CF-2700, every write to $7F80-$7FFF during one DSKI$: it
         writes $FC to its latch $7FFD for the read and $3C / $3D / $3F 0.16 s later, at the operation's end, then
         nothing for the next 6 s, the same at both frequencies: no run-on counted in software. Three references,
         three fixed rules (CF-3300 120 frames, NMS 1200 150 frames, HBD-F1 none), none from the frequency.
       ✅ **DONE (2026-12-18, Joost: "set it to a fixed 120"):** MOTOR_FRAMES 120, the CF-3300's constant: 2.0 s at
         60 Hz, 2.4 s at 50 Hz, as the CF-3300's ROM would. Measured on the repack machine (50 Hz,
-        [AE_motor120.out](../../evidence/AE_motor120.out)): $F1BF loaded $78, the motor-off write 2.38 s later.
+        [AE_motor120.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_motor120.out)): $F1BF loaded $78, the motor-off write 2.38 s later.
         BDOS acceptance, Disk BASIC acceptance, dossession and the unit tests pass.
       🏁 DONE WHEN: the motor timing matches the reference's within a frame or two, or a measured reason not to
         is written here.

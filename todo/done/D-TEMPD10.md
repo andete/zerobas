@@ -1,7 +1,7 @@
 - [x] **D-TEMPD10 — Ten nested pending string temporaries: String formula too complex on VG-8020 only**
       🎚️ TIER 6 — which of an error and a value a deep string expression gets.
       🤖 **AUTONOMOUS** — measured.
-      📏 [`fnstrtemp_run.out`](../../evidence/fnstrtemp_run.out) `ctl` row: `X$=MID$("Z",1)+(` x k
+      📏 [`fnstrtemp_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fnstrtemp_run.out) `ctl` row: `X$=MID$("Z",1)+(` x k
       around `"19"` -- both answer k=0..9; at k=10 the VG-8020 is ERR 16 and zerobas prints
       `ZZZZZZZZZZ19`. D-ADDR29 TEMPST measured "10 pending, the 11th errs" with a different
       expression shape; this one errs one level earlier there. Read which temporaries the

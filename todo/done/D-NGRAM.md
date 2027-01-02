@@ -281,7 +281,7 @@
       set, the carve pressure that justified D-NGRAM2..19 is not there today.
       Re-read this when a slice is actually blocked on bytes.
       ✂️ **2026-10-10 (loop): the top re-ranked candidate (9 B by the sweep,
-      [`carve_ngram.out`](../../evidence/carve_ngram.out)) WAS AN EXISTING ROUTINE,
+      [`carve_ngram.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/carve_ngram.out)) WAS AN EXISTING ROUTINE,
       worth 30 B.** `ld (ARY_KEY),bc / ld a,1 / ld (ARY_TYPE),a / ld a,5 / ld
       (ARY_OP),a / call ary_engine_call` at `tgt_store_desc` and `str_set_key` is
       `var_alloc_or_find`'s body with A = 1, and both sites then reloaded
@@ -292,10 +292,10 @@
       `fn_st_x`). 🔴 **THE FAILURE BRANCH HAS NO BEHAVIOURAL WITNESS:** knife K-NG1
       (`jr nc,ssk_target_oom` cut) moved nothing in array-acceptance (its OOM
       rows assign LITERALS, stored by reference —
-      [`carve2_knife_arrays.out`](../../evidence/carve2_knife_arrays.out)) nor in a
+      [`carve2_knife_arrays.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/carve2_knife_arrays.out)) nor in a
       new string-scalar OOM probe ([`sskoom_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/sskoom_probe.py),
-      [`sskoom_run.out`](../../evidence/sskoom_run.out): zerobas `ERR 7 N 0` uncut and
-      cut, [`carve2_knife.out`](../../evidence/carve2_knife.out)) — FPERR raises the
+      [`sskoom_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/sskoom_run.out): zerobas `ERR 7 N 0` uncut and
+      cut, [`carve2_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/carve2_knife.out)) — FPERR raises the
       error either way; the branch only keeps a descriptor from being written
       through the entry pointer. The deferred-error class
       ([[a-guard-witnessed-only-by-a-deferred-error]]). The probe's VG-8020 side

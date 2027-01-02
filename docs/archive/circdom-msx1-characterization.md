@@ -136,7 +136,7 @@ of the old note survived: all 13 rows returned K on both machines.
 ### 4.2 Three predictions missed, and the misses are the finding
 
 Predictions were written before the run
-([`evidence/circdom_predictions.md`](../../evidence/circdom_predictions.md)):
+([`evidence/circdom_predictions.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/circdom_predictions.md)):
 6 DIFF / 6 AGREE. Scored **9 exact, 3 missed, 1 partial**.
 
 * ✅ `r256` was predicted "≈33 px in a run at y=96, bbox ≈ (112,96,144,96)" and
@@ -287,7 +287,7 @@ moment the overflow it was conflated with is repaired.** Recorded in
 > that arm the result is `|v| ≤ 32767`; on the multiply arm `ASPS ≤ 255` gives
 > at most `(32767*255+128)>>8 = 32639`. **The overflow was repaired and no
 > `$8000` arm was needed** (600 000-case sweep,
-> `evidence/circovf_asmsim.py`).
+> `evidence/circovf_asmsim.py@a5bdd1314`).
 >
 > A coupling *does* bind, at a site this table does not name. Row 6,
 > `gfx_cross_ge0`, is charged here to "byte truncation" — correctly — and that

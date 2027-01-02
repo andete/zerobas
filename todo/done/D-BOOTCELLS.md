@@ -2,8 +2,8 @@
       (Found 2026-11-24; Joost: "I also wonder if we already match the VG8020 for memory" / "make the measurement without a cartridge".)
       🎚️ TIER 4 — RAM usage (VG-8020): no program run differs, but a program or extension ROM that PEEKs / uses a
       published MS-BASIC cell sees zerobas's value.
-      🤖 **AUTONOMOUS** — [`memboot_probe.py`](../../evidence/memboot_probe.py) (no cartridge, BASIC's Ok, 12 s; only
-      $F39A-$FD99) + [`sysdata_diff.py`](../../evidence/sysdata_diff.py) -> [`AE_memboot_diff.out`](../../evidence/AE_memboot_diff.out).
+      🤖 **AUTONOMOUS** — [`memboot_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/memboot_probe.py) (no cartridge, BASIC's Ok, 12 s; only
+      $F39A-$FD99) + [`sysdata_diff.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/sysdata_diff.py) -> [`AE_memboot_diff.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_memboot_diff.out).
       MEMSIZ / STKTOP / SAVSTK / FILTAB now AGREE (D-NMSHOST item 2). Differ: (1) FRETOP $F69B: $F168 (= MEMSIZ) there,
       $F380 here -- layout_from_himem sets it, a later step of zerobas's start-up resets it; (2) published cells used
       for zerobas's own state, the reference's values there differing (mostly 0 after boot): GSP / FSP / CSP / CTLTOP /
@@ -75,7 +75,7 @@
       both read 0 through a boot, a program RUN (FOR / GOSUB / READ / DEF FN), CLEAR 300,&HC000, MAXFILES=3 / 0,
       FILES (diskless), PLAY, SCREEN 2 + LINE / CIRCLE / DRAW / PAINT, KEY / INTERVAL / STRIG traps, ON ERROR, NEW
       (twelve snapshots, controls moving: MEMSIZ, the PLAY cells, GRPACX, TRPTBL's head):
-      [`AE_bootcells3_hosts.out`](../../evidence/AE_bootcells3_hosts.out) by
+      [`AE_bootcells3_hosts.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bootcells3_hosts.out) by
       [`bootcells3_hosts_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bootcells3_hosts_probe.py). zerobas already had DRAW's
       TRANSIENT cells in most of those bytes, so each group is a SWAP: the state cells take the reserved bytes,
       the transients take the PARM1 / PARM2 / CONLO / SUBFLG bytes the state cells left (where the reference itself
@@ -89,8 +89,8 @@
       | CSR_ADDR / CSR_CHAR / CSR_ON | PARM1 $F72C, $F734, $F735 | $FAF5, $FAF7, $FAFD |
       | POOLSIZE / TXTCEIL | CONLO $F66A-$F66D | $FAF9-$FAFC |
       | PRGEND / DATASTATE | PARM1 $F6E8 / SUBFLG $F6A5 | TRPTBL $FC96 / $FC98 |
-      BEFORE / AFTER: [`AE_bootcells3_diff_before.out`](../../evidence/AE_bootcells3_diff_before.out),
-      [`AE_bootcells3_diff_after.out`](../../evidence/AE_bootcells3_diff_after.out). Every moved cell's value now
+      BEFORE / AFTER: [`AE_bootcells3_diff_before.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bootcells3_diff_before.out),
+      [`AE_bootcells3_diff_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_bootcells3_diff_after.out). Every moved cell's value now
       shows only in the reserved bytes (ref 0 there); PARM1 / PARM2 / CONLO / SUBFLG / SLTWRK $FD09-$FD0A hold the
       VG-8020's values after boot. Equates only (plus trap_init's fill length, the same instruction): the five walls
       of `make basic-reloc` read the same before and after. The RUN entry pinned at $73AC stores PRGEND, so
@@ -108,7 +108,7 @@
       🔧 APPARATUS: `memboot_probe.py`'s zerobas run hangs in `get_screen` (180 s timeout) after the SYSDATA line is
       written but before it is flushed -- the zb log is cut at 4096 B and `sysdata_diff.py` dies on it. The probe now
       flushes before `get_screen`, so the data survives; why `get_screen` hangs on zerobas is not looked at.
-      ✅ **CLOSED 2026-12-27**: measured again ([`memboot_diff.out`](../../evidence/memboot_diff.out)). FRETOP is the same now, and zerobas's own
+      ✅ **CLOSED 2026-12-27**: measured again ([`memboot_diff.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/memboot_diff.out)). FRETOP is the same now, and zerobas's own
       state is out of the published cells: of the named ones FACTYP, TEMPPOOL, RVDESC, FAC and $FD0A differ, all left by the last thing
       that ran. The other 76 bytes are buffers and pointers of that kind, $FBCA-$FBCB (approved) and what the machine sets
       (JIFFY, the slot cells).

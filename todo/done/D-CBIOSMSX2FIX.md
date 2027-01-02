@@ -63,31 +63,31 @@
         445 cases, SAME on all three rows ([evidence/AE_xsubgc3_msx2.out](../../evidence/AE_xsubgc3_msx2.out)); xsubmv 27 -> SAME.
         Left in the main ROM's SETC: F bits 3 and 5 follow A when A is a pattern byte (the references: 0).
       ✅ SETTXT / SETT32 / SETGRP / SETMLT (2026-12-22), both entries: one register routine with SETPAG, all copies sent. New
-        probe xsubsm, 170 cases, SAME on all three rows ([evidence/AE_xsubsm_msx2.out](../../evidence/AE_xsubsm_msx2.out)).
+        probe xsubsm, 170 cases, SAME on all three rows ([evidence/AE_xsubsm_msx2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xsubsm_msx2.out)).
       ✅ CHGMOD / INITXT / INIT32 / INIGRP / INIMLT (2026-12-22), both entries: the interrupt state kept, the registers set
         before the tables (from SCREEN 7 and 8 bytes went to other places), TXTCOL := $0800, R#13 kept, the key line drawn by
         the sub-ROM. New probe xsubini, 64 cases, SAME on all three rows
-        ([evidence/AE_xsubini_msx2.out](../../evidence/AE_xsubini_msx2.out)).
+        ([evidence/AE_xsubini_msx2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xsubini_msx2.out)).
       ✅ The main ROM's SCANR / SCANL in SCREEN 5-8 (2026-12-22) printed a debug message; the references' give the sub-ROM's
         results, so C-BIOS forwards there. New probe xmscan, 48 cases, SAME on all three rows
-        ([evidence/AE_xmscan_msx2.out](../../evidence/AE_xmscan_msx2.out)).
+        ([evidence/AE_xmscan_msx2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xmscan_msx2.out)).
       ✅ CLRSPR (2026-12-22), both entries: the whole FORCLR byte in the colour table, ACPAGE in SCREEN 1, nothing drawn in
         SCREEN 0 on an MSX2+; and CHGMOD 1-4 fill with the colours as they were before the cut to 4 bits. New probe
-        xclrspr, 74 cases, SAME on all three rows ([evidence/AE_xclrspr_msx2.out](../../evidence/AE_xclrspr_msx2.out)).
+        xclrspr, 74 cases, SAME on all three rows ([evidence/AE_xclrspr_msx2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xclrspr_msx2.out)).
       ✅ CLRTXT (2026-12-22), a stub until now: 24 rows of spaces at NAMBAS in every mode, the cursor, LINTTB, the key line.
         New probe xclrtxt, 78 cases, SAME on all three rows
-        ([evidence/AE_xclrtxt_msx2.out](../../evidence/AE_xclrtxt_msx2.out)).
+        ([evidence/AE_xclrtxt_msx2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xclrtxt_msx2.out)).
       ✅ INIPLT, RSTPLT, GETPLT, SETPLT, CHGMDP (2026-12-22): SCREEN 0 at 40 columns used the 80-column palette table;
         GETPLT's second VRAM read came too soon and could return the first byte; numbers from $80 up wrapped. New probe
-        xplt2, 113 cases, SAME on all three rows ([evidence/AE_xplt2_msx2.out](../../evidence/AE_xplt2_msx2.out)).
+        xplt2, 113 cases, SAME on all three rows ([evidence/AE_xplt2_msx2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xplt2_msx2.out)).
       ✅ DELLNO and INSLNO (2026-12-22), missing until now, and the main ROM's EOL they end in: with H past the row's end EOL
         cleared far too much, and in SCREEN 5-8 it followed ACPAGE. New probe xdlnm, 117 cases, SAME on all three rows
-        ([evidence/AE_xdlnm_msx2.out](../../evidence/AE_xdlnm_msx2.out)).
+        ([evidence/AE_xdlnm_msx2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xdlnm_msx2.out)).
       ✅ PUTVRM (2026-12-22), missing until now. New probe xputvr, 69 cases, SAME on all three rows
-        ([evidence/AE_xputvr_msx2.out](../../evidence/AE_xputvr_msx2.out)).
+        ([evidence/AE_xputvr_msx2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xputvr_msx2.out)).
       ✅ KYKLOK and PUTCHR (2026-12-22), missing until now: they work when the main ROM's character set is Japanese and return
         at once otherwise, as the references do. New probe xkana, 35 cases, SAME on all three rows
-        ([evidence/AE_xkana_msx2.out](../../evidence/AE_xkana_msx2.out)).
+        ([evidence/AE_xkana_msx2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xkana_msx2.out)).
       ⚠️ A VRAM checksum that only rotates and adds cannot see which byte fills a long run. Mix the address in, as xclrspr and
         xsubini do now.
       ✅ Leaving SCREEN 10-12 (2026-12-22): the mode calls and CHGMDP clear YJK, YAE, MSK and SP2 in R#25, so a program that ends
@@ -99,12 +99,12 @@
       ✅ SCREEN 10's pixels (2026-12-22): the calls that draw or read pixels work in 16 palette colours there and keep the YJK
         bits around them; C-BIOS drew SCREEN 8 bytes. GRPPRT also moves CLOC and CMASK to the character, and NVBXFL returns
         A = 0. New probe xsc10, 158 cases, SAME on all three rows
-        ([evidence/AE_xsc10_msx2.out](../../evidence/AE_xsc10_msx2.out)). That closes the SCREEN 10-12 pass over the calls
+        ([evidence/AE_xsc10_msx2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xsc10_msx2.out)). That closes the SCREEN 10-12 pass over the calls
         fixed so far.
       ✅ The active page in the main ROM (2026-12-22): NSETRD, NSETWR, NRDVRM, NWRVRM, BIGFIL and FILVRM address VRAM as the
         references for every ACPAGE and mode; CLS clears in the active page; CHGMOD 4 sets ACPAGE to 0 before it writes, so its
         sprite colours no longer land in another page. New probe xacpg, 70 cases, SAME on all three rows
-        ([evidence/AE_xacpg_msx2.out](../../evidence/AE_xacpg_msx2.out)); xbf and xnvmain are SAME now. The MSX1 ROM no longer
+        ([evidence/AE_xacpg_msx2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xacpg_msx2.out)); xbf and xnvmain are SAME now. The MSX1 ROM no longer
         carries these calls, which nothing there reached.
       ✅ NEWPAD, VDPSTA, CHKNEW (2026-12-22): NEWPAD fetches a device for 12 and 16 only and returns with interrupts on; VDPSTA
         returns with them off; CHKNEW keeps A. A and the interrupt state match in all 373 NEWPAD calls

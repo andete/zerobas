@@ -11,7 +11,7 @@
             on-par speed. Each record re-reads and writes its sector (the CF-3300 writes a
             sector once). The lever: hold the partial sector as DIRTY with an owner tag and
             flush it when anyone else reads into the shared buffer (dskio / read_sector) --
-            the W4 audit's tag ([`dbuf_audit2.md`](../../evidence/dbuf_audit2.md)) with a dirty bit; the reads that bypass
+            the W4 audit's tag ([`dbuf_audit2.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dbuf_audit2.md)) with a dirty bit; the reads that bypass
             read_sector are why it must sit in dskio.
             🏗️ RULED (Joost 2026-11-14): *"leave at tier 5"*.
             ✅ **GONE, found 2026-12-02 re-reading it:** bdos-acceptance's DOSL-D3 (this COPY) reads **50.9 s
@@ -98,5 +98,5 @@
       32-bit BDOS_BYTESLEFT decrement written out (19 B) became a carry-chained loop counted
       in E (11 B; every caller saves or reloads DE) -- 429 B. Unit tests 94/94,
       bdos-acceptance 25/25; NAME's three gates and the BASIC-side BDOS probe
-      (evidence/bdosset_probe.py zb: RENAME of a missing name $FF, a real one 0 and the
+      (evidence/bdosset_probe.py@a5bdd1314 zb: RENAME of a missing name $FF, a real one 0 and the
       file then deletable) green.

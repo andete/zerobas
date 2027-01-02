@@ -18,7 +18,7 @@
         CF-3300 reaches. 48 bytes was too small (KEYINT + H.TIMI's RST 30 overran it into PG_SV_A8).
       🧪 **GATE:** LOWSTK in disk_bdos_acceptance.py (probes/disk/lowstk.asm): stacks in page 0, 1 and 2, 20 interrupts
         each in the program's code. Old handler: ours never reaches the anchor (FAIL); fixed: 0-byte diff vs the
-        CF-3300 (evidence/LOWSTK_fix.out). It needs Microsoft's MSXDOS.SYS (zerobas-dos uses its own handler), so it
+        CF-3300 (evidence/LOWSTK_fix.out@a5bdd1314). It needs Microsoft's MSXDOS.SYS (zerobas-dos uses its own handler), so it
         runs in the local bdos suites, not in CI.
       📝 **CORRECTION:** an earlier draft of this item said H.KEYI is five NOPs on the CF-3300: wrong, it is five RETs
         on both (filled at 0.64 s there).

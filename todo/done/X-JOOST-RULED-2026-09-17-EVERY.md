@@ -142,7 +142,7 @@
       five typing defects — `$` substitution, the boot date prompt, SCREEN 1
       geometry, dropped characters, a lost CR. **A probe that types its own keys
       is re-deriving a solved problem.**
-      🟢 **STEP 7 ALSO MEASURED 2026-09-18 (D-SEQIO, `evidence/seqio_stopwatch.py`)
+      🟢 **STEP 7 ALSO MEASURED 2026-09-18 (D-SEQIO, `evidence/seqio_stopwatch.py@a5bdd1314`)
       AND IT INVERTS THE ASSUMPTION §6.3 WAS BUILT ON.** Per byte of sequential
       file input, normalised against each machine's own calibration loop so the
       50/60 Hz tick difference cancels: the **CF-3300 spends 2.66 empty-loop

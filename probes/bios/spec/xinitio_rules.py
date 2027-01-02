@@ -424,7 +424,7 @@ UNSTABLE = {f"XI5 {i + 1}": (["jifb", "jifa"], "the read window's witness, each 
                                                "witnessed values") for i in range(len(CASES5))}
 
 
-# ---- round 6: XINITIO6 (probes/bios/spec/xinitio6.asm; evidence/XINITIO6_run1.out), after the sixth review ----
+# ---- round 6: XINITIO6 (probes/bios/spec/xinitio6.asm; evidence/XINITIO6_run1.out@a5bdd1314), after the sixth review ----
 OUTPUTS["XI6"] = ["jifb", "jifa", "qb", "qa", "tb", "ta", "fb", "fa", "musicf", "r7", "r11", "r15"]
 CASES6 = [(0x0000, 0x00, 0x00, 0), (0x9EB7, 0x40, 0x90, 0), (0xA123, 0xC0, 0x10, 0),   # QUEUES (0 = as found),
           (0xF959, 0x60, 0x60, 0), (0xF959, 0x20, 0x20, 0xFF)]                       # seeds, MUSICF

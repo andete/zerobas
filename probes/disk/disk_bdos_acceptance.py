@@ -116,15 +116,15 @@ EXERCISERS = [
     # BDOSXE: a disk error through the BDOS -- FMAKE / WRABS on a write-protected disk,
     # RDABS past the last cylinder -- with the program's own DISKVE handler answering
     # Ignore: the handler's entry registers per call and each BDOS return. (Retry / Abort
-    # measured by hand: evidence/DVE_retry.out, DVE_abort_ours.out.)
+    # measured by hand: evidence/DVE_retry.out@a5bdd1314, DVE_abort_ours.out.)
     ("BDOSXE", "build_bdosxe_disk.py"),
     # BDOSXE-R: the same program with the handler answering Retry to its first call
-    # (FMAKE's directory write on the protected disk), then Ignore (evidence/DVE_retry.out).
+    # (FMAKE's directory write on the protected disk), then Ignore (evidence/DVE_retry.out@a5bdd1314).
     ("BDOSXE-R", "build_bdosxe_disk.py", ("--answers", "1,0,0,0,0,0")),
     # BDOSXE-A: the handler answers ABORT to the first disk error. MSX-DOS then warm-boots, so the
     # program never reaches its `done` anchor: the row is the SCREEN after it (SCREEN_ROWS), gated on the two
     # machines' text rows being equal -- the program line, then the warm boot's prompts
-    # (evidence/AE_g2_abort_scr.out, measured identical 2026-12-02).
+    # (evidence/AE_g2_abort_scr.out@a5bdd1314, measured identical 2026-12-02).
     ("BDOSXE-A", "build_bdosxe_disk.py", ("--answers", "2,0,0,0,0,0")),
     # BDOSXW: write-protect on file writes -- FOPEN a file the protected disk holds, WRSEQ,
     # WRBLK, FCLOSE -- with BDOSXE's handler answering Ignore.
@@ -171,13 +171,13 @@ EXERCISERS = [
     # the seven numbers MSX-DOS 1 does not use (evidence/bdosx9_run6.out).
     ("BDOSX9", "build_bdosx9_disk.py"),
     # BUFINX: BDOS $0A BUFIN with "AB" + Return typed by the harness -- the buffer (max,
-    # count, characters) is byte-identical to the CF-3300's (evidence/bufinx_both1.out).
+    # count, characters) is byte-identical to the CF-3300's (evidence/bufinx_both1.out@a5bdd1314).
     # The capture is the buffer only: the exit registers differ (the CF-3300 leaves A = the
     # CR) and are outside the contract.
     ("BUFINX", "build_bufinx_disk.py"),
     # The last entries tools/entry_table.py counted not measured, each probe recording its
     # contract only (the other registers differ outside it and are not captured): AUXINX --
-    # BDOS $03 AUXIN's A ($1A on both; evidence/auxinx_both2.out); DSKENT -- the disk
+    # BDOS $03 AUXIN's A ($1A on both; evidence/auxinx_both2.out@a5bdd1314); DSKENT -- the disk
     # ROM's MTOFF / DSKCHG / GETDPB through CALSLT (Cy, DSKCHG's B, GETDPB's DPB); DSKCHG --
     # DSKCHG's B / Cy after 0 / 1 / 3 / 10 s idle and the DPB it refreshes
     # (evidence/dskchg_ours3.out).
@@ -203,7 +203,7 @@ EXERCISERS = [
     ("DOSL-D2", "build_dosl_disk.py", ["--prog", "d2type"]),
     # settle 220: ours writes through (no record left in the shared buffer between calls),
     # so this COPY takes 153.2 s on our side against the CF-3300's 93.0
-    # (evidence/SMX_d3_400b.out); a shorter settle ends it before its anchor.
+    # (evidence/SMX_d3_400b.out@a5bdd1314); a shorter settle ends it before its anchor.
     ("DOSL-D3", "build_dosl_disk.py", ["--prog", "d3copy", "--settle", "220"]),
     # D4: DIR -- "*.COM" through SFIRST / SNEXT (names, sizes, the first raw DTA),
     # counts of "*.SYS" / "*.*", ALLOC.
@@ -269,7 +269,7 @@ def _flag_val(argv: list[str], flag: str, default, cast):
 # Rows that differ on zerobas-dos's boot disk only (ZEROBAS_DOS_DISK names build/zerobas-dos-*.dsk), Joost's ruling:
 # ours is kept. BDOSXS: after the swap the program calls DSKCHG itself; the CF-3300 then searches a root sector still
 # buffered from the old disk and misses SWAPPED.TXT, which on this disk lies in that sector; ours reads the new disk
-# (evidence/XSWAP_cf.out). The DTA keeps the first disk's entry on the CF-3300 and gets SWAPPED.TXT's on ours.
+# (evidence/XSWAP_cf.out@a5bdd1314). The DTA keeps the first disk's entry on the CF-3300 and gets SWAPPED.TXT's on ours.
 ZDOS_ALLOWLIST = {
     "BDOSXS": {
         0x0348: (0x00, "SFIRST SWAPPED.TXT after the swap: stock FF (a stale root sector), ours 00 (found)"),
@@ -305,7 +305,7 @@ ZDOS_DISK = False
 ALLOWLIST = {
     # The FCB date (+20/21), +24 and dirloc (+25) entries are matched, not excused: FMAKE/FOPEN
     # fill +20..25 and a write dates the FCB and clears +24's 40h, as the CF-3300 does. Keeping
-    # entries there would hide a regression at those bytes (evidence/fcbfill_bdos_excused2.out).
+    # entries there would hide a regression at those bytes (evidence/fcbfill_bdos_excused2.out@a5bdd1314).
     "BDOSX": {},
     # The device FCB bytes the CF-3300 writes and ours does not (disk/docs/overview/devices.md, "Differences"):
     # +28..+30 = $51 $01 $01 after a device's block call, CON's +32 = 1 after its read, and CON's +24 $40 cleared
@@ -378,7 +378,7 @@ ALLOWLIST = {
         0x01E4: "regs rec0 FREN($17) L — ditto (undefined; A=FF is pinned)",
     },
     # BDOSXE, BDOSXT and BDOSXW have no entries: their handler and register calls match the
-    # CF-3300 (evidence/AE_dskiocyl2.out, evidence/AE_stime1.out, evidence/AE_wps4v_steps.out).
+    # CF-3300 (evidence/AE_dskiocyl2.out@a5bdd1314, evidence/AE_stime1.out@a5bdd1314, evidence/AE_wps4v_steps.out).
     "BDOSX8": {
         # The post-WRSEQ FCB position (+12 EX / +32 CR), running size (+16..19), first cluster
         # (+26/27), current cluster (+28/29), rec-in-cluster (+30) and the date/dirloc bytes

@@ -1,6 +1,6 @@
 # D-NGRAM13 — one `dpl_get_store` for the disk loader's three byte copies
 
-*2026-08-30. `basic/cload.asm`. Probe `evidence/ngram13_probe.py`, arms
+*2026-08-30. `basic/cload.asm`. Probe `evidence/ngram13_probe.py@a5bdd1314`, arms
 `evidence/ngram13_knives.py@75c35e018`.*
 
 **Cost: −11 B** — main page 1 344 → **355 B** free. **Rows: 9, 3 DIFF — all three

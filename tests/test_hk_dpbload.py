@@ -407,7 +407,7 @@ def main():
     m = fail_row("data cut short (8 of 16)", d, "S.BIN", {"end": "stmt", "hl": TEXT})
     check(m.peek(0xC000, 8) == bytes(range(1, 9)), "data cut short: the 8 bytes it had are stored")
     # a read failure INSIDE the file: the statement's disk error, the file closed (both references print Disk
-    # offline for a disk ejected mid-BLOAD: evidence/AE_bloadeject_ref.out)
+    # offline for a disk ejected mid-BLOAD: evidence/AE_bloadeject_ref.out@a5bdd1314)
     d = Disk()
     d.add_file("R.BIN", header(0x9000, 0x9000 + 1999, 0x9000) + bytes(i & 0xFF | 1 for i in range(2000)))
     d.fail_read.add(FIRSTDATA + 1)           # the file's second sector

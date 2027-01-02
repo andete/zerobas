@@ -1,8 +1,8 @@
 # D-FORFLOAT — a FOR loop that is not int16 arithmetic
 
 Status: **SHIPPED** 2026-09-27 (AGREE 15/15). Item: `TODO.md` D-FORFLOAT (TIER 1); its speed price is D-FORFAST (TIER 5). §3.3 changed in the build: the FOR body could NOT move to a tenant (eval is main page 1), so D-CARVECAS funded it; and slots keep their own type (TODO has both corrections).
-Evidence: [`evidence/forfloat_probe.py`](../../evidence/forfloat_probe.py) →
-[`evidence/forfloat_run.out`](../../evidence/forfloat_run.out) (AGREE 4/15),
+Evidence: [`evidence/forfloat_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/forfloat_probe.py) →
+[`evidence/forfloat_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/forfloat_run.out) (AGREE 4/15),
 the reference's frame layout in [`docs/archive/reference-stack-frames.md`](reference-stack-frames.md) §2.
 
 ## 1. What is wrong
@@ -38,7 +38,7 @@ single and double, `FF` for integer — then STEP and limit as 8 B BCD. So:
   conversion of a fractional step for `%` already agrees (`FOR A%=1 TO 3 STEP .5`
   runs away with A% = 1 on both, `FOR A%=1.7 TO 3` starts at 2 on both).
 
-  > **Later (measured):** it starts at **1**, not 2: the start is cut toward zero like the limit and step. The VG-8020 reads 1, 2, 3 and zerobas agrees, before and after D-FORFLOAT (`intinit`, [`evidence/forfloat_run.out`](../../evidence/forfloat_run.out), [`evidence/forfloat_after_run.out`](../../evidence/forfloat_after_run.out); [`FOR`](../keywords/FOR.md)).
+  > **Later (measured):** it starts at **1**, not 2: the start is cut toward zero like the limit and step. The VG-8020 reads 1, 2, 3 and zerobas agrees, before and after D-FORFLOAT (`intinit`, [`evidence/forfloat_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/forfloat_run.out), [`evidence/forfloat_after_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/forfloat_after_run.out); [`FOR`](../keywords/FOR.md)).
 
 ## 3. Design
 

@@ -49,7 +49,7 @@ LISTCASES = [
 ]
 # What the references SHOW for each default: control bytes render as blanks
 # (F10's leading $0C is a space, F5/F8/F9's CR and $1E leave nothing visible),
-# and the rows are compared stripped -- evidence/keydef_probe.py has the bytes.
+# and the rows are compared stripped -- evidence/keydef_probe.py@a5bdd1314 has the bytes.
 DEFAULTS = ["color", "auto", "goto", "list", "run", "color 15,4,4",
             'cload"', "cont", "list.", "run"]
 EXPECT_ERR = {"d.n1": "0", "d.n0": "5", "d.n10": "0", "d.n11": "5",

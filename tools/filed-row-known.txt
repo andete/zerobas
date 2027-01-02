@@ -3,7 +3,7 @@
 # 10 of 16, what differs being scratch cells the ruling of 2026-09-25 leaves; bareform_probe's row waits for a tape on the original.
 # 2026-09-28 (D-PADWIN): rigcap_probe left this file -- its owning item (ruling 4's rig: STICK/STRIG/PAD
 # instruments) closed once PAD's switch carried its windowed verdict (Joost: "pad is very much a leaf command").
-# Re-run by hand (evidence/rigcap_rerun.out): unchanged from D-RIGBLOCK -- joystick1/2 and keyjoystick1/2 are
+# Re-run by hand (evidence/rigcap_rerun.out@a5bdd1314): unchanged from D-RIGBLOCK -- joystick1/2 and keyjoystick1/2 are
 # still "No such pluggable" and joystickports still reads 63 after a write. The question it asked (can openMSX
 # drive a joystick?) is answered around, by the rp2040 rig, rather than by the emulator.
 # 2026-09-11 (D-SCREDIT): editline_probe left this file -- its owning item (the screen editor) closed with the
@@ -49,7 +49,7 @@ playmml_probe: NO-VERDICT -- D-KWPLAY scout 2, zb-ONLY by design (its reference 
 playpsg_probe: NO-VERDICT -- D-KWPLAY scout 1, 'can a kwsweep row SEE an MML form?': answered YES, and the rows it made possible are kwsweep's playkw_* (each TIME-synced against the PSG read race, D-PSGLATCH). Its own reads are UNSYNCED and its c8/c9 duration rows time the FOR loop (scout 2's C), so a verdict channel here would score a known-racy instrument. Declared 2026-09-25 by the filed-row triage.
 playmusicf_probe: NO-VERDICT -- "the reference marks ALL THREE voices at every PLAY" (its own docstring): per-side MUSICF/PLAY(0) values on the statement after PLAY, one row per case; the rows it characterises are pinned through playfn_fixture_probe (D-PLAYBACK, 2026-09-24)
 # (interpspeed_probe LEFT the set 2026-11-07: its last owner D-CONCATLIT closed with every
-# row at or under the CF-3300, re-run with the refcache OFF: evidence/interpspeed_nocache.out)
+# row at or under the CF-3300, re-run with the refcache OFF: evidence/interpspeed_nocache.out@a5bdd1314)
 hookcount_probe: NO-VERDICT -- COUNTS breakpoint entries per hook cell to answer which cells the reference's LOAD enters (spec-diskcode-eviction 6.6r). A tally of entries, not a two-sided comparison; its rows are read by a human against the eviction spec. Declared 2026-09-24.
 fatbuf_probe: NO-VERDICT -- CHARACTERISES THE REFERENCE, does not compare against it: it reads which BYTES are resident in the CF-3300's RAM to count buffer REGIONS. Its own closing lines say so -- "this reads WHICH BYTES ARE RESIDENT, not which routine put them there ... evidence about REGION COUNT, never about the engine" -- and it states its own asymmetry. There is nothing to diverge from. Declared 2026-09-24.
 diskwrites_probe: NO-VERDICT -- measures the CROSSING: which cells the disk side wrote against which changed on return, and cross-checks that the two SETS differ. It reports BLIND SPOTs rather than a pass/fail, and neither set is a reference reading. Declared 2026-09-24.
@@ -132,7 +132,7 @@ playfn_fixture_probe: one voice, no delay; voice 2, no delay; voice 3 only, no d
 # sweep working: a divergence nobody has adjudicated. Adjudicated here, from the
 # runs, against the entries that own them.
 # casfch_probe: REMOVED 2026-09-08 -- `i.inp` and `i.byte` no longer diverge.
-# Re-measured with --input-only (evidence/casfch_orphan_recheck.out): the whole
+# Re-measured with --input-only (evidence/casfch_orphan_recheck.out@a5bdd1314): the whole
 # CAS-input row set reads SAME, `i.inp` 0/0 and `i.byte` 72/72 ('H' of HELLO), so
 # INPUT$ on a CAS: channel opened FOR INPUT now READS on both machines where the
 # pin said zerobas raised ERR 55. A known row that stops diverging leaves the set,
@@ -218,7 +218,7 @@ basic_probe_nodisk: k.mks; k.mkd; k.cvs; k.mki; k.cvi; v.dskf; v.cvistr; v.mkifl
 # the page-1 wall. The carve landed hours later, ecf0c859 shipped the shadow
 # (clr_prep / clr_commit) and its message says "4 DIFF -> 0", and NOTHING came
 # back here. Re-measured 2026-09-09 from a clean tree
-# (`evidence/partial_pincheck.out`): all 12 rows agree, `0 divergence(s)`,
+# (`evidence/partial_pincheck.out@a5bdd1314`): all 12 rows agree, `0 divergence(s)`,
 # including all four pinned ones and the col.type BAKCLR=0 reading the note
 # below called unexplained.
 # 🎯 THE PIN'S OWN JUSTIFICATION IS WHAT WENT STALE, not just its verdict:

@@ -19,7 +19,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ⏱ D-STATICSLOW (4) (2026-11-22): the files run on a worker pool -- 379 serial seconds,
-# the slowest file 82 (evidence/AE_unit_times.out). The base above is shared by every
+# the slowest file 82 (evidence/AE_unit_times.out@a5bdd1314). The base above is shared by every
 # child ON PURPOSE (a test reads another's ROM), so files that share an artifact name,
 # or take another test module's build (whose build() writes ITS artifacts: a whole-module
 # `import test_x`, or a `from test_x import` naming build*), are one GROUP -- importing a

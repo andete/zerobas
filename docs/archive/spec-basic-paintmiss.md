@@ -81,7 +81,7 @@ Placement is immediately after `jr ep_draw`, an unconditional jump, so
 `evidence/circmiss_sib2.py@75c35e018`, unchanged from D-CLRTRAP so the reference columns
 are a control on the instrument as well as a want. Readout `[ERR R]` with
 `R = POINT(50,50)`, the paint seed: **4 = nothing filled, 15 = filled.**
-Before: `evidence/circmiss_sib2.out`. After: `evidence/paintmiss_after.out`.
+Before: `evidence/circmiss_sib2.out@a5bdd1314`. After: `evidence/paintmiss_after.out@a5bdd1314`.
 
 | row | statement | refs | zb BEFORE | zb AFTER | |
 |---|---|---|---|---|---|
@@ -108,9 +108,9 @@ box. See [D-CLRTRAP](spec-basic-clrtrap.md) §1.
 
 ## 5. 🔬 Knives — 6 of 6 EXACT, and three of them are the trap
 
-`evidence/paintmiss_knives.py@75c35e018`, `evidence/paintmiss_knives.out`. Six
+`evidence/paintmiss_knives.py@75c35e018`, `evidence/paintmiss_knives.out@a5bdd1314`. Six
 size-neutral cuts, each with a row set predicted before the run
-(`evidence/paintmiss_predictions.md`). Every knife re-checks that
+(`evidence/paintmiss_predictions.md@a5bdd1314`). Every knife re-checks that
 `basic-reloc.rom` **and** the merged image moved and that `overflow.rom` did **not**.
 
 | knife | cut | predicted | moved |
@@ -169,7 +169,7 @@ size-neutral cuts, each with a row set predicted before the run
 ## 7. Gates — 35 of 35 green
 
 a paintmiss_gates.sh battery wrapper (gitignored, not in the repo — its RESULT
-is, at `evidence/paintmiss_gates.out`), from
+is, at `evidence/paintmiss_gates.out@a5bdd1314`), from
 `rm -rf build`. ⚠️ **`machines` is FIRST on purpose**: `latch-check`
 (Makefile `latch-check`) is the one gate with no prerequisites and refuses on an empty
 `build/`, which makes `make` exit 2.

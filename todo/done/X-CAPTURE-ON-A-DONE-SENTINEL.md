@@ -167,7 +167,7 @@
       >       re-run to find out which row. `Tally.add(label=...)` now names them: an
       >       unnamed outcome reads as no outcome.
       >       📏 **THE DETERMINISTIC COST/BENEFIT, COMPUTED NOT TIMED**
-      >       (`evidence/sncap/emutotal.py` reads `_tcl`'s own generated timeline, no
+      >       (`evidence/sncap/emutotal.py@a5bdd1314` reads `_tcl`'s own generated timeline, no
       >       emulator): **71 104 → 63 927 emulated s, −10.1 %** over the six gates ≈
       >       **21 s of wall** at §5's measured 0.003 s/emulated s. 🔴 **NO WALL CLAIM IS
       >       MADE AND NONE CAN BE**: the emulator-free warm-up control moved **7 s →

@@ -9,7 +9,7 @@ buffer between calls and closed from GLOBAL state. With B.DAT open for reading, 
 A.DAT, SEQWRITE A rec0 $11, a read of B, SEQWRITE A rec1 $22, FCLOSE A / B:
   - read = RDBLK: A read back $AA / $22 (B's sector over A's buffered record);
   - read = SEQREAD: A came back EMPTY and B.DAT's entry carried A's size and cluster.
-The CF-3300 (evidence/seqmix_probe.py -> seqmix_run1.out .. run3.out, 2026-11-14) reads
+The CF-3300 (evidence/seqmix_probe.py@a5bdd1314 -> seqmix_run1.out .. run3.out, 2026-11-14) reads
 A as $11 / $22 with 2 records at cluster 5, and B untouched: 4 records at cluster 4, $AA.
 Those values are pinned below; this gate runs zerobas only, both read shapes.
 
@@ -35,7 +35,7 @@ FCBA, FCBB, DTA = 0xC020, 0xC060, 0xD400
 NONE = 256
 REC = 50
 # The USR stub: A = ($C0F0) -> C, DE = ($C0F2), HL = ($C0F4), CALL $F37D, then HL / DE /
-# BC / AF stored at $C0FA.. / $C0F6 (the caller of evidence/bdosset_probe.py).
+# BC / AF stored at $C0FA.. / $C0F6 (the caller of evidence/bdosset_probe.py@a5bdd1314).
 MC = [0x3A, 0xF0, 0xC0, 0x4F, 0xED, 0x5B, 0xF2, 0xC0, 0x2A, 0xF4, 0xC0, 0xCD, 0x7D,
       0xF3, 0x22, 0xFA, 0xC0, 0xED, 0x53, 0xFC, 0xC0, 0xED, 0x43, 0xFE, 0xC0, 0xF5,
       0xE1, 0x22, 0xF6, 0xC0, 0xC9]

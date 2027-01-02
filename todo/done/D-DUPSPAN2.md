@@ -69,7 +69,7 @@
       ✅ **D-DUPOBS2 (2026-09-10): THE EMULATOR HALF IS STARTED, AND THE SCORER
       IS CHEAPER THAN THE ENTRY ASSUMED**
       ([`evidence/dupobs_emu.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dupobs_emu.py),
-      [`.out`](../../evidence/dupobs_emu.out)).
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dupobs_emu.out)).
       🎯 **A RED IS CONCLUSIVE AND A GREEN IS NOT — so the suites are tried
       CHEAPEST FIRST and the ladder STOPS at the first red.** The entry priced
       this at "~7 min each" assuming the whole battery is the scorer; measured
@@ -111,7 +111,7 @@
       actually ran.
       ✅ **CLOSED 2026-09-10 — ALL 21 SCORED TO THE CEILING THAT EXISTS:
       17 OBSERVED, 4 NOT** ([`evidence/dupobs_emu.py --battery`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dupobs_emu.py),
-      [`.out`](../../evidence/dupobs_emu_battery.out)). The two `ctp_*` subject
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dupobs_emu_battery.out)). The two `ctp_*` subject
       ladders ran first and both stayed green (`clearpool` 87 s + `ctllim` 391 s
       each), so all seven survivors went to the battery pass.
 

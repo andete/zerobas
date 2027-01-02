@@ -16,13 +16,13 @@
       their header; `check_dead_code.py` follows an alias to the main label.
       `make sub2-acceptance` runs [`basic_probe_sub2_p0cb.py`](https://github.com/andete/zerobas/blob/d67a487dedfb/probes/basic/basic_probe_sub2_p0cb.py)
       after the ping: 15/15 PASS on BOTH repack machines
-      ([`p0cb_run.out`](../../evidence/p0cb_run.out)) -- RST 10h to CHRGTR, A / F (carry) /
+      ([`p0cb_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/p0cb_run.out)) -- RST 10h to CHRGTR, A / F (carry) /
       BC / DE / HL through a round trip, a page-1 routine, IX kept, EI inside the 3-3
       page-0 tenant with JIFFY moving and the tenant coming back (D-SUB2EI's twin).
       🔪 K-P1 (page 0 never switched): the CHRGTR rows go red, the page-1 rows stay
-      green ([`p0cb_knife_p1.out`](../../evidence/p0cb_knife_p1.out)); K-P2 (`s2_chrgtr`
+      green ([`p0cb_knife_p1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/p0cb_knife_p1.out)); K-P2 (`s2_chrgtr`
       does not restore IX): exactly W+12 red, `$60` = CHRGTR's low byte
-      ([`p0cb_knife_p2.out`](../../evidence/p0cb_knife_p2.out)); sub2.rom hashed 373d8bd1 ->
+      ([`p0cb_knife_p2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/p0cb_knife_p2.out)); sub2.rom hashed 373d8bd1 ->
       4ea9f489 / d069b234 -> 373d8bd1. 🔮 "15/15 on both" HIT, both knives HIT.
       🔴 The IX row read `$00` once: `sub2/p0cb.asm` was missing from the Makefile's
       SUB2_PARTS, so sub2.rom was NOT rebuilt and the probe ran the previous image --
@@ -99,7 +99,7 @@
       disk paths re-enable interrupts themselves (cg_back, disk.rom); then the FULL
       battery. 🔪 K-LS1 (LOAD ,R never runs): runtail-acceptance RED on exactly
       `loadr-hit` (`<nothing>` against the CF-3300's ZQ9), `load-plain` and its
-      listing control green ([`p0cbc2_knife_ls1.out`](../../evidence/p0cbc2_knife_ls1.out));
+      listing control green ([`p0cbc2_knife_ls1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/p0cbc2_knife_ls1.out));
       sub2.rom 4ac6f2e3 -> 57091d44 -> 4ac6f2e3. 🔮 HIT.
       ⚠️ RISKS CARRIED: the tenant enters under sr_slot's DI, so main-side work an ASCII
       LOAD / SAVE ,A does between crossings runs masked until something re-enables
@@ -120,17 +120,17 @@
       📏 Walls (2026-10-24): main low region 8 -> 41 B free, the $6CF3 pad 893 -> 1274 B,
       page-1 tail 287 -> 291 B (418 B of main); sub2 page 0 13476 -> 12940 B. Host tests 87/87;
       tests/msxtest.py bridges subrom2_call into sub2 when a test seeds SUBSLOT2.
-      📏 screenerr-acceptance 76/76 agree on slice D ([`scrbaud_knife_base.out`](../../evidence/scrbaud_knife_base.out));
+      📏 screenerr-acceptance 76/76 agree on slice D ([`scrbaud_knife_base.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/scrbaud_knife_base.out));
       🔪 the D-SCRBAUD knives, re-pointed at sub/scrstmt.asm (their old target had moved --
       an inert knife until then): K-SB1..4 each reach sub2.rom and move exactly their rows,
-      restore BYTE-IDENTICAL ([`slicED_scrbaud_knives.out`](../../evidence/slicED_scrbaud_knives.out)).
+      restore BYTE-IDENTICAL ([`slicED_scrbaud_knives.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/slicED_scrbaud_knives.out)).
       📏 **THE TAPIN TIMING STUDY (2026-10-24), the tape loop's precondition:**
       [`tapin_margin.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/tapin_margin.py) CLOADs a 40-line tokenised program
       from a CSAVE-shaped .cas on zerobas diskless and RUNs it; [`tapin_margin_knives.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/tapin_margin_knives.py)
       plants N `djnz` passes (13 T each, + 21 T) at the top of ctp_body -- once per program
       byte -- each build ROM-hashed, the restore BYTE-IDENTICAL. Baseline OK; **96 passes
       (~1270 T) OK, 128 (~1680 T) BROKEN**, and 255 / 510 / 1020 broken
-      ([`tapin_margin_run.out`](../../evidence/tapin_margin_run.out), [`tapin_margin_run2.out`](../../evidence/tapin_margin_run2.out)).
+      ([`tapin_margin_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapin_margin_run.out), [`tapin_margin_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapin_margin_run2.out)).
       So the loop has ~1300-1700 T of slack per byte at openMSX's .cas playback rate. Moved
       into sub2 it would pay a p0cb round trip (~150 T, counted from sub2/p0cb.asm + CLPRIM)
       for TAPIN and another for cas_put: ~300 T, about a fifth of the slack. 🔮 "OK up to
@@ -139,8 +139,8 @@
       ([`tapin_wav2400.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/tapin_wav2400.py): CLOAD the .cas, then `CSAVE"PROG",2`
       into a fresh recording; cas_decode reads 4822 Hz short half-periods = 2400 baud, 1297
       bytes, the program). zerobas CLOADs it with 0 / 32 / 48 / 64 / 96 / 112 / 128 / 160
-      passes -- ALL OK ([`tapin_margin_run3.out`](../../evidence/tapin_margin_run3.out),
-      [`tapin_margin_run4.out`](../../evidence/tapin_margin_run4.out)); a copy cut to 60 % reads
+      passes -- ALL OK ([`tapin_margin_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapin_margin_run3.out),
+      [`tapin_margin_run4.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapin_margin_run4.out)); a copy cut to 60 % reads
       `Device I/O error`, so the WAV is what plays. 🔮 "the slack halves at 2400" MISSED: the
       reference-written 2400-baud tape is MORE tolerant (>= ~2100 T) than openMSX's .cas
       playback (~1300-1700 T), which is the worst case measured.
@@ -155,7 +155,7 @@
       📏 Walls (2026-10-24): the $6CF3 pad 1274 -> 1591 B (317 B of main), sub2 page 0
       12940 -> 12573 B; host tests 87/87 (test_loadbase enters sub2's ctp_begin through the
       sub2 bridge; a planted fault turned its four CLOAD rows red). 📏 Margin after the move
-      ([`tapin_margin_postmove.out`](../../evidence/tapin_margin_postmove.out)): base OK, d64 (~850 T
+      ([`tapin_margin_postmove.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/tapin_margin_postmove.out)): base OK, d64 (~850 T
       more) OK, d255 BROKEN -- as before the move; 🔮 "d64 still OK" HIT.
       📼 The tape collection after it ([`tapecorpus_tapeloop.out`](../../evidence/tapecorpus_tapeloop.out)):
       SAME 9, NEAR 12, RUNS? 21, RESET 0 -- all 42 titles in their previous class.

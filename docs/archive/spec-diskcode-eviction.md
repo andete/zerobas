@@ -493,7 +493,7 @@ re-reads the walls before it starts; none of them may quote a figure from here.*
 
 ### 6.2a 🟢 STEP 7 MEASURED 2026-09-18 (D-SEQIO) — AND IT INVERTS §6.3 FOR TWO OF THE STEPS
 
-`evidence/seqio_stopwatch.py`, both machines, stored-mode programs timed with
+`evidence/seqio_stopwatch.py@a5bdd1314`, both machines, stored-mode programs timed with
 `TIME`. ⚠️ `TIME` counts VDP interrupts — **60 Hz on the Japanese CF-3300, 50 Hz
 on our EU repack** — so the headline is NORMALISED against a calibration loop
 each machine runs itself, in which the tick rate cancels.
@@ -1431,7 +1431,7 @@ correct and it is what made the prediction; only its conclusion is inverted. It
 said every hook body reaches the drive by `calbak`ing into MAIN's engine, which
 fills main's own `FSECTOR_BUF` ($E5C0), so none of them touches `disk.rom`'s
 `SECTOR_BUF` and the aliasing is real but unreachable. **Step 13's four
-local-mount slices ended that**, and `evidence/aliasscope_probe.py` now counts
+local-mount slices ended that**, and `evidence/aliasscope_probe.py@a5bdd1314` now counts
 `disk.rom` writing **416 bytes** of its `WBUF` into main's `FSECTOR_BUF` for one
 `KILL`, and **832 + 192** for one `NAME`, while a BASIC channel is open on it.
 
@@ -2506,7 +2506,7 @@ it: *"doubt `E_rearm_under_held_key_refires` before doubting the hardware …
 establish what makes IT move before attributing anything to hook installation."*
 That was done. **Every arm below runs the SHIPPED ROM — no hook is installed, no
 byte of `hook_tab` changes, nothing is rebuilt.**
-([`evidence/rearmsens_probe.py`](../../evidence/rearmsens_probe.py))
+([`evidence/rearmsens_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rearmsens_probe.py))
 
 🎯 **THE ROW READS RED ON THE UNMODIFIED BUILD AT 15 OF 20 TIMING
 CONFIGURATIONS.** Shift the instant the key goes down, or shift the emulator's
@@ -3220,7 +3220,7 @@ of the first 512 bytes as occupied by MAIN cells. **A seam finer than
 once-per-file requires those buffers to survive main running in between.** Step
 9 is safe precisely because main does not run during it.
 
-🔬 **MEASURED ON OUR OWN MACHINE** (`evidence/mergewin_probe.py`; every
+🔬 **MEASURED ON OUR OWN MACHINE** (`evidence/mergewin_probe.py@a5bdd1314`; every
 address is ours, from `build/basic-reloc.sym`, and no reference ROM is
 involved). A `write_mem` watchpoint over both buffer windows, armed at
 `mrg_storeline` and disarmed at the next `arl_getbyte` — the bracket is exactly
@@ -4064,7 +4064,7 @@ re-importing the claim they overstate.
 §6.2's open list said the hook cells for `PRINT#` / `INPUT#` / `CLOSE` were never
 measured; only `$FE5D` was. Two probes now measure them.
 - **The counter.** [`evidence/chanhook_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/chanhook_probe.py)
-  → [`chanhook_run.out`](../../evidence/chanhook_run.out) uses D-HOOKCOUNT's
+  → [`chanhook_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/chanhook_run.out) uses D-HOOKCOUNT's
   instrument: an entry counter on every published slot, nothing read, nothing
   followed. The `quiet` baseline fired and `FILES` moved `H_FILE` only.
 - **The classifier.** [`evidence/hookclaim_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/hookclaim_probe.py)
@@ -4172,8 +4172,8 @@ seam.
 
 ✅ **S10.0 ANSWERED (2026-10-01) — BLOCK I/O, AS INFERRED. THE DESIGN HOLDS.**
 With a real RUN→capture budget (`run_gap`), both directions read cleanly
-([`fcbblock_run.out`](../../evidence/fcbblock_run.out),
-[`fcbblock_read.out`](../../evidence/fcbblock_read.out)).
+([`fcbblock_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fcbblock_run.out),
+[`fcbblock_read.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fcbblock_read.out)).
 - **Write:** header +6 cycles 0..255 per byte. The 37 B FCB changes ONLY when a
   record FILLS (at 256 and at 512): the file size (+16..+19) goes 256 → 512,
   the random record (+33..+36) advances by 256, and the cluster fields
@@ -4369,7 +4369,7 @@ RAM data only), for `OPEN FOR OUTPUT : PRINT#1,"AB" : CLOSE`:
 
 📏 **S10.B DESIGN INPUT 2 (2026-10-03): LOF AND LOC ON AN OUTPUT CHANNEL**
 ([`loflive_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/loflive_probe.py) →
-[`loflive_run.out`](../../evidence/loflive_run.out)). After 0, 10, 300 and
+[`loflive_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/loflive_run.out)). After 0, 10, 300 and
 600 bytes of `PRINT#`, then the file reopened for input:
 - CF-3300 `LOF`/`LOC`: **0/0, 0/0, 256/256, 512/512**, then 601. Both read
   the bytes committed in WHOLE 256 B records (the FCB's size), and the final
@@ -4409,12 +4409,12 @@ cluster, sector, directory position -- in the row's spare bytes (row +40..48,
 past the FCB, the cached block address and the flags), the directory written
 once at CLOSE: 12 DSKIO calls, 4200 B in 14.2 emulated s against the CF-3300's
 11.8, no keys lost; gate `dout-acceptance`
-([`s10b_ship_measure.out`](../../evidence/s10b_ship_measure.out)).
+([`s10b_ship_measure.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/s10b_ship_measure.out)).
 Increment 2 (same day): APPEND on the same writer -- `hk_fapp` resumes the FCB at
 the last whole record (its random record, +33, the size rounded down; the
 record re-loaded; a trailing Ctrl-Z stepped back onto). Records go to the random
 record, and LOF (the FCB's size) and LOC (its random record) differ on APPEND as
-on the CF-3300 ([`applof_run.out`](../../evidence/applof_run.out)). Mode 2 is
+on the CF-3300 ([`applof_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/applof_run.out)). Mode 2 is
 no longer stored; main's `fat_io_append` is gone.
 
 🔬 **S10.B RAM SAFETY, READ 2026-10-03.** Calling `wrblk_body` (and FMAKE's
@@ -4437,7 +4437,7 @@ bisected a "stall" through string space and FOR loops. The loops only made
 the program slower than the 4 s window.
 
 📏 **S10.0, FIRST READING (2026-10-01, [`evidence/fcbblock_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fcbblock_probe.py)
-→ [`fcbblock_run.out`](../../evidence/fcbblock_run.out)) — HALF ANSWERED.**
+→ [`fcbblock_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fcbblock_run.out)) — HALF ANSWERED.**
 - After OPEN and 0, 1 and 255 bytes of `PRINT#1,...;`, header **+6 reads 0, 1,
   255** (the buffer position, per byte).
 - **The 37 B block does not change at all** over those bytes, so it is not
@@ -4450,7 +4450,7 @@ the program slower than the 4 s window.
   with no error on screen. Tonight's D-EOFMODE first fixture stalled the same way
   on a write-then-reopen. That is a harness question (filed as D-CFWSTALL), and
   S10.1 must not be built until the boundary is read.
-- **The read side, same night (`--read`, [`fcbblock_read.out`](../../evidence/fcbblock_read.out)):**
+- **The read side, same night (`--read`, [`fcbblock_read.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fcbblock_read.out)):**
   +6 reads 0, 0, 254, 255 after 0, 1, 255, 256 bytes of `INPUT$`, so it lags
   one byte on reads. The 37 B block is again unchanged through 256 bytes, and
   the program again goes silent at the NEXT record (byte 257).

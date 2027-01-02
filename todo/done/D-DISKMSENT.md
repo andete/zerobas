@@ -16,7 +16,7 @@
          The disk ROM has 107 B free. Two main fixes came out of it: MAKINT now sets VALTYP and A to 2 as the
          reference's does, and $46FF keeps ARG (our float scratch shares ARG's last bytes, so the NMS 1200's LOF
          of a file over 64 KB printed 68041.000015757). A file over 64 KB also showed D-SEQ64K.
-         Evidence: evidence/AE_diskmsent_r123.out.
+         Evidence: evidence/AE_diskmsent_r123.out@a5bdd1314.
       ✅ **4. The file-name parse (2026-12-10): scouted, ours kept.** $6A0E keeps the name's case and leaves `*`
          as `*`, so the disk ROM would still map `*` to `?`, check characters and raise 56 itself; the switch would
          save about 40-60 B at the risk of the errors. Joost 2026-12-10: "divergence on the name parser is fine". The scout (KILL, NAME, COPY, FILES, OPEN, SAVE, BSAVE, BLOAD on
@@ -30,6 +30,6 @@
          and $6B24 / $6C1C (BASIC's close of file A) are not needed: ours writes TXTTAB..VARTAB and closes the file
          itself, with the same output. Evidence: evidence/AE_diskmsent_r5.out.
       ✅ **6. H.BAKU's return (2026-12-09):** the return word := $6E41, as the NMS 1200's, instead of "+ 8"; named in
-         docs/archive/disk/disk-basic-hooks.md. Evidence: evidence/AE_diskmsent_r6.out.
+         docs/archive/disk/disk-basic-hooks.md. Evidence: evidence/AE_diskmsent_r6.out@a5bdd1314.
       ✅ **DONE (2026-12-10):** rows 0-3, 5 and 6 call MS-BASIC's entries as the NMS 1200's disk ROM does; row 4 (the
       name parse) stays ours, with Joost's OK, after its scout fixed three error answers. Pushed with 3d259b85c.

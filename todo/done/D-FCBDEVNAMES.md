@@ -51,7 +51,7 @@
         WRBLK / WRSEQ / WRRND / WRZER on a device FCB (+24 bit 7) answer A 0 (WRBLK HL = the count); CON prints
         the DTA up to a ^Z, one byte at a time through P1_BLIT (any DTA page). FCLOSE answers 0 for +24 $40 or $80.
         [`tests/test_fcbdev.py`](../../tests/test_fcbdev.py) pins the rows. On the emulator, DEVNX2's opens now match
-        the CF-3300 byte for byte ([`DEVNX2_zbwrite.out`](../../evidence/DEVNX2_zbwrite.out)).
+        the CF-3300 byte for byte ([`DEVNX2_zbwrite.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/DEVNX2_zbwrite.out)).
         Not matched: +28..30 = 51 01 01 after device I/O; PRN / LST / AUX writes are taken, not sent to the
         printer or AUX. ➡️ NEXT: the CON line read (`COPY CON X`).
       📎 **2026-12-17, THE CON READ BUILT.** RDBLK from CON reads typed lines through the transfer loop's own byte

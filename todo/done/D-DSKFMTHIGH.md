@@ -13,7 +13,7 @@
         running the body (zerobas's boot-time date prompt, D-STEP7DATE, is the first suspect: the probe answers it at
         t=20 by typing). ➡️ Find where that first call lands (a case 0 that is choice 1, then $81, would show it) before
         any fix; the item's "formats nothing, answers A 0" is not the code's behaviour.
-      📏 **SEPARATED, the same day** (evidence/xdfmt3_first.asm: XDFMT3 with the cases reordered, choice 1 first, $81
+      📏 **SEPARATED, the same day** (evidence/xdfmt3_first.asm@a5bdd1314: XDFMT3 with the cases reordered, choice 1 first, $81
         second; [`AE_xdfmt3_first.out`](../../evidence/AE_xdfmt3_first.out)): zerobas's $81 call, made SECOND, answers A $0C, Cy 1, B $20, E $80, HL
         $8000 -- the CF-3300's, but for F's unpublished bits ($0D vs $87); and choice 1 made first answers normally. So
         only "$81 as the very FIRST call" read zeros -- an instant return while the boot's date prompt (answered by the

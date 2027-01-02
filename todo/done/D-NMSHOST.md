@@ -16,7 +16,7 @@
       the NODISK build boots MSX-DOS from the NMS 1200 as the VG-8020 does; (3) each fix recorded on a host-contract
       page (what a disk ROM needs from the main BIOS) -- the patches for C-BIOS later. Out of scope: the NMS 1200's
       Disk BASIC side (MS-BASIC internals), plain C-BIOS (until disk facilities are ported).
-      STEP 1 (2026-11-24, evidence/nmshost_probe.py; runs AE_nmshost_step1.out (ref, 30 s), AE_nmshost_step1_ref.out /
+      STEP 1 (2026-11-24, evidence/nmshost_probe.py@a5bdd1314; runs AE_nmshost_step1.out (ref, 30 s), AE_nmshost_step1_ref.out /
       AE_nmshost_step1_zb.out (8 s / 4 s, with the page@slot trace)): zerobas DOES call the cartridge's INIT -- not
       C-BIOS's scan but zerobas BASIC's own `init_ext_roms` (basic/initext.asm, islands.asm), late, from BASIC's
       start-up -- at 2.65 s (the VG-8020's BIOS scan: 4.95 s). The INIT starts the same on both: HIMEM low byte := $C1,
@@ -65,7 +65,7 @@
       DISK-ONLY). ⛔ NEXT, ASKED: diff the PUBLISHED DATA cells (by name; never $F380-$F399's RAM-resident code or the
       hooks -- a full $F380-$FFFF snapshot was refused by the permission check, §8.5) at the cartridge's INIT on both
       machines -> the system variables where zerobas diverges.
-      STEP 6 (Joost: yes; evidence/sysdata_diff.py, AE_nmshost_sysdata.out -- $F39A-$FD99 only, never the RAM code at
+      STEP 6 (Joost: yes; evidence/sysdata_diff.py@a5bdd1314, AE_nmshost_sysdata.out -- $F39A-$FD99 only, never the RAM code at
       $F380-$F399 or the hooks): at the INIT the VG-8020 has MS-BASIC's memory layout already in place -- MEMSIZ
       ($F672) $F168, STKTOP ($F674) $F0A0 (the boot stack: INIT's SP $F08E is just below), SAVSTK ($F6B1) $F09E, FILTAB
       ($F860) $F16A / $F177, FRETOP and the string-pool cells set -- all relative to HIMEM $F380. zerobas has $0000 /
@@ -182,14 +182,14 @@
       esn_scan_lp (basic/program.asm; DE dead there): 3 B of page 1 (measured 2026-11-24 at 7ffc85c4e), no pad; tools/pin_plan.py checks it (9/9 pins).
       zerobas NODISK + HBD-F1: at $0100 every field equals the VG-8020's, the screen line for line (only the RAM slot
       label differs: 3-0 here, 3 unexpanded there -- machine wiring); NMS 1200 + a non-boot disk: the date prompt alone
-      on a cleared 40-column screen on both (evidence/AE_pin7d2f_after.out). HOST CONTRACT ITEM 4 MET. Left: the date
+      on a cleared 40-column screen on both (evidence/AE_pin7d2f_after.out@a5bdd1314). HOST CONTRACT ITEM 4 MET. Left: the date
       order (a locale setting, kept: Joost); the NMS 1200 boots no DOS on the reference itself; Disk BASIC after its
       prompt is out of scope. ⛔ ITEM'S REMAINING QUESTION FOR JOOST: close D-NMSHOST here (the NODISK host boots
       MSX-DOS from a cartridge, contract items 1-4 met), or go on (another interface, LOAD's H.RUNC)?
       STEP 16 (2026-11-24; Joost: "if the sony HBD-F1 works, there must be an issue with the NMS 1200", "I wonder if
       that XML is wrong"): the NMS 1200 boots no MSX-DOS on the VG-8020, the Goldstar FC-200 or the National CF-3000,
       nor in a plain PRIMARY slot (a private copy of the extension XML without <secondary>, slotmap checked) --
-      evidence/AE_nms_dosboot.out. The other dump in systemroms (Philips_NMS1200-27C128.ROM) is the same version 6;
+      evidence/AE_nms_dosboot.out@a5bdd1314. The other dump in systemroms (Philips_NMS1200-27C128.ROM) is the same version 6;
       the extension's version 4 is not available. So: not the host, not the secondary slot; the v6 ROM or openMSX's
       emulation of the cartridge. A report for openMSX, or a v4 dump / real hardware, would settle it.
       NEXT (the HBD-F1): past COMMAND.COM's date prompt on both machines -- answer date and time, then DIR, TYPE, VER and
@@ -198,7 +198,7 @@
       ✅ STEP 17 (2026-11-24): a COMMAND.COM session (date, time, VER, DIR, COPY COMMAND.COM X.COM, DIR) on the VG-8020
       + HBD-F1 and on zerobas NODISK + HBD-F1: the screens are identical line for line once the date tokens are
       normalised -- the only difference is the date ORDER (the locale's, kept: Joost) -- and the copy lands the same
-      (41 files, the same free bytes) (evidence/AE_dos_session.out). MSX-DOS from a cartridge runs on zerobas
+      (41 files, the same free bytes) (evidence/AE_dos_session.out@a5bdd1314). MSX-DOS from a cartridge runs on zerobas
       without its disk ROM as on the reference.
       STEP 18 (2026-11-24): this morning's memory question re-asked without a cartridge (memboot_probe.py, plain boot):
       the layout cells agree; the remaining differences (FRETOP, zerobas state in published cells, leftover buffers) are

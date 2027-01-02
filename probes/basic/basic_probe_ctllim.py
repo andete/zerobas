@@ -166,7 +166,7 @@ NEST_AFTER = 16  # nested parentheses evaluated with the pool EXHAUSTED
 def nest_prog():
     """D-STACKFLOOR: the pool driven to its floor, then a 16-deep expression WITH
     EVERY FRAME STILL STANDING (the handler RESUMEs, it does not RETURN). The
-    VG-8020 evaluates it (evidence/poolexh_run.out, 3962 frames standing);
+    VG-8020 evaluates it (evidence/poolexh_run.out@a5bdd1314, 3962 frames standing);
     a refusal here RESUMEs into itself -- which
     this gate reads as NOTHING PRINTED."""
     expr = "(" * NEST_AFTER + "1" + "+1)" * NEST_AFTER

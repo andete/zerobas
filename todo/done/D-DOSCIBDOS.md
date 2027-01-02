@@ -3,7 +3,7 @@
       ✅ **DONE (2026-12-20)** — Joost ruled to keep ours on BDOSXS.
       (Filed 2026-12-20 from D-DOSCI.)
 
-      📏 **MEASURED (evidence/AE_dosci_bdos.out):** disk_bdos_acceptance on three DOS disks, the CF-3300 against
+      📏 **MEASURED (evidence/AE_dosci_bdos.out@a5bdd1314):** disk_bdos_acceptance on three DOS disks, the CF-3300 against
         C-BIOS with our disk ROM:
         - zerobas-dos 1.0: 31/52 converge (BDOSX5 did not build then).
         - Microsoft's MSXDOS.SYS 1.03 with zerobas-dos's COMMAND.COM: 48/53.
@@ -40,7 +40,7 @@
         alone) whatever C and $F306 hold (evidence/C54_run.out: the program calls $5454 through CALSLT with each mix);
         ours took it as DIRIO's only when the caller's return address was Microsoft's dispatcher ($D88A). 54/56 on
         zerobas-dos's disk; left BDOSXS (and LOWSTK, which cannot run there).
-      🔎 **BDOSXS FOUND (2026-12-20, evidence/XSWAP_cf.out):** a CF-3300 quirk, not a DOS difference. The program calls
+      🔎 **BDOSXS FOUND (2026-12-20, evidence/XSWAP_cf.out@a5bdd1314):** a CF-3300 quirk, not a DOS difference. The program calls
         DSKCHG itself after the swap (B = 0 back, "unknown"); the CF-3300's kernel DSKCHG at the next SFIRST then says
         unchanged, and the search starts in root sector 7 still buffered from the OLD disk (no read of it). On
         Microsoft's disk that sector is full, so sectors 8 and 9 come from the new disk, where SWAPPED.TXT lies: both

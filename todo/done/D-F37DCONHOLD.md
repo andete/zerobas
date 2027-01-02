@@ -1,6 +1,6 @@
 - [x] **D-F37DCONHOLD — CONST through $F37D leaves the key in the BIOS buffer; references hold it in the DOS**
       ➕ 2026-11-22: since D-F37DCONIN, R-BC-RAW and R-BC-ECHO fail through this alone (the screen shows CONIN's
-      echo of the waiting 'A' where the references echoed the held 'X'; evidence/AE_speclive_conin.out).
+      echo of the waiting 'A' where the references echoed the held 'X'; evidence/AE_speclive_conin.out@a5bdd1314).
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/CONIN.md R-BC-CONST / R-BC-HOLD (evidence/XBCON1_run1.out, run2.out XN 1 .. 3):
       on both references CONST answers $FF and takes the waiting key out of the BIOS buffer into a hold that the next

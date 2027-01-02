@@ -5,7 +5,7 @@
       3 words, staged as a patch in zerobas's C-BIOS repack, measured black box, then handed to the C-BIOS inbox.
       📏 MEASURED (evidence/xfbhook.py `--frame`, D-FOREIGNBASIC): a hook cell := `jp` a RAM stub that records SP and
         does RST 30h itself; the called routine's SP minus the stub's: Philips VG-8020 (Microsoft BIOS) 6 bytes, C-BIOS
-        (REPACK_NODISK, pin c0c0b31) 10 bytes (evidence/AE_fbframe_vg.out, AE_fbframe_zb.out).
+        (REPACK_NODISK, pin c0c0b31) 10 bytes (evidence/AE_fbframe_vg.out@a5bdd1314, AE_fbframe_zb.out).
       📏 **CORRECTED THE SAME DAY: THE REFERENCES' FRAME DEPENDS ON THE TARGET SLOT** -- evidence/xcallf.py@75c35e018 (a target of
         ours called by CALSLT and by an inline RST 30h from a USR routine; [`AE_xcallf.out`](../../evidence/AE_xcallf.out)), the frame in bytes:
           | host | target NOT expanded | target EXPANDED |

@@ -399,7 +399,7 @@ COS_CR_FLOOR = 30                 # |val|>=.1 inputs -- drift tripwire
 # polynomial: "within 1-2 units of the 14th digit" (TODO.md D-TANBIG). The truth
 # bounds above stay as REPORTS; these are what a row must meet. 🔴 This gate is a
 # daily sweep (not in FULL), so it went red a day after D-TANBIG shipped and was
-# rebased on 2026-11-05 (evidence/math_red.out: 50 rows, each within one unit of
+# rebased on 2026-11-05 (evidence/math_red.out@a5bdd1314: 50 rows, each within one unit of
 # the reference's 14th digit, 28 of them equal).
 TRIG_REF_ABS = D("4E-14")         # SIN / COS: |zb - ref| (bounded in [-1,1])
 TRIG_REF_ULP = 2                  # TAN: ulps of the reference's 14 digits

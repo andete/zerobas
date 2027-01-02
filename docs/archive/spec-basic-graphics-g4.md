@@ -28,7 +28,7 @@ minor scale, and the arc angle mask.
 >    the reference pixel set **byte-for-byte**. Pinned by fitting against six captured
 >    VG-8020 circles (r=4/7/8/12/15/20): **`d₀ = 1−r`; per step plot the 8 octant
 >    points, `if d<0: d += 2x+3` else `d += 2(x−y)+5, y−−`; `x++` while `x≤y`.** All
->    six match exactly ([evidence/g4_circle_fit.py](../../evidence/g4_circle_fit.py)).
+>    six match exactly ([evidence/g4_circle_fit.py](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/g4_circle_fit.py)).
 > 2. **Ellipse model.** Aspect is **not** a two-semi-axis midpoint ellipse (that model
 >    mismatches every captured shape). It is **the major-radius circle with the minor
 >    coordinate scaled per-plotted-point** — matched on all five captured ellipses,
@@ -191,7 +191,7 @@ cross(P,E) ≤ 0` for `sweep ≤ π`, `∨` for `sweep > π` — both boundaries
 **5.2.1 Boundary vectors — TRIG-FREE (REVISED 2026-07-21, supersedes the SIN/COS
 design).** The original design computed `S`/`E` via the float math-pack `SIN`/`COS`; that
 **infinite-looped** inside the sincos series `fp_mul` in the CIRCLE call context (root-
-caused dynamically: [evidence/g4_hang_probe.py](../../evidence/g4_hang_probe.py) — the
+caused dynamically: [evidence/g4_hang_probe.py](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/g4_hang_probe.py) — the
 spin is in the sub-ROM `fp_mul` during the series, not in the tenant). It is **replaced
 by a lightweight integer method** (user decision 2026-07-21): the boundary component's
 **sign** comes from a **quadrant comparison** of the angle (`θ` vs `π/2, π, 3π/2` — plain
@@ -209,7 +209,7 @@ boundary re-captures MATCH).
 > 🔴 **RETRACTED IN PART — D-ARCMASK, 2026-08-17**
 > ([docs/archive/arcmask-msx1-characterization.md](arcmask-msx1-characterization.md)).
 > The host fit is real; **its corpus cannot see the question it is cited for.**
-> [g4_pointsets.json](../../evidence/g4_pointsets.json) holds radii **4, 7, 8, 12,
+> [g4_pointsets.json](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/g4_pointsets.json) holds radii **4, 7, 8, 12,
 > 15, 20**, and every **arc** row in it is **r=15**.
 > The premise above — *the reference's boundary vector is the exact ray
 > `round(r·|cos|)` / `round(r·|sin|)`* — is **measured false**: against 51 whole
@@ -243,7 +243,7 @@ op. (Draw order vs the arc affects only clash on the overlapped endpoint pixel �
 G4-spoke.)
 
 **5.4 Arc-boundary inclusivity — RESOLVED (2026-07-21).** Pinned with targeted VG-8020
-boundary captures ([evidence/g4_arc_boundary_capture.py](../../evidence/g4_arc_boundary_capture.py)):
+boundary captures ([evidence/g4_arc_boundary_capture.py](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/g4_arc_boundary_capture.py)):
 **both** boundary tests are **inclusive** (`cross(S,P) ≤ 0 ∧ cross(P,E) ≤ 0`), and the
 near-cardinal `±1` direction nudge (§5.2.1) is required — the reference distinguishes
 `1.57` from `1.58` even though `r·cos` rounds to 0 for both. With the trig-free vectors +
@@ -314,7 +314,7 @@ is **no runtime disambiguation** — `CIRCLE` is unambiguous.
 - **Host unit tests** (`make unit-test`) for the pure rasteriser: the §11 captured
   circle/ellipse point-sets as the oracle for `gfx_circle_octants` + the 8.8 minor
   scale + the arc cross-product mask (both from
-  [evidence/g4_circle_fit.py](../../evidence/g4_circle_fit.py)). Locks the math
+  [evidence/g4_circle_fit.py](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/g4_circle_fit.py)). Locks the math
   emulator-free — the crux de-risker, already prototyped.
 - **Teeth / anti-green-build:** (a) perturb `d₀`/the decision update → circle cases
   fail; (b) drop the fetch-window settle in the circle read path → the differential
@@ -341,7 +341,7 @@ is **no runtime disambiguation** — `CIRCLE` is unambiguous.
 | **G4-f** | Negative start/end ⇒ radius spoke (centre→endpoint) via the landed `GFX_OP=3` line op | **Yes** — measured (§5.3/§11.4); reuses G3, no new tenant code |
 | **G4-arcbnd** | Arc-endpoint inclusivity (±1 boundary pixel) pinned during impl with targeted captures + host test | **Yes** — the G3-clip-residual method (§5.4) |
 | **G4-spoke** | Spoke draw order vs arc (overlap-pixel clash) | Pin with a capture during impl; default spoke-after-arc |
-| **G4-rneg** | Negative radius: the reference **hangs** (unsigned-wrap → gigantic). | ✅ **SIGNED OFF → ERR 5** (Illegal function call), documented deviation; a clean-room engine must not infinite-loop. Guard in `ex_circle` after radius eval: `r < 0` → ERR 5. ⚠️ **SUPERSEDED 2026-10-27 (D-CIRCNEGR):** the premise was false (the reference finishes, [`circneg_run.out`](../../evidence/circneg_run.out)); Joost ruled *"match the vg-8020"* — the radius loses its sign bit (`res 7,h` in sub/circleparse.asm). |
+| **G4-rneg** | Negative radius: the reference **hangs** (unsigned-wrap → gigantic). | ✅ **SIGNED OFF → ERR 5** (Illegal function call), documented deviation; a clean-room engine must not infinite-loop. Guard in `ex_circle` after radius eval: `r < 0` → ERR 5. ⚠️ **SUPERSEDED 2026-10-27 (D-CIRCNEGR):** the premise was false (the reference finishes, [`circneg_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/circneg_run.out)); Joost ruled *"match the vg-8020"* — the radius loses its sign bit (`res 7,h` in sub/circleparse.asm). |
 | **G4-work** | `GXPOS/GYPOS` after CIRCLE: reference leaves `(r, cy)` residue | ✅ **SIGNED OFF → match the quirk** (`GXPOS=r, GYPOS=cy`); byte-faithful work area, the differential gate asserts it. `GRPAC=centre` (unchanged). |
 
 Implementation order (capture ✅ + fit ✅ done): kwtable row + dispatch + `ex_circle`
@@ -362,9 +362,9 @@ Method as arc §11 (KEYBUF-injection via [omsx_repl.py](../../probes/lib/omsx_re
 behaviour via SCREEN-0-funnelled `ON ERROR`). Scripts (three rounds):
 [g4_circle_char1.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/g4_circle_char1.py),
 [g4_circle_char2.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/g4_circle_char2.py),
-[g4_circle_char3.py](../../evidence/g4_circle_char3.py); fit
-[g4_circle_fit.py](../../evidence/g4_circle_fit.py); point-set oracle
-[g4_pointsets.json](../../evidence/g4_pointsets.json). No ROM disassembly.
+[g4_circle_char3.py](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/g4_circle_char3.py); fit
+[g4_circle_fit.py](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/g4_circle_fit.py); point-set oracle
+[g4_pointsets.json](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/g4_pointsets.json). No ROM disassembly.
 
 **11.1 Tokens / grammar** (stored-line crunch): `CIRCLE`=`$BC`. `CIRCLE(30,30),10` →
 `BC 28 0F1E 2C 0F1E 29 2C 0F0A 00`. 6-arg form `…,c,start,end,aspect`: start/end are
@@ -391,7 +391,7 @@ spoke; `-0.1,-1.57` = wedge + 2 spokes). Work area: `GRPAC` = centre; `GXPOS=r`,
 `r=32768`) → ERR 6. SCREEN 0/1 → ERR 5. colour 16 → ERR 5. aspect −1 → ERR 5.
 **Negative radius (`-1`,`-5`) → hang** (unsigned-wrap; §9 G4-rneg). ⚠️ REFUTED
 2026-10-27: the VG-8020 finishes after ~3787 jiffies -- the radius loses its sign
-bit, `-32768` is the centre dot ([`circneg_run.out`](../../evidence/circneg_run.out)).
+bit, `-32768` is the centre dot ([`circneg_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/circneg_run.out)).
 
 ---
 

@@ -26,7 +26,7 @@ model of zerobas's own arc mask** — `cpt_boundary_prep`'s `brad` and three
 quadrant compares, QTAB + fold + `gfx_circ_bvec_mag` + the `±1` nudge,
 `gfx_circ_arcbig_calc`, `gfx_circ_keep`'s two cross products, and the deferred
 spokes — and calibrating it against every arc reading the tree holds
-([`evidence/arcmask_model.py`](../../evidence/arcmask_model.py)):
+([`evidence/arcmask_model.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_model.py)):
 
     zerobas offline model: 56 / 56 whole 6144-byte planes exact
 
@@ -45,7 +45,7 @@ move; delete the spoke and `arc_big_r400` goes to 0 px; delete the nudge and
 
 The mask keeps `P` iff the direction of `P` lies in a closed angular window, so
 the kept set of *any* wedge mask is a contiguous run of the figure's points in
-angle order. [`arcmask_invert.py`](../../evidence/arcmask_invert.py) enumerates
+angle order. [`arcmask_invert.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_invert.py) enumerates
 every contiguous run and keeps the ones whose whole plane hashes to the
 reference's:
 
@@ -67,7 +67,7 @@ and both cite **"host-fit reproduces every captured arc + boundary re-capture
 EXACTLY"** as the evidence.
 
 The fit is real and the citation is accurate. **Its corpus cannot see the
-question.** [`g4_pointsets.json`](../../evidence/g4_pointsets.json) holds radii
+question.** [`g4_pointsets.json`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/g4_pointsets.json) holds radii
 **4, 7, 8, 12, 15, 20**, and every ARC row in it is **r=15**. The divergence
 below is **0.032 rad**, which at r=15 is **0.5 px** — under one pixel, on every
 row the fit was ever scored against.
@@ -82,8 +82,8 @@ corpus was not.
 ## §4 What the reference actually does
 
 53 rows measured on both machines across two runs
-([`arcmask_sweep.py`](../../evidence/arcmask_sweep.py),
-[`arcmask_fine.py`](../../evidence/arcmask_fine.py); planes dumped to JSON, so
+([`arcmask_sweep.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_sweep.py),
+[`arcmask_fine.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_fine.py); planes dumped to JSON, so
 every number below is re-derivable offline). Rig, both runs:
 
     dead subject (no CIRCLE at all)     1 px, both machines, identical
@@ -95,7 +95,7 @@ every number below is re-derivable offline). Rig, both runs:
 ### 4.1 It is angular, it is periodic in π/2, and it is a quantiser
 
 Reading the boundary ray off each row as a bracket
-([`arcmask_rays.py`](../../evidence/arcmask_rays.py)), the reference's error is a
+([`arcmask_rays.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_rays.py)), the reference's error is a
 function of `θ mod π/2` alone — the same error recurs at the matching offset in
 all four quadrants and at the same angle in different rows — and it **jumps**.
 zerobas's rays land within one QTAB step (0.012 rad) of the true angle. The
@@ -160,7 +160,7 @@ odd ones — so one `floor` lands on opposite sides of the two.
 
 with both boundaries **inclusive**. **No fitted constant and no per-side
 offset.** Scored on the whole 6144-byte plane
-([`arcmask_refmodel2.py`](../../evidence/arcmask_refmodel2.py)):
+([`arcmask_refmodel2.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_refmodel2.py)):
 
 | model of the reference's boundary | whole planes exact |
 |---|---|
@@ -223,7 +223,7 @@ sharpened.
 
 ### 5.5 The integer pipeline, simulated exact before any asm
 
-[`arcmask_asmsim2.py`](../../evidence/arcmask_asmsim2.py) runs the whole design
+[`arcmask_asmsim2.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_asmsim2.py) runs the whole design
 at tenant widths — 14-digit BCD fp_mul, int16 marshalling, 24-bit wedge test —
 and scores **53/54 planes, 4/4 r=15 sets, 7/7 sweep, round-3 spoke**:
 everything the float model achieves.
@@ -294,7 +294,7 @@ Cost: **sub p0 +33 B** (3539→3506), **sub p1 −153 B** (1483→1636) — net
 
 ### Verified
 
-* **The oracle, re-run** ([`arcmask_verify.py`](../../evidence/arcmask_verify.py)):
+* **The oracle, re-run** ([`arcmask_verify.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_verify.py)):
   **18/18 rows byte-identical to the VG-8020**, including every row measured
   red before — `arcctl_r200` (170 px `386f8fb8`), `ctl_card_r95` (135 px
   `7babb12d`), `arc_r700_a137` (the aspect path), the fine-sweep and r-ladder
@@ -310,7 +310,7 @@ Cost: **sub p0 +33 B** (3539→3506), **sub p1 −153 B** (1483→1636) — net
   three corrected radii, keep normalization edges, spoke octant points, and
   the captured-arc integrations through the real prep + real keep).
 * **Knives, predictions written first**
-  ([`arcmask_knives.md`](../../evidence/arcmask_knives.md)): K-AM1 (delete the
+  ([`arcmask_knives.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_knives.md)): K-AM1 (delete the
   6-digit round) reddens exactly `ctl_card_r95`, restoring zerobas-before's
   plane `e3a10d24`→`e3e10d24` byte for byte, with `arcctl_r200` still green —
   scored on the emulator; the carry-teeth sub-prediction MISSED (1.5707999 is
@@ -394,9 +394,9 @@ low **5 B**, main p1 **67 B**, sub p0 **3539 B**, sub p1 **1483 B**;
 
 | file | what it does |
 |---|---|
-| [`arcmask_model.py`](../../evidence/arcmask_model.py) | zerobas's arc mask offline; 56/56 whole planes |
-| [`arcmask_invert.py`](../../evidence/arcmask_invert.py) | inverts a reference plane into a wedge |
-| [`arcmask_rays.py`](../../evidence/arcmask_rays.py) | brackets both boundary rays of every measured row |
+| [`arcmask_model.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_model.py) | zerobas's arc mask offline; 56/56 whole planes |
+| [`arcmask_invert.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_invert.py) | inverts a reference plane into a wedge |
+| [`arcmask_rays.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_rays.py) | brackets both boundary rays of every measured row |
 | [`arcmask_refmodel.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/arcmask_refmodel.py) | first (axis-folded) reference model — 22/54, kept as the refuted control |
-| [`arcmask_refmodel2.py`](../../evidence/arcmask_refmodel2.py) | **the solved rule — 52/54 whole planes**, with the falsification table |
-| [`arcmask_sweep.json`](../../evidence/arcmask_sweep.json) / [`arcmask_fine.json`](../../evidence/arcmask_fine.json) | 53 rows × 2 machines, whole planes, verbatim |
+| [`arcmask_refmodel2.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_refmodel2.py) | **the solved rule — 52/54 whole planes**, with the falsification table |
+| [`arcmask_sweep.json`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_sweep.json) / [`arcmask_fine.json`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/arcmask_fine.json) | 53 rows × 2 machines, whole planes, verbatim |

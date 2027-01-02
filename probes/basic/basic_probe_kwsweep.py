@@ -188,7 +188,7 @@ def _tape_fixture() -> str:
     # end-link; `basic_probe_cas_match.py:tok_file_nopad` has a helper to avoid
     # the pad). The unpadded form is not faithful either: decoded off the
     # recordings, CSAVE writes the end-link then seven $00 on the VG-8020, the
-    # CF-3300 and zerobas (evidence/csavetail_probe.out). On the unpadded
+    # CF-3300 and zerobas (evidence/csavetail_probe.out@a5bdd1314). On the unpadded
     # tape the VG-8020 never returned from `CLOAD"ZR"` (`Found:ZR` and no `Ok`,
     # even at 200 s) and these rows agreed anyway, both sides being read
     # mid-search; on the faithful tape zerobas read `load error`, which
@@ -257,7 +257,7 @@ _TAPE_TEMPS: list[str] = []
 
 
 # The printer is a rig too, and its absence is a hang, not a blank. Measured
-# (evidence/kwdrain_lptchk.py): with a printer plugged, `LPOS(0)` reads 0 at
+# (evidence/kwdrain_lptchk.py@a5bdd1314): with a printer plugged, `LPOS(0)` reads 0 at
 # rest, 3 after `LPRINT"ABC";` and 7 after seven bytes, identically on zerobas
 # and the VG-8020. With nothing on the port the same rows produce no output at
 # all (the LSTOUT hazard), which is why the plug is load-bearing.
@@ -286,7 +286,7 @@ def _printer_plug(path: str) -> tuple[str, ...]:
 # and then reads the log instead of merely keeping the port ready. `LLIST` is
 # why: measured, the program stops at it on both machines so nothing reaches
 # the screen, direct mode has no program to list, and its printed bytes are
-# identical on both (evidence/kwdrain_llistchk.out).
+# identical on both (evidence/kwdrain_llistchk.out@a5bdd1314).
 #
 # `NEEDS-TAPE:` mounts a prepared tape carrying a known program. A writing row
 # needs the opposite fixture, a blank tape openMSX creates
@@ -1718,7 +1718,7 @@ def main() -> int:
             # EXTRA (the reference errors and zerobas does not) is a divergence
             # too, twice measured hiding a real one
             # (evidence/errorarg_knife.out,
-            # evidence/defusrrange_knife.out). zerobas's side is typically
+            # evidence/defusrrange_knife.out@a5bdd1314). zerobas's side is typically
             # blank (no message), so only the reference's side has to be
             # readable.
             elif (sv and sv[0] == "EXTRA" and key not in pinned

@@ -189,7 +189,7 @@ injector:
 
 | file | landed | verdict from the **shipped, unmodified** classifier | commits present |
 |---|---|---|---:|
-| `evidence/g4_hang_probe.py` | `907d5b6`, 2026-07-22 | `COMPOSES` — emits `debug write memory` and names `GETPNT`, `PUTPNT` | **252** |
+| `evidence/g4_hang_probe.py@a5bdd1314` | `907d5b6`, 2026-07-22 | `COMPOSES` — emits `debug write memory` and names `GETPNT`, `PUTPNT` | **252** |
 | `evidence/i1_input_char2.py` | `8409408`, 2026-07-23 | `COMPOSES` | **237** |
 | `evidence/i2_frame.py@75c35e018` | `559e15d`, 2026-07-23 | `COMPOSES` | **229** |
 

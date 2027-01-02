@@ -12,7 +12,7 @@ practice — §2 records exactly such a dump — while the target addresses are 
 internal detail of the reference ROM"* we note and never call. **NO INSTRUCTION OF
 THE REFERENCE IS READ OR RECORDED. This is not a disassembly.**
 🟢 **THE CENSUS — 35 CLAIMED CELLS, AND NOT ONE EXCEPTION**
-([`evidence/cf3300_arch_probe.py`](../../evidence/cf3300_arch_probe.py), the whole
+([`evidence/cf3300_arch_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/cf3300_arch_probe.py), the whole
 `$FD9A`–`$FFCF` hook area read through the debugger):
 | | |
 |---|---|

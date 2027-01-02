@@ -42,8 +42,8 @@
       📏 **SECOND MEASUREMENTS (2026-10-31, the cassette position instead of the call log:
       [`bd2_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bd2_probe.py) `--plain` samples openMSX's own `cassetteplayer
       getpos` -- emulator state -- with PC / SP / CURLIN every 0.25 s; `tapepos A B` compares
-      two runs, [`bd2_tapepos.out`](../../evidence/bd2_tapepos.out),
-      [`bd2_tapepos_bad.out`](../../evidence/bd2_tapepos_bad.out)):**
+      two runs, [`bd2_tapepos.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bd2_tapepos.out),
+      [`bd2_tapepos_bad.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bd2_tapepos_bad.out)):**
       (7) **The game's own loader starts at the SAME tape position on both machines**:
       first PC in RAM with SP >= $FF00 at tape 88.5749 s on the VG-8020 (T99.00) and on
       zerobas (T101.75) -- it waits for its own header, which re-aligns them.
@@ -66,12 +66,12 @@
       as a wrong value.
       📏 **facdemo3.di2 WAS FILED HERE (2026-11-13) AND IS NOT THIS CLASS** -- withdrawn the
       same day: its line 15 loops over **PEEK(&HFB21)** (the only PEEK it makes there,
-      [`facusr_run7.out`](../../evidence/facusr_run7.out)), and DRVINF read **3 on zerobas, 2 on the CF-3300** ([`facusr_run8.out`](../../evidence/facusr_run8.out)).
+      [`facusr_run7.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/facusr_run7.out)), and DRVINF read **3 on zerobas, 2 on the CF-3300** ([`facusr_run8.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/facusr_run8.out)).
       The 8-byte usr.asm shift only changed HOW the extra drive went wrong; FILES-SAME before
       was agreement for the wrong reason. Fixed as D-DRVCOUNT (below the D-DISKRUN corpus note).
       📏 2026-11-25, A SECOND TITLE OF THE CLASS, WITH A WINDOW: CHUCKIE EGG resets when the main ROM's code between
       ex_for ($6289) and the $6CF3 pin moves by 3 bytes (D-FORFRAME's first fix; three NOPs at the same spot did the
-      same, so it is the layout, not the code; tape corpus RUNS? 6293 -> RESET 8918, evidence/AE_chuckie_layout.out). Its
+      same, so it is the layout, not the code; tape corpus RUNS? 6293 -> RESET 8918, evidence/AE_chuckie_layout.out@a5bdd1314). Its
       machine code depends on an address in that stretch -- a BASIC ROM entry the reference has there and zerobas
       matches only by position. Next: log the page-1 addresses its RAM code calls (zerobas's own PCs) and pin the one
       inside $6289-$6CF3, as D-BASICINT2 pinned Demonia's $72D4.

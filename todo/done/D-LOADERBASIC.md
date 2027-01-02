@@ -115,7 +115,7 @@
         - Left: making a string (`CHR$`, `LEFT$`, `+`) takes about 1.5 times the VG-8020's time; each asks the sub-ROM for room.
         - Gate: `make evalmix-acceptance`, the 516 rows against the VG-8020's recorded answers (25 s).
       ➡️ **NEXT: STEP 5, packed numbers.**
-      📏 **STEP 5, packed numbers: where we stand, 2026-12-23** ([`floatspeed_run.out`](../../evidence/floatspeed_run.out), ticks for 100 rounds,
+      📏 **STEP 5, packed numbers: where we stand, 2026-12-23** ([`floatspeed_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/floatspeed_run.out), ticks for 100 rounds,
         VG-8020 / zerobas):
         - level or better: `X=D` 8/7, `1/3` 93/84 (division already works on packed digits), `STR$` 23/22, `D>E` 18/20.
         - behind: `D+E` 15/20, `S!*T!` 31/42, `D*E` 49/112. The double multiply is what makes `EXP` 463/1360, `ATN` 591/1367,
@@ -134,7 +134,7 @@
         [`docs/mathpack.md`](../../docs/mathpack.md)). Every operation is `DAC` := `DAC` op `ARG` on the published packed pair. The 18-byte
         unpacked records are gone, and so is the save and restore around the maths functions; no new RAM. `SQR` is a new digit-by-digit
         routine and is correctly rounded for every argument.
-        - Speed ([`floatspeed_run.out`](../../evidence/floatspeed_run.out), ticks per 100 rounds, VG-8020 / before / now): `D+E` 15/20/15,
+        - Speed ([`floatspeed_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/floatspeed_run.out), ticks per 100 rounds, VG-8020 / before / now): `D+E` 15/20/15,
           `D*E` 49/44/38, `1/3` 93/84/80, `SQR` 683/802/89, `SIN` 73/249/71, `EXP` 463/635/429, `LOG` 654/416/290, `ATN` 591/689/483,
           `D^.5` 1144/1047/702, `RND` 48/43/36. Every measured row is now at the VG-8020's time or below, within one tick.
         - Room (2026-12-23): 397 B less in the main ROM, 2132 B less in the sub-ROM.
@@ -168,7 +168,7 @@
         `GOTO`, `GOSUB`, a trap and an error handler enter it at a line's start, `RETURN`, `NEXT`, `RESUME` and `CONT` inside a line. The
         three cells that carried a pending jump back to the run loop are gone, and `ON` counts its list in one loop. Setting SAVTXT,
         DIRECTF and CURLIN is one routine instead of two.
-        - Speed ([`flowspeed_run.out`](../../evidence/flowspeed_run.out), ticks, VG-8020 / before / now): `NEXT I%` 82/93/91, `GOTO` 111/91/88,
+        - Speed ([`flowspeed_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/flowspeed_run.out), ticks, VG-8020 / before / now): `NEXT I%` 82/93/91, `GOTO` 111/91/88,
           `GOSUB` 29/39/35, `GOSUB` over 32 lines 22/48/45, `READ` 89/122/122. No row is slower than before.
         - 62 live suites pass. (An earlier note here said 52; five of those names were no suites and tested nothing.)
       📏 **Size, 2026-12-23**: about 16,316 B in one ROM (16,532 before), against 16,315 at $4000. Still computed for an assumed set, not built.
@@ -191,21 +191,21 @@
         second ROM, several crossings per call. The running call's block is saved on the machine stack and linked, as the published
         `PRMSTK` describes. This replaces the ruling of 2026-09-11 (the frame pool); Joost 2026-12-23: "Yes".
         - Ticks for 300 rounds, VG-8020 / before / now: `FNA(2)` 96/112/62, `FNC(1,2,3)` 219/209/130, `FNA$(B$)` 95/119/72, nested
-          158/205/105 (again on the final build: [`fnspeed_run.out`](../../evidence/fnspeed_run.out)).
+          158/205/105 (again on the final build: [`fnspeed_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fnspeed_run.out)).
         - Room (2026-12-23): 708 B less in the sub-ROM, about 180 B more in the main ROM. In the small ROM `DEF FN` costs 481 B
           instead of 991, so it fits beside the list above (985 B together, of 1,123 free).
       ✅ **`INSTR`, built 2026-12-23** (`instr_search`, [`basic/str-engine.asm`](../../basic/str-engine.asm)): the search is in the main ROM and lets the Z80's
         `CPIR` find the first character. Ticks for 300 rounds, VG-8020 / before / now: one letter in 11 characters 65/65/50, the last of
         201 characters 168/276/76, not there 58/67/47. The worst case, `"AB"` behind 200 times `A`, is 222/321/239, still 8 % behind
-        ([`instrspeed_run.out`](../../evidence/instrspeed_run.out), the final build). 4,000 random searches agree with Python's (`tests/test_str_fn.py`).
+        ([`instrspeed_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/instrspeed_run.out), the final build). 4,000 random searches agree with Python's (`tests/test_str_fn.py`).
       ✅ **`GOSUB` and `NEXT I%`, built 2026-12-23** ([`basic/program.asm`](../../basic/program.asm)): `GOSUB` moved the machine stack to make room for its
         frame, and the jump after it threw that stack away. Now the frame is pushed where the new stack starts; an event trap does the
         same. `NEXT I%` and `READ` read the variable's name once instead of twice. Ticks, VG-8020 / before / now: `NEXT I%` 82/91/79,
-        nested loops 80/84/75, `GOSUB` 29/33/28, `ON GOSUB` 34/32/28 ([`flowspeed_run.out`](../../evidence/flowspeed_run.out)). `READ` follows below.
+        nested loops 80/84/75, `GOSUB` 29/33/28, `ON GOSUB` 34/32/28 ([`flowspeed_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/flowspeed_run.out)). `READ` follows below.
       ✅ **`READ`, built 2026-12-23** (`sub/readdata.asm`): it searched for the next `DATA` right after each item. Now it searches when the
         next item is wanted, and `DATPTR` and `DATLIN` are its whole state, with the VG-8020's contents in all 18 rows read
-        ([`datlin_run.out`](../../evidence/datlin_run.out)). Two private cells are free. `READ` with `RESTORE` takes 82 ticks (VG-8020 89, before 103): no row of
-        program flow is behind the VG-8020 any more ([`flowspeed_run.out`](../../evidence/flowspeed_run.out)). 60 integers in a row are 37 against 35
+        ([`datlin_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/datlin_run.out)). Two private cells are free. `READ` with `RESTORE` takes 82 ticks (VG-8020 89, before 103): no row of
+        program flow is behind the VG-8020 any more ([`flowspeed_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/flowspeed_run.out)). 60 integers in a row are 37 against 35
         ([`readspeed_run.out`](../../evidence/readspeed_run.out)).
         - Found by measuring first: after an error in `READ`, the next `READ` went on from the wrong item in 6 of 6 cases. The
           VG-8020 stores the position when the statement ends. Gate: `make readerl-acceptance`, seven rows added.

@@ -14,4 +14,4 @@
         hkn_stamp needed 3 B; the disk ROM has none). Its other callers (COPY's stamp, FREN, WRRND, the held
         WRSEQ sector's flush) test only Cy and now leave the mapped code too. evidence/namewp_probe.py@75c35e018:
         NAME and COPY give [ 68 ] [ 68 ] on the CF-3300, zerobas, the VG-8020 + NMS 1200 and ZB_FOREIGN_VG_8020
-        (evidence/AE_namewp.out); bdos-acceptance 40/40.
+        (evidence/AE_namewp.out@a5bdd1314); bdos-acceptance 40/40.

@@ -492,7 +492,7 @@ the same shape or **share only the crossing**. They share only the crossing, and
 what decides the rest is the **file FORMAT**.
 
 Measured by counting entries to every slot in the published hook table
-(`evidence/mergeshape_probe.py`, eleven arms), on ASCII fixtures of 2 and 100
+(`evidence/mergeshape_probe.py@a5bdd1314`, eleven arms), on ASCII fixtures of 2 and 100
 program lines. Every arm that reads a file **prints the number of lines it
 actually read**, so a verb that errored contributes no row at all rather than a
 row shaped like data.

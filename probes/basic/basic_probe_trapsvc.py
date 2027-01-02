@@ -145,7 +145,7 @@ CASES = [
     # only one whose gdelta is 3 (its trap's service record sits between FSP and
     # GSP); the inner RETURN must bring GSP back to the handler's own frame, or
     # the handler's RETURN neither pops its record nor re-enables the trap (C=0).
-    # Knives K-GS1 / K-GS2 (evidence/gosub7_knife.py) were MISSED by the whole
+    # Knives K-GS1 / K-GS2 (evidence/gosub7_knife.py@a5bdd1314) were MISSED by the whole
     # trap battery until this row.
     ("int.nest", twowindow("GOSUB720", "RESUME50") + ["720 RETURN"],
      "a GOSUB nested inside the handler, then the handler RETURNs"),

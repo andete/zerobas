@@ -12,7 +12,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # reads"; with the image mounted it reads 707, and the coincidence that hid
     # the verb is gone.
     # 🎯 EVERY READBACK WAS MEASURED BEFORE THE ROW WAS WRITTEN, on BOTH machines
-    # (evidence/kwdrain_diskfinal.py, evidence/kwdrain_diskslow.py), and two
+    # (evidence/kwdrain_diskfinal.py@a5bdd1314, evidence/kwdrain_diskslow.py@a5bdd1314), and two
     # candidate rows were thrown away for being blind: a `CLOSE` row that reopened
     # channel 1 passed WITHOUT the close (zerobas then let #1 be reopened; an open file
     # is File already open, 54, now), and a
@@ -328,7 +328,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("t6mki13", 'a=mki$("A")', 'PRINT MKI$("A")', "stored",
      "NEEDS-DISK: PROVES-T6:13 FORM:int-to-string"),
     # D-MKIRANGE (2026-09-29): a FLOAT argument is truncated, then overflows
-    # outside -32768..32767 (evidence/mkirange_run.out). The -32768.4 row is
+    # outside -32768..32767 (evidence/mkirange_run.out@a5bdd1314). The -32768.4 row is
     # the in-range edge, which read 32767 here -- a wrong value, not an error.
     ("t6mki6", 'a=mki$(32768)', 'PRINT MKI$(32768)', "stored",
      "NEEDS-DISK: PROVES-T6:6 FORM:int-to-string"),

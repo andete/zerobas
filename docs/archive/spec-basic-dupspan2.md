@@ -5,7 +5,7 @@ behaviour changes, and that is the whole claim. Baseline `b61d350`, clean:
 low **46 B** / main page 1 **54 B** / sub page 0 **3075 B** / sub page 1 **1624 B**.
 
 D-DUPSPAN spent the two `ld a,N / jp raise_error` families out of
-[`evidence/dupspan_sweep.py`](../../evidence/dupspan_sweep.py)'s table for a
+[`evidence/dupspan_sweep.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dupspan_sweep.py)'s table for a
 measured **+50 B**, and left the remainder with a warning attached: the sweep
 prints a "recoverable" total *it says out loud it cannot justify*, because three
 things decide a collapse and it can see none of them.

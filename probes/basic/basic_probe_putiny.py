@@ -7,7 +7,7 @@ PRINT writes in E form.
 Found by the program ladder's L4_tables: `PRINT USING "+#.#####";COS(PI/2)`
 prints `-0.00000` on the VG-8020 and printed `-3.38082` here, because the fixed
 renderer read PRINT's text ` -3.38081E-15 ` and stopped at the `E`. Measured
-(evidence/putiny_measure.out, putiny_big.out, putiny_neg.out, putiny_wide.out):
+(evidence/putiny_measure.out@a5bdd1314, putiny_big.out, putiny_neg.out, putiny_wide.out):
   * a SMALL value is rounded half-up into the field's places like any other
     (`5D-6` -> `+0.00001`, `4D-6` -> `+0.00000`, `-6D-6` -> `-0.00001`);
   * a LARGE one is `%`, a space, and PRINT's own E text, whatever the field:

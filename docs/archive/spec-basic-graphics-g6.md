@@ -271,7 +271,7 @@ than the arc had *before* G6 started:
 | `DEFtype` → page-0 sub tenant ([spec-eviction-g6-space.md](spec-eviction-g6-space.md)) | −115 |
 | **net vs the 239 B overrun** | **45 B free** |
 
-The carve was found by `evidence/g6_carve_scout.py`, which applies the tenancy
+The carve was found by `evidence/g6_carve_scout.py@a5bdd1314`, which applies the tenancy
 rule above to every resident routine transitively — the eviction spec records
 both the rule and why the previously-banked runway failed it.
 

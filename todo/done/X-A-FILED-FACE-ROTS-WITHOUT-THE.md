@@ -81,9 +81,9 @@
       🟢 **AND THE BACKLOG IS LATENT, NOT BURNING — SPOT-CHECKED 14 OF THE 50
       TODAY, ALL FACES INTACT** (`open2` 1, `deffn_alias` 2, `keystr` 5,
       `keylist` 6; [`.out`](../../evidence/open2_recheck.out),
-      [`.out`](../../evidence/deffnalias_recheck.out),
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deffnalias_recheck.out),
       [`.out`](../../evidence/keystr_recheck.out),
-      [`.out`](../../evidence/keylist_recheck.out)):
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/keylist_recheck.out)):
       • `e.same2` — `<File already open>` on the CF-3300, `OK` here: matches
         *"accepted here and refused on the CF-3300"*.
       • `o.alias` 505 vs 503, `o.aliasnest` 909 vs 903, **both controls agreeing**.
@@ -109,7 +109,7 @@
       family the sweep flags. A drifted face now reaches an rc the sweep already
       prints.
       🔬 **KNIFE 4/4** ([`evidence/facepin_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/facepin_knife.py),
-      [`.out`](../../evidence/facepin_knife.out)): one pinned face corrupted per
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/facepin_knife.out)): one pinned face corrupted per
       probe → **rc=2 and the row named**, every time; and each probe RE-RUN after
       restore returns to rc=0, so the red is the pin biting and not the probe
       breaking. A pin that cannot redden reads exactly like a correct one on a
@@ -123,7 +123,7 @@
       has no `DSKI$`, so the window it never fills reads zeros, and `w.half2`'s 1s
       are pre-existing contents rather than a partial transfer. Pinning `has` is
       what would notice `DSKI$` starting to write something.
-      🔬 **KNIFE NOW 6/6** ([`.out`](../../evidence/facepin_knife.out)), and two
+      🔬 **KNIFE NOW 6/6** ([`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/facepin_knife.out)), and two
       things in it were wrong first:
       • **It asserted `rc != 0`, which would have passed `dskibytes` for free** —
         that probe ALREADY exits 1 on its own DIFF verdict (3/3 rows differ by
@@ -196,7 +196,7 @@
       (`basic_probe_nodisk` 8, `asciidigit` via its gate twin 2) + **44 newly
       face-pinned across 9 probes** + **6 declined with a written reason**.
       🔬 **KNIFE 10/10** ([`evidence/facepin_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/facepin_knife.py),
-      [`.out`](../../evidence/facepin_knife.out)) — one arm per probe, each requiring
+      [`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/facepin_knife.out)) — one arm per probe, each requiring
       **exactly rc=2** and the row NAMED, each followed by a restore control that
       requires the drift report to be GONE. The design question this entry opened
       on 2026-09-04 is closed.

@@ -58,7 +58,7 @@
         wakes the dispatcher a statement on, for every family); ON INTERVAL writes INTVAL / INTCNT.
         - One more reference measurement on the way: STOP ON then STOP STOP, then CTRL+STOP: no break, the entry
           03 -> 07, and the next STOP ON runs the handler once (rp_break's bit-0 test, unchanged, now gives that).
-        - zerobas against the same probe ([`AE_trapref4.out`](../../evidence/AE_trapref4.out)): H.TIMI and H.KEYI
+        - zerobas against the same probe ([`AE_trapref4.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_trapref4.out)): H.TIMI and H.KEYI
           `C9` after boot; the events the same, in the interrupt.
         - The nine trap gates all agree with the VG-8020 (interval 149, sprite 123, error 126, key 54, strig 51,
           stop ALL PASS, trapstmt 6/6, trapdepth and trapsvc PASS); tests/test_traps.py ALL PASS.

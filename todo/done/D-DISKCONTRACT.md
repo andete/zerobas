@@ -7,21 +7,21 @@
       ▶️ **RESUMED (Joost 2026-12-02): "at the handoff point I suggest we tag the code instead and continue with
       D-DISKCONTRACT as we're mid-week"** -- the C-BIOS hand-off is a git TAG on the ready commit (after the
       D-DISKFORCBIOS (e) recipe and the readiness pages), and this item goes on from there, not after the port lands.
-      ➡️ FIRST: a contract inventory as D-BIOSCONTRACT2's (evidence/bios_contract_inventory.md) -- per published disk-ROM
+      ➡️ FIRST: a contract inventory as D-BIOSCONTRACT2's (evidence/bios_contract_inventory.md@a5bdd1314) -- per published disk-ROM
       entry (DSKIO, DSKCHG, GETDPB, CHOICE, DSKFMT, MTOFF, the pinned kernel entries) and per BDOS function: what a caller
       can observe, which gate DIFFS it against the CF-3300, the gap -- ranked; then the gaps in order. Out of scope:
       BASIC-facing work (Disk BASIC statements), tape. The BDOS speed items stay TIER 5.
       📋 **THE INVENTORY: [`disk_contract_inventory.md`](../../evidence/disk_contract_inventory.md)** (2026-11-17, a read-only agent; headline verified by hand).
       ✅ **(1) CLOSED 2026-11-17 -- the gates ran on the WRONG HOST.** bdos- / dskfmt- / fmtdos-acceptance compared our
       disk.rom under the CF-3300's OWN BIOS (omsx_session.py's OURS_MACHINE default National_CF-3300_ZEROBASDISK), never on
-      the shipped C-BIOS machine. Measured there: bdos 25 / 25 converge ([`DKC_bdos_cbios.out`](../../evidence/DKC_bdos_cbios.out)), dskfmt 4 / 4, fmtdos 3 / 3
-      ([`DKC_dskfmt_cbios.out`](../../evidence/DKC_dskfmt_cbios.out), [`DKC_fmtdos_cbios.out`](../../evidence/DKC_fmtdos_cbios.out)) -- no bug (prediction "a divergence" MISSED). The three now run with
+      the shipped C-BIOS machine. Measured there: bdos 25 / 25 converge ([`DKC_bdos_cbios.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/DKC_bdos_cbios.out)), dskfmt 4 / 4, fmtdos 3 / 3
+      ([`DKC_dskfmt_cbios.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/DKC_dskfmt_cbios.out), [`DKC_fmtdos_cbios.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/DKC_fmtdos_cbios.out)) -- no bug (prediction "a divergence" MISSED). The three now run with
       `ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE)`; the CF-3300-host BDOS run stays as `bdos-cfhost-acceptance` (gate_wt's
       EXCLUDED5 list). 🔭 TIER 5: some exercisers run much slower on C-BIOS (WRZER 65.8 s vs 42.8, DOSL-D3 155.6 vs 93.0).
       ✅ **(2) / (3) DSKIO PART, 2026-11-17.** New `make phydioerr-acceptance` (probes/disk/disk_probe_phydioerr.py): PHYDIO
       ($0144 -> DSKIO) called directly on the shipped machine against the CF-3300 -- a WRITE (sector 13 then compared in
       both images), a write to a write-protected (read-only) image (Cy, A = 0, nothing written), no disk (A = 2), the
-      last sector, sectors past the end, $FFFF: 6 SAME, 3 a REAL DIFFERENCE pinned ([`PE_run1.out`](../../evidence/PE_run1.out), [`PE_run2.out`](../../evidence/PE_run2.out), [`PE_run3.out`](../../evidence/PE_run3.out)):
+      last sector, sectors past the end, $FFFF: 6 SAME, 3 a REAL DIFFERENCE pinned ([`PE_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/PE_run1.out), [`PE_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/PE_run2.out), [`PE_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/PE_run3.out)):
       a cylinder past the last (sector 1440 / 1500 / 2000) -> the CF-3300 A = 2 (not ready), zerobas A = 8 (record not
       found); $FFFF wraps in range on both (so a CYLINDER rule, not a sector-count one) -- filed D-DSKIOCYL below.
       Left of (2): the BDOS-level error path (DISKVE / Abort-Retry-Ignore for a .COM program); CRC / seek codes.
@@ -29,56 +29,56 @@
       build_bdosxe_disk.py; NOT gated yet -- it would be RED): FMAKE and WRABS on a WRITE-PROTECTED disk with the program's own
       DISKVE handler. The CF-3300 calls it twice (A = 0, C = $01 -- write / write-protect, B = 1), then FMAKE A = 0 and WRABS
       A = $FF after Ignore; zerobas NEVER calls it -- FMAKE A = $FF, WRABS A = 0 (SUCCESS on a protected disk)
-      ([`XE_stock.out`](../../evidence/XE_stock.out), [`XE_ours.out`](../../evidence/XE_ours.out), [`XE_run1.out`](../../evidence/XE_run1.out)).
+      ([`XE_stock.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XE_stock.out), [`XE_ours.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XE_ours.out), [`XE_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XE_run1.out)).
       ✅ **(5) DIRIO WITH A KEY WAITING, 2026-11-17 -- SAME, no bug.** BDOSX2 stages a 4th key ('xyzw'); record 11 POLLS
       DIRIO input ($06, E = $FF) until it answers (A = $77 'w' on both), a new record 14 keeps the drained case (A = 0):
-      0-byte-diff ([`DK_run4.out`](../../evidence/DK_run4.out), [`DK_ours2.out`](../../evidence/DK_ours2.out)). TWO APPARATUS TRAPS on the way: record 14 moved `done` to $0205, which
+      0-byte-diff ([`DK_run4.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/DK_run4.out), [`DK_ours2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/DK_ours2.out)). TWO APPARATUS TRAPS on the way: record 14 moved `done` to $0205, which
       the CF-3300's BOOT passes through -- a vacuous anchor at t = 14.8 s reading boot RAM ([`DK_stock.out`](../../evidence/DK_stock.out)); `done` is
       now pinned at $0330. And a single DIRIO call agreed on both machines with A = 0 -- 'w' was not yet typed -- so
       it never saw a key ([`DK_ours.out`](../../evidence/DK_ours.out)): a case agreeing for the wrong reason.
       ✅ **(4) THE $F37D DISPATCH, 2026-11-17 -- A REAL DIFFERENCE FIXED (D-SETRNDRS).** New `make bdosf37d-acceptance`
       (probes/disk/bdosf37d_acceptance.py): 25 rows through $F37D -- VERSION LOGIN CURDRV SELDSK GDATE GTIME ALLOC SFIRST
       SNEXT FOPEN FSIZE SETRND RDRND FCLOSE FREN FDEL FMAKE WRRND WRZER CONST DIRIO CONOUT -- every A, the published
-      register outputs, 5 FCBs, the DTA, root entries 0..3: all SAME but FCB S's +36 ([`F7_run1.out`](../../evidence/F7_run1.out)). Tracked per row
-      ([`F7_run2.out`](../../evidence/F7_run2.out), [`F7_run3.out`](../../evidence/F7_run3.out)): SETRND set RR's top byte from a 16-bit RS / 2. D-BDOSFCB's rule (11-10) was
+      register outputs, 5 FCBs, the DTA, root entries 0..3: all SAME but FCB S's +36 ([`F7_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/F7_run1.out)). Tracked per row
+      ([`F7_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/F7_run2.out), [`F7_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/F7_run3.out)): SETRND set RR's top byte from a 16-bit RS / 2. D-BDOSFCB's rule (11-10) was
       measured with RS = 128 and 1 only, where two rules COINCIDE; [`setrnd_rs_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/setrnd_rs_probe.py) (RS = $0080 $0181 $0200
-      $0400 $1234 $FFFF, [`F7_rs2.out`](../../evidence/F7_rs2.out)) separates them: the CF-3300 sets r2 = RS's LOW byte / 2, r3 = 0. setrnd_body
-      (disk/kernel.asm, both $0005 and $F37D) fixed, 4 B shorter: 6 / 6 ([`F7_rs3.out`](../../evidence/F7_rs3.out)), bdosf37d PASS ([`F7_run4.out`](../../evidence/F7_run4.out)).
+      $0400 $1234 $FFFF, [`F7_rs2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/F7_rs2.out)) separates them: the CF-3300 sets r2 = RS's LOW byte / 2, r3 = 0. setrnd_body
+      (disk/kernel.asm, both $0005 and $F37D) fixed, 4 B shorter: 6 / 6 ([`F7_rs3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/F7_rs3.out)), bdosf37d PASS ([`F7_run4.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/F7_run4.out)).
       ✅ **(5) THE CONSOLE'S SCREEN OUTPUT, 2026-11-17.** New exerciser BDOSXC (in bdos-acceptance): CLS, TAB, BS, BEL,
       ESC Y and two STROUTs; the program reads its own name table back through the VDP ports (a CALSLT to LDIRMV
-      copied NOTHING on either machine -- an all-zero buffer that AGREED: [`XC_stock.out`](../../evidence/XC_stock.out)) with LINLEN / CSRY / CSRX:
-      0-byte-diff ([`XC4_run.out`](../../evidence/XC4_run.out)). One real difference, FILED D-CONCOL below: the BDOS's logical column ($F237, which TAB
-      counts from) after a control code ([`XC2_stock.out`](../../evidence/XC2_stock.out), [`XC3_stock.out`](../../evidence/XC3_stock.out), [`XC3_ours.out`](../../evidence/XC3_ours.out)). The gated text places TABs only
+      copied NOTHING on either machine -- an all-zero buffer that AGREED: [`XC_stock.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XC_stock.out)) with LINLEN / CSRY / CSRX:
+      0-byte-diff ([`XC4_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XC4_run.out)). One real difference, FILED D-CONCOL below: the BDOS's logical column ($F237, which TAB
+      counts from) after a control code ([`XC2_stock.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XC2_stock.out), [`XC3_stock.out`](../../evidence/XC3_stock.out), [`XC3_ours.out`](../../evidence/XC3_ours.out)). The gated text places TABs only
       after CR LF / printable text. Left of (5): the echo of CONIN / BUFIN on screen; Ctrl-P / Ctrl-C / Ctrl-S.
       ✅ **(5) BUFIN'S ECHO, 2026-11-17 -- A REAL DIFFERENCE FIXED (D-BUFINECHO).** New exerciser BDOSXK (in
       bdos-acceptance): typed `x` (CONIN) then `Helz` BS `lo` Return (BUFIN), the screen read back. The buffer matched;
       the SCREEN did not: the CF-3300 erases the BackSpaced char (BS, space, BS -- `Helz` BS Return separated it from a
       bare BS) and echoes CR on Return (cursor at column 0); ours showed "Helzlo" / "Helz", cursor after
-      ([`XK_stock.out`](../../evidence/XK_stock.out), [`XK_ours.out`](../../evidence/XK_ours.out), [`XK2_stock.out`](../../evidence/XK2_stock.out), [`XK2_ours.out`](../../evidence/XK2_ours.out)). conin_line_body (disk/runtime.asm): BS un-echoes through fmt_pr,
-      Return echoes CR; +12 B net into the 13 B pad before $7F7C. After: 0 diffs on both key sets ([`XK3_1_ours.out`](../../evidence/XK3_1_ours.out),
-      [`XK3_2_ours.out`](../../evidence/XK3_2_ours.out)). Left of (5): Ctrl-P / Ctrl-C / Ctrl-S at the console.
+      ([`XK_stock.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XK_stock.out), [`XK_ours.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XK_ours.out), [`XK2_stock.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XK2_stock.out), [`XK2_ours.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XK2_ours.out)). conin_line_body (disk/runtime.asm): BS un-echoes through fmt_pr,
+      Return echoes CR; +12 B net into the 13 B pad before $7F7C. After: 0 diffs on both key sets ([`XK3_1_ours.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XK3_1_ours.out),
+      [`XK3_2_ours.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XK3_2_ours.out)). Left of (5): Ctrl-P / Ctrl-C / Ctrl-S at the console.
       ✅ **(9) THE DISK IMAGE AFTERWARDS, 2026-11-17.** bdosf37d now diffs the WHOLE image after its 25 $F37D calls
       (FMAKE / FDEL / FREN / WRRND / WRZER / FCLOSE among them): boot, both FAT copies, the root, the data area -- all SAME
-      but one sector ([`IM_run1.out`](../../evidence/IM_run1.out)): the never-written records of NEWFILE.TMP's reused cluster -- the CF-3300 writes its
+      but one sector ([`IM_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/IM_run1.out)): the never-written records of NEWFILE.TMP's reused cluster -- the CF-3300 writes its
       STALE sector buffer around WRRND's record, ours reads-modifies-writes the old sector. Undefined content; excused
-      by name and FILED D-SLACK below ([`IM_run2.out`](../../evidence/IM_run2.out): PASS).
+      by name and FILED D-SLACK below ([`IM_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/IM_run2.out): PASS).
       ✅ **(13) A SECOND GEOMETRY, 2026-11-17.** bdosf37d runs on a 360 KB single-sided image too (media $F8, 2-sector FATs,
       the regions from the image's own BPB; ZB_GEOMETRY=360, both in the gate): all 25 rows, the FCBs, the DTA and the
-      whole image SAME (ALLOC 354 clusters on both: [`G3_360.out`](../../evidence/G3_360.out); 720 KB still PASS, [`G3_720.out`](../../evidence/G3_720.out)). No bug.
+      whole image SAME (ALLOC 354 clusters on both: [`G3_360.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/G3_360.out); 720 KB still PASS, [`G3_720.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/G3_720.out)). No bug.
       ✅ **(7) A DISK SWAP, 2026-11-17 -- SAME.** The harness can swap drive A mid-run now (disk_probe_diff.py
       `--swap-image` / `--swap-at`, omsx_session.run_job's `swap_at` / `swap_image`: an `after time` `diska`). New exerciser
       BDOSXS (in bdos-acceptance): DSKCHG before the swap (B = 1), after it (B = 0 -- "unknown", NOT $FF, on BOTH), then
-      an SFIRST finds SWAPPED.TXT, a file only the new disk holds: 81 B byte-identical ([`XS_stock.out`](../../evidence/XS_stock.out), [`XS_ours.out`](../../evidence/XS_ours.out)).
+      an SFIRST finds SWAPPED.TXT, a file only the new disk holds: 81 B byte-identical ([`XS_stock.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XS_stock.out), [`XS_ours.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XS_ours.out)).
       🔴 **(8) DRIVE B UNDER MSX-DOS, 2026-11-17 -- A REAL DIFFERENCE, FILED D-DOSDRVB.** New exerciser BDOSXB (probes/disk/
       bdosxb.asm; NOT gated yet -- it would be RED): SELDSK 1, CURDRV, SFIRST *.* on the default drive, the screen read back.
       The CF-3300 selects B ($F247 = 1, CURDRV 1), and the SFIRST prompts "Insert diskette for drive B: / and strike a key
       when ready", waits for the key, and leaves the DTA's drive byte 2; zerobas stays on A ($F247 0, CURDRV 0, no prompt,
-      DTA drive 1) ([`XB_stock.out`](../../evidence/XB_stock.out), [`XB_ours.out`](../../evidence/XB_ours.out), [`XB2_stock.out`](../../evidence/XB2_stock.out), [`XB2_ours.out`](../../evidence/XB2_ours.out)).
+      DTA drive 1) ([`XB_stock.out`](../../evidence/XB_stock.out), [`XB_ours.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XB_ours.out), [`XB2_stock.out`](../../evidence/XB2_stock.out), [`XB2_ours.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XB2_ours.out)).
       🔴 **(11) SDATE / STIME INVALID INPUT, 2026-11-17 -- STIME's RANGE CHECK MISSING, FILED D-STIMERANGE.** New exerciser
       BDOSXT (probes/disk/bdosxt.asm, in bdos-acceptance): 13 cases, each followed by GDATE / GTIME. SDATE is the SAME on
       every row (valid 0; month 13, Feb 30, 1979, 2100, month 0 all $FF and the date kept; the leap day valid). STIME:
       the CF-3300 answers $FF for hour 25, minute 60, second 60, hundredths 100; ours 0 every time
-      ([`XT_stock.out`](../../evidence/XT_stock.out), [`XT_ours.out`](../../evidence/XT_ours.out)). Those 4 bytes are pinned at ours in the gate. 🔮 "the CF-3300 keeps the time STIME set": MISS --
+      ([`XT_stock.out`](../../evidence/XT_stock.out), [`XT_ours.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/XT_ours.out)). Those 4 bytes are pinned at ours in the gate. 🔮 "the CF-3300 keeps the time STIME set": MISS --
       its GTIME reads 00:00:00 throughout, as ours (no clock on an MSX1). Left: ~~(12) VERIFY~~, ~~(5) Ctrl-P / C~~ (Ctrl-S, Ctrl-C during output: [D-CTLOUTPUT](../done/D-CTLOUTPUT.md), to measure), ~~(6) > $30~~.
       🔴 **(12) VERIFY'S EFFECT, 2026-11-26 -- A REAL DIFFERENCE, FILED [D-VERIFYREAD](../done/D-VERIFYREAD.md).** New `make
       verifyread-acceptance` (probes/disk/disk_probe_verify.py): a COPY at A> under VERIFY OFF and ON, the FDC's command
@@ -130,7 +130,7 @@
       STILL OPEN, most harmful first:**
         1. **The BASIC-less host is never DIFFED in a gate** -- nobasic-acceptance runs the MSX-DOS session and the
            reach proof only (disk_probe_nobasichosts.py `main`); nobasicreach checks that no breakpoint fires, not results
-           (probes/disk/disk_probe_nobasicreach.py@519cb2e:16-18); the 30/30 BDOS diff there was by hand (evidence/AE_nobasic_bdos.out);
+           (probes/disk/disk_probe_nobasicreach.py@519cb2e:16-18); the 30/30 BDOS diff there was by hand (evidence/AE_nobasic_bdos.out@a5bdd1314);
            bdos-cbios-selfcheck defaults to a BASIC host and is in no battery. Cheapest: bdos-acceptance with
            ZEROBAS_OURS_MACHINE=zerobas_CBIOS_MSX1_EU_DISK as a gate; a NOBASIC row in biosl_run for xdskio* / xdent*.
         2. Disk errors through the BDOS: only Ignore is gated (BDOSXE); Retry / Abort by hand; an EMPTY drive through
@@ -156,7 +156,7 @@
         D-FMAKERS, D-SETRNDR36 CLOSED, D-FSIZERS' FSIZE half, D-DSKFMTHIGH found to be the probe's; new: D-REFUSALREGS.
       ✅ **GAP 1 CLOSED (2026-12-02): `make bdos-nobasic-acceptance`** -- bdos-acceptance with OURS = the pinned
         zerobas_CBIOS_MSX1_EU_DISK (this tree's disk ROM, installed by `make machines`): **32/32
-        gated differentials converged** against the CF-3300 ([AE_g1_bdos_nobasic.out](../../evidence/AE_g1_bdos_nobasic.out); 🔮 "the same as on the BASIC host":
+        gated differentials converged** against the CF-3300 ([AE_g1_bdos_nobasic.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g1_bdos_nobasic.out); 🔮 "the same as on the BASIC host":
         HIT). In tools/gate_wt.py's EXCLUDED5 (after every FULL battery; it needs the DOS disk, as bdos-acceptance) and
         tools/battery-exclusions.txt. disk_bdos_acceptance now prints the OURS machine first, so a log names the host it
         measured. Left of gap 1: a NOBASIC zerobas row in biosl_run for the xdskio* / xdent* spec probes.
@@ -164,12 +164,12 @@
         zerobas_CBIOS_MSX1_EU_DISK, installed by the row first). Its first run (xdskio1) found the port's host
         SKIPPING every DSKIO call -- C-BIOS calls a cartridge's H.STKE before H.RUNC, and our drives came up only in
         phase 2 -> D-STKEDRV, fixed the same day: ours now reads byte-identical across the two hosts. The 54 xdskio1
-        differences against the CF-3300 on BOTH rows are gap 4's ([`AE_g1r_xdskio1_cf.out`](../../evidence/AE_g1r_xdskio1_cf.out)): DSKIO / DSKCHG / GETDPB
+        differences against the CF-3300 on BOTH rows are gap 4's ([`AE_g1r_xdskio1_cf.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g1r_xdskio1_cf.out)): DSKIO / DSKCHG / GETDPB
         on the CF-3300 row were never compared before. ➡️ NEXT: gap 2 (disk errors through the BDOS); gap 4 is
         partly measured now.
       🟡 **GAP 2, 2026-12-02 -- two rows gated, one real difference filed.** In `bdos-acceptance`: **BDOSXE-R** --
         BDOSXE with the handler answering RETRY first: 0-byte-diff, and not vacuously (the handler entered 4 times on
-        both, FMAKE's protected write twice; [`AE_g2_xer_bytes.out`](../../evidence/AE_g2_xer_bytes.out)). **BDOSXW** (new: FOPEN / WRSEQ /
+        both, FMAKE's protected write twice; [`AE_g2_xer_bytes.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g2_xer_bytes.out)). **BDOSXW** (new: FOPEN / WRSEQ /
         WRBLK / FCLOSE on a protected disk): every BDOS return agrees, but the handler is entered twice on the
         CF-3300 and four times on ours -> **D-WPFILE** (tier 3), its 17 bytes pinned. 🔮 "BDOSXE-R converges": HIT;
         "BDOSXW diverges, in the handler's calls": HIT. Left of gap 2: Abort as a gated row (it ends in a warm boot --
@@ -179,23 +179,23 @@
         handler on "not ready" 6+ times in one SFIRST, ours twice and answers $FF -> **D-EMPTYDRV** (tier 3). Left of
         gap 2: the exact count and FOPEN / RDSEQ / WRSEQ there (D-EMPTYDRV), Abort as a gated row, CRC / seek / RNF.
       📏 **GAP 2, ABORT (2026-12-02):** BDOSXE `--answers 2` (the handler answers Abort to the first disk error):
-        the screens are IDENTICAL -- the program line, then the warm boot's `A>` twice ([`AE_g2_abort_scr.out`](../../evidence/AE_g2_abort_scr.out);
+        the screens are IDENTICAL -- the program line, then the warm boot's `A>` twice ([`AE_g2_abort_scr.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g2_abort_scr.out);
         predicted: hit). Not GATED: bdos-acceptance gates capture rows only (its screen rows are skipped unless
         --with-screen). Left of gap 2: a gated screen row for it, CRC / seek / RNF.
       📏 **GAP 3, 2026-12-02:** phydioerr-acceptance gained six rows -- write_nodisk, write_far, write_multi (3 sectors),
         read_multi, write_media (C $F8 on a $F9 disk), read_media: five SAME as the CF-3300 (incl. the multi-sector write
         landing byte-for-byte and the $F8 write NOT hitting logical sector 13 on either); write_far differs -> D-DSKIOCYLW
-        (tier 6, pinned). ([`AE_g3_phydio.out`](../../evidence/AE_g3_phydio.out), [`AE_g3_phydio_all.out`](../../evidence/AE_g3_phydio_all.out)) Left of gap 3: where a $F8 write DOES land (its
+        (tier 6, pinned). ([`AE_g3_phydio.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g3_phydio.out), [`AE_g3_phydio_all.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g3_phydio_all.out)) Left of gap 3: where a $F8 write DOES land (its
         physical side / track on both), multi-sector writes across a cylinder.
       📏 **GAP 3, the $F8 write's landing (2026-12-02):** disk_probe_phydioerr `--keep DIR` (new: each written image
         kept) with ZEROBAS_REFCACHE=0, then img_cmp over the whole 720 KB image: PHYDIO WRITE sector 13 with C $F8 on
         the $F9 disk lands at **file sector 22 on both** -- track 1, side 0, sector 5 by the one-sided geometry (9 per
-        track) -- and nothing else changes; the two images byte-identical ([`AE_g3_f8.out`](../../evidence/AE_g3_f8.out); predicted "sector 22 on
+        track) -- and nothing else changes; the two images byte-identical ([`AE_g3_f8.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g3_f8.out); predicted "sector 22 on
         both": hit). ✅ **GAP 3 CLOSED, the same day:** rows write_cyl / read_cyl (3 sectors from 16: cylinder 0 side 1,
-        then cylinder 1) -- SAME, the CF-3300 writes all three, the images byte-identical ([`AE_g3_cyl.out`](../../evidence/AE_g3_cyl.out); predicted:
+        then cylinder 1) -- SAME, the CF-3300 writes all three, the images byte-identical ([`AE_g3_cyl.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g3_cyl.out); predicted:
         hit); both rows are in phydioerr-acceptance now. Its one difference stays D-DSKIOCYLW.
       📏 **GAP 4, 2026-12-02: xdent1..7 (DSKCHG / GETDPB / MTOFF) on `biosl_run.py --row cf3300`** -- every probe
-        DIVERGES ours vs the CF-3300 (6..80 bytes; evidence/AE_g4_xdent1.out to evidence/AE_g4_xdent7.out). xdent7 decoded: the CF-3300 answers
+        DIVERGES ours vs the CF-3300 (6..80 bytes; evidence/AE_g4_xdent1.out@a5bdd1314 to evidence/AE_g4_xdent7.out@a5bdd1314). xdent7 decoded: the CF-3300 answers
         A $F9 (the disk's media byte), F $B8 (C above it), B $FF (changed), C as entered, HL $7429 -- EXACTLY docs/disk/
         DSKCHG.md's R-DC-READ / R-DC-F as stated for the NMS 1200 (HL $7429 the same working value). So the CF-3300 is a
         THIRD interface confirming those rules; ours' side is what the page's filed items say: D-DSKCHGFF (B 0 for a
@@ -205,10 +205,10 @@
       📏 **GAP 6, 2026-12-02: F under $0005 captured** -- bdosxw's new `op2_ret` anchor (right after record 2's
         `call BDOS`) and `--fcb2name`: SFIRST (FN $11) of `NOSUCH  COM` through $0005, `disk_probe_diff capture --at
         op2_ret`: the CF-3300 A $FF F **$45**, zerobas A $FF F **$44**; BC / DE / HL equal, IX a working value
-        ([`AE_g6_sfirst.out`](../../evidence/AE_g6_sfirst.out)). So $0005 hands the carry through unchanged and
+        ([`AE_g6_sfirst.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g6_sfirst.out)). So $0005 hands the carry through unchanged and
         **D-BDOSCARRY reaches a .COM program** (predicted: hit). Left of gap 6: nothing; the fix is D-BDOSCARRY's.
       📏 **GAP 7, 2026-12-02: BDOSXM is a gated row** (`disk_bdos_acceptance.py`, BDOSXM): re-run since D-CONCOL,
-        0 of 5151 bytes differ against the CF-3300 ([`AE_g7_xm.out`](../../evidence/AE_g7_xm.out), [`AE_g7_acc.out`](../../evidence/AE_g7_acc.out); predicted: the count
+        0 of 5151 bytes differ against the CF-3300 ([`AE_g7_xm.out`](../../evidence/AE_g7_xm.out), [`AE_g7_acc.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g7_acc.out); predicted: the count
         column agrees, a few TAB / DEL rows still differ -- MISS, every row agrees). Left of gap 7: the STOP key, STROUT
         per character.
       📏 **GAP 8, 2026-12-02: what a disk-full write leaves ON THE IMAGE** -- disk_probe_diff gained `--keep-disks DIR`
@@ -245,7 +245,7 @@
       ✅ **GAP 2 CLOSED (2026-12-10): Abort is a gated row.** bdos-acceptance's BDOSXE-A (the handler answers Abort):
         MSX-DOS warm-boots, so it is scored on the screen (SCREEN_ROWS, screen_gate: equal row text, the program's
         command line required on it). PASS on the zerobas machine and on the BASIC-less C-BIOS host
-        ([`AE_g2_abort_gate.out`](../../evidence/AE_g2_abort_gate.out)). The text is the same; the MODE is not: the CF-3300 runs MSX-DOS in
+        ([`AE_g2_abort_gate.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_g2_abort_gate.out)). The text is the same; the MODE is not: the CF-3300 runs MSX-DOS in
         SCREEN 1 width 29 (its Japanese BASIC's start-up mode), zerobas EU in SCREEN 0 width 37 as the VG-8020 --
         regional, so the gate compares text, not trailing blanks.
       📏 **GAP 5, DRIVE B, 2026-12-22: the direct calls measured** ([`AE_xdrvb.out`](../../evidence/AE_xdrvb.out)): GETDPB and SELDSK agree; DSKIO / DSKCHG

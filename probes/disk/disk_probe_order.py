@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """What a disk statement has done when it stops with an error (gate: diskorder-acceptance): `KILL "N"X` deletes nothing,
 `COPY "N" TO "M"X` copies nothing, `PUT #1X` writes nothing, a bad line in a loaded file is reported without a line number.
-The whole comparison is evidence/before_error_disk.rows; these are the rows that once differed.
+The whole comparison is evidence/before_error_disk.rows@a5bdd1314; these are the rows that once differed.
 
 Each row: SETUP, the statement, what to print afterwards. Prints `ROW <name> CF=[...] ZB=[...] <verdict>`.
 Exit 0 all agree; 1 a divergence; 2 the CF-3300 gave no reading.

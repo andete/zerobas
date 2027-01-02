@@ -4,7 +4,7 @@
       On our MSX2 and MSX2+ machines the disk ROM asks the date at start-up, and GDATE and GTIME do not follow the clock. The three
       MSX2 references never ask. They give the clock chip's date and time in GDATE and GTIME, and in the files they write
       (docs/bdos/SYSTEM.md, "With a clock chip"). The CF-3300, our MSX1 reference, has no clock chip and asks.
-      📏 SCOUTED 2026-12-22 ([`AE_xdiskclock.out`](../../evidence/AE_xdiskclock.out), the clock chip's port accesses during start-up):
+      📏 SCOUTED 2026-12-22 ([`AE_xdiskclock.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_xdiskclock.out), the clock chip's port accesses during start-up):
         - The five disk ROMs measured test for the chip, the MSX1 ones too. In block 2 they write a changed value to register 0 and read
           it back, and put the old value back each time. If the first try fails, they stop there and ask the date.
         - With a clock chip added, the CF-3300 and the VG-8020 with an HBD-F1 pass the test and read registers 0-12 of the time block. The

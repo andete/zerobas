@@ -69,7 +69,7 @@ ROWS = [
     ("syntax", ['FOO'], "Syntax error"),
     # MSX-DOS booted, then A>BASIC: the disk verbs must still be there (before 2026-12-08 the restart went
     # through the main ROM's $4002, which is no cartridge INIT on another BASIC, and every one was
-    # Illegal function call: evidence/AE_fbdosverbs.out).
+    # Illegal function call: evidence/AE_fbdosverbs.out@a5bdd1314).
     ("dosbasic", TO_BASIC + ['FILES "*.SYS"', 'PRINT "[";DSKF(0);"]"', 'KILL "COMMAND.COM"', 'FILES "*.COM"'],
      "MSXDOS"),
     # --- OPEN: D-FOREIGNBASIC's remaining work (Joost 2026-12-04: boot finish, DSKI$ / DSKO$, FORMAT with
@@ -138,7 +138,7 @@ ROWS = [
     ("openkill", ['OPEN "HI.TXT" FOR INPUT AS 1', 'KILL "HI.TXT"', 'NAME "HI.TXT" AS "HX.TXT"',
                   'COPY "HI.TXT" TO "H3.TXT"', 'CLOSE', 'OPEN "O.TXT" FOR OUTPUT AS 1', 'KILL "O.TXT"',
                   'CLOSE:FILES'], "File still open"),
-    # PRINT #'s comma zones and TAB on a disk file: BASIC reads the block's +8 (evidence/AE_printcol_ref.out).
+    # PRINT #'s comma zones and TAB on a disk file: BASIC reads the block's +8 (evidence/AE_printcol_ref.out@a5bdd1314).
     ("printcol", ['OPEN "P" FOR OUTPUT AS 1:PRINT #1,"AB",,"C";TAB(20);"D";SPC(3);"E":PRINT #1,"F",:PRINT #1,"G":CLOSE',
                   'OPEN "P" FOR INPUT AS 1:LINE INPUT #1,A$:LINE INPUT #1,B$:PRINT "[";A$;"]":PRINT "[";B$;"]":CLOSE'],
      "[F"),
@@ -146,10 +146,10 @@ ROWS = [
     ("names", ['OPEN "A B" FOR OUTPUT AS 1', 'OPEN "A.T T" FOR OUTPUT AS 1', 'OPEN "A..B" FOR OUTPUT AS 1:CLOSE',
                'OPEN "C .TXT" FOR OUTPUT AS 1:CLOSE', 'FILES "ABCDEFGH*.C"', 'FILES "A.*.C"', 'FILES "A *"',
                'OPEN "ABCDEFGH I" FOR OUTPUT AS 1', 'FILES "A*..B"', 'FILES "C.*"'], "Bad file name"),
-    # MERGE of an ASCII file: the same hooks and the same program on both (evidence/AE_printcol_ref.out).
+    # MERGE of an ASCII file: the same hooks and the same program on both (evidence/AE_printcol_ref.out@a5bdd1314).
     ("mergea", ['10 PRINT "ONE"', '20 PRINT "TWO"', 'SAVE "M.BAS",A', 'NEW', '5 PRINT "FIVE"', '10 PRINT "TEN"',
                 'MERGE "M.BAS"', 'LIST'], "FIVE"),
-    # INPUT # over a CR not followed by LF: BASIC gives the byte back through H.BAKU (evidence/AE_baku_ref.out).
+    # INPUT # over a CR not followed by LF: BASIC gives the byte back through H.BAKU (evidence/AE_baku_ref.out@a5bdd1314).
     ("bakucr", ['OPEN "D" FOR OUTPUT AS 1:PRINT #1,"12,34 ";CHR$(13);"AB";CHR$(13);CHR$(10);CHR$(34);"Q";CHR$(34);",X":CLOSE',
                 'OPEN "D" FOR INPUT AS 1:INPUT #1,A,B:INPUT #1,C$:INPUT #1,D$,E$:PRINT A;B;C$;D$;E$:CLOSE'], "ABQX"),
     # CALL SYSTEM is part of the ABI (Joost 2026-12-05). A data disk: no MSX-DOS booted, so error 5.
@@ -168,7 +168,7 @@ OPEN = set()          # rows not yet expected to agree
 # CF-3300's -- so that row's reference is the CF-3300 (MSX BASIC 1.0 too). D-FOREIGNBASIC slice C, 2026-12-04.
 REF_FOR = {"format": "National_CF-3300", "dosbasic": "National_CF-3300"}
 # Rows booted from the MSX-DOS 1 system disk instead of disk/test720.dsk. The VG-8020 + NMS 1200 shows a blank
-# screen at A> on it (evidence/AE_fbbasent.out), so these compare against the CF-3300 too.
+# screen at A> on it (evidence/AE_fbbasent.out@a5bdd1314), so these compare against the CF-3300 too.
 DOS_ROWS = {"dosbasic"}
 
 

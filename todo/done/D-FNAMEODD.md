@@ -12,7 +12,7 @@
 
   Rows: evidence/before_error_files.rows and .out (the disk row with DISK=1).
 
-  2026-12-26 ([`oldedges_probe.out`](../../evidence/oldedges_probe.out)): the first one agrees now, error 52 on both; the second is left.
+  2026-12-26 ([`oldedges_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/oldedges_probe.out)): the first one agrees now, error 52 on both; the second is left.
 
   2026-12-28: `"A B"` agrees too by now. A check of every character at four places in a name (1,024 names, three originals) found
   something real behind it: a `"` or a `CHR$(0)` in a name ended it here, so `KILL "A"+CHR$(34)+"B"` deleted the file `A`; the originals

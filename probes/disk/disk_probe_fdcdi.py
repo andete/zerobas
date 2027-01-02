@@ -22,7 +22,7 @@ is never held off a whole frame here any more: during this workload zerobas's
 longest wait is 16 ms, in the sector loops (fwd_wait / fdc_rd_wait: one 512-byte
 sector at 32 us a byte, which cannot be interrupted without losing data), with
 NO frame lost, where the CF-3300 waits up to 212 ms and loses 25 frames
-(evidence/irqlat_fdcdi.out). So a key event can still fall inside a sector
+(evidence/irqlat_fdcdi.out@a5bdd1314). So a key event can still fall inside a sector
 transfer on both machines, and WHOLE at every phase is not attainable. The
 bound is therefore the reference's own BEST: each row must keep at least
 REF_BEST of the 22 characters (the CF-3300 kept 15-18); before the windows

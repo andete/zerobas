@@ -169,7 +169,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # Disk BASIC statements, on the CF-3300: the first case per (form, code) in
     # evidence/t6enum_b8.out. RUN is left out (its line form's errors are untrappable
     # to the probe). Only the (form, code) pairs that agreed per case are rows: every
-    # case was re-run alone on both machines (evidence/t6enum_b8_zb.out), because a
+    # case was re-run alone on both machines (evidence/t6enum_b8_zb.out@a5bdd1314), because a
     # contiguous run is poisoned by the rows zerobas gets wrong (a KILL of an open
     # file, a NAME onto an existing one). The diverging pairs keep their T6- keywords
     # because the denominator (tools/kwerrset.py) still holds them.
@@ -193,7 +193,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NEEDS-DISK: PROVES-T6:53 SUBJECT:OPEN FORM:append"),
     ('t8openrandom5', 'open "r.dat" as #1 len=0', 'OPEN "R.DAT" AS #1 LEN=0', "stored",
      "NEEDS-DISK: PROVES-T6:5 SUBJECT:OPEN FORM:random"),
-    # These two agree (evidence/t6enum_b8_zb_1006.out).
+    # These two agree (evidence/t6enum_b8_zb_1006.out@a5bdd1314).
     ('t8openrandom13', 'open "r.dat" as #1 len="a"', 'OPEN "R.DAT" AS #1 LEN="A"', "stored",
      "NEEDS-DISK: PROVES-T6:13 SUBJECT:OPEN FORM:random"),
     ('t8openrandom2', 'open "r.dat" as #1 len', 'OPEN "R.DAT" AS #1 LEN', "stored",
@@ -402,7 +402,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # T6 batch 9: one agreeing row per (form, code), from evidence/t6enum_b9.out;
     # the divergent pairs are filed, never rows.
     # No `SCREEN 1:WIDTH` rows: a stored row that switches to SCREEN 1 leaves the batch
-    # there and the reader loses the following rows (evidence/b9_kwsweep.out). WIDTH
+    # there and the reader loses the following rows (evidence/b9_kwsweep.out@a5bdd1314). WIDTH
     # is not in the denominator yet (its same-width form was not asked).
     ('t9frefreeram2', 'a=fre()', 'A=FRE()', "stored",
      "PROVES-T6:2 SUBJECT:FRE FORM:free-ram"),
@@ -517,7 +517,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "PROVES-T6:2 SUBJECT:LIST FORM:single-line"),
     ('t10listrange2', 'list 65536-', 'LIST 65536-', "stored",
      "PROVES-T6:2 SUBJECT:LIST FORM:range"),
-    # `NEW 1` is a Syntax error and leaves the program intact (evidence/newarg_after.out).
+    # `NEW 1` is a Syntax error and leaves the program intact (evidence/newarg_after.out@a5bdd1314).
     ('t10newerasepgm2', 'new 1', 'NEW 1', "stored",
      "PROVES-T6:2 SUBJECT:NEW FORM:erase-program"),
     ('t10csavesavetotape13', 'csave 5', 'CSAVE 5', "stored",
@@ -544,7 +544,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ('t8openoutput62', 'open "q:x.txt" for output as #1', 'OPEN "Q:X.TXT" FOR OUTPUT AS #1', "stored",
      "NEEDS-DISK: PROVES-T6:62 SUBJECT:OPEN FORM:output"),
     # An OPEN onto a channel that is already open is 54 on the CF-3300
-    # (evidence/t6enum_b8_zb.out). The reuse row is the control: after CLOSE the same
+    # (evidence/t6enum_b8_zb.out@a5bdd1314). The reuse row is the control: after CLOSE the same
     # channel opens again.
     ('t8openoutput54', 'open "x2.txt" for output as #1:open "x3.txt" for output as #1', 'OPEN "X2.TXT" FOR OUTPUT AS #1:OPEN "X3.TXT" FOR OUTPUT AS #1', "stored",
      "NEEDS-DISK: PROVES-T6:54 SUBJECT:OPEN FORM:output"),

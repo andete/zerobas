@@ -89,8 +89,8 @@
       [`tapecorpus_loadbase.out`](../../evidence/tapecorpus_loadbase.out) -- SAME 9, NEAR 10, RUNS?
       22, RESET 1. Boulder Dash and Elite flipped NEAR -> RUNS? on the 128-byte line (129, 198:
       animated screens). 🔴 **Demonia RUNS? -> RESET, reproducible** -- 🔮 "nothing regresses"
-      MISSED. Bisected ([`demonia_reset.out`](../../evidence/demonia_reset.out),
-      [`demonia_timing.out`](../../evidence/demonia_timing.out)): hstke off -> RUNS?; only the RUN
+      MISSED. Bisected ([`demonia_reset.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_reset.out),
+      [`demonia_timing.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_timing.out)): hstke off -> RUNS?; only the RUN
       site off -> RUNS?; hstke's pushes WITHOUT the hook call -> RUNS?; and with NO hook at all,
       20 nops at that site -> RESET, 40 / 80 -> RUNS?. So D-HSTKE is not the cause: the
       attract demo crashes on some timings whatever the RUN site does -- at T281 the CPU
@@ -101,7 +101,7 @@
       addresses only) -- likely a BASIC / BIOS internal entry it calls (D-BASICINT /
       D-BIOSINT class) on a path the reference survives.
       📏 2026-10-23 (after D-STEP7DATE / D-KEYREP / D-TPAPTAIL (c) / D-F346): Demonia alone
-      reads **RUNS?**, both at line 50 ([`demonia_rerun.out`](../../evidence/demonia_rerun.out)) --
+      reads **RUNS?**, both at line 50 ([`demonia_rerun.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_rerun.out)) --
       🔮 "still RESET" MISSED: the timing moved again. The latent crash is unchanged in kind;
       today's layout no longer lands on it, and 2026-10-22's 20-nop reproduction was against
       another layout. Not chased further without a reproduction on the current build.
@@ -112,21 +112,21 @@
       regresses" HIT.
       📼 **Demonia RESET AGAIN (2026-11-13, after D-INITIO) -- AND NOW REPRODUCED ON THE CURRENT
       BUILD, SO CHASED** ([`tapecorpus_initio.out`](../../evidence/tapecorpus_initio.out): SAME 10, NEAR 11, RUNS? 20, RESET 1; 🔮 "no class
-      worse" MISSED; Elite RUNS? -> SAME). Deterministic ([`demonia_run1.out`](../../evidence/demonia_run1.out)); reverting
-      initio.patch -> RUNS? ([`demonia_run2.out`](../../evidence/demonia_run2.out)), but so does NOT the value: variant A (reg 15
+      worse" MISSED; Elite RUNS? -> SAME). Deterministic ([`demonia_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_run1.out)); reverting
+      initio.patch -> RUNS? ([`demonia_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_run2.out)), but so does NOT the value: variant A (reg 15
       only), B (reg 11 only) and **C (no PSG change at all -- 7 NOPs, the same layout)** all
-      RESET ([`demonia_A.out`](../../evidence/demonia_A.out), [`demonia_B.out`](../../evidence/demonia_B.out), [`demonia_C.out`](../../evidence/demonia_C.out)). And INITIO runs at boot, so every
+      RESET ([`demonia_A.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_A.out), [`demonia_B.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_B.out), [`demonia_C.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_C.out)). And INITIO runs at boot, so every
       timing after it moves: the game's own INITIO calls (it calls it, from $A747, during its
-      load) already arrive 0.09 s apart from the pre-patch run ([`demonia_trace3_head.out`](../../evidence/demonia_trace3_head.out) /
-      [`demonia_trace3_pre.out`](../../evidence/demonia_trace3_pre.out)). 📏 **The crash, traced (evidence/demonia_probe.py@75c35e018, registers / RAM
+      load) already arrive 0.09 s apart from the pre-patch run ([`demonia_trace3_head.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_trace3_head.out) /
+      [`demonia_trace3_pre.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_trace3_pre.out)). 📏 **The crash, traced (evidence/demonia_probe.py@75c35e018, registers / RAM
       only):** at 279.0973 s the game's OWN RAM code moves SP to $E1AC -- RAM it never wrote,
-      $FF -- and returns to $FFFF; executing there pushes $0000 and the machine resets ([`demonia_trace5.out`](../../evidence/demonia_trace5.out),
-      [`demonia_trace6.out`](../../evidence/demonia_trace6.out): the only writes to $E1A8.. are that push). The SP value is in no work-area
-      cell ([`demonia_trace7.out`](../../evidence/demonia_trace7.out)); no data read of the moved ROM bytes ([`demonia_trace2.out`](../../evidence/demonia_trace2.out)). 🔴 A
+      $FF -- and returns to $FFFF; executing there pushes $0000 and the machine resets ([`demonia_trace5.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_trace5.out),
+      [`demonia_trace6.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_trace6.out): the only writes to $E1A8.. are that push). The SP value is in no work-area
+      cell ([`demonia_trace7.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_trace7.out)); no data read of the moved ROM bytes ([`demonia_trace2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/demonia_trace2.out)). 🔴 A
       hypothesis RULED OUT: a BIOS call returning with interrupts enabled where the reference
       leaves them off (a game borrowing SP under DI) -- 14 entries the game calls in its last
       60 ms, called under DI, return with the SAME IFF on the VG-8020 and here ([`bioseif_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bioseif_probe.py)
-      -> [`bioseif_run1.out`](../../evidence/bioseif_run1.out)). Standing: a timing-selected path in the game's own code; the input that
+      -> [`bioseif_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bioseif_run1.out)). Standing: a timing-selected path in the game's own code; the input that
       selects it is not found. D-INITIO stays (two references agree on it). ➡️ Which value the
       game's code turns into SP $E1AC -- a PC ring over its RAM code in the last 0.1 ms before
       279.0973 (the transitions log shows only BIOS crossings), then where that value came from.
@@ -331,9 +331,9 @@
       the first (direct) BLOAD, the control. So the program BUILDS a different
       name here; the search is not at fault: OUR tapes
       ([`casname_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/casname_probe.py) ->
-      [`casname_run.out`](../../evidence/casname_run.out),
-      [`casname_run2.out`](../../evidence/casname_run2.out),
-      [`casname_run3.out`](../../evidence/casname_run3.out)) match alike on BOTH
+      [`casname_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/casname_run.out),
+      [`casname_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/casname_run2.out),
+      [`casname_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/casname_run3.out)) match alike on BOTH
       machines for `CAS:` / `cas:` / `Cas:`, trailing spaces, a kana name, a
       name built by an expression, a name longer than six, and skip alike for a
       space after the colon, a lowercase name, $00 padding and a short prefix.
@@ -375,11 +375,11 @@
       unless the code moved VARTAB, so a VARTAB stale from another path cannot
       leak in. Page 1 46 -> 20 B (2026-10-15). Gate row rvt64 in
       basicint-acceptance (-64 on both); knife K-VA1 (the adoption store cut)
-      -> ZB 0, DIVERGES: HIT ([`vartab_knife.out`](../../evidence/vartab_knife.out)).
+      -> ZB 0, DIVERGES: HIT ([`vartab_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/vartab_knife.out)).
       With it, Harry Fox's program text stays intact ($088F / 1302 B on both)
       -- 🔮 "and line 50 then matches file 2": MISS, the name still differs
       ($36B2); bare `BLOAD"AB"` / `BLOAD"AB",R` match alike too
-      ([`casname_run4.out`](../../evidence/casname_run4.out)). Parked: the input of
+      ([`casname_run4.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/casname_run4.out)). Parked: the input of
       that name is still unlocated.
       ✅ **LOCATED AND FIXED 2026-10-17 (D-CASDOT): THE NAME HAS A DOT.** The
       published pointer cells at lines 40-50 (a CURLIN write-watch, addresses
@@ -494,7 +494,7 @@
       TAPION, A's header, TAPION, K bytes of A's 206-byte data, TAPION AGAIN,
       one TAPIN = B's header byte $D0): k190 / k200 / k204 / end SAME. 🔪
       [`taplead_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/taplead_knife.py) ->
-      [`taplead_knife.out`](../../evidence/taplead_knife.out): K-TL1 (the loop cut,
+      [`taplead_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/taplead_knife.out): K-TL1 (the loop cut,
       byte-neutral -- the first cut added 2 B and overflowed the tape block's
       1-byte margin, NOT SCORED) -> k190 diverges, HIT.
       ⚠️ **RESIDUAL, PINNED:** 🎚️ TIER 1 since 2026-10-15 -- Punch & Judy stops on
@@ -502,7 +502,7 @@
       (K = 8, a TAPION deep inside the data) still
       diverges: it measured a run of LONG halves (zero bits) as its short --
       LOWLIM 41 against a leader's 21
-      ([`taplead_lowlim.out`](../../evidence/taplead_lowlim.out)) -- so every half
+      ([`taplead_lowlim.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/taplead_lowlim.out)) -- so every half
       classifies short and the verify passes on data. A lower bound would catch
       it, but at these counts (~3 per half at 1200 baud, ~1.5 at 2400) one would
       also reject real 2400-baud leaders: a redesign of the measurement, not a
@@ -519,10 +519,10 @@
       (1) a per-HALF lower bound (B > LOWLIM >> 4, taken free from 7*sum's high
       byte) passed the simulator and refused EVERY real leader -- the first
       verify half read B = 1 on 290 of 347 locks
-      ([`taplead_bvals.out`](../../evidence/taplead_bvals.out)): the LOWLIM
+      ([`taplead_bvals.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/taplead_bvals.out)): the LOWLIM
       arithmetic eats most of the half in progress. (2) Full cycles with ONE
       settle half: the first verified cycle still read 4-5 against the leader's
-      steady 6 ([`taplead_cycles.out`](../../evidence/taplead_cycles.out), the lower
+      steady 6 ([`taplead_cycles.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/taplead_cycles.out), the lower
       bound disabled for the measurement). (3) A settle CYCLE: 5/5.
       🐛 Found on the way: tapion_haveavg copied the sum through DE and CLOBBERED
       D -- cas_half's current level -- so the first verify half was measured
@@ -542,7 +542,7 @@
       🔮 Scored: per-half bound "mid SAME, the rest stay": MISS (all five
       diverged); one-settle-half cycles: MISS (all five); settle cycle: HIT.
       🔪 Knives ([`taplead_knife.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/taplead_knife.py) ->
-      [`taplead_knife2.out`](../../evidence/taplead_knife2.out)): K-TL1 (the whole
+      [`taplead_knife2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/taplead_knife2.out)): K-TL1 (the whole
       verify cut) -> mid + k190 diverge, end SAME: HIT; K-TL2 (ONLY the lower
       bound cut, byte-neutral) -> ONLY `mid` diverges: HIT -- the gate sees the
       new bound and nothing else depends on it.
@@ -593,13 +593,13 @@
       run by USR, calls $73E5 with HL at a tokenised text it POKEd; outputs on the
       screen, under ON ERROR). With a garbage buffer at HL: ERR 13 and our code
       after the `call` never runs ([`basicint_73e5.out`](../../evidence/basicint_73e5.out)).
-      With TEXT at HL ([`basicint_73e5_t.out`](../../evidence/basicint_73e5_t.out),
-      [`basicint_73e5_s.out`](../../evidence/basicint_73e5_s.out),
-      [`basicint_73e5_len.out`](../../evidence/basicint_73e5_len.out)): `""`, `"A"`,
+      With TEXT at HL ([`basicint_73e5_t.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/basicint_73e5_t.out),
+      [`basicint_73e5_s.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/basicint_73e5_s.out),
+      [`basicint_73e5_len.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/basicint_73e5_len.out)): `""`, `"A"`,
       `"AB"`, `"ABC"` RETURN (HL past the argument, at the line's end); `7` and `A`
       -> 13; `"HELLO"` and A$ = "XYZ" -> 5 -- the rule is the CHARACTERS (H, X, Y
       are not music-macro commands), not the length. And right after, PLAY(1)
-      reads -1 ([`basicint_73e5_play.out`](../../evidence/basicint_73e5_play.out)):
+      reads -1 ([`basicint_73e5_play.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/basicint_73e5_play.out)):
       the string was QUEUED as music. So the game plays its tunes by CALLING
       BASIC's PLAY handler, HL at its own `"..."` arguments, and it RETURNS.
       🔮 Scored: "it returns": HIT (for valid MML); "it moves or compares memory
@@ -624,8 +624,8 @@
       📏 Gate rows play_ok ("ABC": [OK + PLAY(0..3)] and the HL returned),
       play_e5 ("HELLO"), play_e13 (7): 3/3 SAME, `make basicint-acceptance` 10/10.
       🔪 K-AV1 (basicint_play's call cut, byte-neutral) -> play_ok DIVERGES: HIT
-      ([`avtak_knife.out`](../../evidence/avtak_knife.out)). The probe on the pinned
-      ROM ([`basicint_73e5_pinned.out`](../../evidence/basicint_73e5_pinned.out)):
+      ([`avtak_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/avtak_knife.out)). The probe on the pinned
+      ROM ([`basicint_73e5_pinned.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/basicint_73e5_pinned.out)):
       HL and the error codes match on every row; two leftovers, both NOT the
       entry's: (a) "AB" leaves the reference reporting voice 2 busy after a
       DIRECT call, which a plain `PLAY "AB"` does not (same PLAY(0..3) on both

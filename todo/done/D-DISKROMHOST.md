@@ -16,7 +16,7 @@
       TXTMAX_NODISK -- fixed addresses from zerobas's RAM map, not RAM the disk ROM claims.
       STEP 2 (⛔ Joost): the disk ROM claims its RAM by lowering HIMEM in INIT and keeps ALL its state inside the claim
       (the sector buffers, the DOS-path bridge block -- today $DDAE..$DF92, straddling DISK_HIMEM $DE77 --, the disk-only
-      cells of evidence/ram_inventory_f380.md class C); patches H.RUNC and does its phase-2 set-up and the DOS boot
+      cells of evidence/ram_inventory_f380.md@a5bdd1314 class C); patches H.RUNC and does its phase-2 set-up and the DOS boot
       from there, as a stock disk ROM does. ACCEPTANCE: zerobas's disk ROM, inserted as a cartridge into a VG-8020
       (real MS-BASIC host) in openMSX, boots MSX-DOS -- host-independent, so a C-BIOS host can take it.
       STEP 3: memory parity on the DISK build vs the CF-3300 (plain boot: FRE, the layout cells), after D-BOOTCELLS.
@@ -26,7 +26,7 @@
       and H.RUNC are rows of install_basic_hooks' table now); the first H.RUNC call runs `init_p2` (the rest of the
       set-up) and the DOS boot, and the handler leaves the hook five RETs, as the CF-3300 and the VG-8020 + HBD-F1 do.
       ACCEPTANCE MET: zerobas's disk ROM as a cartridge in the VG-8020 boots MSX-DOS 1.03 from inside the cold start's
-      H.RUNC (before: from INIT) -- evidence/AE_diskhost_vg8020.out; the DISK machine's HIMEM / FRE(0) / FRE("") /
+      H.RUNC (before: from INIT) -- evidence/AE_diskhost_vg8020.out@a5bdd1314; the DISK machine's HIMEM / FRE(0) / FRE("") /
       MEMSIZ / STKTOP / FILTAB still equal the CF-3300's (evidence/AE_diskhost_fre.out). Bytes: hrunc_h took
       fat_bufinit's (inline in init_p2 now) and rh_init's (moved to the $4EDE pad).
       STEP 2b ⛔ (a ruling): the RAM. Every BASIC-phase cell the disk ROM keeps is already inside [$DE77, $F380); what
@@ -78,10 +78,10 @@
       disk ROM calls $7D2F -- a presentational JP / EU split, which the standing rule gives to the VG-8020 (Joost
       2026-09-04). (a) dosmode-acceptance: the boot / date rows are now compared against a MEASURED VG-8020 + Sony
       HBD-F1 booting the same disk -- every cell and line equal, the date compared as a date (the locale's order is
-      kept, D-NMSHOST step 9); the old LINL40 39->37 excusal is gone (evidence/AE_dh2_dosmode3.out). (b)
+      kept, D-NMSHOST step 9); the old LINL40 39->37 excusal is gone (evidence/AE_dh2_dosmode3.out@a5bdd1314). (b)
       bdos-acceptance BDOSXC / BDOSXK / BDOSXB: their subject is the BDOS console, so each AUTOEXEC.BAT now runs MODE
       32 first and the exerciser no longer inherits the start-up screen; all three 0-byte-diff against the CF-3300
-      again (evidence/AE_dh2_BDOSXC.out, AE_dh2_BDOSXK.out, AE_dh2_BDOSXB.out).
+      again (evidence/AE_dh2_BDOSXC.out@a5bdd1314, AE_dh2_BDOSXK.out, AE_dh2_BDOSXB.out).
 
       🏗️ STEP 4 RULED (Joost 2026-11-25, after a zoom-in on the four moments -- INIT, H.RUNC, MSX-DOS start, Disk BASIC
       start -- measured in evidence/AE_diskhost2_ref.out): MATCH THE REFERENCES EXACTLY ON THE OUTSIDE, DO BETTER
@@ -152,16 +152,16 @@
       ✅ STEP 4 (d), THE GUARD (2026-11-25). disk/kernel-basent.asm init_gate: after the SHIFT test, HIMEM is compared with
       $F380; any other value means a cartridge scanned before us claimed RAM, and INIT declines exactly as SHIFT held
       does (no hooks, no claim, DISKSLOT_OK 0). Room: carved the same day (D-DISKROOM, below). 🔴 THE FIRST FULL GATE
-      WAS RED in 4 disk units (evidence/AE_room_full.out): A>BASIC reruns the ROM INITs with MSX-DOS's HIMEM $DF93
-      still in the cell, the guard declined, and BASIC came up with no disk (evidence/AE_room_dosbasic.out). Fixed:
+      WAS RED in 4 disk units (evidence/AE_room_full.out@a5bdd1314): A>BASIC reruns the ROM INITs with MSX-DOS's HIMEM $DF93
+      still in the cell, the guard declined, and BASIC came up with no disk (evidence/AE_room_dosbasic.out@a5bdd1314). Fixed:
       basent_tramp's bt_keep (both restart paths) puts HIMEM back to $F380 before re-entering the main INIT, as at
       power-on -- the hooks were already reset there. MEASURED (probes/disk/disk_probe_guard.py + the test cartridge
-      probes/disk/claimer.asm, which lowers HIMEM by 16; evidence/AE_room_guard.out): zerobas with no cartridge 2
+      probes/disk/claimer.asm, which lowers HIMEM by 16; evidence/AE_room_guard.out@a5bdd1314): zerobas with no cartridge 2
       drives / $DE77 / DSKF 706 as the CF-3300; with the claimer, 0 drives and DSKF "Illegal function call" -- declined.
       The CF-3300 installs either way ($DE57 with the claimer: its work area follows its claim) -- that is what (d)'s
       base-addressed rewrite would give zerobas. 🔮 scored: "zerobas + claimer reads HIMEM $F370" MISSED -- it reads
       $F380: zerobas BASIC's boot drops a small claim ([D-CARTCLAIM](D-CARTCLAIM.md), filed). Disk collection on the
-      new ROM (evidence/AE_room_diskcorpus.out): every class the same as AE_s4_diskcorpus.out but f1sp3d-2.dsk
+      new ROM (evidence/AE_room_diskcorpus.out@a5bdd1314): every class the same as AE_s4_diskcorpus.out but f1sp3d-2.dsk
       BOTH-RUN -> UNSETTLED; sampled again at 10..90 s it is BOTH-RUN (at 45 s the PC sat in a BIOS RAM routine, $F38C,
       which the classifier rightly refuses as a reading) -- not worse (🔮 "none worse": HIT on re-reading).
       D-DISKROOM, the carve that paid for it: five tails shared (hkg_st, hk_claim_status -> hka_st; frp_full ->
@@ -177,7 +177,7 @@
       0f5e72f1f against the last recorded run (evidence/diskcorpus_iffread.out): NO image worse (🔮 "none worse":
       HIT); BOTH-RUN 98 -> 99, UNSETTLED 19 -> 17; YOUMAKOR, xak2eng3 / 4 / 5 UNSETTLED -> BOTH-RUN, and TestameB
       UNSETTLED -> ZB-ONLY -- the CF-3300 crashes on it (D-DISKRUN, 2026-10-23), so zerobas alone running it is the
-      expected reading (evidence/AE_s4_diskcorpus.out).
+      expected reading (evidence/AE_s4_diskcorpus.out@a5bdd1314).
       📏 STEP 4 (d) SIZED (2026-11-26, [AE_wasize.md](../../evidence/AE_wasize.md)): the full base-addressed rewrite is 789 code sites
       naming zerobas's own cells below $F1C9 -- +2.3 to +3.6 KB by scheme (a base in SLTWRK through a helper: ~90 cycles
       a reach instead of 14-17), 4-6x the room; the ~2.5 KB estimate was right for THAT. But the references do not do
@@ -185,8 +185,8 @@
       sector buffers, the $4030 pointer, HIMEM at every moment, FRE) moves down by exactly N (MSX-DOS's $0006 follows
       in whole pages, not by N: evidence/AE_schemeD.md's surprises), and
       $F1C9-$F37F stays at its addresses -- written over the foreign claim, 439 of 439 bytes
-      ([AE_wasize_claimN.out](../../evidence/AE_wasize_claimN.out), [AE_wasize_threshold.out](../../evidence/AE_wasize_threshold.out)). Both references fail to reach Disk BASIC at N = 474
-      ([AE_wasize_threshold2.out](../../evidence/AE_wasize_threshold2.out), [AE_wasize_threshold_hbd.out](../../evidence/AE_wasize_threshold_hbd.out)). So the outside can be matched with every
+      ([AE_wasize_claimN.out](../../evidence/AE_wasize_claimN.out), [AE_wasize_threshold.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_wasize_threshold.out)). Both references fail to reach Disk BASIC at N = 474
+      ([AE_wasize_threshold2.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_wasize_threshold2.out), [AE_wasize_threshold_hbd.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_wasize_threshold_hbd.out)). So the outside can be matched with every
       cell left where it is and only the NUMBERS shifted: scheme D, ~41 B (CLAIM_D = -N in INIT; init_gate declines
       only N > 439, or 472 with HOOK_SLOT moved into a free fixed-area byte; layout_rebuild, the $4030 entry and
       DRVTBL +1 / +3 add it), +~25 B to publish SLTWRK as the references do. NEXT: build D.
@@ -202,7 +202,7 @@
       (numbers fixed, no SLTWRK) turned 8 of 8 rows RED. OPEN: is 439 B enough (no real cartridge's claim measured;
       the owner: "dunno"); 440..473 would need HOOK_SLOT and CLAIM_D out of $F195-$F1C8.
       📏 SCHEME D's PREMISE CHECKED ON THE CF-3300 (Joost 2026-11-26: "the CF-3300 is the more interesting one";
-      [AE_claimconv.out](../../evidence/AE_claimconv.out), evidence/claimconv_probe.py@75c35e018): (1) a cartridge in external slot 1 AND in slot 2 is
+      [AE_claimconv.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_claimconv.out), evidence/claimconv_probe.py@75c35e018): (1) a cartridge in external slot 1 AND in slot 2 is
       initialised BEFORE the internal disk ROM (3-1) -- its top claim lands (HIMEM $DF83 = $DF93 - 16, SLTWRK 3-1 $F1AF);
       (2) RECORDING that claim in the cartridge's own SLTWRK entry changes nothing: the CF-3300 still writes its fixed area
       over the claimed bytes (zerobas, scheme D, leaves all but the last 3 of them alone -- inside; the numbers match);

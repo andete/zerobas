@@ -665,7 +665,7 @@ left, so the feature is roughly **30 B short of shipping**.
   fits beside the rest of its own half.
 
 💰 **SO IT NEEDS A CARVE OF ~30 B IN MAIN PAGE 1** (or ~85 B in sub page 1, which
-is worse). `evidence/jr_mapper.py` offers 3 B today. That is a slice of its own.
+is worse). `evidence/jr_mapper.py@a5bdd1314` offers 3 B today. That is a slice of its own.
 ⚠️ **AND `X` MUST NOT SHIP HALF-BUILT**: with the tenant parking and main not yet
 scanning, `pl_xvar` resolves an uninitialised key and the parser then reads a
 body chosen at random — strictly worse than today's honest ERR 5.

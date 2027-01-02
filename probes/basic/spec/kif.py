@@ -65,7 +65,7 @@ FX = [
     ("IF", "WP%=1:IF 1 THEN:" + O + "2", {}, "THEN followed by a colon"),
 ]
 
-# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwif.md): the cases that separate the rules' rivals. A subs key
+# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwif.md@a5bdd1314): the cases that separate the rules' rivals. A subs key
 # "noend" leaves line n WITHOUT the appended `:GOTO n+25` (it falls through to n+1, which records): the only way a
 # line can END at THEN or ELSE.
 FY = [

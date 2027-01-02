@@ -75,7 +75,7 @@
         11.7 seconds, 15.3 there, 0.65 with the sort that is gone. `FRE("")` and `MID$(...)=` no longer go to the overflow ROM; its page 0 is empty but for its own tests. About 600 bytes less. Total
         28,961 bytes.
       ✅ **STEP 3, `SQR`, `ATN`, `EXP`, `LOG`, `^`, `SIN`, `COS`, `TAN` 2026-12-25**: each is a row of one-byte steps over one polynomial routine, the build the references' calls show
-        (evidence/mathcalls_probe.py and .out). On average closer to the true value than the VG-8020 (evidence/mathulp_probe.py and .out) and faster (evidence/floatspeed_run.out). About
+        (evidence/mathcalls_probe.py and .out). On average closer to the true value than the VG-8020 (evidence/mathulp_probe.py and .out) and faster (evidence/floatspeed_run.out@a5bdd1314). About
         1,000 bytes less. Total 27,955 bytes.
       ✅ **STEP 3, THE ENTRY AND THE END OF A STATEMENT 2026-12-25**: a statement is entered behind its word with CHRGTR's registers and the token in C, reads its text with SYNCHR
         and CHRGTR, and the run loop alone looks at whether it ended (evidence/stmtend_probe.py and .out, `stmtend-acceptance`). Fixed on the way: `A=1 B=2` carried out both. `DEFINT` and its
@@ -87,11 +87,11 @@
         are the references' now; `SAVENT`, `SAVEND` and `RUNBNF` hold what they hold there. About 1,040 bytes less. Total 26,077 bytes.
       ✅ **STEP 3, `DEF FN`, ARRAYS, `LINE` AND THE PROMPT 2026-12-25**: a call of a function keeps its formals in `PARM1` and the caller's block on the stack, as on the
         references (evidence/fncall_probe.py and .out), so `VARPTR` of a formal and `FRE(0)` in an argument read what they read there; an array reference, `LINE`, `PSET` and
-        the prompt have no RAM cells of their own any more (evidence/arrcells_probe.py and .out). About 180 bytes less. Total 25,893 bytes.
+        the prompt have no RAM cells of their own any more (evidence/arrcells_probe.py@a5bdd1314 and .out). About 180 bytes less. Total 25,893 bytes.
       ✅ **STEP 3, NUMBERS AND ARITHMETIC 2026-12-25**: a division works in `DAC` and `ARG`, as the other three do, one loop reads the digits of an integer, and the
         choices `^` makes are in the overflow ROM with its power series. No private cell for a conversion's kind, for the divisor's shifts or for the sign of `\` and
         `MOD`. Division, roots and small conversions gave up part of their lead in speed; every expression measured is still
-        faster than on the VG-8020 (evidence/mathspeed_probe.py and .out) but one: `I^3`, 36,600 clocks a pass to its 31,500, and 38,100 before. About 440 bytes less. Total 25,453 bytes.
+        faster than on the VG-8020 (evidence/mathspeed_probe.py@a5bdd1314 and .out) but one: `I^3`, 36,600 clocks a pass to its 31,500, and 38,100 before. About 440 bytes less. Total 25,453 bytes.
       ✅ **STEP 3, EXPRESSIONS 2026-12-25**: the text pointer stays in `HL` through a whole expression and waits in `TEMP2` while an operator is looked at, as on the
         references (evidence/evalcell_probe.py and .out). The nine maths functions have one entry, the disk ROM's six functions one call, and nothing saves `IX` and `IY`
         for its caller any more. About 660 bytes less.
@@ -122,7 +122,7 @@
         186 lines. Its BIOS is about 500 bytes longer than the MSX2's, so the work of `PCMPLY` and `PCMREC` is in the sub-ROM now (cbios/src/pcm.asm), reached
         from their published entries; `msxtr-acceptance` holds. `DRAW` and `PLAY`'s parts have one layout that fits MSX2, MSX2+ and turbo R.
       ✅ **STEP 3, `^`, SMALLER FUNCTIONS, BLOCKS BESIDE THEIR JUMPS 2026-12-26**: `^` begins with the first power it needs instead of with 1, so no expression
-        measured is slower than on the VG-8020 any more (`I^3`: 29,100 clocks a pass to its 31,600; evidence/mathspeed_probe.out). `SGN`, `INT` and `FIX` are shorter,
+        measured is slower than on the VG-8020 any more (`I^3`: 29,100 clocks a pass to its 31,600; evidence/mathspeed_probe.out@a5bdd1314). `SGN`, `INT` and `FIX` are shorter,
         and a block that is only jumped to stands behind one of its jumps where that fits. 95 bytes less. Total 22,847 bytes.
         The assembler now needs two passes, so its listing has one; `pin-check` takes that (it had stopped measuring, and one expectation was out of date).
         Not done: storing the error texts' repeated words once (about 70 bytes); a program's own H.ERRF handler finds plain text at HL, as on the references.

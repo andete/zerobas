@@ -192,7 +192,7 @@ CASES = [
     # Until 2026-09-27 a FOR loop was int16 arithmetic: these read 0 0 0 ...
     # forever, wrapped at 32767, or dropped the fraction a body wrote. Every row
     # is BOUNDED (W>12 -> END), so a regression reads as no output, not a hang;
-    # evidence/forfloat_probe.py is the 15-row characterization.
+    # evidence/forfloat_probe.py@a5bdd1314 is the 15-row characterization.
     ("x.step25", ['FOR A=0 TO 1 STEP .25:S=S+A:W=W+1:IF W>12 THEN END', 'NEXT',
                   'PRINT"[";A;S;W;"]"']),
     ("x.half",   ['FOR A=.5 TO 3:S=S+A:W=W+1:IF W>12 THEN END', 'NEXT',

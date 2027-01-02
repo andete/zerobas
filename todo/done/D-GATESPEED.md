@@ -6,7 +6,7 @@
       ✅ W1: the printed wall is measured from the battery's start (t_start); the mutator phase and the refresh time
       themselves with _t0. Every earlier wall figure was ~105 s low.
       ✅ B1: spec-live's own-live screen probes join its pool, longest first. Measured alone, REFS mode, 83 zerobas
-      readings both ways, ALL PAGES AGREE both ways: 280 s -> 161 s (evidence/AE_speed_spec_live_before.out,
+      readings both ways, ALL PAGES AGREE both ways: 280 s -> 161 s (evidence/AE_speed_spec_live_before.out@a5bdd1314,
       AE_speed_spec_live.out).
       ✅ W7: zerobas's reading of one .asm on one machine is measured once and shared by the disk / cf3300 / nms8250
       rows. SPEC_LIVE_DEDUPE_CHECK=1 proved it: 38 of 38 shared readings byte-equal (AE_speed_dedupecheck.out);
@@ -54,7 +54,7 @@
       ❌ B4, MEASURED AND REJECTED (2026-11-26): a host-wide emulator budget (probes/lib/emu_slot.py: flock + exec
       under ZEROBAS_EMU_SLOTS, from omsx_preflight.guarded()), A/B after a warm-up battery, 3 pairs: OFF (J 8, no
       slots) 847 / 855 / 837 s, ON (10 slots, J 12) 904 / 914 / 903 s -- ON is ~60 s SLOWER every time, and uses
-      more CPU (evidence/AE_speed_b4_ab.out). The wrapper stays, opt-in and off; nothing runs it by default.
+      more CPU (evidence/AE_speed_b4_ab.out@a5bdd1314). The wrapper stays, opt-in and off; nothing runs it by default.
       ✅ A6, NO CHANGE, by the rule: intarg is no longer >= 60 s (46 s wall, 16 s CPU since its references
       replay), and programs is no longer never-red (4 reds in 187 gate runs in the 2026-11-26 census). Neither
       qualifies, so both stay in the battery -- no catch traded.

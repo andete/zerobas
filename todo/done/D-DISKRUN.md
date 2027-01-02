@@ -58,7 +58,7 @@
       loader, ROBOCOP, SirDan, xak2eng2, senigma), the FILES-DIFF candidates (facdemo3
       DONE: D-MEDIAID; facdemo1 DONE: D-COLOREQ; kq.dsk is the APPARATUS -- the CF-3300's
       FILES is slower and the T+6 capture caught it half done; given time it lists the same
-      ([`kq_files_slow.out`](../../evidence/kq_files_slow.out))), and the six ZB-ONLY.
+      ([`kq_files_slow.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/kq_files_slow.out))), and the six ZB-ONLY.
       📏 **RE-RUN 2026-10-21 after D-BOOTDATE / D-MEDIAID / D-COLOREQ / D-RAMAD / D-SIDES** (zerobas
       only, against the first run's reference rows: `diskcorpus_run.py --reuse-ref`;
       [`diskcorpus_rerun.out`](../../evidence/diskcorpus_rerun.out), the 43 non-BOTH-RUN rows): BOTH-RUN
@@ -75,7 +75,7 @@
       📏 **THE MEMMAN CLASS (no-waste, megadoom, modedit; 2026-10-21):** the references stop
       in MemMan's installer (`No free segment for MemMan`; megadoom `Illegal function call
       in 8`). D-RAMAD fixed two documented cells it found unset, and the three STILL part
-      ways ([`ramad_zb_after.out`](../../evidence/ramad_zb_after.out)). ➡️ NEXT for this class:
+      ways ([`ramad_zb_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ramad_zb_after.out)). ➡️ NEXT for this class:
       what memman.bin's BLOAD ,R reaches -- a breakpoint on the published BIOS / disk-ROM
       entries it calls (CALSLT, RDSLT, WRSLT, ENASLT, EXTBIO) on both machines, registers
       in and out; the software is never decoded.
@@ -89,21 +89,21 @@
       reached zerobas's BASENT, which re-ran disk INIT and AUTOEXEC.BAS: the same loop. Own
       disk ([`basent_autoexec.out`](../../evidence/basent_autoexec.out), an AUTOEXEC.BAS that
       counts its runs in RAM and calls $4022): CF-3300 1, zerobas 4. Planted hooks
-      ([`basent_hooks.out`](../../evidence/basent_hooks.out)): the CF-3300 keeps all four across
-      $4022, zerobas wiped them. Text at HL ([`basent_ref1.out`](../../evidence/basent_ref1.out),
-      [`basent_ref2.out`](../../evidence/basent_ref2.out), four forms): never run -- 🔮 MISSED
+      ([`basent_hooks.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/basent_hooks.out)): the CF-3300 keeps all four across
+      $4022, zerobas wiped them. Text at HL ([`basent_ref1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/basent_ref1.out),
+      [`basent_ref2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/basent_ref2.out), four forms): never run -- 🔮 MISSED
       twice. 🔧 basent_body: a third mark, 'B','B' (neither DOS_SIG nor DOS_TRY = a running
       program): no date question, hooks kept (the trampoline's second entry), and hk_auto
       skips AUTOEXEC.BAS once and clears it. Hosts: tests/test_bootdate.py (5 rows; knives
       K1-K3 cut 2 / 2 / 3), tests/test_ramad.py ($F348 row; knife cuts 4 of 5 -- the $FF host
       builds the table anyway). no-waste on zerobas now lands at a prompt once
-      ([`basentrun_nowaste.out`](../../evidence/basentrun_nowaste.out)); the CF-3300 also prints
+      ([`basentrun_nowaste.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/basentrun_nowaste.out)); the CF-3300 also prints
       `No free segment for MemMan` -- through H.STKE ([`stke_memman.out`](../../evidence/stke_memman.out):
       memman points $FEDA at its own code just before the call), a hook zerobas never calls
       -> D-HSTKE.
       📏 **AFTER D-HSTKE (2026-10-22)**, the three disks
-      ([`memman_class_after.out`](../../evidence/memman_class_after.out),
-      [`stke_when_zb.out`](../../evidence/stke_when_zb.out)): no-waste and modedit print `No free
+      ([`memman_class_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/memman_class_after.out),
+      [`stke_when_zb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/stke_when_zb.out)): no-waste and modedit print `No free
       segment for MemMan` and stop at the prompt, as on the CF-3300. megadoom still parts:
       the CF-3300 `Illegal function call in 8`, zerobas still RUNNING in line 7 at T45.
       ➡️ NEXT for megadoom: what its line 7 waits on (CURLIN stays 7) -- list lines 1-10 on
@@ -131,7 +131,7 @@
       program and asked no date. Fixed: boot_call0 (disk/driver.asm) runs that call under DOS_TRY
       too; the date question is back. **f1sp3d-1** -> D-BDOSABS: its loader SETDTAs, then BDOS
       $2F RDABS 8 sectors; the CF-3300 reads them, the BASIC-side door answered $FF
-      ([`f1sp3d_slotcalls.out`](../../evidence/f1sp3d_slotcalls.out)). Fixed: $2F / $30 in
+      ([`f1sp3d_slotcalls.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/f1sp3d_slotcalls.out)). Fixed: $2F / $30 in
       bdos_more2's table (rdabs_body / wrabs_body). It now HANGS inside that call instead ->
       D-F37DSLOT. 10-21's "BOTH-RUN" for it was a hang the classifier read as running.
       **elite** gets FURTHER than on 10-21 (then: stuck at the DOS banner at T45; now: the game
@@ -140,7 +140,7 @@
       prompt. ➡️ elite's warm boot and starsh2 after D-F37DSLOT.
       Hosts: tests/test_bdosbasic.py ($2F / $30 dispatch rows; the "not answered" row now uses
       $31), tests/test_bootdate.py (boot_call0's mark); knives cut both
-      ([`bdosabs_knife.out`](../../evidence/bdosabs_knife.out)).
+      ([`bdosabs_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bdosabs_knife.out)).
       📊 **RE-SCORED 2026-10-23 after D-TPAP1 / D-TPAPTAIL / D-BOOTREGS** ([`diskcorpus_rerun4.out`](../../evidence/diskcorpus_rerun4.out)):
       BOTH-RUN **118**, ZB-NOBOOT **1**, ZB-ONLY 4, FILES-DIFF 8, FILES-SAME 10, FILES-EMPTY 2.
       elite, starsh2, f1sp3d-1, UR-1, senigma, facdemo5 and DiscStation #32 A-D now run (details
@@ -160,12 +160,12 @@
       ss-final.dsk went FILES-EMPTY -> ZB-ONLY between re-run 4 and HEAD, independent of the ROM
       half (today's ROM does the same). The CF-3300 and re-run 4's zerobas stop at its own
       `FATAL ERROR  Not enough free memory found (at least 32kB)` under MSX-DOS; HEAD's zerobas
-      passes that check and loads on. 📏 **BISECTED (2026-10-23, [`ssfinal_bisect.out`](../../evidence/ssfinal_bisect.out)):**
+      passes that check and loads on. 📏 **BISECTED (2026-10-23, [`ssfinal_bisect.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ssfinal_bisect.out)):**
       0b417fb3 stops at the error, 1c884267 -- D-TPAPTAIL (b), P1_BLIT made atomic -- runs on.
       Both return from the copy with the caller's interrupt state; the only change is that no
       interrupt lands INSIDE the page-1 copy now. So the program's outcome hangs on interrupt
-      timing inside a BDOS transfer. [`ssfinal_probe.py`](../../evidence/ssfinal_probe.py)
-      ([`ssfinal_run.out`](../../evidence/ssfinal_run.out); RAM and work area only, page 0 read only
+      timing inside a BDOS transfer. [`ssfinal_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ssfinal_probe.py)
+      ([`ssfinal_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ssfinal_run.out); RAM and work area only, page 0 read only
       while it is the RAM slot RAMAD0 names): under the program, the CF-3300's page-0 RAM holds
       `00 00 00` at $0005, zerobas's still `JP $DEB2` -- different code paths from 10 s on.
       The program misdetects the CF-3300 itself ("Turbo-R", "V9958"). 🎚️ TIER 6 latent, not
@@ -173,9 +173,9 @@
       reference measurement of interrupts DURING a BDOS disk transfer into page 1 (our own
       test program on a DOS disk: count JIFFY across a long random-block read with EI).
       📏 **calculus and TestameB (2026-10-23): THE CF-3300 CRASHES ON BOTH -- not ours.**
-      [`screen_timeline.py`](../../evidence/screen_timeline.py) ([`calculus_timeline.out`](../../evidence/calculus_timeline.out),
+      [`screen_timeline.py`](../../evidence/screen_timeline.py) ([`calculus_timeline.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/calculus_timeline.out),
       [`testameb_timeline.out`](../../evidence/testameb_timeline.out)) and register samples
-      ([`calculus_regs.out`](../../evidence/calculus_regs.out), [`testameb_cf_regs.out`](../../evidence/testameb_cf_regs.out)):
+      ([`calculus_regs.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/calculus_regs.out), [`testameb_cf_regs.out`](../../evidence/testameb_cf_regs.out)):
       ~1-2 s after its program starts, the CF-3300's SP runs down through all of RAM, JIFFY and
       SCRMOD read $FF (the work area wiped), interrupts off, PC sweeping -- its "picture" was
       the name table read during the wipe. zerobas fails differently (calculus: the program's
@@ -193,7 +193,7 @@
       9f818938 loops too, and so does HEAD without the step-5 DE / HL. The disk holds a
       standard-looking boot sector, AUTOEXEC.BAS and MOONBLAS.* (no MSXDOS.SYS); the CF-3300
       ends at its prompt.
-      📏 **READ FURTHER (2026-10-23, [`mb_stack.out`](../../evidence/mb_stack.out)):** the step-5 call
+      📏 **READ FURTHER (2026-10-23, [`mb_stack.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/mb_stack.out)):** the step-5 call
       NEVER comes back -- not to boot_call0, not to dos_handoff, not to C-BIOS's return
       address $F392 -- yet C-BIOS's ROM scan calls our INIT again for slot $87 page 1 (DE =
       $8704) with the SAME stack (SP $F2DC: $F392 / $F043 / $2467 / $8704 ...), every 208 ms.
@@ -206,7 +206,7 @@
       `set_condition` fired 7 ms late, so log the PC at the call's own return address
       instead, or watch which of OUR entries (or C-BIOS's) runs between the push and the
       INIT re-entry.
-      📏 **NARROWED (2026-10-23, [`mb_a8.out`](../../evidence/mb_a8.out)):** 230 µs after the boot
+      📏 **NARROWED (2026-10-23, [`mb_a8.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/mb_a8.out)):** 230 µs after the boot
       code's entry, code at **$E47E** (RAM, inside our SECTOR_BUF) writes $A8 := $F0 (pages 0 /
       1 = slot 0) on a stack unwound to C-BIOS's scan frame (SP $F2EC, return $F392); then our
       main ROM's cold start (init, $4010) runs and C-BIOS re-scans every slot. None of our
@@ -218,7 +218,7 @@
       ➡️ Next: who CALLS $E47E -- a write watch on page 1 / page 2 RAM for a fake "AB" header
       (a boot loader that lets the BIOS's own ROM scan start it), and what the CF-3300's scan
       does after this boot code's step 5.
-      ✅ **ANSWERED (2026-10-23, [`mb_5e10.out`](../../evidence/mb_5e10.out), [`mb_nms1200.out`](../../evidence/mb_nms1200.out)):
+      ✅ **ANSWERED (2026-10-23, [`mb_5e10.out`](../../evidence/mb_5e10.out), [`mb_nms1200.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/mb_nms1200.out)):
       the boot code CALLs a FIXED DISK-ROM ADDRESS, $5E10** (breakpoints on every address
       $5DF8..$5E14, its return $C051 on the stack; DE = $7368, HL = $E646 on both machines). In
       our ROM $5E10 is the middle of basent_body, so it reaches bb_mark with L = 'F' (HL =
@@ -238,22 +238,22 @@
       measure the NMS 1200's state at BASIC's start after that call (registers, the work
       area, which disk is current) black-box, then the pin -- price the $5E10 neighbourhood
       against check_disk_walls first.
-      ✅ **SHIPPED 2026-10-27.** 📏 [`mbtime_probe.py`](../../evidence/mbtime_probe.py) -> [`mbtime_run.out`](../../evidence/mbtime_run.out): the NMS 1200 shows
+      ✅ **SHIPPED 2026-10-27.** 📏 [`mbtime_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/mbtime_probe.py) -> [`mbtime_run.out`](../../evidence/mbtime_run.out): the NMS 1200 shows
       its banner at T6 and AUTOEXEC.BAS's `Illegal function call in 20` by T9 -- NO date
       question; the CF-3300 a blank screen; zerobas C-BIOS's start-up screen, looping. 🔮 HIT
       on all three. Nothing new was needed: under boot_call0's DOS_TRY mark basent_body is
       the boot-loader restart ('B','D'), which asks the date only with no AUTOEXEC.BAS. So
       $5E10 is pinned (disk/kernel.asm, `ds $5E10 - $` + `mb_5e10: jp basent_body`, 22 B
       of the free run before $5FE5; disk free 799 -> 796 B). After: zerobas ends where the
-      NMS 1200 does ([`mbtime_after.out`](../../evidence/mbtime_after.out)). Gate: boot5e10-acceptance ([`disk_probe_5e10.py`](../../probes/disk/disk_probe_5e10.py):
+      NMS 1200 does ([`mbtime_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/mbtime_after.out)). Gate: boot5e10-acceptance ([`disk_probe_5e10.py`](../../probes/disk/disk_probe_5e10.py):
       our own disk, boot code `CALL $5E10`, AUTOEXEC.BAS `10 PRINT "AX";5`; EU / ZB `AX 5`,
-      [`boot5e10_gate.out`](../../evidence/boot5e10_gate.out)). 🔪 K-MB1 ([`mbpin_knife.py`](../../evidence/mbpin_knife.py)): kernel.asm back to HEAD -> ZB `no AX`,
-      DIVERGES, all five restored ([`mbpin_knife.out`](../../evidence/mbpin_knife.out)). Docs: concepts/disk.md.
+      [`boot5e10_gate.out`](../../evidence/boot5e10_gate.out)). 🔪 K-MB1 ([`mbpin_knife.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/mbpin_knife.py)): kernel.asm back to HEAD -> ZB `no AX`,
+      DIVERGES, all five restored ([`mbpin_knife.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/mbpin_knife.out)). Docs: concepts/disk.md.
 
       📏 **UR-1.dsk, MEASURED 2026-11-07 -- IT DEPENDS ON WHAT THE REFERENCE'S H.READ HL POINTS AT**
       (sdsboot_probe.py SDS_IMG / SDS_TRANS / SDS_ENTRY / SDS_STACK: PC values, registers and
-      stack words only -- no ROM byte, no game byte; [`ur1_trans_zb.out`](../../evidence/ur1_trans_zb.out), [`ur1_trans_cf90.out`](../../evidence/ur1_trans_cf90.out),
-      [`ur1_8500_cf.out`](../../evidence/ur1_8500_cf.out), [`ur1_8507_cf.out`](../../evidence/ur1_8507_cf.out), [`ur1_8507_zb.out`](../../evidence/ur1_8507_zb.out), [`ur1_rst8_zb.out`](../../evidence/ur1_rst8_zb.out)). Its BLOAD,R code ($8500)
+      stack words only -- no ROM byte, no game byte; [`ur1_trans_zb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ur1_trans_zb.out), [`ur1_trans_cf90.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ur1_trans_cf90.out),
+      [`ur1_8500_cf.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ur1_8500_cf.out), [`ur1_8507_cf.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ur1_8507_cf.out), [`ur1_8507_zb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ur1_8507_zb.out), [`ur1_rst8_zb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ur1_rst8_zb.out)). Its BLOAD,R code ($8500)
       installs a handler at $8507 on **H.READ ($FF07, the prompt hook)** and returns. The
       CF-3300 calls it at each prompt (~24 / 50 / 75 s) with HL = $7685 / $7683 / $7680 and DE =
       $6FB6 / $7612 / $7346 -- ADDRESSES IN ITS OWN BASIC ROM -- and the handler's `RST 08h`
@@ -264,18 +264,18 @@
       classifier, diskcorpus_rescore.out.)
       ✅ **AND IT IS AN MSX2 TITLE -- OUT OF SCOPE (Joost, 2026-11-07: "isn't UR-1 MSX2
       anyway?").** On the Philips NMS 8250 (MSX2) it runs in **SCREEN 8** -- an MSX2-only mode
-      -- at line 30, stable at 45 and 90 s ([`ur1_nms8250_45.out`](../../evidence/ur1_nms8250_45.out), [`ur1_nms8250_90.out`](../../evidence/ur1_nms8250_90.out)). The CF-3300
+      -- at line 30, stable at 45 and 90 s ([`ur1_nms8250_45.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ur1_nms8250_45.out), [`ur1_nms8250_90.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ur1_nms8250_90.out)). The CF-3300
       does NOT run it either: it jumps to $0000 at 24 s and comes back every ~25 s
-      ([`ur1_trans_cf90.out`](../../evidence/ur1_trans_cf90.out), TRANS 0000 from FFB7) -- an MSX1 rebooting on an MSX2 program,
+      ([`ur1_trans_cf90.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/ur1_trans_cf90.out), TRANS 0000 from FFB7) -- an MSX1 rebooting on an MSX2 program,
       which the collection's one-sample class read as "running". ~~🙋 the H.READ HL question~~
       withdrawn: there is no MSX1 behaviour to match. Same standing as BREAKER (MSX2, both
       fail). 🔴 Lesson: run a NOBOOT disk on an MSX2 too before tracing it.
       📏 **GAUNT.DSK, THE SAME DAY: THE CF-3300 DOES NOT RUN IT EITHER.** At 15, 20, 45 and 90 s
       the CF-3300 shows its BOOT LOGO ("MSX system version 1.0", SCREEN 1) with CURLIN = 0
-      ([`gaunt_cf_45.out`](../../evidence/gaunt_cf_45.out), [`gaunt_cf_90.out`](../../evidence/gaunt_cf_90.out)) -- it never reaches the game; the collection's "ref
+      ([`gaunt_cf_45.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/gaunt_cf_45.out), [`gaunt_cf_90.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/gaunt_cf_90.out)) -- it never reaches the game; the collection's "ref
       RUNNING" was CURLIN = 0 during the logo (not $FFFF: a SECOND blind spot of the one-sample
       class, beside the hook-PC one fixed today). The NMS 8250 (MSX2) runs it: a BASIC loader in
-      SCREEN 2 at 30 s, the game's own code by 60 s ([`gaunt_nms8250_30.out`](../../evidence/gaunt_nms8250_30.out)). zerobas resets after
+      SCREEN 2 at 30 s, the game's own code by 60 s ([`gaunt_nms8250_30.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/gaunt_nms8250_30.out)). zerobas resets after
       the boot code's `$4022`. With no MSX1 disk reference that runs it, GAUNT is not a
       divergence to chase here; same standing as UR-1 and BREAKER. 📏 So the collection's
       ZB-NOBOOT rows (2026-11-07) are both disks the CF-3300 cannot run.
@@ -310,10 +310,10 @@
       CF-3300 2. D-DRVINT (11-08) made our disk INIT write the drive count there, and main's
       slot scan then `inc`ed the same cell (it is also main's DISKSLOT_OK): 2 + 1. Main now
       turns 0 -> 1 and $FF -> 0 and keeps a count the disk ROM wrote (basic/islands.asm; every
-      reader tests nonzero only). facdemo3 FILES-SAME again ([`facdemo3_run5.out`](../../evidence/facdemo3_run5.out), 🔮 HIT, and
-      DRVINF 02 87, [`facusr_run9.out`](../../evidence/facusr_run9.out)). D-DRVINT was measured under MSX-DOS only; the new
+      reader tests nonzero only). facdemo3 FILES-SAME again ([`facdemo3_run5.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/facdemo3_run5.out), 🔮 HIT, and
+      DRVINF 02 87, [`facusr_run9.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/facusr_run9.out)). D-DRVINT was measured under MSX-DOS only; the new
       **`make drvinf-acceptance`** ([`disk_probe_drvinf.py`](../../probes/disk/disk_probe_drvinf.py)) reads it from Disk BASIC: unfixed 3 vs 2
-      FAIL ([`drvinf_run1.out`](../../evidence/drvinf_run1.out)), fixed PASS ([`drvinf_run2.out`](../../evidence/drvinf_run2.out)).
+      FAIL ([`drvinf_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/drvinf_run1.out)), fixed PASS ([`drvinf_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/drvinf_run2.out)).
       📏 **RE-RUN AFTER THE DAY'S FIXES (2026-11-13 evening, after D-IFFREAD; zerobas only against
       the morning's reference rows, [`diskcorpus_iffread.out`](../../evidence/diskcorpus_iffread.out)):** BOTH-RUN 98, **ZB-NOBOOT 0**,
       FILES-SAME 11, UNSETTLED 19, ZB-ONLY 5 -- two rows up, none down (🔮 "no row worse": HIT):
@@ -325,16 +325,16 @@
             never the one read as last: that row set's UNSETTLED reading rests on the 45 s sample.
             Sort by the number. ✅ 2026-12-24: sorted by the number.
       📏 2026-11-25 (after D-DISKROMHOST step 4 (b) HOOK_SLOT and (c) the H.RUNC claim, 0f5e72f1f;
-      [`AE_s4_diskcorpus.out`](../../evidence/AE_s4_diskcorpus.out)): BOTH-RUN 99, FILES-DIFF 8, FILES-EMPTY 2,
+      [`AE_s4_diskcorpus.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s4_diskcorpus.out)): BOTH-RUN 99, FILES-DIFF 8, FILES-EMPTY 2,
       FILES-SAME 11, UNSETTLED 17, ZB-ONLY 6 -- no row down; YOUMAKOR, xak2eng3 / 4 / 5 UNSETTLED -> BOTH-RUN; TestameB
       UNSETTLED -> ZB-ONLY (the CF-3300 crashes on it, above).
-      📏 2026-11-26 (D-DISKREREAD slice B, after a89a93d15; [`AE_apB_diskcorpus.out`](../../evidence/AE_apB_diskcorpus.out)):
-      every class as slice A's ([`AE_apA_diskcorpus.out`](../../evidence/AE_apA_diskcorpus.out)) but **YOUMAKOR BOTH-RUN -> UNSETTLED**,
+      📏 2026-11-26 (D-DISKREREAD slice B, after a89a93d15; [`AE_apB_diskcorpus.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_apB_diskcorpus.out)):
+      every class as slice A's ([`AE_apA_diskcorpus.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_apA_diskcorpus.out)) but **YOUMAKOR BOTH-RUN -> UNSETTLED**,
       re-run twice: deterministic. A 10..90 s timeline, both builds and the CF-3300 (modes only): zerobas sits at
       `A>M` in SCREEN 0 and moves to a blank SCREEN 1 loop between 45 and 50 s on slice A
-      ([`AE_apA_youm_zb.out`](../../evidence/AE_apA_youm_zb.out)), between 40 and 45 s on slice B
-      ([`AE_apB_youm_zb.out`](../../evidence/AE_apB_youm_zb.out)) -- the same loop, so the flip is the 45 s sample's
-      PHASE; the CF-3300 is in SCREEN 2 from 20 s on ([`AE_apB_youm_ref.out`](../../evidence/AE_apB_youm_ref.out)).
+      ([`AE_apA_youm_zb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_apA_youm_zb.out)), between 40 and 45 s on slice B
+      ([`AE_apB_youm_zb.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_apB_youm_zb.out)) -- the same loop, so the flip is the 45 s sample's
+      PHASE; the CF-3300 is in SCREEN 2 from 20 s on ([`AE_apB_youm_ref.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_apB_youm_ref.out)).
       - [x] **YOUMAKOR.DSK: M.COM takes ~45 s to start under zerobas's MSX-DOS and then stays on a blank SCREEN 1**
             -- 🎚️ TIER 1 — the CF-3300 shows its SCREEN 1 stage at 10..15 s and SCREEN 2 from 20 s. Both the load
             time and the stall are zerobas's; where it waits (which BDOS call, which file) is not measured yet.
@@ -367,7 +367,7 @@
             The fill in cbios/src/main.asm (`init_ram`) now ends at $FFD8, and an MSX1 leaves the cells above it alone. Probe:
             [hookfill_probe.py](../../evidence/hookfill_probe.py).
       📏 2026-11-26 (D-CONCOL, the BDOS console column rule): **calculus.dsk ZB-ONLY -> FILES-DIFF**, reproduced alone
-      ([AE_concol_calc.out](../../evidence/AE_concol_calc.out)). It NEVER ran on zerobas: before the change zerobas was still at "Loading CALCULUS ..." at
+      ([AE_concol_calc.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_concol_calc.out)). It NEVER ran on zerobas: before the change zerobas was still at "Loading CALCULUS ..." at
       45 s (the CF-3300 has loaded by 20 s and waits at its program's prompt) and FILES then showed a garbage SCREEN 1;
       after it, zerobas passes the loading sooner and lands on a garbage SCREEN 0. Bisected to the column RULE (not the
       DIRIO path, not the stack depth -- a JP-tail with the old depth reads the same).
@@ -377,12 +377,12 @@
             the $F37D console calls this loader makes (RAM cells, the calls' registers) on both machines.
             📏 SAME DAY, after D-DSKIOCYL (DSKIO answers 2 past the last cylinder): back to ZB-ONLY, and now FURTHER
             than ever -- zerobas loads the program, which prints its own "* FATAL ERROR *  Not enough TPA-memory (at
-            least #0000)  press any key to retry" ([AE_dskiocyl_calc.out](../../evidence/AE_dskiocyl_calc.out)). So the loader also reads past the disk's end
+            least #0000)  press any key to retry" ([AE_dskiocyl_calc.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_dskiocyl_calc.out)). So the loader also reads past the disk's end
             (it took 8 as something else), and the program then judges the TPA by a cell zerobas fills differently
             under this boot (no MSXDOS.SYS: $0006? the disk ROM's $4030 / HIMEM?). Next: read which RAM cells it
             consults (RAM reads only) on both machines.
-            📏 2026-12-02 (the batch's disk corpus after D-CTLOUTPUT + D-WRBLK0STALE, [AE_ctlw0_diskcorpus.out](../../evidence/AE_ctlw0_diskcorpus.out), against this
-            morning's [AE_cs4_diskcorpus.out](../../evidence/AE_cs4_diskcorpus.out)): every row the same but **calculus.dsk FILES-SAME -> ZB-ONLY** (🔮 "no row
+            📏 2026-12-02 (the batch's disk corpus after D-CTLOUTPUT + D-WRBLK0STALE, [AE_ctlw0_diskcorpus.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_ctlw0_diskcorpus.out), against this
+            morning's [AE_cs4_diskcorpus.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_cs4_diskcorpus.out)): every row the same but **calculus.dsk FILES-SAME -> ZB-ONLY** (🔮 "no row
             worse": MISS). Bisected in an isolated instance: 21df0429b FILES-SAME (twice), 6d41e1e72 (D-CTLOUTPUT) ZB-ONLY.
             NOT the new check running: guarding the call with DISKVE's high byte, then with page 0's slot (no call at all
             under BASIC), left it ZB-ONLY -- both reverted. The SCREEN is the same on both builds -- "Loading CALCULUS ..."
@@ -391,7 +391,7 @@
             that already fails, not a new failure; the row has flipped between these two classes before (diskcorpus_full_1101,
             _dskib, _bootctrl ZB-ONLY; _bp0 .. _cs4 FILES-SAME). Left with the loader's own item above.
             📏 2026-12-02, later (the batch's disk corpus after D-WPFILE S4, D-EMPTYDRV, D-DISKCARVE, cc_basic and
-            D-FULLWRITE, [AE_fw_diskcorpus.out](../../evidence/AE_fw_diskcorpus.out), against [AE_wps123_diskcorpus.out](../../evidence/AE_wps123_diskcorpus.out)): every row the same but
+            D-FULLWRITE, [AE_fw_diskcorpus.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_fw_diskcorpus.out), against [AE_wps123_diskcorpus.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_wps123_diskcorpus.out)): every row the same but
             **calculus.dsk ZB-ONLY -> FILES-SAME** -- back again (🔮 "the same tally": MISS by this row). Not a fix: the
             same class flip as above, on a program that never loads; the loader item stands.
             📏 **2026-12-24, the screens and the BDOS calls**: the loader's calls are the VG-8020's (block read $27, DTA $0100). Then the
@@ -405,13 +405,13 @@
             With the parts swapped: our BIOS and BASIC with a real disk ROM reach the start text, a real CF-3300 BIOS with our
             disk ROM does not. So the disk ROM is the half to look at. PARKED: following the loaded program up to its reset
             (its registers, code or calls) is not allowed, in small steps either.
-      📏 **2026-12-02 (after D-COPYSLOW steps 2-4, 7dfde361d; [AE_cs4_diskcorpus.out](../../evidence/AE_cs4_diskcorpus.out), against the 11-28 row set
-      [AE_s1a_diskcorpus.out](../../evidence/AE_s1a_diskcorpus.out)):** BOTH-RUN 101 -> 99, two rows down, none up (🔮 "no row worse": MISS) --
+      📏 **2026-12-02 (after D-COPYSLOW steps 2-4, 7dfde361d; [AE_cs4_diskcorpus.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_cs4_diskcorpus.out), against the 11-28 row set
+      [AE_s1a_diskcorpus.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_s1a_diskcorpus.out)):** BOTH-RUN 101 -> 99, two rows down, none up (🔮 "no row worse": MISS) --
       frayeng2.xsa BOTH-RUN -> ZB-NOBOOT and f1sp3d-2.dsk BOTH-RUN -> UNSETTLED, each reproduced alone and both still so
       with step 4 reverted (not step 4).
       - [x] **frayeng2.xsa: crashes after its last disk read; both references run it** -- 🎚️ TIER 1 —
             bisected over the ROM commits since 3893d563e in an isolated instance (tools/agent_wt.py; last good 5d91961d4).
-            Black box, zerobas only ([AE_fray_s3race.out](../../evidence/AE_fray_s3race.out), [fray_calls_probe.py](../../evidence/fray_calls_probe.py)): both builds make the SAME 146
+            Black box, zerobas only ([AE_fray_s3race.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_fray_s3race.out), [fray_calls_probe.py](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fray_calls_probe.py)): both builds make the SAME 146
             BDOS / DSKIO calls with the same registers in and out and the same timestamps, and the same 140 FDC commands, to
             14.276 s; RAM then differs only by timing. The PC traces split at the return from the last absolute read
             (P1_BLIT -> the caller) by a few instructions -- S3's added work on the way out -- and the game's own code then
@@ -433,9 +433,9 @@
             game's PC $E4E2) -- P1_BLIT at $EFFE is overwritten AFTER the crash, not its cause. 🅿️ No zerobas defect
             found; the CF-3300 runs it in SCREEN 1 and neither zerobas build does, so the row stays a D-DISKRUN failure
             to revisit when the disk path's timing moves closer to the CF's. 📏 SAME DAY, after D-DOSDRVBX (82c1923e6;
-            [AE_dbx_diskcorpus.out](../../evidence/AE_dbx_diskcorpus.out)): frayeng2 ZB-NOBOOT -> BOTH-RUN again, every other row as AE_ctlw0 -- the race's other
-            side, a few cycles moved by an unrelated change; not a fix (🔮 "no row changes": MISS by this one). Probes: [fray_race_probe.py](../../evidence/fray_race_probe.py) /
-            [fray_write_probe.py](../../evidence/fray_write_probe.py) (read / write watchpoints, zerobas only).
+            [AE_dbx_diskcorpus.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_dbx_diskcorpus.out)): frayeng2 ZB-NOBOOT -> BOTH-RUN again, every other row as AE_ctlw0 -- the race's other
+            side, a few cycles moved by an unrelated change; not a fix (🔮 "no row changes": MISS by this one). Probes: [fray_race_probe.py](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fray_race_probe.py) /
+            [fray_write_probe.py](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fray_write_probe.py) (read / write watchpoints, zerobas only).
             🔴 **2026-12-24: NOT A RACE.** With a reset 13..168 ms after power-on, which moves the disk's phase, the CF-3300 and the VG-8020 +
             NMS 1200 run the game in 8 of 8 tries each and zerobas crashes in 8 of 8. All three make the same BDOS and DSKIO calls to the
             last one (function $2F, sectors $B5-$BA to $6C00), and the blocks the game loaded and the registers at its return are the
@@ -453,13 +453,13 @@
             as the VG-8020 + NMS 1200; SCREEN 1 on the Japanese machines -- D-DISKROMHOST step 2b) and the game then sets
             its SCREEN 1 on the VDP directly. By design; nothing to fix. (evidence/screen_timeline.py with the $1800
             table forced; a zerobas-only BIOS-call watch: CALSLT IX = $006C from calbak, called by hrunc_h.)
-            📏 2026-12-02, later ([`AE_b2_diskcorpus.out`](../../evidence/AE_b2_diskcorpus.out), the batch D-FULLWRITE (3)/(4) .. D-SETRNDR36): UNSETTLED again,
+            📏 2026-12-02, later ([`AE_b2_diskcorpus.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_b2_diskcorpus.out), the batch D-FULLWRITE (3)/(4) .. D-SETRNDR36): UNSETTLED again,
             twice alone (zb PC 9287 both times) -- the same sampling phase; every other row as the last run (🔮 "no row
             worse": MISS by this known flipper only).
-      📏 **CORPUS AFTER D-FOREIGNBASIC's PINS (2026-12-03)** -- [`AE_fb_diskcorpus.out`](../../evidence/AE_fb_diskcorpus.out) against [`AE_b5_diskcorpus.out`](../../evidence/AE_b5_diskcorpus.out): BOTH-RUN
+      📏 **CORPUS AFTER D-FOREIGNBASIC's PINS (2026-12-03)** -- [`AE_fb_diskcorpus.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_fb_diskcorpus.out) against [`AE_b5_diskcorpus.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_b5_diskcorpus.out): BOTH-RUN
         100 -> 99, UNSETTLED 15 -> 16. Three rows moved: f1sp3d-2 UNSETTLED -> BOTH-RUN; FSA1GT2.DSK and UR-1.dsk
-        BOTH-RUN -> UNSETTLED (zerobas now ends on a blank SCREEN 0), deterministic ([`AE_fb_dc_recheck.out`](../../evidence/AE_fb_dc_recheck.out)). Bisected in an
-        isolated instance ([`AE_fb_dc_bisect.out`](../../evidence/AE_fb_dc_bisect.out)): NOT D-CALSLTSTACK (0e4731ec runs) -- D-FOREIGNBASIC step 1a,
+        BOTH-RUN -> UNSETTLED (zerobas now ends on a blank SCREEN 0), deterministic ([`AE_fb_dc_recheck.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_fb_dc_recheck.out)). Bisected in an
+        isolated instance ([`AE_fb_dc_bisect.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_fb_dc_bisect.out)): NOT D-CALSLTSTACK (0e4731ec runs) -- D-FOREIGNBASIC step 1a,
         NEWSTT pinned at $4601 (49659099), which moved var_name_key and what follows by 14 B.
           FSA1GT2.DSK -- the FS-A1GT's (turbo R) system disk: its loader CALBASes $4601 (NEWSTT) 414 times on two RAM texts,
             `:CALL KANJI0:...` and `:CALL SYSTEM` (a breakpoint on our own $4601: [`AE_fb_gt2_newstt.out`](../../evidence/AE_fb_gt2_newstt.out)), and expects
@@ -475,7 +475,7 @@
         ZB-NOBOOT; FSA1GT2 and SirDan BOTH-RUN -> UNSETTLED; modedit FILES-SAME -> ZB-ONLY; no-waste FILES-DIFF -> ZB-ONLY;
         Seedofda and TestameB UNSETTLED -> ZB-ONLY; UR-1 ZB-NOBOOT -> UNSETTLED (the MSX2 demo, out of scope).
       - [x] **Fdd21.dsk: BOTH-RUN -> ZB-NOBOOT (reset about every 3.2 s)** -- ✅ **FIXED in C-BIOS's RAM probe**
-            (cbios-repack/chkram-keep.patch; [CHKRAMKEEP_run.out](../../evidence/CHKRAMKEEP_run.out)). The loader reads its
+            (cbios-repack/chkram-keep.patch; [CHKRAMKEEP_run.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/CHKRAMKEEP_run.out)). The loader reads its
             program to $B000 with DSKIO (both machines alike), then jumps to $7000 and runs up through the empty RAM: each
             $FF is RST $38, so the ISR runs once per byte (a breakpoint at $0038: the interrupted PC climbs $7001, $7002, ...
             on both machines). C-BIOS's chkram had left $F0 at every RAM page start; at $8100 that is RET P, which popped
@@ -514,7 +514,7 @@
       modedit) and the hooks a boot loader planted ([basent_boothook.out](../../evidence/basent_boothook.out), almost_real); `RST $30` to slot
       $80 pages the BIOS in ([bootcallf_gen.out](../../evidence/bootcallf_gen.out), the eight fray images; the CF-3300 alone calls the RAM).
       Not ours: ROBOCOP stops at its title on the Sony too; calculus crashes there too; Seedofda is a turbo R game whose CHGCPU call returns on
-      no MSX2 ([newer_entries.out](../../evidence/newer_entries.out)); quinpl-save is a save disk: the Sony prints its boot code's "Boot error".
+      no MSX2 ([newer_entries.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/newer_entries.out)); quinpl-save is a save disk: the Sony prints its boot code's "Boot error".
       - [x] Multiple: `Type mismatch in 10` here, `Disk I/O error in 10` on the Sony; both fail. 2026-12-27: ours loses its stack,
             and so does the CF-3300; the NMS 8250 ends in a screen full of one character.
       📏 **2026-12-27, after the MSX-DOS 2 merge, 145 disks (seven more than before):** MSX1 ([diskcorpus_20261227.out](../../evidence/diskcorpus_20261227.out)):

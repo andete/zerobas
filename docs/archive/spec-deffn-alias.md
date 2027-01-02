@@ -15,7 +15,7 @@ lookup while the *remaining* actuals are still being evaluated.
 
 ## 2. The reference reading — both references agree, so there IS an oracle
 
-[`evidence/deffn_alias_probe.py`](../../evidence/deffn_alias_probe.py), driven
+[`evidence/deffn_alias_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deffn_alias_probe.py), driven
 through the shipped probe's own fixture so a fixture fault reddens a control
 first.
 
@@ -90,7 +90,7 @@ The 198 B was derived from **one row at depth 2**. Joost authorised
 authorisation was ask what the reference's ceiling actually is, rather than build
 to a number taken from a single measurement
 ([`evidence/deffn_nestdepth_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/deffn_nestdepth_probe.py),
-[`.out`](../../evidence/deffn_nestdepth.out)). Nine formals at the innermost
+[`.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/deffn_nestdepth.out)). Nine formals at the innermost
 level, at nesting depths 1 to 4:
 
 | row | vg8020 | cf3300 | zb | what it asks |
@@ -171,7 +171,7 @@ whichever fix is chosen** — the rows exist, the oracle is banked.
 ## 7. Build plan (2026-11-05) — the ruled pool route, as two passes
 
 Joost ruled the pool route on 2026-09-27; the divergence was re-measured on
-today's ROM before building ([`fnalias_today.out`](../../evidence/fnalias_today.out):
+today's ROM before building ([`fnalias_today.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fnalias_today.out):
 503 / 903 on both references, 505 / 909 here, controls equal). Since D-FNPOOL
 (2026-09-11) the CALLER's saved prefix already lives in the pool (`FNF_SAVE` /
 `FNF_RESTORE`); what still aliases is that the callee's slots are opened and
@@ -208,8 +208,8 @@ a nine-string-formal row and a row whose second actual collects.
 
 ### 7.1 Answered 2026-11-05: the reference parks string actuals on TEMPST — route (a)
 
-[`fnstrtemp_probe.py`](../../evidence/fnstrtemp_probe.py) →
-[`fnstrtemp_run.out`](../../evidence/fnstrtemp_run.out): `FNA$` with nine
+[`fnstrtemp_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fnstrtemp_probe.py) →
+[`fnstrtemp_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fnstrtemp_run.out): `FNA$` with nine
 string formals, every actual a temporary (`"1"+""`), inside k pending
 `MID$("Z",1)+(` temporaries. **VG-8020: k=0 answers `19`, k=1 is already
 `String formula too complex`** — nine parked actuals plus one pending
@@ -237,7 +237,7 @@ suggestion and was **measured into**, not chosen.
   order: `fn_shadow_find` on the frame built so far, a miss opens a slot, a hit
   takes the value — so a formal named twice binds its first slot and the LAST
   actual wins, as on both references (`o.dupformal` 2, `o.dupformal3` 32,
-  `o.dupstr` b — asked before building, `evidence/fnalias2_scout.out`). A
+  `o.dupstr` b — asked before building, `evidence/fnalias2_scout.out@a5bdd1314`). A
   string's descriptor is HANDED OVER from the parked temp (its length then 0),
   never copied. Request 5 drops the entries and evaluates the body.
 * **The parked actuals leave with the call** (`fn_call` saves `TEMPPT`; `fn_sn`
@@ -253,11 +253,11 @@ suggestion and was **measured into**, not chosen.
 slides the whole live machine stack down under it (D-SPMERGE), once per actual,
 and that copy grows with the nesting depth: `DEF FNA(X)=FNA(X)` took **1010**
 jiffies to reach ERR 7 against **718** on HEAD
-([`fnalias2_time_pool.out`](../../evidence/fnalias2_time_pool.out),
-[`fnalias2_time_head.out`](../../evidence/fnalias2_time_head.out)), and `b.recurse`
+([`fnalias2_time_pool.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fnalias2_time_pool.out),
+[`fnalias2_time_head.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fnalias2_time_head.out)), and `b.recurse`
 went blank (past the probe's capture budget). The servicer's stack is the same
 free space under the pool frontier without the slide (**723**,
-[`fnalias2_time_stack.out`](../../evidence/fnalias2_time_stack.out)); a fault in
+[`fnalias2_time_stack.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fnalias2_time_stack.out)); a fault in
 pass 1 needs no unwind of it (an error resets `SP`), and `stk_guard` covers it as
 it covers every expression. §5's "the temps cannot live on the Z80 stack" was
 about the TENANT's stack; the tenant reads the entries only on the one bounce

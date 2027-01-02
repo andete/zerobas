@@ -3,7 +3,7 @@
 """Host test: CLOAD and the disk LOAD read a program whatever text base it was SAVEd from.
 
 A tokenised file's link words are absolute addresses on the SAVING machine. The CF-3300 LOADs a program SAVEd with TXTTAB at
-$C001 and lists it (evidence/txttab_saveload.out). Neither loader looks at the links: CLOAD stores bytes until ten zeros in a row
+$C001 and lists it (evidence/txttab_saveload.out@a5bdd1314). Neither loader looks at the links: CLOAD stores bytes until ten zeros in a row
 have come and then links the lines anew, passing over the zeros inside a constant (`256` is $1C $00 $01); the disk LOAD copies the
 file and asks BASIC to relink.
 

@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **BUILT 2026-10-20 (D-DEEPEXPR): §10 steps 1 and 2 -- `stk_room`, R1-R3,
 R5, `sh_go_g` with P1-P3, `sp_ceil` -- with `STK_EVAL_RESERVE` still 128. Host
-unit tests green; the emulator rows (§8.1, `evidence/deepexpr_probe.py`) NOT yet
+unit tests green; the emulator rows (§8.1, `evidence/deepexpr_probe.py@a5bdd1314`) NOT yet
 run. §11 records what was built where it differs from the design below.** Steps 3-4
 (re-measure, lower R, the climber and FN-margin items) remain open.
 Drafted 2026-10-19 as the design pass that TODO.md's D-DIMRESERVE item asked for
@@ -39,8 +39,8 @@ may zerobas's own machine stack write into the variable or array region.
 
 D-FREPLUS14 fixed the top-level edge to the byte. The DIM fits from K=109 on both
 machines
-([`dimedge_scan_131e.out`](../../evidence/dimedge_scan_131e.out),
-[`dimedge_scan_131o.out`](../../evidence/dimedge_scan_131o.out);
+([`dimedge_scan_131e.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dimedge_scan_131e.out),
+[`dimedge_scan_131o.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dimedge_scan_131o.out);
 `STK_EDGE_RESERVE` 131). What is left is the evaluator's economy below that edge,
 which comes in three parts:
 
@@ -48,8 +48,8 @@ which comes in three parts:
   under it. That number is held up by work that runs *below* a passing guard. The
   biggest such case is the string-heap tenant reached from the string operators:
   65 B below the last guard, 71 B with PLAY running
-  ([`guardattr_strcmp.out`](../../evidence/guardattr_strcmp.out),
-  [`guardattr_strcmp_play.out`](../../evidence/guardattr_strcmp_play.out)).
+  ([`guardattr_strcmp.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/guardattr_strcmp.out),
+  [`guardattr_strcmp_play.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/guardattr_strcmp_play.out)).
 * **The safety holes.** These are paths whose descent has no test at all (§2).
 * **The per-level cost.** One `(` cost 12 B here and 6 B on the VG-8020 (§5.3).
   Lowering the reserve closes only the *constant* term. The slope was a separate
@@ -57,7 +57,7 @@ which comes in three parts:
 
 The measurement history this rests on, in TODO.md order:
 
-* The first edge bisection: [`dimedge_run.out`](../../evidence/dimedge_run.out).
+* The first edge bisection: [`dimedge_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dimedge_run.out).
 * High-water marks:
   * [`stackhw_run.out`](../../evidence/stackhw_run.out): 20 parentheses reached
     756 B, 32 `ABS` reached 1332 B.
@@ -70,23 +70,23 @@ The measurement history this rests on, in TODO.md order:
   [`stackhwref_after_s2.out`](../../evidence/stackhwref_after_s2.out), with a 22 B
   gap left after S2.
 * The corruption rows: [`stackcorrupt_run.out`](../../evidence/stackcorrupt_run.out).
-* The leaf sweep: [`leafdepth_run.out`](../../evidence/leafdepth_run.out).
+* The leaf sweep: [`leafdepth_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/leafdepth_run.out).
 * Unguarded depths:
-  * [`lowpoint_disk2.out`](../../evidence/lowpoint_disk2.out) and
-    [`lowpoint_dm.out`](../../evidence/lowpoint_dm.out): the editor at 92 B.
-  * [`flatguard_run.out`](../../evidence/flatguard_run.out).
+  * [`lowpoint_disk2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/lowpoint_disk2.out) and
+    [`lowpoint_dm.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/lowpoint_dm.out): the editor at 92 B.
+  * [`flatguard_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/flatguard_run.out).
 * Edge safety:
   * [`edgesafe_run.out`](../../evidence/edgesafe_run.out): closest approach 44 B.
   * [`edgesafe_knife.out`](../../evidence/edgesafe_knife.out).
 * The S3 edge:
-  * [`dimedge_s3.out`](../../evidence/dimedge_s3.out).
-  * [`dimedge_ref_fine.out`](../../evidence/dimedge_ref_fine.out) and
-    [`dimedge_ref_raw.out`](../../evidence/dimedge_ref_raw.out).
+  * [`dimedge_s3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dimedge_s3.out).
+  * [`dimedge_ref_fine.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dimedge_ref_fine.out) and
+    [`dimedge_ref_raw.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dimedge_ref_raw.out).
 * Guard attribution:
-  [`guardattr_chain.out`](../../evidence/guardattr_chain.out) (58 B) and
-  [`guardattr_var.out`](../../evidence/guardattr_var.out) (39 B).
+  [`guardattr_chain.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/guardattr_chain.out) (58 B) and
+  [`guardattr_var.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/guardattr_var.out) (39 B).
 * The reference's per-construct costs:
-  [`freshape_run3.out`](../../evidence/freshape_run3.out), tabulated in
+  [`freshape_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/freshape_run3.out), tabulated in
   [spec-basic-frelive.md](spec-basic-frelive.md).
 
 ### 1.1 Two corrections to the 2026-10-12 plan in TODO.md
@@ -115,7 +115,7 @@ per-site audit, and §3.2 is that audit.
 
 | # | defect | where | reproduction idea |
 |---|---|---|---|
-| **LB1** | The string probe's recursion through `(` has no stack test. `ev_rel` offers every operand to `str_eval` first (`basic/expr.asm@cfd7a9c:222`, and the right side at `basic/expr.asm@cfd7a9c:258`). That goes `str_eval_one` → `str_eval_paren` → `str_eval` → … at **6 B per leading `(`** and declines only at the innermost operand. At level 0 **no guard has run yet** (`stk_guard` sits in `ev_f`, *after* the probe). The probe therefore descends against nothing but `STK_EDGE_RESERVE`. [`guardattr_chain.out`](../../evidence/guardattr_chain.out) already shows the frames below the last guard: `str_eval_paren+5` / `str_eval+3`, four times over. | [`basic/strvar.asm str_eval_paren`](../../basic/strvar.asm) | `10 CLEAR 200:ON ERROR GOTO 90:X=0:X=INT((FRE(0)-200)/8):DIM A(X):A(X)=12345` / `20 B=` + 40×`(` + `1` + 40×`)` / `90 PRINT A(X);ERR:END`. The probe needs about 36+240 B against a gap of about 220 B, and `stk_guard` then refuses (ERR 7). Expected here: ERR 7 **with `A(X)` overwritten** (garbage, or a broken array chain). VG-8020: ERR 7 with `A(X)`=12345 (a 40×6 = 240 B nest does not fit its gap either). The existing `k300p20` / `k900p32` rows (`stackcorrupt_run.out`) stayed clean only because 20×6 and 32×6 fit their gaps. |
+| **LB1** | The string probe's recursion through `(` has no stack test. `ev_rel` offers every operand to `str_eval` first (`basic/expr.asm@cfd7a9c:222`, and the right side at `basic/expr.asm@cfd7a9c:258`). That goes `str_eval_one` → `str_eval_paren` → `str_eval` → … at **6 B per leading `(`** and declines only at the innermost operand. At level 0 **no guard has run yet** (`stk_guard` sits in `ev_f`, *after* the probe). The probe therefore descends against nothing but `STK_EDGE_RESERVE`. [`guardattr_chain.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/guardattr_chain.out) already shows the frames below the last guard: `str_eval_paren+5` / `str_eval+3`, four times over. | [`basic/strvar.asm str_eval_paren`](../../basic/strvar.asm) | `10 CLEAR 200:ON ERROR GOTO 90:X=0:X=INT((FRE(0)-200)/8):DIM A(X):A(X)=12345` / `20 B=` + 40×`(` + `1` + 40×`)` / `90 PRINT A(X);ERR:END`. The probe needs about 36+240 B against a gap of about 220 B, and `stk_guard` then refuses (ERR 7). Expected here: ERR 7 **with `A(X)` overwritten** (garbage, or a broken array chain). VG-8020: ERR 7 with `A(X)`=12345 (a 40×6 = 240 B nest does not fit its gap either). The existing `k300p20` / `k900p32` rows (`stackcorrupt_run.out`) stayed clean only because 20×6 and 32×6 fit their gaps. |
 | **LB2** | Unary `+` in the same probe costs **2 B per `+`**, because `str_eval_plus` *recurses* (`call str_eval_one`). The numeric arm costs **0** (`ev_f_pos` is `jp ev_f`, `basic/expr.asm ev_f_pos`). So an expression that **completes** can still corrupt memory, silently. | [`basic/main.asm str_eval_plus`](../../basic/main.asm) | `20 B=` + 120×`+` + `1` at a gap of about 200 B. Expected here: `B`=1, **no error**, `A(X)` corrupt. VG-8020: completes; its cost per unary `+` is unmeasured (Q2). |
 | **LB3** | A `LEFT$`/`RIGHT$`/`MID$` *source* nest also has no test: `str_arg_open` → `str_arg_snap` → `str_eval` → `str_eval_one` → `str_func_ff`, at **8 B per level**. The count argument (`eval`, which is guarded) is only evaluated *after* the inner level returns. At the deepest level a heap snapshot (§3, about 32 B) runs on top of the nest. | [`basic/str-engine.asm str_arg_open`](../../basic/str-engine.asm) | `20 B$=` + 25×`LEFT$(` + `A$` + 25×`,1)`, same harness. |
 | **LB4** | **Auto-DIM inside a deep expression ignores the live SP.** The array ceiling is `strheap_varceil − STK_EDGE_RESERVE`, which is CSP−131 (`sub/arrays.asm aal_ceil_try`, and `scv_ceil_try` for a new scalar). That is right at statement level, where `SP` is within 131 of CSP. Mid-expression, `SP` can be hundreds of bytes lower, and a first-touch `Z(1,1)` auto-DIMs 11×11 elements (484 B single, 968 B double). When the gap lies between `size+131` and `size+depth`, the new array covers the live stack, the tenant's own frames included. | `sub/arrays.asm aal_ceil_try` | `X=INT((FRE(0)-1150)/8):DIM A(X)` then `B=` + 15×`(` + `Z#(1,1)` + 15×`)`. Expected here: a crash or a wild return. VG-8020: ERR 7 is expected (its ceiling is its live SP); unmeasured (Q5). |
@@ -183,8 +183,8 @@ HL=`STR_EMPTY`, DE=0, BC unchanged).
 
 | id | site | depth below the test | verdict |
 |---|---|---|---|
-| S1 | scalar / array read: `ev_f_var` [`expr.asm ev_f_var`](../../basic/expr.asm), `ev_f_arr` [`basic/arrays.asm ev_f_arr`](../../basic/arrays.asm) → `ary_engine_call` → `sc_call` → the arrays tenant | 39 B ([`guardattr_var.out`](../../evidence/guardattr_var.out)) | SAFE under R ≥ 39; auto-DIM is LB4 |
-| S2 | transcendentals / VAL / STR$ / HEX$ / INSTR leaves | 6–30 B ([`leafdepth_run.out`](../../evidence/leafdepth_run.out), measured before S1/S2: re-measure) | SAFE under R ≥ 30 + overlay |
+| S1 | scalar / array read: `ev_f_var` [`expr.asm ev_f_var`](../../basic/expr.asm), `ev_f_arr` [`basic/arrays.asm ev_f_arr`](../../basic/arrays.asm) → `ary_engine_call` → `sc_call` → the arrays tenant | 39 B ([`guardattr_var.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/guardattr_var.out)) | SAFE under R ≥ 39; auto-DIM is LB4 |
+| S2 | transcendentals / VAL / STR$ / HEX$ / INSTR leaves | 6–30 B ([`leafdepth_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/leafdepth_run.out), measured before S1/S2: re-measure) | SAFE under R ≥ 30 + overlay |
 | S3 | DEF FN dispatch `deffn_subcall` ([`basic/deffn.asm fn_call`](../../basic/deffn.asm), `fn_lp`, `fn_leave`) | 12 B (leafdepth `fn`) | SAFE |
 | S4 | disk.rom hooks reached from an expression: MKI$/MKS$/MKD$ ([`strvar.asm mkf_hook`](../../basic/strvar.asm)), CVI/CVS/CVD, EOF/LOC/LOF/DSKF, `INPUT$(n,#f)`'s `arl_getbyte`, DSKI$ (`strvar.asm str_dski`) | **unmeasured below a test.** `stackhwdisk_run.out` reads statement totals of 143–147 against `A=1`'s 145 | Q7 |
 | S5 | USR (`ev_usr`, [`usr.asm ev_usr`](../../basic/usr.asm)) | the user's machine code: unbounded | out of scope; the program owns its own code's stack, on the reference too |
@@ -391,7 +391,7 @@ still binds there, and `dimedge-acceptance` (10/10) is the regression guard.
 ## 5. Lowering `STK_EVAL_RESERVE`
 
 > **Done 2026-10-20: R = 84, measured** (max 76 B below any passing test, in the string
-> GC, + 8; `evidence/rmeasure_run.out`, `rmeasure_gc.out`). Matching the reference's
+> GC, + 8; `evidence/rmeasure_run.out@a5bdd1314`, `rmeasure_gc.out`). Matching the reference's
 > refusal POINT with a constant turned out impossible (each statement shape wants a
 > different R -- TODO D-EDGEONERR), so R stays at the safety floor, which never refuses
 > where the VG-8020 completes on the shapes measured; the remainder is the slope
@@ -437,7 +437,7 @@ It is set from the probe, not from this table.
 ### 5.3 What lowering buys, and what it cannot
 
 At the DIM edge the first factor of a top-level statement has about
-131 − (24..42) − 2 B free ([`flatguard_run.out`](../../evidence/flatguard_run.out)).
+131 − (24..42) − 2 B free ([`flatguard_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/flatguard_run.out)).
 With 128 a flat `PRINT 1` there refuses here and completes on the VG-8020: TODO's
 "(a)", measured before D-FREPLUS14 (re-measure, Q1). With R ≈ 56 it completes.
 
@@ -472,9 +472,9 @@ NOT is a prefix entry with its own inline stack test (`cl_not`, stk_guard's floo
 to the byte); a string comparison (`ev_rel_str`, unchanged) is called and the
 chain goes on at the relational level and looser.
 
-MEASURED on the host Z80 ([`evalslope_before.out`](../../evidence/evalslope_before.out)
+MEASURED on the host Z80 ([`evalslope_before.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/evalslope_before.out)
 / [`evalslope_after.out`](../../evidence/evalslope_after.out),
-[`evalslope_probe.py`](../../evidence/evalslope_probe.py)): bytes per extra nesting
+[`evalslope_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/evalslope_probe.py)): bytes per extra nesting
 level of each shape, each level pending while the next is parsed (the VG-8020's
 column is frelive's per-construct costs summed for the same shape, integer
 operands):
@@ -507,7 +507,7 @@ frame by the lhs's type -- [FACTYP] over the lhs DE (int16), FAC+0..3 (single) o
 FAC+0..7 (double) -- and `cl_red_num` (basic/expr.asm) pops it by the same `cp 2` / `cp 5`
 split; each type keeps exactly what its readers read. Per pending
 typed operator: 6 B (int16), 8 (single), 12 (double), the [entry] word included
-([`evalslope_typed_before.out`](../../evidence/evalslope_typed_before.out) →
+([`evalslope_typed_before.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/evalslope_typed_before.out) →
 [`evalslope_typed.out`](../../evidence/evalslope_typed.out)):
 
 | shape, per level | fixed frame | typed frame | VG-8020 |
@@ -779,11 +779,11 @@ Bisected with `evidence/autodim_edge_probe.py@75c35e018`: the VG-8020's auto-DIM
 K = 1106 + 6 B per paren (P = 0 / 5 / 15 / 30 → 1106 / 1136 / 1196 / 1286), so its
 array growth is bounded by the live stack at every depth. At 24, zerobas read
 1090 / 1132 for P = 0 / 15. At 88 all four depths match the VG-8020 exactly
-([`autodim_edge_r88.out`](../../evidence/autodim_edge_r88.out),
-[`autodim_edge_r88b.out`](../../evidence/autodim_edge_r88b.out)). The statement-level
+([`autodim_edge_r88.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/autodim_edge_r88.out),
+[`autodim_edge_r88b.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/autodim_edge_r88b.out)). The statement-level
 edges did not move, because the static ceiling still binds there:
 `dimedge-acceptance` 10/10, and the four D-EDGEONERR shapes SAME
-([`allocres88_edgeonerr.out`](../../evidence/allocres88_edgeonerr.out)). The
+([`allocres88_edgeonerr.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/allocres88_edgeonerr.out)). The
 tenant's own 24 B is inside the 88.
 
 ### 11.2 Not built

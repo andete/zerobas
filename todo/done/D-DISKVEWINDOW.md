@@ -14,11 +14,11 @@
       the handler sees (a handler that prints $A8 and the page-0 slot through BDOS, called on a write-protected disk:
       probes/disk/bdosxe.asm already reaches DISKVE). Then gate the Retry path end to end.
       📎 **2026-12-16, not reproduced on the CF-3300 host** ([`bdosxv.asm`](../../probes/disk/bdosxv.asm) ->
-        [`BDOSXV_run1.out`](../../evidence/BDOSXV_run1.out)): a handler that records $A8, prints through CALSLT ->
+        [`BDOSXV_run1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/BDOSXV_run1.out)): a handler that records $A8, prints through CALSLT ->
         CHPUT, records $A8 again and answers Retry: WRABS and FMAKE on a write-protected disk, RDABS past the end.
         Both machines enter it with $A8 = $FF (every page RAM), keep $FF across the nested call, and come back after
         the Retry. COMMAND.COM's own `COPY` onto a write-protected disk with Microsoft's handler, R then I typed
-        ([`WPCOPY_screens1.out`](../../evidence/WPCOPY_screens1.out)): no hang on either. The report's host was C-BIOS
+        ([`WPCOPY_screens1.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/WPCOPY_screens1.out)): no hang on either. The report's host was C-BIOS
         0.34's disk machine (C-BIOS as the main ROM); whatever opens the window there is not seen with the CF-3300's
         main ROM. Found on the way: D-DISKVERETRY (the retried call's C), D-DISKVEBLANK (a blank line).
         ➡️ Next: the failing scripts' exact steps on the C-BIOS host from the reporter, or a C-BIOS host machine
@@ -39,6 +39,6 @@
         (rp_rom, the $4462 pad); disk.asm asserts the 13. ➡️ Who uses $F1D6..$F1D8 is still open.
         [`DSKERR_ownhandler.out`](../../evidence/DSKERR_ownhandler.out): bdosxv.asm --via-bdos SEG, byte for byte the
         CF-3300 on both hosts, the old build never finishing; gated as bdos-acceptance's BDOSXV-SEG.
-        [`WPCOPY_screens2.out`](../../evidence/WPCOPY_screens2.out): Microsoft's COPY onto a write-protected disk
+        [`WPCOPY_screens2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/WPCOPY_screens2.out): Microsoft's COPY onto a write-protected disk
         still answers R and I on both hosts. The reporter's own files, R then I, now screen for screen as the
         CF-3300 (checked locally, not recorded here). Room: f365_iord_tmpl moved to the $41EF pad.

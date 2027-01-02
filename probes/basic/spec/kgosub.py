@@ -85,7 +85,7 @@ FX = [
     ("GOTO", "GO", {}, "GO alone"),
 ]
 
-# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwgosub.md): the cases that separate the rules' rivals. `{L5a}
+# GROUP FY -- goldfish pass 1 (evidence/REVIEW-m2-gkwgosub.md@a5bdd1314): the cases that separate the rules' rivals. `{L5a}
 # {L5b}` is line n+5's number split before its last digit (`GOTO 200 5`); a key "@k" is an ABSOLUTE line k (the
 # program's last case line is far below it, so only its own case reaches it).
 FY = [

@@ -7,10 +7,10 @@ DIM and a line store may reach, VG-8020 vs zerobas.
             memory in 10`) or FITTED (anything after line 10: the next statement
             may itself run out, as on the reference, which is why no row reads a
             value at the edge). The VG-8020 fits from K=109 and refuses at 108
-            (evidence/dimedge_scan_pre.out, K one by one). X EXISTS FIRST since
+            (evidence/dimedge_scan_pre.out@a5bdd1314, K one by one). X EXISTS FIRST since
             2026-10-17: a LET whose target is new reads FRE(0) 11 B lower on the
             VG-8020, which creates the target before the right side
-            (evidence/freabs_run.out) -- a separate difference, not the edge,
+            (evidence/freabs_run.out@a5bdd1314) -- a separate difference, not the edge,
             and closed by D-LETNEWFIRST (2026-10-19: zerobas creates first too);
             X=0 stays first so the rows read the edge alone.
             ("fits from 110" stood here until then; it was stale.)
@@ -97,7 +97,7 @@ def eval_reading(raw):
     # D-KEYSKIP (2026-11-07): the refusal's OWN output is a reading too. The handler
     # loop prints `[ 7` (ERR 7, Out of memory) on every pass; once the interrupt got
     # shorter, zerobas looped fast enough to scroll `RUN` off before the snapshot and
-    # the row read as no reading (evidence/dimedge_keyskip_screen.out). Two passes
+    # the row read as no reading (evidence/dimedge_keyskip_screen.out@a5bdd1314). Two passes
     # of the loop on screen and no `[OK]` is the refusal, whether or not RUN shows.
     if flat.count("[7") >= 2:
         return "REFUSED"

@@ -18,7 +18,7 @@ addresses only.
     datptr / -ctl   READ -> DATPTR $F6C8
 
 Measurement history: evidence/officialcell_probe.py (before:
-evidence/officialcell_before.out -- zerobas 0 in every row).
+evidence/officialcell_before.out@a5bdd1314 -- zerobas 0 in every row).
 """
 import os, sys
 os.environ.setdefault("ZEROBAS_REFCACHE", "0")

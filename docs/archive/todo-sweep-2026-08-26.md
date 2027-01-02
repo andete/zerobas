@@ -45,7 +45,7 @@ already happened.
 
 Every row ran on `Philips_VG_8020`, `National_CF-3300` and the repack machine,
 with a control on the same apparatus. Verdicts: `evidence/sweep_verdicts.json`.
-Probes: `evidence/sweep_tranche1.py`, `evidence/sweep_paintflood.py`.
+Probes: `evidence/sweep_tranche1.py@a5bdd1314`, `evidence/sweep_paintflood.py@a5bdd1314`.
 
 | id | item | verdict | reading |
 |---|---|---|---|
@@ -73,7 +73,7 @@ Reading would have merged them. **Running separated them**: D-PLAYOP fixed the
 ## 2a. Findings — tranche 2
 
 Three items that filed an EXACT program. Each was re-run as its own fixture.
-Probe: `evidence/sweep_tranche2.py`.
+Probe: `evidence/sweep_tranche2.py@a5bdd1314`.
 
 | item | verdict | reading |
 |---|---|---|
@@ -99,7 +99,7 @@ Running total across both tranches: **8 LIVE, 6 stale or partly stale.**
 ⚠️ **A STOCK VG-8020 HAS NO DRIVE.** It errors on every disk statement — the
 `FIELD` control row raises `Bad file name` *and* `Illegal function call` on it —
 so a disk row scores on the CF-3300 and zerobas only. That is a denominator
-fact, stated rather than averaged away. Probe: `evidence/sweep_tranche3.py`.
+fact, stated rather than averaged away. Probe: `evidence/sweep_tranche3.py@a5bdd1314`.
 
 | item | verdict | reading |
 |---|---|---|
@@ -390,7 +390,7 @@ cited paths became 238; the done-block screen read 67 then 37; and now 146 becom
 ## 2i. Tranche 11 — the hidden divergences, re-run: all three had HEALED
 
 The first three of the 30 blocks §1.2 surfaced, each a BASIC-surface divergence
-filed inside a `- [x]`. Probe: `evidence/sweep_tranche11.py`.
+filed inside a `- [x]`. Probe: `evidence/sweep_tranche11.py@a5bdd1314`.
 
 | item (as filed) | today, all three machines |
 |---|---|

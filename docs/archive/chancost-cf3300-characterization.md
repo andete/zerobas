@@ -125,7 +125,7 @@ a machine.
 
 ⚠️ **And K4 is COMMITTED, unlike K1/K2/K3.** Those were run ad hoc and survive
 only as claims in this document; a guard whose falsification cannot be re-run is
-a guard nobody can check. `python3 probes/disk/selftest_chancost_readvalue.py`
+a guard nobody can check. `python3 probes/disk/selftest_chancost_readvalue.py@a5bdd1314`
 boots no machine and needs no reference ROMs.
 
 **K4 12/12** on synthetic screens — four RED (unclassified error, empty screen,

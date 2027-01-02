@@ -42,7 +42,7 @@ On C-BIOS, with zerobas's BASIC or with none (C-BIOS 0.36), the disk ROM:
 |---|---|---|
 | 1 | boots MSX-DOS 1 and runs MSX-DOS programs as the CF-3300 does, on every C-BIOS config | `make dosall-acceptance` (the typed session on all 16 machines with a drive), `make dossession-acceptance` |
 | 2 | offers the published entries ([DSKIO](../../disk/DSKIO.md), [DSKCHG](../../disk/DSKCHG.md), [GETDPB](../../disk/GETDPB.md), [CHOICE](../../disk/CHOICE.md), [DSKFMT](../../disk/DSKFMT.md), MTOFF) and the MSX-DOS 1 BDOS with the CF-3300's observable behaviour | `make bdos-acceptance`, `make bdos-cbios-selfcheck` |
-| 3 | depends on nothing of zerobas's main ROM under MSX-DOS: the six routines Disk BASIC names there are reached only from Disk BASIC's hooks | `make disk-standalone-check`; [evidence/AE_cbios_ext.out](../../../evidence/AE_cbios_ext.out) |
+| 3 | depends on nothing of zerobas's main ROM under MSX-DOS: the six routines Disk BASIC names there are reached only from Disk BASIC's hooks | `make disk-standalone-check`; [evidence/AE_cbios_ext.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_cbios_ext.out) |
 | 4 | uses only the RAM it claims (INIT, then H.RUNC, as the CF-3300), wherever the host put that claim, for a foreign claim of up to 473 B | `make diskguard-acceptance`; [disk-rom-host.md](../../concepts/disk-rom-host.md), [ram-atlas.md](../../ram-atlas.md) |
 | 5 | builds on its own, from its sources and the committed ABI include | `make disk-standalone-check` |
 
@@ -76,7 +76,7 @@ their mirror in page 2, as on both references. A sector read into or written fro
 to the disk's slot and page 1 to RAM, from code in page-3 RAM (the command / status and data registers at $BFB8 /
 $BFBB), as the CF-3300 and the NMS 1200 do it; MSX-DOS's own load at $0100 is one. In openMSX: `<mem base="0x4000"
 size="0x8000"/>` on the WD2793, as every C-BIOS _DISK config and its zerobas_Disk extension have it. With page 1
-only (`size="0x4000"`) MSX-DOS never loads; cbios-disk-rom-3 worked there (evidence/AE_mirror_page2.out).
+only (`size="0x4000"`) MSX-DOS never loads; cbios-disk-rom-3 worked there (evidence/AE_mirror_page2.out@a5bdd1314).
 
 Only one disk interface is supported. A second one initialised before this one is not handled (Joost, 2026-11-26:
 deferred, very low priority).
@@ -168,7 +168,7 @@ If no disk starts, the disk ROM asks the date and H.RUNC returns, because TXTTAB
 then shows "No cartridge found."
 
 zerobas's own machines all have BASIC since 2026-12-27, so no test here covers this case any more. The last measurements are in
-[evidence/AE_cbios_ext.out](../../../evidence/AE_cbios_ext.out).
+[evidence/AE_cbios_ext.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_cbios_ext.out).
 
 **With a BASIC:** Disk BASIC works, with zerobas BASIC and with Microsoft's. The disk ROM does the same with both and does not
 look which one it is ([foreignbasic_acceptance.py](../../../probes/disk/foreignbasic_acceptance.py) runs it next to a VG-8020's BASIC).
@@ -307,7 +307,7 @@ What a BASIC-less C-BIOS meets:
 - **Speed:** whole-sector writes go out in runs, one DSKIO per run of sectors that follow each other on the disk
   ([D-COPYRUNWRITES](../../../todo/done/D-COPYRUNWRITES.md)), and the motor stays on between transfers until H.TIMI
   turns it off: COPY of a 32 KB file at A> takes 17.8 s, 16.8 s on C-BIOS MSX1 EU (the CF-3300 21.8 s)
-  ([D-COPYMOTOR](../../../todo/done/D-COPYMOTOR.md), [AE_copy_close.out](../../../evidence/copyruns/AE_copy_close.out)).
+  ([D-COPYMOTOR](../../../todo/done/D-COPYMOTOR.md), [AE_copy_close.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/copyruns/AE_copy_close.out)).
   RDBLK / WRBLK keep their last sector ([D-BLKSECCACHE](../../../todo/done/D-BLKSECCACHE.md)); the root sector a
   lookup ends in is kept from call to call ([D-DIRKEEP](../../../todo/done/D-DIRKEEP.md),
   [D-DIRKEEPDOS](../../../todo/done/D-DIRKEEPDOS.md)); SNEXT reads no sector it holds

@@ -156,7 +156,7 @@ narrowest case, accepted against 35.8× on the common one.
 
 ## §7 Knives — 3 predicted, 3 exact
 
-Predictions in [`bfbyte_knives.md`](../../evidence/bfbyte_knives.md), written
+Predictions in [`bfbyte_knives.md`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bfbyte_knives.md), written
 first. 🔴 **Every cut corrupts a value in place rather than deleting a call** —
 K-DC3 one commit earlier taught that lesson the hard way: removing the only
 call to a routine leaves it unreachable, `check_dead_code.py` fails the build,

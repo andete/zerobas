@@ -28,7 +28,7 @@ by ON ERROR, and the two readings must agree:
 
 Exit 0 = all agree; 1 = any disagreement or a missing reading.
 Knife (2026-09-28): the old `cp 0` restored -> 5 of 8 FAIL
-(evidence/wprotect_knife.out).
+(evidence/wprotect_knife.out@a5bdd1314).
 
     python3 -u probes/basic/basic_probe_wprotect.py [case ...]
 """

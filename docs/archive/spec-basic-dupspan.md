@@ -41,7 +41,7 @@ into a tenant.
 
 ## 2. The supply, and why the sweep's table is not the answer
 
-[`evidence/dupspan_sweep.py`](../../evidence/dupspan_sweep.py) walks the main
+[`evidence/dupspan_sweep.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/dupspan_sweep.py) walks the main
 image's 1467 non-empty label-to-label spans and groups the byte-identical ones.
 At `d4e3037` it reported **55 groups, 463 B "recoverable"**. That number is not a
 price and the tool says so: it cannot see **fallthrough entries** or **`jr`

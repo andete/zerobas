@@ -90,7 +90,7 @@ Case 3 (informational) compared six work-area cells across machines and printed
 by two zeroes.
 
 Measured on a VG-8020 with the ceiling moved (`CLEAR 200,&HD000` vs `&HC000`),
-[`evidence/sysvar_addr_probe.py`](../../evidence/sysvar_addr_probe.py):
+[`evidence/sysvar_addr_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/sysvar_addr_probe.py):
 
 | addr | `&HD000` | `&HC000` | verdict |
 |---|---|---|---|

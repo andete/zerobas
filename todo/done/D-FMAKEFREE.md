@@ -3,7 +3,7 @@
       clusters, so the disk filled up with allocated clusters no file owned.
       🤖 **AUTONOMOUS** — found while measuring read-only writes for Joost (2026-12-18).
       📏 **MEASURED (2026-12-18, [AE_rowrite.out](../../evidence/AE_rowrite.out), [rowrite_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/rowrite_probe.py),
-        [rowrite.asm](../../evidence/rowrite.asm)):** on the CF-3300 read-only (01h) stops no write: FOPEN + WRSEQ,
+        [rowrite.asm](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rowrite.asm)):** on the CF-3300 read-only (01h) stops no write: FOPEN + WRSEQ,
         FOPEN + WRRND, FREN, FMAKE and COMMAND's COPY onto a read-only file all succeed (A 00h). Writes and FREN keep
         the 01h; FMAKE and COPY leave attribute 00h. Ours the same in every row. But after FMAKE over R2.TXT and COPY
         onto R6.TXT ours had 2048 bytes (two clusters) less free than the CF-3300: bdos_create_body went straight to

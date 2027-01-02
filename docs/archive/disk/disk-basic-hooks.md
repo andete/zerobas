@@ -71,7 +71,7 @@ Notes:
   ([AE_fbfin_all.out](../../../evidence/AE_fbfin_all.out), [AE_fbdskf_all.out](../../../evidence/AE_fbdskf_all.out)).
 - The error exit may be taken from a statement or a function handler. ERROR resets the stack, so no frame drop is
   needed first. Under `ON ERROR GOTO` ERR and ERL are set and RESUME goes on
-  ([AE_fbkill_err.out](../../../evidence/AE_fbkill_err.out), [AE_dskf2_both.out](../../../evidence/AE_dskf2_both.out)).
+  ([AE_fbkill_err.out](../../../evidence/AE_fbkill_err.out), [AE_dskf2_both.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_dskf2_both.out)).
 
 ### A string result
 
@@ -284,9 +284,9 @@ BINL loads a tokenised program, and how it leaves depends on `,R`
 - Files and variables: a plain `LOAD` closes every open file and clears the variables, as CLEAR does. `LOAD ,R`
   clears the variables and runs the program but keeps other open files open, where RUN closes them. After BINL
   returns for `,R`, BASIC closes file 0 (GETP, NTFL), then fires H.RUNC, then runs; RUN itself fires H.RUNC
-  before it closes the files ([AE_loadr_files_ref.out](../../../evidence/AE_loadr_files_ref.out),
-  [AE_loadplain_files_ref.out](../../../evidence/AE_loadplain_files_ref.out),
-  [AE_runc_order_ref.out](../../../evidence/AE_runc_order_ref.out)).
+  before it closes the files ([AE_loadr_files_ref.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_loadr_files_ref.out),
+  [AE_loadplain_files_ref.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_loadplain_files_ref.out),
+  [AE_runc_order_ref.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_runc_order_ref.out)).
 
 This ROM leaves BINL the same way for both forms: it closes the file and has BASIC run a tokenised direct-mode line,
 `:CLEAR` for `LOAD` and `:RUN` for `LOAD ,R`. The reference drops the hook's return and the AF BASIC pushed under

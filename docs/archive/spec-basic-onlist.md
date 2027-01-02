@@ -161,7 +161,7 @@ much it perturbs. Round 2 cuts a VALUE instead (`or e` → `xor a`).
 lines of context, 2 times — `esn_p1`'s own countdown test is byte-identical).
 The runner's `assert n == 1` caught it before anything built.** That duplicate
 is filed as its own item: `dupspan_indep.py` does **not** see it — measured,
-`evidence/onlist_dupspan.out` — because the identical part is a 4-instruction
+`evidence/onlist_dupspan.out@a5bdd1314` — because the identical part is a 4-instruction
 PREFIX and the tool's model is spans-with-terminators.
 
 ---

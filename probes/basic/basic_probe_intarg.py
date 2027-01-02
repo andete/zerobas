@@ -48,7 +48,7 @@ ASSERTED = [
     # ADDRESS domain, which WRAPS by design -- and then took `ld a,e`, the low
     # byte, silently. Measured on BOTH references: `POKE x,256` wrote 0 and
     # `POKE x,-1` wrote 255 with no error, where the references raise ERR 5 and
-    # write NOTHING (evidence/rawval_probe.py primes the target with 65 and
+    # write NOTHING (evidence/rawval_probe.py@a5bdd1314 primes the target with 65 and
     # PEEKs it back, so "refused" and "wrote something" are distinguishable).
     # Fixed byte-neutrally onto `eval_byte_checked`, which already existed.
     ("poke_val_hi",   "POKE &HD020,256", "ERR5"),

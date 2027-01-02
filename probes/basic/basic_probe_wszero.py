@@ -8,7 +8,7 @@ HIMEM up to $F37F; BASIC keeps its state in the published work area ($F380 up)
 and below HIMEM. Tape loaders do exactly that and then BLOAD up to $F000 / $F37F
 (D-TAPELOAD's triage: 22 of ~43 failing titles). zerobas keeps ~2.5 KB of its own
 state at $E98A-$F37F; a load over it crashes BASIC (Joost, 2026-10-14: shrink it
-to zero, TIER 1 -- evidence/wszero_inventory.md).
+to zero, TIER 1 -- evidence/wszero_inventory.md@a5bdd1314).
 
 Each row: OUR OWN synthetic tape (cas_encode) holding one binary that covers one
 slice of the window -- a `ret` at its start, the rest $A5 -- loaded by a program
@@ -45,12 +45,12 @@ def sym(name):
 # meaning anything: packed cells now sit in most of them. Their history, kept:
 #   slice 0: ctl, w1-w5 (the window in five slices); first run w2 `Device I/O
 #     error`, w3 nothing printed, w4 `Unprintable error in 10`, w5 stops after
-#     [A][G] (evidence/wszero_gate_first.out).
+#     [A][G] (evidence/wszero_gate_first.out@a5bdd1314).
 #   slice 1: bl $EC20-$EC25, cas $F000-$F01F (BLOAD's loop cells, the tape
 #     search's names); slice 2: trap $EDD1-$EE1F (the trap block, read by the
 #     interrupt service every frame); slice 3: loop $EC26-$EC59 (PRGEND..SL_CEIL,
-#     bisected: evidence/wszero_s3_bisect.out); slice 4: fperr $F03C-$F0A9 and
-#     slot $F100-$F109 (evidence/wszero_w45_bisect.out), and `all` -- after
+#     bisected: evidence/wszero_s3_bisect.out@a5bdd1314); slice 4: fperr $F03C-$F0A9 and
+#     slot $F100-$F109 (evidence/wszero_w45_bisect.out@a5bdd1314), and `all` -- after
 #     which no pin was left.
 # The rows now come from the build: what is left of the window, in quarters and
 # whole, and the RAM slice 5 handed back to programs.
@@ -137,7 +137,7 @@ for _r in ("lset", "valtyp"):
     RANGES[_r] = RANGES["all"]
 # `inpeof` loads nothing: its tape holds one ASCII file, and the row pokes the
 # disk error cell between two LINE INPUT # -- the OPEN clears it, so a value
-# written AFTER the OPEN is what a tape EOF reads (evidence/inpeof_probe.out).
+# written AFTER the OPEN is what a tape EOF reads (evidence/inpeof_probe.out@a5bdd1314).
 RANGES["inpeof"] = (0, 0)
 TAPES = {"inpeof": lambda: build_cas_ascii("D", "HELLO\r\n")}
 VALTYP_OLD = 0xEF35     # S9 deleted the write-only VALTYP that lived here
@@ -283,8 +283,8 @@ for _r in ("s14gd", "ovpt"):
 # (SH_OP..SH_ERR, $EFCA..$EFDB) goes on the Z80 stack for the length of one op.
 # `s16sh` runs every op once and sums the vacated bytes (VG-8020 2970); the ov*
 # rows below guard each op's behaviour over a window load (the plan's set,
-# evidence/shblk_plan.md §4). Three first cuts diverged on HEAD's ROM too and
-# were narrowed to what S16 changes (evidence/wszero_s16_rows_head.out): A$ after
+# evidence/shblk_plan.md@a5bdd1314 §4). Three first cuts diverged on HEAD's ROM too and
+# were narrowed to what S16 changes (evidence/wszero_s16_rows_head.out@a5bdd1314): A$ after
 # MID$()= then FRE("") (VG-8020 DDDD, zerobas AQCD), the ERL of a READ error after
 # RESTORE (VG-8020 30, zerobas 20) and FRE(0)=FRE(2) in ONE expression (VG-8020 0) --
 # filed in TODO, not S16's.
