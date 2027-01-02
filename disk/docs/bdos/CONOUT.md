@@ -73,7 +73,7 @@ Measured on the CF-3300 under MSX-DOS; ours matches every case. Gated: `make bdo
 
 - [The output matrix](https://github.com/andete/zerobas/blob/9152f845d31e/scratchpad/XM_table.out): every byte 0..255 through CONOUT, DIRIO and STROUT on both machines, one row per case: the column count, the cursor (CSRX, CSRY) and A after the call.
 - [The column table](https://github.com/andete/zerobas/blob/9152f845d31e/scratchpad/XL_table.out): the column count and cursor after each kind of output.
-- [The keys that wait, at each console call](https://github.com/andete/zerobas/blob/02db6c303428/evidence/conkeys_probe.out), six original machines alike · [probe](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.py)
+- [The keys that wait, at each console call](https://github.com/andete/zerobas/blob/fe7d05fd064a/evidence/conkeys_probe.out), six original machines alike · [probe](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.py)
 - [The keys during output](https://github.com/andete/zerobas/blob/6d41e1e72fd7/scratchpad/AE_ctlout_fix2.out), [the STOP key](https://github.com/andete/zerobas/blob/259849cd7c43/scratchpad/AE_stopkey.out).
 
 ## Not yet measured

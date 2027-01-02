@@ -38,7 +38,7 @@ None: it waits instead.
 
 Measured on the CF-3300 by watching the printer ports, with and without a printer ([the characterisation](https://github.com/andete/zerobas/blob/69c592c82461/docs/archive/disk/tier2-lstout-characterisation.md)). The output itself: gated by `make dosctl-acceptance`, the printer log of a DIR with Ctrl-P, byte-identical.
 
-[The keys that wait, at each console call](https://github.com/andete/zerobas/blob/02db6c303428/evidence/conkeys_probe.out), six original machines alike · [probe](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.py)
+[The keys that wait, at each console call](https://github.com/andete/zerobas/blob/fe7d05fd064a/evidence/conkeys_probe.out), six original machines alike · [probe](https://github.com/andete/zerobas/blob/f41fda9d99c2/evidence/conkeys_probe.py)
 
 Without a printer, and with one again: [diskphys_probe.py](https://github.com/andete/zerobas/blob/326449087ba2/evidence/diskphys_probe.py), six original machines alike.
 
