@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-PINDATA: the dexp==5 bound tables — the only gate that reads them.
 
-docs/spec-rom-region-promote-input.md §5.
+docs/archive/spec-rom-region-promote-input.md §5.
 
 `basic/float.asm`'s `tkf_ref32767` / `tkf_ref65535` / `tkf_ref32768` are three
 5-byte unpacked-digit bound tables. `domain_convert_core`'s dexp==5 arm loads

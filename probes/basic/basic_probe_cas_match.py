@@ -22,7 +22,7 @@ the merged main ROM in slot 0 and its own <CassettePort/>, so no cartridge is
 inserted. $ZEROBAS_BASIC_MACHINE selects another built-in-ROM machine (the
 shared mechanism, basic_probe_cas_verbs.py). On zerobas's build cas_open_match +
 cas_skip_data are an overflow ROM page-1 tenant (OVF_IDX_CASMATCH,
-docs/spec-eviction-g5-space.md), so this probe exercises that tenant.
+docs/archive/spec-eviction-g5-space.md), so this probe exercises that tenant.
 
 Clean-room: our own cas codec / tokeniser; the reference ROM is never read. NB
 fixture .cas files are named by test id (not by the tape-internal name) so

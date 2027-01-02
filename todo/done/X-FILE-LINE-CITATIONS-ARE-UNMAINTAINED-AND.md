@@ -76,7 +76,7 @@
       [`evidence/anchor_audit.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/anchor_audit.py).
       🔴 **A SYMBOL GREP CANNOT FIND ONE.** D-DEFTYPEDOC's `ex_def_type`/
       `ex_defint` grep was exhaustive and still missed
-      `docs/spec-basic-deftbl-strcode.md`'s anchor, because a drifted line number
+      `docs/archive/spec-basic-deftbl-strcode.md`'s anchor, because a drifted line number
       contains no symbol. Found only by reading the cited line.
       🔴 **AND THE RE-ANCHORING ITSELF DRIFTED, INSIDE ONE COMMIT.** `0936943`
       corrected that anchor `:66` -> `:86` from a grep taken BEFORE its own <!-- NOT-A-CITATION -->

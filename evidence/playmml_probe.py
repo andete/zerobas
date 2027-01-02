@@ -18,7 +18,7 @@ EXACTLY between the reference and this tree. Three things did not:
      three different ones say racing.
 
   B. `>` AND `X<var>;` RAISE ERR 5 ON THE REFERENCE AND WORK HERE. Both are
-     authored as forms in tools/kwforms.py from docs/spec-basic-audio-play.md
+     authored as forms in tools/kwforms.py from docs/archive/spec-basic-audio-play.md
      2.2. If the VG-8020 refuses them they are NOT MSX1 MML, the PLAY bar is
      overstated, and this tree ACCEPTS TWO COMMANDS THE REFERENCE REJECTS --
      the opposite direction from a missing feature, and a defect either way.

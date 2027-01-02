@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""nodiskerr-acceptance — a disk verb on an EMPTY drive is ERR 70 (docs/spec-basic-diskerr.md).
+r"""nodiskerr-acceptance — a disk verb on an EMPTY drive is ERR 70 (docs/archive/spec-basic-diskerr.md).
 
 D-NMFAIL measured (2026-09-10): NAME / KILL / FILES / LOAD / SAVE on a drive with
 no image mounted, `ON ERROR GOTO 900` armed -- the CF-3300 says `Disk offline`,

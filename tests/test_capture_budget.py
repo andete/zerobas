@@ -10,7 +10,7 @@ generates and pins the one fact every caller has to know:
     past RUN otherwise;
   * **`cap_gap` NEVER MOVES IT.** It is the gap AFTER the capture -- inter-case
     spacing and the scheduled exit -- and buys the case that owns it nothing
-    (docs/spec-probe-budget.md S1).
+    (docs/archive/spec-probe-budget.md S1).
 
 🔴 WHY THIS FILE EXISTS, AND IT IS NOT THAT THE FACT WAS UNKNOWN. S1 of that
 spec states it in bold, and `_tcl` repeats it in a comment beside the code. It

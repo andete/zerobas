@@ -283,7 +283,7 @@ def clip_at_prompt(tail: str) -> str:
 
     zerobas emits `ZB` with no trailing newline, so the prompt shares a row with
     the next echoed line and `omsx_repl.screen_tail`'s own prompt terminator
-    never fires on zb (D-ONERR0, docs/onerr0-msx1-characterization.md §3.1)."""
+    never fires on zb (D-ONERR0, docs/archive/onerr0-msx1-characterization.md §3.1)."""
     out = []
     for row in tail.split("|"):
         if any(row.startswith(p) for p in omsx_repl.PROMPTS):

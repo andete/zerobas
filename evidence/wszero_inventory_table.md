@@ -93,7 +93,7 @@
 | $EAFC | 1 | AUDIO_STATUS/BN_STAT/CM_STATUS/DEFT_STATUS/DISKOP_STATUS/LE_STATUS | D | PUB | G6 tenant op/status marshalling | kernel.asm:14, lineedit.asm:10, playparse.asm:5, sysvars.inc:5, files.asm:3, deftype.asm:2 | $EAFC tenant->main: 0 ok / nonzero ERR code play_parse_tenant parse scratch -- transient, dead outside a PLAY  |
 | $EAFD | ? | DISKOP_A/PLY_NUMOVF | D | PUB | G6 tenant op/status marshalling | playparse.asm:4, fatprim.asm:2, fat.asm:1, sysvars.inc:1 | tenant -> main: the primitive's real A output, if it has one (read_sector/write_sector's DSKIO error code); re |
 | $EAFE | ? | BN_PTR/DISKOP_HL | D | PUB | G6 tenant op/status marshalling | bload.asm:2, fcbname.asm:2, fatprim.asm:2, fat.asm:1, sysvars.inc:1 | main <-> tenant: filename ptr (in) / advanced ptr = closing '"' (out) (2) |
-| $EB00 | 16 | FCH_MODES | C | DYN | G7a channel modes | files.asm:3, grpdev.asm:1, fat-prim-body.inc:1, fatprim.asm:1, kernel.asm:1 | 16 B ($EB00..$EB0F) D-LNLIST (docs/spec-basic-lnlist.md R-L1..R-L3): the tokeniser's LINE-NUMBER MODE. A branc |
+| $EB00 | 16 | FCH_MODES | C | DYN | G7a channel modes | files.asm:3, grpdev.asm:1, fat-prim-body.inc:1, fatprim.asm:1, kernel.asm:1 | 16 B ($EB00..$EB0F) D-LNLIST (docs/archive/spec-basic-lnlist.md R-L1..R-L3): the tokeniser's LINE-NUMBER MODE. A branc |
 | $EB10 | 32 | FCH_RECLENS | D | FLOOR | G7b record lengths / numbers (disk) | field.asm:2, files.asm:1, randio-body.inc:1 | 32 B ($EB10..$EB2F). ~~$EA92..$EAFF free (110 B)~~ \U0001f534 STALE SINCE D-DEFFN: $EA9C..$EB00 is FN_PAREA (t |
 | $EB30 | 2 | RN_PTR | D | FLOOR | G7b record lengths / numbers (disk) | lineedit.asm:6, program.asm:2 | RENUM: the reference-pass cursor (2) |
 | $EB32 | 2 | AU_NUM/RN_NEW | D | FLOOR | G7b record lengths / numbers (disk) | lineedit.asm:9, program.asm:4, sysvars.inc:1 | AUTO: the line number being prompted (2) |
@@ -151,7 +151,7 @@
 | $EC3E | 2 | RESUMEPTR | C | ELIM | G14 run-loop control (CURLINE, GOTO/END/RESUME flags) | program.asm:4, interp.asm:1 | mid-line resume token pointer (2) |
 | $EC40 | 1 | RESUMEFLAG | C | ELIM | G14 run-loop control (CURLINE, GOTO/END/RESUME flags) | program.asm:8, interp.asm:1 | 1 = resume at RESUMEPTR (set by RETURN / NEXT) (1 B) CONT / Ctrl-STOP break-resume state (own-design; see PROV |
 | $EC41 | 2 | GSP | C | PUB | G15a GSP/FSP | program.asm:5, traps.asm:1, strheap.asm:1 | newest GOSUB frame's address; == CTLTOP if none (2) |
-| $EC43 | 2 | FSP | C | PUB | G15a GSP/FSP | program.asm:5, traps.asm:1, strheap.asm:1 | the FOR run's FLOOR: FOR frames are [CSP,FSP) (2) D-FORFLOAT (docs/spec-basic-forfloat.md): a FOR frame is 25  |
+| $EC43 | 2 | FSP | C | PUB | G15a GSP/FSP | program.asm:5, traps.asm:1, strheap.asm:1 | the FOR run's FLOOR: FOR frames are [CSP,FSP) (2) D-FORFLOAT (docs/archive/spec-basic-forfloat.md): a FOR frame is 25  |
 | $EC45 | 1 | SEQ_EOF | D | PUB | G15b SEQ_EOF, ARY_CUR | bload.asm:2, input.asm:1 | seqio tenant -> main: 1 = no byte / at the end (D-SEQEOF) (1 B) FREE-RAM $EC48..$EC50 the old 11-byte FOR_CUR, |
 | $EC46 | 2 | ARY_CUR | D | PUB | G15b SEQ_EOF, ARY_CUR | arrays.asm:3 | [D-ARR-C] the text cursor, parked across the engine call (2) subrom_call/CALSLT clobbers HL, and the fused ary |
 | $EC50 | 2 | CSP | C | PUB | G15c CSP/CTLTOP/TSP/CTLLIM/SL_CEIL | program.asm:8, deffn.asm:7, str-engine.asm:3, clear.asm:2, strheap.asm:2, traps.asm:1 | the pool's allocation frontier, descending (2) |
@@ -165,7 +165,7 @@
 | $EC7D | 1 | CSR_ON | D | PUB | G17 editor cursor | cursor.asm:4, interp.asm:1 | 1 while the cursor is shown, else 0 (1 B) FREE-RAM $EC7E..$EC80 the rest of the retired GOSUB_STK (PU_DIG took |
 | $EC80 | 11 | COPY_SRC | D | FLOOR | G18 COPY scratch (disk) | kernel.asm:10 | the source's 11-byte 8.3 name field |
 | $EC8B | 2 | COPY_CLUS | D | FLOOR | G18 COPY scratch (disk) | kernel.asm:2 | the source's first cluster (word) |
-| $EC8D | 4 | COPY_LEFT | D | FLOOR | G18 COPY scratch (disk) | kernel.asm:14 | bytes still to copy (4-byte LE) D-SCREDIT (docs/spec-basic-screditor.md): read_line's marshalling to the readl |
+| $EC8D | 4 | COPY_LEFT | D | FLOOR | G18 COPY scratch (disk) | kernel.asm:14 | bytes still to copy (4-byte LE) D-SCREDIT (docs/archive/spec-basic-screditor.md): read_line's marshalling to the readl |
 | $EC91 | 2 | RL_HL | D | PUB | G19 readline marshalling | readline.asm:3, repl.asm:2 | main -> tenant: the write cursor (LINEBUF, or AUTO's preset) (2) |
 | $EC93 | 1 | RL_STAT | D | PUB | G19 readline marshalling | repl.asm:1, readline.asm:1 | tenant -> main: 0 = Enter, $FF = Ctrl-STOP / Ctrl-C (1) |
 | $EC94 | 1 | RL_ROW0 | D | PUB | G19 readline marshalling | readline.asm:2, repl.asm:1, edctrl.asm:1 | the row where input began (1-based; 0 once scrolled off) (1) |
@@ -237,7 +237,7 @@
 | $ED1E | 2 | GFX_TX2 | D | PUB | G29 LINE/CIRCLE/POINT graphics state | graphics.asm:11 | box: stashed corner 2 X (2) |
 | $ED20 | 2 | GFX_TY2 | D | PUB | G29 LINE/CIRCLE/POINT graphics state | graphics.asm:7 | box: stashed corner 2 Y (2) |
 | $ED22 | 2 | GFX_FILLCNT | D | PUB | G29 LINE/CIRCLE/POINT graphics state | graphics.asm:3 | box fill: scanlines remaining (2) |
-| $ED24 | 2 | GFX_YSTEP | D | PUB | G29 LINE/CIRCLE/POINT graphics state | graphics.asm:2 | box fill: row step, $0001/$FFFF (2) -> ends $E126 (2 B) Graphics G4 (CIRCLE, docs/spec-basic-graphics-g4.md §6 |
+| $ED24 | 2 | GFX_YSTEP | D | PUB | G29 LINE/CIRCLE/POINT graphics state | graphics.asm:2 | box fill: row step, $0001/$FFFF (2) -> ends $E126 (2 B) Graphics G4 (CIRCLE, docs/archive/spec-basic-graphics-g4.md §6 |
 | $ED26 | 2 | GFX_CXC | D | PUB | G29 LINE/CIRCLE/POINT graphics state | graphics.asm:4, graphics.asm:1 | centre X (int16 LE) (2) |
 | $ED28 | 2 | GFX_CYC | D | PUB | G29 LINE/CIRCLE/POINT graphics state | graphics.asm:5, graphics.asm:1 | centre Y (int16 LE) (2) |
 | $ED2A | 2 | GFX_R | D | PUB | G29 LINE/CIRCLE/POINT graphics state | graphics.asm:5, circleparse.asm:1 | radius (int16, >=0 -- resident guards G4-rneg) (2) |
@@ -314,7 +314,7 @@
 | $EE68 | 2 | FRETOP | C | PUB | G32a FRETOP | strheap.asm:14, print.asm:2, arrays.asm:2, printusing.asm:1, str-engine.asm:1 | heap low boundary; heap occupies (2 B) [FRETOP,C), grows DOWN as strings alloc. Reset to the ceiling C at cold |
 | $EE6A | 2 | TXTCEIL | C | ELIM | G32b TXTCEIL | cload.asm:2, interp.asm:2, str-engine.asm:2, strheap.asm:2 | the text ceiling boot chose: TXTMAX or TXTMAX_NODISK (2 B) 🏛️ D-CASFCB (2026-10-13): the cassette buffer is th |
 | $EE6C | 3 | RVDESC | D | PUB | G32c RVDESC | str-engine.asm:4, fldlook.asm:3, vars.asm:2 | [len:1][ptr:2] scratch descriptor (3 B) for a value whose body is NOT in the heap (a token-stream literal / ST |
-| $EE6F | 2 | CAS_BUFP | A | PUB | G32d CAS_BUFP | save.asm:2, bload.asm:2, cload.asm:1, cal-refill-body.inc:1, casmatch-body.inc:1, casmatch.asm:1 | base of the tape buffer in use (2 B) 🪟 D-DETOKBUF S1 (docs/spec-detokbuf-drop.md, Joost 2026-09-25 "Drop DETOK |
+| $EE6F | 2 | CAS_BUFP | A | PUB | G32d CAS_BUFP | save.asm:2, bload.asm:2, cload.asm:1, cal-refill-body.inc:1, casmatch-body.inc:1, casmatch.asm:1 | base of the tape buffer in use (2 B) 🪟 D-DETOKBUF S1 (docs/archive/spec-detokbuf-drop.md, Joost 2026-09-25 "Drop DETOK |
 | $EF64 | 96 | FLD_TAB | C | FLOOR | G33 FIELD table | field.asm:4, sysvars.inc:1, arrays.asm:1 | field table base ($EF64..$EFC3, 96 bytes) |
 | $EFC4 | 2 | FLD_TABEND/GP_RECNO | D | FLOOR | G34 GET/PUT scratch (disk) | field.asm:6, randio-body.inc:5 | $EFC4 |
 | $EFC6 | 2 | GP_SEC | D | FLOOR | G34 GET/PUT scratch (disk) | randio-body.inc:7 | file logical-sector index of the record (2) |

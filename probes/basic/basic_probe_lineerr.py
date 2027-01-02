@@ -21,7 +21,7 @@ answer ERR 13. The question is where in the statement the mode refusal happens,
 which is the ordering question SCREEN already had, one verb over.
 
 LINE's error surface had never been measured: `make graphics-acceptance` covers
-what LINE draws (docs/spec-basic-graphics-g3.md), not what it refuses. One row
+what LINE draws (docs/archive/spec-basic-graphics-g3.md), not what it refuses. One row
 is not a rule, so this probe sweeps the whole surface.
 
 Instrument: `[ E , X , Y ]`, not a screen scrape. LINE only draws in SCREEN 2,
@@ -280,7 +280,7 @@ CASES = [
     # sibling. The mask is own design, not a measurement: spec-basic-graphics-g2.md
     # has no §11.9 and no "G2 gate note" exists. A citation that does not resolve
     # must not be promoted to a measurement; `k.pset16` asks the machine. See
-    # docs/spec-basic-lineerr.md §5.1.
+    # docs/archive/spec-basic-lineerr.md §5.1.
     ("k.pset16",  "t", S2, "PSET(20,21),16"),
 
     # === a.* the argument-list shape =======================================
@@ -792,12 +792,12 @@ NEGATIVE = {
 LABEL_W = 12
 
 # `m.s3` / `v.pset3` now read ` 0 , 20 , 21 ` on all three sides
-# (docs/spec-basic-screen3.md). SCREEN 3 draws on both references; it was once
+# (docs/archive/spec-basic-screen3.md). SCREEN 3 draws on both references; it was once
 # thought to need "a second rasteriser and a second address/clash model", but the
 # BASIC coordinate space is 0..255 x 0..191 exactly as SCREEN 2 (64x48 is the
 # hardware cell) and multicolour has no colour table, so there is no second clash
 # model.
-# PAINT no longer refuses in SCREEN 3 either (docs/spec-basic-paintmc.md):
+# PAINT no longer refuses in SCREEN 3 either (docs/archive/spec-basic-paintmc.md):
 # adjacent logical pixels share one 4x4 cell, so with the default border B=C the
 # first painted cell reads as a border to its own neighbours. Both references
 # stop at an already-C cell, so the engine's own-design stop is faithful and only
@@ -807,7 +807,7 @@ LABEL_W = 12
 
 DEFERRED: dict[str, str] = {
     # Measured, not scored, each with the reason it is out of this slice's reach.
-    # `d.lit2` and `d.def32k` are scored (docs/spec-basic-lineerr.md §12): they
+    # `d.lit2` and `d.def32k` are scored (docs/archive/spec-basic-lineerr.md §12): they
     # are the rows the fix was written against, green from the same diff that
     # greens the d.p8.* set; §12 says why the two defects are separate.
 }
@@ -820,7 +820,7 @@ def clip_at_prompt(tail: str) -> str:
 
     zerobas emits `ZB` with no trailing newline, so the prompt shares a row with
     the next echoed line and `omsx_repl.screen_tail`'s own prompt terminator
-    never fires on zb (docs/onerr0-msx1-characterization.md §3.1)."""
+    never fires on zb (docs/archive/onerr0-msx1-characterization.md §3.1)."""
     out = []
     for row in tail.split("|"):
         if any(row.startswith(p) for p in omsx_repl.PROMPTS):

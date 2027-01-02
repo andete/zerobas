@@ -192,7 +192,7 @@ def score(out, state, known=()):
         # and the declaration is what separates them. An undeclared silence stays
         # red. ⚠️ Declaring one does NOT make its rows safe: interpspeed sat here
         # for two days with `c.arith` reading `<NO OUTPUT>`, which set the filed
-        # speed band 0.7x too low -- see docs/spec-basic-interpspeed.md.
+        # speed band 0.7x too low -- see docs/archive/spec-basic-interpspeed.md.
         if "NO-VERDICT" in known:
             return ("--  no verdict channel BY DESIGN (declared): a measurement "
                     "instrument, not an oracle. Its ROWS still need a human.")

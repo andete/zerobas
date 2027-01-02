@@ -6,7 +6,7 @@
 ; Basis: basic/PROVENANCE.md.
 
 ; --- ex_on_error: ON ERROR GOTO <line> / GOTO 0 ---
-; (docs/spec-basic-error-handling-s2b-packet.md §5.3.) HL enters on the ERROR token
+; (docs/archive/spec-basic-error-handling-s2b-packet.md §5.3.) HL enters on the ERROR token
 ; (ex_on has already peeked ON_TOKEN,ERROR_TOKEN).
 ; `GOTO 0` disables the handler (ONELIN:=0) and also clears an in-progress handler
 ; state (ON ERROR GOTO 0 re-enables normal aborts even from inside a handler). An
@@ -19,7 +19,7 @@ ex_on_error:
                 rst     $08                 ; syntax: ON ERROR *GOTO* <line>
                 db      GOTO_TOKEN
                 ; The operand stage has three outcomes, measured on both references
-                ; (docs/spec-basic-onerrgo.md):
+                ; (docs/archive/spec-basic-onerrgo.md):
                 ;   * no operand (end of line, or `:`) is exactly `ON ERROR GOTO 0`: it disarms,
                 ;     re-raises inside an active handler, and the rest of the line still runs. It
                 ;     routes to oe_disable.
@@ -47,8 +47,8 @@ ex_on_error:
 oe_disable:
                 ld      de,0                ; (DE, not HL -- HL still holds the cursor
                 ld      (ONELIN),de         ; to continue the line with)
-                ; Inside an active handler this re-raises (docs/spec-basic-onerr0.md, both references;
-                ; docs/onerr0-msx1-characterization.md): `ON ERROR
+                ; Inside an active handler this re-raises (docs/archive/spec-basic-onerr0.md, both references;
+                ; docs/archive/onerr0-msx1-characterization.md): `ON ERROR
                 ; GOTO 0` executed while ONEFLG is set puts the erroring statement's context back
                 ; and re-raises the error that entered the handler, untrapped (ONELIN is 0 by the
                 ; two instructions above, so raise_again can only abort). The test is on `GOTO 0`,
@@ -61,7 +61,7 @@ oe_disable:
                 ; that context and then an abort instead of a resume, so CONT goes on at the erroring statement
                 ; (and re-raises), whatever the handler recorded since, and raise_again raises ERRFLG's code without re-recording ERRLIN.
                 ; Not "disarm, then RESUME": the reference does not re-execute the statement it
-                ; re-raises from (`PRINT"[X]";ASC("")` prints `[X]` once; docs/spec-basic-onerr0.md §4.1).
+                ; re-raises from (`PRINT"[X]";ASC("")` prints `[X]` once; docs/archive/spec-basic-onerr0.md §4.1).
                 call    res_ctx
                 ld      (SAVTXT),hl
                 call    cont_record

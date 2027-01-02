@@ -67,7 +67,7 @@ CASES = [
     ("dim.oom.casing",      "direct", ['DIM X(5000):PRINT"[x]"'],  "err"),
     ("dim.neg.illegal",     "direct", ['DIM E(-1):PRINT"[x]"'],    "err"),
 
-    # === arrays slice 2: ERASE (docs/spec-basic-arrays-slice2-erase.md §5) =====
+    # === arrays slice 2: ERASE (docs/archive/spec-basic-arrays-slice2-erase.md §5) =====
     # Value cases are stored (no runtime error, so both machines run to
     # completion and the "[..]" span is differential). Every error-tier case is
     # direct and under 40 chars: zerobas's stored RUN does not abort on a runtime
@@ -111,7 +111,7 @@ CASES = [
     ("erase.paren.form",    "direct", ['DIM A(5):ERASE A()'],       "synerr"),
     ("erase.sub.form",      "direct", ['DIM A(5):ERASE A(1)'],      "synerr"),
 
-    # === arrays slice 3: STRING arrays (docs/spec-basic-arrays-slice3-strings.md
+    # === arrays slice 3: STRING arrays (docs/archive/spec-basic-arrays-slice3-strings.md
     # §6) -- every semantic mirrors the numeric slice (base-0, DIM inclusive,
     # auto-dim upper 10, same four error dispositions) plus the string-value
     # additions (store/load, auto-init "", element string-ops, value-copy
@@ -194,7 +194,7 @@ CASES = [
          'PRINT"[";LEN(S$(3));LEFT$(S$(3),1);"]"'], "zbval"),
 
     # === arrays slice-4b: numeric SCALAR relocation into the contiguous ====
-    # chain (docs/spec-basic-arrays-slice4b-scalar-reloc.md §9). Scalars live in
+    # chain (docs/archive/spec-basic-arrays-slice4b-scalar-reloc.md §9). Scalars live in
     # the same [VARTAB, FRETOP) region as arrays/strings, sharing the
     # insert-and-shift and FRETOP collision/GC-once-retry mechanism.
     #
@@ -309,7 +309,7 @@ CASES = [
     # S$(3), not S$(0) (whose content depends on the VARPTR byte): "world" must
     # survive.
 
-    # === arrays slice-4c: string-scalar unification (docs/spec-basic-arrays-slice4c-string-scalar-unification.md
+    # === arrays slice-4c: string-scalar unification (docs/archive/spec-basic-arrays-slice4c-string-scalar-unification.md
     # §9). String scalars are ordinary chain entries sharing [VARTAB, ARYTAB)
     # with numeric scalars/arrays; their descriptors are GC roots walked by
     # sg_walk_scalars (overflow/strheap.asm).
@@ -391,7 +391,7 @@ CASES = [
     # ceiling like &H8050 is ERR 7 (Out of memory) on the VG-8020 and the CF-3300
     # (below what BASIC needs for the program + string space), and the range
     # check guarantees >=678 B of headroom, so no legal ceiling can squeeze the
-    # chain on its own (docs/spec-basic-himrange.md). Same code path:
+    # chain on its own (docs/archive/spec-basic-himrange.md). Same code path:
     # str_set_key's scalar allocation still hits the full-region OOM; the array
     # fills the region the ceiling would otherwise deny.
     #
@@ -426,7 +426,7 @@ CASES = [
         + [f'{c}$="1"' for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
         "zberr"),
 
-    # === VARPTR of an ARRAY ELEMENT (docs/spec-basic-varptr-array-element.md).
+    # === VARPTR of an ARRAY ELEMENT (docs/archive/spec-basic-varptr-array-element.md).
     # ev_f_varptr reuses ary_op0_resolve (op=0 RESOLVE, auto-dim on read; the same
     # resolver ev_f_arr uses) when the char after the name is '('. As with the
     # scalar VARPTR cases, no gate pins the moving address itself: each asserts

@@ -12,7 +12,7 @@
       why the tier sheet showed `VARPTR` PARTIAL with NO open item naming it).
       📏 **WHAT IS MEASURED** (all in that prose block, the `VARPTR STANDS AT 1/2`
       paragraph; `evidence/varptrn_probe.py`, `evidence/fcbstride_probe.py`,
-      `docs/chancost-cf3300-characterization.md` §2):
+      `docs/archive/chancost-cf3300-characterization.md` §2):
       | | reference (VG-8020 / CF-3300) | zerobas |
       |---|---|---|
       | `VARPTR(#1)` | an address (−3465 / −8850) | `Syntax error` |
@@ -60,7 +60,7 @@
       wording above ("#1 lowest"): #1 is lowest among the USER channels; #0 sits
       below it. The formula `VARPTR(#n) = $F380 − 265·(MAXFILES − n + 1)` stands.
       🔮 Predicted "MAXFILES + 1 pointers just below the FCBs" — HIT.
-      📝 **DESIGN WRITTEN 2026-09-26: `docs/spec-fcbshape.md`** — the measured
+      📝 **DESIGN WRITTEN 2026-09-26: `docs/archive/spec-fcbshape.md`** — the measured
       layout, today's block (its 50 B are ALL disk-engine state; the address is
       derived in ONE place, sub op 18), the target, slices, and the walls
       (sub page 1 was 0 B free, clean build 2026-09-26 — a carve first).
@@ -93,7 +93,7 @@
       constraint the slices had not faced:** the DISK and NODISK machines run the
       SAME main and sub images, so the layout cannot differ per build at assembly
       time. S1 and S2 are ONE runtime design, not "diskless first".
-      ➡️ **NEXT: S1+S2 together** (`docs/spec-fcbshape.md` §6): the layout in
+      ➡️ **NEXT: S1+S2 together** (`docs/archive/spec-fcbshape.md` §6): the layout in
       the tenant plus op 18's stride, the `FILTAB` table, the header fields, and
       the disk-engine state's fixed table (ruled (a)) reached through the +1
       pointer. VARPTR(#n) needs main bytes, and 41 now exist.

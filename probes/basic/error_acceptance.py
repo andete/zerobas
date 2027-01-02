@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Error-handling acceptance — S1 foundation gate (docs/spec-basic-error-handling.md).
+"""Error-handling acceptance — S1 foundation gate (docs/archive/spec-basic-error-handling.md).
 
 Two families, both driven through the typing-free KEYBUF-injection REPL driver
 (probes/lib/omsx_repl.py), differential against the reference oracle Philips VG-8020.
@@ -36,7 +36,7 @@ FAMILY B -- run-mode " in <line>" reporting (the D-2 fix).
   error's message carries " in <erroring-line>", a direct-mode error's does not.
   Screen-scrape.
 
-FAMILY C -- the S2a dispatcher (docs/spec-basic-error-handling-s2a-packet.md):
+FAMILY C -- the S2a dispatcher (docs/archive/spec-basic-error-handling-s2a-packet.md):
   `ERROR n`, and the `ERR`/`ERL` functions. `ERROR`/`ERR`/`ERL` are standard MSX-BASIC
   (allowed-source L110), so the NUMERIC facts (ERR's code, ERL's line/65535 sentinel)
   are diffed against the reference like family A; the MESSAGE TEXT for `ERROR 5` is

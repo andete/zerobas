@@ -5,7 +5,7 @@
 Runs in the assembled main ROM (msxtest.assemble_main). The whole statements need the keyboard and the screen:
 evidence/inputbuf_probe.py, evidence/inputtyped_probe.py and basic_probe_input.py.
 
-Oracle: the splitting rules measured on the references (docs/spec-basic-readvar.md, evidence/inputtyped_probe.out): blanks
+Oracle: the splitting rules measured on the references (docs/archive/spec-basic-readvar.md, evidence/inputtyped_probe.out): blanks
 in front of an item are skipped, it ends at a comma, a 0, and in DATA at a `:`; a `"` delimits an item for a string.
 """
 

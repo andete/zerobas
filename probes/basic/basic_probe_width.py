@@ -8,11 +8,11 @@ WHY THIS EXISTS
 `4d35b6d` (the abort-depth slice) fixed the way `WIDTH 300` FAILED: the reject
 now unwinds instead of returning into `ex_width` with A = the error code. It
 deliberately did not open the question of which n `WIDTH` should ACCEPT --
-docs/spec-basic-abort-depth.md §7 records that as "a separate question this
+docs/archive/spec-basic-abort-depth.md §7 records that as "a separate question this
 slice does not open". D-WID opened it (the `s0`/`s1`/`s2`/`co`/`sx`/`pe`
 batteries below).
 
-🔴 AND D-EVALCHK (2026-08-09, docs/spec-basic-evalchk.md) OPENED THE ONE
+🔴 AND D-EVALCHK (2026-08-09, docs/archive/spec-basic-evalchk.md) OPENED THE ONE
 QUESTION D-WID DID NOT ASK: when the argument expression has ALREADY FAULTED --
 a deferred `1/0`, a deferred `SQR(-1)` -- and the value it nevertheless leaves
 in FAC is ALSO out of int16, WHICH ERROR does the reference report? Two rules
@@ -30,7 +30,7 @@ that stride: after `WIDTH 32` the console driver lays rows down 32 bytes apart
 while the VDP still displays 40 per row, so the scrape shears and EVERY row
 readout -- echo anchor included -- silently stops meaning anything. This is the
 same class of trap as the echo-anchored readout that could not measure a
-statement which moves the cursor (docs/spec-basic-missing-class.md), and it is
+statement which moves the cursor (docs/archive/spec-basic-missing-class.md), and it is
 why this probe does NOT read the screen for its main batteries. Instead:
 
   * the subject runs inside a stored program;
@@ -315,7 +315,7 @@ CASES = [
     # ⚠️ ORDERING. `WIDTH 41,` has BOTH a domain error and a trailing-comma
     # syntax error. Which one the reference reports says whether the bound is
     # checked before the rest of the line is scanned -- the same question
-    # docs/spec-basic-str-domain.md settled for MID$ (`MID$(A$,0,)` -> IFC, the
+    # docs/archive/spec-basic-str-domain.md settled for MID$ (`MID$(A$,0,)` -> IFC, the
     # domain check beating the deferred syntax error). An implementation that
     # gets this backwards is wrong on every row that has both.
     ("sx-ill-trail", "sx", "SCREEN 0",  "WIDTH 41,"),

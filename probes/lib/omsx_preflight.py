@@ -16,12 +16,12 @@ Two cases seen in this tree:
   * A corpus script ran `rm -rf build && make basic-reloc` and then a probe,
     before any target had rebuilt the merged main ROM the machine XML points
     at. Every row read `<none>` and the gate reported 55 red rows including its
-    own controls (docs/spec-basic-dotgaps.md s9.2).
+    own controls (docs/archive/spec-basic-dotgaps.md s9.2).
 
 Neither is detectable from inside the emulator. The truth is available only
 before the boot, on the host, where the XML and the files it names can be read.
 
-What is checked (docs/spec-probe-preflight.md s3.2)
+What is checked (docs/archive/spec-probe-preflight.md s3.2)
 ---------------------------------------------------
 The machine XML is resolved by name and its <filename> elements are read.
 
@@ -283,7 +283,7 @@ def _fail(machine: str, xml: str | None, faults: list[tuple[str, str, str]]) -> 
         "  A probe booted against this machine would report the absence of the",
         "  ROM as the absence of the FEATURE -- a whole class of cases failing",
         "  identically, which reads exactly like a catastrophic regression.",
-        "  Refused instead of measured.  (docs/spec-probe-preflight.md)",
+        "  Refused instead of measured.  (docs/archive/spec-probe-preflight.md)",
         "=" * w,
         "",
     ]

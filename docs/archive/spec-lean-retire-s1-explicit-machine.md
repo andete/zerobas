@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 # S1 — Make the build under test EXPLICIT AT THE CALL SITE
 
-Step 1 of **RETIRE THE LEAN 16 KB CART** ([`TODO-done.md "RETIRE THE LEAN 16 KB CART — ✅ DONE 2026-07-29 (S1 + S2 + S3)"`](../TODO-done.md)).
+Step 1 of **RETIRE THE LEAN 16 KB CART** ([`TODO-done.md "RETIRE THE LEAN 16 KB CART — ✅ DONE 2026-07-29 (S1 + S2 + S3)"`](TODO-done.md)).
 Touches **no assembly** and changes **no ROM byte**. Pure test-harness plumbing.
 
 Status: ✅ **LANDED 2026-07-29.** Specced and measured at `1bbf6eb`; signed off; implemented;

@@ -13,7 +13,7 @@ else -- it was a MEASUREMENT, not a gate (§"a row that can only ever be red is 
 debt, not a gate" -- see the Makefile comment on `inputary-characterize`).
 
 ✅ IT IS A GATE NOW. D-ARYLV landed the array-lvalue target parse
-(docs/spec-basic-arylv.md, 2026-08-08) and all 7 rows agree, so the condition
+(docs/archive/spec-basic-arylv.md, 2026-08-08) and all 7 rows agree, so the condition
 that blocked the promotion is gone: `make inputary-acceptance` scores 7/7. These
 are the only rows in the tree that exercise `INPUT`'s three separate arms against
 an array target, and `i.arynodim` is the only row anywhere that scores auto-dim
@@ -94,7 +94,7 @@ CASES = [
     ("i.arynodim", ['INPUT A(1)', 'PRINT"[";A(1);"]"'], ["7"]),
 
     # === D-ARYSITE: the ERR-14 message at tss_ary's UNMEASURED call sites ====
-    # D-ARYOOS (docs/aryoos-msx1-characterization.md) split `ARY_ERR` so that
+    # D-ARYOOS (docs/archive/aryoos-msx1-characterization.md) split `ARY_ERR` so that
     # aeng_copy_str's pool OOM reports `Out of string space` (ERR 14) instead of
     # `Out of memory` (ERR 7), and MEASURED that at ONE of tss_ary's call sites
     # -- console `INPUT` (row s.inpary). It reached the others "by construction",
@@ -113,7 +113,7 @@ CASES = [
     #   basic/input.asm `inpc_line`     console LINE INPUT        <- i.oosline below
     #   basic/files.asm `inp_readvar`     INPUT #n AND LINE INPUT #n, disk AND `CAS:`
     #                                                     <- i.oosfile / i.oosfline
-    # docs/aryoos-msx1-characterization.md §2.3 calls the fifth one "the FIELD
+    # docs/archive/aryoos-msx1-characterization.md §2.3 calls the fifth one "the FIELD
     # read". THERE IS NO FIELD CALLER: basic/field.asm reaches `tgt_parse_fld` ->
     # `tgt_parse` and never `tgt_store_str`, because FIELD BINDS a descriptor
     # into the record buffer -- it runs no heap_alloc, so the OOM this class is

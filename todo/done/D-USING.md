@@ -67,7 +67,7 @@
       `$$ 42`, matching the CF-3300's gap rather than choosing a style. The work
       is a real renderer change (reserve two, emit one, float it), not a constant,
       so it is NOT inside the 20 B standing budget until it is priced.
-      ✅ **BUILT 2026-09-09 — D-PUDOLLAR, [`docs/spec-basic-pudollar.md`](../../docs/spec-basic-pudollar.md).
+      ✅ **BUILT 2026-09-09 — D-PUDOLLAR, [`docs/archive/spec-basic-pudollar.md`](../../docs/archive/spec-basic-pudollar.md).
       8 of 8 in-scope rows now read the VG-8020's answer exactly**
       ([`evidence/dollar_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/dollar_probe.py),
       [before](../../evidence/dollar_run.out), [after](../../evidence/dollar_after.out)).

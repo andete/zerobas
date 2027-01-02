@@ -4,7 +4,7 @@
 """The arithmetic of DRAW and PLAY (basic/mcl.asm) without an emulator: S and A of DRAW, PLAY's tones and its lengths.
 
 The numbers are measurements: DRAW's in evidence/g6_draw_notes.md and evidence/mclread_probe.out, the tones and lengths in
-docs/audio-slice3-characterization.md and evidence/playrate_grid_3way.out. How the strings are read is
+docs/archive/audio-slice3-characterization.md and evidence/playrate_grid_3way.out. How the strings are read is
 evidence/mclread_probe.py's and evidence/playwait_probe.py's subject.
 
 CLEAN-ROOM: our own code, run on a Z80 in Python, against measured values. No disassembly."""

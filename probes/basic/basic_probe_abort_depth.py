@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-CUR-D untrapped-abort acceptance (docs/spec-basic-abort-depth.md).
+"""D-CUR-D untrapped-abort acceptance (docs/archive/spec-basic-abort-depth.md).
 
 Also home to the two RUN-LOOP-EXIT slices, which are the same class and share
-this file's readout: D-CONTD (`cont_*`, docs/spec-basic-cont-depth.md — CONT
+this file's readout: D-CONTD (`cont_*`, docs/archive/spec-basic-cont-depth.md — CONT
 re-enters at the wrong stack depth) and D-CONTR (`cont2_*`,
-docs/spec-basic-cont-record.md — the run loop records a CONT resume point at
+docs/archive/spec-basic-cont-record.md — the run loop records a CONT resume point at
 EVERY run stop). 49 rows total.
 
 VG-8020 differential over the UNTRAPPED abort path: raise an error from BELOW
@@ -98,7 +98,7 @@ CASES = [
     # --- run mode: the " in <line>" suffix must survive the unwind -----------
     ("run_suffix",   ['CLS', '10 PRINT "[";ASC("");"]"', 'RUN']),
     ("run_below",    ['CLS', '10 PRINT "[";SPACE$(-1);"]"', 'RUN']),
-    # --- D-CONTD: CONT re-enters the run loop (docs/spec-basic-cont-depth.md) -
+    # --- D-CONTD: CONT re-enters the run loop (docs/archive/spec-basic-cont-depth.md) -
     # Same class as everything above -- a `ret` that only unwinds correctly at
     # ONE depth -- which is why these live here and not in the error-trap probe.
     # `ex_cont` used to re-enter with a bare `jp rp_lp` from STATEMENT depth
@@ -149,7 +149,7 @@ CASES = [
     ("cont_ctl_goto", ['CLS', '10 STOP', '20 B=1', '30 PRINT "[";1;"]"',
                        'RUN', 'GOTO 20']),
     # --- D-CONTR: the run loop records a resume point at EVERY run stop -------
-    # docs/spec-basic-cont-record.md. The sibling of D-CONTD above, and it lives
+    # docs/archive/spec-basic-cont-record.md. The sibling of D-CONTD above, and it lives
     # here for the same three reasons: the echo-anchored TAIL readout, boot-per-
     # case, and untrapped aborts are what this file exists for. NOT ONE OF THESE
     # ROWS MAY ARM `ON ERROR` either -- the cont2_err* rows raise UNTRAPPED.

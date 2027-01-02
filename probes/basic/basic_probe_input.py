@@ -4,7 +4,7 @@
 
 """Oracle + differential probe -- console INPUT / LINE INPUT (input slice S3).
 
-Console INPUT / LINE INPUT, per docs/spec-basic-input.md. Delivered through the
+Console INPUT / LINE INPUT, per docs/archive/spec-basic-input.md. Delivered through the
 typing-free KEYBUF-injection REPL driver (probes/lib/omsx_repl.py), like the
 string/float acceptance halves -- NOT the old omsx_run matrix-typing path, whose
 per-char Enter could land mid-line and garble a program. Each case is a small
@@ -42,7 +42,7 @@ between cases (NEW clears the case's INPUT variables, CLS the screen so each cap
 holds only its own case). Console INPUT completes and returns to the prompt between
 cases, so no case wedges the shared boot; still, `--boot-per-case` isolates every
 case in its own boot to rule out inter-case leakage / a response racing the next
-case's NEW (the guardrail from docs/spec-acceptance-batching.md).
+case's NEW (the guardrail from docs/archive/spec-acceptance-batching.md).
 
 Clean-room: this only *observes* black-box behaviour (type a program, type a response,
 read the screen). The reference ROM is never read as code. See CONTRIBUTING.md.

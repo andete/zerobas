@@ -3,7 +3,7 @@
 """Unit test: the interrupt-trap dispatch state machine (basic/traps.asm), no
 emulator paging: a flat host Z80 image of zerobas's main ROM.
 
-These are the §9.1 host tests of docs/spec-traps-t1-stop-reslice.md: the tri-state,
+These are the §9.1 host tests of docs/archive/spec-traps-t1-stop-reslice.md: the tri-state,
 auto-STOP, PENDING latch and the GOSUB frame that names the trap's entry. They poke
 ct_find / check_traps / trap_return_check by label and assert the RAM result.
 End-to-end Ctrl-STOP -> handler -> RETURN -> resume is covered by the openMSX

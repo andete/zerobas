@@ -152,7 +152,7 @@ def run(machine, prog, events, *, boot=8.0, step=4.0, poll_from=2.0,
         # KEYBUF injection (probes/lib/omsx_repl.py): write the bytes into the
         # 40-byte type-ahead buffer where the machine is already looking, so CHGET
         # delivers the line with no matrix scan and no typing schedule.
-        # D-LATCH (docs/spec-probe-latch.md): IMPORTED, not copied. The copy this
+        # D-LATCH (docs/archive/spec-probe-latch.md): IMPORTED, not copied. The copy this
         # replaced wrote at KEYBUF and RESET GETPNT -- moving GETPNT BACKWARDS
         # under a CPU that may have latched it, which is the whole delivery
         # race. `make latch-check` scores the shared proc; a copy here would
@@ -175,7 +175,7 @@ def run(machine, prog, events, *, boot=8.0, step=4.0, poll_from=2.0,
     #     handler `900 ...` into `9900 ...` -> `undefined line in 1`.
     # Widening the gaps traded one direction of flake for the other, which is the
     # signal that timing is the wrong knob. probes/lib/omsx_repl.py exists exactly
-    # for this (docs/spec-acceptance-harness-rework.md): the line lands atomically
+    # for this (docs/archive/spec-acceptance-harness-rework.md): the line lands atomically
     # via `debug write` into the BIOS type-ahead buffer, CHGET delivers it, and the
     # ROM tokenises it exactly as if typed -- with no per-character schedule to
     # race. Lines longer than the 40-byte buffer are chunked with the submitting CR

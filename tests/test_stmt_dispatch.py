@@ -3,7 +3,7 @@
 """Unit test: the exec_stmt statement dispatch, no emulator.
 
 `exec_stmt` dispatches through a `db token, dw handler` table and a search
-loop (docs/decision-missing-class-slicing.md §4). A dispatch change that drops
+loop (docs/archive/decision-missing-class-slicing.md §4). A dispatch change that drops
 one statement is silent: the dropped statement falls through to `is_letter`, a
 statement token is not a letter, so a working program gets `syntax error`. The
 acceptance suites do not cover every statement, and every other test calls the
@@ -145,26 +145,26 @@ EXPECTED = [
     ('VDP_TOKEN', 'ex_vdp_assign'),
     ('BASE_TOKEN', 'ex_base_assign'),
     ('TIME_TOKEN', 'ex_time_assign'),
-    # --- the MISSING class (docs/spec-basic-missing-class.md) ----------------
+    # --- the MISSING class (docs/archive/spec-basic-missing-class.md) ----------------
     # New statements, not in the old chain, so not recoverable from it.
     ('MOTOR_TOKEN', 'ex_motor'),
     ('TRON_TOKEN', 'ex_tron'),
     ('TROFF_TOKEN', 'ex_troff'),
     ('LOCATE_TOKEN', 'ex_locate'),
     ('SWAP_TOKEN', 'ex_swap'),
-    # DELETE (docs/spec-basic-delete.md): the first of the four editor verbs to
+    # DELETE (docs/archive/spec-basic-delete.md): the first of the four editor verbs to
     # get a handler. A verb with a token and no dispatch must not appear here.
     ('DELETE_TOKEN', 'ex_delete'),
     # The other three editor verbs.
     ('LLIST_TOKEN', 'ex_llist'),
     ('RENUM_TOKEN', 'ex_renum'),
     ('AUTO_TOKEN', 'ex_auto'),
-    # LPRINT (docs/spec-basic-lptverb.md). LPOS is not here and must not be: it
+    # LPRINT (docs/archive/spec-basic-lptverb.md). LPOS is not here and must not be: it
     # is an $FF-prefixed function dispatched from basic/expr.asm's ev_f_ff
     # chain, and its token value $9C is also OUT_TOKEN in this statement
     # alphabet. A row for it would assert the wrong table.
     ('LPRINT_TOKEN', 'ex_lprint'),
-    # LFILES (docs/spec-basic-lfiles.md). `ex_lfiles` is not its own routine: it
+    # LFILES (docs/archive/spec-basic-lfiles.md). `ex_lfiles` is not its own routine: it
     # is a 2-byte `ld a,DISKOP_SEL_LFILES` that falls into `do_files`, so this
     # row asserts the dispatch, not the body. The op byte those two entry points
     # load is what differs from FILES, and the lfl- battery reads that out.
@@ -277,7 +277,7 @@ def check_build(tag, rom_base):
     toks = [t for t, _ in dispatch]
     # exec_stmt tests the letter range before it walks this table, so a token
     # byte in $41..$5A would be shadowed by the assignment path and run as
-    # `LET <that byte>...` (docs/spec-basic-speedprof.md). None is: COLON $3A,
+    # `LET <that byte>...` (docs/archive/spec-basic-speedprof.md). None is: COLON $3A,
     # the CALL abbreviation `'_'` $5F, every keyword token >= $80, PEEK_PREFIX
     # $FF. Asserted against the assembled table, not trusted from a reading.
     shadowed = sorted(t for t in toks if 0x41 <= t <= 0x5A)

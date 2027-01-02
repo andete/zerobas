@@ -81,7 +81,7 @@ res_ctx          POINTER  returns HL = the separator before the statement, A = 0
 # pu_lo_skip / pu_lo_end) was DELETED because it implemented behaviour neither
 # reference has -- `PRINT USING"abc"` is ERR 2 and `PRINT USING"abc";5` is ERR 5,
 # measured, where it printed the literal and swallowed the value list
-# (docs/spec-basic-pusing.md). print_crlf itself is untouched and still called
+# (docs/archive/spec-basic-pusing.md). print_crlf itself is untouched and still called
 # from pu_endlist; only the load that followed it is gone.
 # 🎯 THIS GATE CAUGHT IT IN THE SAME BATTERY AS THE FIX, which is the second time
 # that has happened to this file and the whole argument for a review list that

@@ -12,7 +12,7 @@ omsx_repl's ("stored_line", …) capture — no disassembly (the reference ROM i
 never read as code), no CPU freeze. This is the oracle lock behind the token
 equates in basic/sysvars.inc (LEFTD_TOKEN etc.) — the values are ALSO the sourced
 MSX2 TH Table 2.20 contiguous function table; this confirms them by observation.
-See docs/spec-basic-string-engine.md §4.
+See docs/archive/spec-basic-string-engine.md §4.
 
 The zerobas-SIDE differential (proving zerobas crunches these identically) runs on
 zerobas's build in S5 — the byte-full lean build never tokenises them.

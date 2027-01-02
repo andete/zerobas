@@ -5,7 +5,7 @@
 ;
 ; CLEAN-ROOM: original code. That the numbers behind GOTO and such become the addresses of their lines, then the lines get their new numbers
 ; and then the addresses become numbers again was observed from outside, by the writes to the program (evidence/linestore_probe.out); the
-; errors are docs/editverb-msx1-characterization.md's. No disassembly.
+; errors are docs/archive/editverb-msx1-characterization.md's. No disassembly.
 
 ex_renum:
                 ld      de,10

@@ -18,7 +18,7 @@ It encodes two method guardrails as MECHANISM, not discipline you have to rememb
     presented as a real divergence — the exact mistake (mid-stream / mis-aligned-
     checkpoint snapshots) that funded ~half the Tier-2 reframes.
     A misaligned `capture` further reports WHOSE fault the miss was, and says so in the
-    exit code (docs/spec-rdblk-anchor-flake.md §4.2): **2 = LOGICAL** (the machine ran
+    exit code (docs/archive/spec-rdblk-anchor-flake.md §4.2): **2 = LOGICAL** (the machine ran
     its full emulated timeline and genuinely never hit the anchor — fix --nth/keys/--at)
     versus **3 = APPARATUS** (the emulator never finished: wedged and host-killed,
     crashed, or never launched — says nothing about the subject, re-run it). Before this

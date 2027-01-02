@@ -125,7 +125,7 @@
       has no equivalent of must be WRITTEN, which costs ROM against the 13 B).
       ⚠️ A format mismatch (e.g. zerobas's FAC vs the BCD `DAC`) or a collision
       at the target is not decided here — those come back as priced choices.
-      📋 **STEP (1) DONE — [`docs/spec-basic-addr29.md`](../../docs/spec-basic-addr29.md)**
+      📋 **STEP (1) DONE — [`docs/archive/spec-basic-addr29.md`](../../docs/archive/spec-basic-addr29.md)**
       (2026-09-24): every variable classified E (equate, 0 B) / W (write) /
       N (new state) / ✋ (Joost's choice). **No target collides with a zerobas
       cell.** Tally: 1 plain E (`FBUFFR`), the pointer chain (moves TOGETHER —
@@ -496,7 +496,7 @@
       buys 1 byte per active GOSUB. The ruling was asked as a simple shrink; this
       is the price it did not show.
       🔬 **THE REFERENCE'S MECHANISM, MEASURED THE SAME DAY at Joost's request**
-      ([`docs/reference-stack-frames.md`](../../docs/reference-stack-frames.md), RAM
+      ([`docs/archive/reference-stack-frames.md`](../../docs/archive/reference-stack-frames.md), RAM
       and registers only): frames live on the Z80 stack below `STKTOP`, each
       starting with a TYPE TOKEN and with NO chain words — GOSUB =
       `[8D][trap entry 2][caller line 2][resume ptr 2]` (7 B; the trap pointer
@@ -598,7 +598,7 @@
       stays 🤖 for the D-ADDR29 arc below it):~~
       🏗️ **RULED BY JOOST, 2026-09-25: *"Drop DETOKBUF"*** (lever 1, as
       recommended) — render LIST/ASCII-SAVE a token at a time; +1280 B on both
-      builds. **Spec: [`docs/spec-detokbuf-drop.md`](../../docs/spec-detokbuf-drop.md)**
+      builds. **Spec: [`docs/archive/spec-detokbuf-drop.md`](../../docs/archive/spec-detokbuf-drop.md)**
       — the buffer has FIVE users (LIST, KEY LIST, two PRINT USING tenants, the
       GC's sort array), because an overflow ROM tenant cannot print directly.
       🟢 **S1 SHIPPED (2026-09-25): every renderer writes a 96 B WINDOW
@@ -1014,7 +1014,7 @@
       🏗️ **RULED BY JOOST, 2026-10-13 -- DO NOT RE-ASK:** *"so for every ram
       buffer or memory location we invented ourselves, we need to verify how
       reference does it and if we should not be using an existing "official"
-      ram location instead"*. D-REHOME (2026-08, docs/sysvar-rehoming-decisions.md)
+      ram location instead"*. D-REHOME (2026-08, docs/archive/sysvar-rehoming-decisions.md)
       did this for ten same-NAME cells; this extends it to EVERY private cell,
       with RAM as the reason (its REJECTs -- VALTYP, SAVTXT, SAVSTK, FRETOP --
       were judged on observability alone and get re-judged). Plan: (1) group

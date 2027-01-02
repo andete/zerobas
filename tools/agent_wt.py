@@ -113,7 +113,7 @@ def main(argv):
     if "--" not in rest:
         sys.exit("agent_wt: COMMAND missing (NAME [--rev REV] -- COMMAND ...)")
     cmd = rest[rest.index("--") + 1:]
-    # guarded(): a no-op unless COMMAND is itself an openMSX launch (preflight-check, docs/spec-probe-preflight.md)
+    # guarded(): a no-op unless COMMAND is itself an openMSX launch (preflight-check, docs/archive/spec-probe-preflight.md)
     return subprocess.run(omsx_preflight.guarded(cmd), cwd=wt, env=dict(os.environ, **env)).returncode
 
 

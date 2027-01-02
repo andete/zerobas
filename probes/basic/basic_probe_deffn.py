@@ -7,8 +7,8 @@
 full MSX1 BASIC still missing. This probe is the gate that says so in rows; it
 is red by design until the verb ships.
 
-  docs/deffn-scout-2026-08-22.md    what the reference stores (the crunch)
-  docs/deffn-design-2026-08-22.md   what the reference does (this row set)
+  docs/archive/deffn-scout-2026-08-22.md    what the reference stores (the crunch)
+  docs/archive/deffn-design-2026-08-22.md   what the reference does (this row set)
 
 The `WANT` column was read off both references (Philips VG-8020 and National
 CF-3300), boot-per-case, in six rounds recorded in `evidence/deffn_round5.out`
@@ -95,7 +95,7 @@ CASES = {
     'b.undef'           : ([], 'FNZ(1)'),
     'o.actualfirst'     : (['X=5:DEF FNA(X)=X*10'], 'FNA(X+1)'),
     'o.argnoarg'        : (['DEF FNA=7'], 'FNA(1)'),
-    # docs/spec-deffn-gcroot.md: a string formal's shadow slot is a GC
+    # docs/archive/spec-deffn-gcroot.md: a string formal's shadow slot is a GC
     # root that sg_walk must visit. The subject needs three things
     # together: a formal, a collection, and an allocation after it,
     # because compaction moves live bodies upward and the dead copy is
@@ -207,7 +207,7 @@ CASES = {
     'o.aryform.dim'     : (['DEF FNA(C(1))=1', 'DIM C(5)'], '"OK"'),
     'o.aryform.bs'      : (['DEF FNA(C(11))=1'], '"OK"'),
     'o.aryform.dz'      : (['DEF FNA(C(1/0))=1'], '"OK"'),
-    # docs/spec-deffn-alias.md §6/§7: every actual is evaluated in the
+    # docs/archive/spec-deffn-alias.md §6/§7: every actual is evaluated in the
     # caller's scope before any formal binds. The first four rows are
     # the ones §6 held back (evidence/deffn_alias_probe.py); the rest
     # cover what the two-pass build had to decide, asked of the

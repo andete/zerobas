@@ -3,7 +3,7 @@
 
 ; auto.asm -- AUTO [<first>][,[<step>]].
 ;
-; CLEAN-ROOM: original code from docs/spec-basic-editverb.md and evidence/autocells_probe.out. No disassembly.
+; CLEAN-ROOM: original code from docs/archive/spec-basic-editverb.md and evidence/autocells_probe.out. No disassembly.
 
 ; AUTO is a state of the prompt: from here on it writes the numbers (auto_num, basic/program.asm). `AUTO` alone starts at 10, `AUTO ,5`
 ; at 0; a comma without a step keeps the last one.

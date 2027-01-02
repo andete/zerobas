@@ -3,7 +3,7 @@
 
 """probes/lib/probe_report.py -- the row grammar and, above all, its PARSER.
 
-docs/spec-probe-rowshape.md §5.5. `parse()` exists to be a knife runner's guard
+docs/archive/spec-probe-rowshape.md §5.5. `parse()` exists to be a knife runner's guard
 against reading a PREFIX of a report as a whole one, and that guard's failure
 path is executed by nothing else in this tree -- no probe, no acceptance gate and
 no green run ever calls it. A failure path nothing exercises is this whole

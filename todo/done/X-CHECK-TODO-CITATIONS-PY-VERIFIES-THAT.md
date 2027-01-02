@@ -2,12 +2,12 @@
       THAT THE CITED BLOCK IS THE ONE THE PROSE IS ABOUT — AND ONE CITATION HAD
       BEEN POINTING AT AN UNRELATED ITEM FOR AN UNKNOWN LENGTH OF TIME.** Found
       2026-09-05 by D-EXPBAND, by accident.
-      `docs/gapsweep-2026-08-21.md "4. A line store is bounded by the constant TXTMAX, not by HIMEM"` reads **“`LOAD"CAS:"` accepts a tokenised
+      `docs/archive/gapsweep-2026-08-21.md "4. A line store is bounded by the constant TXTMAX, not by HIMEM"` reads **“`LOAD"CAS:"` accepts a tokenised
       tape (`../TODO.md:5345 (T-DB105B)`)”**, and `TODO.md:5345` was  NOT-A-CITATION
       `fp_exp`/`fp_log`'s `$8000` reachability item — a different subject
       entirely. The gate was GREEN on it, correctly by its own rule: the id
       really was the id of the block at that line. The real `LOAD"CAS:"` item is
-      at `docs/TODO-done.md "`LOAD'CAS:'` ACCEPTS A TOKENISED TAPE; the reference does not return"`, now cited. **It surfaced only because closing
+      at `docs/archive/TODO-done.md "`LOAD'CAS:'` ACCEPTS A TOKENISED TAPE; the reference does not return"`, now cited. **It surfaced only because closing
       the `$8000` item changed that headline, so the id stopped resolving** — had
       I not touched that line it would still be wrong and still be green.
       🎯 **THE HOLE IS STRUCTURAL, NOT A TYPO**: the id is derived from the
@@ -25,7 +25,7 @@
       | `spec-lean-retire-s2-switch.md "S2 — RETIRE LEAN: stop building it, stop shipping it, stop measuring it"` | RETIRE THE LEAN 16 KB CART | `GFX_OP=1`'s marshalling | red (today) |
       | `spec-lean-retire-s1-explicit-machine.md "S1 — Make the build under test EXPLICIT AT THE CALL SITE"` | RETIRE THE LEAN 16 KB CART | "a wall figure hardcoded inside a GATE" | 🔴 **GREEN** |
       All three lean-retire steps cite the same parent, and the real parent is
-      block **T-9C566E** in `docs/TODO-done.md` — a file none of them named.
+      block **T-9C566E** in `docs/archive/TODO-done.md` — a file none of them named.
       (Cited by id, not `file:line`: the checker resolves a citation's path
       relative to the CITING file, so the `TODO-done.md:NNN` spelling that works
       from `docs/` cannot be written from `TODO.md` at the repo root at all.) **S1's was
@@ -71,7 +71,7 @@
       would still be green. Nothing cheap is known for that one — the semantic
       route above is measured shut.
       🔴 **AND A FIFTH INSTANCE LANDED THE NEXT DAY, THE SAME WAY, IN THE SAME
-      FILE (2026-09-06).** `docs/gapsweep-2026-08-21.md` §4 is headed *"A line
+      FILE (2026-09-06).** `docs/archive/gapsweep-2026-08-21.md` §4 is headed *"A line
       store is bounded by the constant `TXTMAX`, not by HIMEM"* and cited the
       **`GFX_OP=1` marshalling** block. It was **GREEN** — the id really was the
       id of the block at that line — and surfaced only because D-GIRDOM2 closed
@@ -86,7 +86,7 @@
       none by looking.~~ **Five of SEVEN. Two were found by LOOKING the next
       morning, and that changes the conclusion above.**
       🔴 **INSTANCES SIX AND SEVEN, 2026-09-06 (D-CITEHEAD), BOTH IN
-      `docs/gapsweep-2026-08-21.md`, BOTH GREEN SINCE 2026-08-21.**
+      `docs/archive/gapsweep-2026-08-21.md`, BOTH GREEN SINCE 2026-08-21.**
       | § | heading | cited | should be |
       |---|---|---|---|
       | 3 | *SCREEN 3 draws on both references; zerobas raises ERR 5* | the *"rule witnessed only by a DEFERRED error"* item (`FN_FEND`, DEF FN knives) | **`T-6AC87B`** — whose headline is that heading VERBATIM, and which has since **moved to the archive** |

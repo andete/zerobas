@@ -133,7 +133,7 @@ CASES = [
     ("a.full",     'PRINT USING"**##";1234'),
     ("a.dot",      'PRINT USING"**#.##";1.5'),
 
-    # --- '$$' floating dollar (D-PUDOLLAR, docs/spec-basic-pudollar.md) ------
+    # --- '$$' floating dollar (D-PUDOLLAR, docs/archive/spec-basic-pudollar.md) ------
     # ⚠️ `s.` FOR THE DOLLAR SIGN, BECAUSE `d.` IS TAKEN -- by D-PUDOT's 29
     # DECIMAL rows. Written as `d.*` first, and the collision was silent in
     # exactly the way that matters: `EXPECT` is a dict, so `d.neg` and `d.wide`
@@ -245,7 +245,7 @@ NO_ORACLE = {"x.dollar"}
 # survey's own "carried as NO-ORACLE" tally wrong, which is a readout claiming
 # less coverage than the file has.
 # ⚠️ A ROW BELONGS HERE ONLY IF THE CHOICE IS WRITTEN DOWN SOMEWHERE A PERSON
-# CAN READ. `$$` is docs/spec-basic-pudollar.md; the two string rows are
+# CAN READ. `$$` is docs/archive/spec-basic-pudollar.md; the two string rows are
 # D-USING in TODO.md. A split resolved in a commit message is not resolved.
 # ⚠️ AND `x.dollar` IS DELIBERATELY *NOT* HERE. It is `$$##`;5, the same shape
 # as `s.wide`, and pinning both would gate one fact twice while reading as two;

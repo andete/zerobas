@@ -10,7 +10,7 @@ Both rungs are one measurement, zerobas / VG-8020 for the same program, with
 completion as the watchdog. `tools/tier_table.py` reads the pin this probe
 writes (`build/kwtime.json`) and joins it with kwsweep's.
 
-The clock is the program-written mark (docs/spec-probe-mark.md), not `TIME`.
+The clock is the program-written mark (docs/archive/spec-probe-mark.md), not `TIME`.
 `TIME` counts 1/50 s, so a short row would be a ratio of two small integers;
 the mark reads the emulated instant of a RAM write, which is deterministic
 (measured bit-identical across two runs) and needs no ROM knowledge on either

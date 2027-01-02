@@ -47,7 +47,7 @@ after the code is trivially checkable byte-for-byte at [start..end].
 
 `--empty` writes the SAME geometry with NO files at all -- the empty-directory
 fixture the FILES/LFILES walk had no row for until D-DSKMSG
-(docs/spec-basic-dskmsg.md §3; docs/spec-basic-lfiles.md §2.4 is the arm it
+(docs/archive/spec-basic-dskmsg.md §3; docs/archive/spec-basic-lfiles.md §2.4 is the arm it
 opens). It is a MOUNTABLE, WRITABLE volume that happens to hold nothing, which
 is what separates "the directory is empty" from "there is no disk".
 """
@@ -396,7 +396,7 @@ def main():
         "disk", "empty720.dsk" if empty else "test720.dsk")
 
     if empty:
-        # --- THE EMPTY-DIRECTORY FIXTURE (D-DSKMSG, docs/spec-basic-dskmsg.md
+        # --- THE EMPTY-DIRECTORY FIXTURE (D-DSKMSG, docs/archive/spec-basic-dskmsg.md
         # §3) --------------------------------------------------------------
         # Same geometry, same boot sector, same FAT reserved entries -- and NO
         # files, so the first root-directory entry is $00 and the FILES walk
@@ -404,7 +404,7 @@ def main():
         #
         # 🔴 IT IS EMPTY, NOT ABSENT, AND THAT DISTINCTION IS THE WHOLE POINT.
         # "No files at all on the disk" and "no file matches the filespec" are
-        # DIFFERENT dispositions (docs/spec-basic-lfiles.md §2.4 vs R-LF6), and
+        # DIFFERENT dispositions (docs/archive/spec-basic-lfiles.md §2.4 vs R-LF6), and
         # both differ again from "no disk / no mount", which is the reading a
         # battery gets for free when its subject is dead.
         # This image

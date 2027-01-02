@@ -5,7 +5,7 @@
 """D-STRPAREN — `(A$)` is refused in EVERY string context, and this is the
 denominator that says so.
 
-🔴 THE CLAIM CAME WITH TWO DATA POINTS. D-FNEXPR (docs/spec-basic-fnexpr.md §4)
+🔴 THE CLAIM CAME WITH TWO DATA POINTS. D-FNEXPR (docs/archive/spec-basic-fnexpr.md §4)
 found `f.paren` -- `OPEN(A$)AS #1` -- was the ONE row of fourteen its filename
 fix did not close, correctly refused to charge it to the filename gate, and filed
 it as *"`(A$)` is refused in EVERY string context"* on the strength of `B$=(A$)`
@@ -143,7 +143,7 @@ ERRORS = ("Syntax error", "Type mismatch", "Illegal function call",
 
 # --- DEFERRED: measured, printed, NEVER scored ------------------------------
 # ✅ EMPTY, AND EMPTIED BY FIXING THE ROWS RATHER THAN BY RESCORING THEM
-# (D-STRPAREN's fix commit, 2026-08-21 -- docs/spec-basic-strparen.md).
+# (D-STRPAREN's fix commit, 2026-08-21 -- docs/archive/spec-basic-strparen.md).
 # All eleven divergent rows here were DEFERRED for exactly one gate run: a known
 # divergence that gates turns a battery red forever instead of measuring
 # anything, and the three CONTROLS were gated throughout, which is what made the

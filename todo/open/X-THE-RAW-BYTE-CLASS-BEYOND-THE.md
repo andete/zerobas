@@ -4,6 +4,6 @@
       179-line replacement corpus, the **984-line kept-context corpus** (the new
       and harder bar) and the 15 live reference-attributed lines, while still
       firing on ≥1 residue line. Detail:
-      `docs/spec-audit-citations-bytes.md` §3.1.
+      `docs/archive/spec-audit-citations-bytes.md` §3.1.
       🎚️ APPARATUS — raw-byte class
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).

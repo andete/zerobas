@@ -34,7 +34,7 @@ line (or the end of the range) must not be past the end of the file there; RED o
 bound to the wrong file.
 
 EXEMPT: `evidence/` and `todo/history/` (records: what was true when written),
-`docs/TODO-done.md` (the frozen archive), any line carrying `NOT-A-CITATION` (a test vector or
+`docs/archive/TODO-done.md` (the frozen archive), any line carrying `NOT-A-CITATION` (a test vector or
 format example), and a file name that is not a file of this repo (a citation of the
 C-BIOS source is not ours to anchor). An f-string `f"{a}:{n}"` is not a citation: the
 extension and the digits must both be typed in the text.
@@ -56,7 +56,7 @@ import probe_tmp                                                 # noqa: E402
 
 NOCITE = "NOT-A-CITATION"
 EXEMPT_PREFIX = ("evidence/", "todo/history/")
-EXEMPT_FILES = ("docs/TODO-done.md",)
+EXEMPT_FILES = ("docs/archive/TODO-done.md",)
 EXT = r"(?:asm|inc|py|md|txt|tcl|sh)"
 # `x.asm@abc1234:5` never matches  NOT-A-CITATION: after the extension the next char must be `:` or `#L`.
 CITE = re.compile(r"(?<![\w@.-])((?:[\w.-]+/)*(?:[\w-]+\.%s|Makefile))"
@@ -224,7 +224,7 @@ def selftest():
     import shutil
     d = probe_tmp.tmp("linecite-selftest")
     shutil.rmtree(d, ignore_errors=True)
-    os.makedirs(os.path.join(d, "docs"))
+    os.makedirs(os.path.join(d, "docs", "archive"))
     os.makedirs(os.path.join(d, "evidence"))
     os.makedirs(os.path.join(d, "basic"))
 
@@ -242,10 +242,10 @@ def selftest():
     put("docs/anchor.md", "see basic/x.asm `label` and docs/red.md \"Heading\"\n")
     put("docs/external.md", "the C-BIOS util.asm:56 and src/main.asm:631 are not ours\n")   # NOT-A-CITATION
     put("docs/url.md", "https://example.org/x/basic/x.asm:2 is a URL\n")                    # NOT-A-CITATION
-    put("docs/TODO-done.md", "archive basic/x.asm:2\n")                                      # NOT-A-CITATION
+    put("docs/archive/TODO-done.md", "archive basic/x.asm:2\n")                                      # NOT-A-CITATION
     files = ["basic/x.asm", "docs/red.md", "docs/range.md", "evidence/rec.md", "docs/pinned.md",
              "docs/vector.md", "docs/fstring.py", "docs/anchor.md", "docs/external.md", "docs/url.md",
-             "docs/TODO-done.md"]
+             "docs/archive/TODO-done.md"]
     got = scan(files, root=d)
     hit = {(f, c) for f, _, c in got}
     want = {("docs/red.md", "basic/x.asm:2"), ("docs/range.md", "basic/x.asm:1-2"),
@@ -263,7 +263,7 @@ def selftest():
         ("A8 file + anchor passes", not any(f == "docs/anchor.md" for f, _ in hit)),
         ("A9 a file that is not in the repo (C-BIOS) passes", not any(f == "docs/external.md" for f, _ in hit)),
         ("A10 a URL path passes", not any(f == "docs/url.md" for f, _ in hit)),
-        ("A11 docs/TODO-done.md (frozen archive) is exempt", not any(f == "docs/TODO-done.md" for f, _ in hit)),
+        ("A11 docs/archive/TODO-done.md (frozen archive) is exempt", not any(f == "docs/archive/TODO-done.md" for f, _ in hit)),
         ("A12 exactly the three planted offences, nothing else", len(got) == 3),
     ]
     # the wrapped-file and bare-fragment shapes, each on its own file so an arm names its subject
@@ -353,7 +353,7 @@ def main():
         print(f"🔴 {len(found)} line citation(s): cite the file + a label / def / heading, or a "
               f"commit-pinned <path>@<sha>:<n> (docs: tools/check_line_citations.py header)")
         return 1
-    print("🟢 no line citations (evidence/, todo/history/, docs/TODO-done.md exempt)")
+    print("🟢 no line citations (evidence/, todo/history/, docs/archive/TODO-done.md exempt)")
     return 0
 
 

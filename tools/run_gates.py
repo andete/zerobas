@@ -11,7 +11,7 @@ named by --exclude in .github/workflows/ci.yml), and tools/local_run.py runs tho
 emulator suites are not here: ci.yml replays the recorded ones, tests/local-suites.txt lists the rest.
 
 Parallel running is safe because the harness is (the emulated-time watchdog in probes/lib/omsx_repl.py and the
-temp-path isolation in tests/_tmp.py -- docs/spec-probe-emutime-watchdog.md). The warm-up builds every shared
+temp-path isolation in tests/_tmp.py -- docs/archive/spec-probe-emutime-watchdog.md). The warm-up builds every shared
 artifact (ROMs, reloc sym/rom, the resident-ABI include, the test disk, the machines stamp) first, so in
 the parallel phase every unit's file prerequisites are up to date and `make <unit>` runs only its check: no
 build/ writes and no races over build artifacts.
@@ -50,7 +50,7 @@ WARM = ["machines", "basic-reloc", "disk/test720.dsk", "disk/empty720.dsk"]
 
 # The static units: what a unit reads is tracked files and the built ROMs, and it boots no machine for a suite.
 # Read today's figures from a run log (the tier is dominated by spec-live, unit-test and selftest-check, which boot
-# or fork heavily -- docs/gate-time-review-2026-11-25.md).
+# or fork heavily -- docs/archive/gate-time-review-2026-11-25.md).
 STATIC = """basic-reloc kwpack-check deps-check diskrom-abi-check diskrom-reach-check disk-standalone-check rom-parts-check unit-test deadcode
 ram-claim-check ram-map-check pin-check build-assert-check redundant-load-check
 dead-alias-check alias-order-check size-check hostkill-check session-path-check
@@ -490,7 +490,7 @@ def main():
         os.environ["ZEROBAS_REFCACHE"] = "refs"
         print("=== refcache REFS for every unit: REFERENCE readings (VG-8020, "
               "CF-3300) are replayed from the store, zerobas is MEASURED on "
-              "every run and never replayed (docs/spec-refcache.md §6) ===",
+              "every run and never replayed (docs/archive/spec-refcache.md §6) ===",
               flush=True)
 
     # tiers-md-check reads the sweeps' pins, put back after the wipe above (the check then compares the committed
@@ -614,7 +614,7 @@ def main():
             results[g] = (rc, dt)
             print(f"  rc={rc:<3d} {dt:12.0f}s  {g}", flush=True)
 
-    # Retry red units serially, in isolation (docs/spec-probe-emutime-watchdog.md): a unit that boots a machine
+    # Retry red units serially, in isolation (docs/archive/spec-probe-emutime-watchdog.md): a unit that boots a machine
     # can drop a capture under concurrency, a contention flake and not a regression. A real fault fails again
     # (deterministic), a flake passes (stochastic), so this never masks a bug.
     flaky = []

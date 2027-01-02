@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 """What error class does EVERY channel-taking verb answer to a channel number the
-channel layer REJECTS?  (D-BADFNUM, docs/spec-basic-badfnum-channel-class.md)
+channel layer REJECTS?  (D-BADFNUM, docs/archive/spec-basic-badfnum-channel-class.md)
 
 TODO.md filed THREE rows -- `PRINT #2`, `INPUT #2`, `PRINT #0` -- and warned that
 they do not generalise, because channel 0 and channel 2 earn different reference

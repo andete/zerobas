@@ -87,7 +87,7 @@ None known.
   ROM, [disk/kernel.asm](../../disk/kernel.asm). It reads `(d,s)` through
   MS-BASIC's published `CHRGTR` and `FRMEVL`, so the same code serves a
   foreign BASIC such as the VG-8020's.
-- Design and measurements: [spec-basic-dskio.md](../spec-basic-dskio.md).
+- Design and measurements: [spec-basic-dskio.md](../archive/spec-basic-dskio.md).
 
 The tests are `make dskio-acceptance kwsweep nodiskerr-acceptance nodisk-acceptance statesweep-acceptance`.
 

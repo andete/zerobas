@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-ECHO (docs/spec-probe-echo.md) -- the delivery echo oracle's JUDGEMENT.
+"""D-ECHO (docs/archive/spec-probe-echo.md) -- the delivery echo oracle's JUDGEMENT.
 
 Pure host Python: no emulator, no ROM. It exists because the emulator half of
 this guard has NO permanent positive control -- a batch of identical cases does
 not reproduce the delivery race (predecessor content moves the alignment,
-docs/spec-probe-delivery.md §8.4), so the only emulator reproduction is phase O's
+docs/archive/spec-probe-delivery.md §8.4), so the only emulator reproduction is phase O's
 exact 35 payloads, which would go silent the day a ROM change shifted it. These
 rows cannot go silent.
 
 The screens below are the ones MEASURED on the two machines
-(docs/echo-delivery-characterization.md §1), including the fault screen the
+(docs/archive/echo-delivery-characterization.md §1), including the fault screen the
 machine actually produced.
 """
 import os

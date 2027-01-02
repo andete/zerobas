@@ -75,7 +75,7 @@ def dos_disk() -> str:
                              f"Run `make zerobas-dos-disk` and set ZEROBAS_DOS_DISK=build/zerobas-dos-720k.dsk")
     return DOS_DISK
 
-# Liveness heartbeat (docs/spec-rdblk-anchor-flake.md §4.1). HB_INTERVAL is HOST
+# Liveness heartbeat (docs/archive/spec-rdblk-anchor-flake.md §4.1). HB_INTERVAL is HOST
 # seconds between beats; STALL_TIMEOUT is how long the beat may stand still before we
 # call the emulator wedged. 20 s is ~2700x the measured host cost of one emulated
 # second on this machine (40 emulated s in ~0.3 s host), so it cannot fire on a merely

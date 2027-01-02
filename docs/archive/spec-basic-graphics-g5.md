@@ -5,7 +5,7 @@
 
 Status: **SIGNED OFF (2026-07-21) — ready for impl (Sonnet-5).** D1/D2/D4/D5 as
 written; D3 overflow = ERR 7 (measured). Part of the graphics arc
-([docs/spec-basic-graphics.md](../spec-basic-graphics.md), slice G5). All pins are
+([docs/archive/spec-basic-graphics.md](spec-basic-graphics.md), slice G5). All pins are
 MEASURED black-box on the Philips VG-8020 (no ROM disassembly); the raw
 characterization + probes are in `evidence/g5_paint_*` and
 `evidence/g5_paint_notes.md`. Clean-room: the flood algorithm, the parser and
@@ -55,7 +55,7 @@ PAINT [STEP] (x,y) [, [C] [, B]]
 - **`B` (border colour):** omitted → **`= C`**. Evaluated int16, then
   **RANGE-CHECKED AGAINST THE MODE'S DOMAIN** — `0..255` in SCREEN 2 and
   `0..15` in MULTICOLOUR; outside → **ERR 5**
-  ([`spec-basic-paintbord.md`](../spec-basic-paintbord.md)). The `,,B` form
+  ([`spec-basic-paintbord.md`](spec-basic-paintbord.md)). The `,,B` form
   (colour omitted, border given) is legal.
   ⚠️ **THE SENTENCE THAT USED TO STAND HERE IS INVERTED, NOT DELETED.** It read
   *"NOT range-checked (`B=16` raises no error — it is only a comparison value
@@ -103,7 +103,7 @@ essentially never draw walls at exact multiples of 8, so real fills match; the
 differential gate uses deliberately non-aligned coordinates. (Same
 documented-deviation class as G4-rneg; [bug-for-bug-compat-over-accuracy].)
 
-> **Later (measured):** the deviation is closed. The reference floods such enclosures by a different rule, not by clash-escape (R-FLOOD, SCREEN 2); zerobas matches it since D-NTFLOOD (2026-09-05; `ntwall_probe.py@75c35e018` 19/19; see [`TODO-done.md`](../TODO-done.md)). The "no other mechanism without disassembly" reading above is superseded.
+> **Later (measured):** the deviation is closed. The reference floods such enclosures by a different rule, not by clash-escape (R-FLOOD, SCREEN 2); zerobas matches it since D-NTFLOOD (2026-09-05; `ntwall_probe.py@75c35e018` 19/19; see [`TODO-done.md`](TODO-done.md)). The "no other mechanism without disassembly" reading above is superseded.
 
 **Off-screen seed (DISTINCT from PSET/LINE):** a seed that is in-int16 but
 `x∉0..255` or `y∉0..191` (incl. negative) → **ERR 5** (NOT a silent no-op / clip).
@@ -173,7 +173,7 @@ Reuse the shared tenant block. New/used cells:
 - The span-stack RAM window (D3).
 
 ⚠️ **SUPERSEDED 2026-08-11 by D-LINERR**
-([`spec-basic-lineerr.md`](../spec-basic-lineerr.md) §5). The order below was a
+([`spec-basic-lineerr.md`](spec-basic-lineerr.md) §5). The order below was a
 design choice, never measured against a reference, and **both of its ends are
 wrong**. Kept rather than deleted, because a retired claim that simply vanishes
 is invisible on the next grep (`bf0dab5`):
@@ -199,7 +199,7 @@ seed across the `C`/`B` parses — which is why the change gives 25 bytes back a
 this verb. Rows `v.paint0.tm` / `v.paint0.c` / `v.paint2.c`; knife **K-LE4a**.
 
 ⚠️ **SUPERSEDED 2026-08-11 by D-PAINTSEED**
-([`spec-basic-lineerr.md`](../spec-basic-lineerr.md) §9), hours after the paragraph
+([`spec-basic-lineerr.md`](spec-basic-lineerr.md) §9), hours after the paragraph
 above was written. Kept rather than deleted, per the same rule:
 
 > ~~The off-screen-seed ERR 5 stays **above** the gate and is untouched. Both
@@ -282,7 +282,7 @@ See `evidence/g5_paint_notes.md` for the full log. Summary: grammar/tokens
 (C1), work-area = seed (C5), errors (C6: off-screen seed → ERR5, C-range → ERR5,
 coord ovf → ERR6, tile$ → ERR13, 4th-arg → ERR2, *"border unchecked"* —
 ⚠️ **that last one is RETRACTED**, see §3/§5 and
-[`spec-basic-paintbord.md`](../spec-basic-paintbord.md): the characterization only
+[`spec-basic-paintbord.md`](spec-basic-paintbord.md): the characterization only
 ever exercised `B=16`, which is inside the SCREEN-2 domain), the
 harness-budget trap (PAINT slow in emulated time — not a hang), and the
 `C==B`-bounded / `C!=B`-flood dichotomy (POINT-verified across thin box + thick
@@ -293,7 +293,7 @@ where the work area stood, and that gap is what let §6 ship the seed test above
 the write for the whole life of G5. D-PAINTSEED (2026-08-11) re-measured the seed
 domain on **both** references through `GRPACX/GRPACY` *and* `GXPOS/GYPOS`, added
 the accepted edge `(255,191)` that C6 had no row for, and moved the test — 16
-rows in `make lineerr-acceptance`, [`spec-basic-lineerr.md`](../spec-basic-lineerr.md)
+rows in `make lineerr-acceptance`, [`spec-basic-lineerr.md`](spec-basic-lineerr.md)
 §9. The code C6 pinned is unchanged; what it did not pin is what moved.
 
 ## Appendix — sources

@@ -184,8 +184,8 @@ notes last equally long ([times](../../evidence/playspeed_probe.out)).
 - The function `PLAY(n)`, `ev_f_play`, is in [basic/play.asm](../../basic/play.asm).
 - The background player is the BIOS's ([cbios/src/player.asm](../../cbios/src/player.asm)), run from the timer interrupt.
 - The BIOS's [`BEEP`](../bios/BEEP.md), and so also the beep of an error, `STOP` and a break, stops the music.
-- Design notes: [spec-basic-audio-play.md](../spec-basic-audio-play.md) and
-  [spec-basic-playfn.md](../spec-basic-playfn.md); where they disagree with
+- Design notes: [spec-basic-audio-play.md](../archive/spec-basic-audio-play.md) and
+  [spec-basic-playfn.md](../archive/spec-basic-playfn.md); where they disagree with
   this page, this page is current.
 
 The tests are `make playqueue-acceptance mclread-acceptance playwait-acceptance play-acceptance playeq-acceptance playarr-acceptance play-trace-acceptance gicini-acceptance kwsweep statesweep-acceptance basicint-acceptance pin-check`.

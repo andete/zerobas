@@ -112,7 +112,7 @@ CASES = [
      "the NEXT resumes the loop body = the GOSUB (R = entry count)"),
 
     # THE MIRROR DIRECTION, and it is ALREADY faithful: a RETURN discarding the
-    # FOR frames opened since its GOSUB (D-FORRET, docs/spec-basic-forret.md).
+    # FOR frames opened since its GOSUB (D-FORRET, docs/archive/spec-basic-forret.md).
     # Re-run here so both directions are read on one apparatus -- a pooled
     # design gets this for free and must not lose it.
     ("x.retfor", "row",

@@ -11,7 +11,7 @@ variable or array, nothing errors, and the program computes the wrong answer.
     `IF TIME-T<400 GOTO` becomes an infinite loop.
   * `TAB(` parses as an array, so `PRINT TAB(99999)` raises ERR 6 on both
     sides for different reasons: the subscript bound-check gives the same error
-    code and the feature is absent (docs/spec-basic-df2-2-intarg-coercion.md
+    code and the feature is absent (docs/archive/spec-basic-df2-2-intarg-coercion.md
     §1.2).
 
 Every word is measured twice and the layers are reported separately, because a

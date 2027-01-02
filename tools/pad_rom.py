@@ -13,7 +13,7 @@ padding is ZERO and any padding at all is a defect being covered up:
 
     build/disk.rom           16384 / 16384     (Makefile, $(DISK_ROM))
 
-measured D-ROMJUDGE 2026-08-05, docs/spec-rom-gate-judge.md §2.3. So `--pad` has
+measured D-ROMJUDGE 2026-08-05, docs/archive/spec-rom-gate-judge.md §2.3. So `--pad` has
 zero slack to absorb; it exists to keep the DECISION explicit for a future caller
 that genuinely needs it, not to serve anyone today.
 

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""ram-claim-check: a RAM "this window is FREE" claim may not contain a name.
 
-Why it exists (docs/deffn-ramhunt-2026-08-22.md §1). RAM free-space
+Why it exists (docs/archive/deffn-ramhunt-2026-08-22.md §1). RAM free-space
 figures in comments rot silently: `basic/sysvars.inc` advertised "376 B spare" where
 10 bytes were, and the assembler caught it, not a reader. A neighbouring comment
 also claimed `$E056..$E080 is FREE` right beside `CTLLIM equ $E056`, the cache's

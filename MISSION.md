@@ -56,7 +56,7 @@ A useful lens for where the documentation effort is most worth spending:
 Keeping this deliverable from quietly decaying into raw working notes is its own
 discipline — what counts as the *product spec* (vs the provenance *notebook*), and a
 cheap coverage check that the spec actually exists — in
-[`docs/documentation-deliverable.md`](docs/documentation-deliverable.md).
+[`docs/archive/documentation-deliverable.md`](docs/archive/documentation-deliverable.md).
 
 ## Source, not sink
 

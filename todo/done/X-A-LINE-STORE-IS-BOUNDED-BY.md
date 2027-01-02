@@ -509,7 +509,7 @@
         these rows drive.
       ✅ **RE-MEASURED 2026-08-20 AT `ef50f4c` — STILL LIVE, BYTE FOR BYTE**, all
       three rows and all three sides unchanged from the 2026-08-09 reading
-      ([`docs/todo-staleness-sweep-2026-08.md`](../../docs/todo-staleness-sweep-2026-08.md)
+      ([`docs/archive/todo-staleness-sweep-2026-08.md`](../../docs/archive/todo-staleness-sweep-2026-08.md)
       §4.8 and its §7 addendum): ` 148 ` / ` 148 ` / ` 646 ` free, the 32-byte
       line refused by both references and stored here, `99 REM Z` green on all
       three as the control. **Pinned** as `crf-oomsay` /
@@ -521,7 +521,7 @@
       [`tests/test_program.py`](../../tests/test_program.py) alone. Fixing this bound
       would give that rule a real row.
       ✅ **RE-MEASURED 2026-08-09 — STILL LIVE, both numbers exactly as filed**
-      ([`docs/todo-staleness-sweep-2026-08.md`](../../docs/todo-staleness-sweep-2026-08.md)
+      ([`docs/archive/todo-staleness-sweep-2026-08.md`](../../docs/archive/todo-staleness-sweep-2026-08.md)
       §4.8): after `CLEAR 300,TXTTAB+1000`, `FRE(0)` reads ` 148 ` on both
       references and ` 646 ` here, and the 32-byte line the references refuse is
       LISTED here beside the `99 REM Z` that fits.

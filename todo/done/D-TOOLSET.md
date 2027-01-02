@@ -36,7 +36,7 @@
           scratchpad/, outside the index; moved to probes/lib 2026-12-08, with a re-export left at the old path
           for the knives that import it from their own directory;
         - timing a program: omsx_repl's sentinel= stopwatch, the program-written mark in emulated time
-          (docs/spec-probe-mark.md), with probe_signal -- kwtime is built on it. "No library entry" was wrong
+          (docs/archive/spec-probe-mark.md), with probe_signal -- kwtime is built on it. "No library entry" was wrong
           here too; only frame-interrupt latency (irqlat_probe above) has no home;
         - is this RAM free / which cell holds X: tools/ram_atlas.py, tools/ram_map.py (exists; the watchpoint
           and snapshot-diff methods pinned above would extend them).

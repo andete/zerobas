@@ -5,7 +5,7 @@
 ; (expression function).
 ;
 ; The rules were measured on a Philips VG-8020 and a National CF-3300 (black
-; box, both agreeing on every scored row): docs/deffn-design-2026-08-22.md
+; box, both agreeing on every scored row): docs/archive/deffn-design-2026-08-22.md
 ; (82 rows, `make deffn-acceptance`). Three shape this file:
 ;
 ;   1. The formal is a shadow cell, not the program's variable. `X=5 :
@@ -39,7 +39,7 @@
 ;
 ; Clean-room: original code. DEF FN / FN semantics are this project's own
 ; black-box measurements of the two reference machines (docs/deffn-scout-
-; 2026-08-22.md, docs/deffn-design-2026-08-22.md) plus the public MSX-BASIC
+; 2026-08-22.md, docs/archive/deffn-design-2026-08-22.md) plus the public MSX-BASIC
 ; language reference; the token is oracle-locked from the reference's own crunch.
 ; No disassembly.
 
@@ -291,7 +291,7 @@ mid_own:
 ; ===========================================================================
 ; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
 ; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per
-; docs/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above; Group B/C
+; docs/archive/spec-basic-string-functions.md. Group A mirrors CHR$/STR$ above; Group B/C
 ; are single-byte reserved-word tokens. All are reached through ev_optab.
 ;
 ; Clean-room: original code. Verb semantics (unsigned-16 HEX$/OCT$ text, STRING$

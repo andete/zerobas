@@ -6,7 +6,7 @@
 
 `ex_for` (basic/program.asm) takes ONE `upcase`d char into `FOR_CUR` and stores
 through `var_set`, exactly what `exr_lp` did before D-READVAR. The D-ARYLV scout
-measured three rows of the consequence (`docs/arylv-msx1-scout.md`, both
+measured three rows of the consequence (`docs/archive/arylv-msx1-scout.md`, both
 references agreeing): `FOR AB=` and `FOR A%=` are `Syntax error` here and ` 4 `
 there, and `FOR A(1)=` is `Syntax error` on all three sides.
 
@@ -188,7 +188,7 @@ CASES = [
     ("f.step",   ['FOR AB=10 TO 1 STEP -3', 'NEXT', 'PRINT"[";AB;"]"']),
     # --- the NEGATIVE control ------------------------------------------------
     ("f.ary",    ['DIM A(3)', 'FOR A(1)=1 TO 3', 'NEXT', 'PRINT"[OK]"']),
-    # --- D-FORFLOAT: the loop MATH, not the name (docs/spec-basic-forfloat.md).
+    # --- D-FORFLOAT: the loop MATH, not the name (docs/archive/spec-basic-forfloat.md).
     # Until 2026-09-27 a FOR loop was int16 arithmetic: these read 0 0 0 ...
     # forever, wrapped at 32767, or dropped the fraction a body wrote. Every row
     # is BOUNDED (W>12 -> END), so a regression reads as no output, not a hang;
@@ -221,7 +221,7 @@ LABEL_W = 9
 
 # --- DEFERRED rows: none left ------------------------------------------------
 # ✅ `n.multi` / `n.multi1` were DEFERRED here for one slice and are SCORED again
-# as of D-NXLIST (docs/spec-basic-nxlist.md), which took the multi-variable
+# as of D-NXLIST (docs/archive/spec-basic-nxlist.md), which took the multi-variable
 # `NEXT` as its own subject: `nx_end` now reads the `,` on the path where a frame
 # CLOSES and re-enters the name parse with a sentinel that makes a variable-less
 # comma match nothing. The deferral did its job -- it kept two measured rows

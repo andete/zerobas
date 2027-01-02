@@ -4,7 +4,7 @@
 """audit_citations.py — the mechanical half of the clean-room paper-trail audit.
 
 This is not the whole audit. It mechanizes the cheap, bounded checks that
-docs/clean-room-audit.md calls "the precondition that keeps paper trail cheap"
+docs/archive/clean-room-audit.md calls "the precondition that keeps paper trail cheap"
 plus the forbidden-source scan, so they cannot lapse between the manual passes.
 It does not make the one judgement call the audit doc reserves for a human: "is
 this probe genuinely black-box?". A green run means the citation scaffolding is
@@ -44,7 +44,7 @@ Gating checks (a finding => exit 1):
 
   6. Hex-dump-row scan — a run of consecutive 8-hex-character groups (not all
      identical) is a hex dump of somebody's binary. Deliberately narrow, and
-     deliberately not named "raw opcode bytes": docs/spec-audit-citations-bytes.md
+     deliberately not named "raw opcode bytes": docs/archive/spec-audit-citations-bytes.md
      measures that the general raw-byte class is undecidable from text. An
      offender and its hand-reviewed replacement carry the same bytes on the same
      line (§2.2), and the rule forbids proprietary bytes "read as anything other
@@ -65,7 +65,7 @@ Advisory check (reported, does not affect exit code):
      the ROM skeleton / padding, legitimately have no provenance), not failures.
      The finding is advisory; the set is pinned by citations-advisory-allow.txt,
      and a set that no longer matches what was triaged exits 2. See
-     docs/spec-audit-citations-review.md.
+     docs/archive/spec-audit-citations-review.md.
 
 Exit status: 0 = clean, 1 = gating findings, 2 = the instrument is not working
 (usage/IO error, the rule self-test misclassifying, or a scan list that has
@@ -232,7 +232,7 @@ def header_block(lines):
 # --- check 5: decoded-instruction listings --------------------------------------
 # --- check 5: decoded-instruction listings --------------------------------------
 # Check 1 is structurally blind to this class. Measured over the project's
-# provenance record (docs/spec-audit-citations-docs.md §2.1): every recorded
+# provenance record (docs/archive/spec-audit-citations-docs.md §2.1): every recorded
 # decoded-code breach contains zero forbidden-vocabulary tokens (an address column
 # plus mnemonics names no method), so check 1's recall on the class is 0 of 4, and
 # the prose around the one shipped said "byte-identical", which check 1 exempts.
@@ -341,7 +341,7 @@ def listing_selftest_failures():
 
 # --- check 6: hex-dump rows ------------------------------------------------------
 # This check is narrower than the class it comes from, on purpose.
-# docs/spec-audit-citations-bytes.md measures why "raw opcode-byte renderings"
+# docs/archive/spec-audit-citations-bytes.md measures why "raw opcode-byte renderings"
 # cannot be a rule:
 #
 #   * the class is uncovered: 20 offender lines from the two remediation commits
@@ -451,7 +451,7 @@ def parse_listing_allow(path=None):
 SECTION_HDR = re.compile(r"^;\s*-{2,}\s*(.+?)\s*-{2,}\s*$")
 # This rule exempts on a token and has no negation window, deliberately. Check 1
 # has one; borrowing it here was measured over all 981 commits in
-# docs/spec-audit-citations-negation.md:
+# docs/archive/spec-audit-citations-negation.md:
 #
 #   * a 3-line negation window adds 38 findings the shipped rule does not make,
 #     and 0 of the 38 lack a document citation: precision 0;
@@ -473,7 +473,7 @@ SECTION_HDR = re.compile(r"^;\s*-{2,}\s*(.+?)\s*-{2,}\s*$")
 # across its moves and rename).
 #
 # Z80/TMS9918/WD2793 stay: they are part numbers whose datasheets are
-# chain-terminating sources per docs/clean-room-audit.md, not prose. PSG stays
+# chain-terminating sources per docs/archive/clean-room-audit.md, not prose. PSG stays
 # because it has never exempted anything, so removing it would change nothing
 # observable. Adding map.grauw.nl was measured as exactly that: 0 changed
 # verdicts in 981 commits (negation spec §2.7).
@@ -508,7 +508,7 @@ def section_findings(lines):
     There is deliberately no line cap: a fixed window misses citations deep in a
     header's block (real ones sit at offset 7, 10, 10 and 11). The block is
     bounded by the code that follows it, not by a constant. See
-    docs/spec-audit-citations-review.md §2.2.
+    docs/archive/spec-audit-citations-review.md §2.2.
 
     The scan stops at the next section header too, so a header never borrows the
     citation of the section below it. Blank lines do not stop it: a `;` header
@@ -554,7 +554,7 @@ def advisory_digest(rel: str, name: str) -> str:
 
 # The control check 3 needs like checks 1, 5 and 6: its green state is "here are N
 # things, all fine", identical whether the rule works or not
-# (docs/spec-audit-citations-review.md §2.4).
+# (docs/archive/spec-audit-citations-review.md §2.4).
 #
 # Unlike check 5's, these positive vectors are safe to write down: check 3 refuses
 # a property (no citation present), not a kind of text, so a positive vector is
@@ -707,7 +707,7 @@ def audit_private(rel: str):
 # Not caught, by design: trimming 14 vectors to 9 still passes. What is closed is
 # a blinded control reading as green, not vector attrition. Attrition's defence
 # is that each vector is here because a knife or a measurement put it there; see
-# docs/spec-audit-citations-negation.md §3.4.
+# docs/archive/spec-audit-citations-negation.md §3.4.
 MIN_SELFTEST_ROWS = 8
 
 
@@ -949,12 +949,12 @@ def main(argv):
     if dump_gate == 0:
         print("  clean — no unallowlisted hex-dump rows  (narrow by design: this "
               "is the dump ROW only, not the raw-byte class — "
-              "docs/spec-audit-citations-bytes.md §3.1)")
+              "docs/archive/spec-audit-citations-bytes.md §3.1)")
     gating_total += dump_gate
     print()
 
     # The acknowledged advisory set. The finding stays advisory: whether an uncited
-    # header is a defect is a call docs/clean-room-audit.md reserves for a human.
+    # header is a defect is a call docs/archive/clean-room-audit.md reserves for a human.
     # What is pinned is the set, which must still be exactly what was triaged. Both
     # directions exit 2, not 1: a moved set means nothing below was measured
     # against a current triage, not that the tree regressed.
@@ -979,7 +979,7 @@ def main(argv):
         for rel, ln, d in adv_unacked:
             print(f"  {rel}:{ln} ({d}) — a section header with no inline citation "
                   f"that nobody has judged. Triage it against "
-                  f"docs/clean-room-audit.md's chain, then record the judgement "
+                  f"docs/archive/clean-room-audit.md's chain, then record the judgement "
                   f"in {ADVISORY_ALLOW.name}.", file=sys.stderr)
         return 2
 
@@ -992,7 +992,7 @@ def main(argv):
     if gating_total:
         print(f"GATING FINDINGS: {gating_total}. Mechanical floor breached — fix "
               "before the next paper trail. A clean result here still needs the "
-              "human black-box probe judgement (docs/clean-room-audit.md).")
+              "human black-box probe judgement (docs/archive/clean-room-audit.md).")
         return 1
     print("CLEAN (gating checks). The non-mechanical hop — 'is each cited probe "
           "genuinely black-box?' — still requires a human paper-trail pass.")

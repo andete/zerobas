@@ -6,7 +6,7 @@
 ;   PRINT TIME        -> the 16-bit UNSIGNED word at JIFFY ($FC9E), as a float
 ;   TIME = <expr>     -> stores into JIFFY through the ADDRESS domain
 ;
-; docs/spec-basic-time.md. `TIME` is standard MSX1 BASIC; it must be a keyword,
+; docs/archive/spec-basic-time.md. `TIME` is standard MSX1 BASIC; it must be a keyword,
 ; since otherwise a program writing `TIME` gets the variable `TI` and reads 0
 ; forever (an `IF TIME-T<400` loop never terminates).
 ;
@@ -25,7 +25,7 @@
 ; `65535.4` -> 0, which only wrap-then-truncate explains.
 ;
 ; Interrupt-traps T5 needs the same conversion for `ON INTERVAL=n` (measured,
-; docs/spec-traps-t5-interval.md §1.2: `-65531` raises ERR 6, which
+; docs/archive/spec-traps-t5-interval.md §1.2: `-65531` raises ERR 6, which
 ; a raw mod-65536 reading would accept as a legal 5-frame period).
 ;
 ; CLEAN-ROOM: black-box VG-8020 characterization only (probes/basic/

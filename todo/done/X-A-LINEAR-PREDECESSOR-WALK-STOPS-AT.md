@@ -1,5 +1,5 @@
 - [x] **A linear predecessor walk stops at ENDIF and calls it an instruction** Filed 2026-08-22 by D-DUPSPAN,
-      [`docs/spec-basic-dupspan.md`](../../docs/spec-basic-dupspan.md) §2.1.
+      [`docs/archive/spec-basic-dupspan.md`](../../docs/archive/spec-basic-dupspan.md) §2.1.
       D-DUPSPAN's fallthrough survey reported `gfx_syntax` as a fallthrough
       target because the line above it is `ENDIF`, which
       `check_tenant_closure._is_terminator` correctly says is not a terminator —
@@ -12,7 +12,7 @@
       nothing. The same walk under-reports whenever the ENDIF's arms do NOT both
       terminate**, and that direction is silent.
       📏 **MEASURED 2026-08-28 (D-ENDIFWALK),**
-      [`docs/spec-endifwalk.md`](../../docs/spec-endifwalk.md). **The class is 68 span
+      [`docs/archive/spec-endifwalk.md`](../../docs/archive/spec-endifwalk.md). **The class is 68 span
       pairs, and `ENDIF` is under half of it**: `endif` 32, **`if` 22**,
       **`include` 13**, `else` 1, over 1476 main + 1485 sub pairs. The other 36
       are the same defect unnamed — and `include` is the one that mattered.

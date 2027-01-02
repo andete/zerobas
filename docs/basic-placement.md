@@ -211,7 +211,7 @@ pointer and the end of the variables.
 Ours reads the arguments of all functions in one place now and `FRE(0)` is one subtraction; before, a part of 990 bytes in the overflow ROM worked out from the
 program's text what the reference would have had on its stack. A `DEF FN` call takes the stack the reference's takes, to the byte
 (`fnram-acceptance`); its arguments wait on the stack and become its variables when the last one is there. All 138 are
-the reference's on an MSX1; two differ on an MSX2 ([spec-basic-frelive.md](spec-basic-frelive.md)).
+the reference's on an MSX1; two differ on an MSX2 ([spec-basic-frelive.md](archive/spec-basic-frelive.md)).
 
 ### Typing a line
 

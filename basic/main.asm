@@ -27,7 +27,7 @@
 ; site in the source. It is a constant, not a variant selector.
 ;
 ; Defined before sysvars.inc, which sites the string-engine RAM layout (STRMAX /
-; STRSCR / the temp ring; see docs/spec-basic-string-engine.md §5).
+; STRSCR / the temp ring; see docs/archive/spec-basic-string-engine.md §5).
 ; Each generation has its own: BASIC follows the end of its C-BIOS. The fixed addresses
 ; further on (the pins) are the same on all.
     IF VDP = TMS99X8
@@ -364,7 +364,7 @@ MCL_PART        defl    21
 
 
 ; The TIME pseudo-variable's write half (defines `ex_time_assign`); the read half is
-; a factor in expr.asm. docs/spec-basic-time.md.
+; a factor in expr.asm. docs/archive/spec-basic-time.md.
                 include "basic/time.asm"
 
 ; The VPOKE / OUT statement handlers (defines `do_vpoke`, `do_out`).
@@ -392,7 +392,7 @@ MCL_PART        defl    21
 ; The PLAY(n) function; the statement is in basic/mcl.asm.
                 include "basic/play.asm"
 
-; Interrupt traps (docs/spec-basic-interrupt-traps.md): the BASIC side. The events
+; Interrupt traps (docs/archive/spec-basic-interrupt-traps.md): the BASIC side. The events
 ; come from C-BIOS's timer interrupt and keyboard scan (and STOP from rp_break);
 ; `call trap_init` runs in ier_done + run_prog.
 

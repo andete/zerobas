@@ -2652,7 +2652,7 @@ hooks; it is a known defect in the STOP trap with a measured oracle.**
 the property it asserts was not implemented. It is implemented now.
 
 🔴 **THE REFERENCE'S RULE WAS NOT WHAT THE SPEC SAID.**
-`docs/spec-traps-t1-stop-reslice.md` attributed its 122 fires to the handler's
+`docs/archive/spec-traps-t1-stop-reslice.md` attributed its 122 fires to the handler's
 `STOP OFF:STOP ON` re-arm. Measured across three programs and three key-down
 phases, **the re-arm is irrelevant** — a handler that only increments a byte and
 `RETURN`s re-fires **121** times. The rule is: while the entry is `ON` and the

@@ -12,7 +12,7 @@ the verdict set is complete and disjoint over the real file — not over a list
 retyped from it.
 
 🔴 WHY THIS IS A TOOL AND NOT A HEREDOC. The 2026-08-09 sweep
-(`docs/todo-staleness-sweep-2026-08.md`) built its denominator with an inline
+(`docs/archive/todo-staleness-sweep-2026-08.md`) built its denominator with an inline
 `python3 - <<EOF`, which cannot be re-run against a later commit without being
 retyped — and its central finding was that a list nobody re-runs cannot be
 trusted. The instrument had the property it was measuring.

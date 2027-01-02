@@ -360,7 +360,7 @@ bin_end:
 bin_fin:
                 ld      ix,$4AFF
                 jp      hkd_calbas
-; --- the disk ROM's banner line (docs/disk-rom-layout.md) -------------------
+; --- the disk ROM's banner line (docs/archive/disk-rom-layout.md) -------------------
 ; Own text, own code: nothing here is derived from any reference ROM. The only external facts are documented
 ; BIOS/cartridge interface points: CHPUT ($00A2) and the disk-ROM entry table, MSX2 Technical Handbook (see
 ; disk/PROVENANCE.md). The CF-3300 prints `Disk BASIC version 1.0` from its disk ROM under the main banner; so does ours.

@@ -20,7 +20,7 @@ work-area appendix), and then continues the statement line via `jp exec_stmt`.
 
 🔴 THE SENTENCE ABOVE USED TO LIST `CLEAR ,himem` AS A FOURTH LEGAL FORM, AND IT
 IS INVERTED RATHER THAN DELETED (D-CLRFIX 2026-08-23,
-docs/spec-basic-clrfix.md).  It is a **Syntax error on the VG-8020 AND the
+docs/archive/spec-basic-clrfix.md).  It is a **Syntax error on the VG-8020 AND the
 CF-3300** — measured on both, in a trapped program (`2 0`) and in direct mode.
 This file is the Phase-1 CLEAR oracle and it is wired to NO make target, so its
 group 2c below asserted the acceptance for the whole life of the tree without a
@@ -109,7 +109,7 @@ HIMEM        = 0xFC4A
 #     $F676  $8001 / $8001   BASIC text base                     = TXTTAB ✅ kept
 #
 # 🎯 THE CORRECT ADDRESSES WERE ALREADY WRITTEN DOWN IN THIS REPO: basic/sysvars.inc
-# (the `MEMSIZ`/`STKTOP`/`FRETOP` rows) and docs/sysvar-rehoming-decisions.md "❌ REJECT-GROUP — two, and the group argument is the whole reason" both name `MEMSIZ $F672` /
+# (the `MEMSIZ`/`STKTOP`/`FRETOP` rows) and docs/archive/sysvar-rehoming-decisions.md "❌ REJECT-GROUP — two, and the group argument is the whole reason" both name `MEMSIZ $F672` /
 # `STKTOP $F674` / `FRETOP $F69B`, and the `STREND` row gives the chain STREND $F6C6. This
 # file's hand copies never agreed with them and nothing compares the two -- the
 # founding shape of D-DUPSPAN2 §5.2. The old prose block disagreed even with the

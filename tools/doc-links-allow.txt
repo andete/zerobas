@@ -5,13 +5,3 @@
 # One `file: target  # reason` per line. THIS SET MAY SHRINK, NEVER GROW: a pin that no longer matches a broken
 # link is refused as stale, so fixing a link means deleting its line.
 
-docs/lnlist-msx1-characterization.md: notopen-chan-err59-slice.md  # a page that was never committed under this name
-docs/rom-region-structure-review.md: ../basic/sprtrap-body.inc  # a source file that was deleted or never existed under this path; no deleting commit found
-docs/rom-region-structure-review.md: ../basic/sv-bsvdisk.inc  # a source file that was deleted or never existed under this path; no deleting commit found
-docs/rom-region-structure-review.md: ../basic/sv-diskwr.inc  # a source file that was deleted or never existed under this path; no deleting commit found
-docs/spec-basic-arrays-slice4a-string-heap.md: bug-for-bug-compat-over-accuracy.md  # a page that was never committed under this name
-docs/spec-basic-clrfix.md: spec-basic-circdom.md  # a page that was never committed under this name
-docs/spec-basic-lnlist.md: maxfiles-domain-slice.md  # a page that was never committed under this name
-docs/spec-basic-paintmiss.md: spec-basic-missopfix.md  # a page that was never committed under this name
-docs/spec-basic-overflow-rom-trampoline.md: ../../cbios/src/main.asm  # a source file that was deleted or never existed under this path; no deleting commit found
-docs/spec-basic-overflow-rom-trampoline.md: ../../cbios/src/slot.asm  # a source file that was deleted or never existed under this path; no deleting commit found

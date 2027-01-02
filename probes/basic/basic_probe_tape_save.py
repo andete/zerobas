@@ -12,7 +12,7 @@ Validates all three cassette write verbs on zerobas, three oracle dimensions:
      ✅ D-CASSAVE 2026-08-07: SAVE"CAS:" is NOT in that list any more, and this
      probe is why it took so long. `SAVE"CAS:name"` writes an ASCII ($EA) tape on
      an MSX1 -- `,A` or not, measured on a VG-8020 AND a CF-3300
-     (docs/cassave-msx1-characterization.md) -- and `test_save_cas_format` below
+     (docs/archive/cassave-msx1-characterization.md) -- and `test_save_cas_format` below
      asserted the tokenised form, so the tree carried a GREEN oracle for the
      defect. CSAVE keeps `build_cas_basic`: it IS the tokenised cassette write,
      and that is the contrast which keeps the correction from over-reaching.
@@ -421,8 +421,8 @@ def test_csave_format(program: bytes) -> bool:
 def test_save_cas_format(program: bytes) -> bool:
     """SAVE\"CAS:PROG\" emits an ASCII ($EA) tape -- NOT CSAVE's format.
 
-    ✅ D-CASSAVE (docs/spec-basic-cassave.md, reading
-    docs/cassave-msx1-characterization.md). This test asserted
+    ✅ D-CASSAVE (docs/archive/spec-basic-cassave.md, reading
+    docs/archive/cassave-msx1-characterization.md). This test asserted
     `10x$D3 + 'PROG  '` + the tokenised image, and its name was "same format as
     CSAVE"; `basic/save.asm`'s own header table said the same thing. Both were
     WRONG, and this probe's expectation is why the divergence survived: it was

@@ -347,7 +347,7 @@ ga_set:
 
 ; ===========================================================================
 ; G7 -- SPRITES: SPRITE$(n)= / SPRITE$(n) / PUT SPRITE / SPRITE ON|OFF|STOP
-; docs/spec-basic-graphics-g7.md. The places in video memory come from the BIOS's CALPAT, CALATR and GSPSIZ.
+; docs/archive/spec-basic-graphics-g7.md. The places in video memory come from the BIOS's CALPAT, CALATR and GSPSIZ.
 ;
 ; Every rule is a black-box measurement (evidence/g7_sprite_notes.md), never a
 ; disassembly.
@@ -367,7 +367,7 @@ ex_sprite:
                 jr      z,spr_assign
                 call    tt_onoff            ; a bare SPRITE is a Syntax error
                 ; SPRITE is a level sampled in each frame (sprtrap.asm): a collision already there when `SPRITE ON` runs is seen.
-                ; `SPRITE STOP` does not remember one (docs/spec-traps-t4-sprite.md §1.3).
+                ; `SPRITE STOP` does not remember one (docs/archive/spec-traps-t4-sprite.md §1.3).
                 ld      hl,ZTRAP+ZTI_SPRITE*ZTRAP_ENTSZ
                 jp      trap_state_done
 
@@ -542,7 +542,7 @@ spr_index:
 
 ; =============================================================================
 ; G8 -- VDP(n) / BASE(n): the VDP-register and table-base pseudo-arrays.
-; docs/spec-basic-graphics-g8.md. The reads are work-area fetches (RG0SAV and BASETAB); the writes go through the BIOS's WRTVDP and
+; docs/archive/spec-basic-graphics-g8.md. The reads are work-area fetches (RG0SAV and BASETAB); the writes go through the BIOS's WRTVDP and
 ; its SETTXT, SETGRP and SETMLT (evidence/spritecalls_probe.out).
 
 ; --- ev_f_vdp / ev_f_base: the function forms (expr.asm dispatch) --

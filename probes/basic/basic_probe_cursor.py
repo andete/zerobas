@@ -6,7 +6,7 @@
 
 WHY THIS EXISTS
 ===============
-docs/decision-kwgaps-slicing.md §4.3 step 2: the cursor/PRINT cluster, four of
+docs/archive/decision-kwgaps-slicing.md §4.3 step 2: the cursor/PRINT cluster, four of
 the eight SILENT-GAP words from the keyword sweep. All four currently parse as
 something else and compute a wrong answer with no error:
 

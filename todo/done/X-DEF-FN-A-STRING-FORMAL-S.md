@@ -1,6 +1,6 @@
 - [x] ⚠️ **`DEF FN`: a STRING formal's shadow slot is not a GC root.** Filed
       2026-08-22 by D-DEFFN,
-      [`docs/deffn-impl-2026-08-22.md`](../../docs/deffn-impl-2026-08-22.md) §8. The
+      [`docs/archive/deffn-impl-2026-08-22.md`](../../docs/archive/deffn-impl-2026-08-22.md) §8. The
       slot holds a `[len][ptr]` descriptor and `strheap_gc`'s walk enumerates
       the variable chain and the temp-descriptor stack, not this area. No
       measured row provokes a collection inside an FN call (all three string
@@ -8,7 +8,7 @@
       in the code — the fix is either a `sg_walk_fnframe` or a snapshot at bind
       time, and the ROW that would catch it does not exist yet.
       ✅ **THE ROW EXISTS, IT WENT RED, AND THE LIVE FRAME IS FIXED (2026-08-27,
-      D-FNGCROOT),** [`docs/spec-deffn-gcroot.md`](../../docs/spec-deffn-gcroot.md).
+      D-FNGCROOT),** [`docs/archive/spec-deffn-gcroot.md`](../../docs/archive/spec-deffn-gcroot.md).
       Both halves of the premise re-ran true on the SHIPPED code. `sg_walk_fnframe`
       walks `[FN_PAREA, FN_FEND)` — **30 B of sub page 0** (2464 → 2434); main ROM
       does not move (low 39 B, page 1 89 B, identical). `o.gcroot` **`376A` →

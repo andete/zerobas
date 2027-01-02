@@ -122,7 +122,7 @@ whole matrix (~20× on the float gate). Two entry points build the pattern:
   isolation escape hatch when a batched case looks wrong.
 
 🔴 **DELIVERY IS VERIFIED, NOT ASSUMED** (D-DELIVER,
-[`docs/spec-probe-delivery.md`](../docs/spec-probe-delivery.md)). Batching's
+[`docs/archive/spec-probe-delivery.md`](../docs/archive/spec-probe-delivery.md)). Batching's
 *other* hazard is that a case can silently lose a whole program line to an
 alignment race — measured **1 in 30 at the default `step`** on the zerobas
 machine, **0 in 30** on the reference — and the loss reads as plausible
@@ -138,7 +138,7 @@ The `basic_probe_float_{fmt,arith,vars}` probes use `run_differential`; copy the
 as the template. `floatlit` and other breakpoint-synced probes (`--bp`, e.g. the
 crunch/tokenise probes) are not flaky, use `omsx_run.py`, and stay boot-per-case
 (they freeze the CPU at a landmark, so they can't share a boot — see
-`docs/spec-acceptance-batching.md` for the plan to batch them).
+`docs/archive/spec-acceptance-batching.md` for the plan to batch them).
 
 `make probe` runs one probe per component as a smoke check (needs steps 1–4 above).
 

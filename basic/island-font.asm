@@ -118,7 +118,7 @@ list_next:
                 ret
 
 ; --- raise_now: A = an ERR number -> raise it. Errors are raised where they are found, so of two faults in a statement the
-; first is the one reported (docs/spec-basic-penderr.md).
+; first is the one reported (docs/archive/spec-basic-penderr.md).
 ; VALTYP ($F663) is what machine code in H.ERRO reads at the error: the type of
 ; whatever the reference last evaluated (8 after `/`, SQR / LOG and (-x)^frac; 3 after
 ; ASC(""); 2 after `\` and 0^-1). raise_now8 sets it first, to 8.
@@ -172,7 +172,7 @@ heap_reset:
 ; for every page-1 string consumer (print_strval, PRINT USING string fields, LSET/RSET,
 ; CVI). Preserves every register except HL. Preserving A is load-bearing:
 ; ex_print_using's format copy keeps the format length in A across this call as the
-; ldir count. See docs/spec-print-hash-using.md.
+; ldir count. See docs/archive/spec-print-hash-using.md.
 pu_deref_body:
                 push    af                  ; keep the caller's A (the format length)
                 inc     hl

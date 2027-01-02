@@ -2,7 +2,7 @@
 """D-TRAPSVC — does leaving a trap handler WITHOUT its `RETURN` kill that trap?
 
 The candidate D-DEFERBLIND's scout filed and refused to fold in
-(docs/deferblind-scout-2026-08-23.md §5). `TRAPSVC` is "count of live SERVICING
+(docs/archive/deferblind-scout-2026-08-23.md §5). `TRAPSVC` is "count of live SERVICING
 entries == depth of the service stack": `check_traps` INCREMENTS it on dispatch
 (basic/traps.asm:369) and only `ex_return`'s `trap_return_check` DECREMENTS it
 (basic/traps.asm:421) -- i.e. only on a normal `RETURN` out of the handler. The

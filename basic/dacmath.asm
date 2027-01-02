@@ -30,7 +30,7 @@ fp_sub:
 ; The operand with the smaller exponent is shifted right to the other's scale, keeping two
 ; guard digits; the digits are added or subtracted, and the result rounds half up. In a
 ; difference, guard digits of exactly 50 count as 51, so that 2-5E-14 is below 2
-; (docs/spec-float-subtract-tie-compat.md).
+; (docs/archive/spec-float-subtract-tie-compat.md).
 ; x + 0 and 0 + x are x, untouched.
 ; Clobbers A, B, C, D, E, H, L.
 fp_add:

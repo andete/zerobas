@@ -25,7 +25,7 @@
 ; `FIELD #1,2 AS A$,3 AS B$`, A$ is [2][VARPTR(#1)+9] and B$ [3][VARPTR(#1)+11],
 ; 0 B of FRE spent. So:
 ;   * a READ of a fielded variable is an ordinary variable read;
-;   * LSET / RSET are the non-FIELDed in-place store (docs/spec-basic-lrvar.md):
+;   * LSET / RSET are the non-FIELDed in-place store (docs/archive/spec-basic-lrvar.md):
 ;     the target's own body at its own length, which is the record slice;
 ;   * MID$ writes the record, SWAP exchanges descriptors, `C$=A$` copies into the
 ;     heap and a plain `A$="Z"` moves A$ there.
@@ -46,15 +46,15 @@
 ;   * LSET/RSET do not require a FIELDed target: a non-fielded one is overwritten
 ;     IN PLACE at its current length, space-padded and left/right-justified, a
 ;     longer source keeping its first len(target) bytes -- measured on the CF-3300,
-;     docs/spec-basic-lrvar.md §1.
+;     docs/archive/spec-basic-lrvar.md §1.
 ;   * assigning a fielded name with plain LET repoints its descriptor into the heap,
 ;     as the CF-3300 does (`A$="Z"` moves it to string space).
 ;   * field widths are 0..255: the CF-3300 accepts `FIELD#1,0 AS A$` and reports
-;     LEN(A$) = 0 (docs/spec-basic-fldwidth.md §1). The domain is the disk ROM's
+;     LEN(A$) = 0 (docs/archive/spec-basic-fldwidth.md §1). The domain is the disk ROM's
 ;     (GETBYT: ERR 5 outside 0..255).
 ;   * FIELD overflow past the RECORD LENGTH raises ERR 50. The bound is
 ;     the file's LEN and not a constant 256: the CF-3300 refuses a width of 200
-;     FIELDed into a LEN=64 record (docs/spec-basic-fldwidth.md §6.5).
+;     FIELDed into a LEN=64 record (docs/archive/spec-basic-fldwidth.md §6.5).
 ;   * record numbers: the disk ROM's (disk/fat.asm rnd_parse); a bare GET/PUT (no record number)
 ;     takes the NEXT record -- the channel's last one (LOC, the FCB row's +33) + 1.
 ;   * sparse / out-of-order PUT (writing record M before some earlier record exists)
@@ -62,7 +62,7 @@
 
 ; ===========================================================================
 ; An ARRAY ELEMENT as a FIELD / LSET / RSET target
-; (docs/spec-basic-fldary.md §4.1/§4.2)
+; (docs/archive/spec-basic-fldary.md §4.1/§4.2)
 ; ===========================================================================
 ; Both go through PTRGET (zb_ptrget below), which gives the address of the variable's or the element's value. FIELD writes the
 ; element's own descriptor, so an element needs no identity beyond its slot: an ARYTAB move carries the slot (and the pointer in

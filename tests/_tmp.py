@@ -50,7 +50,7 @@ def tp(name: str) -> str:
 # runner retried it into green.
 #
 # 🎯 THIS IS THE `omsx_repl._why_missing()` LESSON ON THE HOST SIDE
-# (docs/spec-probe-omsx-settings.md, docs/spec-probe-machxml.md): when PASS is
+# (docs/spec-probe-omsx-settings.md, docs/archive/spec-probe-machxml.md): when PASS is
 # "nothing happened", spend the evidence the run already holds. There it was a
 # `<NO CAPTURE>` that named its cause and immediately found the machine-XML
 # race; here it is an exit status that names nothing.

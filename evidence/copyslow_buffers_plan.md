@@ -20,7 +20,7 @@ pe = disk/pageenv.asm, sv = basic/sysvars.inc, fpb = basic/fat-prim-body.inc.
   assembles here"; no `basic/*.asm`, `sub/`, `sub2/` code line names FSECTOR_BUF / FWBUF / FAT_DBUF / FAT_MBUF (grep).
   So **moving the two buffers is disk-ROM equates + main's two sysvars equates, main ROM byte-identical (predicted)**.
 - **Target:** WBUF -> **$EB95**, SECTOR_BUF -> **$ED95** (the CF's DRVTBL +9 / +7). DSKBUF_PTR then holds $EB95 --
-  **the CF-3300's own value** ([spec-basic-dskio.md:28-32](../disk/docs/spec-basic-dskio.md)).
+  **the CF-3300's own value** ([spec-basic-dskio.md:28-32](../disk/docs/archive/spec-basic-dskio.md)).
 - **No $EF95 buffer in this step (question Q1).** zerobas's mount reads go into SECTOR_BUF (k:268-272, rd_dbuf + fat_media,
   then the boot sector), and every DSKIO transfer clears DBUF_TAG (d:36 `dbt_clr`) -- so a separate mount buffer saves no
   read today. And $EF95-$F194 is not free: P1_BLIT is at $EFFE by ruling ("Keep $EFFE until step 3"), and **zerobas's

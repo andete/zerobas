@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""PLAY acceptance — audio Slice 2a (docs/spec-basic-audio-play-slice2a.md).
+"""PLAY acceptance — audio Slice 2a (docs/archive/spec-basic-audio-play-slice2a.md).
 
 Two halves:
 
@@ -53,7 +53,7 @@ ERR_CASES = [
 ]
 
 # --- THE PLAY(n) FUNCTION's VALUES (differential; ref == zerobas == want) ------
-# D-PLAYFN, docs/spec-basic-playfn.md. `PLAY(0)` is "is ANY voice sounding";
+# D-PLAYFN, docs/archive/spec-basic-playfn.md. `PLAY(0)` is "is ANY voice sounding";
 # `PLAY(1..3)` are the three voices individually.
 # 🔴 fn_v2 AND fn_v3 ARE THE ROWS THAT EARN THEIR PLACE. A single `PLAY"..."`
 # sounds voice 1, so `PLAY(0)` and `PLAY(1)` both read -1 and a 0-BASED numbering

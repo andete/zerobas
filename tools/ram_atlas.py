@@ -24,7 +24,7 @@ keeps the set of (moment, writer) pairs. The MOMENT is told by RAM events only:
 The WRITER is the page and slot the writing code runs in ("1@3-1": page 1, slot 3-1), derived inside the callback;
 the program counter itself is never recorded.
 
-CLEAN ROOM (docs/clean-room-audit.md): on a reference only the address written, the moment and the writer's
+CLEAN ROOM (docs/archive/clean-room-audit.md): on a reference only the address written, the moment and the writer's
 page@slot are kept. NO VALUE IS READ -- this tool reads none on any machine, so the RAM-resident code a reference keeps
 in this range (the disk ROM's work area holds some) is never seen. Classes that need values (published cells'
 contents) come from the published-cell probes (evidence/memboot_probe.py, sysdata_diff.py), not from here.

@@ -4,8 +4,8 @@
 
 """D-LRVAR — `LSET` / `RSET` on a NON-FIELDed variable.
 
-docs/spec-basic-lrvar.md. The last open row-pair of the lvalue/FIELD surface:
-docs/lvsites-msx1-characterization.md reads 8/10 and `s.ctl` / `s.ary` are the
+docs/archive/spec-basic-lrvar.md. The last open row-pair of the lvalue/FIELD surface:
+docs/archive/lvsites-msx1-characterization.md reads 8/10 and `s.ctl` / `s.ary` are the
 only two rows still red. `lrset_notfld` (basic/field.asm) is a bare
 `jp stmt_error` commented "LSET/RSET on a non-fielded var (slice-1 limit)" -- a
 KNOWN limit, measured for the first time 2026-08-08 and never characterised
@@ -30,7 +30,7 @@ and basic_probe_fldary.py carry). Weaker than anything D-ARYLV rested on, not
 upgraded anywhere here, and every row prints its reference count.
 
 ⚠️ A SITE WITH TWO ARMS NEEDS A CONTROL PER ARM, and this site has three things
-to scope, so it has three controls (docs/lvsites-msx1-characterization.md §3):
+to scope, so it has three controls (docs/archive/lvsites-msx1-characterization.md §3):
 
   n.fldctl  the FIELDed arm -- a FIELDed scalar LSET, which works today. It is
             what says a red non-FIELDed row is about the MISSING arm and not
@@ -169,7 +169,7 @@ CASES = [
     # National CF-3000 (cassette) runs a main BASIC ROM BYTE-IDENTICAL to the
     # CF-3300's (sha1 c7a2c5ba...) and also answers ERR 5, so the split is the
     # DISK ROM, not a firmware revision: the CF-3300 is the oracle here and the
-    # cassette machines have no vote. docs/spec-basic-lsetref.md.
+    # cassette machines have no vote. docs/archive/spec-basic-lsetref.md.
     # `str_eval` declines both for "the slot is EMPTY" and for "something is
     # here and it is not a string"; the CF-3300 answers 24 and 13.
     ("d.miss",    True, ['A$="12345"', 'LSET A$=']),
@@ -417,7 +417,7 @@ def main() -> int:
           "not measured); a subscript that is itself an array element; LSET into "
           "a target whose body a string GC moves DURING the RHS (unreachable — "
           "no program either reference accepts allocates a scalar mid-statement, "
-          "docs/spec-basic-lvsites.md's VARPTR residual); and the SECOND "
+          "docs/archive/spec-basic-lvsites.md's VARPTR residual); and the SECOND "
           "reference, which does not exist for any row here.")
     if a.gate and dis:
         sys.stderr.write(f"lrvar: {dis} reading(s) diverge\n")

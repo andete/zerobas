@@ -23,7 +23,7 @@
            tier-2 notes in disk/docs/; today it is spread over notebooks, not a product page.
          5. The internal pins: every fixed address inside a disk ROM that outside code calls or reads (the $4010
            DSKIO table, the kernel entries MSX-DOS and the stock BASIC jump to, the pads that put them there), each
-           with who calls it, what it must do, and how it was found. Start from docs/disk-rom-layout.md (the
+           with who calls it, what it must do, and how it was found. Start from docs/archive/disk-rom-layout.md (the
            68 pads) and the pinned labels `make basic-reloc` parses.
       🧭 JOOST 2026-12-08: "quite a lot of info that currently lives in code comments that could just be a ref to a
         doc there". So each page this item writes also slims the source: a comment that restates the contract the

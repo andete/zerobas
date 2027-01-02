@@ -4,7 +4,7 @@
 r"""D-VARPTRN -- what does `VARPTR(#n)` answer, and can a row ever AGREE on it?
 
 `VARPTR(#n)` is the last of Joost's ruling-2 four. It is recorded as DEFERRED in
-docs/TODO-done.md with NO REASON GIVEN -- weaker than the two blockers this
+docs/archive/TODO-done.md with NO REASON GIVEN -- weaker than the two blockers this
 session already found stale -- but it has a real question behind it that the
 others did not: the answer is an ADDRESS, and an address is implementation
 specific. The reference's FCB does not live where ours does, so a row that

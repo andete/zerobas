@@ -26,7 +26,7 @@
 ; renders as the 8.3 name in a fixed 12-char field -- 8-char name (space-padded) +
 ; '.' + 3-char extension (space-padded). Deleted ($E5) and volume/sub-dir entries
 ; are skipped; the listing stops at the first free ($00) directory slot. The two
-; verbs differ (docs/spec-basic-lfiles.md):
+; verbs differ (docs/archive/spec-basic-lfiles.md):
 ;   * FILES  packs as many fields as fit the active text width, separated by a
 ;     single space, wrapping on the live cursor column (CSRX) against the active
 ;     width (LINLEN), so it gives 2 per line at WIDTH 29 and scales to any width;
@@ -34,7 +34,7 @@
 ;     and CR/LF, with no wrap arithmetic: the wrap reads the SCREEN cursor and
 ;     width, and a printer moves neither.
 ;
-; Evidence: docs/lptverb-msx1-characterization.md §4, §4.2 (empty volume
+; Evidence: docs/archive/lptverb-msx1-characterization.md §4, §4.2 (empty volume
 ; `File not found`, both references).
 ; A filespec argument filters with 8.3 '*'/'?' wildcards; no match prints nothing
 ; and raises ERR 53 `File not found`, for FILES as well. An empty, mounted, writable
@@ -140,7 +140,7 @@ opi_sub:
                 jp      po,opi_ok
                 ; -32768 on the right: the reference's result wraps (`0-cint(-32768)` is -32768,
                 ; `32767-cint(-32768)` is -1), and is a double. With `+` it does not wrap.
-                ; Evidence: docs/fixpoint8000-msx1-sweep.md §5.4.
+                ; Evidence: docs/archive/fixpoint8000-msx1-sweep.md §5.4.
                 ld      a,d
                 xor     $80
                 or      e
@@ -283,7 +283,7 @@ dl_crunch:
 ; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
 ; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = VARTAB) and the
 ; array area's "no arrays" sentinel (docs/concepts/variables.md;
-; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
+; docs/archive/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
 
 ; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
 ; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
@@ -330,7 +330,7 @@ var_load_fac:
                 ld      a,(FACTYP)
                 jr      c,vlf_value
                 xor     a                   ; never set: 0 in every type. A real's zero is its lead byte
-                ld      (FAC),a             ; (docs/spec-basic-faczero.md §5)
+                ld      (FAC),a             ; (docs/archive/spec-basic-faczero.md §5)
                 ld      de,0
                 ret
 ; Evidence: tools/dupspan_indep.py.
@@ -628,7 +628,7 @@ evnf_not:
 
 ; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
 ; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
-; statement. Measured on both references (docs/spec-basic-playfn.md):
+; statement. Measured on both references (docs/archive/spec-basic-playfn.md):
 ;
 ;   PLAY(0)   -1 iff ANY of the three voices is still sounding, else 0
 ;   PLAY(1..3)  -1 iff THAT voice is, else 0
@@ -698,7 +698,7 @@ ms_ptrfil0:                                 ; $6C1C
 
 ; fch_mode_class -- file E, for EOF, LOF and LOC: HL = its block, A = its mode. Not open: ERR 59, trappable. Keeps DE and IX. The
 ; caller has refused file 0 (fch_check).
-; Evidence: docs/spec-basic-chan-notopen-err59.md; measured on the CF-3300
+; Evidence: docs/archive/spec-basic-chan-notopen-err59.md; measured on the CF-3300
 ; (a never-opened channel raises 59 and traps).
 fch_mode_class:
                 ld      a,e
@@ -784,7 +784,7 @@ efi_have_a:
 ; ===========================================================================
 
 ; --- DSKO$ d,s: write the sector buffer to sector s --------------------------
-; (docs/spec-basic-dskio.md.)
+; (docs/archive/spec-basic-dskio.md.)
 ; H.DSKO is called as MS-BASIC calls it (HL past DSKO$, A = its byte): the disk ROM
 ; parses, writes and leaves through NEWSTT, as KILL (ex_kill). Unclaimed (no disk
 ; ROM): Illegal function call, before any argument is read.
@@ -807,7 +807,7 @@ basicint_6cf3:
                 include "basic/fileopen.inc"
 
 ; --- LINE: disambiguate LINE INPUT (file/console) from graphics LINE ------
-; Evidence: docs/spec-basic-graphics-g3.md §7, measured §11.1.
+; Evidence: docs/archive/spec-basic-graphics-g3.md §7, measured §11.1.
 ; After the LINE token, an INPUT token ($85) means LINE INPUT; anything else (the graphics
 ; forms all begin with '(' ($28), '-' ($F2) or STEP ($DC)) is a graphics LINE.
 ; --- INPUT #n, A$  (file form only) ----------------------------------------
@@ -1067,7 +1067,7 @@ basicint_6f1d:
                 jp      fdv_name            ; $6F1D: where MS-BASIC's name parse goes on after H.POSD (the
 
 ; --- fch_check -- a rejected channel number, dispositioned as the reference does ---
-; (docs/spec-basic-badfnum-channel-class.md §2a.)
+; (docs/archive/spec-basic-badfnum-channel-class.md §2a.)
 ; DE = channel. Returns A = E (1..MAXF) or does not return at all. Clobbers A, B.
 ; DE and HL are untouched (three callers read E afterwards).
 ;

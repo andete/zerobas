@@ -18,7 +18,7 @@
         openMSX machines on C-BIOS's MSX2 / MSX2+ main + sub ROMs, the spec pages' rows run against them, and where the
         BIOS-call patches live (the way the MSX1 fixes were staged in zerobas, then offered to C-BIOS). Bring the design
         to Joost before building it.
-      📐 **DESIGN WRITTEN (2026-12-08): [docs/spec-msx2stage.md](../../docs/spec-msx2stage.md)** -- a `GEN` parameter (msx1 unchanged,
+      📐 **DESIGN WRITTEN (2026-12-08): [docs/archive/spec-msx2stage.md](../../docs/archive/spec-msx2stage.md)** -- a `GEN` parameter (msx1 unchanged,
         sha1-checked), `cbios-repack/msx2/*.patch` over the same pinned C-BIOS worktree, `install_cbios_msx2.py
         --from-build` as CBIOS2_ZB_* machines, `zbmsx2*` rows in biosl_run.py, and a pinned `msx2stage-acceptance`.
         The first three steps are identities (empty patch set = stock), then D-CBIOSMSX2FIX one patch at a time.
@@ -29,7 +29,7 @@
         What remains: rewrite the spec for that, point biosl_run's msx2 rows at the staging machines (done: msx2eu /
         msx2jp / msx2p now name zerobas_CBIOS_MSX2_EU / _MSX2_JP / _MSX2+_JP), a pinned `msx2stage-acceptance`, and
         the §4 questions that still apply.
-      ✅ **DONE 2026-12-21:** [docs/spec-msx2stage.md](../../docs/spec-msx2stage.md) rewritten for the single tree;
+      ✅ **DONE 2026-12-21:** [docs/archive/spec-msx2stage.md](../../docs/archive/spec-msx2stage.md) rewritten for the single tree;
         biosl_run's msx2eu / msx2jp / msx2p rows run on zerobas_CBIOS_MSX2_EU_DISK / _MSX2_JP_DISK / _MSX2+_JP_DISK
         (answer 3: with the disk ROM); `make msx2stage-acceptance` pins every MSX2 spec probe's state on the three
         rows (tests/msx2stage-pin.txt: 9 SAME, 174 DIFFERS, 4 OURS-NO-READING, 5 REF-NO-READING), references

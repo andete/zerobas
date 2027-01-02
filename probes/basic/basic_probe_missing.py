@@ -6,7 +6,7 @@
 
 Why this exists
 ===============
-docs/kwsweep-msx1-coverage.md classifies the 34 absent MSX1 reserved words into
+docs/archive/kwsweep-msx1-coverage.md classifies the 34 absent MSX1 reserved words into
 SILENT-GAP (a wrong answer, no error), MISSING (an honest syntax error) and
 NO-ORACLE. The SILENT-GAP class is empty. This probe measures the five MISSING
 statements. `DEF FN`/`FN` is out of scope: it is an arc (a definition table,
@@ -39,7 +39,7 @@ The instrument is pinned before any position is compared
 The two machines boot at different text widths (reference 37, zerobas 39), and
 SCREEN 0 centres the text area, so every absolute column is offset until
 `WIDTH 40` is pinned. Every positional row leads with `WIDTH 40:CLS:`. See
-docs/cursor-vg8020-characterization.md §1.1.
+docs/archive/cursor-vg8020-characterization.md §1.1.
 
 LOCATE is measured by grid, not by CSRLIN/POS
 =============================================
@@ -185,7 +185,7 @@ MAX_ECHO = 33
 # bottoms out at 23. Unpinned, every row-clamp case would compare 22 against 23
 # for console chrome unrelated to LOCATE -- measured (locrow: the four
 # lr-key-off-* rows agree exactly, 22/22 and 23/23). See
-# docs/spec-basic-missing-class.md §7.2, which also records why hard-coding 22
+# docs/archive/spec-basic-missing-class.md §7.2, which also records why hard-coding 22
 # into zerobas would be the wrong way green: it would make zerobas's own last
 # row unreachable by LOCATE while PRINT still scrolls onto it.
 # The pin is set per row, so no row depends on what ran before it.
@@ -806,9 +806,9 @@ def screen(raw: str | None) -> str:
 XDIVERGENT = {
     # The d2-* rows are all gated. STRING$ and SPACE$ always had their domain
     # check (get_byte_arg); what diverged was the abort shape
-    # (docs/spec-basic-abort-depth.md). CHR$ and LEFT$/RIGHT$/MID$ had none and are
+    # (docs/archive/spec-basic-abort-depth.md). CHR$ and LEFT$/RIGHT$/MID$ had none and are
     # covered end-to-end by `make str-domain-acceptance`
-    # (docs/spec-basic-str-domain.md).
+    # (docs/archive/spec-basic-str-domain.md).
 
     # -- console chrome: the two machines have different row counts ----------
     # The reference reserves a function-key row at KEY ON (bottom usable row 22);
@@ -817,7 +817,7 @@ XDIVERGENT = {
     # exactly (22/22 at KEY OFF 22, 23/23 at 23/24/255); pinning the unpinned
     # ones would delete the measurement. Hard-coding 22 into zerobas would be the
     # wrong way green: it would make zerobas's own last row unreachable by LOCATE
-    # while PRINT still scrolls onto it. See docs/spec-basic-missing-class.md §7.2.
+    # while PRINT still scrolls onto it. See docs/archive/spec-basic-missing-class.md §7.2.
     # The four `lr-row-*` pins and `lr-both-255` are retired because zerobas now
     # paints the function-key line (`keystr_tenant`'s FNK ops) and `key_on`
     # reserves the row by decrementing `CRTCNT`, measured as the console scroll

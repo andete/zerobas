@@ -70,7 +70,7 @@
       the key-matrix bits pressed by the harness, the code HALT-looping until the entry answers: **4 / 4 SAME**
       ([`BQ_run3.out`](../../evidence/BQ_run3.out)). 🔴 That commit then FILED ports 1 / 2 and GTPAD / GTPDL as undrivable -- WRONG (Joost: "don't
       we have the dongle"): input-devices-acceptance already plugs openMSX's paddle / touchpad / arkanoidpad, and
-      the STRIG traps' PSG-latch injection (docs/spec-traps-t2-strig.md §7.3) presses ports 1 / 2. ✅ biosq now has
+      the STRIG traps' PSG-latch injection (docs/archive/spec-traps-t2-strig.md §7.3) presses ports 1 / 2. ✅ biosq now has
       both, DIRECT: latch rows (our code sets PSG R7 output, writes R14, calls GTSTCK / GTTRIG ports 1 / 2) and plug
       rows (GTPDL 1..6 with a paddle, GTPAD 0..7 with an arkanoidpad, ports A / B): **8 / 8 SAME** ([`BQ_run4.out`](../../evidence/BQ_run4.out)),
       every answer non-zero. All four entries L3. **Gap (8) CLOSED.**

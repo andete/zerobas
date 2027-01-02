@@ -80,7 +80,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 `fn_sgn` in [basic/expr.asm](../../basic/expr.asm).
 The argument in its brackets is worked out by `ev_f_ff` in [basic/expr.asm](../../basic/expr.asm),
 as for every function of one argument. Its sibling is [`ABS`](ABS.md). The design notes are in
-[spec-basic-math-pack.md](../spec-basic-math-pack.md) §9.
+[spec-basic-math-pack.md](../archive/spec-basic-math-pack.md) §9.
 
 The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 

@@ -9,4 +9,4 @@
       takes the gate tier that a shared-code ROM change needs.
       Joost, same day: "we seem to keep running into no-linker limitations". A toolchain with sections and a linker
       would remove the constraint; that is a separate question for Joost, not part of this item. The pro/con
-      study is [decision-assembler-linker.md](../../docs/decision-assembler-linker.md) (2026-12-07).
+      study is [decision-assembler-linker.md](../../docs/archive/decision-assembler-linker.md) (2026-12-07).

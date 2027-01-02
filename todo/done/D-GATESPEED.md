@@ -1,7 +1,7 @@
 - [x] ⏱ **D-GATESPEED — THE BATTERY'S WALL TIME, EVERY ITEM OF THE 2026-11-25 REVIEW (Joost: "fix all of these please,
       this is the biggest issue with zerobas development").**
       🎚️ APPARATUS — every commit pays for the batteries; Joost ranks it first (2026-11-25).
-      🤖 **AUTONOMOUS** — the review is [docs/gate-time-review-2026-11-25.md](../../docs/gate-time-review-2026-11-25.md);
+      🤖 **AUTONOMOUS** — the review is [docs/archive/gate-time-review-2026-11-25.md](../../docs/archive/gate-time-review-2026-11-25.md);
       each item carries its own verify step. Ranked FIRST, ahead of the disk ROM queue (Joost, 2026-11-25).
       ✅ W1: the printed wall is measured from the battery's start (t_start); the mutator phase and the refresh time
       themselves with _t0. Every earlier wall figure was ~105 s low.

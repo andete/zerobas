@@ -3,7 +3,7 @@
 
 """probe_report — the ONE report-row grammar this tree prints, and its parser.
 
-docs/spec-probe-rowshape.md. A knife runner reads a probe's report to decide
+docs/archive/spec-probe-rowshape.md. A knife runner reads a probe's report to decide
 whether a cut reddened anything, and twice in one session (D-CASOPEN, 2026-08-07)
 it was defeated by the report's SHAPE rather than by its content:
 

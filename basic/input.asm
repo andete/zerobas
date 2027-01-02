@@ -8,7 +8,7 @@
 ; `INPUT ["prompt";] var[,var...]` and `LINE INPUT ["prompt";] A$`; the statements begin in basic/files.asm, where
 ; the forms for a file are. The BIOS leaves the typed line in BUF with a 0 behind it, HL on the comma in front of it
 ; (BUFMIN), and INPUT's variables take their items from there as READ's do from DATA (basic/read.asm).
-; Evidence: evidence/inputbuf_probe.out. Spec: docs/spec-basic-input.md.
+; Evidence: evidence/inputbuf_probe.out. Spec: docs/archive/spec-basic-input.md.
 ;
 ; Clean-room: original code. INPUT *semantics* (the `;` prompt separator, the
 ; re-prompt on a bad line) are from the public
@@ -145,7 +145,7 @@ aryn_sub:
                 jp      ary_done
 
 ; --- TAB( / SPC( : the two PRINT-positioning items ---------------------------
-; Measured on the VG-8020 at a pinned WIDTH 40 (docs/cursor-vg8020-characterization.md §4):
+; Measured on the VG-8020 at a pinned WIDTH 40 (docs/archive/cursor-vg8020-characterization.md §4):
 ;   TAB(n)  absolute 0-based column. If the cursor is already at or past n, do
 ;           nothing -- no move and no newline.
 ;   SPC(n)  relative -- emit n spaces.

@@ -10,8 +10,8 @@
 ; Clean-room: original code. What LIST shows is the public MSX-BASIC language reference's; how a number is written and where a
 ; long line is cut was measured on the VG-8020 and the NMS 8250 (evidence/listlong_probe.out). No disassembly.
 ;
-; Line-range arguments (docs/spec-basic-listrange.md, measured in
-; docs/listrange-msx1-characterization.md):
+; Line-range arguments (docs/archive/spec-basic-listrange.md, measured in
+; docs/archive/listrange-msx1-characterization.md):
 ;
 ;   LIST          the whole program        LIST n-m      lines n..m
 ;   LIST n        line n only              LIST n-       line n to the end

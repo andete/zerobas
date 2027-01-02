@@ -15,7 +15,7 @@ specs are the `tier2-*.md` docs. Read this, then the one doc the next-action nam
 _Last updated: 2026-07-04 (**consolidation sweep** — the Tier-2 DOS-boot track is COMPLETE and
 was tidied). This pass: ran a whole-target clean-room **paper-trail audit** (1 doc-level break —
 a decoded-listing in tier2-m20-spec.md §11.1 — found and remediated the SAME pass, so disk is
-paper-trail CLEAN; logged in [../../docs/clean-room-audit.md](../../clean-room-audit.md));
+paper-trail CLEAN; logged in [../../docs/archive/clean-room-audit.md](../clean-room-audit.md));
 **batch-synced** the M19→M27 review-queue backlog (20 entries) into
 [tier2-review-archive.md](tier2-review-archive.md); pruned this board from ~774 lines back to a
 lean resume board. Prior: goal MET 2026-07-03 (OI-3). The full M13→M27 milestone history now
@@ -181,7 +181,7 @@ rendered stock/MSXDOS.SYS/COMMAND.COM CODE as Z80 mnemonics/opcode bytes. It PRE
 2026-07-04) — the mechanical scanner can't see decoded prose, and the read passes never swept
 the historical residue. Reground behaviourally (M20 §11.1 pattern); **`disk.rom` byte-identical
 throughout** (comment-only edits), nothing shipped rested on it. Full write-up:
-[../../docs/clean-room-audit.md](../../clean-room-audit.md) (2026-07-07 entry). Disk is now
+[../../docs/archive/clean-room-audit.md](../clean-room-audit.md) (2026-07-07 entry). Disk is now
 the LAST component to pass full-verify (tape+basic 2026-06-24). **LESSON: a decoded instruction
 mnemonic at a stock PC is disassembly even inside a comment — [[no-reference-rom-disasm]] governs
 docs, not just asm.** No forced next step; the standing gates remain the guard.
@@ -232,7 +232,7 @@ Other candidate directions (parked):
 - **C-BIOS LPTOUT follow-up** ([[cbios-lptout-followup]]) — ✅ CLOSED 2026-07-07: LPTOUT
   (`$00A5`) implemented in the zerobas-tape page-0 patch, so LSTOUT/LPRINT now print on the
   C-BIOS target (verified "LP!\r\n" via the openMSX printer logger). No longer standing.
-- **Disk full-verify trail** — the heavier empirical audit back-half (docs/clean-room-audit.md),
+- **Disk full-verify trail** — the heavier empirical audit back-half (docs/archive/clean-room-audit.md),
   now unblocked by the settled surface; a deliberate tier-closure ritual, not a routine gate.
 - **Multi-hardware variant layer** ([[disk-hardware-target-variants]]) — DEFERRED; one shared
   kernel + a swappable thin hardware-driver, if ever green-lit.

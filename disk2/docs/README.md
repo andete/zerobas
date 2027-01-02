@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # The DOS 2 ROM
 
 A clean-room MSX-DOS 2 kernel in a ROM of its own, without a floppy driver. It starts, also beside the disk ROM of a machine and
-with that ROM's drives, sets up the memory mapper support, and does the calls on files, directories, drives and devices. It starts MSXDOS2.SYS from a disk, or MSX-DOS 1, and has Disk BASIC 2. The plan: [dos2-kernel-plan.md](../../docs/dos2-kernel-plan.md).
+with that ROM's drives, sets up the memory mapper support, and does the calls on files, directories, drives and devices. It starts MSXDOS2.SYS from a disk, or MSX-DOS 1, and has Disk BASIC 2. The plan: [dos2-kernel-plan.md](../../docs/archive/dos2-kernel-plan.md).
 
 | Page | What |
 |---|---|

@@ -4,7 +4,7 @@
       RAM) the title sits at line 10 with the PC in $FCE0-$FD69 from T120 on; without
       it, on the reference's line 3341. Batches 4 and 5 moved its snapshot distance
       too (30 -> 114 -> 27). Earlier history: D-WSZERO's DISKSLOT reset and the S15
-      stack collision (docs/TODO-done.md). Measure first: where SP runs during the
+      stack collision (docs/archive/TODO-done.md). Measure first: where SP runs during the
       load on both builds against the region the game loads into, and which cells in
       $FC00-$FDFF zerobas writes after the load that the reference does not.
       📏 **FIRST MEASUREMENTS (2026-10-31, [`bd2_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/bd2_probe.py);

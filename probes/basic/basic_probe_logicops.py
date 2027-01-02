@@ -7,7 +7,7 @@ of AND / OR / XOR / EQV / IMP (and unary NOT) on the VG-8020 reference.
 
 WHY THIS EXISTS
 ===============
-docs/decision-kwgaps-slicing.md §4.1 makes `EQV`/`IMP` the next slice, and it
+docs/archive/decision-kwgaps-slicing.md §4.1 makes `EQV`/`IMP` the next slice, and it
 attaches a condition to it:
 
     "MSX precedence is NOT > AND > OR > XOR > EQV > IMP, with IMP lowest.

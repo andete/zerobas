@@ -171,7 +171,7 @@ EXTRA = [
 ]
 
 # --- the abort-path battery: shapes a direct-mode code walk cannot see ---
-# (docs/spec-basic-msgsub.md §5)
+# (docs/archive/spec-basic-msgsub.md §5)
 #
 # The 14 unimplemented codes' text lives in an overflow ROM page-1 tenant that emits
 # through BIOS `CHPUT`, while main keeps the CRLF / " in <line>" tail and the
@@ -265,7 +265,7 @@ SELFCHECK = (2, 11)
 # =============================================================================
 # The oracle lock
 # =============================================================================
-# Measured, docs/msgexact-msx1-characterization.md. Embedded rather than
+# Measured, docs/archive/msgexact-msx1-characterization.md. Embedded rather than
 # re-measured every run: booting both references costs ~4 minutes and these are
 # ROM constants. `--relock` re-measures and diffs against this table, so the lock
 # is falsifiable.
@@ -313,7 +313,7 @@ VERIFY_TEXT = "Verify error"
 # agreeing with the reference is a finding (the code was implemented or the table
 # grew an entry), and a silent skip would swallow it.
 #
-# Empty (docs/spec-basic-msgsub.md). The fourteen
+# Empty (docs/archive/spec-basic-msgsub.md). The fourteen
 #    12 15 18 19 50 51 53 54 56 57 60 62 63 64
 # are hosted in the overflow ROM page-1 tenant OVF_IDX_ERRMSG and print the
 # reference's own text, so every row in this walk is in scope and the gate has no
@@ -353,7 +353,7 @@ PREDICT_RED = (frozenset({1, 2, 3, 4, 6, 7, 8, 11, 13, 14, 17, 20, 21, 22, 23,
 PREDICT_GREEN = frozenset({5, 9, 10, 16, 25})
 
 # =============================================================================
-# The abort-path slice's own predicted sets (docs/spec-basic-msgsub.md §5.1),
+# The abort-path slice's own predicted sets (docs/archive/spec-basic-msgsub.md §5.1),
 # locked before the build. Recorded beside the exact-wording slice's, not
 # replacing them: a prediction records what the slice believed.
 #
@@ -389,7 +389,7 @@ MSGSUB_PREDICT_GREEN = frozenset(
    "hole-trap"}
 
 # =============================================================================
-# The message-migration slice's predicted sets (docs/spec-basic-msgmigrate.md
+# The message-migration slice's predicted sets (docs/archive/spec-basic-msgmigrate.md
 # §7.1), locked before the build. Recorded beside the two above.
 #
 # The predicted-red set is empty, and that is a claim. The edit list is sixteen

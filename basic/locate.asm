@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; locate.asm -- LOCATE, included in front of the fixed address $6627 (basic/input.asm).
-; Measured surface: docs/spec-basic-missing-class.md, docs/missing-vg8020-characterization.md.
+; Measured surface: docs/archive/spec-basic-missing-class.md, docs/archive/missing-vg8020-characterization.md.
 ; CLEAN-ROOM: our own code; the behaviour is measured on the reference machines from the outside.
 ; Basis: basic/PROVENANCE.md.
 

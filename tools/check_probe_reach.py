@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""probe-reach-check — which probes does no `make` target ever run?
 
-WHY THIS EXISTS. D-WALLIT (docs/spec-wall-literals.md §3.1) found
+WHY THIS EXISTS. D-WALLIT (docs/archive/spec-wall-literals.md §3.1) found
 `basic_probe_cas_verbs.py` failing two cases "for an unknown number of months":
 it returns an honest `rc=1`, it is documented in README.md, and **nothing ever
 ran it**. A probe outside every battery fails silently for any reason.

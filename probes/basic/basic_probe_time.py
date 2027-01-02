@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""`TIME` / `TIME=n` characterization + differential (docs/spec-basic-time.md).
+"""`TIME` / `TIME=n` characterization + differential (docs/archive/spec-basic-time.md).
 
 zerobas has no `TIME` yet (it is absent from basic/kwtable.inc, so `TIME` parses
 as the variable `TI` and reads 0 forever). This probe is therefore REFERENCE-ONLY

@@ -8,7 +8,7 @@
 ; holds the string
 ; functions (LEN, ASC, VAL, CHR$, STR$, LEFT$, RIGHT$, MID$ and the MID$ statement,
 ; HEX$, OCT$, BIN$, SPACE$, INKEY$, STRING$), heap_reset, frame_room, and several error-raising helpers.
-; See docs/spec-basic-arrays-slice4a-string-heap.md and basic/PROVENANCE.md.
+; See docs/archive/spec-basic-arrays-slice4a-string-heap.md and basic/PROVENANCE.md.
 ; Every string descriptor is a uniform 3-byte [len:1][ptr:2] triple; `ptr` points at a
 ; body in the string space (basic/strmake.asm, collected by basic/strspace.asm) or somewhere stable outside it (a token-stream literal, STRSCR,
 ; STR_EMPTY, a channel's record for a FIELDed variable). Temporaries live on a
@@ -158,7 +158,7 @@ psv_lp:
 ; --- lpt_flush: end a partial PRINTER line -----------------------------------
 ; If the printer head is mid-line, send CR/LF and return it to column 0. Called from
 ; `repl` on every return to command level: a partial line is flushed there, not at the
-; end of the statement (docs/lptverb-msx1-characterization.md §2.9: `LPRINT"A";` then
+; end of the statement (docs/archive/lptverb-msx1-characterization.md §2.9: `LPRINT"A";` then
 ; a separate `PRINT LPOS(0)` reads 0, the same two on one line read 3).
 ;
 ; Calls LPTOUT directly, not pchar: `repl` clears PRTFLG right afterwards and the
@@ -605,7 +605,7 @@ ms_strini:
                 pop     hl
                 ret
 ; --- gfx_mode_gate: a drawing statement needs SCREEN 2 or 3 -----------------
-; (docs/spec-basic-lineerr.md.) The ordering rule:
+; (docs/archive/spec-basic-lineerr.md.) The ordering rule:
 ;
 ;   a graphics statement moves the work area to the point its mandatory
 ;   arguments resolve to, and refuses a wrong SCREEN mode immediately after
@@ -691,18 +691,18 @@ ms_makint:
                 include "basic/pubent-frcsng.inc"
 ; ===========================================================================
 ; MID$ statement: MID$(A$,n[,m])=B$ overwrites a substring
-; of A$ in place (docs/spec-basic-mid-statement.md). The function MID$(a$,p,n) is
+; of A$ in place (docs/archive/spec-basic-mid-statement.md). The function MID$(a$,p,n) is
 ; str_fn_mid above. Dispatched from exec_stmt (basic/interp.asm) when a statement
 ; begins with the MID$ function token $FF $83.
 ;
 ; Contract (spec §2, black-box on the VG-8020): LEN(A$) never changes; the replaced count is
 ; k = min(m|Lb, Lb, La-n+1); bytes outside [n, n+k) are untouched.
 ; n<1 / n>255 / n>La / m<0 / m>255 raise Illegal function call, and anything past
-; int16 raises Overflow (docs/spec-basic-str-domain.md §3).
+; int16 raises Overflow (docs/archive/spec-basic-str-domain.md §3).
 ;
 ; The target is any string variable reference: a plain $-suffixed name or an array
-; element with a full subscript list (docs/spec-basic-lvsites.md;
-; both references, docs/lvsites-msx1-characterization.md m.ary). FIELDed lvalues
+; element with a full subscript list (docs/archive/spec-basic-lvsites.md;
+; both references, docs/archive/lvsites-msx1-characterization.md m.ary). FIELDed lvalues
 ; are not supported (spec §7). Uses str_target_parse (LHS), eval (n/m)
 ; and str_eval (RHS). Clean-room: original code; semantics from the public MSX-BASIC
 ; reference. No disassembly.
@@ -832,7 +832,7 @@ inp_prompt:
 ; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
 ; From a column on, a new line comes instead: CLMLST on the screen (the last zone that fits; 242 below WIDTH 14), 238 on the printer. A file has
 ; no limit, whatever the width. Clobbers A, B, C.
-; Evidence: probes/basic/answers/comma.out; docs/cursor-vg8020-characterization.md §5.
+; Evidence: probes/basic/answers/comma.out; docs/archive/cursor-vg8020-characterization.md §5.
 print_comma_zone:
                 call    sink_col            ; A = the sink's column, B = its limit
                 jr      nc,pcz_mod          ; a file

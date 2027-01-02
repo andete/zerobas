@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """K-XR1 — the one knife D-XREG needed, and the draft that taught nothing.
 
-docs/spec-basic-dupspan2.md §6 filed a suspicion: check_tenant_closure.py may be
+docs/archive/spec-basic-dupspan2.md §6 filed a suspicion: check_tenant_closure.py may be
 BLIND to a cross-region `equ` alias, because D-PINDATA's rule filters `equ` names
 as VALUES rather than LOCATIONS. If that were true, 46 B of this carve would be
 ungated and the slice could not stand.

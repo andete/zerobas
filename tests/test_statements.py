@@ -119,7 +119,7 @@ def run():
 
     # --- CLEAR <n>,<himem> (ex_clear / clr_himem records HIMEM) --------------
     # `CLEAR ,himem` (string space omitted) is a Syntax error on the VG-8020
-    # and the CF-3300 (docs/spec-basic-clrfix.md), so it must not set HIMEM;
+    # and the CF-3300 (docs/archive/spec-basic-clrfix.md), so it must not set HIMEM;
     # the second argument is tested with the legal two-argument form.
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     run_prog_cap(m, [(10, "CLEAR 200,&HABCD")])
@@ -140,8 +140,8 @@ def run():
     check("WIDTH 32 sets LINLEN", m.mem[m.sym["LINLEN"]], 32)
 
     # --- DELETE / RENUM / AUTO -------------------------------------------------------
-    # The oracle is the measured rules the code encodes (docs/spec-basic-delete.md
-    # R-D2 / R-D8, docs/spec-basic-editverb.md R-RN8 / R-RN9 / R-AU6 / R-AU8),
+    # The oracle is the measured rules the code encodes (docs/archive/spec-basic-delete.md
+    # R-D2 / R-D8, docs/archive/spec-basic-editverb.md R-RN8 / R-RN9 / R-AU6 / R-AU8),
     # not the ROM's own output. A raise inside p1cb would leave the nested
     # harness call's stack band (raise_error resets SP), so it is trapped there.
     class Raised(Exception):

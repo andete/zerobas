@@ -1,6 +1,6 @@
 - [x] 💰 **THE GENERIC ERROR-LAYER SEAM: per-verb error checks that duplicate a
       layer that already exists — a carve AND a correctness seam.** Opened
-      2026-08-24 by D-SWAP3, [`docs/spec-basic-swap3.md`](../../docs/spec-basic-swap3.md)
+      2026-08-24 by D-SWAP3, [`docs/archive/spec-basic-swap3.md`](../../docs/archive/spec-basic-swap3.md)
       §6, on the user's observation that SWAP is one instance of a class. **Two
       generic layers get reimplemented per-verb:**
       * **Trailing-token → ERR 2**: `exec_stmt`'s `es_noentry`
@@ -21,7 +21,7 @@
         trailing-token members are now SHIPPED; this half of the seam is CLOSED.**
       * **Missing/empty operand → ERR 24 / ERR 2**: `ev_f`'s
         `ev_f_missop`/`ev_f_empty` machinery — the D-MISSOP arc already found
-        this is *"one rule at 16 slots"* (docs/spec-basic-missop.md).
+        this is *"one rule at 16 slots"* (docs/archive/spec-basic-missop.md).
         🟢 **FIVE MEMBERS SHIPPED 2026-08-26, AND ONLY KEY'S ABSENT FORM IS
         LEFT** (and that one is BLOCKED on ~160 B of defaults data, not on
         knowledge). What each one COST: `ev_f_err`'s seven sites (D-EVFERR)
@@ -41,7 +41,7 @@
         📏 **D-PUSING is still the one to read before pricing anything else**:
         the filed item named TWO rows and the verb had **THIRTEEN**, and the
         rows that found that were the ones added to keep the fix NARROW. 🟢 **THE `ev_f_err` SEVEN-SITES MEMBER IS SHIPPED**
-        (D-EVFERR 2026-08-26, [`docs/spec-basic-evferr.md`](../../docs/spec-basic-evferr.md)):
+        (D-EVFERR 2026-08-26, [`docs/archive/spec-basic-evferr.md`](../../docs/archive/spec-basic-evferr.md)):
         five live sites split by MEANING onto `ev_f_empty` (2) and `ev_f_ifc`
         (5) at **ZERO bytes**, 11 DIFF → 1, and `ev_f_err` now has **no
         incoming jumps at all**. 🔴 Its lesson is the seam's own: **four of the
@@ -74,7 +74,7 @@
       SHARING IS THE EXPECTED RESULT.** The per-verb differential CONFIRMS a verb
       belongs to the shared rule; it does not presume uniqueness. Direct
       precedent: D-MISSOP measured the missing-operand case verb-by-verb and found
-      **one rule at 16 slots** (docs/spec-basic-missop.md). So the likely finding
+      **one rule at 16 slots** (docs/archive/spec-basic-missop.md). So the likely finding
       is that most of these bespoke ERR-2 raisers ARE the one `es_noentry` rule
       wearing per-verb labels — which is why the consolidation is a real carve,
       not a marginal one. The per-verb measurement is the ADMISSION test; the
@@ -85,7 +85,7 @@
         (D-SPRITE5, −8 B).** Refs PLACE then raise (`2 30`, sprite-0 Y attr), zb
         raised before placing (`2 209`); `pspr_go` guards the cursor like `ep_draw`
         (and has no overflow check, so even cleaner). 8 rows, 3 DIFF → 0, knives
-        2/2 EXACT. [`docs/spec-basic-sprite5.md`](../../docs/spec-basic-sprite5.md).
+        2/2 EXACT. [`docs/archive/spec-basic-sprite5.md`](../../docs/archive/spec-basic-sprite5.md).
         The `ex_put_sprite` incomplete-arg sites KEEP their gfx_syntax (raise
         before place, agree — sp.incomp/sp.barep).
       * **CIRCLE trailing comma → classified RESTRUCTURE, but SHIPPED AS A CLEAN

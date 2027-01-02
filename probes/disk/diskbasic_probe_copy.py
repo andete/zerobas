@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""copy-acceptance — COPY "src" TO "dst" against the CF-3300 (docs/spec-basic-copy.md).
+r"""copy-acceptance — COPY "src" TO "dst" against the CF-3300 (docs/archive/spec-basic-copy.md).
 
 Every row runs on a PRIVATE copy of disk/test720.dsk (COPY writes), and the
 scored value is read from the IMAGE by a host-side FAT12 reader -- the copied

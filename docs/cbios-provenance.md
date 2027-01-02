@@ -15,7 +15,7 @@ copy of the C-BIOS source** in [`../cbios/`](../cbios/), based on an upstream re
 
 zerobas's clean-room rule concerns the **reference** implementation it reimplements: the Microsoft / ASCII
 MSX BASIC, BIOS and disk ROMs, MSXDOS.SYS and COMMAND.COM. None of their bytes or code enters this repo
-([`../PROVENANCE.md`](../PROVENANCE.md), [`clean-room-audit.md`](clean-room-audit.md)).
+([`../PROVENANCE.md`](../PROVENANCE.md), [`clean-room-audit.md`](archive/clean-room-audit.md)).
 
 C-BIOS is **not** that reference. It is a peer clean-room BIOS under BSD-2-Clause, graded B in
 [`allowed-sources.md`](allowed-sources.md), and zerobas is its staging area: BIOS fixes are made here, then

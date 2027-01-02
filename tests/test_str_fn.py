@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: string-functions S2 — HEX$/OCT$/SPACE$/STRING$/INSTR,
-docs/spec-basic-string-functions.md.
+docs/archive/spec-basic-string-functions.md.
 
 Covers all three integration shapes (spec §3):
   Group A ($FF-prefixed, string->string): HEX$, OCT$, SPACE$ — via str_func_ff,
@@ -52,7 +52,7 @@ def run():
     build()
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
-    # Arrays slice-4b (docs/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
+    # Arrays slice-4b (docs/archive/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
     # string-heap ops derive their array-region ceiling via ARYTAB (was
     # VARTAB). A fresh Machine zero-inits ALL RAM, so an unpoked VARTAB/
     # ARYTAB=0 makes that derivation land in the ROM -- a stride-walk over $FF padding can spin (near-)forever.
@@ -62,7 +62,7 @@ def run():
     m.poke(0x9000, b"\x00\x00")
     m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
-    # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5):
+    # Arrays slice-4a (docs/archive/spec-basic-arrays-slice4a-string-heap.md §2/§5):
     # a string VALUE lives in the compacting heap and a descriptor
     # is [len:1][ptr:2]. heap_reset seeds FRETOP (empty heap) + TEMPTOP (empty
     # temp-descriptor stack) exactly as a real cold boot does, so the string

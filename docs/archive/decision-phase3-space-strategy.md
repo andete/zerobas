@@ -269,7 +269,7 @@ cadence):
 
 1. **S1 — sub-ROM arc spec** (naming, slot choice, entry-table ABI,
    presence/absence semantics, real-hardware stance) → sign-off.
-   **→ DONE + SIGNED OFF 2026-07-11:** [`spec-basic-overflow-rom.md`](../spec-basic-overflow-rom.md).
+   **→ DONE + SIGNED OFF 2026-07-11:** [`spec-basic-overflow-rom.md`](spec-basic-overflow-rom.md).
    Component `zerobas-sub`; **32 KB, both pages** of slot 3-0 (page-1 island
    reserved up front); dual entry tables `$0010`/`$4010`; `CD`/EXBRSA discovery
    via `init_ext_roms`; absence → "Illegal function call". S2 (skeleton +

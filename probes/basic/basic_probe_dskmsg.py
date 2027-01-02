@@ -4,8 +4,8 @@
 
 """D-DSKMSG — what a directory-MUTATING disk verb says when nothing matched.
 
-Measurement `docs/dskmsg-msx1-characterization.md`; specs
-`docs/spec-basic-dskmsg.md` (KILL, R-DK1) and `docs/spec-basic-dkname.md`
+Measurement `docs/archive/dskmsg-msx1-characterization.md`; specs
+`docs/archive/spec-basic-dskmsg.md` (KILL, R-DK1) and `docs/archive/spec-basic-dkname.md`
 (NAME, R-DK2). This is the reference reading D-LFILES's residual was blocked on,
 and nothing else:
 
@@ -65,7 +65,7 @@ build whose KILL was a no-op that always errored would score a perfect run:
 want). `dsk-namehit` closes the identical hole for NAME, which stood open for as
 long as `dsk-namenone` was ungated and would have shipped with it -- neither of
 the first two controls executes NAME at all. Knife K-NAMECTL
-(docs/spec-basic-dkname.md §5) is that build made real: `tnt_name_stamp` re-reads
+(docs/archive/spec-basic-dkname.md §5) is that build made real: `tnt_name_stamp` re-reads
 the directory sector instead of writing it back, so NAME reports success and
 renames nothing; `dsk-namehit` reds and every other row holds, `dsk-namenone`
 included.
@@ -131,7 +131,7 @@ CASES = [
     ("dsk-ctl",      ['FILES"HI.TXT"']),
     ("dsk-killhit",  ['KILL"HI.TXT"', "FILES"]),
     # 🔴 NAME's OWN POSITIVE CONTROL, and it is not optional (D-DKNAME,
-    # docs/spec-basic-dkname.md §3.2). Gating `dsk-namenone` puts a second
+    # docs/archive/spec-basic-dkname.md §3.2). Gating `dsk-namenone` puts a second
     # ERROR-expecting row in a battery a DEAD subject already passes, and
     # NEITHER existing control can see NAME: under a NAME that silently renames
     # nothing, `dsk-ctl` is green (NAME untouched), `dsk-killhit` is green (KILL
@@ -361,7 +361,7 @@ def check_controls(results, sides):
 
 
 # The label pad for every report row this probe prints, on every exit path.
-# docs/spec-probe-rowshape.md: ONE grammar, so a knife runner's baseline taken
+# docs/archive/spec-probe-rowshape.md: ONE grammar, so a knife runner's baseline taken
 # on one path can be read against another.
 LABEL_W = 16          # the widest label is `dsk-bloadmoderun`
 

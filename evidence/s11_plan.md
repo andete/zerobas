@@ -118,8 +118,8 @@ page literal names a guest's page (S6 lesson); every NUMBUF walker uses 16-bit `
 4. **INP_CURSOR / GFX_CPHASE / PU_FMTD sharing one ARG-tail word; TK*/FP*/MUL*/KEYARG pairs sharing the DAC
    tail (TKVALEND, 2 B, overlapping KEYARG/MATH_N's byte):** replaced by exclusive bytes — sharing is not
    needed once FUNACT and the RS2IQ bytes are counted, and the DAC/ARG tails are USR-exposed.
-5. **FILTAB/NULBUF ($F860-$F863): REJECTED as a host.** D-FCBSHAPE (docs/TODO-done.md:20354 (T-7F5C6E), ruled 2026-09-27,
-   AUTONOMOUS) writes the published FILTAB (docs/spec-fcbshape.md:15,43,92).
+5. **FILTAB/NULBUF ($F860-$F863): REJECTED as a host.** D-FCBSHAPE (docs/archive/TODO-done.md:20354 (T-7F5C6E), ruled 2026-09-27,
+   AUTONOMOUS) writes the published FILTAB (docs/archive/spec-fcbshape.md:15,43,92).
 6. **MEMSIZ ($F672-$F673): REJECTED.** BASIC-visible, tracks CLEAR's ceiling on the reference
    (probes/basic/basic_probe_clear.py:105), a re-homing candidate.
 7. **INTVAL ($FCA0, WSRC) and ONGSBF ($FBD8, GFX_DRESUME): AVOIDED.** S2 filed the faithful trap layout
@@ -285,7 +285,7 @@ disappear); window bytes covered 953 → 873 (+4 is WIDIG gaining its declared w
    `$EF62..$EF67` (a range is exempt from overrun demotion) — verify with ram-map-check.
 10. sysvarsweep is a coverage report (exit ≠ 0 only on apparatus failure): its EXTRA count will rise in
     the states that crunch or print numbers (TK*, NUMBUF, the float core now write published bytes);
-    docs/sysvar-msx1-coverage.md figures drift — doc debt, **magnitude unmeasured**. (Noticed in passing,
+    docs/archive/sysvar-msx1-coverage.md figures drift — doc debt, **magnitude unmeasured**. (Noticed in passing,
     not S11's: its CONTROL_PRIV pins CTLLIM at $E056, a pre-S3 address — basic_probe_sysvarsweep.py:253.)
 
 ## 4. Witness

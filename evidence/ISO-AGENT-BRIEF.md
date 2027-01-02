@@ -24,7 +24,7 @@ ROM byte of a reference machine, follow a hook target, single-step into ROM or d
 reference's RAM-resident code. Behaviour is learnt only from what a call does to registers / RAM / VRAM / ports.
 A call that plays / copies / reads "from an address" (PCMPLY, the BLT calls, LDIRMV-likes ...) reads whatever is
 mapped there DURING the call, which may be a ROM even if the caller sees RAM: give such calls sources in page 2 / 3 RAM
-or VRAM only, NEVER page 0 / 1 (incident 2026-11-23, docs/clean-room-audit.md).
+or VRAM only, NEVER page 0 / 1 (incident 2026-11-23, docs/archive/clean-room-audit.md).
 
 ## Method -- read these first
 

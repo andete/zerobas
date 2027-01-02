@@ -5,7 +5,7 @@
 """D-LOCARG — LOCATE's three arguments are CHECKED COERCIONS, and a DEFERRED
 expression error outranks the coercion's own overflow at every one of them.
 
-D-EVALCHK (docs/spec-basic-evalchk.md §6.6) measured FOUR rows against LOCATE
+D-EVALCHK (docs/archive/spec-basic-evalchk.md §6.6) measured FOUR rows against LOCATE
 and then DECLINED the -29 B carve that would fold `loc_next`'s hand-inlined
 two-stage domain check into `eval_byte_checked`, on the grounds that four rows
 are not a denominator and that the carve deletes a defensive apparatus (the
@@ -56,7 +56,7 @@ TWO READINGS, ONE GRAMMAR.
 
 ⚠️ Every row is a STORED program driven by `RUN`. In direct mode an abort on one
 line does not stop the next, so a tail anchored on a closing `PRINT` reads a
-value where a reference stopped (`docs/todo-staleness-sweep-2026-08.md` §2.1).
+value where a reference stopped (`docs/archive/todo-staleness-sweep-2026-08.md` §2.1).
 
 Clean-room: observed screen output only; both reference ROMs are black boxes.
 """
@@ -122,7 +122,7 @@ UNTRAP_PROG = [
 # UNCHANGED cursor reads ` 4  7 ` and is distinguishable from the CLS home
 # position ` 0  0 ` -- a seed of 0,0 would make "did not move" and "moved to
 # home" the same reading.
-# 🔴 WITH ONE EXCEPTION, AND KNIFE K-LA5 FOUND IT (docs/spec-basic-locarg.md
+# 🔴 WITH ONE EXCEPTION, AND KNIFE K-LA5 FOUND IT (docs/archive/spec-basic-locarg.md
 # §8.3): the seed is itself a `LOCATE`, so a cut that breaks LOCATE's accept path
 # breaks the SEED too, and `t.zero` -- whose target IS home -- then read
 # ` 0  0  0 ` either way. ✅ FIXED 2026-09-05 (D-ZEROSEED) by giving that ONE row
@@ -228,7 +228,7 @@ CONTROLS = ("t.ok", "t.c.256", "u.ok", "u.bare")
 # 🔴 PREDICTIONS, WRITTEN BEFORE THE FIRST RUN. A control's expectation is not
 # allowed to be back-filled silently from the result column.
 # Misses are recorded in
-# docs/locarg-msx1-characterization.md §3, not absorbed.
+# docs/archive/locarg-msx1-characterization.md §3, not absorbed.
 CONTROL_WANT = {
     "t.ok":    " 0  3  5 ",
     "t.c.256": " 5  4  7 ",
@@ -271,7 +271,7 @@ LABEL_W = 11
 # both-flags-pending row of its own. D-EVALCHK §5.1 froze this order as a
 # forced constraint on the strength of `PRINT #A$,"X"` -- a row with a type
 # fault and NO pending numeric one, which cannot discriminate. Filed in TODO.md.
-# ✅ CLOSED 2026-08-09 BY D-TMFP (docs/spec-basic-tmfp.md). `t.tmfp` is now
+# ✅ CLOSED 2026-08-09 BY D-TMFP (docs/archive/spec-basic-tmfp.md). `t.tmfp` is now
 # SCORED and agrees on all three sides. The dict is deliberately kept, empty,
 # rather than deleted: the machinery that prints a measured-but-unscored row is
 # what makes the next deferral cheap to file.
@@ -298,7 +298,7 @@ def clip_at_prompt(tail: str) -> str:
     alone on its line. zerobas emits `ZB` with no trailing newline, so the
     prompt and the NEXT echoed line share one row, no row ever equals a prompt,
     and the span runs to the bottom of the screen (measured 2026-08-09,
-    D-ONERR0, docs/onerr0-msx1-characterization.md §3.1). Clipped HERE and not
+    D-ONERR0, docs/archive/onerr0-msx1-characterization.md §3.1). Clipped HERE and not
     in `omsx_repl`: 24 gated probes read that helper, and widening the shared
     span rule is its own slice with its own denominator."""
     out = []

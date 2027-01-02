@@ -14,7 +14,7 @@
         resolver that refuses an anchor it cannot find; (3) retire `check_todo_citations.py --fix`.
       ✅ STEPS (1) AND (2) DONE 2026-12-05 (worktree branch, unmerged): `tools/check_line_citations.py` (`make line-citation-check`,
         in `precommit_bookkeeping` UNITS and the `run_gates.py` battery) REDs any `<file>.<ext>:<n>` / `.ext#L<n>` naming a
-        tracked file outside scratchpad/, todo/history/, docs/TODO-done.md and `NOT-A-CITATION` lines; 0 offenders. Every
+        tracked file outside scratchpad/, todo/history/, docs/archive/TODO-done.md and `NOT-A-CITATION` lines; 0 offenders. Every
         existing one was resolved AT THE COMMIT THAT LAST WROTE THE CITING LINE (git blame), not against today's file:
         ~1,400 became file + label / def / heading (or a TODO-done block title), ~500 are commit-pinned `path@<sha>:<n>`
         (the anchor is gone today, or the line was blank / label-less at that commit), ~30 name a file that is not in this

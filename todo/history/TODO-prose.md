@@ -33,7 +33,7 @@ item — do **one item per session** to keep context lean.
 
 <!-- TODO.md@12f23e9d:96-113 (reworded in docs/roadmap.md; original kept here) -->
 🔬 **RE-SWEEP DONE 2026-08-26 (D-TODOSWEEP), 65 TRANCHES** —
-[`docs/todo-sweep-2026-08-26.md`](../../docs/todo-sweep-2026-08-26.md), verdicts in
+[`docs/archive/todo-sweep-2026-08-26.md`](../../docs/archive/todo-sweep-2026-08-26.md), verdicts in
 `evidence/sweep_verdicts.json`, denominator `tools/todo_inventory.py`.
 **Rule: re-run everything, inherit no claim.** ✅ **COMPLETE 2026-08-26 —
 178 of 178 subject blocks carry a verdict** (`tools/todo_inventory.py --audit
@@ -53,7 +53,7 @@ from this paragraph.
 
 <!-- TODO.md@12f23e9d:115-134 -->
 📦 **AND THEN THE CLOSED WORK WAS SPLIT OUT — 2026-08-26.** 233 blocks and three
-whole done-record sections moved to [`docs/TODO-done.md`](../../docs/TODO-done.md),
+whole done-record sections moved to [`docs/archive/TODO-done.md`](../../docs/archive/TODO-done.md),
 **12577 → 3722 lines**, leaving **111 open items and 4 closed blocks whose
 verdict is LIVE**.
 📦 **SECOND PASS 2026-08-30**: 54 more blocks and three whole done-record
@@ -1073,7 +1073,7 @@ so only a value needing the extra digits shows the letter really became double
 position 2, so a start that is parsed and IGNORED finds the FIRST `A` and reads 1
 instead of 3.
 🔭 **`VARPTR` STANDS AT 1/2, AND THE MISSING FORM IS DEFERRED WORK, NOT A
-MISSING ROW.** `VARPTR(#n)` is recorded as DEFERRED in `docs/TODO-done.md`. Same
+MISSING ROW.** `VARPTR(#n)` is recorded as DEFERRED in `docs/archive/TODO-done.md`. Same
 shape as `LOCATE` at 3/4: **the bar comes from the reference's syntax, not from
 what we chose to build.**
 🔴 **AND AS OF 2026-09-16 THE DEFERRAL HAS A MEASURED REASON, WHERE `TODO-done.md`
@@ -1183,7 +1183,7 @@ hazard this tree has hit before and the cell is ugly proof of it.
 BLOCK DISAGREE BY 2, WITH NOTHING RECONCILING THEM**:
 | measurement | value | source |
 |---|---|---|
-| what `MAXFILES=n` costs `FRE(0)` per channel | **267** | D-MAXFRE, `docs/chancost-cf3300-characterization.md` §2 — exactly linear, BOTH references, ceiling 15 |
+| what `MAXFILES=n` costs `FRE(0)` per channel | **267** | D-MAXFRE, `docs/archive/chancost-cf3300-characterization.md` §2 — exactly linear, BOTH references, ceiling 15 |
 | the `VARPTR(#n)` stride | **265** | D-VARPTRN, BOTH references (the table above) |
 Build to 265 and `VARPTR` agrees while `FRE(0)` is off by 2 a channel; build to 267
 and the reverse. 🔬 **THE HYPOTHESIS TO TEST FIRST — AND IT IS ONLY A HYPOTHESIS:**
@@ -1666,7 +1666,7 @@ BUILT ROM, re-install, re-run only that keyword's kwsweep row: a row still
 old**: the knife cuts the DISPATCH ENTRY, so the keyword becomes
 undispatchable — a TOTAL failure. A row that notices a total failure is
 **CONNECTED** to its keyword. It is NOT thereby shown to notice a SUBTLE one,
-and `docs/spec-basic-kwcover.md` §2 says exactly that: *"Not claimed: that a
+and `docs/archive/spec-basic-kwcover.md` §2 says exactly that: *"Not claimed: that a
 green sweep means the keyword is CORRECT. It means a total failure of its
 handler is noticed."* So this closes the **vacuity** question and leaves the
 **breadth** question untouched — both are needed to establish a tier.
@@ -1762,7 +1762,7 @@ already hold.
 
 <!-- TODO.md@12f23e9d:1951-1967 (reworded in docs/roadmap.md; original kept here) -->
 📏 **DATED 2026-08-09 BY A STALENESS SWEEP**,
-[`docs/todo-staleness-sweep-2026-08.md`](../../docs/todo-staleness-sweep-2026-08.md).
+[`docs/archive/todo-staleness-sweep-2026-08.md`](../../docs/archive/todo-staleness-sweep-2026-08.md).
 All **56** open items were enumerated mechanically and classified; the **17** that
 assert a concrete, checkable behavioural divergence were re-run on both references
 and on zerobas from a clean build (164 case-runs, 48 s). **6 were STALE** and are
@@ -1832,9 +1832,9 @@ multi-character 16-bit integer vars, minimal string vars for `PRINT`, and the
 storage statements above.
 
 <!-- TODO.md@12f23e9d:2540-2542 -->
-> obsolete: Pointer: Phase 1 record moved to docs/TODO-done.md on 2026-08-26; heading kept only for citations.
+> obsolete: Pointer: Phase 1 record moved to docs/archive/TODO-done.md on 2026-08-26; heading kept only for citations.
 
-➡️ **Moved to [`docs/TODO-done.md`](../../docs/TODO-done.md) on 2026-08-26** — its preamble says so: 'nothing here is outstanding'.
+➡️ **Moved to [`docs/archive/TODO-done.md`](../../docs/archive/TODO-done.md) on 2026-08-26** — its preamble says so: 'nothing here is outstanding'.
 The record is unchanged there; this heading is kept only so the citations and
 the phase narrative above still have somewhere to land.
 
@@ -1894,7 +1894,7 @@ architecture and write code. Each step is independently oracle-validatable.
             basic/PROVENANCE.md §file channel — sequential write.
       - [x] 🔴 **`MAXFILES` + the multi-channel table** ➡️ *the two-disk-channel residual was a top-level TIER 1 item from 2026-09-10 (D-NESTED) and CLOSED BY MEASUREMENT 2026-09-11 (D-OPEN2: 17 of 18 rows SAME; the one left, `e.same2`, is its own TIER 5 item) — so this record is done too* — **DONE EXCEPT FOR TWO
             OPEN DISK CHANNELS** (measured 2026-08-30, D-OPEN2,
-            [`docs/spec-basic-open2.md`](../../docs/spec-basic-open2.md), 9 DIFF of 13):
+            [`docs/archive/spec-basic-open2.md`](../../docs/archive/spec-basic-open2.md), 9 DIFF of 13):
             a second concurrent DISK `OPEN` is `Syntax error`. Device+device,
             device+disk and disk+device all WORK, so the table and the ceiling
             are real — it is two open DISK channels that fail, which is what
@@ -2026,9 +2026,9 @@ up, kept narrow to the disk/file story so it stays validatable.
       🙋 NEEDS-JOOST — a call that is yours to make (charter / scope).
 
 <!-- TODO.md@12f23e9d:2744-2746 -->
-> obsolete: Pointer: Phase 1 done-record moved to docs/TODO-done.md on 2026-08-26.
+> obsolete: Pointer: Phase 1 done-record moved to docs/archive/TODO-done.md on 2026-08-26.
 
-➡️ **Moved to [`docs/TODO-done.md`](../../docs/TODO-done.md) on 2026-08-26** — 'Complete and oracle-validated; kept below as the provenance record'.
+➡️ **Moved to [`docs/archive/TODO-done.md`](../../docs/archive/TODO-done.md) on 2026-08-26** — 'Complete and oracle-validated; kept below as the provenance record'.
 The record is unchanged there; this heading is kept only so the citations and
 the phase narrative above still have somewhere to land.
 
@@ -2602,7 +2602,7 @@ existing rows already cover the bar.
 SHIPPED DEFECT. 135 of 163.**
 
 <!-- TODO.md@12f23e9d:3572-3612 -->
-🟢 **`VAL` 5/5**, authored from `docs/spec-basic-val.md`, which measured the
+🟢 **`VAL` 5/5**, authored from `docs/archive/spec-basic-val.md`, which measured the
 reference across 40 shapes: a signed INTEGER, a FRACTION, an EXPONENT, a RADIX
 PREFIX (`&H`/`&O`/`&B`) and a PARTIAL PARSE that stops at the first byte it cannot
 use. **VAL never raises on junk — it returns 0** — so every one of these is a
@@ -2686,7 +2686,7 @@ sequential channel refuses.
 🟢 **`SPRITE` 3/3.** The existing rows write a PATTERN; the trap STATE is the
 other half, and the only way to see it is the collision trap D-KWHOLD already
 built. 🔴 **`SPRITE STOP` IS NOT A THIRD BEHAVIOUR** —
-`docs/spec-traps-t4-sprite.md` §1.3 `G_stop_latch` measured it identical to
+`docs/archive/spec-traps-t4-sprite.md` §1.3 `G_stop_latch` measured it identical to
 `SPRITE OFF`, no latch — so `sprite_stop` is the DISABLE form sampled twice. It is
 there anyway: a tree that made STOP a no-op would leave the trap enabled and no OFF
 row could see it.
@@ -3124,7 +3124,7 @@ does not exist. The analysis is kept; its conclusion is inverted. See
 `spec-diskcode-eviction.md` §6.7.
 🔴 ~~**AND THE DISK HALF OF THE PLACEMENT RULE CONTRADICTS A MEASURED,
 ORACLE-PROVEN DECISION THIS TREE ALREADY MADE.**~~ `basic/fat.asm:11` states it and
-`docs/TODO-done.md` records the spike behind it: a disk ROM's **only**
+`docs/archive/TODO-done.md` records the spike behind it: a disk ROM's **only**
 interchangeable interface is SECTORS — there is no standard "open file by name"
 entry to delegate to, because a disk ROM's filename logic is locked inside its own
 Disk BASIC. So *"the basic-side FAT is the NECESSARY PRICE of the universal sector
@@ -3491,7 +3491,7 @@ references answer **Illegal function call** to all three spellings tried (`>C`,
 ` > C`, `O5<C`), on the VG-8020 **and** the CF-3300, while this tree happily
 sounded the shifted note — an OVER-acceptance, the same class as `&` and found the
 same way. Removed: **−37 B of sub page 1** (2026-09-15), which is where the `N`
-fix's byte came from. `docs/spec-basic-audio-play.md` §2.2 had them from the same "published MSX
+fix's byte came from. `docs/archive/spec-basic-audio-play.md` §2.2 had them from the same "published MSX
 Wiki" list that once carried `&`, and `tools/kwforms.py`'s PLAY bar went from
 **ELEVEN forms to TEN** with them.
 🔴 **DEFECT 3 — `X<var>;` IS MSX1 MML AND IS NOT IMPLEMENTED HERE. THIS IS THE
@@ -3565,8 +3565,8 @@ whole point of listing them apart.
   reimplementation) **independent of whether the BASIC extension ever ships**.
 
 <!-- TODO.md@12f23e9d:4664-4666 -->
-> obsolete: Pointer: storage-transports done-record moved to docs/TODO-done.md on 2026-08-26.
+> obsolete: Pointer: storage-transports done-record moved to docs/archive/TODO-done.md on 2026-08-26.
 
-➡️ **Moved to [`docs/TODO-done.md`](../../docs/TODO-done.md) on 2026-08-26** — a prose done-record of disk and tape; no items at all.
+➡️ **Moved to [`docs/archive/TODO-done.md`](../../docs/archive/TODO-done.md) on 2026-08-26** — a prose done-record of disk and tape; no items at all.
 The record is unchanged there; this heading is kept only so the citations and
 the phase narrative above still have somewhere to land.

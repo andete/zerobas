@@ -11,7 +11,7 @@
 ; out: DE = the item's first byte, B = its length, HL = its end. (DATLIN) = the number of its DATA line.
 ;      Without another item READ is Out of DATA, and INPUT asks for more (`?? `). Clobbers A, C.
 ;
-; The rule is measured and not symmetric (docs/spec-basic-readvar.md): leading spaces are
+; The rule is measured and not symmetric (docs/archive/spec-basic-readvar.md): leading spaces are
 ; skipped, then the bytes up to the next comma or the end of the statement are the item, so
 ; `DATA PAD  ,X` reads back as 'PAD  '. A leading '"' delimits instead, for a string target
 ; only: `DATA "5"` into a number is refused with its quote.

@@ -18,7 +18,7 @@
       pending path to keep the POOLSIZE restore). At filing: 19 `penderr_set` call
       sites, 17 `check_expr_errors` sites, 9 `stmt_bare_end` callers.
       🎯 **The deferral looks historical.** D-F2-1's deferred discipline predates
-      `raise_error`, and [`spec-basic-error-handling.md`](../../docs/spec-basic-error-handling.md)
+      `raise_error`, and [`spec-basic-error-handling.md`](../../docs/archive/spec-basic-error-handling.md)
       itself says the `SAVSTK` reset lets an error from ANY depth unwind cleanly,
       "strictly more robust", anticipating "a future non-deferred site". So an
       immediate raise from inside an expression is mechanically possible TODAY.
@@ -41,7 +41,7 @@
       🔴 **Until then, every TIER 6 fix prefers an existing generic path** (as
       D-USRBARE, D-CONTPROG and D-ERRORARG did) and says so in its ✅ note when it
       had to add a site-specific check instead.
-      📏 **STEP 1a DONE 2026-10-24** ([`spec-basic-deferr-study.md`](../../docs/spec-basic-deferr-study.md) §2,
+      📏 **STEP 1a DONE 2026-10-24** ([`spec-basic-deferr-study.md`](../../docs/archive/spec-basic-deferr-study.md) §2,
       [`deferr_side_run.out`](../../evidence/deferr_side_run.out)): a USR call counter after a faulting
       operand reads **0 on the VG-8020 and 1 here** for `1/0`, `(1/0)*`, `SQR(-1)` and
       `ASC("")` -- four observable divergences caused by deferral alone, so the

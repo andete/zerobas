@@ -29,7 +29,7 @@ kwtable:
                 db      4,"SAVE",1,SAVE_TOKEN
                 ; FILES (list the directory): $B7, VG-8020 (MSX2 TH Table 2.20).
                 db      5,"FILES",1,FILES_TOKEN
-                ; LFILES, FILES' printer twin (docs/spec-basic-lfiles.md): $BB, VG-8020. "LFILES" contains "FILES" and sits after it;
+                ; LFILES, FILES' printer twin (docs/archive/spec-basic-lfiles.md): $BB, VG-8020. "LFILES" contains "FILES" and sits after it;
                 ; that is harmless because match_kw is not a substring search: at the 'L' the FILES entry
                 ; does not match and the scan goes on to this one. Without this entry LFILES crunches as
                 ; the variable `L` plus the FILES token.
@@ -134,7 +134,7 @@ kwtable:
                 ; DEF USR / USR + screen verbs (MSX2 TH Table 2.20).
                 ;
                 ; DEFINT has its own single-byte token, $AC (DEFINT_TOKEN, basic/sysvars.inc), as the
-                ; VG-8020: `20 DEFINT 10` crunches to `<AC> <0F><0A>` (docs/lnref-msx1-characterization.md
+                ; VG-8020: `20 DEFINT 10` crunches to `<AC> <0F><0A>` (docs/archive/lnref-msx1-characterization.md
                 ; §4). ex_deftype (basic/usr.asm) serves all four DEF<type> rows and hands the cursor to
                 ; the range-list parser, which recovers the type from the
                 ; statement token one byte below the cursor; $AB..$AE are contiguous, so it indexes a
@@ -151,7 +151,7 @@ kwtable:
                 ; tokeniser is still inside an identifier when it reaches what follows. A whole-word row
                 ; leaves no name open (todo-staleness-sweep-2026-08.md §4.11).
                 db      6,"DEFINT",1,DEFINT_TOKEN
-                ; DEFSTR/DEFSNG/DEFDBL: $AB/$AD/$AE, VG-8020 (docs/lnref-msx1-characterization.md
+                ; DEFSTR/DEFSNG/DEFDBL: $AB/$AD/$AE, VG-8020 (docs/archive/lnref-msx1-characterization.md
                 ; §4). Without rows `20 DEFSTR 10` stored its argument as ASCII "10" (31 30), because the
                 ; copied S,T,R kept the name open; the reference stores the int literal `0f 0a`, as
                 ; DEFINT does. One row each fixes both the token byte and the argument behind it.
@@ -168,7 +168,7 @@ kwtable:
                 db      2,"FN",1,FN_TOKEN
                 db      4,"LIST",1,LIST_TOKEN
                 ; Editor verbs LLIST, DELETE, AUTO, RENUM: tokens from the VG-8020's own crunch emission
-                ; (docs/spec-basic-kwgap4.md §2 R-K1, docs/lnref-msx1-characterization.md §4).
+                ; (docs/archive/spec-basic-kwgap4.md §2 R-K1, docs/archive/lnref-msx1-characterization.md §4).
                 ;
                 ; Position is free: none is a prefix of another entry or has one as a prefix (DEF/DELETE
                 ; diverge at char 3, REM/RENUM at char 3, LIST/LLIST at char 2). Without the entries the
@@ -180,7 +180,7 @@ kwtable:
                 db      6,"DELETE",1,DELETE_TOKEN
                 db      4,"AUTO",1,AUTO_TOKEN
                 db      5,"RENUM",1,RENUM_TOKEN
-                ; LPRINT: $9D, VG-8020 (docs/spec-basic-lptverb.md). Without an entry it crunched as a
+                ; LPRINT: $9D, VG-8020 (docs/archive/spec-basic-lptverb.md). Without an entry it crunched as a
                 ; stray L plus the PRINT token (`L<91>`).
                 ;
                 ; Unlike the four editor verbs, LPRINT does not arm line-number mode: `20 LPRINT 10`
@@ -215,7 +215,7 @@ kwtable:
                 ; EQV/IMP: tokens measured from the VG-8020's own crunch emission. Neither shares a
                 ; prefix with an existing keyword, so order is free. EQV does collide with the float
                 ; exponent marker: an `E` in front of `Q` (or `L`, for ELSE) is not a marker
-                ; (basic/number.asm nr_nopoint, docs/spec-basic-expkw.md).
+                ; (basic/number.asm nr_nopoint, docs/archive/spec-basic-expkw.md).
                 db      3,"EQV",1,EQV_TOKEN
                 db      3,"IMP",1,IMP_TOKEN
                 ; Cursor / PRINT cluster. "TAB(" and "SPC(" carry the '(' inside the keyword, as the
@@ -229,7 +229,7 @@ kwtable:
                 ; makes each word answer the other's verb.
                 ; The entry must exist: without it LPOS crunches as the variable `L` plus the function
                 ; `POS`, which is not an error and quietly prints two numbers
-                ; (docs/lptverb-msx1-characterization.md §6).
+                ; (docs/archive/lptverb-msx1-characterization.md §6).
                 db      4,"LPOS",2,PEEK_PREFIX,LPOS_TOKEN
                 db      4,"TAB(",1,TAB_TOKEN
                 db      4,"SPC(",1,SPC_TOKEN
@@ -255,7 +255,7 @@ kwtable:
                 db      4,"HEX$",2,PEEK_PREFIX,HEXD_TOKEN    ; $FF $9B
                 db      4,"OCT$",2,PEEK_PREFIX,OCTD_TOKEN    ; $FF $9A
                 ; BIN$ / FRE: tokens measured off the VG-8020's own crunch output
-                ; (docs/kwsweep-msx1-coverage.md). FRE takes an argument of either type.
+                ; (docs/archive/kwsweep-msx1-coverage.md). FRE takes an argument of either type.
                 db      4,"BIN$",2,PEEK_PREFIX,BIND_TOKEN    ; $FF $9D
                 db      3,"FRE",2,PEEK_PREFIX,FRE_TOKEN      ; $FF $8F
                 db      6,"SPACE$",2,PEEK_PREFIX,SPACED_TOKEN; $FF $99
@@ -268,7 +268,7 @@ kwtable:
                 ; "INKEY$" for LIST.
                 db      6,"INKEY$",1,INKEY_TOKEN              ; $EC
                 ; --- math functions -----------------------------------------------
-                ; docs/spec-basic-math-pack.md §9.3. ABS/SGN/INT/FIX/CINT/CSNG/CDBL: $FF-prefixed function
+                ; docs/archive/spec-basic-math-pack.md §9.3. ABS/SGN/INT/FIX/CINT/CSNG/CDBL: $FF-prefixed function
                 ; tokens in the same contiguous function table as LEN/VAL/HEX$ (MSX2 TH Table 2.20),
                 ; black-box captured from the VG-8020 crunch. None shares a keyword prefix with an
                 ; existing entry (INT/INPUT/INSTR/INKEY$ and CINT/CSNG/CDBL vs CVI/CLS diverge by the 2nd
@@ -281,7 +281,7 @@ kwtable:
                 db      4,"CSNG",2,PEEK_PREFIX,CSNG_TOKEN      ; $FF $9F
                 db      4,"CDBL",2,PEEK_PREFIX,CDBL_TOKEN      ; $FF $A0
                 ; --- SQR ----------------------------------------------------
-                ; docs/spec-basic-math-pack.md §10.1. $FF-prefixed function token, MSX2 TH Table 2.20,
+                ; docs/archive/spec-basic-math-pack.md §10.1. $FF-prefixed function token, MSX2 TH Table 2.20,
                 ; black-box captured from the VG-8020 crunch. No prefix collision.
                 db      3,"SQR",2,PEEK_PREFIX,SQR_TOKEN         ; $FF $87
                 ; --- ATN ----------------------------------------------------
@@ -308,12 +308,12 @@ kwtable:
                 ; black-box VG-8020 crunch capture + MSX2 TH Table 2.20. No prefix collision.
                 db      3,"DIM",1,DIM_TOKEN                     ; $86
                 ; --- ERASE ----------------------------------------------------
-                ; docs/spec-basic-arrays-slice2-erase.md §2. Single-byte statement token ($A5, not
+                ; docs/archive/spec-basic-arrays-slice2-erase.md §2. Single-byte statement token ($A5, not
                 ; $FF-prefixed), black-box VG-8020 crunch capture + MSX2 TH Table 2.20. No prefix
                 ; collision.
                 db      5,"ERASE",1,ERASE_TOKEN                 ; $A5
                 ; --- ERROR / ERR / ERL ----------------------------------------
-                ; docs/spec-basic-error-handling-s2a-packet.md §1. Single-byte tokens, black-box VG-8020
+                ; docs/archive/spec-basic-error-handling-s2a-packet.md §1. Single-byte tokens, black-box VG-8020
                 ; crunch capture + MSX2 TH Table 2.20 cross-check. "ERR" is a prefix of "ERROR" and
                 ; match_kw returns the first match, so ERROR's entry must precede ERR's or "ERROR" would
                 ; crunch to ERR_TOKEN + verbatim "OR". ERL shares no prefix with either; its position is
@@ -322,7 +322,7 @@ kwtable:
                 db      3,"ERR",1,ERR_TOKEN                     ; $E2 (value token)
                 db      3,"ERL",1,ERL_TOKEN                     ; $E1 (value token)
                 ; --- TIME -----------------------------------------------------
-                ; docs/spec-basic-time.md §1.1. Single-byte token, black-box VG-8020 crunch capture +
+                ; docs/archive/spec-basic-time.md §1.1. Single-byte token, black-box VG-8020 crunch capture +
                 ; MSX2 TH Table 2.20 cross-check. No prefix collision in either direction, so order is
                 ; free. The greedy match is what the VG-8020 does: `A=TIMES` crunches to TIME + verbatim
                 ; "S", `A=TIME$` to TIME + "$", `A=ATIME` to "A" + TIME; only a plain `TI` stays a
@@ -330,25 +330,25 @@ kwtable:
                 ; Evidence: probes/basic/basic_probe_time.py.
                 db      4,"TIME",1,TIME_TOKEN                   ; $CB (factor AND lvalue)
                 ; --- RESUME ---------------------------------------------------
-                ; docs/spec-basic-error-handling-s2b-packet.md §2. Single-byte statement token ($A7),
+                ; docs/archive/spec-basic-error-handling-s2b-packet.md §2. Single-byte statement token ($A7),
                 ; black-box VG-8020 crunch capture + MSX2 TH Table 2.20 cross-check. No prefix
                 ; collision.
                 db      6,"RESUME",1,RESUME_TOKEN                ; $A7
                 ; --- SOUND ----------------------------------------------------
-                ; docs/spec-basic-audio-play.md. Single-byte statement token ($C4), black-box VG-8020
+                ; docs/archive/spec-basic-audio-play.md. Single-byte statement token ($C4), black-box VG-8020
                 ; crunch capture ("sound 1,255" -> C4 20 12 2C 0F FF 00) + MSX2 TH Table 2.20
                 ; cross-check. No prefix collision.
                 db      5,"SOUND",1,SOUND_TOKEN                  ; $C4
                 ; --- PLAY -----------------------------------------------------
-                ; docs/spec-basic-audio-play-slice2a.md. Single-byte statement token ($C1, black-box
+                ; docs/archive/spec-basic-audio-play-slice2a.md. Single-byte statement token ($C1, black-box
                 ; VG-8020 crunch capture). No prefix collision (PRINT/POKE/PEEK share only "P").
                 db      4,"PLAY",1,PLAY_TOKEN                    ; $C1
                 ; --- BEEP -----------------------------------------------------
-                ; docs/spec-basic-audio-beep.md. Single-byte statement token ($C0, black-box VG-8020
+                ; docs/archive/spec-basic-audio-beep.md. Single-byte statement token ($C0, black-box VG-8020
                 ; crunch capture), no argument. No prefix collision.
                 db      4,"BEEP",1,BEEP_TOKEN                    ; $C0
                 ; --- PSET / PRESET / POINT ------------------------------------
-                ; docs/spec-basic-graphics-g2.md. PSET/PRESET statement tokens and POINT function token,
+                ; docs/archive/spec-basic-graphics-g2.md. PSET/PRESET statement tokens and POINT function token,
                 ; single-byte, verified black-box on the VG-8020 (stored-line crunch). PSET and PRESET
                 ; differ at the 2nd char (no prefix overlap); POINT shares no full keyword with
                 ; POKE/POS/PRINT.
@@ -356,7 +356,7 @@ kwtable:
                 db      6,"PRESET",1,PRESET_TOKEN                ; $C3
                 db      5,"POINT",1,POINT_TOKEN                  ; $ED
                 ; --- CIRCLE ---------------------------------------------------
-                ; docs/spec-basic-graphics-g4.md §7/§11.1. CIRCLE is a new single-byte statement token
+                ; docs/archive/spec-basic-graphics-g4.md §7/§11.1. CIRCLE is a new single-byte statement token
                 ; (unlike LINE, which reuses LINE=$AF). No prefix collision.
                 db      6,"CIRCLE",1,CIRCLE_TOKEN                ; $BC
                 ; --- PAINT ----------------------------------------------------
@@ -365,28 +365,28 @@ kwtable:
                 ; Evidence: evidence/g5_paint_notes.md.
                 db      5,"PAINT",1,PAINT_TOKEN                  ; $BF
                 ; --- DRAW -----------------------------------------------------
-                ; docs/spec-basic-graphics-g6.md §3. DRAW is a new single-byte statement token
+                ; docs/archive/spec-basic-graphics-g6.md §3. DRAW is a new single-byte statement token
                 ; (sysvars.inc DRAW_TOKEN=$BE), black-box crunch-pinned. No prefix collision.
                 ; Evidence: evidence/g6_draw_notes.md.
                 db      4,"DRAW",1,DRAW_TOKEN                    ; $BE
                 ; --- SPRITE ---------------------------------------------------
-                ; docs/spec-basic-graphics-g7.md §1. SPRITE is one reserved word ($C7) behind the whole
+                ; docs/archive/spec-basic-graphics-g7.md §1. SPRITE is one reserved word ($C7) behind the whole
                 ; sprite surface: `SPRITE$(n)` (the `$` is separate ASCII), `PUT SPRITE`, and
                 ; `SPRITE ON|OFF|STOP`. No prefix collision.
                 db      6,"SPRITE",1,SPRITE_TOKEN                ; $C7
                 ; --- VDP ------------------------------------------------------
-                ; docs/spec-basic-graphics-g8.md §2. VDP joins BASE (above) as a single-byte function
+                ; docs/archive/spec-basic-graphics-g8.md §2. VDP joins BASE (above) as a single-byte function
                 ; token; the assignment form `VDP(n)=v` uses the same token, dispatched as a statement.
                 db      3,"VDP",1,VDP_TOKEN                      ; $C8
                 ; --- input devices --------------------------------------------
-                ; docs/spec-basic-input-devices.md §3. Two-byte $FF-prefixed function tokens, same row
+                ; docs/archive/spec-basic-input-devices.md §3. Two-byte $FF-prefixed function tokens, same row
                 ; shape as EOF/LOF/DSKF above. No prefix collision with an existing keyword (STICK/STRIG
                 ; share only "ST" with each other and with STEP/STOP/STR$).
                 db      5,"STICK",2,PEEK_PREFIX,STICK_TOKEN      ; $FF $A2
                 db      5,"STRIG",2,PEEK_PREFIX,STRIG_TOKEN      ; $FF $A3
                 db      3,"PDL",2,PEEK_PREFIX,PDL_TOKEN          ; $FF $A4
                 db      3,"PAD",2,PEEK_PREFIX,PAD_TOKEN          ; $FF $A5
-                ; --- the missing class (docs/spec-basic-missing-class.md §3.1) ---
+                ; --- the missing class (docs/archive/spec-basic-missing-class.md §3.1) ---
                 ; Three of these collide by value with the $FF-prefixed STICK/STRIG/PDL rows above
                 ; ($A2/$A3/$A4 in a different namespace). That is correct and measured. The crunch
                 ; direction is safe: match_kw compares the full keyword and these share no prefix with

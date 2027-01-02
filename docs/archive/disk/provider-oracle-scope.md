@@ -9,7 +9,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > refuted hypotheses. The **settled contracts it establishes are distilled** into
 > the product-spec deliverable [`spec-diskrom-kernel.md`](spec-diskrom-kernel.md)
 > (`$4030` / `$50A9` / `$5454` entries + the `$F100–$F3FF` resident work area). Per
-> the settle-gated cadence ([`../../docs/documentation-deliverable.md`](../../documentation-deliverable.md)),
+> the settle-gated cadence ([`../../docs/archive/documentation-deliverable.md`](../documentation-deliverable.md)),
 > promote each contract from here into that spec as it settles.
 
 Status: **Tier 1 DONE.** Phase 1.5 host + provider code is committed

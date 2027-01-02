@@ -6,7 +6,7 @@
       WHICH SILENTLY STOLE ANOTHER ITEM'S ROW** — `tools/tier_table.py`'s TAG
       regex wants `TIER n —`, so ` funding` made it parse as NOTHING; this item
       is the first top-level `- [ ]` in a ~1900-line stretch that has no other,
-      so its block swallowed the `🎚️` line at docs/TODO-done.md *"✅ D-TWOFILE IS WITHDRAWN: THERE IS NO DEFECT. IT WAS THE PROBE'S"* and the sheet printed
+      so its block swallowed the `🎚️` line at docs/archive/TODO-done.md *"✅ D-TWOFILE IS WITHDRAWN: THERE IS NO DEFECT. IT WAS THE PROBE'S"* and the sheet printed
       THAT text against THIS line number. The TIER 1 count read 3 before and 3
       after. [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]
       Every route in [[carve-routes-measured-shut]] re-measured from a clean

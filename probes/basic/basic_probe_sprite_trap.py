@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """SPRITE interrupt-trap characterization / differential — slice T4.
 
-docs/spec-traps-t4-sprite.md §1 and §8. This is the probe that produced every
+docs/archive/spec-traps-t4-sprite.md §1 and §8. This is the probe that produced every
 reading in §1; it runs as a straight REPORTING differential between the reference
 oracle (Philips VG-8020) and zerobas. ~~It is deliberately NOT
 yet wired to a `make` target, so the asserting gate `make sprite-trap-acceptance`
@@ -45,7 +45,7 @@ from the T3 gate -- these are what three void characterization rounds cost):
     overlap (§1.1), so an uncapped counter would reach 256, and `POKE 256` raises
     ERR 5 -- turning the correct "fires every frame" answer into an error case.
   * NO STRING BUILDING. (The companion rule "no `TIME` on the zerobas side" is
-    RETIRED as of 2026-07-26 -- `TIME` has landed, docs/spec-basic-time.md. This
+    RETIRED as of 2026-07-26 -- `TIME` has landed, docs/archive/spec-basic-time.md. This
     probe keeps its iteration-count windows because they work and rewriting a
     green gate buys nothing; new cases may use `TIME`, per-machine only.)
   * CONTROLS MUST DISCRIMINATE. A_hit/A2_miss and the STATFL hit/miss pair are
@@ -112,13 +112,13 @@ PHCTL = 0xD00F         # written by the EMULATOR, polled by BASIC: 1 = end phase
                        # so the main program's progress cannot define them.
 
 # The KEYBUF line driver, shared by both runners (probes/lib/omsx_repl.py,
-# docs/spec-acceptance-harness-rework.md): write the bytes into the 40-byte
+# docs/archive/spec-acceptance-harness-rework.md): write the bytes into the 40-byte
 # type-ahead buffer where the machine is already looking, so CHGET delivers it
 # with no matrix scan and no per-character typing schedule to race. openMSX
 # `type` cost the T3 gate three rounds to flake -- and every flake looked like a
 # semantic failure.
 _INJECT_TCL = [
-    # D-LATCH (docs/spec-probe-latch.md): IMPORTED, not copied. The copy this
+    # D-LATCH (docs/archive/spec-probe-latch.md): IMPORTED, not copied. The copy this
     # replaced wrote at KEYBUF and RESET GETPNT -- moving GETPNT BACKWARDS
     # under a CPU that may have latched it, which is the whole delivery
     # race. `make latch-check` scores the shared proc; a copy here would

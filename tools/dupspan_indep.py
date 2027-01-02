@@ -42,7 +42,7 @@ Calibration: `--selftest` runs both halves and exits non-zero if either fails.
     that by construction.
   * Real, known answer: the `3 B x6` bare `jp raise_error` group, documented
     by hand with five of six entered by fallthrough from a different `ld a,N`
-    (docs/spec-basic-dupspan.md §2.1).  The tool must reproduce that, by name.
+    (docs/archive/spec-basic-dupspan.md §2.1).  The tool must reproduce that, by name.
 """
 from __future__ import annotations
 import collections
@@ -366,7 +366,7 @@ def run_selftest(spans):
     chk("fallthrough entry, 3 B", verdict(f)[0], "WORTHLESS")
     chk("span that does not tile", verdict(g)[0], "UNKNOWN")
 
-    print("\nREAL, KNOWN ANSWER — docs/spec-basic-dupspan.md §2.1 read by hand:")
+    print("\nREAL, KNOWN ANSWER — docs/archive/spec-basic-dupspan.md §2.1 read by hand:")
     print("  the bare `jp raise_error` spans, and how each is entered")
     # A known-answer test keyed to a live artifact rots, so this arm derives
     # the `jp raise_error` address from the symbol instead of matching literal

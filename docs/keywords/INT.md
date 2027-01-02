@@ -103,7 +103,7 @@ The longer lists of cases on this page were measured on MSX1 only.
 [basic/dacmath.asm](../../basic/dacmath.asm) and subtracts 1 when a
 negative number lost a fraction. [`FIX`](FIX.md) is the same code without that
 last step. The design notes are in
-[spec-basic-math-pack.md](../spec-basic-math-pack.md) §9.
+[spec-basic-math-pack.md](../archive/spec-basic-math-pack.md) §9.
 
 The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 

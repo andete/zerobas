@@ -124,7 +124,7 @@ Nothing in the tree runs these; the usage is in each tool's docstring.
 - [placer.py](../tools/placer.py) -- Improve the disk ROM's layout one paying move at a time, and write the moves into the source.
 - [scratch_citations.py](../tools/scratch_citations.py) -- Which tracked evidence/ files does something cite, and which does nothing.
 - [ship.py](../tools/ship.py) -- Commit and push one change; GitHub does the testing. *tested by `tests/test_ship.py`*
-- [split_todo_archive.py](../tools/split_todo_archive.py) -- Archive closed roadmap items into docs/TODO-done.md; the pickup list stays.
+- [split_todo_archive.py](../tools/split_todo_archive.py) -- Archive closed roadmap items into docs/archive/TODO-done.md; the pickup list stays.
 - [sym_to_openmsx.py](../tools/sym_to_openmsx.py) -- Convert a pasmo `--sym` symbol file to openMSX 'generic' symbol format.
 - [todo_subject_check.py](../tools/todo_subject_check.py) -- Does each TODO item's SUBJECT still exist?
 - [who_reaches.py](../tools/who_reaches.py) -- Who can reach routine X, resolving fall-through and shared tails.

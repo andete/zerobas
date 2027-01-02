@@ -4,7 +4,7 @@
 
 """D-READVAR — what a `READ` target may BE, and how a DATA item lexes into it.
 
-docs/spec-basic-readvar.md. `TODO.md` filed ONE face — *"zerobas has no string
+docs/archive/spec-basic-readvar.md. `TODO.md` filed ONE face — *"zerobas has no string
 `READ`"* — but `ex_read` (basic/program.asm) consumes a bare letter and stores
 through `var_get`/`var_set`, the SINGLE-LETTER int16 compatibility shim
 (basic/vars.asm), while every other variable reference in the tree goes through
@@ -40,7 +40,7 @@ positive text that says READ reached a variable at all.
 ✅ ALL 24 ROWS ARE SCORED SINCE D-ARYLV (2026-08-08). `a.ary` / `a.arystr` were
 deferred and printed but not scored, because `READ A(1)` needed ex_let's array
 lvalue path, which was outside the `INPUT` twin D-READVAR was priced against.
-That work landed (docs/spec-basic-arylv.md): the target parse and the two stores
+That work landed (docs/archive/spec-basic-arylv.md): the target parse and the two stores
 are now shared with all three of `INPUT`'s arms, and this gate is 24/24 with an
 empty DEFERRED set.
 
@@ -114,7 +114,7 @@ CONTROL = "a.one"
 LABEL_W = 10
 
 # --- DEFERRED rows: measured, printed, NEVER scored -------------------------
-# ✅ EMPTY SINCE D-ARYLV (2026-08-08, docs/spec-basic-arylv.md). `a.ary` /
+# ✅ EMPTY SINCE D-ARYLV (2026-08-08, docs/archive/spec-basic-arylv.md). `a.ary` /
 # `a.arystr` were deferred here because an array target needed ex_let's lvalue
 # path (ary_op0_resolve / ary_store_write), which was outside the `INPUT` twin
 # D-READVAR was priced against. That work landed: `tgt_parse` / `tgt_store_num` /

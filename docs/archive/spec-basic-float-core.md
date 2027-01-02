@@ -235,7 +235,7 @@ double, same value — the rule counts CHARS, not numeric significance).
    (`999999` → single, `1000000` → double).
 3. `.` and/or `E` exponent: D ≤ 6 → single, D ≥ 7 → double
    (`3.14159` → single, `3.141592`/`123456.7` → double).
-   ⚠️ **D = 0 is reachable as of D-NAMDOT** (docs/spec-basic-namedot.md R-D2):
+   ⚠️ **D = 0 is reachable as of D-NAMDOT** (docs/archive/spec-basic-namedot.md R-D2):
    a `.` no longer needs a digit behind it, so a bare `.` enters here with no
    digits at all and rule 3 makes it the single `0` — `$1D,00,00,00,00`, which
    is what both references store for `20 A=.`, `20 A=.B` and `20 A=.E5`. The
@@ -356,7 +356,7 @@ exponent as stored, i.e. dec_exp.
   combine, incl. every `-`): `2-5e-14` → `1.9999999999999` (not `2`). This is
   bug-for-bug reference behaviour (the reference keys the tie on the effective
   op, not the surface token); implemented 2026-07-13 (commit `fe0d99c`,
-  `fpa_sub_finalize`), see [spec-float-subtract-tie-compat.md](../spec-float-subtract-tie-compat.md).
+  `fpa_sub_finalize`), see [spec-float-subtract-tie-compat.md](spec-float-subtract-tie-compat.md).
 
 > **⚠️ Reference-divergence addendum (2026-07-13) — the F1–F3 "reference-identical"
 > claim has TWO known exceptions, both in DIVISION-driven rounding, both
@@ -409,7 +409,7 @@ exponent as stored, i.e. dec_exp.
   rather than `)`/`,`) is NOT implemented — a noted deviation; `ev_f` at EOL
   keeps its current 0-return.
 
-> **Later (measured):** zerobas's messages are reference-exact (`Syntax error`, `Overflow`, capitalised) since D-MSGEXACT (2026-08-02; [msgexact characterization](../msgexact-msx1-characterization.md)); every "own lowercase wording" in this section is the design at the time.
+> **Later (measured):** zerobas's messages are reference-exact (`Syntax error`, `Overflow`, capitalised) since D-MSGEXACT (2026-08-02; [msgexact characterization](msgexact-msx1-characterization.md)); every "own lowercase wording" in this section is the design at the time.
 
 ### 10.3 Float→int16 conversion contexts — two domains, both TRUNCATE
 
@@ -453,7 +453,7 @@ truncation can then land ON the bound.
 
 `$8000` is the only 16-bit value that is its own two's-complement negation, so
 every magnitude-by-negation site in the tree needed an answer. The sweep is
-[fixpoint8000-msx1-sweep.md](../fixpoint8000-msx1-sweep.md); two of its sites are
+[fixpoint8000-msx1-sweep.md](fixpoint8000-msx1-sweep.md); two of its sites are
 contract, and they point **opposite ways**:
 
 - **Binary `-` with an int16 RHS of `$8000` WRAPS mod 65536 and does NOT
@@ -513,7 +513,7 @@ window below DRVA_DPB $F195). Lean `basic.rom` byte-identical.
 **S3b SHIPPED 2026-07-12** (`DEFINT`/`DEFSNG`/`DEFDBL`/`DEFSTR` — the last F3
 half). **Each of the four is its own single-byte statement token** — `DEFSTR`
 `$AB`, `DEFINT` `$AC`, `DEFSNG` `$AD`, `DEFDBL` `$AE`, oracle-pinned against the
-Philips VG-8020 ([`lnref-msx1-characterization.md`](../lnref-msx1-characterization.md)
+Philips VG-8020 ([`lnref-msx1-characterization.md`](lnref-msx1-characterization.md)
 §4) — with a whole-word `kwtable.inc` row each, so no mnemonic TEXT reaches the
 handler. `ex_deftype` (basic/usr.asm) serves all four dispatch rows and steps
 over the token onto a comma-list of `letter`/`letter-letter` range items, which

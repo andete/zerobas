@@ -30,7 +30,7 @@ each sub-slice still gets its own concrete contract + Fable review before its ow
 code, exactly as the float pack, string engine, and math pack slices did.
 
 Builds on: the typed-variable store ([spec-basic-float-core.md](spec-basic-float-core.md)
-§11, F3), the string engine ([spec-basic-string-engine.md](../spec-basic-string-engine.md)),
+§11, F3), the string engine ([spec-basic-string-engine.md](spec-basic-string-engine.md)),
 and `CLEAR`/HIMEM ([basic/clear.asm](../../basic/clear.asm)). Repack build only
 (`IF ROM_BASE < $4000`); the lean 16 KB `basic.rom` stays byte-identical.
 
@@ -410,7 +410,7 @@ convention should VARPTR arrive later.
   `Syntax error` in slice 1 (out of scope).
 - **`ex_dim`:** for each comma-separated `NAME[(b0[,b1…])]` — 🔴 **the bound list
   is OPTIONAL; this line said `NAME(b0[,b1…])` until D-DIMBARE
-  ([spec-basic-dimbare.md](../spec-basic-dimbare.md)) measured 11 rows against both
+  ([spec-basic-dimbare.md](spec-basic-dimbare.md)) measured 11 rows against both
   references. An item with no `(` is accepted and IGNORED — it creates nothing,
   so `DIM A:DIM A(2)` raises no `Redimensioned array`** — : `var_str_type` (string →
   slice 3, so a `$` name in slice 1 → `Syntax error` or defer; **decide in review**,
@@ -517,7 +517,7 @@ column-major offset arithmetic, the bound / negative / wrong-`ndim` checks, and 
 only RAM reads/writes over the array area (`ARYTAB..ARYEND`, derived from
 `PRGEND`+ceiling) and the param block. One op-dispatched entry (op byte in the
 param block) added to the sub-ROM page-0 entry table, per the math-pack tenant
-pattern ([spec-basic-overflow-rom-mathpack.md](../spec-basic-overflow-rom-mathpack.md)); subject to
+pattern ([spec-basic-overflow-rom-mathpack.md](spec-basic-overflow-rom-mathpack.md)); subject to
 `check_tenant_closure.py` (its whole callee set must be co-resident/RAM).
 
 ### 10.2 Param / return block (new RAM, ~24 B, page-2/3)

@@ -39,7 +39,7 @@ from __future__ import annotations
 # experiment has no vehicle, not merely no default -- no S1 machine flag can
 # revive it.
 # Its SUBJECT survives: PRINT USING coverage lives in the standing rows
-# (docs/spec-print-hash-using.md) and disk_probe_printusing_file, which is
+# (docs/archive/spec-print-hash-using.md) and disk_probe_printusing_file, which is
 # archived AND re-provable on zerobas's machine.
 # The file is kept for its harness patterns and history; running it says this
 # instead of pretending to measure.
@@ -50,7 +50,7 @@ if __name__ == "__main__" or True:
                       "booted zerobas as a CARTRIDGE on a real MSX BIOS -- the "
                       "lean-cart vehicle docs/archive/spec-lean-retire-s1..s3 removed. "
                       "The main ROM cannot be that cartridge. "
-                      "PRINT USING coverage: docs/spec-print-hash-using.md + disk_probe_printusing_file.")
+                      "PRINT USING coverage: docs/archive/spec-print-hash-using.md + disk_probe_printusing_file.")
 
 
 # --- zerobas probes: locate shared infra (probes/lib) + sibling probes ---

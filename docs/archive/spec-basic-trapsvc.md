@@ -12,7 +12,7 @@ REFUTED AS A DEFECT.** 2026-08-23, on `b8a8137`. **No source file changed and no
 ROM byte moved** (`7942cc20` / `34bb8554` / `031184d9` before, under two knives,
 and after). One divergence found, priced, and DECLINED with numbers (§6).
 
-The candidate [`deferblind-scout-2026-08-23.md`](../deferblind-scout-2026-08-23.md)
+The candidate [`deferblind-scout-2026-08-23.md`](deferblind-scout-2026-08-23.md)
 §5 filed and refused to fold in, because its trigger is a different one.
 
 ---
@@ -596,7 +596,7 @@ control-frame-pool arc (*"`MAXFILES=n` moves the pool top; measure what the
 references do before assuming it is benign"*): it is **not** benign, and the
 reference has the same dependency. The 267 B/channel figure independently
 matches the ladder already recorded in
-[`docs/clearpool-vg8020-characterization.md`](../clearpool-vg8020-characterization.md) §2.
+[`docs/archive/clearpool-vg8020-characterization.md`](clearpool-vg8020-characterization.md) §2.
 
 ### 4. 🎯 What this settles for the design — the address is already right
 

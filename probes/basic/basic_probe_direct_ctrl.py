@@ -21,7 +21,7 @@ above both `GOSUB_STK_END` and `FOR_STK_END`, so the very first direct `FOR` or
     PRINT PEEK(&HE043)+256*PEEK(&HE044)   -> 65535 at boot, 59962 after any RUN
 
 ⚠️ THAT SECOND NUMBER WAS 57456 ($E070) UNTIL 2026-08-08. D-FORVAR
-(docs/spec-basic-forvar.md §4.6) widened the FOR frame to 11 bytes for the loop
+(docs/archive/spec-basic-forvar.md §4.6) widened the FOR frame to 11 bytes for the loop
 variable's whole identity, which no longer fits below DATASTATE, so FOR_STK moved
 to $EA3A (59962) and FOR_DEPTH stayed 8. Nothing in the tree hardcodes the
 address -- clear_vars resets FSP through the SYMBOL -- so this docstring was the

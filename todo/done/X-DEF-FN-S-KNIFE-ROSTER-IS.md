@@ -1,6 +1,6 @@
 - [x] ⚠️ **DEF FN's knife roster is EIGHT, and eight is a candidate roster, not a
       verdict.** Filed 2026-08-23 by D-DEFFNKNIFE,
-      [`docs/spec-basic-deffnknife.md`](../../docs/spec-basic-deffnknife.md) §9.
+      [`docs/archive/spec-basic-deffnknife.md`](../../docs/archive/spec-basic-deffnknife.md) §9.
       `evidence/deffn_knives.py@75c35e018` (+ `evidence/deffn_de_knife.py@75c35e018`'s K-DE1)
       now cut the ceiling in BOTH directions, `fn_leave`'s DE, PRINT's item
       classification, the result-type coercion, the frame reset and the stack

@@ -28,7 +28,7 @@
 ; Entry: ex_print, HL -> the PRINT token.
 
 ; --- ex_lprint: LPRINT — PRINT with the sink re-pointed at LPT: ---------------
-; docs/spec-basic-lptverb.md §3.1. The whole item loop is ex_print's; only the two
+; docs/archive/spec-basic-lptverb.md §3.1. The whole item loop is ex_print's; only the two
 ; sink cells differ, as LLIST shares ex_list.
 ;
 ; PRTFLG sends the output to the printer, PTRFIL to the file whose block it names: MS-BASIC's own two cells, as the

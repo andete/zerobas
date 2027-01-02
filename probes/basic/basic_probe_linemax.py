@@ -6,7 +6,7 @@
 WHY THIS EXISTS
 ===============
 `LINEMAX equ 96` (basic/sysvars.inc `LINEMAX`) against the reference's ~250+ is a
-measured divergence: docs/arrdim-c-vg8020-characterization.md §4 put zerobas's
+measured divergence: docs/archive/arrdim-c-vg8020-characterization.md §4 put zerobas's
 last INTACT line at 95 characters and the VG-8020's at 250 (the `line` battery in
 basic_probe_arrdim.py, which stopped there). Four `cap` rows in that probe were
 filed under the WRONG CAUSE for a whole slice because the dimension cap masked
@@ -78,7 +78,7 @@ ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 # omsx_repl.MAX_BUF is 250, commented "MSX line-input buffer (BUF/LINBUF) holds
 # ~255 chars incl CR" -- a round number nobody measured, which REFUSES to inject a
 # longer line. The arrdim `line` battery's top row is 250. So
-# docs/arrdim-c-vg8020-characterization.md §4's "the reference's is 250" is the
+# docs/archive/arrdim-c-vg8020-characterization.md §4's "the reference's is 250" is the
 # HARNESS's ceiling reported as the MACHINE's: every length past it was
 # unreachable, not accepted-and-tested. The reference's real ceiling has never
 # been measured, and finding it is this probe's first job -- so the cap is lifted
@@ -91,7 +91,7 @@ TXTTAB = 0xF676          # sysvar: pointer to the BASIC text base (both machines
 REM_TOKEN = 0x8F         # basic/sysvars.inc `REM_TOKEN` (MSX2 TH Table 2.20)
 
 # The echo-anchored `dir` battery's own limit -- the reference's boot LINLEN, the
-# tighter of the two machines (docs/width-vg8020-characterization.md). Only the
+# tighter of the two machines (docs/archive/width-vg8020-characterization.md). Only the
 # `dir` battery reads an echo; see the docstring on why the other batteries do
 # not carry this guard.
 ECHO_MAX = 37
@@ -145,7 +145,7 @@ CASES = [_rem_case(n) for n in
 # space stops the scan on both machines, so `A=` makes the two crunch the SAME
 # source.
 #
-# That divergence is now FIXED (D-LNBLANK, docs/spec-basic-lnblank.md), so the
+# That divergence is now FIXED (D-LNBLANK, docs/archive/spec-basic-lnblank.md), so the
 # `A=` is no longer load-bearing for the reason it was added -- both machines now
 # read `20 0#...` as line 200. It STAYS anyway: this battery's subject is buffer
 # capacity, and a payload whose line number changes with its content would make
@@ -315,7 +315,7 @@ ISOLATED = {lbl for lbl, bat, _ in CASES if bat in ("tok", "tokx", "corrupt", "l
 # --- the `list` battery: THE THIRD BUFFER LINEMAX SIZES ----------------------
 # ⚠️ FOUND WHILE IMPLEMENTING R-1, NOT WHILE SPECIFYING IT, AND THE SPEC COUNTED
 # TWO BUFFERS WHERE THERE ARE THREE. DETOKBUF (LIST/ASCII-SAVE's render target) is
-# sized FROM LINEMAX: docs/spec-basic-overflow-rom-wave3-detok.md §0.2 derives its 512
+# sized FROM LINEMAX: docs/archive/spec-basic-overflow-rom-wave3-detok.md §0.2 derives its 512
 # bytes as "every char a `?`->PRINT (5x per char) = 95x5 = 475", and that spec's §5
 # considered the 255-character case explicitly and dismissed it because "the source
 # line is capped at 96 bytes, not 255". R-1 REMOVES THAT PREMISE, and overflow/detok.asm's

@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Line-number blank/charset probe: what a blank inside a line number does.
 
-Spec: docs/spec-basic-lnblank.md.  Measurement:
-docs/lnblank-msx1-characterization.md.
+Spec: docs/archive/spec-basic-lnblank.md.  Measurement:
+docs/archive/lnblank-msx1-characterization.md.
 
 Despite the name this is the crunch's whole blank/charset surface: `num`,
-`lit`/`dec`, `exp`, `nam` and `dot`/`dotd` (docs/spec-basic-namedot.md; a '.'
+`lit`/`dec`, `exp`, `nam` and `dot`/`dotd` (docs/archive/spec-basic-namedot.md; a '.'
 inside an identifier, whose decisive row `20 A=B.5` contains no blank). The
 batteries share one probe because the earlier cells are the later batteries'
 must-not-move controls, and ONLY= selects them together.
@@ -165,7 +165,7 @@ LIT = [
 ]
 
 # --- the `dec` battery: the denominator of the decimal-literal scanner ---
-# docs/spec-basic-decblank.md. The `lit` rows are a sample: they show the
+# docs/archive/spec-basic-decblank.md. The `lit` rows are a sample: they show the
 # decimal scanner is blank-transparent between digits, dot and exponent, and
 # that hex is not. They do not show where transparency stops on the other
 # side, which decides the shape of the fix.
@@ -278,7 +278,7 @@ DEC = [
 ]
 
 # --- the `exp` battery: a malformed exponent marker ---
-# docs/spec-basic-expbad.md. The `dec` denominator turned up rows whose
+# docs/archive/spec-basic-expbad.md. The `dec` denominator turned up rows whose
 # divergence has nothing to do with blanks (`20 A=1EX` reads the same with or
 # without one); this is their denominator.
 #
@@ -687,7 +687,7 @@ DIRB = [
 #
 # Every payload prints brackets and asks ERR on the next line: a payload whose
 # statement aborts never reaches its own ']', so `<none>` on every side would
-# compare equal (docs/nameblank-msx1-characterization.md §4.1).
+# compare equal (docs/archive/nameblank-msx1-characterization.md §4.1).
 DOTD = [
     ("dotd-var",     ["B.5=7", 'PRINT"[";ERR;"]"']),   # LVALUE: does it abort?
     ("dotd-ctl",     ["B5=7", 'PRINT"[";ERR;"]"']),    # control: same shape, no
@@ -948,7 +948,7 @@ LNL = [
 #                         (the '+' is not in the stored line at all).
 #
 # S and P predict the same bytes for every row that found the defect, which is
-# why there is a walk (docs/lnlist-msx1-characterization.md §1).
+# why there is a walk (docs/archive/lnlist-msx1-characterization.md §1).
 #
 # Must-not-move: `cnm-format` is shipped. `call format` -> `CA 20 46 4F 52 4D
 # 41 54`: the extended name is not keyword-crunched, so FORMAT does not become
@@ -1018,7 +1018,7 @@ CNM = [
     # between runs and deterministic within one (openMSX is deterministic), so
     # both boots of a `--repeat 2` batch reproduce it identically and no
     # UNSTABLE is reported: `--repeat` cannot catch this class
-    # (docs/cname-msx1-characterization.md §3).
+    # (docs/archive/cname-msx1-characterization.md §3).
     ("cnm-lower",    ["20 CALL abc"]),      # does the reference upcase at all?
     ("cnm-lowmix",   ["20 CALL aB3d"]),     # ...through a digit, mid-name
     ("cnm-lowplus",  ["20 CALL x+y"]),      # lower case across a dropped char:
@@ -1068,7 +1068,7 @@ CNM = [
     # That is a stored line containing a '{' and a '}' from a payload that had
     # neither. Without the guard it would have been written up as a finding
     # about '}' in a name scan the machine never saw one in. They are recorded
-    # in docs/cname-msx1-characterization.md §7 as not measured.
+    # in docs/archive/cname-msx1-characterization.md §7 as not measured.
     #
     # --- the rules composed, not asked one at a time ---
     # Each row above isolates one character. A rule that holds for each
@@ -1095,7 +1095,7 @@ CNM = [
 
 # --- the `lnr` battery: which reserved word arms line-number mode? ---
 # Every reserved word in the project's 162-word denominator
-# (docs/kwsweep-msx1-coverage.md) is asked the same question in the same
+# (docs/archive/kwsweep-msx1-coverage.md) is asked the same question in the same
 # shape, `20 <WORD> 10`: does the 10 become a line-number reference?
 #
 #     armed      line 20 | <tok> <0E><0A><00>
@@ -1349,7 +1349,7 @@ LNA = [
     # The three rows above cover the shapes the line-number reference needed;
     # the four here are the ones the statement half needs and nobody had
     # locked. A handler written against bytes no reference confirmed is
-    # written against nothing (docs/delete-msx1-characterization.md §1 made
+    # written against nothing (docs/archive/delete-msx1-characterization.md §1 made
     # the same argument for the four DELETE shapes).
     ("lna-listhi",   ["20 LIST 30-"]),        # open high end: is the '-' kept?
     ("lna-listnone", ["20 LIST"]),            # no argument at all
@@ -1497,7 +1497,7 @@ KWGD = [
 # LPTOUT, either of which hangs a reference. That is a property of this
 # apparatus, not of the verbs: `make editverb-acceptance` measures both on
 # three sides (`plug printerport logger` reports READY so LLIST cannot block,
-# and Ctrl-STOP rides the key matrix; docs/editverb-msx1-characterization.md
+# and Ctrl-STOP rides the key matrix; docs/archive/editverb-msx1-characterization.md
 # §1). The keyword sweep still repeats the old reason for
 # `LPRINT`/`LPOS`/`LFILES` (filed in TODO.md). omsx_repl raises SystemExit on
 # its 240 s cap, so one such row kills a run.
@@ -1796,7 +1796,7 @@ LSE = [
 ]
 
 # --- the `cln`/`cle` batteries: `.`, the current-line pseudo-line-number ---
-# docs/dotline-msx1-characterization.md. DELETE and LIST measured `.` on one
+# docs/archive/dotline-msx1-characterization.md. DELETE and LIST measured `.` on one
 # verb each; neither measured who writes it, which is what an implementation
 # needs. `dlt-dot`/`dlt-dotedit`/`lst-dot`/`lse-dotedit` prove only that
 # storing a line writes it. What a RUN, an error, a LIST, a DELETE or a cold
@@ -2062,8 +2062,8 @@ CLP = [
 
 # --- the `cld`, `csv` and `crf` batteries: questions the `cln`/`clp`
 # batteries left as choices ---
-# docs/spec-basic-dotgaps.md, measured in
-# docs/dotgaps-msx1-characterization.md. Each was a decision taken without a
+# docs/archive/spec-basic-dotgaps.md, measured in
+# docs/archive/dotgaps-msx1-characterization.md. Each was a decision taken without a
 # reading:
 #   `cld`  does a line-storing input (ASCII LOAD / MERGE) write `.`?  zerobas reaches
 #          store_line from cload.asm, so it inherits writer (a) regardless.
@@ -2227,7 +2227,7 @@ CRF = [
     # agreed on every side while measuring nothing on one of them. In the
     # pilot zerobas had 646 free bytes where both references had 148, so the
     # line zerobas was asked to refuse was stored, and the row read ` 20  0 `
-    # on all three sides (docs/dotgaps-msx1-characterization.md §4.2). This
+    # on all three sides (docs/archive/dotgaps-msx1-characterization.md §4.2). This
     # row lists the program: only `99 REM Z` may appear, on every side, or
     # `crf-oom` is not about a refusal at all.
     ("crf-oomlst",  _CRFSHRINK + ["99 REM Z", _CRFBIG, "LIST"]),
@@ -2273,7 +2273,7 @@ SIDE_LOCK = ({lb: (frozenset({"zb"}), "hang",
 #
 # The payload aborts on purpose, so the brackets may not live on the payload
 # line: an untrapped error never reaches its own ']' and `<none>` on every
-# side compares equal (docs/namedot-msx1-characterization.md §4). `ERR` is
+# side compares equal (docs/archive/namedot-msx1-characterization.md §4). `ERR` is
 # asked on the next line, in direct mode, where it prints its brackets either
 # way.
 #
@@ -2315,7 +2315,7 @@ CNMD = [
 # Every payload prints brackets, and `ERR` is why they can. A payload whose
 # statement aborts never reaches its own ']', so the behaviour under test
 # destroys the reading and `<none>` on every side compares equal
-# (docs/namedot-msx1-characterization.md §4). The target lines record where
+# (docs/archive/namedot-msx1-characterization.md §4). The target lines record where
 # the branch landed in A and the trailing PRINT reads A and ERR together, so
 # one bracket span carries both "which line ran" and "did it abort".
 LNLD = [
@@ -2503,7 +2503,7 @@ LNRT = [
     # zerobas' ex_return pushes the token cursor before the empty-stack check
     # and does not pop it on the ERR-3 arm, deliberately: raise_error's two
     # exits both reset SP from SAVSTK, so the byte a `pop hl` would cost buys
-    # nothing (docs/spec-basic-retln.md §4). That argument is a claim, and one
+    # nothing (docs/archive/spec-basic-retln.md §4). That argument is a claim, and one
     # RETURN-without-GOSUB cannot test it: two stray bytes are invisible. Two
     # hundred of them are 400 bytes of stack, which is not. If the reasoning
     # is wrong this row does not read a different number, it takes the machine
@@ -2574,7 +2574,7 @@ LNRT = [
                        'PRINT"[";A;ERR;I;J;"]"']),
     # `RETURN <line>` is a second route through the same pop, and a fix sited
     # in `ret_frame` changes it whether or not anyone measured it. This arm
-    # pops the frame before it parses (docs/spec-basic-retln.md), so it walks
+    # pops the frame before it parses (docs/archive/spec-basic-retln.md), so it walks
     # the same entries, but nothing had put a FOR above that frame.
     # Prediction: refs ` 1  0  7 `, zb ` 1  0  8 ` (the `lnrt-forgsb` shape).
     ("lnrt-forgline", ["10 ON ERROR GOTO 90", "20 GOSUB 200", "30 NEXT I",
@@ -2618,8 +2618,8 @@ CASES = (NUM + BODY + LIT + DEC + EXP + EXPK + EXPW + EXPB + NAM + DOT + REF + L
 # kwtable.inc and would still diverge with the $0E arm perfect; a row that can
 # diverge for two reasons measures neither.
 #
-# `lnrx-lprint`, `lnrx-lpos` (docs/spec-basic-lptverb.md), `lnrx-lfiles`
-# (docs/spec-basic-lfiles.md), `lnr-defint` and
+# `lnrx-lprint`, `lnrx-lpos` (docs/archive/spec-basic-lptverb.md), `lnrx-lfiles`
+# (docs/archive/spec-basic-lfiles.md), `lnr-defint` and
 # `lnrx-defsng`/`-defdbl`/`-defstr` (basic/kwtable.inc rows, basic/usr.asm
 # `ex_deftype`) graduated to gating rows once their keywords got real tokens.
 # `lnrx-fn` stays because DEF FN has no token here. `lnrx-wait` (`WAIT 10`
@@ -2704,13 +2704,13 @@ CONTROLS = {"num-plain", "num-nospace", "num-stop", "num-lead", "num-zero",
 # the behaviour and the entry stops matching, the gate goes red, and the entry
 # is retired by deleting it (never by updating it, which would keep
 # suppressing the row). Every cohort that sat here retired that way and none
-# rotted: the `lit-` rows, `dec-expbad*` (docs/spec-basic-expbad.md),
-# `nam-dot` (docs/spec-basic-namedot.md), `dot-goto`
-# (docs/spec-basic-lnlist.md), the `lnl-` rows (docs/spec-basic-cname.md), the
+# rotted: the `lit-` rows, `dec-expbad*` (docs/archive/spec-basic-expbad.md),
+# `nam-dot` (docs/archive/spec-basic-namedot.md), `dot-goto`
+# (docs/archive/spec-basic-lnlist.md), the `lnl-` rows (docs/archive/spec-basic-cname.md), the
 # `lnrx-`/`ref-` rows for DELETE/AUTO/RENUM/LLIST
-# (docs/lnref-msx1-characterization.md §1), `lnrd-return`
-# (docs/spec-basic-retln.md), `kwgd-delete` (docs/spec-basic-delete.md) and
-# `kwgd-renum` (docs/spec-basic-editverb.md).
+# (docs/archive/lnref-msx1-characterization.md §1), `lnrd-return`
+# (docs/archive/spec-basic-retln.md), `kwgd-delete` (docs/archive/spec-basic-delete.md) and
+# `kwgd-renum` (docs/archive/spec-basic-editverb.md).
 #
 # The set is empty: every gating row agrees with both references. Adding an
 # entry is how a known divergence stays measurable; leaving one in after it
@@ -2724,7 +2724,7 @@ CONTROLS = {"num-plain", "num-nospace", "num-stop", "num-lead", "num-zero",
 #     end a line-number list", but after a branch keyword every digit run is a
 #     $0E reference (`1+5`, `1;5`, `1\5`; `1.5.7` carries three). The `lnl-`
 #     rows were filed as "the scan stops short", and the real boundary is the
-#     ASCII range $21..$2F (docs/cname-msx1-characterization.md §2): `+ - * /`
+#     ASCII range $21..$2F (docs/archive/cname-msx1-characterization.md §2): `+ - * /`
 #     are dropped while `; < = > ? @ [ \ ] ^ _ ` ~` are kept, so no property
 #     of the operator separates them. A pin keeps such a row measurable until
 #     a battery can.
@@ -2746,7 +2746,7 @@ KNOWN_DIVERGE = {
     #   * `csv-tok`: `SAVE"CAS:name"` without `,A` wrote a tokenised tape on
     #     zerobas and an ASCII one on the references, so only the reference's
     #     walk moved `.`. basic/save.asm now writes ASCII
-    #     (docs/spec-basic-cassave.md) and the row went green with no `.`
+    #     (docs/archive/spec-basic-cassave.md) and the row went green with no `.`
     #     change, as predicted.
     #   * `crf-oomsay`, `crf-oomlst`, `crf-oomctl`, `crf-oom`: zerobas' line
     #     store keeps STK_STORE_RESERVE (141), the VG-8020's own store edge to
@@ -2763,11 +2763,11 @@ KNOWN_DIVERGE = {
     #     place DELETE and LIST read a line number from, so all four read the
     #     references' values (` 7  0 `, ` 13  0 `, `40 REM D`, `20 REM B`).
     #     The pin was load-bearing: dropping the `cp '.'` arm puts all four
-    #     back at their pinned values (docs/spec-basic-dotline.md §1).
+    #     back at their pinned values (docs/archive/spec-basic-dotline.md §1).
     #   * `lst-comma`: the error class agreed (` 2 `) and only the message
     #     capitalisation differed (`syntax error` vs `Syntax error`); the
     #     lowercase house style was withdrawn tree-wide
-    #     (docs/spec-basic-msgexact.md) and the row is simply green. It was
+    #     (docs/archive/spec-basic-msgexact.md) and the row is simply green. It was
     #     the first row here to read an error message rather than a code.
 }
 
@@ -3258,7 +3258,7 @@ def main():
     # reproduces identically on every boot. `cnm-lower` (`20 CALL abc`) read
     # `REFUSED (empty program)` on both boots of a `--repeat 2` batch and
     # `<CA> ABC` every time it was re-run alone
-    # (docs/cname-msx1-characterization.md §3). Repetition guards a flickering
+    # (docs/archive/cname-msx1-characterization.md §3). Repetition guards a flickering
     # fault; this guards a sticky one. It is omsx_repl.run_differential's
     # self-heal ported, since this probe drives run_cases per side.
     #

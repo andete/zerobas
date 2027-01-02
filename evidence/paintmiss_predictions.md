@@ -3,7 +3,7 @@
 Fix: `basic/graphics.asm` `ex_paint`, 4 of `ep_default_b`'s 6 jump instructions
 (the four reached only AFTER a comma has been consumed) retargeted to a new
 `ep_missing: jp loc_missing`. 3 B of main page 1 (4 B free -> 1 B free).
-Baseline = `docs/spec-basic-clrtrap.md` §2, `scratchpad/circmiss_sib2.out`.
+Baseline = `docs/archive/spec-basic-clrtrap.md` §2, `scratchpad/circmiss_sib2.out`.
 
 ## The 16-row after-run (`scratchpad/circmiss_sib2.py`)
 
@@ -79,4 +79,4 @@ the finding.**
 * 🎯 **What this costs:** `p.omit` is pinned by ONE knife, through a mechanism
   (ERR 2) that is not the one it is a detector for (ERR 24). Nothing
   size-neutral points `ep_c_empty`'s own route at the raiser. Recorded in
-  `docs/spec-basic-paintmiss.md` §6 as a limit, not as coverage.
+  `docs/archive/spec-basic-paintmiss.md` §6 as a limit, not as coverage.

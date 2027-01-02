@@ -7,14 +7,14 @@ invariant whose green state is "found nothing" rots: if someone weakens or
 deletes the band check in Machine.call, every other test in this directory stays
 green and the defect class it guards against silently comes back.
 
-The class (D-CONTR, docs/spec-basic-cont-record.md §5.5): the error-abort funnel
+The class (D-CONTR, docs/archive/spec-basic-cont-record.md §5.5): the error-abort funnel
 does `ld sp,(SAVSTK)`, SAVSTK is 0 in this harness's zeroed RAM, so the funnel's
 tail `ret` pops from $0000 and the CPU runs away through memory until the
 2,000,000-step guard fires. test_poke.py's missing-comma row swallowed that guard with
 `except: pass` and asserted on a byte read AFTERWARDS -- it was measuring where
 2M steps happened to land, and it agreed for the wrong reason for its whole life.
 
-Swept 2026-07-31 (docs/spec-tests-runaway-sweep.md): instrumenting every one of
+Swept 2026-07-31 (docs/archive/spec-tests-runaway-sweep.md): instrumenting every one of
 the suite's 5606 Machine.call() invocations found 0 surviving members -- the
 whole suite lives in SP $F326..$F380 and every call returns with SP=$F380
 exactly. The class is empty; this file is what keeps it empty.

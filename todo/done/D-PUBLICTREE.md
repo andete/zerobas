@@ -38,7 +38,7 @@
       📏 **STEP 1 (2026-12-11):** tools/scratch_citations.py. Counting every citation, 17 of 6283 tracked files are
         cited by nothing ([`AE_scratch_citations.out`](../../evidence/AE_scratch_citations.out)). About 47% of the output
         files name no producer anywhere (not in the file, its name or the citing line): a record, not a recipe.
-      🧭 **JOOST 2026-12-11: "having the permalinks in history is good enough".** The done list (docs/TODO-done.md)
+      🧭 **JOOST 2026-12-11: "having the permalinks in history is good enough".** The done list (docs/archive/TODO-done.md)
         and todo/history/ keep no file in the tree: their citations become commit permalinks, as disk/docs/ has.
         `--history-pins` gives the archive list: 1495 files, 11.8 MB (1209 .out, 251 .py, ...); 1460 of them are
         named by the history and get a permalink first, 35 are named by nothing

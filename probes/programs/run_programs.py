@@ -430,6 +430,9 @@ def main():
             ok = not d_lpt and not d_scr and zb[0].split()[0] == ref[0].split()[0]
             note = ""
             if not ok and m in also:
+                # said before the second original is asked: without a recorded answer of it the run ends there
+                print(f"  {m:30} {zb[0]}  not as the {ref_m}: " + "; ".join(f"{k}: {d}" for k, d in (("printer", d_lpt), ("screen", d_scr)) if d)
+                      + "  last lines: " + " | ".join(zb[2][-4:]), flush=True)
                 other = run(country, name, text, gaps, disk_load=bool(pair))
                 ok = not first_diff_country(ref[1], other[1], zb[1]) and not first_diff_country(*("\n".join(x[2]) for x in (ref, other, zb))) and zb[0].split()[0] == other[0].split()[0]
                 if ok:

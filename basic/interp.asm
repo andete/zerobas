@@ -229,7 +229,7 @@ is_letter:
 ; return address costs nothing on the failing path: err_syntax never returns, and
 ; both its arms reset SP (the trap arm in raise_error_hl, the abort arm through
 ; fre_abort_low).
-; Evidence: docs/spec-ngram.md.
+; Evidence: docs/archive/spec-ngram.md.
 req_letter:
                 call    skip_spaces
                 call    is_letter
@@ -305,7 +305,7 @@ upcase:
                 ret
 ; --- record_errline: ERRLIN := the line, ERRTXT := the statement, for ERL and RESUME -------
 ; ERRLIN is $FFFF for a typed line, as CURLIN is. A stored line is also `.` (DOT) from here on, for a trapped
-; error too, and the place CONT goes on at; a typed one leaves both alone (docs/spec-basic-dotline.md §2
+; error too, and the place CONT goes on at; a typed one leaves both alone (docs/archive/spec-basic-dotline.md §2
 ; R-DOT3c). Clobbers A, DE, HL.
 ; Evidence: evidence/runcells_probe.out.
 record_errline:
@@ -353,7 +353,7 @@ es_typed:                                   ; a typed line's first statement: no
                 ; traps are looked at here, between two statements, as on the references. Each is reached by a `call`, so it
                 ; sees the stack exec_stmt was called with ; a break drops that one frame. A press that goes to a STOP trap
                 ; fires at the next boundary.
-                ; Evidence: docs/decision-missing-class-slicing.md §4, evidence/trapstmt_run.out.
+                ; Evidence: docs/archive/decision-missing-class-slicing.md §4, evidence/trapstmt_run.out.
                 ld      a,(INTFLG)
                 or      a
                 jp      nz,es_bl            ; basic/cload.asm
@@ -364,7 +364,7 @@ es_next:
                 ; A statement does its work and returns ; whether it ended there is looked at once, here. `A=1 B=2` sets A
                 ; and is then a Syntax error. Evidence: evidence/stmtend_probe.out.
                 ; SAVTXT is the boundary in front of the statement, where RESUME goes back to: surplus text too, so A=1 is not done
-                ; again. A THEN or ELSE clause keeps the IF's. Evidence: docs/spec-basic-stmtpend.md.
+                ; again. A THEN or ELSE clause keeps the IF's. Evidence: docs/archive/spec-basic-stmtpend.md.
                 dec     hl
                 rst     $10
                 ld      (SAVTXT),hl
@@ -476,7 +476,7 @@ ex_end:
                 ; END is a run stop, so it records a CONT resume point like every
                 ; other one. The position is the token right after END, i.e.
                 ; mid-line: `10 END:PRINT"[9]"` + RUN + CONT prints [9] and then
-                ; falls through to the next line (docs/spec-basic-cont-record.md
+                ; falls through to the next line (docs/archive/spec-basic-cont-record.md
                 ; §2.1, §3.2).
                 ; Evidence: `END 1` is ERR 2 on the VG-8020.
                 ; `END 1` is a syntax error, so the statement must end here; HL
@@ -494,12 +494,12 @@ ex_end:
                 jp      repl        ; the run stops
 ; --- ex_dim: DIM statement. HL enters on the DIM token. ---------------------
 ; For each comma-separated NAME[(b0[,b1...])]: parse the name (a `$` string name
-; is live: docs/spec-basic-arrays-slice3-strings.md §5.2), then the bound
+; is live: docs/archive/spec-basic-arrays-slice3-strings.md §5.2), then the bound
 ; list via ary_parse_call (a DIM bound list has the same shape as a subscript
 ; list), which also makes the array. Loops on ','.
 ; An item with no `(` is accepted and ignored: it creates nothing, so
 ; `DIM A:DIM A(2)` reports no Redimensioned array (as both references;
-; docs/spec-basic-dimbare.md). Only
+; docs/archive/spec-basic-dimbare.md). Only
 ; the missing bound list is tolerated: `DIM A,`, a bare `DIM`, `DIM 1` and
 ; `DIM $` still raise a syntax error and `DIM A(` still raises ERR 24.
 ;
@@ -652,7 +652,7 @@ sks_low:
 ; in:  HL on the statement's own token.  out: Z iff the statement ends (end of
 ;      line or ':'), HL past the token and past any spaces, A = the byte there.
 ; The caller keeps its own branch on Z.
-; Evidence: docs/spec-basic-error-handling.md §S1.
+; Evidence: docs/archive/spec-basic-error-handling.md §S1.
 ; --- fre_abort_low -------------------------------------------------------------
 ; The abort funnel (basic/arrays.asm) ends the run and emits the fresh-line and
 ; prints; the shared error sites in interp.asm/program.asm jump to it.
@@ -669,7 +669,7 @@ ex_resume_noerr:
 ra_abort:
                 ; An untrapped abort is a run stop too; record_errline has recorded the failing statement
                 ; for CONT: `10 PRINT"[7]":B=ASC("")` + RUN + CONT re-raises `Illegal function call in 10`
-                ; and does not reprint [7] (docs/spec-basic-cont-record.md §2.1, §3.4).
+                ; and does not reprint [7] (docs/archive/spec-basic-cont-record.md §2.1, §3.4).
                 call    hstke                ; an untrapped error, once
                 jp      fre_abort_low
 
@@ -683,7 +683,7 @@ ra_abort:
 ; first (`ERROR "A"` 13, bare `ERROR` 24, `ERROR 70000` 6), then the byte range
 ; (`ERROR 300,1` / `ERROR -1,1` 5), then the statement end (`ERROR 1,1` 2), and only
 ; then value 0 -> 5. eval_byte_arg + stmt_must_end are the first three stages.
-; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(g).
+; Evidence: docs/archive/spec-basic-error-handling-s2a-packet.md §3/(g).
 ; Evidence: evidence/errorarg_run.out.
 ex_error:
                 call    eval_byte_arg   ; E = 0..255: 13 / 24 / 6 / 5 raised here
@@ -691,7 +691,7 @@ ex_error:
 zb_error:                                   ; ERROR ($406F) for code outside BASIC: the code comes in E
                 ld      a,e
                 call    err_ill_0
-; --- raise_error: the dispatcher (docs/spec-basic-error-handling-s2b-packet.md §5.1) ---
+; --- raise_error: the dispatcher (docs/archive/spec-basic-error-handling-s2b-packet.md §5.1) ---
 ; in: A = MSX ERR code (1..23). Never returns to its caller.
 ; Records ERR/ERL (ERRFLG/ERRLIN, sysvars.inc), then decides trap vs abort:
 ; ONELIN==0 (no handler) or ONEFLG!=0 (already inside a handler with no RESUME
@@ -808,7 +808,7 @@ rsn_low:
 ; Shared with `ON ERROR GOTO 0` inside an active handler, which needs the identical
 ; restore before it re-raises: the erroring line is reported, not the handler's, and
 ; a later CONT resumes at the erroring statement.
-; Evidence: docs/spec-basic-onerr0.md §4.2; docs/onerr0-msx1-characterization.md (rows r.line, k.cont).
+; Evidence: docs/archive/spec-basic-onerr0.md §4.2; docs/archive/onerr0-msx1-characterization.md (rows r.line, k.cont).
 res_ctx:
                 call    oneflg_0
                 ld      hl,(ERRLIN)
@@ -1019,7 +1019,7 @@ tsk_str:
 ; --- the checked arguments: eval and the conversion ------------------------------
 ; An error in the argument itself comes before the conversion's: `WIDTH 70000+0*(1/0)` is error 11, not 6 (VG-8020
 ; and CF-3300). HL is on the character behind the argument, the value in DE; A is lost.
-; Evidence: docs/spec-basic-str-domain.md §4, docs/spec-basic-evalchk.md §2.
+; Evidence: docs/archive/spec-basic-str-domain.md §4, docs/archive/spec-basic-evalchk.md §2.
 eval_int16_checked:
                 call    eval
 ; --- the shared Group-B checked-coercion leaves ------------------------------

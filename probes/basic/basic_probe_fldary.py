@@ -4,8 +4,8 @@
 
 """D-FLDARY — an array element as a `FIELD` / `LSET` / `RSET` target.
 
-docs/spec-basic-fldary.md. The last two of the four lvalue parse sites
-docs/lvsites-msx1-characterization.md measured. D-LVFIX shipped `ex_mid_stmt`
+docs/archive/spec-basic-fldary.md. The last two of the four lvalue parse sites
+docs/archive/lvsites-msx1-characterization.md measured. D-LVFIX shipped `ex_mid_stmt`
 and `inp_readvar` and DECLINED this pair with numbers; this slice re-priced the
 decline against a design and three of its four reasons did not survive it (spec
 §4.2 / §6.4). Three sites move:
@@ -47,7 +47,7 @@ the row the spec's §4.2 disjoint-key-space argument has to survive).
 and `s.fld` scopes the LSET/RSET rows; a red `d.ctl` must never be allowed to
 explain away an `s.*` reading. One control per SITE was the natural first draft
 at this very verb and it would have disqualified a good row
-(docs/lvsites-msx1-characterization.md §3).
+(docs/archive/lvsites-msx1-characterization.md §3).
 
 🔴 A CONTROL FAILING ON A REFERENCE AND ON ZEROBAS ARE DIFFERENT EVENTS:
 
@@ -116,7 +116,7 @@ CASES = [
     # aborts this one IS falsifiable: exec_stmt CLEARS FPERR at the statement
     # boundary and ex_field runs no check between the resolve and it, so with the
     # abort cut this row prints OK instead of the reference's error.
-    # ⚠️ D-STMTPEND (docs/spec-basic-stmtpend.md §6.3) removed that premise: the
+    # ⚠️ D-STMTPEND (docs/archive/spec-basic-stmtpend.md §6.3) removed that premise: the
     # statement boundary now READS the pending cell and raises instead of
     # clearing it, so a cut falls through to a report rather than to OK. The row
     # is unchanged and still green; what K-FA5 now reads is UNMEASURED (filed in

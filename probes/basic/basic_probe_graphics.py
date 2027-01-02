@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Graphics acceptance: the VG-8020 differential for PSET / PRESET / POINT and the rest of the
-graphics statements (docs/spec-basic-graphics-g2.md §8).
+graphics statements (docs/archive/spec-basic-graphics-g2.md §8).
 
 Each phase runs on both the Philips VG-8020 reference and the merged zerobas machine
 (zerobas_MSX1_EU_DISK) and asserts byte/text-identical results.
@@ -194,7 +194,7 @@ def phase_b() -> int:
 
 
 # =====================================================================
-# G3 -- LINE (+ ,B / ,BF). docs/spec-basic-graphics-g3.md §8. The load-bearing differential:
+# G3 -- LINE (+ ,B / ,BF). docs/archive/spec-basic-graphics-g3.md §8. The load-bearing differential:
 # draw each LINE case on both machines, read the pattern (and, where the clash matters, colour)
 # plane of the covered band back, assert byte-identical. LINIT clears SCREEN 2 to bg 1 / fg 15
 # so a drawn pixel = fg nibble F, bg = 1.
@@ -269,7 +269,7 @@ LINE_CASES = [
     ("clip_frac",   "LINE(-7,-2)-(60,18),15",         (0, 24), (0, 8),  False),  # frac-slope off-start
     ("clip_alloff", "LINE(300,300)-(400,400),15",     (0, 24), (0, 24), False),  # blank in this band (see clampL_corner)
 
-    # --- docs/spokeline-msx1-characterization.md: the reference clamps both line endpoints to
+    # --- docs/archive/spokeline-msx1-characterization.md: the reference clamps both line endpoints to
     # the screen; it does not clip the ideal line. clampL_corner is the loud one: a fully
     # off-screen LINE lights exactly (255,191), a pixel clip_alloff's top-left band cannot see.
     ("clampL_diag",   "LINE(-50,-50)-(305,241),15",   (0, 255), (0, 191), False),
@@ -277,7 +277,7 @@ LINE_CASES = [
     ("clampL_start",  "LINE(-40,20)-(100,80),15",     (0, 104), (16, 88), False),
     ("clampL_box",    "LINE(-40,20)-(100,80),15,B",   (0, 104), (16, 88), False),
 
-    # --- docs/bffill-msx1-characterization.md: a box fill that covers all eight pixels of a
+    # --- docs/archive/bffill-msx1-characterization.md: a box fill that covers all eight pixels of a
     # cell row writes pattern $00 with the colour in the background nibble, not pattern $FF with
     # it in the foreground.
     #
@@ -306,7 +306,7 @@ LINE_CASES = [
     ("bfbyte_x255",     "LINE(255,0)-(255,0),15,BF", (248, 255), (0, 7), True),
 ]
 
-# --- docs/drawclamp-msx1-characterization.md: DRAW obeys the same endpoint clamp as LINE.
+# --- docs/archive/drawclamp-msx1-characterization.md: DRAW obeys the same endpoint clamp as LINE.
 # `gdrw` reaches the rasteriser by its own path, so the LINE clamp does not cover it and none of
 # the rows above can see it. Same tuple shape and phase as LINE_CASES; only the verb differs.
 #
@@ -400,7 +400,7 @@ def phase_d() -> int:
 
 # =====================================================================
 # G4 -- CIRCLE (+ aspect ellipse, start/end-angle arcs, negative-angle spokes).
-# docs/spec-basic-graphics-g4.md §8. Same INIT/pattern as G3 (LINIT: COLOR15,1,1:SCREEN2:CLS;
+# docs/archive/spec-basic-graphics-g4.md §8. Same INIT/pattern as G3 (LINIT: COLOR15,1,1:SCREEN2:CLS;
 # drawn pixel = fg 15, bg 1).
 
 # label, ops, centre, half-band, read-colour-plane?
@@ -431,7 +431,7 @@ CIRCLE_CASES = [
     # and five headers was never tested near its claimed edge; the radius is in fact 0..32767
     # (basic/line.asm). These read the whole
     # plane (h=128 at the screen centre, clamped by band_segs) because the figures are wider
-    # than the screen. docs/circdom-msx1-characterization.md.
+    # than the screen. docs/archive/circdom-msx1-characterization.md.
     #
     # The three ASPS rows: the reference truncates aspect*256 (cpt_asp_scale256 calls
     # flt_to_int16, not cpt_round); half-up rounding gives a one-pixel minor half-axis
@@ -475,7 +475,7 @@ CIRCLE_CASES = [
     # which puts the overflowing part of the figure on the visible band, and the reference then
     # draws it. All four matched a full-width product model byte for byte across the whole
     # 6144-byte plane, refuting both a saturating model and the wrapping one.
-    # docs/circovf-msx1-oracle.md §3.
+    # docs/archive/circovf-msx1-oracle.md §3.
     ("circ_ovf_r284",    "CIRCLE(128,445),284,15",      (128, 96), 128, False),
     ("circ_ovf_r300",    "CIRCLE(128,445),300,15",      (128, 96), 128, False),
     ("ell_ovf_a05r528",  "CIRCLE(128,448),528,15,,,.5", (128, 96), 128, False),
@@ -483,7 +483,7 @@ CIRCLE_CASES = [
     # Controls for the four above, at the same off-screen-centre geometry but with products that
     # fit: r=255 (65280), r=200 (51200), and the two aspect branches at r=500 (64000). Without
     # them a blank zerobas above is explained equally well by "the reference refused an
-    # off-screen centre" (docs/circovf-msx1-oracle.md §4).
+    # off-screen centre" (docs/archive/circovf-msx1-oracle.md §4).
     ("circ_ovfc_r255",   "CIRCLE(128,445),255,15",      (128, 96), 128, False),
     ("circ_ovfc_r200",   "CIRCLE(128,352),200,15",      (128, 96), 128, False),
     ("ell_ovfc_a05r500", "CIRCLE(128,346),500,15,,,.5", (128, 96), 128, False),
@@ -492,18 +492,18 @@ CIRCLE_CASES = [
     #
     # These are one-sided detectors, not evidence of correctness. They are blank on both
     # machines, and a both-blank row is vacuous about what the mask draws
-    # (docs/circdom-msx1-characterization.md §4.2, `r200`/`r255`); they catch only zerobas
+    # (docs/archive/circdom-msx1-characterization.md §4.2, `r200`/`r255`); they catch only zerobas
     # starting to paint again. The rows that would speak to the arc mask at these radii are red
     # for a separate, pre-existing reason filed as its own item.
     ("arc_ovf_r260",     "CIRCLE(128,96),260,15,0,1.57", (128, 96), 128, False),
     ("arc_ovf_wrap300",  "CIRCLE(128,96),300,15,3,1",    (128, 96), 128, False),
 
     # --- the step-index arc wedge, at radii that can see it
-    # (docs/arcmask-msx1-characterization.md). A cross-product mask diverges from the reference
+    # (docs/archive/arcmask-msx1-characterization.md). A cross-product mask diverges from the reference
     # by up to 0.037 rad: 0.5 px at r=15, 6 px at r=200. Rows are byte-identical to the
     # reference (evidence/arcmask_verify.py, 18/18).
     #
-    #   arcmask_r200    -- the docs/circovf-msx1-oracle.md §6.1 row
+    #   arcmask_r200    -- the docs/archive/circovf-msx1-oracle.md §6.1 row
     #   arcmask_sw*     -- both rays of the r=95 wedge at non-cardinal angles
     #   arcmask_lad190  -- the fine-sweep radius, off-screen centre
     #   arcmask_card95  -- the single-precision pin: 1.5707963 is pi/2 to the reference (6 digits),
@@ -682,7 +682,7 @@ BOX = "LINE(20,20)-(60,60),15,B"       # a realistic (non-byte-aligned) 1px box
 # capture: 2.9 s -> 0.5 s (VG-8020), 1.9 s -> 0.5 s (zerobas).
 #
 # The 90 itself is earned: the whole-screen flood needs 46.25 emulated seconds on zerobas
-# (exact, measured with the mark stopwatch, docs/spec-probe-budget.md), a 1.9x margin over its
+# (exact, measured with the mark stopwatch, docs/archive/spec-probe-budget.md), a 1.9x margin over its
 # worst case. Do not cut it.
 #
 # The PAINT phases capture on the program's own signal, not on the budget. Each case POKEs
@@ -852,7 +852,7 @@ PAINT_FILL_CASES = [
     # unconditionally).
     ("seed_on_wall_pixel", ["LINE(17,17)-(41,41),15,B", "PAINT(17,17),7,15"],
      [(17, 17), (29, 29), (6, 6)]),
-    # --- the other half of the seed rule (docs/spec-basic-paints2seed.md). The two rows above
+    # --- the other half of the seed rule (docs/archive/spec-basic-paints2seed.md). The two rows above
     # both put the seed on B, so "the seed is unconditional" overstated its evidence. Put the
     # seed on C and the reference paints nothing at all.
     ("seed_already_c_noop", ["LINE(20,20)-(60,60),15,B", "PSET(30,30),9",
@@ -871,7 +871,7 @@ PAINT_FILL_CASES = [
     ("seed_already_c_bg_noop", ["LINE(20,20)-(60,60),15,B", "PSET(35,30),9",
                                 "PAINT(30,30),1,15"],
      [(35, 30), (33, 30)]),
-    # --- two pins from the ntwall scout (docs/ntwall-scout-2026-08-22.md). Neither is the
+    # --- two pins from the ntwall scout (docs/archive/ntwall-scout-2026-08-22.md). Neither is the
     # divergence that scout measured (`C != B` floods the whole screen on the references
     # whatever is drawn, and here only when a border pixel shares a colour group with a
     # reachable pixel, which is filed, not fixed). They are facts on the same fixtures that
@@ -953,7 +953,7 @@ def phase_h() -> int:
 #
 # Every subject cell is paired with a partial-coverage control on the same program. The claim is
 # specifically that PAINT does the whole-byte fill that `LINE ,BF` does (`gbf_row` /
-# `gbf_split`, docs/bffill-msx1-characterization.md: a run covering all eight pixels of a cell
+# `gbf_split`, docs/archive/bffill-msx1-characterization.md: a run covering all eight pixels of a cell
 # row is written blind as pattern $00 + colour := C in the background nibble). A cell only
 # partly covered by a span stays on the per-pixel path and must agree on both machines; if those
 # controls go red, the diagnosis is wrong and the shared pixel path is the subject.
@@ -976,7 +976,7 @@ PAINT_VRAM_CASES = [
     #
     # The border colour must equal the paint colour or there is no bounded fill to split: `C ==
     # B` is bounded, `C != B` floods the entire screen whatever is drawn (the references'
-    # measured dichotomy; docs/ntwall-scout-2026-08-22.md; `plain_wall_cb_bounded` in PHASE H
+    # measured dichotomy; docs/archive/ntwall-scout-2026-08-22.md; `plain_wall_cb_bounded` in PHASE H
     # pins it). A box drawn in 15 with `PAINT(30,30),9,15` floods, and every cell then reads as
     # whole-byte territory. Hence C = B = 7.
     #
@@ -1056,7 +1056,7 @@ def phase_h_vram() -> int:
     return fails
 
 
-# --- PAINT in SCREEN 3: the same differential (docs/spec-basic-paintmc.md). PAINT was the last
+# --- PAINT in SCREEN 3: the same differential (docs/archive/spec-basic-paintmc.md). PAINT was the last
 # graphics statement that refused multicolour, because of the walk's pitch: four adjacent
 # logical pixels are one 4x4 cell, so a step of 1 re-tests the cell just painted and (with the
 # default border B == C) reads it as a border to its own neighbour.
@@ -1105,7 +1105,7 @@ PAINT_MC_CASES = [
      [(20, 30), (60, 20)]),
     # The row that survives a change to the seed gate. `mc_border_is_bg` above decides "is a
     # background cell a border?" only while the seed itself is the background, and the seed gate
-    # (docs/spec-basic-paints2seed.md) refuses such a seed by colour, so that row stopped
+    # (docs/archive/spec-basic-paints2seed.md) refuses such a seed by colour, so that row stopped
     # exercising the walk at all. Drawing the seed first admits it, so the question is decided
     # where it belongs: in the walk. First point = the seed was painted; second = the fill did
     # not escape.
@@ -1218,7 +1218,7 @@ PAINT_BEHAV = [
     ("fourth_arg_err", ["ON ERROR GOTO 40", "SCREEN2:PAINT(28,28),4,15,7",
                         'SCREEN0:PRINT"K":END', 'SCREEN0:PRINT"E";ERR:END'], "E"),
     # --- the border argument has a domain, and it depends on the mode
-    # (docs/spec-basic-paintbord.md). Both references agree on every row:
+    # (docs/archive/spec-basic-paintbord.md). Both references agree on every row:
     #
     #     B is 0..255 in SCREEN 2 and 0..15 in MULTICOLOUR; outside -> ERR 5.
     #
@@ -1276,7 +1276,7 @@ def phase_j() -> int:
 
 
 # ===========================================================================
-# G6 -- DRAW (docs/spec-basic-graphics-g6.md §10). Three phases:
+# G6 -- DRAW (docs/archive/spec-basic-graphics-g6.md §10). Three phases:
 #
 #   K  the pixel differential (POINT-sampled, so pattern and colour)
 #   L  the error surface
@@ -1455,7 +1455,7 @@ def phase_m() -> int:
 
 
 # ===========================================================================
-# G7 sprites (docs/spec-basic-graphics-g7.md §10): Phases N / O / P.
+# G7 sprites (docs/archive/spec-basic-graphics-g7.md §10): Phases N / O / P.
 # ===========================================================================
 # Sprites are pure VRAM table state, so the differential reads the attribute and pattern tables
 # straight back out with VPEEK (no POINT sampling): every byte the statement is supposed to
@@ -1690,7 +1690,7 @@ def phase_p() -> int:
 
 
 # ===========================================================================
-# PHASE Q -- G8: VDP(n) / BASE(n) (docs/spec-basic-graphics-g8.md §7)
+# PHASE Q -- G8: VDP(n) / BASE(n) (docs/archive/spec-basic-graphics-g8.md §7)
 # ===========================================================================
 BASETAB, RGSAV, SCRMOD_ADDR, G8_RES = 0xF3B3, 0xF3DF, 0xFCAF, 0xD100
 G8_CAP = ("mem_abs", [(BASETAB, 40), (RGSAV, 9), (SCRMOD_ADDR, 1), (G8_RES, 1)])
@@ -1910,7 +1910,7 @@ def phase_q_teeth() -> int:
 
 
 # =====================================================================
-# Work-area residue after off-screen coordinates (docs/drawclamp-msx1-characterization.md).
+# Work-area residue after off-screen coordinates (docs/archive/drawclamp-msx1-characterization.md).
 #
 # GRPACX/GRPACY ($FCB7/$FCB9, the last-referenced point that STEP resolves against) and
 # GXPOS/GYPOS ($FCB3/$FCB5, the pending-target cells) are PEEKable, so the answer is read as a

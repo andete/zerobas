@@ -13,7 +13,7 @@
 ;   anything else  -> RUN <name>: ex_run_file (basic/filestmt.asm), LOAD <name>,R
 ; Bare RUN and RUN <lineno> load nothing and stay here.
 ;
-; The name is a string expression (docs/spec-basic-fnrun.md). The stored bytes after
+; The name is a string expression (docs/archive/spec-basic-fnrun.md). The stored bytes after
 ; the token separate it from RUN <lineno>, identical on the VG-8020 and CF-3300:
 ;
 ;       1 RUN 30   ->  8a 20 0e 1e 00 00      RUN_TOKEN ' ' $0E + word 30
@@ -24,7 +24,7 @@
 ; eat the argument and restart the program forever, where the CF-3300 answers
 ; `File not found in 30`.
 ; --- dr_lineno: RUN <lineno> -- restart, then begin at the named line --------
-; in: HL -> the line reference (docs/spec-basic-runline.md).
+; in: HL -> the line reference (docs/archive/spec-basic-runline.md).
 ;
 ; A bare RUN that starts elsewhere. The variables, the handler and the CONT point go before
 ; the line is looked for, so they are gone after `RUN 15` with no line 15 too.

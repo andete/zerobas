@@ -4,9 +4,9 @@
 
 """`LPRINT` / `LPOS` / `LFILES`, the rest of the printer surface.
 
-Measurement `docs/lptverb-msx1-characterization.md`, spec
-`docs/spec-basic-lptverb.md`. It reuses the apparatus of
-`docs/editverb-msx1-characterization.md`: the `printerport logger` readout,
+Measurement `docs/archive/lptverb-msx1-characterization.md`, spec
+`docs/archive/spec-basic-lptverb.md`. It reuses the apparatus of
+`docs/archive/editverb-msx1-characterization.md`: the `printerport logger` readout,
 `screen_printer` capture and boot-per-case discipline.
 
 Three batteries, each with its own readout and side set:
@@ -19,7 +19,7 @@ Three batteries, each with its own readout and side set:
   `lfl-`  the printer log and the screen (LFL_SCREEN says which per row), on
           two sides only (LFILES_SIDES), over two disk fixtures (LFL_EMPTY says
           which per row): the populated `test720.dsk` and the empty-directory
-          `empty720.dsk` (docs/spec-basic-dskmsg.md §3).
+          `empty720.dsk` (docs/archive/spec-basic-dskmsg.md §3).
 
 Every battery plugs a printer, including the screen one. With no printer
 plugged the VG-8020's `LSTOUT` tight-polls port $90 forever and the machine
@@ -74,7 +74,7 @@ import probe_tmp                                                 # noqa: E402
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE",
                             "zerobas_MSX1_EU_DISK")
 TEST_DSK = os.environ.get("ZEROBAS_TEST_DSK", "disk/test720.dsk")
-# The empty-directory fixture (docs/spec-basic-dskmsg.md §3):
+# The empty-directory fixture (docs/archive/spec-basic-dskmsg.md §3):
 # `python3 tools/make_test_dsk.py --empty`. Same geometry, no files.
 EMPTY_DSK = os.environ.get("ZEROBAS_EMPTY_DSK", "disk/empty720.dsk")
 
@@ -270,7 +270,7 @@ LFL = [
     ("lfl-inpb",    ['CLEAR 1000', 'OPEN"TEST.BIN"FOR INPUT AS #1',
                      'A$=INPUT$(255,#1):A$=INPUT$(255,#1)',
                      'LFILES"*.BAS"+LEFT$(INPUT$(3,#1),0)']),
-    # This row is about `FILES`, not `LFILES` (docs/spec-basic-lfiles.md §2.2).
+    # This row is about `FILES`, not `LFILES` (docs/archive/spec-basic-lfiles.md §2.2).
     # R-LF4 says LFILES's no-match prints `File not found`; zerobas raises no
     # message on a no-match, and the cheapest fix is in the shared walk both
     # verbs run. That change lands on `FILES` too, and a change to a verb this
@@ -282,7 +282,7 @@ LFL = [
     # behind the LFILES op alone and `FILES` keeps its silence.
     ("lfl-nonef",   ['FILES"NOSUCH.XXX"']),
 
-    # --- the empty-directory arm (docs/spec-basic-dskmsg.md §3) --------------
+    # --- the empty-directory arm (docs/archive/spec-basic-dskmsg.md §3) --------------
     # "No files at all on the disk" is not "no file matches the filespec".
     # R-LF4/R-LF6 above were both taken with a pattern. These three rows are
     # the other arm, and they mount a different fixture (EMPTY_DSK) from every

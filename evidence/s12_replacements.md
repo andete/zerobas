@@ -519,5 +519,5 @@ the next file; run times (s12gfx PAINTs a 20-radius circle and sums 290 B: 60 s 
   DIVREM/LHS_*/MUL*/WIDIG/PLF_*/FP_OPMODE ("own choice … free RAM"): each gets its host and the
   one-line exclusivity reason (s12_plan.md §3).
 - `docs/ram-map.md` is generated: `make ram-map-doc`.
-- `docs/sysvar-msx1-coverage.md` (sysvarsweep EXTRA counts): zerobas now writes BUF / PARM2 /
+- `docs/archive/sysvar-msx1-coverage.md` (sysvarsweep EXTRA counts): zerobas now writes BUF / PARM2 /
   HOLD8 / FBUFFR in states the VG-8020 does not — doc drift, magnitude unmeasured.

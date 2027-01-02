@@ -4,7 +4,7 @@
 ; fat-prim-body.inc — the FAT12 primitive/sector layer, included by disk.rom
 ; (disk/kernel.asm) only.
 ;
-; docs/spec-evict-diskfile-cluster.md §11. The coarse (per-sector / cluster /
+; docs/archive/spec-evict-diskfile-cluster.md §11. The coarse (per-sector / cluster /
 ; directory) FAT12 engine below the byte-stream cursor: physical sector I/O
 ; (dskio_calslt, read_sector, write_sector), mount, directory search (fat_find,
 ; name_cmp), cluster-chain walk (fat_open_at, fat_advance, fat_next_cluster,
@@ -69,7 +69,7 @@ dc_result:
                 ; DSKIO's error byte (0 write protected, 2 not ready, 4 CRC, 6 seek,
                 ; 8 record not found, 10 write fault, 12 other) becomes the MSX ERR
                 ; code the verb raises: 70 `Disk offline`, 68 `Disk write protected`,
-                ; else 69 `Disk I/O error` (docs/spec-basic-diskerr.md). A successful
+                ; else 69 `Disk I/O error` (docs/archive/spec-basic-diskerr.md). A successful
                 ; transfer clears it, so a later non-DSKIO failure in the same verb
                 ; keeps its own error.
                 jr      c,dc_fail

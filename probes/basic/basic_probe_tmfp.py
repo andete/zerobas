@@ -65,7 +65,7 @@ TWO READINGS, ONE GRAMMAR.
 
 ⚠️ Every row is a STORED program driven by `RUN`. In direct mode an abort on one
 line does not stop the next, so a tail anchored on a closing `PRINT` reads a
-value where a reference stopped (`docs/todo-staleness-sweep-2026-08.md` §2.1).
+value where a reference stopped (`docs/archive/todo-staleness-sweep-2026-08.md` §2.1).
 
 Clean-room: observed screen output only; both reference ROMs are black boxes.
 """
@@ -249,13 +249,13 @@ CASES = [
 # slice exists to measure, and it would have exited 2 ("the instrument broke")
 # on a run where the instrument was fine. Replaced with `u.fp.w`
 # (`WIDTH 0*(1/0)+1`), a numeric fault with NO type fault pending.
-# Recorded in docs/tmfp-msx1-characterization.md §3.
+# Recorded in docs/archive/tmfp-msx1-characterization.md §3.
 # A control failure exits 2 (the instrument broke), never 1 (a regression).
 CONTROLS = ("n.tm.loc", "n.fp.w", "u.tm.loc", "u.fp.w")
 
 # 🔴 PREDICTIONS, WRITTEN BEFORE THE FIRST RUN and not back-filled from the
 # result column. Misses are
-# recorded in docs/tmfp-msx1-characterization.md §3, not absorbed.
+# recorded in docs/archive/tmfp-msx1-characterization.md §3, not absorbed.
 CONTROL_WANT = {
     "n.tm.loc": " 13 ",
     "n.fp.w":   " 11 ",
@@ -286,7 +286,7 @@ LABEL_W = 10
 # Say that plainly: the fix moved this row from one wrong answer to another.
 #
 # 🎯 WHAT IT EXPOSED, AND WHY THAT IS WORTH MORE THAN THE ROW. Localized on zb
-# (docs/tmfp-msx1-characterization.md §5): it is NOT specific to HEX$ -- STR$ and
+# (docs/archive/tmfp-msx1-characterization.md §5): it is NOT specific to HEX$ -- STR$ and
 # OCT$ do it too -- and NOT to the assignment driver, since `PRINT` shows it as
 # well. It needs BOTH faults INSIDE a string function's parentheses; either fault
 # alone reads correctly (` 13 ` / ` 11 `). The mechanism is two PRE-EXISTING
@@ -309,7 +309,7 @@ LABEL_W = 10
 # unexplained. A row that needs its own cursor characterisation is its own slice
 # with its own denominator, not a rider on this one. Filed in TODO.md.
 #
-# ✅ CLOSED BY D-PENDERR (docs/spec-basic-penderr.md §8), AND FOR LESS THAN THE
+# ✅ CLOSED BY D-PENDERR (docs/archive/spec-basic-penderr.md §8), AND FOR LESS THAN THE
 # PRICE ABOVE. Merging TMISMATCH into the pending-error cell required making the
 # cell set-if-empty at EVERY writer, which is one shared 14 B routine
 # (`penderr_set`) and a byte-neutral `call` at each of the twenty-four stores --
@@ -339,7 +339,7 @@ def clip_at_prompt(tail: str) -> str:
     alone on its line. zerobas emits `ZB` with no trailing newline, so the
     prompt and the NEXT echoed line share one row, no row ever equals a prompt,
     and the span runs to the bottom of the screen (measured 2026-08-09,
-    D-ONERR0, docs/onerr0-msx1-characterization.md §3.1). Clipped HERE and not
+    D-ONERR0, docs/archive/onerr0-msx1-characterization.md §3.1). Clipped HERE and not
     in `omsx_repl`: 24 gated probes read that helper, and widening the shared
     span rule is its own slice with its own denominator."""
     out = []

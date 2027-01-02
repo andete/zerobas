@@ -24,8 +24,8 @@ pinned wording, not an oracle differential: an oracle comparison would fail on
 the divergence, not on the disposition.
 
 The want is per case, and all eight now carry `File not found`
-(docs/spec-basic-dskmsg.md §4.3, docs/spec-basic-dkname.md §3.3,
-docs/loaderr-fix-notes.md).  A row with its own want prints
+(docs/archive/spec-basic-dskmsg.md §4.3, docs/archive/spec-basic-dkname.md §3.3,
+docs/archive/loaderr-fix-notes.md).  A row with its own want prints
 `[reference-exact: ...]`.  Each pin moved in the same commit as its own verb's
 code: a pin that drifts on a neighbour's evidence stops being a pin.
 
@@ -40,14 +40,14 @@ disposition.  If you change fatprim_bounce, re-run that experiment rather than
 trusting a green here.
 
 That record proves the rows go red when the error tail breaks, not when the disk
-subsystem breaks (docs/spec-rom-gate-diskrom.md §2.2): on an all-$00
+subsystem breaks (docs/archive/spec-rom-gate-diskrom.md §2.2): on an all-$00
 build/disk.rom this probe scored `ALL PASS 8/8` at exit 0.  A battery whose
 expected answer is an error passes a dead subject.  The precondition row
 (CONTROL) asserts the FAT layer can reach a success disposition before any of the
 eight failures is believed.
 
 The precondition is battery-scoped, and two rows pin one verb's message
-(docs/spec-fat-error-verb-control.md).  `fat-alive` never runs NAME, whose
+(docs/archive/spec-fat-error-verb-control.md).  `fat-alive` never runs NAME, whose
 failure and success paths share almost nothing: a NAME that reports success and
 renames nothing scored `8/8 ALL PASS` at exit 0.  A verb-scoped claim needs a
 verb-scoped control, so a case may name one (VERB_CONTROLS): if it fails, that
@@ -79,7 +79,7 @@ WANT = "load error"
 
 # The missing-file half of the load-error class is measured: `File not found` is
 # what both references answer for LOAD / RUN"f" / MERGE / OPEN..FOR INPUT /
-# OPEN..FOR APPEND (docs/loaderr-msx1-characterization.md), and zerobas raises it
+# OPEN..FOR APPEND (docs/archive/loaderr-msx1-characterization.md), and zerobas raises it
 # too.  BLOAD's tenant tells a missing name from a missing volume at
 # fat_io_open's mount/find boundary and files BL_STAT = 2, which the resident stub
 # raises as ERR 53; only the not-found arm moved, BLOAD's own mount failure is a
@@ -92,14 +92,14 @@ NOTFOUND = "File not found"
 CASES = [
     ("load-missing",  'LOAD"A:NOSUCH.BAS"', NOTFOUND, "load-alive"),
     ("run-missing",   'RUN"A:NOSUCH.BAS"', NOTFOUND, "run-alive"),
-    # kill-missing is pinned to `File not found` (docs/spec-basic-dskmsg.md §4.3):
+    # kill-missing is pinned to `File not found` (docs/archive/spec-basic-dskmsg.md §4.3):
     # the reading was taken for KILL itself, not borrowed from another verb, and the
-    # CF-3300 answers it (docs/dskmsg-msx1-characterization.md).
+    # CF-3300 answers it (docs/archive/dskmsg-msx1-characterization.md).
     ("kill-missing",  'KILL"A:NOSUCH.BAS"', "File not found", "kill-alive"),
     ("bload-missing", 'BLOAD"A:NOSUCH.BIN"', NOTFOUND, "bload-alive"),
     ("open-missing",  'OPEN"A:NOSUCH.DAT" FOR INPUT AS #1', NOTFOUND,
      "open-alive"),
-    # docs/spec-basic-append-missing-refuse.md §5c.  APPEND on a missing file must
+    # docs/archive/spec-basic-append-missing-refuse.md §5c.  APPEND on a missing file must
     # refuse as the CF-3300 does: `File not found`, no channel opened, no directory
     # entry written.  This row says the refusal lands on the same class as its
     # INPUT sibling above: the LOF battery reads the last error on screen, so it
@@ -108,7 +108,7 @@ CASES = [
     # red with open-missing green means the APPEND path reached a different class.
     ("append-missing", 'OPEN"A:NOSUCH.DAT" FOR APPEND AS #1', NOTFOUND,
      "append-alive"),
-    # name-missing (docs/spec-basic-dkname.md): same reading as kill-missing, taken
+    # name-missing (docs/archive/spec-basic-dkname.md): same reading as kill-missing, taken
     # in the same CF-3300 session.  `nm_fail` (basic/files.asm, do_name) shared one
     # exit for the fat_mount failure and the fat_find miss, so the arm is split
     # (nm_notfound) and only the measured half moves.
@@ -121,13 +121,13 @@ CASES = [
 # `(key, line, want)` when its disposition is measured on the reference and is
 # reference-exact -- or `(key, line, want, verb_control)` when a control in this
 # run must show the verb reaching a success disposition before the row is scored
-# at all (docs/spec-fat-error-verb-control.md §2.1).  Normalised below so the
+# at all (docs/archive/spec-fat-error-verb-control.md §2.1).  Normalised below so the
 # defaults stay visible in the table above.
 CASES = [(c[0], c[1],
           c[2] if len(c) > 2 else WANT,
           c[3] if len(c) > 3 else None) for c in CASES]
 
-# --- the mount group (docs/spec-fat-error-mount-row.md) ---------------------
+# --- the mount group (docs/archive/spec-fat-error-mount-row.md) ---------------------
 # Every row above runs with a disk mounted and reaches `fat_find`.  These run in a
 # second boot with no disk at all, so they reach only `fat_mount`: re-pointing
 # that arm in KILL, NAME or BLOAD reddens nothing otherwise.
@@ -159,7 +159,7 @@ MOUNT_CASES = [
 MOUNT_LIVE = ("mount-live", "PRINT 6*7", "42")
 
 # The empty-drive face is measured on the CF-3300: `Disk offline`, ERR 70,
-# trapped, the program stops (docs/spec-basic-diskerr.md); zerobas raises it
+# trapped, the program stops (docs/archive/spec-basic-diskerr.md); zerobas raises it
 # through disk_error.  The arm's purpose is that the no-disk answer differs from
 # the mounted twin's `File not found`.
 MOUNT_WANT = "Disk offline"
@@ -168,7 +168,7 @@ assert {t for _, _, t in MOUNT_CASES} <= {k for k, *_ in CASES}, \
     "a MOUNT_CASES twin names a row that is not in CASES"
 
 
-# --- the precondition (docs/spec-rom-gate-diskrom.md §3.2) ------------------
+# --- the precondition (docs/archive/spec-rom-gate-diskrom.md §3.2) ------------------
 # Every row above passes on a dead disk ROM.  Measured: with `build/disk.rom`
 # replaced by 16384 bytes of $00 this probe reported `ALL PASS  8/8 + directory
 # check` at exit 0, and likewise on all-$FF, truncated to 50 % and 99 %, and a
@@ -199,7 +199,7 @@ CONTROL = ("fat-alive", 'FILES"A:HI.TXT"')
 # one, contains neither token, which is all this row has to separate.
 CONTROL_WANT = ("HI", "TXT")
 
-# --- the per-verb controls (docs/spec-fat-error-verb-control.md) -------------
+# --- the per-verb controls (docs/archive/spec-fat-error-verb-control.md) -------------
 # The precondition above is battery-scoped and cannot cover a row that pins one
 # verb's message.  `fat-alive` proves the FAT layer reaches a success disposition
 # but says nothing about a particular verb; NAME's failure path (fat_mount ->
@@ -207,7 +207,7 @@ CONTROL_WANT = ("HI", "TXT")
 # DISKOP_SEL_NAME_STAMP tenant: read the sector, LDIR the 8.3 field, write it
 # back).
 #
-# Measured (docs/spec-basic-dkname.md §6.4, knife K-NAMECTL): with `tnt_name_stamp`
+# Measured (docs/archive/spec-basic-dkname.md §6.4, knife K-NAMECTL): with `tnt_name_stamp`
 # re-reading the directory sector instead of writing it back, NAME reports
 # success and renames nothing, and this whole battery scored `8/8 ALL PASS` at
 # exit 0 with `fat-alive` and the directory check green.  basic_probe_dskmsg.py
@@ -412,7 +412,7 @@ def dir_names(dsk_path: str):
 
 def main() -> int:
     # Every exit path that prints report rows ends with one terminator stating how
-    # many (docs/spec-probe-rowshape.md I3), so a knife runner reads a count.  The
+    # many (docs/archive/spec-probe-rowshape.md I3), so a knife runner reads a count.  The
     # rows themselves are untouched: this probe already satisfied I1 and I2.
     nrows = 0
     ap = argparse.ArgumentParser()
@@ -459,7 +459,7 @@ def main() -> int:
     vraws = dict(zip(vkeys, raws[1:1 + len(vkeys)]))
     raws = raws[1 + len(vkeys):]
 
-    # --- the mount group: a second boot with no disk (docs/spec-fat-error-mount-row.md §3)
+    # --- the mount group: a second boot with no disk (docs/archive/spec-fat-error-mount-row.md §3)
     # `diska` is omitted rather than pointed at a blank image: a blank-but-valid
     # image would reach fat_mount successfully and measure the find miss again.
     mspecs = ([("direct", [MOUNT_LIVE[1]])]
@@ -516,7 +516,7 @@ def main() -> int:
     names = dir_names(dsk)
     sizes = dir_sizes(dsk) or {}
 
-    # --- the per-verb controls (docs/spec-fat-error-verb-control.md §2.2), screen and directory
+    # --- the per-verb controls (docs/archive/spec-fat-error-verb-control.md §2.2), screen and directory
     vok = {}
     for k in vkeys:
         vc = VERB_CONTROLS[k]
@@ -589,7 +589,7 @@ def main() -> int:
     npass = sum(1 for (k, l, w, v), r in zip(CASES, raws)
                 if (not v or vok[v]) and w in (omsx_repl.screen_tail(r, l) or ""))
 
-    # --- the mount group, scored (docs/spec-fat-error-mount-row.md §3) -------
+    # --- the mount group, scored (docs/archive/spec-fat-error-mount-row.md §3) -------
     # Order is load-bearing.  A tail that is not the pinned string is a real
     # disposition regression (exit 1) and is checked first; only a row that still
     # reads the pin can then fail the contrast, which means the machine cannot
@@ -689,7 +689,7 @@ def main() -> int:
           f"+ {mpass}/{mscored} MOUNT scored ({len(MOUNT_CASES)} rows) "
           f"+ {ndirs} directory checks, over a LIVE FAT layer =====")
 
-    # The denominator, printed every run (docs/spec-fat-error-verb-control.md §4).
+    # The denominator, printed every run (docs/archive/spec-fat-error-verb-control.md §4).
     # A row with no verb control is satisfied by a verb that always errors.  Every
     # clause of this paragraph is derived, none typed: a hard-coded "'kill-missing'
     # among them is the other reference-exact row" went false when kill-missing got
@@ -718,7 +718,7 @@ def main() -> int:
             note = (f"none of the {len(uncovered)} is reference-exact -- every one "
                     f"is pinned to zerobas's own {WANT!r}, the quarantined "
                     f"divergence")
-        print(f"  ({note}. TODO.md / docs/spec-fat-error-verb-control.md §4)")
+        print(f"  ({note}. TODO.md / docs/archive/spec-fat-error-verb-control.md §4)")
 
     # The mount group's own denominator.  Its rows have no VERB_CONTROLS entry and
     # cannot: at an empty drive neither verb can reach a success disposition.  What
@@ -732,7 +732,7 @@ def main() -> int:
           + ", ".join(f"{k}<>{t}" for k, _, t in MOUNT_CASES)
           + ". These rows are what make D-DSKMSG's K-KILL2 and\n   D-DKNAME's "
           "K-NAME2 real cuts instead of predicted misses -- "
-          "docs/spec-fat-error-mount-row.md)")
+          "docs/archive/spec-fat-error-mount-row.md)")
 
     print(probe_report.footer(nrows, scored + mscored,
                               "ALL PASS" if ok else "SOME FAILED"))

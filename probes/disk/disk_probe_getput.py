@@ -88,7 +88,7 @@ EXPECT = ["alpha|  bet", "gamma|delta"]   # record 1 (RSET "bet"), record 2 (LSE
 # no matrix scan is involved, so nothing can double.
 #
 # 🔴 THE INJECTOR ITSELF COMES FROM `omsx_repl.key_proc()` AND IS NOT COMPOSED HERE
-# (D-LASTINJ, docs/spec-probe-lastinj.md §3.3). This file used to carry its own copy
+# (D-LASTINJ, docs/archive/spec-probe-lastinj.md §3.3). This file used to carry its own copy
 # of the pre-D-LATCH body — write the payload at KEYBUF, set GETPNT := KEYBUF — which
 # is the delivery race D-LATCH characterised: an `after time` callback landing on the
 # ONE instruction boundary at C-BIOS `chget`'s `ld de,(PUTPNT)` leaves HL holding the
@@ -99,7 +99,7 @@ EXPECT = ["alpha|  bet", "gamma|delta"]   # record 1 (RSET "bet"), record 2 (LSE
 # trigger, but the swallow law's PRECONDITION (GETPNT left at KEYBUF + len(predecessor)
 # by the drained previous line) held at 15/15 slots that have a predecessor, and slot 11
 # landed at $119B — inside `chget`'s wait loop, one boundary off the fatal one
-# (docs/lastinj-characterization.md §4). `key_proc` writes at the CURRENT GETPNT and
+# (docs/archive/lastinj-characterization.md §4). `key_proc` writes at the CURRENT GETPNT and
 # never moves it, which is immune by construction rather than by alignment.
 #
 # The addresses live in `omsx_repl` too, so this file no longer carries a second copy

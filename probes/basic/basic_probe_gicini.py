@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-GICINI — the abort seam must stop the music. docs/spec-basic-gicini.md.
+r"""D-GICINI — the abort seam must stop the music. docs/archive/spec-basic-gicini.md.
 
 Both references run a GICINI-equivalent teardown when a program ABORTS (untrapped
 error, in run mode or direct mode), when it BREAKS (`STOP` / Ctrl-STOP), and on

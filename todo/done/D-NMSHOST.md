@@ -153,7 +153,7 @@
       reference (AE_dosref_patch.out); the NMS 1200 then also gives the reference's blank TEXT1 screen
       (AE_dosref_nms_patch.out). HOST CONTRACT ITEM 4 (docs/concepts/disk-rom-host.md): the main ROM word at $7D2F is
       a routine an MSX1 disk ROM calls from H.RUNC; on the reference its effect is the text screen. The CF-3300's stock
-      disk ROM reads the same two bytes (docs/TODO-done.md, 2026-10-02 trail).
+      disk ROM reads the same two bytes (docs/archive/TODO-done.md, 2026-10-02 trail).
       ⛔ FOR JOOST (page-1 layout): pin a 2-byte word at $7D2F in main page 1 (today zerobas BASIC code) pointing to
       INITXT ($006C) or to a zerobas routine with the same effect? Without it any MSX1 disk cartridge calls into the
       middle of zerobas's code at $2323 (it survives today by luck).

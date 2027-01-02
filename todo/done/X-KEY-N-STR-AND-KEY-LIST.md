@@ -6,10 +6,10 @@
       unsupported"*, so `ex_key` handles only `KEY ON` / `KEY OFF` (plus the T3
       `KEY(n)` arming form).
       🔴 **IT WAS ALREADY WRITTEN DOWN, INSIDE A `- [x]` BLOCK, AND THEREFORE
-      INVISIBLE** — a Phase-1 entry (archived: [TODO-done.md](../../docs/TODO-done.md), *"`SCREEN`, `COLOR`, `CLS`, `KEY OFF`, `WIDTH`"*) ending *"all Phase-3 scope"*.
+      INVISIBLE** — a Phase-1 entry (archived: [TODO-done.md](../../docs/archive/TODO-done.md), *"`SCREEN`, `COLOR`, `CLS`, `KEY OFF`, `WIDTH`"*) ending *"all Phase-3 scope"*.
       That is the exact failure this section's own preamble exists to prevent,
       and it survived the 2026-08-09 staleness sweep because the sweep
-      enumerated `- [ ]` items. `docs/kwsweep-msx1-coverage.md` cannot see it
+      enumerated `- [ ]` items. `docs/archive/kwsweep-msx1-coverage.md` cannot see it
       either: its scope claim is **reserved words only**, and it says so —
       *"a word can be present and still wrong in its third argument"*. So
       `make kwsweep` printing no `MISSING=` line is not evidence about this.
@@ -19,7 +19,7 @@
       24) is a SYMPTOM of the whole form being absent, and "fix the error code"
       would have been the wrong repair. Under the charter the reference wins.
       📏 **SCOUTED 2026-08-26 — D-KEYSTR,
-      [`docs/spec-basic-keystr-scout.md`](../../docs/spec-basic-keystr-scout.md)**
+      [`docs/archive/spec-basic-keystr-scout.md`](../../docs/archive/spec-basic-keystr-scout.md)**
       (`evidence/keystr_probe.py@75c35e018`, 6 rows x 3 machines, measurement only).
       The storage is MEASURED, not assumed: a distinctive plant (`KEY n,"ZQX"`)
       reads back at **base `$F87F`, stride 16, NUL-terminated**, with two
@@ -37,7 +37,7 @@
       absent"*; this scout's `k.none` turns that into *"the storage is empty
       too"*.
       ✅ **MEASURED AND PRICED 2026-09-04 — D-KEYSCOUT2**
-      ([`docs/spec-basic-keystr-scout.md`](../../docs/spec-basic-keystr-scout.md),
+      ([`docs/archive/spec-basic-keystr-scout.md`](../../docs/archive/spec-basic-keystr-scout.md),
       [`evidence/keylist_probe.py`](../../evidence/keylist_probe.py), 11 rows x 3
       machines). All three unmeasured things are now read off machines:
       • **the `n` domain is 1..10**, and `KEY 0,` / `KEY 11,` / `KEY -1,` are

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: a DEF FN call evaluates EVERY actual before it binds any formal
-(D-FNALIAS, docs/spec-deffn-alias.md §7), no emulator.
+(D-FNALIAS, docs/archive/spec-deffn-alias.md §7), no emulator.
 
 Programs run through run_prog (each statement via exec -> exec_stmt -> the
 handler), CHPUT captured. The expected faces are the VG-8020 / CF-3300 readings banked in

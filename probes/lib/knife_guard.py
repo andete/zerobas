@@ -8,7 +8,7 @@ the probe measures the previous machine and the runner reports "moved 0 row(s)",
 which looks exactly like an arm that legitimately found nothing, and that verdict
 gets written into specs as evidence. Measured: two runs of one runner on an
 unchanged tree gave two different answers, and the wrong run was byte-identical
-to the previous knife's (docs/spec-basic-ngram2.md §3). Build non-determinism was
+to the previous knife's (docs/archive/spec-basic-ngram2.md §3). Build non-determinism was
 excluded first: three consecutive builds are byte-identical and converge in one pass.
 
 Most knife runners in `evidence/` already hash the built images, and the
@@ -85,7 +85,8 @@ def scope(root=None) -> str:
     if not rows:
         raise SystemExit(f"knife_guard.scope: no file matches {SCOPE_GLOBS} under {root}: the rows are not found")
     for p in list(SCOPE_FILES) + rows:
-        h.update(code_text(text(p), p.endswith(".py")).encode() + b"\0")
+        # a row's explanation may name a note: its move to the archive is no change of the row
+        h.update(code_text(text(p), p.endswith(".py")).replace("docs/archive/", "docs/").encode() + b"\0")
     for p, start, end in SCOPE_BLOCKS:
         lines = text(p).split("\n")
         i = next(k for k, ln in enumerate(lines) if ln.startswith(start))
@@ -212,7 +213,7 @@ def cut(text, anchor, repl, *, routine=None):
     `.replace(x, y, 1)` takes the first occurrence, which is a position, not a
     decision: a repeated line gets cut in the wrong copy, the knife still builds,
     runs and prints rows, and nothing downstream can tell. Hence the refusal
-    (docs/spec-basic-lineerr.md §9.6: a cut that hit the probe's own seed).
+    (docs/archive/spec-basic-lineerr.md §9.6: a cut that hit the probe's own seed).
 
     `routine=` scopes the search to one label's region, which makes a repeated
     line cuttable at the copy you mean. Without it the anchor must be unique in

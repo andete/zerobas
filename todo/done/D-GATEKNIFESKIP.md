@@ -18,7 +18,7 @@
       citations, bios-spec-index-check, the TODO checks). It needs care: which files may go through it, and how
       gates-plan proves the delta is docs-only. Joost: "file it and do the knife skip after CHPUT".
       ✅ **(2) LANDED 2026-12-02: `tools/gate_wt.py --tier docs`** (`tools/run_gates.py --docs`, `tools/docs_tier.py`,
-      docs/spec-gateskip.md §7). It runs only the units that read prose. They were measured by running every STATIC,
+      docs/archive/spec-gateskip.md §7). It runs only the units that read prose. They were measured by running every STATIC,
       mutator and post unit under an open() audit hook (spec-live, latch-check and refcache-check were classified
       from source): basic-reloc (the citation steps), wall-assertion, ram-map, size, session-path, tracked-inputs,
       todo-citation, todo-marker, todo-items, filed-pin, bios-spec-index, kw-spec-index and tiers-md-check, plus

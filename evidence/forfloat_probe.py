@@ -3,7 +3,7 @@
 Found 2026-09-27 while building D-DIMRESERVE's stack probe: `FOR A=L TO H` with
 L/H near 56700 printed -8836... on zerobas and 56700... on the VG-8020. zerobas's
 FOR frame keeps limit and step as int16 (basic/program.asm ex_for, "D-D: a
-float-valued loop is deferred", docs/spec-basic-forvar.md §5.3), so any loop whose
+float-valued loop is deferred", docs/archive/spec-basic-forvar.md §5.3), so any loop whose
 init / limit / step is fractional or outside -32768..32767 is not the reference's.
 
 Each row prints its loop values and the variable after the loop; W bounds a

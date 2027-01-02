@@ -88,7 +88,7 @@ happens (ssk_go / fperr_test). Without this, `X$=MID$(V$+Q$,2)` under OOM would 
 Invariants touched: (1) "a temp owns a heap body" gains a third bodiless kind, alive only
 between `sct_go` and the first op — list it beside D-CONCATLIT / op 21 in `sh_src_is_temp`'s
 header (:300); (2) `sap_try_extend`'s prose "that body is the operand-1 snapshot
-str_concat_tail made" (:1806-1808) and docs/spec-concatpeak.md become FALSE for variable
+str_concat_tail made" (:1806-1808) and docs/archive/spec-concatpeak.md become FALSE for variable
 operands — invert, don't delete; (3) D-CATFIX's "R (the partial result) as the value"
 (:860-890) narrows; (4) `switch-build-check`: the new ops and the main arm under
 `IF CLEARPOOL`, else `str_snapshot_to_temp`.

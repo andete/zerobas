@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The control stack: `FOR`, `GOSUB` and trap frames
 
-How the measurements and decisions behind this page came about is in [archive/spec-basic-trapsvc.md](archive/spec-basic-trapsvc.md). The page below states what the code does now. The address map is in [concepts/memory-map.md](concepts/memory-map.md), the trap model in [concepts/interrupts-and-traps.md](concepts/interrupts-and-traps.md), the `DEF FN` frame in [archive/spec-basic-fnpool.md](archive/spec-basic-fnpool.md) and the stack room an expression needs in [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md).
+How the measurements and decisions behind this page came about is in [archive/spec-basic-trapsvc.md](archive/spec-basic-trapsvc.md). The page below states what the code does now. The address map is in [concepts/memory-map.md](concepts/memory-map.md), the trap model in [concepts/interrupts-and-traps.md](concepts/interrupts-and-traps.md), the `DEF FN` frame in [archive/spec-basic-fnpool.md](archive/spec-basic-fnpool.md) and the stack room an expression needs in [spec-basic-deepexpr-guard.md](archive/spec-basic-deepexpr-guard.md).
 
 ## 1. Where control frames live
 
@@ -75,7 +75,7 @@ Whatever the statement had on the stack is dropped: the frame goes right under t
 | 21 | `CURLIN` of the `FOR` |
 | 23 | the text pointer of the loop body, the end of the `FOR` statement |
 
-Step and limit are integers for a `%` loop, doubles for any other. `FOR` converts them once. It builds the frame from the top down while it reads the statement, as the references do ([forbuild_probe.out](../evidence/forbuild_probe.out)): the text pointer and the line, then the limit when it is worked out, then the step, and the first five bytes when all is well. The references have the same fields in the same places except for the values at 3 and 4 ([reference-stack-frames.md](reference-stack-frames.md)).
+Step and limit are integers for a `%` loop, doubles for any other. `FOR` converts them once. It builds the frame from the top down while it reads the statement, as the references do ([forbuild_probe.out](../evidence/forbuild_probe.out)): the text pointer and the line, then the limit when it is worked out, then the step, and the first five bytes when all is well. The references have the same fields in the same places except for the values at 3 and 4 ([reference-stack-frames.md](archive/reference-stack-frames.md)).
 
 Before it builds the frame, `ex_for` looks for an old one of the same statement: from `SAVSTK` up, as long as the frames are `FOR` frames, one whose field at 23 is the new loop's body. That frame and those below it go. So a loop left with `GOTO` and started again takes no more memory, as on the references ([foragain.out](../probes/basic/answers/foragain.out)).
 
@@ -83,7 +83,7 @@ Before it builds the frame, `ex_for` looks for an old one of the same statement:
 
 ## 3. How `NEXT`, `RETURN` and `RESUME` search the frames
 
-**`NEXT`** looks at the frames from `SAVSTK` up as long as they are `FOR` frames. A bare `NEXT` takes the first. A named `NEXT` compares the address of its variable's value, so `FOR A%` does not match `NEXT A`. When it finds its frame, the frames it passed are closed. A `GOSUB` frame or the zero word raises `NEXT without FOR` (ERR 1) and leaves the frames as they were. The list form `NEXT B,A` is [spec-basic-nxlist.md](spec-basic-nxlist.md).
+**`NEXT`** looks at the frames from `SAVSTK` up as long as they are `FOR` frames. A bare `NEXT` takes the first. A named `NEXT` compares the address of its variable's value, so `FOR A%` does not match `NEXT A`. When it finds its frame, the frames it passed are closed. A `GOSUB` frame or the zero word raises `NEXT without FOR` (ERR 1) and leaves the frames as they were. The list form `NEXT B,A` is [spec-basic-nxlist.md](archive/spec-basic-nxlist.md).
 
 So a `NEXT` inside a subroutine cannot see a `FOR` opened before the `GOSUB`. Both references answer the same, measured on the VG-8020 and the CF-3300 with `x.nxgos`, `x.nxdeep` and `x.nxagain` in [basic_probe_ctlcross.py](../probes/basic/basic_probe_ctlcross.py); `x.retfor` pins the other direction.
 
@@ -129,9 +129,9 @@ Errors:
 - **`NEXT without FOR` (ERR 1)** and **`RETURN without GOSUB` (ERR 3)**: section 3.
 - No separate "stack overflow" error exists.
 
-`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/ctlfre_probe.py). Here `FRE(0)` is the stack pointer less `STREND`, as it is there, so each live frame lowers it by its size, and so does what an expression has waiting ([spec-basic-frelive.md](spec-basic-frelive.md)).
+`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/ctlfre_probe.py). Here `FRE(0)` is the stack pointer less `STREND`, as it is there, so each live frame lowers it by its size, and so does what an expression has waiting ([spec-basic-frelive.md](archive/spec-basic-frelive.md)).
 
-Evaluator and `DEF FN` depth meet the frames only at the floor. Expression recursion runs on the same stack below them and is refused against `STREND + STK_EVAL_RESERVE` by `stk_guard`, as [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md) describes. A nested `DEF FN` call saves its block below `SP` (`ev_fn` in basic/deffn.asm) under the same reserve, and refuses with ERR 7. No separate nesting cap exists; unbounded `DEF FNA(X)=FNA(X)` ends in Out of memory.
+Evaluator and `DEF FN` depth meet the frames only at the floor. Expression recursion runs on the same stack below them and is refused against `STREND + STK_EVAL_RESERVE` by `stk_guard`, as [spec-basic-deepexpr-guard.md](archive/spec-basic-deepexpr-guard.md) describes. A nested `DEF FN` call saves its block below `SP` (`ev_fn` in basic/deffn.asm) under the same reserve, and refuses with ERR 7. No separate nesting cap exists; unbounded `DEF FNA(X)=FNA(X)` ends in Out of memory.
 
 ## 6. The floor: `STREND`
 

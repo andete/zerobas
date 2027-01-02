@@ -22,7 +22,7 @@
       that were previously only printed, and a row that starts being scored is a
       claim about it.
       ✅ **FIXED AND PROVEN WITH THE FOUNDING KNIFE 2026-08-28 (D-CASTAILCTL),**
-      [`docs/spec-castail-control.md`](../../docs/spec-castail-control.md). 0 ROM bytes.
+      [`docs/archive/spec-castail-control.md`](../../docs/archive/spec-castail-control.md). 0 ROM bytes.
       `control_faults()` skips `zb`, exactly namspc's rule.
       **Falsified twice.** `--selftest` plants readings and checks WHICH SIDE
       decides (zb-only miss → 0 faults; reference miss → 1; both → 1, only the

@@ -3,7 +3,7 @@
 """Unit test: the error texts in the main ROM are the exact texts both reference machines print.
 
 It reads the ROM image. The expected texts are typed out here, from the readings in
-docs/msgexact-msx1-characterization.md, not taken from the `db` lines of basic/errtext.asm. The walk through the
+docs/archive/msgexact-msx1-characterization.md, not taken from the `db` lines of basic/errtext.asm. The walk through the
 list is done by the ROM's own routine, for every code from 1 to 255.
 """
 

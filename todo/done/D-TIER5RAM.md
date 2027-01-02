@@ -66,6 +66,6 @@
       🤖 **AUTONOMOUS** — the MEASUREMENT is permitted and needs no ruling. ⚠️ Any
       ADJUSTMENT it proposes comes back to Joost: moving a cell to match the
       reference changes an address this tree has already made decisions about
-      (`docs/sysvar-rehoming-decisions.md`).
+      (`docs/archive/sysvar-rehoming-decisions.md`).
       ✅ **CLOSED 2026-12-08 (Joost: "standing items: move them to the roadmap"):** the standing rule is in
       [docs/roadmap.md](../../docs/roadmap.md) §6; this file is its history.

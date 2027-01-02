@@ -9,7 +9,7 @@ other half: which arithmetic reproduces the VG-8020?
 
 The corpus, and what each row can and cannot decide:
 
-  DISCRIMINATING (docs/circovf-msx1-oracle.md §6.1, whole-plane sha1, RED):
+  DISCRIMINATING (docs/archive/circovf-msx1-oracle.md §6.1, whole-plane sha1, RED):
     arcctl_r200    ref 170 px 386f8fb8   zb 181 px 7956e005
     arc_r700_a137  ref 127 px ebfd085b   zb 126 px 752131e6
     arc_big_r400   ref  97 px cd7e5368   zb  97 px 76352feb

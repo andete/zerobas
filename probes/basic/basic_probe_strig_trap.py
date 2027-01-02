@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""STRIG interrupt-trap acceptance — slice T2 (docs/spec-traps-t2-strig.md).
+"""STRIG interrupt-trap acceptance — slice T2 (docs/archive/spec-traps-t2-strig.md).
 
 Differential of `ON STRIG GOSUB` / `STRIG(n) ON|OFF|STOP` against the reference
 oracle Philips VG-8020, alongside zerobas
@@ -153,7 +153,7 @@ def run(machine, prog, events, *, boot=8.0, step=3.0, run_gap=2.0, poll_from=2.0
         # KEYBUF injection (probes/lib/omsx_repl.py): write the bytes into the
         # 40-byte type-ahead buffer where the machine is already looking, so CHGET
         # delivers the line with no matrix scan and no typing schedule.
-        # D-LATCH (docs/spec-probe-latch.md): IMPORTED, not copied. The copy this
+        # D-LATCH (docs/archive/spec-probe-latch.md): IMPORTED, not copied. The copy this
         # replaced wrote at KEYBUF and RESET GETPNT -- moving GETPNT BACKWARDS
         # under a CPU that may have latched it, which is the whole delivery
         # race. `make latch-check` scores the shared proc; a copy here would

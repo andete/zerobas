@@ -6,7 +6,7 @@
 
 WHY THIS EXISTS
 ===============
-docs/decision-kwgaps-slicing.md §4.3 step 4: the final pair. After this the
+docs/archive/decision-kwgaps-slicing.md §4.3 step 4: the final pair. After this the
 SILENT-GAP class is EMPTY -- no MSX1 reserved word silently computes a wrong
 answer. Today both parse as something else and answer without complaint:
 
@@ -330,7 +330,7 @@ FREABS = [
 # construction and do state real contracts (the argument is a dummy; the string
 # form is pure). A permanently red row also makes the failure banner permanent,
 # and a banner that is always on is one nobody reads.
-#   the ONE-GAP  -- D-BF-A(c), docs/spec-basic-binfre.md §4.1. The reference has
+#   the ONE-GAP  -- D-BF-A(c), docs/archive/spec-basic-binfre.md §4.1. The reference has
 #   rows            two independent pools (variable space, and a CLEAR-sized
 #                   string pool); zerobas has ONE free gap, and CLEAR's
 #                   string-space argument is evaluated and discarded. So

@@ -42,7 +42,7 @@ GLOB = set("*?[{%$")
 
 
 RANGE = re.compile(r"^(.*?)(\d+)\.\.(\d+)(\.[A-Za-z0-9]+)$")
-HISTORY = re.compile(r"^(docs/TODO-done\.md|todo/history/)")
+HISTORY = re.compile(r"^(docs/archive/TODO-done\.md|todo/history/)")
 
 
 def pin_history(listfile):

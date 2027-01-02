@@ -216,7 +216,7 @@ def main() -> int:
         for s in unguarded:
             print(f"  {s.path}:{s.lineno}\n      {s.argv_src[:100]}", file=sys.stderr)
         print("\nFIX: wrap the argv -- subprocess.Popen(omsx_preflight.guarded(cmd), ...)"
-              "\n     (docs/spec-probe-preflight.md s3.5)", file=sys.stderr)
+              "\n     (docs/archive/spec-probe-preflight.md s3.5)", file=sys.stderr)
         return 1
     print("\nALL PASS -- every launch site this checker cannot prove harmless "
           "is guarded.")

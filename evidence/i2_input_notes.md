@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # I2 characterization record — `PDL(n)` / `PAD(n)`
 
 Companion to [`i1_input_notes.md`](i1_input_notes.md) and
-[`../docs/spec-basic-input-devices.md`](../docs/spec-basic-input-devices.md) §9.
+[`../docs/archive/spec-basic-input-devices.md`](../docs/archive/spec-basic-input-devices.md) §9.
 Everything below is **black-box measured** on the Philips VG-8020 reference under
 openMSX (probe `scratchpad/i2_char.py`), or read from openMSX's own Tcl surface.
 No ROM disassembly. §§1–3 are the black-box half; §4 is the **protocol** half,

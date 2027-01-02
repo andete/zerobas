@@ -8,7 +8,7 @@ D-KWPAINT2 -- PAINT's fill-colour and border forms, measured with their own timi
 kwsweep's rows for these read `?nomarker` on BOTH machines: a flood outran the
 capture window, so "the form fails" and "the capture came too early" were one
 reading. Here the program announces its own completion (a program-written mark,
-docs/spec-probe-mark.md, `sentinel_capture`), so the capture waits for the flood.
+docs/archive/spec-probe-mark.md, `sentinel_capture`), so the capture waits for the flood.
 
 Readout per case: POINT inside the box (15,15) and OUTSIDE it (5,5).
   fill      box drawn in 11, PAINT(15,15),11      -> inside 11, outside 4

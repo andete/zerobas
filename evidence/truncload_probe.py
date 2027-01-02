@@ -2,7 +2,7 @@
 r"""D-TRUNCLOAD — a TRUNCATED tokenised BASIC file: does the reference honour the
 directory's byte length, or read to the end of the SECTOR?
 
-Filed 2026-08-30 by D-NGRAM13 (docs/spec-basic-ngram13.md §5): on a file cut off
+Filed 2026-08-30 by D-NGRAM13 (docs/archive/spec-basic-ngram13.md §5): on a file cut off
 mid-line the CF-3300 says NOTHING and zerobas says `load error`. Both end up
 holding the same partial program, so the divergence is one message and (in the
 line-number case) one extra empty line.

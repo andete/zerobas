@@ -200,7 +200,7 @@ def draw(cx, cy, r, asps=256, aspmaj=0, start=None, end=None,
 
 
 # --- CALIBRATION: every arc reading this tree has published a zerobas value
-# for. docs/circovf-msx1-oracle.md §6.1 (the three red rows) + the gate's own
+# for. docs/archive/circovf-msx1-oracle.md §6.1 (the three red rows) + the gate's own
 # green arc rows, which agree on both machines so a zerobas model must hit them
 # too. label, kwargs, measured zerobas (px, sha1).
 CALIB = [
@@ -216,7 +216,7 @@ CALIB = [
 
 def main():
     print("=== D-ARCMASK: offline arc-mask model vs MEASURED zerobas ===")
-    print("(docs/circovf-msx1-oracle.md §6.1. Nothing here boots an emulator.)\n")
+    print("(docs/archive/circovf-msx1-oracle.md §6.1. Nothing here boots an emulator.)\n")
     bad = ok = 0
     for lbl, kw, want in CALIB:
         red = reduce_plane(plane(draw(**kw)))

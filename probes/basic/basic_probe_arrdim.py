@@ -6,7 +6,7 @@
 WHY THIS EXISTS
 ===============
 `CLEAR 100 : DIM Q(20000)` answers **`Subscript out of range`** on the reference
-and **`Out of memory`** here (docs/clearpool-vg8020-characterization.md §3). The
+and **`Out of memory`** here (docs/archive/clearpool-vg8020-characterization.md §3). The
 reference bounds a dimension BEFORE it tries to allocate; zerobas allocates until
 it runs out (sub/arrays.asm `ary_alloc` -> `aal_oom`), so its error is right only
 by accident of size. The divergence was found as a calibration row in the D-CLP
@@ -63,7 +63,7 @@ because zerobas answered `<none>` too.
 it.** It tested against `omsx_repl.COLS` (40, the screen width), but the width
 that actually wraps a line is **`LINLEN`, and the two machines do not boot at the
 same one**: D-WID measured the reference at **37** and zerobas at 39
-(docs/width-vg8020-characterization.md §, "the machines simply boot at different
+(docs/archive/width-vg8020-characterization.md §, "the machines simply boot at different
 text widths"). A 39-character row here duly came back `<no echo>` on BOTH
 machines and scored **PASS** -- agreeing on nothing, which is the exact failure
 mode the guard exists to prevent, sailing straight through the guard.
@@ -87,7 +87,7 @@ ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 
 # The longest line whose echo is still matchable. NOT `omsx_repl.COLS` (40): a
 # line wraps at `LINLEN`, and the reference boots at 37 where zerobas boots at 39
-# (docs/width-vg8020-characterization.md). The tighter of the two is the one that
+# (docs/archive/width-vg8020-characterization.md). The tighter of the two is the one that
 # has to hold, because a row unreadable on EITHER machine is a row that reports
 # `<none>` on both and scores PASS. See the docstring.
 ECHO_MAX = 37
@@ -121,7 +121,7 @@ CASES = [
     ("ctl-multierr", "ctl",  ['DIM Q(4)', 'Q(2)=7', 'Q(9)=1']),
 
     # --- reproduction: the ORACLE must still answer what it answered before ----
-    # Both recorded 2026-07-29 in docs/clearpool-vg8020-characterization.md §3 /
+    # Both recorded 2026-07-29 in docs/archive/clearpool-vg8020-characterization.md §3 /
     # the D-CLP probe's `oos-vs-oom` + `oos-dim-huge` rows. If the VG-8020 stops
     # answering these, nothing else in the run is readable.
     ("repro-soor",   "repro", ['CLEAR 100', 'DIM Q(20000)']),
@@ -330,7 +330,7 @@ def _use_case(n):
 
 # ⚠️ ZEROBAS HAS ITS OWN, MUCH SHORTER INPUT LINE, AND IT LANDS INSIDE THIS
 # BATTERY. `LINEMAX = 96` (basic/sysvars.inc `LINEMAX`) against the reference's 254 --
-# a documented divergence of its own (docs/spec-basic-arrays-slice4a-string-heap.md
+# a documented divergence of its own (docs/archive/spec-basic-arrays-slice4a-string-heap.md
 # "Input-length caveat"), and `20 DIM A(0,...)` is 2n+9 characters, so it bites at
 # n = 44. That makes `cap-64` and `cap-100` UNREACHABLE ON ZEROBAS WHATEVER
 # `MAXDIM` IS: the line is truncated mid-list before the interpreter ever sees a
@@ -372,7 +372,7 @@ CASES += [_line_case(n) for n in (40, 90, 94, 95, 96, 97, 100, 250)]
 
 # The `repro` battery's expected REFERENCE answers. Checked against the oracle
 # column ALONE: if the VG-8020 stops answering these, the oracle or the harness
-# moved since docs/clearpool-vg8020-characterization.md §3, and no other row in
+# moved since docs/archive/clearpool-vg8020-characterization.md §3, and no other row in
 # the run means anything -- regardless of whether zerobas happens to agree.
 REPRO_EXPECT = {
     "repro-soor": "Subscript out of range",
@@ -417,7 +417,7 @@ REPRO_EXPECT = {
 # reached, so both rows read a tidy ` 9 ` that looks exactly like a cap row.
 # `20 DIM A(0,...)` is 2n+9 characters, so **43 subscripts is zerobas's real
 # ceiling today** and it is a LINE-LENGTH divergence, tracked separately
-# (docs/spec-basic-arrays-slice4a-string-heap.md, "Input-length caveat").
+# (docs/archive/spec-basic-arrays-slice4a-string-heap.md, "Input-length caveat").
 # Two causes, two dispositions, and the boundary between them is measured.
 #
 # ✅ CAUSE 1 (MAXDIM=4) IS CLOSED. D-ARR-C landed 2026-07-29 and `dim-5dim`/
@@ -554,7 +554,7 @@ def main():
         for b in bad_repro:
             print(f"     {b}")
         print("   No row in this run is readable — the reference or the harness "
-              "moved since docs/clearpool-vg8020-characterization.md §3.")
+              "moved since docs/archive/clearpool-vg8020-characterization.md §3.")
         return 1
 
     bad_ctl = [sel[i][0] for i in range(len(sel))

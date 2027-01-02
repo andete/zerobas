@@ -89,7 +89,7 @@ old row would have been a false attestation, which is worse than no row.
 
 * Every string is a **reading of a screen**, taken with `ERROR n` in direct mode
   on two running reference machines and recorded in
-  [`../docs/msgexact-msx1-characterization.md`](../docs/msgexact-msx1-characterization.md).
+  [`../docs/archive/msgexact-msx1-characterization.md`](../docs/archive/msgexact-msx1-characterization.md).
   That is the same black-box instrument every other characterization in this tree
   uses to fix behaviour, applied to output that happens to be text.
 * **No reference ROM is disassembled, read, or diffed** to obtain them. The
@@ -169,7 +169,7 @@ zerobas against the Philips VG-8020 reference and confirms that after
 `CLEAR 200,&HD000` both store `$D000` (LE) in HIMEM (`$FC4A`) — proving `$FC4A`
 is CLEAR's memory-top home on the reference and that zerobas matches it.
 
-> 🔴 **CORRECTION 2026-08-23 (D-CLRFIX, [`../docs/spec-basic-clrfix.md`](../docs/spec-basic-clrfix.md)):
+> 🔴 **CORRECTION 2026-08-23 (D-CLRFIX, [`../docs/archive/spec-basic-clrfix.md`](../docs/archive/spec-basic-clrfix.md)):
 > the sentence that stood here claimed "all **four** syntax forms (`CLEAR`,
 > `CLEAR n`, `CLEAR ,himem`, `CLEAR n,himem`) parse without error and the line
 > continues". There are **three**. `CLEAR ,himem` — string space omitted — is a
@@ -272,7 +272,7 @@ round-trip (`AB`/`AC` distinct) was verified functionally in openMSX.
 
 The slices below record how the area came to be; where they give another layout, the table above holds.
 
-### §variable area — arrays slice-4b: numeric scalar relocation (repack build only, docs/spec-basic-arrays-slice4b-scalar-reloc.md)
+### §variable area — arrays slice-4b: numeric scalar relocation (repack build only, docs/archive/spec-basic-arrays-slice4b-scalar-reloc.md)
 
 The fixed `VARTAB`/`VAREND` numeric pool above (Phase 1, unchanged in the
 LEAN build) is **relocated in the repack build** out of the fixed $E1C0..$E240
@@ -295,7 +295,7 @@ becomes ordinary RAM; the new `ARYTAB` live cell (2 B) is homed at its foot.
 | Behaviour delta: a program EDIT now clears NUMERIC scalars + arrays (relink chains through the shared `vars_reset`); STRING scalars (fixed `STRTAB` pool) still survive an edit until slice 4c | — | More MSX-faithful (stock MSX-BASIC clears ALL variables on a direct-mode edit); pre-4b zerobas kept all scalars across an edit as an off-to-the-side-pool artifact. Interim divergence: numeric+arrays clear, string scalars persist to 4c (string-scalar unification) — documented, not yet fully faithful | sourced |
 | Behaviour delta: scalar creation can now raise `Out of memory` (matches the array OOM disposition) instead of the pre-4b fixed-pool's silent drop | — | own design (the SAME `ARY_ERR`/`ary_errmap` codepath arrays' own OOM already uses) | sourced |
 
-### §variable area — arrays slice-4c: string-scalar unification (repack build only, docs/spec-basic-arrays-slice4c-string-scalar-unification.md)
+### §variable area — arrays slice-4c: string-scalar unification (repack build only, docs/archive/spec-basic-arrays-slice4c-string-scalar-unification.md)
 
 The fixed `STRTAB` string-scalar pool (`$E240..$E268`, 8 × 5-B `[name0][name1]
 [len][ptr]` descriptors) is **dissolved in the repack build**: string scalars
@@ -449,7 +449,7 @@ incl. omitted-fg, WIDTH→LINLEN, CLS→cursor home, KEY OFF/ON continue the lin
 | `LINL40` / `LINL32` / `LINLEN` (WIDTH) | `$F3AE` / `$F3AF` / `$F3B0` | C-BIOS system variables (BSD 2-clause); MSX2 TH work-area appendix | sourced |
 | `SCRMOD` current screen mode | `$FCAF` | C-BIOS system variables (BSD 2-clause); MSX2 TH work-area appendix | sourced |
 | `SCREEN [mode][,…]`, `COLOR [fg][,bg][,border]`, `CLS`, `WIDTH n`, `KEY OFF/ON` syntax | — | public MSX-BASIC language reference | sourced |
-| `SCREEN`'s **mode** is a checked byte argument (`eval_byte_checked`: deferred expression error → ERR 6 past int16 → ERR 5 outside 0..255) narrowed by `cp 4` to 0..3, **checked before `CHGMOD`**; an argument list that ends where a value was required is `Missing operand` (ERR 24) at all four such slots; every trailing arg is a checked byte and the FIRST (sprite size) has domain 0..3; an OMITTED arg still occupies its slot | — | oracle-pinned on the VG-8020 **and** the CF-3300, 61/61 (`docs/spec-basic-screenerr.md`, `make screenerr-acceptance`) | sourced |
+| `SCREEN`'s **mode** is a checked byte argument (`eval_byte_checked`: deferred expression error → ERR 6 past int16 → ERR 5 outside 0..255) narrowed by `cp 4` to 0..3, **checked before `CHGMOD`**; an argument list that ends where a value was required is `Missing operand` (ERR 24) at all four such slots; every trailing arg is a checked byte and the FIRST (sprite size) has domain 0..3; an OMITTED arg still occupies its slot | — | oracle-pinned on the VG-8020 **and** the CF-3300, 61/61 (`docs/archive/spec-basic-screenerr.md`, `make screenerr-acceptance`) | sourced |
 | ⚠️ SUPERSEDED 2026-08-10 by the row above — *"SCREEN's extra args (sprite size, key click, …) evaluated and ignored — only the display mode is applied"*. It had been **half-stale since the G7 slice**, which made the first trailing argument the live sprite size, and fully stale from D-SCRERR, which range-checks the rest. Kept as a pointer because a retired claim that simply vanishes is invisible on the next grep (`bf0dab5`) | — | own design (was: minimal; documented in basic/screen.asm) | superseded |
 | COLOR applies colours via CHGCLR but does not repaint drawn text; omitted args keep the current colour | — | own design (matches the BIOS-call effect; full repaint is Phase 2) | sourced |
 | KEY recognises only `OFF` / `ON`; `KEY <n>,"str"` (redefine) and `KEY LIST` raise syntax error | — | own design (loader-stub scope; full KEY is Phase 2) | sourced |
@@ -633,7 +633,7 @@ own, and fabricating one was not allowed. The G8 characterization removed the
 premise rather than the rule — the per-mode map is **not** ours to invent, it is the
 published MSX work-area table at `$F3B3`, which our own C-BIOS runtime maintains
 byte-identically to the reference in every mode (measured on both machines,
-docs/spec-basic-graphics-g8.md §4.1). `BASE(n)` is therefore now a plain work-area
+docs/archive/spec-basic-graphics-g8.md §4.1). `BASE(n)` is therefore now a plain work-area
 word fetch, and `BASE(n)=v` validates + stores + reprograms, with no reference value
 table anywhere in the source. The LEAN cart, which has no graphics at all, keeps the
 descoped stub (`IF !G8_RESIDENT`).
@@ -780,9 +780,9 @@ Measured 2026-08-07 against **two** references — the Philips VG-8020 and the
 National CF-3300, which agree row for row — by
 `probes/basic/basic_probe_castail.py` (`make castail-acceptance`, 9/9 + 1 pinned
 divergence at the time; the same gate reads **31/31 + 1 pin** since D-CASSEARCH
-and D-CASOPEN extended it, below). Spec `docs/spec-basic-castail.md`, reading
-`docs/castail-msx1-characterization.md`. This closes the residual
-`docs/spec-basic-runtail.md` §9 filed, and it is the **tape twin of D-RUNTAIL**:
+and D-CASOPEN extended it, below). Spec `docs/archive/spec-basic-castail.md`, reading
+`docs/archive/castail-msx1-characterization.md`. This closes the residual
+`docs/archive/spec-basic-runtail.md` §9 filed, and it is the **tape twin of D-RUNTAIL**:
 the same two defects, on the two `basic/cload.asm` sites that reach `run_prog`
 from a statement context.
 
@@ -825,8 +825,8 @@ an operator Ctrl-STOP. Filed in `TODO.md`.
 **Closed 2026-08-07.** Gate `probes/basic/basic_probe_castail.py`
 (`make castail-acceptance`, **17/17 + 3 pinned divergences** at the time; the
 same gate reads **31/31 + 1 pin** since D-CASOPEN closed two of them, below), spec
-`docs/spec-basic-cassearch.md`, reading
-`docs/cassearch-msx1-characterization.md`. Closes the residual D-CASTAIL filed
+`docs/archive/spec-basic-cassearch.md`, reading
+`docs/archive/cassearch-msx1-characterization.md`. Closes the residual D-CASTAIL filed
 above; measured on the **Philips VG-8020** and the **National CF-3300**, which
 agree row for row.
 
@@ -874,8 +874,8 @@ readings and closed it for **7 B in main page 1**.
 
 **Closed 2026-08-07.** Gate `probes/basic/basic_probe_castail.py`
 (`make castail-acceptance`, **31/31 + 1 pinned divergence**), spec
-`docs/spec-basic-casopen.md`, reading
-`docs/casopen-msx1-characterization.md`. Closes the residual D-CASSEARCH pinned
+`docs/archive/spec-basic-casopen.md`, reading
+`docs/archive/casopen-msx1-characterization.md`. Closes the residual D-CASSEARCH pinned
 and filed above; measured on the **Philips VG-8020** and the **National CF-3300**,
 which agree on all twelve new readings.
 
@@ -1077,7 +1077,7 @@ after the press executing (U=09), where the same loop without the press never
 yields (control: U stays cleared).
 
 ⚠️ **CORRECTED AND RETIRED 2026-07-30 (D-CONTR,
-[`docs/spec-basic-cont-record.md`](../docs/spec-basic-cont-record.md)).** Two
+[`docs/archive/spec-basic-cont-record.md`](../docs/archive/spec-basic-cont-record.md)).** Two
 things above are no longer true. **(a)** The claim *"CONT after a STOP-less RUN
 … gives `can't continue`"* records a **DIVERGENCE**, not agreement: the
 reference records a resume point at *every* run stop, so a `CONT` there resumes
@@ -1593,8 +1593,8 @@ stays byte-identical (Philips VG-8020).
 
 ### 🔴 D-RUNTAIL — this section was wrong on BOTH halves, and both were measured
 
-`docs/spec-basic-runtail.md`, measured in
-`docs/runtail-msx1-characterization.md` on the National CF-3300 (2026-08-07).
+`docs/archive/spec-basic-runtail.md`, measured in
+`docs/archive/runtail-msx1-characterization.md` on the National CF-3300 (2026-08-07).
 Gate: `make runtail-acceptance` (9/9 readings agree across cf3300 + zb).
 
 **(1) "RUN always runs" was false about the machine.** After a load that FAILED,
@@ -1620,8 +1620,8 @@ Both sites now `jp run_prog_top`, which restores `SAVSTK` — the prompt-clean
 depth `dispatch_line` records before any statement runs — so `run_prog`'s `ret`
 returns to the REPL exactly as the bare-`RUN` command path's always did.
 
-✅ **The tape twins are CLOSED by D-CASTAIL** (`docs/spec-basic-castail.md`,
-measured in `docs/castail-msx1-characterization.md`). `dl_cas_close` and
+✅ **The tape twins are CLOSED by D-CASTAIL** (`docs/archive/spec-basic-castail.md`,
+measured in `docs/archive/castail-msx1-characterization.md`). `dl_cas_close` and
 `dr_is_cas` had **both** defects, not only (2), and both are fixed the same way:
 `jp run_prog_top`, and a CF-out contract on `do_tape_prog` consumed by `ret c`.
 See §cassette program load below. This paragraph previously said they were
@@ -2025,8 +2025,8 @@ holds the parsed name — the same discipline `disk_putword` uses on the disk si
 
 **Closed 2026-08-07.** Gate `probes/basic/basic_probe_cassave.py`
 (`make cassave-acceptance`, **20/20 readings**), spec
-`docs/spec-basic-cassave.md`, reading `docs/cassave-msx1-characterization.md`.
-Closes the residual D-DOTGAPS filed (`docs/dotgaps-msx1-characterization.md`
+`docs/archive/spec-basic-cassave.md`, reading `docs/archive/cassave-msx1-characterization.md`.
+Closes the residual D-DOTGAPS filed (`docs/archive/dotgaps-msx1-characterization.md`
 §3.2) and pinned as `csv-tok`.
 
 On an MSX1 `CSAVE` is the tokenised cassette write and `SAVE"CAS:"` is the ASCII
@@ -2108,13 +2108,13 @@ needed beyond the fat.asm scratch — the dir-walk position lives in
 free `$E0FC..` gap below `LINEBUF ($E100)`, collision-checked.
 
 **`LFILES` — the printer twin (D-LFILES, 2026-08-06,
-docs/spec-basic-lfiles.md).** Token `LFILES = $BB`, oracle-LOCKED from D-LNREF's
+docs/archive/spec-basic-lfiles.md).** Token `LFILES = $BB`, oracle-LOCKED from D-LNREF's
 crunch walk. `ex_lfiles` and `ex_files` are the SAME head: they differ in one byte
 of immediate data, the `DISKOP_SEL_*` op, which is simultaneously the tenant
 selector, the **sink** selector and the **layout** selector.
 
 🎯 `LFILES` is **not** `FILES` with the sink moved, and that is a MEASURED rule
-(R-LF1, docs/lptverb-msx1-characterization.md §4, National CF-3300): the screen
+(R-LF1, docs/archive/lptverb-msx1-characterization.md §4, National CF-3300): the screen
 form packs three 12-char fields per row, the printer form prints **one entry per
 line**, each field followed by a trailing space (R-LF2) and CR/LF. The wrap
 arithmetic reads `CSRX`/`LINLEN` — the *screen* cursor and the *screen* width — and
@@ -2145,7 +2145,7 @@ at the top of every statement — *is* `call CHPUT`.
 - ~~A bare `FILES`/`LFILES` over an **empty** directory prints nothing rather than
   `File not found`.~~ ✅ **CLOSED 2026-08-07 by D-DSKMSG.** The fixture now exists
   (`tools/make_test_dsk.py --empty`) and the reading is **R-LF7**
-  ([`lptverb-msx1-characterization.md`](../docs/lptverb-msx1-characterization.md)
+  ([`lptverb-msx1-characterization.md`](../docs/archive/lptverb-msx1-characterization.md)
   §4.2): the reference raises `File not found` for a bare `FILES` *and* a bare
   `LFILES` over a mounted, writable, empty volume — the SAME disposition as a
   filespec that matched nothing, not a different one. `tnt_files` now seeds
@@ -2291,7 +2291,7 @@ rule that fixed the read-path OPEN bug.
 yet implemented; the comma-zone wrap divergence of screen PRINT (PROVENANCE.md
 §PRINT) applies equally to PRINT#; disk-full write errors reuse `load_error`.
 ⚠️ **"not-open" is NO LONGER on that list** — D-NOTOPEN (2026-07-31,
-`docs/spec-basic-chan-notopen-err59.md`) measured the CF-3300 raising a trappable
+`docs/archive/spec-basic-chan-notopen-err59.md`) measured the CF-3300 raising a trappable
 ERR 59 `File not OPEN` for `PRINT #n` / `INPUT #n` / `LINE INPUT #n` on a channel
 that was never opened, and zerobas now matches (`fch_mode_class`, basic/expr.asm).
 `PRINT# USING` (the file form) IS supported (repack) and CF-3300-
@@ -2299,7 +2299,7 @@ validated byte-for-byte (`disk_probe_printusing_file.py`); ex_print dispatches a
 USING after a #channel into printusing.asm with PRDEST=1. The format-copy fix that
 made it correct (pu_deref_body must preserve A across the length→ldir-count window,
 or the copy overruns the literal into the token stream) is in basic/str-engine.asm +
-docs/spec-print-hash-using.md.
+docs/archive/spec-print-hash-using.md.
 
 Clean-room: original code; semantics from the public MSX-BASIC reference + the
 black-box CF-3300 trace; the write engine reuses fat.asm. No disassembly.
@@ -2341,14 +2341,14 @@ CF-3300 wildcards identically.
 **No-match wording (2026-08-07, D-DSKMSG).** ✅ `KILL` at a filespec that matches
 nothing raises **ERR 53 `File not found`** through `raise_error` — reference-exact,
 measured as **R-DK1** on the CF-3300
-([`dskmsg-msx1-characterization.md`](../docs/dskmsg-msx1-characterization.md)).
+([`dskmsg-msx1-characterization.md`](../docs/archive/dskmsg-msx1-characterization.md)).
 It used to reuse `load_error` ("load error") while the code's own comment said
 `File not found`; the reading settled which was right, and
 `make fat-error-acceptance`'s `kill-missing` pin moved in the same commit.
 `ERR` now reads 53 and `ON ERROR` traps it, where neither happened before.
 
 🔴 **That was NOT the 0 B jump-target swap it was filed as**
-([`spec-basic-dskmsg.md`](../docs/spec-basic-dskmsg.md) §4.1). `fat_delete`
+([`spec-basic-dskmsg.md`](../docs/archive/spec-basic-dskmsg.md) §4.1). `fat_delete`
 returns `Cy = 1` for *not found / mount / I-O error* alike, so `tnt_kill`'s
 deleted-any flag was 0 for all three; re-pointing the head alone would have turned
 a disk-offline `KILL` into a trappable ERR 53 on no evidence. The tenant now
@@ -2406,7 +2406,7 @@ ANALYSIS IS KEPT BECAUSE IT IS WHY THE NEW SHAPE IS SAFE.** This paragraph used
 to read *"checks the NEW name's opening quote"* and *"HL (the text cursor) is
 guarded on the stack across every CALSLT (`fat_mount`/`fat_find`/`read_sector`/
 `write_sector`)"*. Both were true and both were falsified by D-FNEXPR
-([`../docs/spec-basic-fnexpr.md`](../docs/spec-basic-fnexpr.md)):
+([`../docs/archive/spec-basic-fnexpr.md`](../docs/archive/spec-basic-fnexpr.md)):
 * there is **no opening-quote check** any more — a filename argument is a string
   EXPRESSION, evaluated by `fname_expr`, of which a literal is one case;
 * HL is **no longer guarded on the stack** across those CALSLTs, because the text
@@ -2431,14 +2431,14 @@ Full crunch + 16 unit-test files + the FILES/read/write/KILL probes still pass.
 **Missing-old-file wording (2026-08-07, D-DKNAME).** ✅ `NAME` whose OLD file
 does not exist raises **ERR 53 `File not found`** through `raise_error` —
 reference-exact, measured as **R-DK2** on the CF-3300
-([`dskmsg-msx1-characterization.md`](../docs/dskmsg-msx1-characterization.md) §2,
+([`dskmsg-msx1-characterization.md`](../docs/archive/dskmsg-msx1-characterization.md) §2,
 taken by D-DSKMSG one slice earlier). It used to reuse `load_error`, which this
 section stated outright; the reading settled it and
 `make fat-error-acceptance`'s `name-missing` pin moved in the same commit as the
 code. `ERR` now reads 53 and `ON ERROR` traps it, where neither happened before.
 
 🔴 **That was an ARM SPLIT, not the jump-target swap the residual filed**
-([`spec-basic-dkname.md`](../docs/spec-basic-dkname.md) §2). `nm_fail` was a
+([`spec-basic-dkname.md`](../docs/archive/spec-basic-dkname.md) §2). `nm_fail` was a
 SHARED exit for the `fat_mount` failure *and* the `fat_find` miss — both reached
 it via `jr c,nm_fail` — so re-pointing it would have moved a disk-offline `NAME`
 to a trappable ERR 53 on no reading at all, the same conflation D-DSKMSG found in
@@ -2483,14 +2483,14 @@ as `$FF`-prefixed function factors in `ev_f_ff`, alongside PEEK/VPEEK/INP.
   else 0. The channel argument is parsed but ignored (single channel).
 - **`LOF(#n)`** — returns the open file's length in bytes: `FAT_FILESIZE`, low 16
   bits. Argument parsed + ignored.
-  **D-LOF (2026-07-31, `docs/spec-basic-lof-size-field.md`)**: `fat_find` sets that
+  **D-LOF (2026-07-31, `docs/archive/spec-basic-lof-size-field.md`)**: `fat_find` sets that
   field only when a file is FOUND, so until this slice every CREATE path left it
   holding the previous tenant of the `FCH_STATE0` span — measured at 26 and at
   2048, and at `$FFFF` (= −1) after a cold boot, which is where the filed
   "`LOF` reads −1" came from. Nothing ever stored `$FFFF`. Now zeroed in
   `fat_io_create` and in `fat_rand_open`'s create arm, and grown by
   `frnd_update_size` on a RANDOM `PUT`. **Measured rule** (CF-3300,
-  `docs/lof-cf3300-characterization.md`): the field is in RAM, **not** read from
+  `docs/archive/lof-cf3300-characterization.md`): the field is in RAM, **not** read from
   the directory — after `PUT #1,1` the reference reports `LOF` = 256 while the
   on-disk directory entry still holds 0 — seeded at OPEN (directory size for an
   existing file, 0 for a created one), unmoved by a sequential `PRINT #`, grown by
@@ -2574,7 +2574,7 @@ bounds every `OPEN`/`INPUT#`/`PRINT#`/`CLOSE`/`EOF`/`LOF` channel number). This
 shared.~~
 
 🔴 **THAT LAST SENTENCE IS TRUE FOR DEVICE CHANNELS AND FALSE FOR DISK ONES,
-MEASURED 2026-08-30 (D-OPEN2, `docs/spec-basic-open2.md`, 10 DIFF of 18 against a
+MEASURED 2026-08-30 (D-OPEN2, `docs/archive/spec-basic-open2.md`, 10 DIFF of 18 against a
 CF-3300). TWO DISK CHANNELS CANNOT BE OPEN AT ONCE — the second is
 `Syntax error`** — in every disk shape: two random channels either order, two
 sequential, with or without `LEN=`, at `MAXFILES=2` or `3`. The reference accepts
@@ -2632,7 +2632,7 @@ span — correct for a single drive (every `fat_mount` re-derives it identically
 
 **Dynamic allocation, ceiling 15 (D-FCH, repack build).** ⚠️ The paragraph this
 replaces described a **562-byte static block and a RAM-bounded ceiling of 2**;
-both are gone. `docs/spec-basic-filechan-alloc.md`:
+both are gone. `docs/archive/spec-basic-filechan-alloc.md`:
 
 * **§3.1 (S-FCH-1)** retired the 512-byte half — it was purely a *save copy* of
   the one global `FSECTOR_BUF`, which is now a real write-back cache
@@ -2645,7 +2645,7 @@ both are gone. `docs/spec-basic-filechan-alloc.md`:
   op 18). So `MAXFILES=n` costs **50 B per channel out of `FRE(0)`** and nothing
   is charged for channels a program never asks for, which is the mechanism the
   **reference** uses (measured: it charges 267 B/channel out of its own `FRE(0)`
-  pool, `docs/chancost-cf3300-characterization.md`). `FRE("")` is untouched.
+  pool, `docs/archive/chancost-cf3300-characterization.md`). `FRE("")` is untouched.
   `FCH_CEIL` is now **15**, the measured reference ceiling.
 * `MAXFILES` also **CLEARs variables unconditionally**, even when the value does
   not change — measured on the CF-3300, and required for safety here anyway
@@ -2695,7 +2695,7 @@ charges what it uses rather than reserving 217 B/channel that nothing reads. The
 *mechanism* and the *ceiling* now match. The resume-state RAM layout
 (`FCH_MODES`/`FCH_ACTIVE` and the carved block itself) is zerobas's own, not the
 reference's FCB/buffer map. ✅ **The `MAXFILES` ARGUMENT DOMAIN IS CLOSED
-2026-07-31 by D-MFDOM** (`docs/spec-basic-maxfiles-domain.md`): the statement
+2026-07-31 by D-MFDOM** (`docs/archive/spec-basic-maxfiles-domain.md`): the statement
 takes its argument through `eval_byte_arg`, so the whole domain answers the
 reference's class — outside int16 (the **range** −32768..32767, asymmetric)
 raises ERR 6 `Overflow`; inside int16 but outside `0..FCH_CEIL` raises ERR 5
@@ -2707,10 +2707,10 @@ measured on the CF-3300 across fourteen rows, not inferred from `CHR$`.
 `flt_to_int16` zeroes `DE` for those and the hand-inlined high-byte test could
 therefore never fire. The channel-NUMBER side was closed separately by
 D-BADFNUM. ⚠️ **Partly closed 2026-07-31 by D-NOTOPEN**
-(`docs/spec-basic-chan-notopen-err59.md`): a channel that is IN RANGE but NOT OPEN
+(`docs/archive/spec-basic-chan-notopen-err59.md`): a channel that is IN RANGE but NOT OPEN
 now raises the reference's trappable ERR 59 from `PRINT#`/`INPUT#`/`LINE INPUT#`
 as well as from `EOF`/`LOF`. ⚠️ **Closed further 2026-07-31 by D-NOTOPEN2**
-(`docs/spec-basic-gpfi-notopen-err59.md`): `GET`/`PUT`/`FIELD`/`INPUT$(n,#f)` now
+(`docs/archive/spec-basic-gpfi-notopen-err59.md`): `GET`/`PUT`/`FIELD`/`INPUT$(n,#f)` now
 answer the reference on the WHOLE channel-mode grid, not just the not-open column.
 Measured across every `FCH_MODES` value, both machines — the reference uses **five**
 codes here and zerobas had two of them:
@@ -2738,7 +2738,7 @@ the tenant's rows now have to honour, and `sparse-trap`
 print. Only the routing moved.
 
 ✅ The OUT-OF-RANGE class **LANDED 2026-07-31** as D-BADFNUM
-(`docs/spec-basic-badfnum-channel-class.md`). It was filed as three rows and swept
+(`docs/archive/spec-basic-badfnum-channel-class.md`). It was filed as three rows and swept
 as a grid of **12 channel-taking verbs × 5 channel classes**, 63 of whose 72 cells
 diverged. The reference answers ONE rule — `D != 0` → ERR **5**, channel 0 → ERR
 **59**, `> MAXF` → ERR **52** — with exactly two exceptions (`CLOSE #0` no-ops,
@@ -2783,7 +2783,7 @@ existing first cluster. An empty file resumes from offset 0 reusing its dir entr
 a **missing file is REFUSED** (`ret c` → `do_open`'s `oo_fail` → `load_error`).
 fat.asm's READ/WRITE primitives are otherwise unchanged.
 
-⚠️ **Corrected 2026-07-31 (D-APPMISS, `docs/spec-basic-append-missing-refuse.md`).**
+⚠️ **Corrected 2026-07-31 (D-APPMISS, `docs/archive/spec-basic-append-missing-refuse.md`).**
 This paragraph and `basic/fat.asm`'s comment both used to say a missing file
 tail-calls `fat_io_create` — stated as settled CF-3300 parity, citing
 `disk_probe_append.py`. It is not parity: measured two-sidedly (screen **and** the
@@ -3000,7 +3000,7 @@ variable behave like one:
   and seeds the channel's record state; the buffer is space-filled. (Slice 1 stubbed
   this as an in-RAM buffer only; slice 2 — §GET/PUT below — made it real.)
 - ~~LSET/RSET require a FIELDed target~~ — **closed 2026-08-08 (D-LRVAR,
-  docs/spec-basic-lrvar.md).** A non-FIELDed target's CURRENT bytes are overwritten
+  docs/archive/spec-basic-lrvar.md).** A non-FIELDed target's CURRENT bytes are overwritten
   IN PLACE: the width is its own current length, that length NEVER changes, the
   value is space-padded and left- (LSET) or right-justified (RSET), a source longer
   than the target keeps its FIRST len(target) bytes **for both verbs**, and a target
@@ -3205,7 +3205,7 @@ The **first Phase-3 language feature**: the minimal string-VALUE layer (the
 `$`-variable that only held a literal for PRINT — see the previous section) grown
 into a real **string expression engine** — `+` concatenation and the eight core
 string functions LEN / ASC / VAL (string→number) and CHR$ / STR$ / LEFT$ / RIGHT$ /
-MID$ (→string). Spec: [`docs/spec-basic-string-engine.md`](../docs/spec-basic-string-engine.md)
+MID$ (→string). Spec: [`docs/archive/spec-basic-string-engine.md`](../docs/archive/spec-basic-string-engine.md)
 (SIGNED OFF). Scope-deferred (documented there, not built): string comparison
 (`=`/`<`/`>` on strings), INSTR/HEX$/OCT$/STRING$/SPACE$/INKEY$, the MID$ statement,
 and floats in VAL/STR$.
@@ -3254,7 +3254,7 @@ for every string context at once (LET, PRINT, PRINT#, the file-write path, …) 
 caller edits; `str_concat_tail` (str-engine.asm) copies operand 1 into a ring temp and
 appends each further operand. 🔴 **IT USED TO SAY "clamped to STRMAX", AND THAT
 WAS THE DIVERGENCE, NOT THE DESIGN** — corrected 2026-08-28 (D-STRLONG,
-`docs/spec-basic-strlong.md`): a combined length over STRMAX raises
+`docs/archive/spec-basic-strlong.md`): a combined length over STRMAX raises
 `String too long` (ERR 15), as both references do.
 
 | Item | Value | Source (allowed) | Status |
@@ -3271,7 +3271,7 @@ ITS PREMISE EXPIRED.** The clamp was chosen when STRMAX was 64/32 and the
 STRMAX to 255 — at which point the clamp was no longer a RAM-budget concession
 but a plain divergence, and it survived unexamined until 2026-08-28 because no
 gate reads prose and the ONE unit-test case that touched it
-(`tests/test_str_engine.py`) asserted the clamp. See `docs/spec-basic-strlong.md`.
+(`tests/test_str_engine.py`) asserted the clamp. See `docs/archive/spec-basic-strlong.md`.
 | `str_alloc_temp` / `str_copy_desc` / `str_append_desc` / `str_concat_tail` ring allocator + append algorithm | — | **own code**; not derived from any disassembly | sourced |
 
 ### The eight verb handlers (basic/str-engine.asm, reached via gated hooks in basic/expr.asm, basic/strvar.asm, basic/print.asm)
@@ -3328,7 +3328,7 @@ output on the repack machine); lean `basic.rom` byte-identical; unit-test 40/40 
 The follow-on to the string engine (the D-F item it deferred): the six relational
 operators — `=` `<>` `<` `>` `<=` `>=` — on two string operands, so `IF A$="YES"` and
 `IF LEFT$(N$,1)<"M"` work. Spec:
-[`docs/spec-basic-string-compare.md`](../docs/spec-basic-string-compare.md) (SIGNED OFF).
+[`docs/archive/spec-basic-string-compare.md`](../docs/archive/spec-basic-string-compare.md) (SIGNED OFF).
 **Repack-only**, like the whole string engine: the entire feature is assembled `IF
 ROM_BASE < $4000`, and the byte-full lean `basic.rom` (default `ROM_BASE=$4000`) is
 **unchanged** — every page-1 hook is a gated near-zero-byte branch, so the lean image
@@ -3368,7 +3368,7 @@ first thing evaluated, so the line aborts with the message before any clause run
 observably identical to MSX.
 
 ⚠️ **THE PARAGRAPH ABOVE IS HISTORY AS OF D-PENDERR (2026-08-09, `34a6efe`,
-[`docs/spec-basic-penderr.md`](../docs/spec-basic-penderr.md)).** The mechanism is
+[`docs/archive/spec-basic-penderr.md`](../docs/archive/spec-basic-penderr.md)).** The mechanism is
 unchanged — deferred marker, statement-boundary abort, same message — but there is no
 longer a *distinct* `TMISMATCH` marker. It was only ever a boolean shorthand for one
 value of the pending-error **code** cell `FPERR` (`sfr_argok` already promoted it by hand,
@@ -3382,7 +3382,7 @@ of `TMISMATCH` reads the one cell. **No behaviour in this section changed**, whi
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
 | D-2 marker: the deferred type-mismatch **code** `FPERR_TYPEMM` = 10 in the pending-error cell `FPERR` (`$F069`), mapped to ERR 13 by `fperr_to_err`. ⚠️ **Was a dedicated 1-byte `TMISMATCH` cell until D-PENDERR (2026-08-09).** 🔴 **AND THIS ROW'S ADDRESS WAS ALREADY STALE BEFORE THAT**: it read `$E55F`, which arrays slice-4a had re-homed to `$E3E5` (`basic/sysvars.inc` says so in as many words — "unchanged in role from pre-4a, just re-homed after the heap layout above"). Recorded rather than silently corrected: a provenance row naming a *retired* cell is visible, one naming a *moved* one is not | `FPERR` `$F069`, code 10 | own choice (the code cell and its `fperr_to_err` entry both predate this; the merge adds no new RAM and frees a byte, `STRENG_SPARE $E3E5`, deliberately left unclaimed so `MIDS_DEST` does not move) | sourced |
-| `type_mismatch_error` reports the reference-verbatim `"Type mismatch"` + aborts the line (mirrors `stmt_error`). ⚠️ **Was zerobas's own lowercase wording until D-MSGEXACT (2026-08-02)**; the statement-level abort remains own design | — | **black-box oracle measurement** on Philips_VG_8020 + National_CF-3300 (`probes/basic/basic_probe_msgexact.py`, `docs/msgexact-msx1-characterization.md`), corroborated by the published MSX-BASIC reference (allowed-sources, grade B, "the user-visible language contract ... errors"). NOT from any disassembly; statement-level abort is **own design** (§3c) | sourced |
+| `type_mismatch_error` reports the reference-verbatim `"Type mismatch"` + aborts the line (mirrors `stmt_error`). ⚠️ **Was zerobas's own lowercase wording until D-MSGEXACT (2026-08-02)**; the statement-level abort remains own design | — | **black-box oracle measurement** on Philips_VG_8020 + National_CF-3300 (`probes/basic/basic_probe_msgexact.py`, `docs/archive/msgexact-msx1-characterization.md`), corroborated by the published MSX-BASIC reference (allowed-sources, grade B, "the user-visible language contract ... errors"). NOT from any disassembly; statement-level abort is **own design** (§3c) | sourced |
 
 ### Documented divergences (own design)
 
@@ -3402,7 +3402,7 @@ top-level `PRINT` item (`PRINT A$="YES"`, `PRINT A$<5`). The comparison engine a
 produced the right value wherever a *numeric* expression ran — including the
 **parenthesized** `PRINT (A$="YES")` — but `exp_loop` (PRINT's item loop) classified a
 string-leading item as "a string to print" and emitted it *before* the relop was seen.
-Spec: [`docs/spec-basic-print-unparen-compare.md`](../docs/spec-basic-print-unparen-compare.md)
+Spec: [`docs/archive/spec-basic-print-unparen-compare.md`](../docs/archive/spec-basic-print-unparen-compare.md)
 (SIGNED OFF → SHIPPED). **Repack-only**; lean `basic.rom` byte-identical (the lean
 `exp_strvar` body is preserved verbatim in the gated `ELSE` branch).
 
@@ -3438,7 +3438,7 @@ path unregressed); `boot-check` PASS; audit-citations clean.
 ## Phase 3: string functions — INSTR / HEX$ / OCT$ / STRING$ / SPACE$ (basic/str-engine.asm, basic/kwtable.inc, basic/strvar.asm, basic/expr.asm, basic/print.asm, basic/sysvars.inc)
 
 The next batch of deferred string-library verbs after the engine + comparison. Spec:
-[`docs/spec-basic-string-functions.md`](../docs/spec-basic-string-functions.md) (SIGNED OFF).
+[`docs/archive/spec-basic-string-functions.md`](../docs/archive/spec-basic-string-functions.md) (SIGNED OFF).
 **Repack-only**, like the whole string engine: assembled `IF ROM_BASE < $4000`; the
 byte-full lean `basic.rom` is **unchanged** (every page-1 hook is a gated near-zero-byte
 branch; pinned-sha256 regression guard). Reuses the S4 machinery (the temp-string ring,
@@ -3482,7 +3482,7 @@ bare-token list).
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
 | `HEX$`/`OCT$` view `n` as **unsigned 16-bit** (integer-only engine; no float rendering) | — | own design (D-2), consistent with the integer-only core; also the reference behaviour for the integer domain | quarantined |
-| `SPACE$`/`STRING$` **RAISE** `Illegal function call` past 255; a **negative** count is a function error; `>32767` is `Overflow` | — | 🟢 **MEASURED 2026-08-29 (D-SPCLAMP), 14 rows, 0 DIFF on BOTH references** — `evidence/spclamp_probe.py@75c35e018`, `docs/spec-basic-spclamp.md`. **This cell was wrong twice over.** There is no clamp and no `STRMAX=64`: at `CLEAR 600` both verbs build a **255**-byte string on all three sides and refuse **256** with `Illegal function call`, because the count coerces to a BYTE and 256 is not representable. The clamp it described has not existed since slice-4a widened STRMAX, and the "identical to the concat/substring STRMAX-clamp philosophy" it used to cite lost its other half at D-STRLONG. **Agrees with the reference; nothing to fix** | **sourced** |
+| `SPACE$`/`STRING$` **RAISE** `Illegal function call` past 255; a **negative** count is a function error; `>32767` is `Overflow` | — | 🟢 **MEASURED 2026-08-29 (D-SPCLAMP), 14 rows, 0 DIFF on BOTH references** — `evidence/spclamp_probe.py@75c35e018`, `docs/archive/spec-basic-spclamp.md`. **This cell was wrong twice over.** There is no clamp and no `STRMAX=64`: at `CLEAR 600` both verbs build a **255**-byte string on all three sides and refuse **256** with `Illegal function call`, because the count coerces to a BYTE and 256 is not representable. The clamp it described has not existed since slice-4a widened STRMAX, and the "identical to the concat/substring STRMAX-clamp philosophy" it used to cite lost its other half at D-STRLONG. **Agrees with the reference; nothing to fix** | **sourced** |
 | `INSTR` uses the **N=3 ring** for its two live snapshots (a deep `INSTR(a$+b$,c$+d$)` reuses the oldest slot) | — | own design (spec §3a ring bound) | quarantined |
 
 ### Two integration bugs the acceptance gate caught (both fixed before ship)
@@ -3522,7 +3522,7 @@ repack machine); lean `basic.rom` byte-identical (pinned sha256 unchanged); unit
 ## Phase 3: INKEY$ — non-blocking keyboard read (basic/str-engine.asm, basic/kwtable.inc, basic/strvar.asm, basic/print.asm, basic/sysvars.inc)
 
 The first **keyboard-reading** string verb, from the standing string deferral list. Spec:
-[`docs/spec-basic-inkey.md`](../docs/spec-basic-inkey.md) (SIGNED OFF). **Repack-only**:
+[`docs/archive/spec-basic-inkey.md`](../docs/archive/spec-basic-inkey.md) (SIGNED OFF). **Repack-only**:
 assembled `IF ROM_BASE < $4000`; the byte-full lean `basic.rom` is **unchanged** (pinned
 sha256 `e21f61fe…4228005`). Tiny in code (no args, ≤1-byte result) but it crosses one new
 seam the earlier string slices never touched — the BIOS **console input** path.
@@ -3576,7 +3576,7 @@ machine); lean `basic.rom` byte-identical (pinned sha256 unchanged); unit-test 4
 
 The `MID$` **assignment statement** `MID$(A$,n[,m])=B$` — overwrite a substring of A$ in
 place (the `MID$` **function** shipped with the string engine). Spec:
-[`docs/spec-basic-mid-statement.md`](../docs/spec-basic-mid-statement.md) (SIGNED OFF).
+[`docs/archive/spec-basic-mid-statement.md`](../docs/archive/spec-basic-mid-statement.md) (SIGNED OFF).
 **Repack-only**: assembled `IF ROM_BASE < $4000`; the byte-full lean `basic.rom` is
 **unchanged** (pinned sha256 `e21f61fe…4228005`). Two firsts for zerobas: the first
 **lvalue path into the string store**, and the first `$FF`-prefixed token to start a
@@ -3628,7 +3628,7 @@ typed line from the keyboard and parse it into variables. The **file** forms (`I
 `input_common` did `jp nz,stmt_error ; console INPUT = Phase 3` (basic/files.asm). This slice
 fills that stub. The biggest missing **interactivity** primitive: a program can compute and
 `PRINT` but could not read a typed line (only `INKEY$`, one key). Spec:
-[`docs/spec-basic-input.md`](../docs/spec-basic-input.md) (SIGNED OFF → SHIPPED). **Repack-only**:
+[`docs/archive/spec-basic-input.md`](../docs/archive/spec-basic-input.md) (SIGNED OFF → SHIPPED). **Repack-only**:
 the whole handler is assembled `IF ROM_BASE < $4000`; the byte-full lean `basic.rom` is
 **unchanged** (pinned sha256 `e21f61fe…4228005`). Almost entirely **composition** of shipped
 routines — the reason it is a slice, not a subsystem.
@@ -3655,7 +3655,7 @@ routines — the reason it is a slice, not a subsystem.
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
-| Re-prompt **wording** is the reference-verbatim `?Redo from start` / `?Extra ignored`. ⚠️ **Was zerobas's own lowercase (`?redo from start` / `?extra ignored`) until D-MSGEXACT (2026-08-02)** | — | **black-box oracle measurement** on Philips_VG_8020 + National_CF-3300 (`probes/basic/basic_probe_msgexact.py`, `docs/msgexact-msx1-characterization.md`), corroborated by the published MSX-BASIC reference (allowed-sources, grade B, "the user-visible language contract ... errors"). NOT from any disassembly | quarantined |
+| Re-prompt **wording** is the reference-verbatim `?Redo from start` / `?Extra ignored`. ⚠️ **Was zerobas's own lowercase (`?redo from start` / `?extra ignored`) until D-MSGEXACT (2026-08-02)** | — | **black-box oracle measurement** on Philips_VG_8020 + National_CF-3300 (`probes/basic/basic_probe_msgexact.py`, `docs/archive/msgexact-msx1-characterization.md`), corroborated by the published MSX-BASIC reference (allowed-sources, grade B, "the user-visible language contract ... errors"). NOT from any disassembly | quarantined |
 | Numeric fields are integer-only; a fractional / out-of-range field triggers the `?redo` re-prompt, not a float | — | own design (D-6); revisited when floats land | quarantined |
 | `INPUT$(n)` (the no-echo n-key **function**) and numeric `INPUT#` (file form) are out of scope — separate later slices | — | own design (D-1); distinct mechanisms | — |
 
@@ -3711,7 +3711,7 @@ byte-identical (pinned sha256 unchanged).
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
-| D-F1-1: crunch-time rejection message is the reference-verbatim `Overflow`. ⚠️ **Was zerobas's own lowercase until D-MSGEXACT (2026-08-02)** | — | **black-box oracle measurement** on Philips_VG_8020 + National_CF-3300 (`probes/basic/basic_probe_msgexact.py`, `docs/msgexact-msx1-characterization.md`), corroborated by the published MSX-BASIC reference (allowed-sources, grade B, "the user-visible language contract ... errors"). NOT from any disassembly | quarantined |
+| D-F1-1: crunch-time rejection message is the reference-verbatim `Overflow`. ⚠️ **Was zerobas's own lowercase until D-MSGEXACT (2026-08-02)** | — | **black-box oracle measurement** on Philips_VG_8020 + National_CF-3300 (`probes/basic/basic_probe_msgexact.py`, `docs/archive/msgexact-msx1-characterization.md`), corroborated by the published MSX-BASIC reference (allowed-sources, grade B, "the user-visible language contract ... errors"). NOT from any disassembly | quarantined |
 | D-F1-2: a float in an int context rounds half-up into the 16-bit ADDRESS domain (positives ≤65535 as the unsigned pattern — the published POKE/HEX$ −32768..65535 argument range; negatives ≥−32768); outside → 0 silently. Real Overflow semantics land in F2 | — | own design (interim; a strict-int16 cap would regress `POKE 40000,n` — caught in F1 review by `tests/test_str_fn.py` HEX$(65535)) | quarantined |
 | D-F1-3: float operands under any operator (`+ - * / \ MOD AND OR XOR NOT` relationals) flag ERRMARK `$DD` and fall back to the rounded ints — no float arithmetic until F2 | — | own design (interim; `flt_guard` at every combine site) | quarantined |
 
@@ -3770,8 +3770,8 @@ only, lean 16 KB `basic.rom` byte-identical (pinned).
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
-| New `FPERR` cell (0 none / 1 overflow / 2 division-by-zero); statement drivers (`ex_if`/`ex_let`/`exp_num`) check it right after `eval()`/`ev_rel` and abort the WHOLE statement, mirroring D-2's `TMISMATCH`/`type_mismatch_error` pattern exactly. ⚠️ **D-PENDERR (2026-08-09) finished the sentence**: the codes now run 1..11, D-2's marker became one of them (`FPERR_TYPEMM` = 10), the separate cell is retired, and the write is **set-if-empty** (`penderr_set`, `basic/str-engine.asm`) so of two faults pending in one statement the FIRST is the one reported — measured on both references, `docs/penderr-msx1-characterization.md` §1 | — | own design, D-2's established abort shape reused verbatim for the new flag; the first-error-wins ORDER is **black-box oracle measurement** (`probes/basic/basic_probe_penderr.py`, `make penderr-acceptance`, 61 rows on VG-8020 + CF-3300) | sourced |
-| Abort wording: `Overflow` REUSES `program.asm`'s crunch-time `err_overflow` string byte-for-byte (not duplicated); `Division by zero` is its own string. ⚠️ **Both were zerobas's own lowercase until D-MSGEXACT (2026-08-02)** | — | **black-box oracle measurement** on Philips_VG_8020 + National_CF-3300 (`probes/basic/basic_probe_msgexact.py`, `docs/msgexact-msx1-characterization.md`), corroborated by the published MSX-BASIC reference (allowed-sources, grade B, "the user-visible language contract ... errors"). NOT from any disassembly | sourced |
+| New `FPERR` cell (0 none / 1 overflow / 2 division-by-zero); statement drivers (`ex_if`/`ex_let`/`exp_num`) check it right after `eval()`/`ev_rel` and abort the WHOLE statement, mirroring D-2's `TMISMATCH`/`type_mismatch_error` pattern exactly. ⚠️ **D-PENDERR (2026-08-09) finished the sentence**: the codes now run 1..11, D-2's marker became one of them (`FPERR_TYPEMM` = 10), the separate cell is retired, and the write is **set-if-empty** (`penderr_set`, `basic/str-engine.asm`) so of two faults pending in one statement the FIRST is the one reported — measured on both references, `docs/archive/penderr-msx1-characterization.md` §1 | — | own design, D-2's established abort shape reused verbatim for the new flag; the first-error-wins ORDER is **black-box oracle measurement** (`probes/basic/basic_probe_penderr.py`, `make penderr-acceptance`, 61 rows on VG-8020 + CF-3300) | sourced |
+| Abort wording: `Overflow` REUSES `program.asm`'s crunch-time `err_overflow` string byte-for-byte (not duplicated); `Division by zero` is its own string. ⚠️ **Both were zerobas's own lowercase until D-MSGEXACT (2026-08-02)** | — | **black-box oracle measurement** on Philips_VG_8020 + National_CF-3300 (`probes/basic/basic_probe_msgexact.py`, `docs/archive/msgexact-msx1-characterization.md`), corroborated by the published MSX-BASIC reference (allowed-sources, grade B, "the user-visible language contract ... errors"). NOT from any disassembly | sourced |
 | `POKE`/`VPOKE` switch to `fac_to_int_addr` (checked, FPERR on overflow) instead of the silent eager conversion every other int-argument statement still uses (D-F2-2 residue, listed below) | — | own design; POKE/VPOKE are the two statements whose argument IS the address domain by definition (spec §10.3) | sourced |
 | `HEX$`'s argument conversion also switches to `fac_to_int_addr`, so `PRINT HEX$(65536.)` aborts the whole PRINT line (checked live: `[` never prints) | — | oracle-pinned (§10.2: "in `print "[";1/0;"]"` the `[` prints, then the message, never the value or `]`") | sourced |
 
@@ -3779,8 +3779,8 @@ only, lean 16 KB `basic.rom` byte-identical (pinned).
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
-| D-F2-1: runtime numeric errors abort the statement with the reference's verbatim wording. ⚠️ **Was zerobas's own lowercase until D-MSGEXACT (2026-08-02)** — the D-2 wording convention it followed is withdrawn tree-wide | — | **black-box oracle measurement** on Philips_VG_8020 + National_CF-3300 (`probes/basic/basic_probe_msgexact.py`, `docs/msgexact-msx1-characterization.md`), corroborated by the published MSX-BASIC reference (allowed-sources, grade B, "the user-visible language contract ... errors"). NOT from any disassembly | quarantined |
-| D-F2-2: the SILENT eager `flt_to_int16` residue on int-argument sites not wired in F2 (POKE/VPOKE/HEX$/PRINT only) is being closed by the dedicated D-F2-2 arc (docs/spec-basic-df2-2-intarg-coercion.md, VG-8020-pinned). **Stage A1 LANDED 2026-07-19: `OUT` (`basic/vdpio.asm` `do_out`) port+value now use the checked ADDRESS domain `eval_addr` + `check_fperr_only` (Overflow ERR 6 outside 0..65535)** — mirrors POKE; self-funded by tightening `do_vpoke` to the same shared check. **Stage A2+VPEEK LANDED 2026-07-19 (`basic/expr.asm` `ev_ff_arg`, repack-only `IF ROM_BASE < $4000`, lean byte-identical): PEEK/INP re-coerce via `fac_to_int_addr`+`check_fperr_only` (address domain → ERR 6); VPEEK via `fac_to_int_strict`+`check_fperr_only` (int16 → ERR 6 >32767) then a VRAM `and $C0` range-check (0..16383 → ERR 5 outside). One inline check at the shared PEEK/VPEEK/INP parse point, selector-gated on `C` so EOF/LOF/DSKF/CVI skip it; fires even in non-`check_expr_errors` consumers (FOR bounds), which the statement-boundary path structurally could not. Funded by the disk/file cluster eviction Phase 1 (39 B).** **Stage B LANDED 2026-07-19 — CLOSES the arc (`basic/interp.asm` tail leaves `get_byte_arg`/`get_vram_arg` over `get_int16_checked` = HL-guarded `fac_to_int_strict`+`check_fperr_only`, all repack-only `IF ROM_BASE < $4000`, lean byte-identical): the byte-domain sites STRING$ count+char / SPACE$ count / `ON n` selector / `WIDTH n` (`str_fn_string`/`str_fn_space` str-engine.asm, `ex_on` program.asm, `ex_width` screen.asm) route through `get_byte_arg` (int16→ERR 6, then high-byte-set→ERR 5 for >255/negative); VPOKE addr (`do_vpoke` vdpio.asm) corrected OFF the too-wide F2 `fac_to_int_addr` (0..65535) ONTO `get_vram_arg` (int16→ERR 6, then `and $C0`→ERR 5 for 16384..32767/negative — the VRAM size 0..16383), and the landed VPEEK inline block deduped to `call get_vram_arg`. All Group-B callers main-resident (Q2), so one main leaf reaches all. Leaf sited at the file tail because a mid-file 31 B insert broke page 1's forward `jr`s to `goto_resolve`/`ex_if`.** | — | own design; A1+A2+B all landed + gated (`make intarg-acceptance`, 37/37 asserted incl. boundary/negative guards); domains VG-8020-black-box-pinned, error numbering per the published MSX-BASIC language reference (L110), no reference-ROM disassembly | sourced |
+| D-F2-1: runtime numeric errors abort the statement with the reference's verbatim wording. ⚠️ **Was zerobas's own lowercase until D-MSGEXACT (2026-08-02)** — the D-2 wording convention it followed is withdrawn tree-wide | — | **black-box oracle measurement** on Philips_VG_8020 + National_CF-3300 (`probes/basic/basic_probe_msgexact.py`, `docs/archive/msgexact-msx1-characterization.md`), corroborated by the published MSX-BASIC reference (allowed-sources, grade B, "the user-visible language contract ... errors"). NOT from any disassembly | quarantined |
+| D-F2-2: the SILENT eager `flt_to_int16` residue on int-argument sites not wired in F2 (POKE/VPOKE/HEX$/PRINT only) is being closed by the dedicated D-F2-2 arc (docs/archive/spec-basic-df2-2-intarg-coercion.md, VG-8020-pinned). **Stage A1 LANDED 2026-07-19: `OUT` (`basic/vdpio.asm` `do_out`) port+value now use the checked ADDRESS domain `eval_addr` + `check_fperr_only` (Overflow ERR 6 outside 0..65535)** — mirrors POKE; self-funded by tightening `do_vpoke` to the same shared check. **Stage A2+VPEEK LANDED 2026-07-19 (`basic/expr.asm` `ev_ff_arg`, repack-only `IF ROM_BASE < $4000`, lean byte-identical): PEEK/INP re-coerce via `fac_to_int_addr`+`check_fperr_only` (address domain → ERR 6); VPEEK via `fac_to_int_strict`+`check_fperr_only` (int16 → ERR 6 >32767) then a VRAM `and $C0` range-check (0..16383 → ERR 5 outside). One inline check at the shared PEEK/VPEEK/INP parse point, selector-gated on `C` so EOF/LOF/DSKF/CVI skip it; fires even in non-`check_expr_errors` consumers (FOR bounds), which the statement-boundary path structurally could not. Funded by the disk/file cluster eviction Phase 1 (39 B).** **Stage B LANDED 2026-07-19 — CLOSES the arc (`basic/interp.asm` tail leaves `get_byte_arg`/`get_vram_arg` over `get_int16_checked` = HL-guarded `fac_to_int_strict`+`check_fperr_only`, all repack-only `IF ROM_BASE < $4000`, lean byte-identical): the byte-domain sites STRING$ count+char / SPACE$ count / `ON n` selector / `WIDTH n` (`str_fn_string`/`str_fn_space` str-engine.asm, `ex_on` program.asm, `ex_width` screen.asm) route through `get_byte_arg` (int16→ERR 6, then high-byte-set→ERR 5 for >255/negative); VPOKE addr (`do_vpoke` vdpio.asm) corrected OFF the too-wide F2 `fac_to_int_addr` (0..65535) ONTO `get_vram_arg` (int16→ERR 6, then `and $C0`→ERR 5 for 16384..32767/negative — the VRAM size 0..16383), and the landed VPEEK inline block deduped to `call get_vram_arg`. All Group-B callers main-resident (Q2), so one main leaf reaches all. Leaf sited at the file tail because a mid-file 31 B insert broke page 1's forward `jr`s to `goto_resolve`/`ex_if`.** | — | own design; A1+A2+B all landed + gated (`make intarg-acceptance`, 37/37 asserted incl. boundary/negative guards); domains VG-8020-black-box-pinned, error numbering per the published MSX-BASIC language reference (L110), no reference-ROM disassembly | sourced |
 
 ### Correctness fixes found in review (not oracle-pinned; internal control-flow)
 
@@ -3871,7 +3871,7 @@ space levers.
 **Gone since.** The FAT engine is the disk ROM's now, and the tenant with its selector was removed: the one
 routine left in it, OPEN's file header, is `fo_hdr_tail` in `sub/filestmt.asm`. The rest of this section is history.
 
-**What changed and why.** `docs/spec-evict-diskfile-cluster.md` §11 (SIGNED
+**What changed and why.** `docs/archive/spec-evict-diskfile-cluster.md` §11 (SIGNED
 OFF 2026-07-19). Phase 1 of the disk/file command cluster eviction: the
 FAT12 **primitive/sector layer** of `basic/fat.asm` (`dskio_calslt`,
 `read_sector`/`write_sector`, `fat_mount`, `fat_find`/`name_cmp`, the
@@ -3955,7 +3955,7 @@ provenance / oracle citations). No reference-ROM disassembly.
 
 ## Directory-verb I/O eviction, Phase 2 — KILL + NAME (basic/files.asm, sub/dirverb.asm, basic/sysvars.inc, overflow/equates.inc, overflow/overflow.asm)
 
-**What changed and why.** `docs/spec-evict-diskfile-cluster.md` §12. Phase 2
+**What changed and why.** `docs/archive/spec-evict-diskfile-cluster.md` §12. Phase 2
 of the disk/file command cluster eviction: the disk **I/O bodies** of the two
 directory-write verbs `KILL` and `NAME` move to a NEW sub-ROM PAGE-1 tenant
 (`sub/dirverb.asm` `dirverb_tenant`, `OVF_IDX_DIRVERB=13`). Their `eval`/
@@ -4040,7 +4040,7 @@ MSX-BASIC language reference. Every *numeric and behavioural* rule below is this
 project's own black-box measurement of a reference machine profile — inputs in,
 observed effects out — recorded in `evidence/g6_draw_notes.md` with the probes
 that produced it (`evidence/g6_draw_char{1..7}.py`) and distilled into
-[docs/spec-basic-graphics-g6.md](../docs/spec-basic-graphics-g6.md). No
+[docs/archive/spec-basic-graphics-g6.md](../docs/archive/spec-basic-graphics-g6.md). No
 reference-ROM disassembly; nothing here is derived from stock ROM bytes.
 
 Measured contracts new to this slice (spec §3–§6):
@@ -4077,7 +4077,7 @@ are the measurements themselves).
 ## Space: `DEFtype` → page-0 sub tenant (basic/usr.asm, overflow/deftype.asm, overflow/overflow.asm, basic/sysvars.inc)
 
 `DEFINT`/`DEFSNG`/`DEFDBL`/`DEFSTR`'s body moved to the sub-ROM to fund G6's
-resident half — see [docs/spec-eviction-g6-space.md](../docs/spec-eviction-g6-space.md).
+resident half — see [docs/archive/spec-eviction-g6-space.md](../docs/archive/spec-eviction-g6-space.md).
 Our own code, relocated verbatim bar the tenant ABI (cursor through `DEFT_PTR`,
 `stmt_error`/`exec_stmt` tails become a status and a `ret`). The language is
 unchanged, and the routine was already repack-only, so the lean cart is
@@ -4092,7 +4092,7 @@ code we wrote.
 > (`ex_deftype`). The language DID change there — the crunched byte shape did —
 > and it changed toward the reference. Clean-room basis is unaffected: those
 > tokens were read off a live VG-8020, not lifted
-> ([docs/lnref-msx1-characterization.md](../docs/lnref-msx1-characterization.md)
+> ([docs/archive/lnref-msx1-characterization.md](../docs/archive/lnref-msx1-characterization.md)
 > §4). The tenant ABI above (`DEFT_PTR`, `DEFT_STATUS`) is unchanged.
 
 ## 2026-08-19 — `VARPTR(<unset scalar>)` is `Illegal function call` (D-VPTRDOM) (basic/expr.asm)
@@ -4158,7 +4158,7 @@ measured and is unchanged by moving it from instructions into a `db`.
 
 The joystick/cursor direction reader and the trigger reader, as the first slice
 of the input-devices arc
-([docs/spec-basic-input-devices.md](../docs/spec-basic-input-devices.md)).
+([docs/archive/spec-basic-input-devices.md](../docs/archive/spec-basic-input-devices.md)).
 
 **Sourced — published contracts.** The two BIOS entry points and their
 signatures come from the MSX Assembly Page BIOS call list / MSX Technical Data
@@ -4207,7 +4207,7 @@ with nothing plugged the idle value *is* 0. Plus the crunch corpus (new
 ## Space: `BEEP` → page-0 sub tenant (basic/sound.asm, sub/beep.asm, overflow/overflow.asm, overflow/equates.inc, basic/sysvars.inc)
 
 `BEEP`'s body moved to the sub-ROM to fund input-devices slice I1 — see
-[docs/spec-basic-input-devices.md](../docs/spec-basic-input-devices.md) §7. Our
+[docs/archive/spec-basic-input-devices.md](../docs/archive/spec-basic-input-devices.md) §7. Our
 own code, relocated verbatim bar the tenant ABI (the leading cursor step and the
 `exec_stmt` tail stay resident; the tenant just returns). The routine was already
 repack-only, so the lean cart is byte-identical by construction. Clean-room: no
@@ -4262,8 +4262,8 @@ with the 2-byte link **never compared** (it is an absolute address, and the
 CF-3300's Disk BASIC text base is not the VG-8020's $8001).
 
 Contract established (measurement:
-[`docs/lnblank-msx1-characterization.md`](../docs/lnblank-msx1-characterization.md),
-spec [`docs/spec-basic-lnblank.md`](../docs/spec-basic-lnblank.md) §4):
+[`docs/archive/lnblank-msx1-characterization.md`](../docs/archive/lnblank-msx1-characterization.md),
+spec [`docs/archive/spec-basic-lnblank.md`](../docs/archive/spec-basic-lnblank.md) §4):
 
 * A blank inside a **decimal number** is transparent — in the leading line
   number, in a line-number reference after a branch keyword, and in an ordinary
@@ -4311,8 +4311,8 @@ payload past the echo guard first. They agree on every row.
 Instrument: `("stored_line", TXTTAB)`, link word never compared — as D-LNBLANK.
 
 Contract established (measurement:
-[`docs/decblank-msx1-characterization.md`](../docs/decblank-msx1-characterization.md),
-spec [`docs/spec-basic-decblank.md`](../docs/spec-basic-decblank.md) §2):
+[`docs/archive/decblank-msx1-characterization.md`](../docs/archive/decblank-msx1-characterization.md),
+spec [`docs/archive/spec-basic-decblank.md`](../docs/archive/spec-basic-decblank.md) §2):
 
 * **The cursor a decimal-literal scan reports is one past the last character it
   actually CONSUMED.** Lookahead may cross any run of blanks; only consumption
@@ -4377,8 +4377,8 @@ echo guard first. They agree on every row, and every row was locked **before**
 zerobas was run on it.
 
 Contract established (measurement:
-[`docs/expbad-msx1-characterization.md`](../docs/expbad-msx1-characterization.md),
-spec [`docs/spec-basic-expbad.md`](../docs/spec-basic-expbad.md) §2):
+[`docs/archive/expbad-msx1-characterization.md`](../docs/archive/expbad-msx1-characterization.md),
+spec [`docs/archive/spec-basic-expbad.md`](../docs/archive/spec-basic-expbad.md) §2):
 
 * **The exponent's digits are OPTIONAL.** The grammar is `[EeDd] [+-]? digit*`,
   not `…digit+`: a marker at the exponent position is consumed with any
@@ -4428,8 +4428,8 @@ by the allowlist reporting the row as agreeing.
 
 `basic/tokenise.inc` — **+12 B, all sub-ROM page 0** (free 4026 → 4014 B); both
 main ROMs came out **byte-identical** to the pre-slice tree. Spec
-`docs/spec-basic-nameblank.md`, measurement
-`docs/nameblank-msx1-characterization.md`, gate `make lnblank-acceptance`
+`docs/archive/spec-basic-nameblank.md`, measurement
+`docs/archive/nameblank-msx1-characterization.md`, gate `make lnblank-acceptance`
 (**125/125 at `--repeat 2`**, three sides).
 
 Filed as *"`&B` is not a radix on MSX1 — and zerobas half-crunches it anyway"*.
@@ -4497,8 +4497,8 @@ RUN-time variable-name scan too, not just the tokeniser.
 
 ## 2026-08-01 — the `CALL` device-name scan is a RANGE test (D-CNAME)
 
-Spec [`docs/spec-basic-cname.md`](../docs/spec-basic-cname.md), measurement
-[`docs/cname-msx1-characterization.md`](../docs/cname-msx1-characterization.md).
+Spec [`docs/archive/spec-basic-cname.md`](../docs/archive/spec-basic-cname.md), measurement
+[`docs/archive/cname-msx1-characterization.md`](../docs/archive/cname-msx1-characterization.md).
 Filed by D-LNLIST from three rows that were all written to ask a *different*
 question and had their digit eaten before they could ask it. 56 rows
 oracle-locked on the **VG-8020 and the CF-3300**, which agree, `--repeat 2`, past
@@ -4565,8 +4565,8 @@ openMSX is deterministic, so a harness race reproduces identically across boots.
 
 ## 2026-08-01 — `.` is an identifier character to the TOKENISER (D-NAMDOT)
 
-Spec [`docs/spec-basic-namedot.md`](../docs/spec-basic-namedot.md), measurement
-[`docs/namedot-msx1-characterization.md`](../docs/namedot-msx1-characterization.md).
+Spec [`docs/archive/spec-basic-namedot.md`](../docs/archive/spec-basic-namedot.md), measurement
+[`docs/archive/namedot-msx1-characterization.md`](../docs/archive/namedot-msx1-characterization.md).
 Split out of D-NAMBLANK, which filed it from two rows. 23 rows oracle-locked on
 the **VG-8020 and the CF-3300**, which agree, `--repeat 2`, past the echo guard.
 
@@ -4639,8 +4639,8 @@ fix did not move the row. One pinned `KNOWN_DIVERGE` entry, `dot-goto`.
 
 ## 2026-08-07 — a `READ` target is a VARIABLE REFERENCE, and a DATA item is not trimmed at the end (D-READVAR)
 
-Spec [`docs/spec-basic-readvar.md`](../docs/spec-basic-readvar.md), measurement
-[`docs/readvar-msx1-characterization.md`](../docs/readvar-msx1-characterization.md),
+Spec [`docs/archive/spec-basic-readvar.md`](../docs/archive/spec-basic-readvar.md), measurement
+[`docs/archive/readvar-msx1-characterization.md`](../docs/archive/readvar-msx1-characterization.md),
 gate `make readvar-acceptance`. **24 rows on three sides — `Philips_VG_8020`,
 `National_CF-3300` and the repack — and both references agree on all 24**, so
 every row has an oracle and the reference column IS the specification. Clean-room:
@@ -4701,8 +4701,8 @@ that can only ever be red is doc debt, not a gate. Re-filed in `TODO.md`.
 
 ## 2026-08-11 — a graphics statement gates the SCREEN mode AFTER its mandatory arguments (D-LINERR)
 
-Spec [`docs/spec-basic-lineerr.md`](../docs/spec-basic-lineerr.md), measurement
-[`docs/lineerr-msx1-characterization.md`](../docs/lineerr-msx1-characterization.md),
+Spec [`docs/archive/spec-basic-lineerr.md`](../docs/archive/spec-basic-lineerr.md), measurement
+[`docs/archive/lineerr-msx1-characterization.md`](../docs/archive/lineerr-msx1-characterization.md),
 gate `make lineerr-acceptance`. **108 rows on three sides — `Philips_VG_8020`,
 `National_CF-3300` and the repack — 106 scored and both references agreeing on
 every one of them** (2 deferred, §SCREEN 3 below), so every scored row has an
@@ -4760,7 +4760,7 @@ a retired claim that simply vanishes is invisible on the next grep):
 [`docs/archive/spec-basic-graphics-g5.md`](../docs/archive/spec-basic-graphics-g5.md) §6's
 `ex_paint` order (**both** ends wrong — the gate was not first and the work-area
 write was not last), and the word *"precheck"* in
-[`docs/spec-basic-graphics-g2.md`](../docs/spec-basic-graphics-g2.md) §4's
+[`docs/archive/spec-basic-graphics-g2.md`](../docs/archive/spec-basic-graphics-g2.md) §4's
 SCREEN 0/1 bullet (the test is right, its position was not).
 
 🔴 **AND ONE SUPERSEDED CLAIM TURNED OUT NEVER TO HAVE EXISTED.** The `and $0F`
@@ -4784,9 +4784,9 @@ correct for every mode zerobas implements. Both rows stay measured, printed
 
 ## 2026-08-11 — `DRAW` gates the mode BEFORE its argument, and two whitespace defects (D-DRAWERR)
 
-Spec [`docs/spec-basic-lineerr.md`](../docs/spec-basic-lineerr.md) §11,
+Spec [`docs/archive/spec-basic-lineerr.md`](../docs/archive/spec-basic-lineerr.md) §11,
 measurement
-[`docs/lineerr-msx1-characterization.md`](../docs/lineerr-msx1-characterization.md)
+[`docs/archive/lineerr-msx1-characterization.md`](../docs/archive/lineerr-msx1-characterization.md)
 §10, gate `make lineerr-acceptance`. **189 rows on the same three sides, 187
 scored and both references agreeing on every one** (4 deferred — SCREEN 3, and
 the DRAW scale default below). Clean-room: observed screen output and published
@@ -4835,15 +4835,15 @@ the wrap, so a large count is the only observable that separates the two states.
 Out of this slice's reach (it changes what DRAW *draws*, and "never set" needs a
 sentinel `S4` cannot collide with); both rows stay measured, printed `....`,
 excluded from the tally in **both** directions, and filed in `TODO.md`.
-[`docs/spec-basic-graphics-g6.md`](../docs/spec-basic-graphics-g6.md) §4's
+[`docs/archive/spec-basic-graphics-g6.md`](../docs/archive/spec-basic-graphics-g6.md) §4's
 *"resets them, to `S = 4`"* and §5's two error rows are corrected in place with
 SUPERSEDED pointers rather than deleted.
 
 ## 2026-08-11 — `DRAW`'s scale state has THREE values, and `$8000` is positive (D-DSCALE)
 
-Spec [`docs/spec-basic-lineerr.md`](../docs/spec-basic-lineerr.md) §12,
+Spec [`docs/archive/spec-basic-lineerr.md`](../docs/archive/spec-basic-lineerr.md) §12,
 measurement
-[`docs/lineerr-msx1-characterization.md`](../docs/lineerr-msx1-characterization.md)
+[`docs/archive/lineerr-msx1-characterization.md`](../docs/archive/lineerr-msx1-characterization.md)
 §11, gate `make lineerr-acceptance`. **210 rows on the same three sides, 208
 scored and both references agreeing on every one** (2 deferred — SCREEN 3 only;
 the previous entry's two scale rows are **undeferred here and green**).
@@ -4904,7 +4904,7 @@ wrong reason** — the two defects cancel exactly there. Only a knife reinstatin
 one of them makes it move, which K-DS1 does.
 
 `evidence/g6_draw_notes.md` §2's *"a fresh boot measures S=4"* and §3's model,
-and [`docs/spec-basic-graphics-g6.md`](../docs/spec-basic-graphics-g6.md) §3/§4,
+and [`docs/archive/spec-basic-graphics-g6.md`](../docs/archive/spec-basic-graphics-g6.md) §3/§4,
 are corrected in place with pointers rather than deleted: nineteen readings
 fitted and falsified that model and not one of them was at `$8000` or at the
 boot default.
@@ -4954,7 +4954,7 @@ Three facts, both references agreeing on every row
 * `CLEAR n,addr` does **not** set `MEMSIZ` to `addr`: it sets
   `addr − 269 − MAXFILES × 267`, so **`MAXFILES` moves the stack top**. The
   267 B/channel figure independently reproduces the ladder recorded in
-  `docs/clearpool-vg8020-characterization.md` §2.
+  `docs/archive/clearpool-vg8020-characterization.md` §2.
 
 ⚠️ **Deliberately NOT measured**: what a reference control frame contains, or how
 its `NEXT` locates an entry. Those are implementation rather than contract, and
@@ -5098,7 +5098,7 @@ to 0..255, and filed the risk that a reference might NARROW a later slot, since
 Measured and priced, **not fixed**: ~12 B for the slot-3 arm plus ~8 B for the
 arity bound, against 6 B free in main page 1 on 2026-09-04. The three rows are
 `DEFERRED` in the gate with that price attached rather than left out.
-[`docs/spec-basic-screenerr.md`](../docs/spec-basic-screenerr.md) §10.
+[`docs/archive/spec-basic-screenerr.md`](../docs/archive/spec-basic-screenerr.md) §10.
 
 ## 2026-09-04 — a malformed filespec is `Bad file name`, and a blank one is no filespec (D-FSPEC)
 
@@ -5149,7 +5149,7 @@ The fix is fully specified and unwritten: `parse_disk_fcb` answers
 `Bad file name` for a structurally malformed 8.3 name (empty, a second dot, only
 dots) and **not** for an over-long one. Disk ROM free was 8910 B on 2026-09-04;
 13 rows are deferred in `namspc-acceptance` carrying the contract.
-[`docs/spec-basic-fnexpr2.md`](../docs/spec-basic-fnexpr2.md) §D-FSPEC.
+[`docs/archive/spec-basic-fnexpr2.md`](../docs/archive/spec-basic-fnexpr2.md) §D-FSPEC.
 
 
 ## 2026-09-04 — the filespec fix: positional truncation and a raised `Bad file name` (D-FSPEC part 2)
@@ -5183,7 +5183,7 @@ make pasmo refuse, the latter with `ERROR: Symbol 'pdf_badname' is undefined on
 line 84 of file basic/pdfcb-body.inc`. A mechanism was inferred from one `make`
 run's exit code instead of isolated; it is withdrawn rather than replaced with a
 better guess.
-[`docs/spec-basic-fnexpr2.md`](../docs/spec-basic-fnexpr2.md) §D-FSPEC part 2.
+[`docs/archive/spec-basic-fnexpr2.md`](../docs/archive/spec-basic-fnexpr2.md) §D-FSPEC part 2.
 
 ## D-EXPBAND (2026-09-05) — the reference's EXP underflow deviation is a BAND, and two of its three witness rows agreed
 
@@ -5335,7 +5335,7 @@ garbage costs the same ([`gcwalk_probe.py`](../evidence/gcwalk_probe.py)). `TEMP
 [`kfor.py`](../probes/basic/spec/kfor.py), typed BASIC on the VG-8020. That start, limit and
 step are converted once, and that a loop is known by a pointer to its variable's value, is
 read from the frame in the VG-8020's stack RAM
-([`forframe_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/forframe_probe.py), docs/reference-stack-frames.md §2). No
+([`forframe_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/forframe_probe.py), docs/archive/reference-stack-frames.md §2). No
 reference ROM byte was read, hashed or disassembled.
 
 **Code: own design**, on the number routines of basic/dacmath.asm.
@@ -5367,8 +5367,8 @@ first letter, the last letter marked, the token behind it.
 
 **Behaviour source: black-box measurement only.** The order of the steps was read from the writes to the program text and the
 published work area, and from the hooks called, with [`linestore_probe.py`](../evidence/linestore_probe.py) on the VG-8020 and
-the NMS 8250; what is refused, and with which error, from docs/editverb-msx1-characterization.md and
-docs/listrange-msx1-characterization.md. No reference ROM byte was read, hashed or disassembled.
+the NMS 8250; what is refused, and with which error, from docs/archive/editverb-msx1-characterization.md and
+docs/archive/listrange-msx1-characterization.md. No reference ROM byte was read, hashed or disassembled.
 
 **Code: own design**, on the line finder of basic/program.asm and the token reader of basic/interp.asm.
 

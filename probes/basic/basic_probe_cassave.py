@@ -4,7 +4,7 @@
 
 """D-CASSAVE — WHAT FORMAT each cassette SAVE verb actually WRITES.
 
-The residual D-DOTGAPS filed (docs/dotgaps-msx1-characterization.md §3.2):
+The residual D-DOTGAPS filed (docs/archive/dotgaps-msx1-characterization.md §3.2):
 `SAVE"CAS:name"` writes a TOKENISED ($D3) tape on zerobas and an ASCII ($EA) one
 on the reference. On an MSX1 `CSAVE` is the tokenised cassette write and
 `SAVE"CAS:"` is the ASCII one, `,A` or not.
@@ -229,7 +229,7 @@ def run_side(side, only):
 
 
 # The label pad for every report row this probe prints, on every exit path.
-# docs/spec-probe-rowshape.md: ONE grammar, so a knife runner's baseline taken
+# docs/archive/spec-probe-rowshape.md: ONE grammar, so a knife runner's baseline taken
 # on one path can be read against another.
 LABEL_W = 20
 

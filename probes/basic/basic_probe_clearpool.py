@@ -13,7 +13,7 @@ string area and the variable area are the same memory, and `CLEAR`'s
 ([`basic/clear.asm ex_clear`](../basic/clear.asm)).
 
 The reference partitions them: `CLEAR n` sizes a string pool, measured exactly
-(docs/binfre-vg8020-characterization.md §1) --
+(docs/archive/binfre-vg8020-characterization.md §1) --
 
     CLEAR 500 : PRINT FRE("")                        -> 500
     CLEAR 100 : PRINT FRE("")                        -> 100
@@ -67,7 +67,7 @@ ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 
 # Guard limit. A line wraps at `LINLEN`, not at the screen width
 # `omsx_repl.COLS` (40), and the machines do not boot at the same one: the
-# reference at 37, zerobas at 39 (docs/width-vg8020-characterization.md). A
+# reference at 37, zerobas at 39 (docs/archive/width-vg8020-characterization.md). A
 # 39-character row reads `<no echo>` on both machines and scores PASS, the same
 # agreeing-on-nothing this guard exists to prevent.
 ECHO_MAX = 37
@@ -260,7 +260,7 @@ CASES = [
     # CLEAR before a FRE readout would agree on both machines vacuously: the
     # statement never ran. The CLEAR is therefore the last line, so read() anchors
     # on its error tail and both machines must print the same refusal
-    # (docs/clearpool-vg8020-characterization.md §2.4).
+    # (docs/archive/clearpool-vg8020-characterization.md §2.4).
     ("dflt-comma",   "dflt", ['CLEAR 500', 'CLEAR ,&HD000']),
     # RUN and NEW also reset variables -- do they resize the pool?
     ("dflt-new",     "dflt", ['CLEAR 500', 'NEW', 'PRINT "[";FRE("");"]"']),
@@ -277,13 +277,13 @@ CASES = [
     ("hmem-both",    "hmem", ['CLEAR 500,&HD000', 'PRINT "[";FRE("");"]"']),
     ("hmem-tight",   "hmem", ['CLEAR 500,&H9000', 'PRINT "[";FRE("");"]"']),
     # Vacuous for the same reason as dflt-comma: the boot default survives a
-    # statement that did not execute (docs/clearpool-vg8020-characterization.md
+    # statement that did not execute (docs/archive/clearpool-vg8020-characterization.md
     # §2.8). Anchored on the refusal itself.
     ("hmem-only",    "hmem", ['CLEAR ,&HD000']),
 
     # --- oos-dim-huge: the array size rule ---
     # The reference answers `Subscript out of range` because it bounds the array
-    # size before allocating (docs/spec-basic-arrdim.md): the rule is
+    # size before allocating (docs/archive/spec-basic-arrdim.md): the rule is
     # `elsize * PI(bound_k+1) > $FFFF`. This row is kept apart from oos-vs-oom,
     # which claims only that the two errors are distinct; combining them would
     # measure two things at once. It is gated: a never-gated row whose reason has
@@ -396,7 +396,7 @@ CASES = [
 
 
 # The `repro` battery's expected reference answers, from
-# docs/binfre-vg8020-characterization.md §1. Checked against the oracle column
+# docs/archive/binfre-vg8020-characterization.md §1. Checked against the oracle column
 # alone: if the VG-8020 stops answering these, the oracle or the harness moved
 # and no other row in the run means anything, whether or not zerobas agrees
 # with it.
@@ -506,7 +506,7 @@ def main():
         for b in bad_repro:
             print(f"     {b}")
         print("   No row in this run is readable — the reference or the harness "
-              "moved since docs/binfre-vg8020-characterization.md §1.")
+              "moved since docs/archive/binfre-vg8020-characterization.md §1.")
         return 1
 
     bad_ctl = [sel[i][0] for i in range(len(sel))

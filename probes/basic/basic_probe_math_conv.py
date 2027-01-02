@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 """Math pack slice 1a+1b probe — ABS/SGN/INT/FIX/CINT/CSNG/CDBL/SQR
-(docs/spec-basic-math-pack.md §9.4/§10.6).
+(docs/archive/spec-basic-math-pack.md §9.4/§10.6).
 
 SQR (docs/mathpack.md §2): a square's root is exact, any other within 1 in the 14th digit of the true root,
 which the host works out with `Decimal`. The reference is off by up to 2 (its rows are reported, not
@@ -57,7 +57,7 @@ D = decimal.Decimal
 
 def truth_sqrt14(x) -> "decimal.Decimal":
     """Host-computed, correctly-rounded 14-significant-digit sqrt(x)
-    (docs/spec-basic-math-pack.md §10.3.1/§10.6 FINAL: the SQR oracle is
+    (docs/archive/spec-basic-math-pack.md §10.3.1/§10.6 FINAL: the SQR oracle is
     mathematical truth, not the reference ROM). Decimal, prec>=30 internally,
     ROUND_HALF_UP to 14 significant digits -- the same rounding rule as
     round_and_finalize's own guard-digit half-up (basic/float-arith.asm)."""
@@ -439,7 +439,7 @@ REF_MACHINE = "Philips_VG_8020"
 
 # --- 1. token capture (reference-only sanity check) -------------------------
 # (keyword, a stored-line body that crunches it, expected $FF-suffix byte).
-# Targets: MSX2 TH Table 2.20 (docs/spec-basic-math-pack.md §6/§9.3), the SAME
+# Targets: MSX2 TH Table 2.20 (docs/archive/spec-basic-math-pack.md §6/§9.3), the SAME
 # equate values basic/sysvars.inc defines (ABS_TOKEN etc.).
 TOKENS = [
     ("ABS",  "a=abs(1)",  0x86),

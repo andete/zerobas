@@ -20,7 +20,7 @@
       skips a descriptor whose pointer is outside the heap (sub/strheap.asm
       `sg_inrange`; D-LITREF's program-text pointers live with it), and a
       non-FIELDed LSET / RSET already writes in place into the target's own body at
-      its own length (docs/spec-basic-lrvar.md) -- which IS a fielded store once the
+      its own length (docs/archive/spec-basic-lrvar.md) -- which IS a fielded store once the
       descriptor points at the record. So: FIELD writes [w][block+9+offset] into each
       variable; LSET / RSET keep only their non-FIELDed arm; fld_lookup leaves
       str_eval's variable path; FLD_TAB, FLD_DESC, fld_find / fld_add / fld_init and

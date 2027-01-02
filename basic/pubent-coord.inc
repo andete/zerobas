@@ -41,14 +41,14 @@ ext_close:
 ;
 ; It is an ordinary call/ret: every abort resets SP from SAVSTK (raise_error_hl's
 ; trap arm and fre_abort_low both do), so an error raised from inside a helper
-; cannot land back in the caller and error a second time (docs/spec-basic-abort-depth.md
-; §4, docs/spec-basic-locarg.md §3.1). `make locarg-acceptance`
+; cannot land back in the caller and error a second time (docs/archive/spec-basic-abort-depth.md
+; §4, docs/archive/spec-basic-locarg.md §3.1). `make locarg-acceptance`
 ; runs every abort class untrapped and reads the whole screen tail to catch that.
 loc_next:
                 call    req_operand         ; A = (HL); ERR 24 if the argument position is
                                             ; empty (`LOCATE :`, `LOCATE 5,3,:`)
                 cp      ','
-                ; An argument position is a byte argument (docs/spec-basic-locarg.md §4).
+                ; An argument position is a byte argument (docs/archive/spec-basic-locarg.md §4).
                 jp      nz,eval_byte_arg ; A = E = 0..255 and CF = 0, or raises:
                                             ; ERR 13 string, ERR 6 past int16,
                                             ; ERR 5 outside 0..255

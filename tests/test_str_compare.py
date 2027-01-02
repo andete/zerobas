@@ -69,7 +69,7 @@ def run():
     build()
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
-    # Arrays slice-4b (docs/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
+    # Arrays slice-4b (docs/archive/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
     # string-heap ops derive their array-region ceiling via ARYTAB (was
     # VARTAB). A fresh Machine zero-inits ALL RAM, so an unpoked VARTAB/
     # ARYTAB=0 makes that derivation land in the ROM -- a stride-walk over $FF padding can spin (near-)forever.
@@ -80,7 +80,7 @@ def run():
     m.poke(0x9000, b"\x00\x00")
     m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
-    # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5): a
+    # Arrays slice-4a (docs/archive/spec-basic-arrays-slice4a-string-heap.md §2/§5): a
     # string VALUE lives in the compacting heap; a descriptor is
     # [len:1][ptr:2] (the comparator dereferences ptr on both sides). heap_reset
     # seeds FRETOP (empty heap) + TEMPTOP (empty temp stack) as a real cold boot
@@ -286,7 +286,7 @@ def run():
 
     # IF <string vs number> THEN <clause>: the clause must NOT run, AND the whole
     # RUN aborts to the prompt -- the line below the offending one does NOT run.
-    # (Error-handling arc S1, D-1, docs/spec-basic-error-handling.md: an untrapped
+    # (Error-handling arc S1, D-1, docs/archive/spec-basic-error-handling.md: an untrapped
     # runtime error now aborts the RUN, matching real MSX. This REVERSES the
     # earlier own-design "continue to the next line" divergence that this test used
     # to assert; the type-mismatch here funnels through fre_abort_low, which now

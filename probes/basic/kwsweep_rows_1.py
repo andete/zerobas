@@ -127,7 +127,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("orop",    'a=5 or 3',           'PRINT"[";5 OR 3;"]"',           "direct", "FORM:bitwise-or D-KWDRAIN"),
     ("xorop",   'a=5 xor 3',          'PRINT"[";5 XOR 3;"]"',          "direct", "FORM:bitwise-xor D-KWDRAIN"),
     ("oct",     'a$=oct$(8)',         'PRINT"[";OCT$(8);"]"',          "direct", "FORM:to-octal D-KWDRAIN"),
-    # The `VAL` bar comes from docs/spec-basic-val.md, which measured the reference
+    # The `VAL` bar comes from docs/archive/spec-basic-val.md, which measured the reference
     # across 40 shapes and named five things VAL does: a signed integer, a fraction, an
     # exponent, a radix prefix, and a partial parse that stops at the first byte it
     # cannot use. VAL never raises on junk (it returns 0), so a wrong answer is silent;
@@ -136,7 +136,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "FORM:integer the signed integer path"),
     ("valkw_b", 'a=val("1.5")',       'PRINT"[";VAL("1.5");"]"',       "direct",
      "FORM:fraction 1.5, not 1: the DECIMAL POINT. Truncating to the integer path "
-     "is what this row is for (docs/spec-basic-val.md \u00a72 measured exactly that)"),
+     "is what this row is for (docs/archive/spec-basic-val.md \u00a72 measured exactly that)"),
     ("valkw_c", 'a=val("1e3")',       'PRINT"[";VAL("1E3");"]"',       "direct",
      "FORM:exponent 1000, not 1: the EXPONENT is consumed, not left as junk"),
     ("valkw_d", 'a=val("&hff")',      'PRINT"[";VAL("&HFF");"]"',      "direct",
@@ -570,7 +570,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # sets every frame, is read-to-clear and would disturb the BIOS interrupt handler.
     # zerobas maintains the published CURLIN ($F41C), the current line number ($FFFF in
     # direct mode), alongside its own run-loop pointer CURLINE ($E038). Read from a
-    # stored line 10 it must say 10 on both machines. See docs/sysvar-msx1-coverage.md.
+    # stored line 10 it must say 10 on both machines. See docs/archive/sysvar-msx1-coverage.md.
     # Measured: 10 / 300 after a GOTO / 65535 direct, on both machines.
     ("peek_curlin", 'a=peek(&hf41c)',
      'A=PEEK(&HF41C)+256*PEEK(&HF41D):PRINT"[6c";A;"]"', "stored",
@@ -782,7 +782,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # decide whether a collision is delivered, and the only way to see that is the
     # collision trap itself. Same hit as those rows: one solid 8x8 pattern at (100,100)
     # and (104,100).
-    # `SPRITE STOP` is not a third behaviour: docs/spec-traps-t4-sprite.md §1.3
+    # `SPRITE STOP` is not a third behaviour: docs/archive/spec-traps-t4-sprite.md §1.3
     # `G_stop_latch` measured `SPRITE STOP` = `SPRITE OFF` with no latch, so the third
     # row is the disable form sampled twice. It is here anyway: a tree that treated STOP
     # as a no-op would leave the trap enabled, and no OFF row could see that.
@@ -805,7 +805,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "stored",
      "NOECHO:[2l SUBJECT:SPRITE FORM:disable the DISABLE form sampled a second way: "
      "`SPRITE STOP` reads 0 too, because it is `SPRITE OFF` and does not latch "
-     "(docs/spec-traps-t4-sprite.md \u00a71.3 `G_stop_latch`). Same 30-frame window as "
+     "(docs/archive/spec-traps-t4-sprite.md \u00a71.3 `G_stop_latch`). Same 30-frame window as "
      "the row above, for the same reason."),
     # Every `SPRITE$` and `PUT SPRITE` in the file uses sprite 0 (measured across the
     # file), so the pattern-table index is a constant in all of them and an

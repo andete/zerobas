@@ -48,7 +48,7 @@
       own echo**, at rc 0.
       ✅ **THE DURABLE FIX SHIPPED 2026-08-26 as rule READER of
       `make chokepoint-check`**
-      ([`docs/spec-chokepoint-gate.md`](../../docs/spec-chokepoint-gate.md)). The 8 are
+      ([`docs/archive/spec-chokepoint-gate.md`](../../docs/archive/spec-chokepoint-gate.md)). The 8 are
       PINNED with that reason in `tools/chokepoint-allow.txt`; a NEW unfenced
       reader is RED. Pins may shrink, never grow, and a stale pin is itself RED.
       🔴 **THIS ITEM'S SCOPE CLAIM IS FALSIFIED.** *"None of the nine is a

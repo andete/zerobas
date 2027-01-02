@@ -107,7 +107,7 @@ def run():
     # 🔴 THIS ROW USED TO ASSERT THE OPPOSITE ("bare SCREEN -> no CHGMOD call",
     # i.e. a silent no-op) AND IT WAS THE ONLY THING IN THE TREE THAT DID.
     # D-SCRERR measured both references: an argument list that ENDS where a value
-    # was required is Missing operand (docs/spec-basic-screenerr.md §2.2). The
+    # was required is Missing operand (docs/archive/spec-basic-screenerr.md §2.2). The
     # old row passed because a no-op returns cleanly; the new contract goes
     # `jp z,err_missop` -> `jp raise_error`, whose `ld sp,(SAVSTK)` funnel the
     # host harness cannot follow (SAVSTK is 0 in zeroed RAM -> the CPU runs

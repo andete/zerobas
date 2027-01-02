@@ -3,10 +3,10 @@
 
 One line per item; the item's text is its file. The standing rules (charter, scope, tiers, markers, process, standing
 technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [todo/history/](todo/history/); the older
-archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
+archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (78)
+## Open (77)
 
 ### TIER 1 (1)
 
@@ -93,7 +93,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The --say surface is still un-gated outside ONLY=lnrd-** -> [X-THE-SAY-SURFACE-IS-STILL-UN](todo/open/X-THE-SAY-SURFACE-IS-STILL-UN.md) <!-- item:open/X-THE-SAY-SURFACE-IS-STILL-UN -->
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 
-### OTHER (11)
+### OTHER (10)
 
 - [ ] **D-SPECHISTORY — The specification pages still tell their own history** -> [D-SPECHISTORY](todo/open/D-SPECHISTORY.md) <!-- item:open/D-SPECHISTORY -->
 - [ ] **D-SPACETOOL — One tool that finds bytes to save in every ROM** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
@@ -101,7 +101,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
 - [ ] **D-KERNELTOPIC — Regroup the disk kernel files by topic, not by address** -> [D-KERNELTOPIC](todo/open/D-KERNELTOPIC.md) <!-- item:open/D-KERNELTOPIC -->
 - [ ] **D-TIGHTEN — The tightening items, in order of how many tokens each saves** -> [D-TIGHTEN](todo/open/D-TIGHTEN.md) <!-- item:open/D-TIGHTEN -->
-- [ ] **D-DOCSREF — The working notes still lie between the live pages in docs/** -> [D-DOCSREF](todo/open/D-DOCSREF.md) <!-- item:open/D-DOCSREF -->
 - [ ] **D-MAKESLIM — The Makefile is about 5,000 lines and 430 targets; keep the ones something reaches** -> [D-MAKESLIM](todo/open/D-MAKESLIM.md) <!-- item:open/D-MAKESLIM -->
 - [ ] **D-VG8020-20 — Also run the differentials against the VG 8020/20** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
 - [ ] **DOS Tier-2 organic GETDPB: trap $4016 during a real DOS command to show DOS uses our GETDPB** -> [X-2-TIER2-B-ORGANIC-GETDPB](todo/open/X-2-TIER2-B-ORGANIC-GETDPB.md) <!-- item:open/X-2-TIER2-B-ORGANIC-GETDPB -->
@@ -113,8 +112,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (592)
+## Done (593)
 
+- [x] **D-DOCSREF — The working notes still lie between the live pages in docs/** -> [D-DOCSREF](todo/done/D-DOCSREF.md) <!-- item:done/D-DOCSREF -->
 - [x] **D-DOCSCLAIMS — Check what the live pages say about differences against what the originals do now** -> [D-DOCSCLAIMS](todo/done/D-DOCSCLAIMS.md) <!-- item:done/D-DOCSCLAIMS -->
 - [x] **D-SYSTEMNEWDISK — `CALL SYSTEM` does not notice that another disk was put in the drive** -> [D-SYSTEMNEWDISK](todo/done/D-SYSTEMNEWDISK.md) <!-- item:done/D-SYSTEMNEWDISK -->
 - [x] **D-QUEUEADDR — A cartridge calls $1504 in the BIOS, a music queue's address, and restarts on our MSX1** -> [D-QUEUEADDR](todo/done/D-QUEUEADDR.md) <!-- item:done/D-QUEUEADDR -->

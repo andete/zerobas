@@ -52,7 +52,7 @@
       "aborted" — a word the no-`[` reason also contains. `make
       lnblank-say-acceptance` after: **208/208**, 0 BLIND (predicted — hit).
       ➡️ **STILL OPEN:** the other 35 files that reach the span reader pass no
-      `why`; converting them stays opportunistic. Same shape as [`chancost` NOREAD](../../docs/chancost-cf3300-characterization.md):
+      `why`; converting them stays opportunistic. Same shape as [`chancost` NOREAD](../../docs/archive/chancost-cf3300-characterization.md):
       a sentinel that also means "no reading" is not a measurement.
       🎚️ APPARATUS — --say readout
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).

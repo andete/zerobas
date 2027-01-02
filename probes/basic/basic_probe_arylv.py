@@ -4,7 +4,7 @@
 
 """D-ARYLV carve scout — how WIDE is the array-lvalue target surface?
 
-`docs/inputary-msx1-characterization.md` established the CLASS: six divergent
+`docs/archive/inputary-msx1-characterization.md` established the CLASS: six divergent
 rows across `READ` and `INPUT`, every one of them the literal form `A(1)`, all
 caused by `var_name_key` (basic/vars.asm) walking a name and a type suffix and
 never a subscript. That answers *does it diverge*. It does not answer *how much
@@ -148,7 +148,7 @@ LABEL_W = 10
 # variable with the single-letter shim `ex_read` stopped using at D-READVAR --
 # a NAME rule, not an array one, and folding it into D-ARYLV would have left no
 # row able to separate the two.
-# D-FORVAR (docs/spec-basic-forvar.md) is that slice: it measured 33 rows on
+# D-FORVAR (docs/archive/spec-basic-forvar.md) is that slice: it measured 33 rows on
 # three sides with BOTH references agreeing, found that NEXT matches on the
 # resolved TYPE as well as on both name characters, and closed the residual. The
 # two rows are now ordinary SCORED rows and this battery goes 16/16 -> 18/18.

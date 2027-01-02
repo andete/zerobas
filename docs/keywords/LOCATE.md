@@ -95,7 +95,7 @@ None known. `LOCATE` also takes the same amount of memory.
 ## In zerobas
 
 The code is `ex_locate` in [basic/locate.asm](../../basic/locate.asm); the cursor moves with the BIOS call [`POSIT`](../bios/POSIT.md). The
-measurements are in [missing-vg8020-characterization.md](../missing-vg8020-characterization.md) and [locarg-msx1-characterization.md](../locarg-msx1-characterization.md),
+measurements are in [missing-vg8020-characterization.md](../archive/missing-vg8020-characterization.md) and [locarg-msx1-characterization.md](../archive/locarg-msx1-characterization.md),
 and `make missing-acceptance locarg-acceptance tmfp-acceptance` checks them.
 
 ## Not measured

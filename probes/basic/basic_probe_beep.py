@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """BEEP acceptance — per-VBLANK PSG-register trace differential vs the VG-8020
-(audio arc, close-out; docs/spec-basic-audio-beep.md).
+(audio arc, close-out; docs/archive/spec-basic-audio-beep.md).
 
 BEEP is a discrete, fire-once tone on PSG channel A. For each case we boot both the
 reference (Philips VG-8020) and zerobas, sample the 14 PSG registers

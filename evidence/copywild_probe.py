@@ -50,7 +50,7 @@ CASES = {
     "w_plain": prog('30 COPY "A*.TXT" TO "F.TXT"', '40 ' + rd("A$", "F.TXT") + ':PRINT CHR$(91);"";A$;"|OK]":END'),
     "w_none": prog('30 COPY "Z*.TXT" TO "C*.TXT":PRINT CHR$(91);"|OK]":END'),
     "w_keep": prog('30 COPY "A*.TXT" TO "G*.TXT"', '40 ' + rd("A$", "A1.TXT") + ':PRINT CHR$(91);"";A$;"|OK]":END'),
-    # --- round 4: D-COPY's `c.wild` (docs/spec-basic-copy.md) measured
+    # --- round 4: D-COPY's `c.wild` (docs/archive/spec-basic-copy.md) measured
     # `COPY"*.BAS"TO"Z.BAS"` = ERR 5 over the FIXTURE's three .BAS files, while
     # w_plain (two FRESHLY WRITTEN A*.TXT to a plain F.TXT) never completed. Which
     # separates them -- fresh files, or the destination's shape? No line-20 writes.

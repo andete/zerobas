@@ -70,7 +70,7 @@ None known.
 `fn_stick` in [basic/expr.asm](../../basic/expr.asm) checks the argument
 and calls the BIOS routine `GTSTCK`, with interrupts briefly
 off, because the interrupt routine also reads the joystick port. Design notes:
-[spec-basic-input-devices.md](../spec-basic-input-devices.md).
+[spec-basic-input-devices.md](../archive/spec-basic-input-devices.md).
 
 The tests are `make input-devices-acceptance kwsweep`.
 

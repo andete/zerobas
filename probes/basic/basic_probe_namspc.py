@@ -531,7 +531,7 @@ CASES = [
 
     # === Non-string filename argument ===
     # The non-string face was preserved and the question filed
-    # (docs/spec-basic-fnexpr.md §3.3): "the reference may well answer `Type
+    # (docs/archive/spec-basic-fnexpr.md §3.3): "the reference may well answer `Type
     # mismatch` -- PLAY's own string operand does -- but that is UNMEASURED".
     # These eight rows measure it and decide whether the `load error` family
     # should raise.
@@ -564,14 +564,14 @@ CASES = [
     # ...and the bare forms, because the fix moves their face too: `SAVE` with
     # no argument reaches the same gate a non-string does, so converting that
     # gate changes what a bare verb answers whether or not anybody meant it to.
-    # An unmeasured face change is what docs/spec-basic-fnexpr.md §3.3 refused
+    # An unmeasured face change is what docs/archive/spec-basic-fnexpr.md §3.3 refused
     # to make; these rows stop it.
     ("n.savebare", "err", ['SAVE', 'PRINT"[OK]"']),
     ("n.loadbare", "err", ['LOAD', 'PRINT"[OK]"']),
     ("n.bloadbare", "err", ['BLOAD', 'PRINT"[OK]"']),
 
     # === Is `RUN` ambiguous? ===
-    # TODO.md and docs/spec-basic-fnexpr.md §2 name `RUN`'s bare-RUN
+    # TODO.md and docs/archive/spec-basic-fnexpr.md §2 name `RUN`'s bare-RUN
     # fallthrough (basic/cload.asm@227a1d3:185) as "genuinely ambiguous with
     # RUN <lineno>". That is a claim about the token stream, and the `t.*` rows
     # read the stored line bytes rather than the screen.
@@ -710,7 +710,7 @@ SITE_CONTROL = {
 # --- DEFERRED: measured, printed, never scored ---
 # The two `FIELD` rows (`z.fldstr`, `z.fldvar`) are scored: `ex_field`
 # type-checks and domain-checks its width (a byte argument,
-# docs/spec-basic-fldwidth.md), so both read `Type mismatch`, as the CF-3300
+# docs/archive/spec-basic-fldwidth.md), so both read `Type mismatch`, as the CF-3300
 # does. `z.fldstr` has no space in it, which is what shows the error
 # classification is FIELD's and not the name scan's; `z.join` / `z.joinnum` are
 # the control for that claim (the same joined reference with FIELD taken out,
@@ -814,7 +814,7 @@ DEFERRED: dict[str, "probe_report.Deferral"] = {
 # restarted the program forever; the `[R]` marker in the fixture makes that
 # visible, where a silent loop would read `<NO OUTPUT>`, i.e. as a machine that
 # printed nothing.
-# The filed blocker (TODO.md and docs/spec-basic-fnexpr.md §2: "genuinely
+# The filed blocker (TODO.md and docs/archive/spec-basic-fnexpr.md §2: "genuinely
 # ambiguous with RUN <lineno>") is refuted by measurement. `t.runnum` /
 # `t.runvar` read the stored line bytes on all three machines:
 #     1 RUN 30   ->  8a 20 0e 1e 00 00     RUN_TOKEN, ' ', $0E + word 30
@@ -822,7 +822,7 @@ DEFERRED: dict[str, "probe_report.Deferral"] = {
 # byte-identical on vg8020, cf3300 and zb. The tokeniser already separates them
 # (LINENO_TOKEN ($0E) is emitted for the line-number form and nothing else), so
 # a parser that tests for $0E first is not guessing.
-# `RUN <lineno>` is scored too (docs/spec-basic-runline.md): `dr_lineno`
+# `RUN <lineno>` is scored too (docs/archive/spec-basic-runline.md): `dr_lineno`
 # resolves the operand through GOTO's own `goto_resolve` and enters
 # `run_prog_at`, so execution begins at the line and all three sides read `B`.
 # Dispatching on LINENO_TOKEN alone routed that form to `run_prog`, which

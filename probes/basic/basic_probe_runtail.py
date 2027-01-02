@@ -4,9 +4,9 @@
 
 """D-RUNTAIL — what a machine prints AFTER a `RUN"file"` / `LOAD"file",R`.
 
-Measurement `docs/runtail-msx1-characterization.md`; spec
-`docs/spec-basic-runtail.md`. The residual this closes is
-`docs/spec-fat-error-verb-control.md` §8.6:
+Measurement `docs/archive/runtail-msx1-characterization.md`; spec
+`docs/archive/spec-basic-runtail.md`. The residual this closes is
+`docs/archive/spec-fat-error-verb-control.md` §8.6:
 
     `make fat-error-acceptance` reads `run-missing` as
     `'load error|Illegal function call in 3346'` -- TWO screen rows where every
@@ -117,7 +117,7 @@ MISSING = "<file-missing>"
 # nothing followed it, in one string.
 #
 # ⚠️ THE ROWS LEAN ON `SAVE`, and that is acceptable HERE for the same reason
-# `merge-alive` may lean on it (docs/spec-fat-error-verb-control.md §8.2): the
+# `merge-alive` may lean on it (docs/archive/spec-fat-error-verb-control.md §8.2): the
 # failure is LOUD. A SAVE that wrote nothing makes every hit row read
 # `<file-missing>` -- a DIFF against the reference, never a silent pass.
 MK = ['10 PRINT"ZQ9"', 'SAVE"A:RT.BAS"', "NEW"]
@@ -247,7 +247,7 @@ def labels_of(row):
 
 
 # The label pad for every report row this probe prints, on every exit path.
-# docs/spec-probe-rowshape.md: ONE grammar, so a knife runner's baseline taken
+# docs/archive/spec-probe-rowshape.md: ONE grammar, so a knife runner's baseline taken
 # on one path can be read against another.
 LABEL_W = 20
 

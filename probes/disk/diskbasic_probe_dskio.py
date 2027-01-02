@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""dskio-acceptance — DSKI$ / DSKO$ against the CF-3300 (docs/spec-basic-dskio.md).
+r"""dskio-acceptance — DSKI$ / DSKO$ against the CF-3300 (docs/archive/spec-basic-dskio.md).
 
 Rows (each on a PRIVATE copy of disk/test720.dsk, because DSKO$ writes):
     len    A$=DSKI$(0,0) -> LEN(A$) is 0 (the value is the empty string)

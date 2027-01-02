@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Hold one of N host-wide emulator slots for as long as one openMSX runs.
 
-⏱ B4 (2026-11-25, docs/gate-time-review-2026-11-25.md): ONE HOST-WIDE EMULATOR BUDGET.
+⏱ B4 (2026-11-25, docs/archive/gate-time-review-2026-11-25.md): ONE HOST-WIDE EMULATOR BUDGET.
 
 The battery runs J units at once and many units bring their own pools (spec-live, ctllim, biosregs,
 lof, badfnum, kwsweep), so the early battery runs 25+ emulators on 10 cores -- the condition the stall watchdog and

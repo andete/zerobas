@@ -174,7 +174,7 @@ CASES = [
                        "PUT #1,1",
                        "PRINT LOF(1)"], "ZQ      DAT")),
 
-    # --- docs/spec-basic-randput-dir-stamp.md ---------------------------------
+    # --- docs/archive/spec-basic-randput-dir-stamp.md ---------------------------------
     # `rand_put` exits with the channel still open, so "the reference does not
     # stamp the directory" is only licensed as "has not stamped it yet". Three
     # worlds reproduce that row: the reference stamps at CLOSE and zerobas does it
@@ -235,7 +235,7 @@ CASES = [
     # `append_new_wr` diverge the same way, that is a pre-existing class.
     ("ctl_prwr_closed", (['PRINT #1,"X"'], None)),
 
-    # --- docs/spec-basic-chan-notopen-err59.md -------------------------------
+    # --- docs/archive/spec-basic-chan-notopen-err59.md -------------------------------
     # The closed-channel denominator. `ctl_prwr_closed` covers PRINT#; INPUT# and
     # LINE INPUT# are named by the same item and need rows too. All three raise
     # ERR 59 on the CF-3300 (measured).
@@ -257,7 +257,7 @@ CASES = [
     ("trap_lof_closed",   (["10 ON ERROR GOTO 100", "20 A=LOF(1)",
                             "100 PRINT ERR", "RUN"], None)),
 
-    # --- docs/spec-basic-gpfi-notopen-err59.md --------------------------------
+    # --- docs/archive/spec-basic-gpfi-notopen-err59.md --------------------------------
     # The four verbs the previous item measured and left. `closed_get` and
     # `closed_field` were its allowlisted pins; `PUT` and `INPUT$` had no row. All
     # four raise ERR 59 on the CF-3300 with the channel never opened.
@@ -350,7 +350,7 @@ REF_EXPECT: dict = {
     "rand_new":     0,
     "rand_exist":   26,
     "rand_put":     256,     # a RANDOM PUT moves the field LIVE (recno*reclen)
-    # --- docs/spec-basic-randput-dir-stamp.md, all measured on the CF-3300.
+    # --- docs/archive/spec-basic-randput-dir-stamp.md, all measured on the CF-3300.
     "rnd_put_cl":   "FNO",   # LOF read after the CLOSE -> `File not open`: the
                              # witness that the CLOSE ran. A number here would
                              # mean the channel was still open and the `dir`
@@ -370,13 +370,13 @@ REF_EXPECT: dict = {
     "lof_closed":   "FNO",
     "ctl_prwr_closed": "FNO",   # PRINT# into an unopened channel: ERR 59 as well
                                 # (measured; attribution control for append_new_wr)
-    # --- docs/spec-basic-chan-notopen-err59.md, all measured on the CF-3300.
+    # --- docs/archive/spec-basic-chan-notopen-err59.md, all measured on the CF-3300.
     "closed_input":   "FNO",    # INPUT# on a never-opened channel: ERR 59
     "closed_lineinp": "FNO",    # ...and LINE INPUT#, which shares the same arm
     "trap_print_closed": 59,    # the handler ran and printed 59, so the
     "trap_input_closed": 59,    # reference's ERR 59 here is trappable; a `0`
     "trap_lof_closed":   59,    # would mean no error was raised at all
-    # --- docs/spec-basic-gpfi-notopen-err59.md, all measured on the CF-3300.
+    # --- docs/archive/spec-basic-gpfi-notopen-err59.md, all measured on the CF-3300.
     "closed_get":     "FNO",    # GET on a never-opened channel: ERR 59...
     "closed_field":   "FNO",    # ...FIELD...
     "closed_put":     "FNO",    # ...PUT...
@@ -428,7 +428,7 @@ DIR_EXPECT: dict = {
     "rand_new":     0,
     "rand_exist":   26,
     "rand_put":     0,       # ...while LOF already reads 256 (characterization §3)
-    # --- docs/spec-basic-randput-dir-stamp.md, measured on the CF-3300.
+    # --- docs/archive/spec-basic-randput-dir-stamp.md, measured on the CF-3300.
     "rnd_put_cl":   256,     # the reference does stamp the root-directory entry,
                              # at CLOSE. `rand_put`'s 0 only meant "not stamped
                              # yet".
@@ -449,13 +449,13 @@ DIR_EXPECT: dict = {
 # stopped diverging, so an entry cannot rot silently.
 #
 # `OPEN ... FOR APPEND` on a missing file refuses on both machines
-# (docs/spec-basic-append-missing-refuse.md). A parity claim must cite a probe
+# (docs/archive/spec-basic-append-missing-refuse.md). A parity claim must cite a probe
 # that exercises the case: disk_probe_append.py only appends to an existing file.
 # PRINT#/INPUT#/LINE INPUT# on a not-open channel raise the trappable ERR 59 the
-# CF-3300 does (docs/spec-basic-chan-notopen-err59.md), by calling the classifier
+# CF-3300 does (docs/archive/spec-basic-chan-notopen-err59.md), by calling the classifier
 # LOF already reaches (`fch_mode_class`, basic/expr.asm). The rejected-channel
 # class (12 verbs x 6 channel classes) is gated by diskbasic_probe_badfnum.py
-# (docs/spec-basic-badfnum-channel-class.md).
+# (docs/archive/spec-basic-badfnum-channel-class.md).
 #
 # The list is empty, and empty is an asserted state: an allowlist that must keep
 # matching is a control, one that only suppresses is rot, and with no entries the
@@ -769,7 +769,7 @@ def main() -> int:
         elif args.side == "both":
             # Both columns, each named in the verdict. The LOF reading and the
             # directory reading are two independent instruments (§5b of
-            # docs/spec-basic-append-missing-refuse.md); a row where only one
+            # docs/archive/spec-basic-append-missing-refuse.md); a row where only one
             # separates the machines is what a single-column verdict would call
             # `agree`.
             vok = rv == zv

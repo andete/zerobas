@@ -8,7 +8,7 @@ voice sounding", so it can separate MULTI-VOICE from the rest and nothing else.
 Ten of the eleven authored forms (tools/kwforms.py "PLAY") change the PITCH, the
 VOLUME, the ENVELOPE or the DURATION of a note, and none of those is a voice
 mask. This scout asks whether the PSG itself answers instead: the data-read port
-is $A2 after latching the register on $A0 (docs/spec-basic-audio-play.md
+is $A2 after latching the register on $A0 (docs/archive/spec-basic-audio-play.md
 "PSG I/O ports"), and the drain writes the PSG live from the timer interrupt.
 
   c0   THE CONTROL, and it is the FIRST thing to read. `SOUND 0,200` then read

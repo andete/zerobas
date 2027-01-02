@@ -21,7 +21,7 @@ Published MSX2-TH system-variable contract only, no ROM disassembly:
 Verified black-box that C-BIOS honours it (a real MSX1 does by construction).
 Lifted from the `__inj` proc in probes/disk/disk_probe_getput.py.
 
-Design (docs/spec-acceptance-harness-rework.md):
+Design (docs/archive/spec-acceptance-harness-rework.md):
   * KEYBUF is the default line driver. A line up to MAX_DIRECT (38) source chars
     injects in one write; a longer line is chunked into <=38-char pieces with
     the submitting CR only on the last, so the ROM line editor accumulates a
@@ -46,21 +46,21 @@ Granularity -- three layers, batched by default for a whole matrix:
     to both machines plus a self-heal pass that re-runs any disagreeing case
     boot-per-case, so verdicts equal a full boot-per-case run.
 
-Delivery is verified (docs/spec-probe-delivery.md). A batched `mode="stored"`
+Delivery is verified (docs/archive/spec-probe-delivery.md). A batched `mode="stored"`
 case can lose a whole program line to an alignment race (measured 1 in 30 at the
 default `step` on zerobas, 0 in 30 on the reference), invisibly in the capture.
 So every stored case reports the line-number chain the machine actually held,
 just before its `RUN`; `run_cases` re-runs a mangled case boot-per-case and says
 so, `run_batch` (which is that path) refuses.
 
-A second oracle covers direct mode (docs/spec-probe-echo.md): `_tcl` dumps
+A second oracle covers direct mode (docs/archive/spec-probe-echo.md): `_tcl` dumps
 SCRMOD, LINLEN and the name table after each slot and `echo_verdicts` compares
 it with what was typed. Where both oracles can see they must agree, and
 `run_cases` announces when they do not (the only positive control either has).
 `ZEROBAS_ECHOGUARD=off` disarms the echo half; `verify_delivery=False` opts a
 probe out of both.
 
-The race is removed at source (docs/spec-probe-latch.md): `key_proc` writes at
+The race is removed at source (docs/archive/spec-probe-latch.md): `key_proc` writes at
 the current GETPNT and never moves it (100% mangled before, 0% after, with the
 injection forced onto the racy boundary by a breakpoint; `make latch-check`).
 Both oracles stay armed, because a fix removes a fault and not the need to detect
@@ -126,7 +126,7 @@ KEYBUF_SZ = 40
 MAX_DIRECT = KEYBUF_SZ - 2  # 38: longest line injectable verbatim (CR excluded)
 
 # How long `__key` waits for a non-drained buffer before injecting anyway
-# (docs/spec-probe-latch2.md §5.5).
+# (docs/archive/spec-probe-latch2.md §5.5).
 #
 # The worst case is a property of the buffer, so it can be priced exactly: 40 circular
 # bytes hold at most 39 (MAX_DIRECT + CR), and a pending line of exactly that length
@@ -151,7 +151,7 @@ KEY_DEFER_MAX = 40
 # advanced past the operation before its readout is typed. `REM` padding scrolled the
 # case's own payload off the top on the CF-3300, whose Disk BASIC prints more per row,
 # and the row passed in one run and failed in the next
-# (docs/dotgaps-msx1-characterization.md §1.4b). A wait that types nothing is
+# (docs/archive/dotgaps-msx1-characterization.md §1.4b). A wait that types nothing is
 # deterministic and free.
 WAIT_PREFIX = "@WAIT"
 
@@ -193,7 +193,7 @@ SCR_ADDR = 0x0000
 COLS, ROWS = 40, 24
 SCR_LEN = COLS * ROWS
 
-# Where in a slot the echo dump is taken (docs/spec-probe-echo.md): after the ROM has
+# Where in a slot the echo dump is taken (docs/archive/spec-probe-echo.md): after the ROM has
 # consumed and echoed the line, before the next line is written. A `puts` callback is
 # atomic w.r.t. the emulated CPU and costs zero emulated time, so this schedules no new
 # alignment; splitting an injection into body-then-CR to get a cleaner window would,
@@ -299,7 +299,7 @@ def as_stored(line: str) -> list[str]:
 # The longest line a machine will take. 254 characters is measured: the VG-8020 stores a
 # 254-character line intact and saturates there (255, 256, 257, 260 and 300 all store
 # exactly 254: the tail is dropped, the line is kept). See
-# docs/linemax-vg8020-characterization.md §1, probes/basic/basic_probe_linemax.py `rem`
+# docs/archive/linemax-vg8020-characterization.md §1, probes/basic/basic_probe_linemax.py `rem`
 # battery. A probe that needs to drive a machine past its ceiling raises this
 # deliberately.
 MAX_BUF = 254
@@ -363,7 +363,7 @@ def key_proc() -> str:
     delivers them (no CR).
 
     It writes at the current GETPNT and never moves GETPNT
-    (docs/spec-probe-latch.md §3.2). The obvious injector (write at KEYBUF, set
+    (docs/archive/spec-probe-latch.md §3.2). The obvious injector (write at KEYBUF, set
     GETPNT=KEYBUF, PUTPNT=KEYBUF+n) moves GETPNT backwards, which is the delivery
     race:
 
@@ -385,7 +385,7 @@ def key_proc() -> str:
     payload is at most MAX_DIRECT+1 = 39 bytes, so `g + i` wraps at most once.
 
     It also may not write into a buffer the machine is still consuming
-    (docs/spec-probe-latch2.md §5.5). Writing at GETPNT is immune at $1197 but
+    (docs/archive/spec-probe-latch2.md §5.5). Writing at GETPNT is immune at $1197 but
     not inside `chget_char`:
 
       $11A2  chget_char  ld a,(hl)       <-- still safe: HL == GETPNT, and the
@@ -426,7 +426,7 @@ def key_proc() -> str:
         "  set n [string length $s]\n"
         f"  set g [expr {{[debug read memory {GETPNT}]"
         f" + 256*[debug read memory {GETPNT + 1}]}}]\n"
-        # --- the drain guard (docs/spec-probe-latch2.md §5.5) -----------
+        # --- the drain guard (docs/archive/spec-probe-latch2.md §5.5) -----------
         f"  set q [expr {{[debug read memory {PUTPNT}]"
         f" + 256*[debug read memory {PUTPNT + 1}]}}]\n"
         "  if {$g != $q} {\n"
@@ -477,7 +477,7 @@ def tcl_writes(body: str, addr: int) -> bool:
     """True if this Tcl `body` carries a memory write aimed at `addr`.
 
     The wire format belongs to the module that writes it
-    (docs/spec-probe-injsink.md §3.2). A host test asserting that `key_proc()`
+    (docs/archive/spec-probe-injsink.md §3.2). A host test asserting that `key_proc()`
     does not move GETPNT must know what a write to GETPNT looks like, and a test
     that restates that format is a file whose string literals compose an
     injector's vocabulary, which `make injector-check` classifies. Stating the
@@ -497,7 +497,7 @@ def tcl_writes(body: str, addr: int) -> bool:
 # openMSX runs `throttle off`, so the wall time to reach a scheduled `after time`
 # capture varies with host CPU: a capture that is fine solo can miss a fixed wall
 # deadline on a contended core and read as a `None` wedge
-# (docs/spec-probe-emutime-watchdog.md). The kill is therefore gated on emulated-time
+# (docs/archive/spec-probe-emutime-watchdog.md). The kill is therefore gated on emulated-time
 # progress, not wall time.
 #
 # The heartbeat beats on a wall cadence (`after realtime`), not an emulated one: beats
@@ -559,7 +559,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
     (CHGET drains KEYBUF into the line editor) before the next write overwrites
     it. Measured drained before 1794/1794 injections.
 
-    `holds` (docs/spec-basic-input-devices.md §8 phase C) optionally holds a
+    `holds` (docs/archive/spec-basic-input-devices.md §8 phase C) optionally holds a
     key-matrix bit down while a case RUNs: one `(row, mask)`, a sequence of them
     for a multi-key combo (Ctrl-STOP is CTRL row 6 bit $02 plus STOP row 7 bit
     $10), or None per case, aligned with `cases`. KEYBUF injection bypasses the
@@ -577,14 +577,14 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
     only source of teeth the PDL/PAD gate has: openMSX offers no mouse, so a
     value cannot be driven.
 
-    `slots_out` (docs/spec-probe-echo.md §3.2) collects one
+    `slots_out` (docs/archive/spec-probe-echo.md §3.2) collects one
     `(case_index, typed_text)` record per injection slot, in schedule order, and
     each such slot gets an `echo.<k>=` dump at ECHO_GAP into it. The comparison
     is therefore against what this function actually scheduled, not a
     reconstruction, which would have to re-derive the chunking and the `10 *`
     numbering and would agree with a bug in either."""
     # $ZEROBAS_RUN_GAP raises every case's RUN->capture budget, for the budget control
-    # (docs/spec-probe-budget.md). A suite whose rows are identical with and without it
+    # (docs/archive/spec-probe-budget.md). A suite whose rows are identical with and without it
     # had an adequate budget; a row that moves was being captured before the machine
     # finished. A reconstruction of a suite's cases in a separate driver would agree
     # with its own mistakes, so the switch acts on the real suite.
@@ -703,7 +703,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
             for ln in [f"{10 * (i + 1)} {ln}" for i, ln in enumerate(lines)]:
                 t = emit(t, ln, min(step, LINE_GAP))
             # Ask the machine what it actually stored, just before RUN
-            # (docs/spec-probe-delivery.md §3.2). Before RUN, so a case whose own
+            # (docs/archive/spec-probe-delivery.md §3.2). Before RUN, so a case whose own
             # program calls NEW/CLEAR cannot erase the evidence; before the capture, so
             # a case that never reaches its reporting line is still attributable. A line
             # the screen editor rejected is simply absent from the chain, which is
@@ -715,7 +715,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
             for k, ln in enumerate(lines):      # a numbered line is only stored; the last one may be what is tested
                 stored = ln[:1].isdigit() and k < len(lines) - 1
                 t = emit(t, ln, min(step, LINE_GAP) if stored else step)
-        # Budget instrument (docs/spec-probe-budget.md): sample the capture region
+        # Budget instrument (docs/archive/spec-probe-budget.md): sample the capture region
         # `settle_n` times across the gap between the last injected line (`RUN`, in
         # stored mode) and the capture, so the host can say when the machine actually
         # stopped changing it (the actual) against the scheduled capture (the budget).
@@ -812,7 +812,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
             body.append(f'after time {t:.3f} {{ puts $__f '
                         f'"span.{idx}={t_run:.3f},{t:.3f}"; flush $__f }}')
         if sentinel is not None:
-            # A program-driven emulated-time stopwatch (docs/spec-probe-mark.md). `POKE
+            # A program-driven emulated-time stopwatch (docs/archive/spec-probe-mark.md). `POKE
             # <addr>,<v>` from the case's own BASIC, watched here, logs the exact
             # emulated instant of each write. Mark before and after an operation and the
             # delta is its precise duration, on the black-box reference machines too,
@@ -929,7 +929,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
         "  binary scan [debug read_block memory $base [expr {$link - $base}]] H* h; return $h\n"
         "}\n"
         # __lines: the stored program's line numbers, comma-joined, for the delivery
-        # oracle (docs/spec-probe-delivery.md §3.2). Walks the line-link chain from the
+        # oracle (docs/archive/spec-probe-delivery.md §3.2). Walks the line-link chain from the
         # text base at $p; an empty program returns "". The 128-iteration cap and the
         # non-advancing-link break are so a corrupted chain cannot spin the emulator
         # instead of reporting.
@@ -947,7 +947,7 @@ def _tcl(out_path: str, cases: list[tuple[str, list[str]]],
         "  return [join $out ,]\n"
         "}\n"
         # __echo: one injection slot's delivery evidence: the screen mode, the width of
-        # the text window, and the SCREEN-0 name table (docs/spec-probe-echo.md §3.2).
+        # the text window, and the SCREEN-0 name table (docs/archive/spec-probe-echo.md §3.2).
         # SCRMOD and LINLEN travel with the dump because both differ per machine and per
         # moment: the reference runs a 37-column window, zerobas a 39-column one, and a
         # case left in SCREEN 2 by an untrapped error makes this scrape read the pattern
@@ -1306,7 +1306,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
             with open(err, "w") as ef:
                 proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=ef,
                                         stderr=subprocess.STDOUT, start_new_session=True)
-        # Emulated-time watchdog (docs/spec-probe-emutime-watchdog.md). openMSX runs
+        # Emulated-time watchdog (docs/archive/spec-probe-emutime-watchdog.md). openMSX runs
         # `throttle off`, so wall-time to reach a scheduled capture is
         # host-speed-dependent, and a fixed wall deadline SIGKILLs slow/contended (or
         # E-core) runs mid-timeline and reads as a `None` wedge. Instead, kill only when
@@ -1478,7 +1478,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
 
 
 # --- the stored-program delivery oracle --------------------------------------
-# docs/spec-probe-delivery.md. A batched case whose program the machine did not store as
+# docs/archive/spec-probe-delivery.md. A batched case whose program the machine did not store as
 # typed has produced no reading. Two graphics-acceptance reds were one case that lost
 # `10 ON ERROR GOTO 40` (its ERR then went untrapped, leaving the machine in SCREEN 2,
 # whose zeroed pattern table the SCREEN-0 scrape reads as 960 blanks) and one that lost
@@ -1522,7 +1522,7 @@ def _delivery_note(machine: str, cases, i: int, want, got) -> str:
 
 
 # --- the per-injection echo oracle ----------------------------------
-# docs/spec-probe-echo.md. The stored-program oracle above covers `mode="stored"` only.
+# docs/archive/spec-probe-echo.md. The stored-program oracle above covers `mode="stored"` only.
 # The same race mangles a `direct`-mode line (measured: phase O re-expressed in direct
 # mode, byte-identical injections on byte-identical slots, mangles the same case 22 on
 # the same line), and there it reads as a value. So every injected line is also checked
@@ -1739,7 +1739,7 @@ def _echo_note(machine: str, cases, case_idx: int, slot: int, typed: str,
     return (f"MIS-ECHOED case {case_idx} on {machine} (slot {slot}): typed "
             f"{typed!r}, machine echoed {suffix!r} -- {lost} swallowed, and the "
             f"screen lost nothing, so no clear or scroll erased them. The line "
-            f"was delivered mangled (docs/spec-probe-echo.md). Body: {body!r}\n"
+            f"was delivered mangled (docs/archive/spec-probe-echo.md). Body: {body!r}\n"
             f"            screen: {rows!r}")
 
 
@@ -1748,7 +1748,7 @@ def _oracle_disagreement(machine: str, bad_stored, bad_echo) -> str | None:
     independent (one walks the line-link chain from TXTTAB, the other reads the
     screen), so where both can see, they must agree. A self-contained batch of
     identical cases does not reproduce the race (predecessor content moves the
-    alignment, docs/spec-probe-delivery.md §8.4), so there is no frozen positive
+    alignment, docs/archive/spec-probe-delivery.md §8.4), so there is no frozen positive
     control that would not go silent the day a ROM change shifted it; this
     agreement check fires exactly when the race does, whatever provoked it."""
     s, e = {b[0] for b in bad_stored}, {b[0] for b in bad_echo}
@@ -1921,7 +1921,7 @@ def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
         # extra cover and adds a `make -q` to every one of the thousands of run_cases
         # calls a batched probe makes (~20 s per battery). The emulator tier forces
         # ZEROBAS_REFCACHE=0 and never takes this branch, so placement cannot affect it
-        # (docs/spec-basic-numstr.md §5.1).
+        # (docs/archive/spec-basic-numstr.md §5.1).
         #
         # Memoised per process: within one process the ROM is fixed, and a knife runner
         # rebuilds between probe invocations, each a fresh process.
@@ -2025,7 +2025,7 @@ def _run_cases_impl(machine: str, cases: list[tuple[str, list[str]]], *,
     `run_gap` is the RUN->capture budget; `cap_gap` is not. A case's capture
     fires `run_gap` past its `RUN` when one is given and `step` past it
     otherwise, and `cap_gap`, the gap after the capture, never moves it
-    (docs/spec-probe-budget.md §1, pinned by tests/test_capture_budget.py). So a
+    (docs/archive/spec-probe-budget.md §1, pinned by tests/test_capture_budget.py). So a
     case whose program needs longer than `step` needs `run_gap`; raising `cap_gap`
     only delays the next case and the scheduled exit. A capture taken too early
     looks like a defect, not a timeout: a half-drawn screen reads as a hang or a
@@ -2091,7 +2091,7 @@ def _run_cases_impl(machine: str, cases: list[tuple[str, list[str]]], *,
         to += (hold_secs + 1.0) * sum(1 for h in holds if h)
     caps, delivered, echo = _run_batch(machine, cases, reset=reset, holds=holds,
                                        timeout=to, **kw)
-    # (docs/spec-probe-delivery.md §3.3 and docs/spec-probe-echo.md §3.4): a batched
+    # (docs/archive/spec-probe-delivery.md §3.3 and docs/archive/spec-probe-echo.md §3.4): a batched
     # case the machine did not store as typed, or did not echo as typed, produced no
     # reading. Re-run that case alone, on the boot-per-case path measured immune to the
     # race, and say so, because a matrix that genuinely depends on batch context would

@@ -7,7 +7,7 @@
 #
 # What is pinned is the SET, not the judgement: check 3 still does not claim that
 # an uncited header is a defect. That call belongs to the human paper trail
-# (docs/clean-room-audit.md). This file records that the call was made, and by
+# (docs/archive/clean-room-audit.md). This file records that the call was made, and by
 # what reasoning, so the next reader does not re-derive it — and so a NEW one
 # cannot arrive unnoticed inside a list nobody diffs.
 #
@@ -19,20 +19,20 @@
 # the seven were an artefact of the old 6-comment-line lookahead and carry a proper
 # document citation at offset 7, 10, 10 and 11 of their own comment block.
 # Acknowledging those four would have frozen the instrument's defect into a
-# control that must keep matching. See docs/spec-audit-citations-review.md §2.2.
+# control that must keep matching. See docs/archive/spec-audit-citations-review.md §2.2.
 #
 # The 4th entry (2026-08-06, D-NEGJUDGE) arrived the other way round: it is a
 # header the rule had been EXEMPTING for 708 commits on the word "VDP" used as an
-# ordinary noun. See docs/spec-audit-citations-negation.md — and note that the
+# ordinary noun. See docs/archive/spec-audit-citations-negation.md — and note that the
 # negation window filed to catch that class would have missed this very header
 # while flagging eight properly cited ones.
 #
-# Triaged 2026-07-04 (docs/clean-room-audit.md, disk whole-target paper trail),
+# Triaged 2026-07-04 (docs/archive/clean-room-audit.md, disk whole-target paper trail),
 # re-derived 2026-08-06 (D-REVJUDGE), extended 2026-08-06 (D-NEGJUDGE).
 
 disk/driver.asm aa89e15851ff 'write path' — the write twin of the read path in the same file. Its body cites nothing itself because it mirrors dskio's read loop instruction for instruction ("Mirrors the read loop's structure exactly"), and the read path's own header block carries the PROVENANCE.md §FDC / §DSKIO interface citation that both rest on. A single shared citation for a mirrored pair is the honest shape; duplicating it would be prose written to satisfy a scanner. Human judgement, 2026-07-04, re-confirmed 2026-08-06.
 
-disk/driver.asm 038ed95ec55f 'MSX-DOS-1 kernel SETDTA-time entry: $5058 (M19)' — attested in full, in vocabulary CITATION does not carry: 12 comment lines naming the finding (M19), the probes (callseq / capture / callwatch causal pin), the black-box contract (entry register, write target, the register-identical 51-call comparison) and the clean-room line ("no stock routine internals decoded"). Widening CITATION with black-box was measured and DECLINED — docs/spec-audit-citations-review.md §2.5 records the numbers and the bar to re-open it. Kept as a review candidate deliberately: what counts as a citation is a judgement this tool declines to make.
+disk/driver.asm 038ed95ec55f 'MSX-DOS-1 kernel SETDTA-time entry: $5058 (M19)' — attested in full, in vocabulary CITATION does not carry: 12 comment lines naming the finding (M19), the probes (callseq / capture / callwatch causal pin), the black-box contract (entry register, write target, the register-identical 51-call comparison) and the clean-room line ("no stock routine internals decoded"). Widening CITATION with black-box was measured and DECLINED — docs/archive/spec-audit-citations-review.md §2.5 records the numbers and the bar to re-open it. Kept as a review candidate deliberately: what counts as a citation is a judgement this tool declines to make.
 
 # 🟢 RESOLVED 2026-09-09 (D-INTHDEAD) — the `disk/runtime.asm` entry that stood here is GONE because its HEADER is gone. Joost's rule: "as long as we have proof via the oracle we can remove the stale ref"; the proof is provider-oracle-scope.md §8.70 O-2, a pctrace of the STOCK machine, and the body it described was the superseded A-2 $0038 handler. Removing the subject is the one remedy this file's own header did not list, and it is the cleanest: there is no longer an uncited header to acknowledge. ⚠️ The removal was NOT the trivial delete the entry implied — `disk/pageenv.asm` still carried `jp int_h_body`, so the body was not link-dead; what made it safe is `p0_env_tab`'s own `dw $0038, INT_H_HIRAM` entry.
 

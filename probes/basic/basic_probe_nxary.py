@@ -5,7 +5,7 @@
 """D-NXARY — a `NEXT` operand is a full variable REFERENCE, subscript and all.
 
 D-NXLIST measured three rows and DECLINED the fix with a price
-(`docs/spec-basic-nxlist.md` §3.1): `NEXT A(1)` is **NEXT without FOR** and
+(`docs/archive/spec-basic-nxlist.md` §3.1): `NEXT A(1)` is **NEXT without FOR** and
 `NEXT A(99)` is **Subscript out of range** on both references, so the reference
 EVALUATES the subscript before matching anything. The 8-byte "a `(` makes the
 key unmatchable" fix answers the wrong error on the second row, which is why it
@@ -171,7 +171,7 @@ LABEL_W = 10
 # the change decides what `READ A (1)`, `INPUT A (1)`, `LINE INPUT A$ (1)`,
 # `MID$(A$ (1),1,2)=`, `INPUT#1,A$ (1)`, `FIELD..AS A$ (1)` and `LSET A$ (1)=`
 # MEAN.
-# D-TGTSPC (docs/spec-basic-tgtspc.md) is that slice: 28 rows across all NINE
+# D-TGTSPC (docs/archive/spec-basic-tgtspc.md) is that slice: 28 rows across all NINE
 # statement surfaces on three sides, BOTH references agreeing on every one -- plus
 # the row that reads the STORED LINE BYTES to prove the space survives the crunch
 # at all, which is what says the fix belongs to the PARSER and not the tokeniser.

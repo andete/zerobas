@@ -21,7 +21,7 @@ The held rows press the key-matrix bits through the harness (`holds`); their cod
 up to 255 frames until the entry answers non-zero, so the press's timing does not matter.
   latch_*    GTSTCK / GTTRIG ports 1 / 2: OUR code puts PSG port A in OUTPUT mode (R7 bit 6)
              and writes R14's stick / trigger bits itself (active low), so the PSG returns that
-             latch as the joystick pins -- docs/spec-traps-t2-strig.md §7.3's injection, done
+             latch as the joystick pins -- docs/archive/spec-traps-t2-strig.md §7.3's injection, done
              through the I/O ports instead of the debugger; R7 is put back after.
   pdl_* / pad_*  GTPDL / GTPAD called directly with an openMSX paddle / arkanoidpad PLUGGED
              (input-devices-acceptance's plug prologues; there they are reached through BASIC).

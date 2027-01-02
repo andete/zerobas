@@ -5,7 +5,7 @@ r"""D-PAINTHANG, re-measured with the RIGHT CLOCK (2026-09-24).
 plot with DI/EI -- so a jiffy count taken across a PAINT UNDER-COUNTS. A zerobas
 flood read `T=115` jiffies while its screen stayed blank 60 s after RUN. This
 times the PAINT statement between two program-written marks (emulated time,
-docs/spec-probe-mark.md), which interrupts cannot distort, on both machines.
+docs/archive/spec-probe-mark.md), which interrupts cannot distort, on both machines.
 NO-VERDICT (per-side seconds and the ratio)."""
 import os, sys
 _R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

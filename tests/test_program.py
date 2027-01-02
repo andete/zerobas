@@ -614,7 +614,7 @@ def test_store_line_oom_writes_dot(m, fails):
     🔴 THE ONLY INSTRUMENT THIS RULE HAS. A line store is bounded by the
     assembly-time constant TXTMAX, not by HIMEM, so no `CLEAR` and no typed line
     can reach the OOM path on the emulator side at all -- the whole 788-row
-    probe corpus is blind to it (docs/dotgaps-msx1-characterization.md §6 D4).
+    probe corpus is blind to it (docs/archive/dotgaps-msx1-characterization.md §6 D4).
 
     Oracle: BOTH references, `--repeat 2` (characterization §4.2). With `.` = 99
     and a line that does not fit, `crf-oom` reads the typed **20**, `crf-oomlst`

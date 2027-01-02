@@ -15,7 +15,7 @@ Oracle basis:
 - Verb semantics (1-based MID$, LEFT$/RIGHT$ head/tail clamps, ASC "" = error,
   VAL leading-parse, STR$ leading blank for non-negatives) — public MSX-BASIC
   language reference. Divergences (integer-only VAL, CHR$ low-byte, STRMAX clamp,
-  N=3 temp-ring depth) are own-design (docs/spec-basic-string-engine.md §3/§4/§6).
+  N=3 temp-ring depth) are own-design (docs/archive/spec-basic-string-engine.md §3/§4/§6).
 - Tokeniser crunches the keywords to $FF <selector> in the kwtable (S2/S3).
 """
 
@@ -46,7 +46,7 @@ def run():
     build()
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
-    # Arrays slice-4b (docs/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
+    # Arrays slice-4b (docs/archive/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
     # string-heap ops derive their array-region ceiling via ARYTAB (was
     # VARTAB). A fresh Machine zero-inits ALL RAM, so an unpoked VARTAB/
     # ARYTAB=0 makes that derivation land in the ROM -- a stride-walk over $FF padding can spin (near-)forever.
@@ -56,7 +56,7 @@ def run():
     m.poke(0x9000, b"\x00\x00")
     m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
-    # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5):
+    # Arrays slice-4a (docs/archive/spec-basic-arrays-slice4a-string-heap.md §2/§5):
     # in zerobas's build a string VALUE lives in the compacting heap and a
     # descriptor is [len:1][ptr:2]. heap_reset seeds FRETOP = min(HIMEM,TXTMAX)
     # (an empty heap) and TEMPTOP = TEMPBASE (an empty temp-descriptor stack),

@@ -15,7 +15,7 @@ free on the clean 2026-10-11 build (19 B low, 20 B page 1,
 `scratchpad/casrbrk_walls.out:788-789`). The sub-ROM is *also* full: **137 B**
 page 0, **94 B** page 1 (`:792-793`). The disk ROM has **3868 B** in holes,
 largest **843 B** (`:796-804`). **[M]** Main went from **877 B** free on
-2026-10-05 (space plan, `docs/plan-main-rom-space-2026-10.md`, "Progress" table)
+2026-10-05 (space plan, `docs/archive/plan-main-rom-space-2026-10.md`, "Progress" table)
 to 39 B on 10-11 — ~840 B consumed in six days by TIER 1–4 work (105 commits
 since 10-05, `git log`). **[I]** So demand is not a one-off backlog; it is a
 *rate* of roughly 100–150 B/day of main while the tier queue is being worked.
@@ -62,8 +62,8 @@ reading.
 
 ### A.2 What lives where, in plain terms
 
-Sources: `docs/concepts/rom-layout.md` (whole), `docs/overflow-tenant-playbook.md`
-§1–§3, `docs/spec-basic-overflow-rom.md` WAVE-1 amendments, `basic/main.asm:54-526`
+Sources: `docs/concepts/rom-layout.md` (whole), `docs/archive/overflow-tenant-playbook.md`
+§1–§3, `docs/archive/spec-basic-overflow-rom.md` WAVE-1 amendments, `basic/main.asm:54-526`
 (include order), `basic/subromcall.asm` header comments.
 
 * **Main ROM, slot 0, `$2765-$7FFF`** is ONE contiguous assembly
@@ -88,7 +88,7 @@ Sources: `docs/concepts/rom-layout.md` (whole), `docs/overflow-tenant-playbook.m
   * **Both regions share one budget.** Which region a routine lands in is
     decided only by where its `include` sits relative to `__MEAS_LOW_END`;
     promotion moves the split 1:1 and cannot raise the sum (memory
-    `carve-routes-measured-shut` 09-08; `docs/TODO-done.md:34054 (T-F0C1B4)`). Price every
+    `carve-routes-measured-shut` 09-08; `docs/archive/TODO-done.md:34054 (T-F0C1B4)`). Price every
     main item against low + page 1 **combined**.
   * **Islands**: four runs of C-BIOS padding below `$2765` that hold small
     leaves and read-only tables (`basic/islands.asm`; space plan A2/A3). They
@@ -130,7 +130,7 @@ Sources: `docs/concepts/rom-layout.md` (whole), `docs/overflow-tenant-playbook.m
   kernel, with **pinned** entry addresses, so its free space is holes between
   pins (`tools/check_disk_walls.py`; `docs/concepts/rom-layout.md` "disk ROM").
   Items that live here must fit a hole, and the hot `$607B..$75A5` region "has
-  no room" (`docs/TODO-done.md:26000 (T-12AD22), 30048`).
+  no room" (`docs/archive/TODO-done.md:26000 (T-12AD22), 30048`).
 
 ### A.3 Approximate size map **[I, computed]** — what is actually in each region
 
@@ -233,7 +233,7 @@ sub body); the file-channel slimming (RAM to free, ROM cost unknown).
 * **Main-bound, unpriced** (ruled YES by Joost, each a slice): DEF FN alias
   pool, String-too-long ownership, CONT line, T6 enumeration per keyword,
   INPUT$ cassette source. Historical slice costs in this tree run 20–100 B of
-  main each (e.g. D-ASCIINUM, D-LITREF 70 B, D-INPQUOTE ~30–40 B, `docs/TODO-done.md:36037 (T-59C37A)`).
+  main each (e.g. D-ASCIINUM, D-LITREF 70 B, D-INPQUOTE ~30–40 B, `docs/archive/TODO-done.md:36037 (T-59C37A)`).
 * **Sub-bound**: SCREEN 3 (170–280 B p0), PAINT span-stack re-architect (p0),
   FCBSHAPE S1–S3 (p1), Phase C's C5-LOW/SBH-1 which *need* 181 B of sub p1 to
   *give* 157 B of main. The sub walls (137/94 B) block all of these today.
@@ -321,7 +321,7 @@ whole-verb eviction *cheap* is a tenant that sees **both** main page 1 and the
 low region/BIOS. No slot-3 ROM can — any page it occupies hides main's. Only a
 page-2 ROM island would (ruling R4's first option), and the plan already
 records its cost: program text sits at `$8000`, so a page-2 island hides the
-program during the call (`docs/plan-main-rom-space-2026-10.md` §4 R4).
+program during the call (`docs/archive/plan-main-rom-space-2026-10.md` §4 R4).
 
 ---
 
@@ -339,9 +339,9 @@ program during the call (`docs/plan-main-rom-space-2026-10.md` §4 R4).
   `str_set_key` `basic/vars.asm:1070`).
 * **[I]** 130 cycles at 3.58 MHz ≈ **36 µs**. For scale, the measured GOTO
   loop iteration costs ~18 ms on zerobas (1797 jiffies / 2000 iterations at
-  50 Hz, `docs/spec-basic-interpspeed.md` §2 table) — one slot crossing is
+  50 Hz, `docs/archive/spec-basic-interpspeed.md` §2 table) — one slot crossing is
   ~0.2 % of it.
-* **The CALSLT hypothesis was tested and REFUTED** (`docs/spec-basic-interpspeed.md`
+* **The CALSLT hypothesis was tested and REFUTED** (`docs/archive/spec-basic-interpspeed.md`
   §5, 2026-09-02): *every scalar variable store crosses a slot once*
   (`var_alloc_or_find → ary_engine_call → subrom_call`, unconditionally), yet
   the marginal cost of that store is **2.87×** the CF-3300 — at or *below* the
@@ -360,7 +360,7 @@ program during the call (`docs/plan-main-rom-space-2026-10.md` §4 R4).
   file deliberately slows rows to prove the gate catches it — ignore its
   "146×" lines.)
 * **D-FORFAST**: `nextkw` 2.37× the VG-8020 after D-FORFLOAT, dominated by BCD
-  add/compare, no tenant call on the path (`docs/TODO-done.md:23537 (T-F3005D)-26690`).
+  add/compare, no tenant call on the path (`docs/archive/TODO-done.md:23537 (T-F3005D)-26690`).
 
 ### D.2 Which tenants sit on a hot path **[M, from `sub/sub.asm` and the call sites]**
 
@@ -403,7 +403,7 @@ would not be (D-LOADRUN: `dpl_*` per-byte path already ~2× its own,
 
 What the tree says **[M]**: MSX2 is "out of charter, far future" — *"Later
 generations — a clone axis (has oracles) … the V9938/V9958 SCREEN 4–12 modes +
-blitter, MSX-DOS 2, R800 timing, and the extra BASIC verbs"* (`docs/TODO-done.md:29190 (T-5C8467)-35010`).
+blitter, MSX-DOS 2, R800 timing, and the extra BASIC verbs"* (`docs/archive/TODO-done.md:29190 (T-5C8467)-35010`).
 No sizing exists anywhere in `docs/` or `TODO.md` (grep for MSX2 port /
 extension finds only Technical-Handbook citations).
 
@@ -471,11 +471,11 @@ slot-3 layout hides one of main's two pages.
 
 **Measured [M]** (file:line, date): walls 19/20/137/94/3868 B
 (`scratchpad/casrbrk_walls.out:788-804`, 2026-10-11) · 877 B on 10-05 and the
-Phase A/B table (`docs/plan-main-rom-space-2026-10.md` "Progress") · 105
+Phase A/B table (`docs/archive/plan-main-rom-space-2026-10.md` "Progress") · 105
 commits since 10-05 (`git log`) · tier counts and the 13 BUDGET rows
 (`tools/tier_table.py --all`, today) · every TODO line quoted above · ~130
 cycles per call (`basic/subromcall.asm` D-STUBINL header) · the CALSLT
-hypothesis refuted and the 2.87× marginal store (`docs/spec-basic-interpspeed.md`
+hypothesis refuted and the 2.87× marginal store (`docs/archive/spec-basic-interpspeed.md`
 §5) · kwtime function ratios (`scratchpad/openwild_kwtime.out`, Oct 7) ·
 Route B/C/D findings and the 09-24 evict ranking (memory
 `carve-routes-measured-shut`, `scratchpad/evict_scout.out`) · de-eviction

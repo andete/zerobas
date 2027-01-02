@@ -31,7 +31,7 @@ information-quality can never promote an inadmissible source** — "but the Red 
 is *accurate*" is a non-argument.
 
 Verifying that the shipped asm actually *honoured* this catalogue is a separate,
-on-demand audit — see [`clean-room-audit.md`](clean-room-audit.md) (the paper-trail
+on-demand audit — see [`clean-room-audit.md`](archive/clean-room-audit.md) (the paper-trail
 and full-verify-trail checks). Note especially: a provenance breach is invisible
 to probe execution (forbidden-sourced bytes that happen to be correct pass every
 probe), so the cheap read-only paper-trail check — not running the probes — is the

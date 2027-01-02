@@ -10,7 +10,7 @@ somebody already took on real hardware. D-CIRCDOM measured
     CIRCLE(128,96),700,,,,.137   ->  421 px, sha1 2f6257f6, BYTE-IDENTICAL on
                                      VG-8020 and zerobas
 
-(docs/circdom-msx1-characterization.md §4.1, the control that proved the bound
+(docs/archive/circdom-msx1-characterization.md §4.1, the control that proved the bound
 is the PRODUCT and not the radius). If the model cannot rebuild that sha1 from
 arithmetic alone, every prediction it makes later is worth nothing.
 
@@ -133,7 +133,7 @@ def _match(red, want):
 
 def main():
     print("=== D-CIRCOVF: model calibration against MEASURED artifacts ===")
-    print("(D-CIRCDOM docs/circdom-msx1-characterization.md §4.1 -- 11 rows,")
+    print("(D-CIRCDOM docs/archive/circdom-msx1-characterization.md §4.1 -- 11 rows,")
     print(" 22 readings. Nothing here boots an emulator.)\n")
     bad = ok_n = 0
     for lbl, cx, cy, r, asp, asps, maj, w_zb, w_ref in CALIB:

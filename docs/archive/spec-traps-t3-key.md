@@ -18,11 +18,11 @@ fully closed.** Everything below the status line is the slice's working record, 
 order it was learned; §7.3 and the "gated off" language it carries are superseded.
 
 Slice packet for T3 of the interrupt-traps arc
-([`docs/spec-basic-interrupt-traps.md`](../spec-basic-interrupt-traps.md), signed off
+([`docs/archive/spec-basic-interrupt-traps.md`](spec-basic-interrupt-traps.md), signed off
 2026-07-24, slicing T1→T2→T3→T4). T1 (STOP) landed 2026-07-25 (`4fef347`,
-[`spec-traps-t1-stop-reslice.md`](../spec-traps-t1-stop-reslice.md)) with the reusable
+[`spec-traps-t1-stop-reslice.md`](spec-traps-t1-stop-reslice.md)) with the reusable
 skeleton; T2 (STRIG) landed 2026-07-25 (`00a593a`,
-[`spec-traps-t2-strig.md`](../spec-traps-t2-strig.md)) with the first device event source.
+[`spec-traps-t2-strig.md`](spec-traps-t2-strig.md)) with the first device event source.
 **T3 closes the other half of the input-devices `D-I-5` handoff** — `KEY(n) ON/OFF/STOP`
 currently aborts with a divergence `ERR 2`.
 
@@ -418,7 +418,7 @@ UP FRONT** — ~906 + ~253 = **~1159 B** reclaimed, before any T3 code is writte
 deliberately ~9× the T3 need; the surplus is headroom for T4/T5. The recommendation had
 been the narrower "build first, carve to fit"; sign-off widened the *scope* and reversed
 the *sequencing*. The playbook's **"measure + classify BEFORE implementing"** rule still
-governs *how* each lift is done ([`overflow-tenant-playbook`](../overflow-tenant-playbook.md))
+governs *how* each lift is done ([`overflow-tenant-playbook`](overflow-tenant-playbook.md))
 — what was overridden is only the order relative to T3, not the discipline.
 
 ### 7.1 🔴 THE TABLE ABOVE IS WRONG — the carve does not exist as scoped (2026-07-25)
@@ -944,7 +944,7 @@ all five halves of `string-acceptance` **ALL PASS**.
 > loop rate (§1.0: `FOR J=1 TO 3000` ≈ 4.8 s on the VG-8020, ~625 iter/s; zerobas ~7×
 > slower). §1's `TIME`-bounded windows are unaffected — they all ran on the reference.
 >
-> ✅ **RULE RETIRED 2026-07-26 — `TIME` HAS LANDED** ([`spec-basic-time.md`](../spec-basic-time.md),
+> ✅ **RULE RETIRED 2026-07-26 — `TIME` HAS LANDED** ([`spec-basic-time.md`](spec-basic-time.md),
 > `make time-acceptance` 105/105 both sides). Probe programs may use `TIME` on the
 > zerobas side again, and windows may be `TIME`-bounded rather than sized by iteration
 > count. Two caveats carry forward, both measured while landing it:
@@ -981,7 +981,7 @@ for the matrix→key-number fold and the repeat counter.
 > **Consequence of the wider D-T3-5:** the carve is now a *prerequisite* task, not a
 > fit-up afterthought, and it is sized well beyond T3 — the surplus is deliberate
 > headroom for T4/T5. The playbook's "measure + classify before implementing" rule
-> still governs *how* the lift is done ([`overflow-tenant-playbook`](../overflow-tenant-playbook.md));
+> still governs *how* the lift is done ([`overflow-tenant-playbook`](overflow-tenant-playbook.md));
 > what the sign-off overrode is only the *sequencing*.
 >
 > **Consequence of the stricter D-T3-4:** high-to-low is now a hard requirement of the

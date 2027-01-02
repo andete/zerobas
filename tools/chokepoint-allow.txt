@@ -35,5 +35,5 @@ READER:evidence/sweep_tranche17.py  one-shot sweep instrument; output is the rec
 #
 # --- ROOT: a FROZEN characterization RECORD -----------------------------------
 # It composes an earlier injector body that `make latch-check` row A requires to MANGLE, and
-# basic/PROVENANCE.md and docs/spec-basic-input-devices.md cite it as evidence of what the apparatus was.
+# basic/PROVENANCE.md and docs/archive/spec-basic-input-devices.md cite it as evidence of what the apparatus was.
 ROOT:evidence/i1_input_char2.py  frozen injector RECORD

@@ -107,7 +107,7 @@ VERIFY = _MODE in ("verify", "check")
 # and a zerobas machine is neither served nor stored: it is booted and measured
 # every time. tools/run_gates.py forces this mode for every unit, so the subject
 # is measured on every battery run and only the constants are replayed
-# (docs/spec-refcache.md §6).
+# (docs/archive/spec-refcache.md §6).
 REFS = _MODE in ("refs", "references")
 
 ROOT = (os.environ.get("ZEROBAS_REFCACHE_DIR")
@@ -185,7 +185,7 @@ def refuse_subject_hit(machine: str, files=()) -> None:
             raise SystemExit(
                 f"🔴 refcache: REFUSING TO SERVE A ZEROBAS READING ({machine}) in "
                 f"ZEROBAS_REFCACHE=refs -- the subject must be measured on every "
-                f"battery run (docs/spec-refcache.md §6). This is a harness bug.")
+                f"battery run (docs/archive/spec-refcache.md §6). This is a harness bug.")
         STATS["subject_served"] += 1
 
 

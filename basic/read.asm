@@ -10,7 +10,7 @@
 ; which lies in BUF behind the comma that BUFMIN always holds. FLKINP tells them apart: 0 = INPUT, $EF = READ, whose items a `:` ends
 ; too. The variable's type decides: a number goes through VAL's parse, a string of DATA is taken by reference.
 ; The variable comes before the item: a wrong subscript is an error before INPUT asks for more.
-; Evidence: evidence/inputbuf_probe.out, docs/spec-basic-readvar.md, docs/spec-basic-arylv.md.
+; Evidence: evidence/inputbuf_probe.out, docs/archive/spec-basic-readvar.md, docs/archive/spec-basic-arylv.md.
 ex_read:
                 ld      de,(DATPTR)
                 ld      a,$EF

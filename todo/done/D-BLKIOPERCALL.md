@@ -263,7 +263,7 @@
       calls -- a program that never closes loses the size on the reference too,
       which is the faithful face, but bdos-acceptance and the roundtrip probe
       must be re-read for any mid-sequence image comparison before building.
-      📐 **DESIGNED 2026-10-10 — [`docs/spec-diskwcache.md`](../../docs/spec-diskwcache.md),
+      📐 **DESIGNED 2026-10-10 — [`docs/archive/spec-diskwcache.md`](../../docs/archive/spec-diskwcache.md),
       for BASIC's sequential writer first.** [`fdcseq_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fdcseq_probe.py)
       logs each WD2793 command with its track / sector registers (I/O, both
       machines; [`fdcseq_run.out`](../../evidence/fdcseq_run.out)) on D-FDCDI's

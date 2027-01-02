@@ -24,8 +24,8 @@ strictly stronger: embedded-0x00 lines (a=256, goto 40, bsave …,&hc000) are no
 compared in FULL instead of truncated at the first embedded zero.
 
 The gate runs the keyword cases (STR_KEYWORDS, STR_KEYWORDS_1B): each is compared with
-the VG-8020 AND against the token bytes captured there (docs/spec-basic-string-engine.md,
-docs/spec-basic-string-functions.md). `--full` adds the whole LINES + CRUNCH_ONLY corpus.
+the VG-8020 AND against the token bytes captured there (docs/archive/spec-basic-string-engine.md,
+docs/archive/spec-basic-string-functions.md). `--full` adds the whole LINES + CRUNCH_ONLY corpus.
 This is the crunch half of `string-acceptance`.
 
 Clean-room: this only *compares observed outputs*. No disassembly; the reference
@@ -152,7 +152,7 @@ CRUNCH_ONLY = [
 
 # String-engine keywords. Each is a $FF-prefixed function token from the same
 # contiguous MSX-BASIC function table as LEN/STR$/VAL.
-# EXPECT is the §4 captured $FF-suffix (docs/spec-basic-string-engine.md) -- the crunch
+# EXPECT is the §4 captured $FF-suffix (docs/archive/spec-basic-string-engine.md) -- the crunch
 # is checked BOTH ways: zerobas == VG-8020 reference, and the suffix == the table.
 # bload LEADS (freeze at TAPION with the line crunched; the body never executes).
 STR_KEYWORDS = [
@@ -189,12 +189,12 @@ STR_KEYWORDS_1B = [
     # audio-play-slice2a.md; VG-8020 capture).
     ('play"cde"',        0xC1),   # PLAY
     # Audio close-out: BEEP is a single-byte STATEMENT token $C0, no arguments
-    # (docs/spec-basic-audio-beep.md; VG-8020 capture `beep` -> C0 00, `beep:beep`
+    # (docs/archive/spec-basic-audio-beep.md; VG-8020 capture `beep` -> C0 00, `beep:beep`
     # -> C0 3A C0 00).
     ('beep',             0xC0),   # BEEP (no args)
     ('beep:beep',        0xC0),   # BEEP chained -> C0 3A C0
     # Input devices, slice I1: STICK/STRIG are TWO-byte $FF-prefixed FUNCTION
-    # tokens (docs/spec-basic-input-devices.md §3; VG-8020 capture
+    # tokens (docs/archive/spec-basic-input-devices.md §3; VG-8020 capture
     # `10 A=STICK(0)` -> ... EF FF A2 28 11 29 00). The corpus's marker is the
     # first token byte, which is the $FF prefix for both -- the selector byte is
     # asserted by the full byte-for-byte comparison against the reference. Also
@@ -205,7 +205,7 @@ STR_KEYWORDS_1B = [
     ('a=stick(0)+strig(1)', 0x41),
     ('for i=1 to 2 step 1:next', 0x82),   # STEP still crunches (no prefix theft)
     ('a$=str$(1):stop',  0x41),   # STR$ + STOP likewise
-    # --- the MISSING class (docs/spec-basic-missing-class.md §3.1/§7.5) ------
+    # --- the MISSING class (docs/archive/spec-basic-missing-class.md §3.1/§7.5) ------
     # Single-byte STATEMENT tokens: LOCATE $D8, TRON $A2,
     # TROFF $A3, MOTOR $CE, with MOTOR ON/OFF reusing ON $95 / OFF $EB.
     ('locate 5,3',       0xD8),

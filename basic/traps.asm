@@ -3,7 +3,7 @@
 
 ; traps.asm -- the interrupt-trap machinery in main page 1.
 ; ===========================================================================
-; docs/spec-basic-interrupt-traps.md. The events come from the BIOS: C-BIOS's timer
+; docs/archive/spec-basic-interrupt-traps.md. The events come from the BIOS: C-BIOS's timer
 ; interrupt raises SPRITE, INTERVAL (INTCNT / INTVAL) and STRIG, and its keyboard
 ; scan KEY, each on its TRPTBL entry (ZTRAP here) by the reference's rule: an entry
 ; with bit 0 set gets bit 2 (the event), and ONGSBF (TRAPPEND) counts it when bit 1 is
@@ -20,7 +20,7 @@
 ; ON ... GOSUB gives it one. Evidence: probes/basic/answers/trap_count.out.
 ;
 ; INTERVAL is an MSX1 statement (it works on the VG-8020); it is not a keyword
-; but a reserved-word compound INT+"ER"+VAL (docs/spec-basic-interrupt-traps.md
+; but a reserved-word compound INT+"ER"+VAL (docs/archive/spec-basic-interrupt-traps.md
 ; §0).
 ;
 ; CLEAN-ROOM: own-design dispatch (docs §3, quarantined in PROVENANCE.md). The
@@ -51,7 +51,7 @@ es_trap:
                 ret
 
 ; ===========================================================================
-; The dispatch half (docs/spec-traps-t1-stop-reslice.md). Resident page-1, EI run
+; The dispatch half (docs/archive/spec-traps-t1-stop-reslice.md). Resident page-1, EI run
 ; loop, RAM-only. Reached from the run-loop TRAPPEND gate (check_traps) and the
 ; RETURN of a trap's frame (trap_return_check). The shared state helper set_state
 ; also arms STOP ON/OFF/STOP.

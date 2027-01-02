@@ -8,7 +8,7 @@
 ; repeats. repl_abort handles an abandoned line. txt_mode is the prompt's text-screen setup.
 ;
 ; The prompt starts on a line of its own (ms_crdonz, basic/field.asm): `PRINT "A";` reads `A` then `Ok` on two rows
-; (docs/spec-basic-missing-class.md).
+; (docs/archive/spec-basic-missing-class.md).
 ;
 ; Clean-room: original code on documented BIOS entry points. No disassembly.
 
@@ -91,7 +91,7 @@ print_string:
                 jp      print_strval
 
 ; --- txt_mode: back to the last text mode if a graphics mode is up ------------
-; Measured on both references (docs/spec-basic-screditor.md §7): the prompt after
+; Measured on both references (docs/archive/spec-basic-screditor.md §7): the prompt after
 ; a graphics program and an INPUT inside one read their line in a text mode;
 ; staying in SCREEN 2, where C-BIOS's rows are 32 wide, garbles a wrapping line
 ; read back.

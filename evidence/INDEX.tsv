@@ -213,7 +213,7 @@ evidence/AE_ctlout_gate1.out	6d41e1e72fd7				unknown
 evidence/AE_ctlout_knife.out	6d41e1e72fd7				unknown	
 evidence/AE_ctlw0_diskcorpus.out	fc05ef60cf92				unknown	
 evidence/AE_cylw_phydioerr-acceptance.out	e5fb5f8832b0	probes/disk/disk_probe_phydioerr.py			stated	file
-evidence/AE_d23_refresh.out	cac1876a3bf7	tools/spec_live.py			inferred	cite:docs/TODO-done.md
+evidence/AE_d23_refresh.out	cac1876a3bf7	tools/spec_live.py			inferred	cite:docs/archive/TODO-done.md
 evidence/AE_d23_vcb.out	cac1876a3bf7				unknown	
 evidence/AE_d23_vcbcmd.out	cac1876a3bf7				unknown	
 evidence/AE_date_Philips_VG_8020.out	1b0cc189711d			Philips_VG_8020	unknown	
@@ -885,14 +885,14 @@ evidence/AE_sliceC_biosfmt_nobasic.out	0ff4c84aece7				unknown
 evidence/AE_sliceC_fmtfull.out	0ff4c84aece7				unknown	
 evidence/AE_sliceC_fmtrow.out	0ff4c84aece7				unknown	
 evidence/AE_sliceC_fmtrow2.out	0ff4c84aece7				unknown	
-evidence/AE_slota_review.out	8b5b1e6cd586	tools/cbios_review.py			inferred	cite:docs/TODO-done.md
+evidence/AE_slota_review.out	8b5b1e6cd586	tools/cbios_review.py			inferred	cite:docs/archive/TODO-done.md
 evidence/AE_space_pack.out	31afa24e248f				unknown	
 evidence/AE_space_place.out	98af2b723474				unknown	
 evidence/AE_space_profile.out	ac788b8eceb5				unknown	
 evidence/AE_speclive_conin.out	9b462958016e				unknown	
 evidence/AE_speclive_nms8250.out	77d3567ab770				unknown	
 evidence/AE_speclive_pool.out	5646895d3e85				unknown	
-evidence/AE_speclive_rdblkpart.out	caeb2986f9e9	tests/test_rdblk_randrecord.py			inferred	cite:docs/TODO-done.md
+evidence/AE_speclive_rdblkpart.out	caeb2986f9e9	tests/test_rdblk_randrecord.py			inferred	cite:docs/archive/TODO-done.md
 evidence/AE_speclive_setdate.out	2cf8e2bc0943				unknown	
 evidence/AE_speed3_full2.out	25cc1f1f94cb	tools/pick_gates.py	--run --handoff		stated	file
 evidence/AE_speed_abort1.out	84674e7da5a5				unknown	
@@ -2170,7 +2170,7 @@ evidence/arcmask_refmodel2.py	d31651f7442d				n/a
 evidence/arcmask_sweep.json	a294323c6181	evidence/arcmask_sweep.py			inferred	name
 evidence/arcmask_sweep.py	a294323c6181				n/a	
 evidence/arcmask_verify.py	8c46bc9abfd1				n/a	
-evidence/argpos_run.out	4c3fa93eab29	evidence/argpos_probe.py			inferred	cite:docs/review-tier-worklist.md
+evidence/argpos_run.out	4c3fa93eab29	evidence/argpos_probe.py			inferred	cite:docs/archive/review-tier-worklist.md
 evidence/argspace_after.out	5f10c9f239b8				unknown	
 evidence/argspace_measure.bas	5f10c9f239b8				n/a	
 evidence/argspace_run.out	5f10c9f239b8	evidence/argspace_sprite_probe.py			inferred	cite:probes/basic/basic_probe_argspace.py
@@ -2225,7 +2225,7 @@ evidence/autorun_order_probe.out	65082ae110cf				unknown
 evidence/autorun_seq_probe.out	c39c6e596717				unknown	
 evidence/autorun_tokdiag_h2.out	cfe453741b4d				unknown	
 evidence/auxin_callwatch.out	b2bde4c71776				unknown	
-evidence/auxinx_both1.out	b2bde4c71776	build_auxinx_disk.py			inferred	cite:docs/TODO-done.md
+evidence/auxinx_both1.out	b2bde4c71776				unknown	
 evidence/auxinx_both2.out	b2bde4c71776				unknown	
 evidence/auxout_callwatch.out	d8e9efb48f21				unknown	
 evidence/avtak_knife.out	9f54906c853d				unknown	
@@ -2268,7 +2268,7 @@ evidence/basicint_probe.out	00e251e8b7cd	evidence/basicint_probe.py			inferred	n
 evidence/basicint_probe.py	00e251e8b7cd				n/a	
 evidence/basicint_tape_probe.out	93ad1e8e4255	evidence/basicint_tape_probe.py			inferred	name
 evidence/basicint_tape_probe.py	93ad1e8e4255				n/a	
-evidence/basicrom_gate.out	18f684639c78	make basicrom-acceptance			inferred	cite:docs/TODO-done.md
+evidence/basicrom_gate.out	18f684639c78	make basicrom-acceptance			inferred	cite:docs/archive/TODO-done.md
 evidence/basicrom_golf.out	fc16fb814cd0				unknown	
 evidence/basicrom_synth.out	18f684639c78				unknown	
 evidence/basicrows_probe.out	9796fb30d298	evidence/basicrows_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX		stated	file
@@ -2597,7 +2597,7 @@ evidence/closeorder_probe.py	e3ea1e9d3e56				n/a
 evidence/clrfix_before.out	649b548c265f				unknown	
 evidence/clrfix_char_before.out	649b548c265f				unknown	
 evidence/clrfix_himem_before2.out	649b548c265f				unknown	
-evidence/clrfix_knives.out	649b548c265f	evidence/clrfix_knives.py			inferred	cite:docs/spec-basic-clrfix.md
+evidence/clrfix_knives.out	649b548c265f	evidence/clrfix_knives.py			inferred	cite:docs/archive/spec-basic-clrfix.md
 evidence/clrfix_knives_round1.out	649b548c265f				unknown	
 evidence/clrtrapstk_key.out	43e926a31bb3				unknown	
 evidence/clrtrapstk_sprite.out	9e244ee398e0				unknown	
@@ -2615,15 +2615,15 @@ evidence/concat3_measure.bas	ca2bbbbb7baf				n/a
 evidence/concat3_measure.out	ca2bbbbb7baf				unknown	
 evidence/concat_chain.bas	ca2bbbbb7baf				n/a	
 evidence/concat_chain.out	ca2bbbbb7baf				unknown	
-evidence/concatlit_trace.out	c2d4b858082c	loopprof_host.py			inferred	cite:docs/TODO-done.md
+evidence/concatlit_trace.out	c2d4b858082c				unknown	
 evidence/conkeys.asm	4aae91da6f53				n/a	
 evidence/conkeys_probe.out	4aae91da6f53	evidence/conkeys_probe.py	Philips_NMS_8250 National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/conkeys_probe.py	4aae91da6f53				n/a	
 evidence/contusr_after.out	d947ce2df141				unknown	
 evidence/contusr_knife.py	d947ce2df141				n/a	
-evidence/contusr_run.out	d947ce2df141	contusr_probe.py			inferred	cite:docs/TODO-done.md
+evidence/contusr_run.out	d947ce2df141				unknown	
 evidence/copy_survey.out	e7d13dcdc5a4				unknown	
-evidence/copyall_cmp.out	e866d632a4a1	copyall_cmp.py			inferred	cite:docs/TODO-done.md
+evidence/copyall_cmp.out	e866d632a4a1				unknown	
 evidence/copyall_zb.out	e866d632a4a1				unknown	
 evidence/copydisk2_probe.out	511630a23b3d	evidence/copydisk2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/copydisk2_probe.py	511630a23b3d				n/a	
@@ -2713,7 +2713,7 @@ evidence/de_knife_cut.out	dd0c84d7b643	tools/install-repack-machine.py	--merged 
 evidence/deepctl_edge_probe.py	9e8b2447d986				n/a	
 evidence/deepctl_phase_r115.out	9e8b2447d986				unknown	
 evidence/deepexpr_probe.py	cfd7a9ca6667				n/a	
-evidence/deepexpr_run.out	cfd7a9ca6667	deepexpr_probe.py			inferred	cite:docs/TODO-done.md
+evidence/deepexpr_run.out	cfd7a9ca6667				unknown	
 evidence/deferblind_calib.out	b8a813728feb				unknown	
 evidence/deferblind_fn.out	b8a813728feb				unknown	
 evidence/deferblind_probe.out	b8a813728feb				unknown	
@@ -2846,7 +2846,7 @@ evidence/diskentry.asm	e52a97edf245				n/a
 evidence/diskentry_probe.py	e52a97edf245				n/a	
 evidence/diskfre_after.out	a072b1662df6				unknown	
 evidence/diskfre_probe.py	a072b1662df6				n/a	
-evidence/diskfre_run.out	a072b1662df6	diskfre_probe.py			inferred	cite:docs/TODO-done.md
+evidence/diskfre_run.out	a072b1662df6	diskfre_probe.py			inferred	cite:docs/archive/TODO-done.md
 evidence/diskmount_machine_edit.py	99719bc97a0f				n/a	
 evidence/diskout_probe.out	c050964c97f7	evidence/diskout_probe.py	--record		stated	file
 evidence/diskout_probe.py	c050964c97f7				n/a	
@@ -3147,7 +3147,7 @@ evidence/fcbcall_probe.py	bb7867ff1cb9				n/a
 evidence/fcbcase2_after.out	6931e9ee0a9b				unknown	
 evidence/fcbcase2_bdos.out	c040781eca82				unknown	
 evidence/fcbcase2_run.out	c040781eca82				unknown	
-evidence/fcbcase_run.out	74317ca18159	fcbcase_probe.py			inferred	cite:docs/TODO-done.md
+evidence/fcbcase_run.out	74317ca18159				unknown	
 evidence/fcbchars.asm	d0b09693f809				n/a	
 evidence/fcbchars_probe.out	d0b09693f809	evidence/fcbchars_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT zerobas_MSX1_EU_DISK		stated	file
 evidence/fcbchars_probe.py	d0b09693f809				n/a	
@@ -3282,7 +3282,7 @@ evidence/fmtdos_bootknife.out	8c7b9fd9976e				unknown
 evidence/fmterr.asm	c147dff6c24f				n/a	
 evidence/fmtfill_after.out	8c7b9fd9976e				unknown	
 evidence/fmtfill_ref.out	8c7b9fd9976e	scratchpad/fmt_fillmap.py			stated	file
-evidence/fmttrace.out	2c7f4340762c	fmttrace_probe.py			inferred	cite:docs/TODO-done.md
+evidence/fmttrace.out	2c7f4340762c				unknown	
 evidence/fnalias2_aliasprobe_after.out	42cbbcf96eaa				unknown	
 evidence/fnalias2_deffn_zb2.out	42cbbcf96eaa				unknown	
 evidence/fnalias2_knife_rows.out	42cbbcf96eaa				unknown	
@@ -3425,7 +3425,7 @@ evidence/grpprt3_run4.out	031878442c48				unknown
 evidence/grpprt3_run5.out	031878442c48				unknown	
 evidence/grpprt_gate1.out	031878442c48				unknown	
 evidence/grpprt_knife1.out	031878442c48				unknown	
-evidence/grptab_run.out	ff772ba22e5c	grptab_probe.py			inferred	cite:docs/TODO-done.md
+evidence/grptab_run.out	ff772ba22e5c				unknown	
 evidence/guardattr_chain.out	82817646abc5				unknown	
 evidence/guardattr_strcmp.out	82817646abc5				unknown	
 evidence/guardattr_strcmp_play.out	82817646abc5				unknown	
@@ -3445,7 +3445,7 @@ evidence/himdom_before.out	d5157078e4da				unknown
 evidence/himdom_clrfix_recheck.out	d5157078e4da				unknown	
 evidence/himdom_clrhimem_recheck.out	d5157078e4da				unknown	
 evidence/himdom_gates.out	d5157078e4da				unknown	
-evidence/himdom_knives.out	d5157078e4da	evidence/himdom_knives.py			inferred	cite:docs/spec-basic-himdom.md
+evidence/himdom_knives.out	d5157078e4da	evidence/himdom_knives.py			inferred	cite:docs/archive/spec-basic-himdom.md
 evidence/himrange_probe.out	3bc896bcde4d				unknown	
 evidence/himrange_verify.out	3bc896bcde4d				unknown	
 evidence/hole477_after.out	9e754a839292				unknown	
@@ -3481,7 +3481,7 @@ evidence/idiv_probe.py	f6c8f84227f1				n/a
 evidence/iffread_journal_noseed.out	01503928f7c4				unknown	
 evidence/iffread_journal_seed.out	01503928f7c4				unknown	
 evidence/ifgoto_after.out	d43b2bd398d6				unknown	
-evidence/ifgoto_run.out	d43b2bd398d6	ifgoto_probe.py			inferred	cite:docs/TODO-done.md
+evidence/ifgoto_run.out	d43b2bd398d6				unknown	
 evidence/ignore_probe.asm	bbbf058562fc				n/a	
 evidence/ignore_probe.out	bbbf058562fc	evidence/ignore_probe.py	--record		stated	file
 evidence/ignore_probe.py	bbbf058562fc				n/a	
@@ -3491,7 +3491,7 @@ evidence/imult_probe.py	96c752d24eab				n/a
 evidence/initcells_probe.out	00ab16eed071	evidence/initcells_probe.py	--record		stated	file
 evidence/initcells_probe.py	00ab16eed071				n/a	
 evidence/initio_cf.out	d5a7316d5008				unknown	
-evidence/initio_run4.out	d5a7316d5008	make initio-acceptance			inferred	cite:docs/TODO-done.md
+evidence/initio_run4.out	d5a7316d5008	make initio-acceptance			inferred	cite:docs/archive/TODO-done.md
 evidence/initmoment_probe.out	7663fee556f1	evidence/initmoment_probe.py	--record		stated	file
 evidence/initmoment_probe.py	7663fee556f1				n/a	
 evidence/initslot_probe.py	6365bc1c840e				n/a	
@@ -3509,12 +3509,12 @@ evidence/inpnum_run2.out	0e9dcaa091d2	evidence/val_probe.py			inferred	cite:basi
 evidence/inpnum_run3.out	59a5a1d22dc6				unknown	
 evidence/inpoom_probe.out	8bc36ef80d6f				unknown	
 evidence/inpquote2_after.out	6e5a23d342c1				unknown	
-evidence/inpquote2_gate.out	6e5a23d342c1	probes/disk/disk_probe_inpquote.py			inferred	cite:docs/TODO-done.md
+evidence/inpquote2_gate.out	6e5a23d342c1				unknown	
 evidence/inpquote_cas_run.out	135ea38e1be6				unknown	
 evidence/inpquote_console.out	c096332c8373				unknown	
 evidence/inpquote_run.out	7c4884292203				unknown	
 evidence/inpredo_gate.out	c096332c8373				unknown	
-evidence/inpstr_run.out	f3a38d976fa2	inpstr_probe.py			inferred	cite:docs/TODO-done.md
+evidence/inpstr_run.out	f3a38d976fa2				unknown	
 evidence/inputbuf_probe.out	3d6569e79ca1	evidence/inputbuf_probe.py	Philips_VG_8020 Philips_NMS_8250 zerobas_MSX1_EU		stated	file
 evidence/inputbuf_probe.py	3d6569e79ca1				n/a	
 evidence/inputcomma_measure.bas	2ad07675f2fa				n/a	
@@ -3560,7 +3560,7 @@ evidence/isrprof_runs.out	629d36b0671d	isrprof_probe.py			inferred	cite:todo/don
 evidence/iyclobber.out	64903472fe19				unknown	
 evidence/joinorder_probe.out	6a5257576202	evidence/joinorder_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
 evidence/jr_mapper.py	5f5bf007a784				n/a	
-evidence/k5c11_run2.out	f24a748890a2	k5c11_probe.py			inferred	cite:docs/TODO-done.md
+evidence/k5c11_run2.out	f24a748890a2				unknown	
 evidence/k5c11_run3.out	f24a748890a2	//github.com/andete/zerobas/blob/8525679eaf65/scratchpad/k5c11_probe.py			inferred	cite:disk/docs/fixed/5C11.md
 evidence/kanakey_probe.out	5d117a375a1a	evidence/kanakey_probe.py	--record		stated	file
 evidence/kanakey_probe.py	5d117a375a1a				n/a	
@@ -3911,7 +3911,7 @@ evidence/listspeed_probe.out	4e4ff8e50587	evidence/listspeed_probe.py	Philips_VG
 evidence/listspeed_probe.py	4e4ff8e50587				n/a	
 evidence/litref_before.out	3efc2f66e24b				unknown	
 evidence/lnblanksay_r84.out	50cc4868b7b0	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
-evidence/loadbase_zb.out	6b2d783be7e6	tests/test_loadbase.py			inferred	cite:docs/TODO-done.md
+evidence/loadbase_zb.out	6b2d783be7e6	tests/test_loadbase.py			inferred	cite:docs/archive/TODO-done.md
 evidence/loadclock_1106.out	3a0ca550e570				unknown	
 evidence/loadclock_ab_persec.out	629d36b0671d				unknown	
 evidence/loadclock_after.out	e026d4d0a765				unknown	
@@ -3963,7 +3963,7 @@ evidence/loops4_time8.out	8b1d19816e24				unknown
 evidence/loops4_time9.out	2436f7dbc675				unknown	
 evidence/lowpoint_disk2.out	062d35f0884a				unknown	
 evidence/lowpoint_dm.out	062d35f0884a				unknown	
-evidence/lpterrnl_gate.out	ff1fefdbc218	probes/basic/basic_probe_lpterrnl.py			inferred	cite:docs/TODO-done.md
+evidence/lpterrnl_gate.out	ff1fefdbc218				unknown	
 evidence/lpterrnl_run.out	ff1fefdbc218				unknown	
 evidence/lsetown_probe.out	d0120ae721e5	evidence/lsetown_probe.py	--record		stated	file
 evidence/lsetown_probe.py	d0120ae721e5				n/a	
@@ -4019,7 +4019,7 @@ evidence/missop_blast.out	81ae426d73c1	evidence/missop_blast.py			inferred	name
 evidence/missop_blast.py	81ae426d73c1				n/a	
 evidence/missop_blast_wide.out	81ae426d73c1	evidence/missop_blast.py			inferred	name
 evidence/missop_circle.out	81ae426d73c1				unknown	
-evidence/missop_disc.out	4dd24f69e732	evidence/missop_blast.py			inferred	cite:docs/spec-basic-missop.md
+evidence/missop_disc.out	4dd24f69e732	evidence/missop_blast.py			inferred	cite:docs/archive/spec-basic-missop.md
 evidence/missop_err_probe.py	99f107b45081				n/a	
 evidence/missop_final.out	81ae426d73c1				unknown	
 evidence/missop_fix_predictions.md	81ae426d73c1				n/a	
@@ -4203,7 +4203,7 @@ evidence/paintmem_probe.out	027f5f9361ec	evidence/paintmem_probe.py			stated	fil
 evidence/paintmem_probe.py	027f5f9361ec				n/a	
 evidence/paintmiss_after.out	4db8010501e4				unknown	
 evidence/paintmiss_gates.out	4db8010501e4				unknown	
-evidence/paintmiss_knives.out	4db8010501e4	evidence/paintmiss_knives.py			inferred	cite:docs/spec-basic-paintmiss.md
+evidence/paintmiss_knives.out	4db8010501e4	evidence/paintmiss_knives.py			inferred	cite:docs/archive/spec-basic-paintmiss.md
 evidence/paintmiss_predictions.md	4db8010501e4				n/a	
 evidence/paintorder_probe.out	027f5f9361ec	evidence/paintorder_probe.py			stated	file
 evidence/paintorder_probe.py	027f5f9361ec				n/a	
@@ -4371,7 +4371,7 @@ evidence/ramfld_knife.out	f6876a9cb004				unknown
 evidence/ramfld_knife_firstrun.out	f6876a9cb004				unknown	
 evidence/ramfoot_names.out	d7189a99653e	evidence/ramfoot_names.py			inferred	cite:todo/done/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md
 evidence/ramfoot_probe.py	2ff996ce7ead				n/a	
-evidence/ramfoot_run.out	2ff996ce7ead	evidence/ramfoot_probe.py			inferred	cite:docs/spec-basic-addr29.md
+evidence/ramfoot_run.out	2ff996ce7ead	evidence/ramfoot_probe.py			inferred	cite:docs/archive/spec-basic-addr29.md
 evidence/ramfree_e5ac.out	3e5ace94ba35				unknown	
 evidence/ramfree_edbf.out	720ba0ac71b5				unknown	
 evidence/ramfree_probe.py	582c10dcbacf				n/a	
@@ -4388,7 +4388,7 @@ evidence/ramshift_txtceil.out	0e48e6d3bcd8	tools/install-repack-machine.py	--mer
 evidence/ramslots_ref.out	5750a7980560	probes/disk/sharedslot_probe.py	--refs		stated	file
 evidence/rawnum_probe.out	7158346b8ce6	evidence/rawnum_probe.py			stated	file
 evidence/rawnum_probe.py	7158346b8ce6				n/a	
-evidence/rawval_f22.out	a6b1f5602456	evidence/rawval_probe.py			inferred	cite:docs/spec-basic-df2-2-intarg-coercion.md
+evidence/rawval_f22.out	a6b1f5602456	evidence/rawval_probe.py			inferred	cite:docs/archive/spec-basic-df2-2-intarg-coercion.md
 evidence/rawval_probe.py	4948685264e7				n/a	
 evidence/rdrndfix_kwram.out	3ab541b364f0	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/readamp_run.out	ce3963c4d51f	four typed BASIC programs (a, b, c: one answer or `<n> E <ERR>` per line; d: `<n> E <ERR> <ERL>`), Philips VG-8020 | zerobas_MSX1_EU			stated	file
@@ -4410,7 +4410,7 @@ evidence/reclen_probe.py	f685abb86d2c				n/a
 evidence/recslow_fdc.out	541dcd1e3184	recslow_fdc_probe.py			inferred	cite:todo/done/D-TAPEQ3.md
 evidence/recslow_fdc_after.out	541dcd1e3184				unknown	
 evidence/recslow_time.out	541dcd1e3184	recslow_time_probe.py			inferred	cite:todo/done/D-TAPEQ3.md
-evidence/recwide_cf.out	9bc945dab8a0	recwide_probe.py			inferred	cite:docs/TODO-done.md
+evidence/recwide_cf.out	9bc945dab8a0				unknown	
 evidence/recwide_cf2.out	9bc945dab8a0				unknown	
 evidence/refbuf_ref_cold_in.out	572250ba5e29				unknown	
 evidence/refbuf_ref_in.out	572250ba5e29				unknown	
@@ -4678,7 +4678,7 @@ evidence/stke_memman.out	f067c19c4b61				unknown
 evidence/stke_when.out	f067c19c4b61				unknown	
 evidence/stke_when2.out	00f0caf42491				unknown	
 evidence/stke_when3.out	00f0caf42491				unknown	
-evidence/stke_when_zb.out	00f0caf42491	tests/test_hstke.py			inferred	cite:docs/TODO-done.md
+evidence/stke_when_zb.out	00f0caf42491	tests/test_hstke.py			inferred	cite:docs/archive/TODO-done.md
 evidence/stkeboot_probe.out	5e561f3a2340	evidence/stkeboot_probe.py	--record		stated	file
 evidence/stkeboot_probe.py	5e561f3a2340				n/a	
 evidence/stkedrv_after.out	7f5dbf5b91ed				unknown	
@@ -4698,7 +4698,7 @@ evidence/stopinput_a3.out	cd19b0a87790				unknown
 evidence/stopkey_after_plain.out	c240bc3b8a4d				unknown	
 evidence/stopkey_onstop.out	8647d96f781d				unknown	
 evidence/stopkey_run.out	72c96aa9e6da				unknown	
-evidence/stopkey_run2.out	72c96aa9e6da	stopkey_probe.py			inferred	cite:docs/TODO-done.md
+evidence/stopkey_run2.out	72c96aa9e6da				unknown	
 evidence/stoppause_run.out	4b6aec3308c7				unknown	
 evidence/stoppause_run2.out	4b6aec3308c7				unknown	
 evidence/stoppause_run3.out	4b6aec3308c7				unknown	
@@ -4795,7 +4795,7 @@ evidence/tabs.out	8b00cc1cfec8	probes/basic/basic_probe_tabs.py			stated	file
 evidence/tanbig_after.out	5d4f0867a454				unknown	
 evidence/tanbig_bisect.out	06c9da120848				unknown	
 evidence/tanbig_model.py	b1aa6a99b6ed				n/a	
-evidence/tanbig_run.out	06c9da120848	tanbig_probe.py			inferred	cite:docs/TODO-done.md
+evidence/tanbig_run.out	06c9da120848				unknown	
 evidence/tanbig_signs.out	5d4f0867a454				unknown	
 evidence/tapdiff_break3.out	e3d4a1d9075e				unknown	
 evidence/tapecells2_probe.out	d192b010f921	evidence/tapecells2_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
@@ -4896,7 +4896,7 @@ evidence/traporder_probe.py	1da6c389ae30				n/a
 evidence/traps_knife_t1.out	973875461412	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/trapstate_probe.py	8e85080370fc				n/a	
 evidence/trapstmt_cost.out	6ced079f99fc				unknown	
-evidence/trapstmt_run.out	6ced079f99fc	trapstmt_probe.py			inferred	cite:docs/TODO-done.md
+evidence/trapstmt_run.out	6ced079f99fc				unknown	
 evidence/trapstmt_slow.out	6ced079f99fc				unknown	
 evidence/trapsvc_calib.out	051630fd66d1	evidence/trapsvc_calib.py			inferred	name
 evidence/trapsvc_calib.py	051630fd66d1				n/a	

@@ -102,7 +102,7 @@ The longer lists of cases on this page were measured on MSX1 only.
   becomes the address of its line, the form a jump leaves behind anyway; one that is not there is reported and stays. Then the lines get their
   new numbers, and last the addresses become numbers again, which are now the new ones.
 - `prg_refs` in [basic/linerefs.asm](../../basic/linerefs.asm) changes the numbers, and also serves `SAVE` and every edit.
-- The design notes are in [spec-basic-editverb.md](../spec-basic-editverb.md).
+- The design notes are in [spec-basic-editverb.md](../archive/spec-basic-editverb.md).
 
 The tests are `make editverb-acceptance kwsweep statesweep-acceptance`.
 

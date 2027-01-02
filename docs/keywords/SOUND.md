@@ -85,7 +85,7 @@ It takes as much memory as on the original machine.
 `ex_sound` in [basic/soundstmt.asm](../../basic/soundstmt.asm). The argument checks are
 the shared byte-argument routine `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm). Design notes:
-[spec-basic-audio-play.md](../spec-basic-audio-play.md) §2.1.
+[spec-basic-audio-play.md](../archive/spec-basic-audio-play.md) §2.1.
 
 The tests are `make sound-acceptance gicini-acceptance kwsweep statesweep-acceptance`.
 

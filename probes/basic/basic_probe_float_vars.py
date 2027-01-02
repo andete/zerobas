@@ -251,7 +251,7 @@ CASES = [
     ("reg.S3b.mid_literal_target", 'MID$("AB",1)="X"',            "abort", None),
 
     # === D-DEFSTR: a DEFSTR'd UNSUFFIXED name in a NUMERIC position ===========
-    # docs/spec-basic-deftbl-strcode.md. The DEFtbl's string code (namespace P,
+    # docs/archive/spec-basic-deftbl-strcode.md. The DEFtbl's string code (namespace P,
     # sysvars.inc DEFTBL_STR) used to be 1, which is ALSO the variable chain's
     # own string type tag (namespace C) -- so three sites that fed a P code into
     # a C position were invisible. Both references answer every row below with

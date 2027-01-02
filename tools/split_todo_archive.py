@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Archive closed roadmap items into docs/TODO-done.md; the pickup list stays.
+"""Archive closed roadmap items into docs/archive/TODO-done.md; the pickup list stays.
 
 Closing an item moves `todo/open/X.md` to `todo/done/X.md` with its box ticked;
 its stub stays in the TODO.md skeleton. To keep todo/done/ and the skeleton's
 `[x]` stubs from growing forever, a pass archives done item files: the item's
-text is appended verbatim to docs/TODO-done.md under its section heading, its
+text is appended verbatim to docs/archive/TODO-done.md under its section heading, its
 stub line leaves TODO.md and its file leaves todo/done/. Everything is computed
 on `todo_items.full_text()` (the old single-file text, rebuilt exactly), so the
 verdicts, block ids, lossless check and citation map (`TODO.md:<n>` = line n of
@@ -55,7 +55,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import todo_inventory                                            # noqa: E402
 import todo_items                                                # noqa: E402
 SRC = os.path.join(ROOT, "TODO.md")
-DST = os.path.join(ROOT, "docs", "TODO-done.md")
+DST = os.path.join(ROOT, "docs", "archive", "TODO-done.md")
 VERDICTS = os.path.join(ROOT, "evidence", "sweep_verdicts.json")
 
 HEADER = """<!--
@@ -75,7 +75,7 @@ blocks were live residuals written up inside a closed block**, which is why
 `## Open — standing residuals` exists in `TODO.md` at all. Only blocks the sweep
 verdicted **not live** were moved; four closed blocks stayed behind because
 their verdict is LIVE. Record:
-[`docs/todo-sweep-2026-08-26.md`](todo-sweep-2026-08-26.md), verdicts
+[`docs/archive/todo-sweep-2026-08-26.md`](todo-sweep-2026-08-26.md), verdicts
 `evidence/sweep_verdicts.json`.
 
 ⚠️ **THIS FILE IS A RECORD, NOT A WORK LIST.** Nothing here is a task. If a
@@ -102,10 +102,10 @@ WHOLE_SECTIONS = {
         "a prose done-record of disk and tape; no items at all",
 }
 
-STUB_MARK = "➡️ **Moved to [`docs/TODO-done.md`](docs/TODO-done.md)"
+STUB_MARK = "➡️ **Moved to [`docs/archive/TODO-done.md`](docs/archive/TODO-done.md)"
 STUB = """{heading}
 
-➡️ **Moved to [`docs/TODO-done.md`](docs/TODO-done.md) on 2026-08-26** — {why}.
+➡️ **Moved to [`docs/archive/TODO-done.md`](docs/archive/TODO-done.md) on 2026-08-26** — {why}.
 The record is unchanged there; this heading is kept only so the citations and
 the phase narrative above still have somewhere to land.
 """
@@ -311,9 +311,9 @@ def repoint(mapping, blocks):
                     misses.append(old); return m.group(0)
                 which, new = mapping[old]
                 if rel.startswith("docs/"):
-                    tgt = "TODO-done.md" if which == "dst" else "../TODO.md"
+                    tgt = "TODO-done.md" if which == "dst" else "../../TODO.md"
                 else:
-                    tgt = "TODO.md" if which == "src" else "docs/TODO-done.md"
+                    tgt = "TODO.md" if which == "src" else "docs/archive/TODO-done.md"
                 bid = block_at(old)
                 # The id goes on the label, never inside a link target: a
                 # `](path (T-x))` is not a URL. Checked against the line.
@@ -361,7 +361,7 @@ def main():
     stay = [b for b in blocks if plan[b["id"]][0] == "stay"]
     print(f"TODO.md {len(lines)} lines, {len(blocks)} top-level blocks")
     print(f"  MOVE  {len(moved_b):4d} blocks  {sum(1 for w, _ in mapping.values() if w == 'dst'):6d} lines "
-          f"-> docs/TODO-done.md")
+          f"-> docs/archive/TODO-done.md")
     print(f"  STAY  {len(stay):4d} blocks  {sum(b['lines'] for b in stay):6d} lines")
     for b in stay:
         if b["state"] == "done":

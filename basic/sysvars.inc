@@ -237,7 +237,7 @@ BREAKX          equ     $00B7   ; check Ctrl-STOP via keyboard matrix; CF set = 
 KILBUF          equ     $0156   ; empty the keyboard buffer
 
 ; --- input-device BIOS entry points (STICK / STRIG) ------------------------
-; docs/spec-basic-input-devices.md §6. Published BIOS jump-table entries (MSX
+; docs/archive/spec-basic-input-devices.md §6. Published BIOS jump-table entries (MSX
 ; Assembly Page BIOS call list / MSX Technical Data Book), real in C-BIOS (keyboard
 ; row-8 scan + PSG joystick-port read) and matching the VG-8020, so STICK/STRIG are
 ; thin wrappers over them. Called from resident context (page 0 = BIOS).
@@ -260,9 +260,9 @@ SETTXT          equ     $0078   ; the VDP to SCREEN 0, with its addresses from B
 SETGRP          equ     $007E   ; to SCREEN 2
 SETMLT          equ     $0081   ; to SCREEN 3
 
-; --- Graphics arc (SCREEN 2 geometry engine; docs/spec-basic-graphics.md) ----
+; --- Graphics arc (SCREEN 2 geometry engine; docs/archive/spec-basic-graphics.md) ----
 ; SCREEN 2 (GRAPHIC-2) VRAM base tables (black-box, as BASE(10..14) reads them): pattern
-; generator @ $0000, color @ $2000. (docs/spec-basic-graphics.md §11.2)
+; generator @ $0000, color @ $2000. (docs/archive/spec-basic-graphics.md §11.2)
 ; Pixel byte addr = (y>>3)*256 + (x>>3)*8 + (y&7); color byte = pattern + $2000.
 ; Graphics work-area cells, at the published MSX2-TH work-area addresses.
 ; GXPOS/GYPOS = pending pixel target; GRPACX/GRPACY = the last-referenced point for
@@ -270,7 +270,7 @@ SETMLT          equ     $0081   ; to SCREEN 3
 ; ATRBYT: the shared graphics attribute (published work-area cell). Every graphics
 ; statement given an explicit colour stamps it, every colourless one stamps FORCLR,
 ; and DRAW reads it (writing only on `C n`). So `LINE ..,4 : DRAW"BM..R8"` draws in 4
-; while `DRAW"C6.." : LINE ..` (colourless) draws in FORCLR. (docs/spec-basic-graphics-g6.md §6)
+; while `DRAW"C6.." : LINE ..` (colourless) draws in FORCLR. (docs/archive/spec-basic-graphics-g6.md §6)
 
 ; --- Slot access BIOS entry points + work area (extension-ROM INIT scan) ----
 ; Source: MSX Assembly Page BIOS call list / MSX2 Technical Handbook. The
@@ -385,7 +385,7 @@ DSKF_TOKEN      equ     $A6     ; DSKF(d)  -> free clusters on the drive (=free 
 ; string argument). (VG-8020 crunch; MSX2 TH Table 2.20)
 MKI_TOKEN       equ     $AE     ; MKI$(n)  -> 2-byte LE string of integer n
 CVI_TOKEN       equ     $A8     ; CVI(s$)  -> integer from the first 2 bytes of s$
-; The float siblings (docs/spec-basic-mksd.md), also $FF-prefixed.
+; The float siblings (docs/archive/spec-basic-mksd.md), also $FF-prefixed.
 MKS_TOKEN       equ     $AF     ; MKS$(n)  -> 4-byte string: the SINGLE-precision bytes
 MKD_TOKEN       equ     $B0     ; MKD$(n)  -> 8-byte string: the DOUBLE-precision bytes
 CVS_TOKEN       equ     $A9     ; CVS(s$)  -> single from the first 4 bytes of s$
@@ -428,7 +428,7 @@ LEN_TOKEN       equ     $92     ; LEN function-token suffix (after PEEK_PREFIX)
 ; String-engine function tokens: $FF-prefixed suffixes from the same contiguous
 ; function table as LEN/STR$/VAL above (e.g. `a$=left$("hi",1)` -> ...EF FF 81 28...).
 ; The `$` in a keyword is part of the name (like MKI$); the equate drops it (...D).
-; These crunch entries land in kwtable. (docs/spec-basic-string-engine.md; VG-8020 crunch; MSX2 TH Table 2.20)
+; These crunch entries land in kwtable. (docs/archive/spec-basic-string-engine.md; VG-8020 crunch; MSX2 TH Table 2.20)
 LEFTD_TOKEN     equ     $81     ; LEFT$(a$,n)  -> $FF $81
 RIGHTD_TOKEN    equ     $82     ; RIGHT$(a$,n) -> $FF $82
 MIDD_TOKEN      equ     $83     ; MID$(a$,p,n) -> $FF $83
@@ -438,7 +438,7 @@ ASC_TOKEN       equ     $95     ; ASC(a$)      -> $FF $95
 CHRD_TOKEN      equ     $96     ; CHR$(n)      -> $FF $96
 ; HEX$/OCT$/SPACE$ are $FF-prefixed function tokens (same table as above);
 ; STRING$/INSTR are single-byte reserved-word tokens (not $FF-prefixed), like VARPTR/
-; BASE. (docs/spec-basic-string-functions.md; VG-8020 crunch; MSX2 TH Table 2.20)
+; BASE. (docs/archive/spec-basic-string-functions.md; VG-8020 crunch; MSX2 TH Table 2.20)
 HEXD_TOKEN      equ     $9B     ; HEX$(n)      -> $FF $9B
 OCTD_TOKEN      equ     $9A     ; OCT$(n)      -> $FF $9A
 BIND_TOKEN      equ     $9D     ; BIN$(n)      -> $FF $9D
@@ -455,9 +455,9 @@ CONX_TOKEN      equ     $10     ; not in a program: at $46E7, go on at CONTXT
 CON_TOKEN       equ     $1E     ; not in a program: at $46E6, the number in CONTYP and CONLO
 SNG_TOKEN       equ     $1D     ; single-precision float literal: token + 4 value bytes
 DBL_TOKEN       equ     $1F     ; double-precision float literal: token + 8 value bytes
-; Math functions (docs/spec-basic-math-pack.md): ABS/SGN/INT/FIX/CINT/CSNG/CDBL are
+; Math functions (docs/archive/spec-basic-math-pack.md): ABS/SGN/INT/FIX/CINT/CSNG/CDBL are
 ; $FF-prefixed function tokens from the same table as LEN/VAL/HEX$ above.
-; Evidence: docs/spec-basic-math-pack.md §9.3; VG-8020 crunch; MSX2 TH Table 2.20.
+; Evidence: docs/archive/spec-basic-math-pack.md §9.3; VG-8020 crunch; MSX2 TH Table 2.20.
 ; Evidence: probes/basic/basic_probe_math_conv.py.
 ABS_TOKEN       equ     $86     ; ABS(x)  -> $FF $86
 SGN_TOKEN       equ     $84     ; SGN(x)  -> $FF $84
@@ -469,7 +469,7 @@ CDBL_TOKEN      equ     $A0     ; CDBL(x) -> $FF $A0
 ; SQR/ATN/EXP/LOG/SIN/COS/TAN/RND: the same $FF-prefixed function-token table.
 ; The selectors interleave: RND $88 . SIN $89 . LOG $8A . EXP $8B . COS $8C .
 ; TAN $8D . ATN $8E.
-; Evidence: docs/spec-basic-math-pack.md §10.1
+; Evidence: docs/archive/spec-basic-math-pack.md §10.1
 ;           docs/mathpack.md §2; VG-8020 crunch; MSX2 TH Table 2.20.
 SQR_TOKEN       equ     $87     ; SQR(x) -> $FF $87
 ATN_TOKEN       equ     $8E     ; ATN(x) -> $FF $8E
@@ -483,7 +483,7 @@ RND_TOKEN       equ     $88     ; RND(x) -> $FF $88
 ; 16 29 00). Its value equals ABS_TOKEN ($86, a $FF-prefixed function token): a bare
 ; exec_stmt dispatch byte is never confused with a $FF-prefixed selector, as with
 ; SAVE_TOKEN/BINARY_ID and NAME_TOKEN/BASIC_ID above.
-; Evidence: docs/archive/spec-basic-arrays.md §5; docs/spec-basic-arrays-slice2-erase.md §2 (ERASE)
+; Evidence: docs/archive/spec-basic-arrays.md §5; docs/archive/spec-basic-arrays-slice2-erase.md §2 (ERASE)
 ;           VG-8020 crunch; MSX2 TH Table 2.20.
 DIM_TOKEN       equ     $86     ; DIM A(n)[,B(n1,n2)...] (statement)
 ERASE_TOKEN     equ     $A5     ; ERASE <name>[,<name>...] (statement)
@@ -501,21 +501,21 @@ VPEEK_TOKEN     equ     $98     ; VPEEK(addr) -> $FF $98 (function)
 INP_TOKEN       equ     $90     ; INP(port)   -> $FF $90 (function)
 VARPTR_TOKEN    equ     $E7     ; VARPTR(var) (single-byte function token)
 BASE_TOKEN      equ     $C9     ; BASE(n)     (single-byte function token)
-; Audio (docs/spec-basic-audio-play.md): SOUND and PLAY are single-byte statement
+; Audio (docs/archive/spec-basic-audio-play.md): SOUND and PLAY are single-byte statement
 ; tokens ("sound 1,255" -> C4 20 12 2C 0F FF 00). (VG-8020 crunch; MSX2 TH Table 2.20)
 SOUND_TOKEN     equ     $C4     ; SOUND reg,value (statement)
 PLAY_TOKEN      equ     $C1     ; PLAY "mml"[,..] (statement; play.asm)
 BEEP_TOKEN      equ     $C0     ; BEEP (statement, no args; sound.asm).
                                 ; "beep" -> C0 00; "beep:beep" -> C0 3A C0 00.
                                 ; See spec-basic-audio-beep.md.
-; Graphics (docs/spec-basic-graphics-g2.md): single-byte tokens ("PSET(0,0)" -> C2 28
+; Graphics (docs/archive/spec-basic-graphics-g2.md): single-byte tokens ("PSET(0,0)" -> C2 28
 ; 11 2C 11 29 00; "PRESET(0,0)" -> C3 ...; "X=POINT(0,0)" -> 58 EF ED ...). POINT=$ED
 ; is a FUNCTION token (dispatched in expr.asm like BASE/VARPTR). (VG-8020 stored-line crunch)
 PSET_TOKEN      equ     $C2     ; PSET (x,y)[,c]      (statement, basic/graphics.asm)
 PRESET_TOKEN    equ     $C3     ; PRESET (x,y)[,c]    (statement)
 POINT_TOKEN     equ     $ED     ; POINT(x,y)          (function -> pixel colour / -1)
 ; CIRCLE is a single-byte STATEMENT token ("CIRCLE(30,30),10" -> BC 28 ... 29 ... 00).
-; Evidence: docs/spec-basic-graphics-g4.md §7/§11.1.
+; Evidence: docs/archive/spec-basic-graphics-g4.md §7/§11.1.
 CIRCLE_TOKEN    equ     $BC     ; CIRCLE (x,y),r[,c[,start[,end[,aspect]]]] (statement)
 ; PAINT is a single-byte STATEMENT token. (docs/archive/spec-basic-graphics-g5.md §7; black-box crunch)
 ; Evidence: evidence/g5_paint_notes.md.
@@ -530,7 +530,7 @@ PAINT_TOKEN     equ     $BF     ; PAINT [STEP](x,y)[,[c][,[b]]] (statement)
 ; BASIC's error numbers, by the name of the fault. A string body that does not fit is Out of string
 ; space when the space `CLEAR n` sized is its own. An array that does
 ; not fit ran out of VARIABLE space and stays Out of memory, also for a string array: the split is by
-; the site that failed, never by the array's type (docs/aryoos-msx1-characterization.md).
+; the site that failed, never by the array's type (docs/archive/aryoos-msx1-characterization.md).
 ERRNO_STROOM    equ     14      ; Out of string space
 ERRNO_MISSOP    equ     24      ; Missing operand: a factor was required and the statement ended
 ERRNO_STRLONG   equ     15      ; String too long: a concatenation past STRMAX
@@ -584,7 +584,7 @@ STAR_TOKEN      equ     $F3     ; '*'
 LINEBUF         equ     $F55E   ; ASCII input line = the reference's BUF (LINEMAX B) (1 B)
 BUFTX           equ     LINEBUF + 9         ; NOT-A-CELL: $F567, the statement-exclusive host (57 B)
 WSTX            equ     LINEBUF + 256   ; NOT-A-CELL: $F65E, the statement-exclusive slot (2 B)
-; VDP(n) / BASE(n) (docs/spec-basic-graphics-g8.md). The TMS9918's registers are
+; VDP(n) / BASE(n) (docs/archive/spec-basic-graphics-g8.md). The TMS9918's registers are
 ; write-only, so every MSX reads them back through RAM mirrors: RG0SAV..RG7SAV are
 ; what `VDP(0..7)` returns, and STATFL (the frame ISR's status copy) is what `VDP(8)`
 ; returns, not a live port read. BASETAB is the 20-word per-mode table-base map
@@ -609,11 +609,11 @@ MAXF            equ     $F85F   ; = MAXFIL: current MAXFILES ceiling (0..FCH_CEI
 FLD_CUROFF      equ     $F568   ; DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2)
                                 ; An ADDRESS, which FIELD writes into each variable's
                                 ; descriptor. FIELD bounds the list by FLD_END.
-; --- The line buffers (D-LINEMAX, docs/spec-basic-linemax.md) ---------------
+; --- The line buffers (D-LINEMAX, docs/archive/spec-basic-linemax.md) ---------------
 ; LINEBUF is the reference's own BUF ($F55E, 258 B), where a typed line is read: up to 254 characters plus the 0 end
 ; at $F65C. A longer line has its tail dropped and is stored, with no error (as the VG-8020). A
 ; line of a text file may have 255 (file_line, basic/filestmt.asm). The readers compare
-; only the low byte of the cap, for equality, so no page alignment is needed. (docs/linemax-vg8020-characterization.md §1)
+; only the low byte of the cap, for equality, so no page alignment is needed. (docs/archive/linemax-vg8020-characterization.md §1)
 ; WSTX is BUF's last two bytes ($F65E-$F65F): a cell held across ONE statement's own evaluation lives here (MID$'s /
 ; LSET's target, COLOR's pair, LOCATE's, LET's LHS type, OPEN's device type). No expression reaches them: STRSCR
 ; staging ends at $F65D. Statements never run inside one another, so they share the slot.
@@ -622,7 +622,7 @@ FLD_CUROFF      equ     $F568   ; DISK-ONLY: FIELD: the next field's first byte,
 LINEMAX         equ     255     ; 254 chars + the 0 terminator (the reference's ceiling)
 ; The largest storable line number; a larger one is refused at line entry with `Syntax error` (ERR 2) on both the
 ; VG-8020 and the CF-3300 (65529 stores; 65530 and 99999 store nothing). A ceiling, not a mask.
-; Evidence: docs/lnblank-msx1-characterization.md §4.
+; Evidence: docs/archive/lnblank-msx1-characterization.md §4.
 LINENO_CEIL     equ     65529
 ; The same ceiling bounds a line-number reference inside a statement, with a different response: a leading number
 ; past it is refused when typed (in a text file its last digits begin the line's body), a reference past it is split
@@ -630,7 +630,7 @@ LINENO_CEIL     equ     65529
 ; the bound is the smallest value that may not take one:
 ;   v*10 + d > LINENO_CEIL  <=>  v >= (LINENO_CEIL/10)+1   for d <= 9
 ; = 6553. `GOTO 65529` is one reference; `GOTO 65530` is 6553 then 0.
-; Evidence: docs/spec-basic-lnref.md §2; docs/lnref-msx1-characterization.md §2 (measured on both references).
+; Evidence: docs/archive/spec-basic-lnref.md §2; docs/archive/lnref-msx1-characterization.md §2 (measured on both references).
 LINENO_ACC_STOP equ     (LINENO_CEIL/10)+1
 ; TOKBUF is the crunch destination: the reference's own KBUF ($F41F, 318 long). Crunching expands (`0#` is two source
 ; characters and nine bytes) and tk_loop looks at the length once for each piece of the line, so the buffer only has to absorb the worst
@@ -657,26 +657,26 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ; --- the $E1C0..$E240 window: HISTORY, and what actually lives there --------
 ; The fixed variable table that was here is gone: numeric scalars live in the contiguous chain (program text ->
 ; scalars -> arrays -> free -> string heap) in the [VARTAB, FRETOP) region. The cells once homed in this window
-; are at their published addresses, given on each cell below. (docs/sysvar-rehoming-decisions.md)
+; are at their published addresses, given on each cell below. (docs/archive/sysvar-rehoming-decisions.md)
 ;
 ; The published chain TXTTAB <= VARTAB <= ARYTAB <= STREND is honoured as a whole, because a consumer computes
 ; array space as STREND-ARYTAB. ARYTAB is the end of the scalar region and the base of the
 ; array region; STREND is the first free byte above it, with no end mark (as on the VG-8020 in every swept state).
 ; ARYTAB is an equate; vars_reset starts them at VARTAB (on RUN, NEW, CLEAR, MAXFILES,
 ; a program edit), ARYTAB and STREND also by whatever makes or erases a variable or an array.
-; Evidence: docs/sysvar-msx1-coverage.md, evidence/ptrchain_probe.py.
+; Evidence: docs/archive/sysvar-msx1-coverage.md, evidence/ptrchain_probe.py.
 ; SAVSTK is written where a frame comes or goes (FOR, NEXT, gosub_push, RETURN) and by ctl_reset;
-; Evidence: docs/sysvar-rehoming-decisions.md §3; docs/spec-basic-error-handling-s2b-packet.md §3.
+; Evidence: docs/archive/sysvar-rehoming-decisions.md §3; docs/archive/spec-basic-error-handling-s2b-packet.md §3.
 ; every reset through it abandons the running statement (unwind)
-; --- Re-homing decision (docs/sysvar-rehoming-decisions.md) ---------------------
+; --- Re-homing decision (docs/archive/sysvar-rehoming-decisions.md) ---------------------
 ; ERRFLG / ERRLIN are the published ERR / ERL variables, at their published addresses. `ERR` reads $F414, so
 ; POKE &HF414 is visible to it: the cell must be the published one, not a mirror.
-; Evidence: docs/spec-basic-error-handling.md §5.5.
+; Evidence: docs/archive/spec-basic-error-handling.md §5.5.
 ; --- `.`, the current-line pseudo-line-number --------------------------------
 ; The line `.` names in LIST / DELETE (and AUTO / RENUM / EDIT). `.` is not crunched: it reaches every statement as
 ; the literal $2E, and prg_num (basic/linerange.asm) reads it.
 ; PEEK shows its cold value and NEW's non-reset; `LIST .` cannot (the program is empty).
-; Evidence: docs/spec-basic-dotline.md; docs/dotline-msx1-characterization.md.
+; Evidence: docs/archive/spec-basic-dotline.md; docs/archive/dotline-msx1-characterization.md.
 ;
 ; Four writers:
 ;   (a) storing a line (insert, replace, bare-number delete) records the number typed, even when the line is removed;
@@ -688,12 +688,12 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ; Not writers: RUN, STOP/break, CONT, CLEAR, NEW, the DELETE verb, a direct-mode statement, GOTO, GOSUB, ON ERROR
 ; GOTO, a direct-mode error, a tokenised SAVE. NEW does not reset it: do not add a zero to new_prog.
 ; ONELIN moves when a handler is armed (not only when one fires), unlike ONEFLG / ERRFLG / ERRLIN.
-; Evidence: docs/spec-basic-oneflg-reset-scope.md.
+; Evidence: docs/archive/spec-basic-oneflg-reset-scope.md.
 ; ONEFLG stores $FF (the reference's value, not 1) inside a handler; its readers test it with `or a`.
 ; The event-trap table ZTRAP is the published TRPTBL ($FC4C-$FC99, 78 B, 3 B an entry) in the reference's layout and
 ; bits; C-BIOS's interrupt and keyboard scan raise SPRITE, INTERVAL, STRIG and KEY events in it, BASIC the rest.
 ; trap_init zero-fills it at cold boot and RUN.
-; Evidence: docs/spec-basic-interrupt-traps.md §3; docs/concepts/interrupts-and-traps.md;
+; Evidence: docs/archive/spec-basic-interrupt-traps.md §3; docs/concepts/interrupts-and-traps.md;
 ;           evidence/AE_trapref.out .. AE_trapref3.out (the bits, and which side raises what).
 ZTRAP           equ     $FC4C   ; 18 entries * 3 B = 54 B ($FC4C..$FC81). Each entry =
                                 ; [state:1][handler_line_link:2]. State bit 0 = ON, bit 1 = STOPPED or in the handler (so ON + STOP and
@@ -718,7 +718,7 @@ ZTS_STATE_MASK  equ     3       ; bits 1-0
 ZTS_PENDING     equ     $04     ; bit 2 = an event occurred, awaiting dispatch
 TRAPPEND        equ     $FBD8   ; 1 B = ONGSBF, the published count of the events that wait for a trap that is ON (the BIOS adds
                                 ; them, or BASIC for STOP and at ON / RETURN). Not 0: the run loop calls check_traps.
-; --- TRON/TROFF (docs/spec-basic-missing-class.md §3.4) ---------------------
+; --- TRON/TROFF (docs/archive/spec-basic-missing-class.md §3.4) ---------------------
 ; Nonzero = decorate each stored line with `[<lineno>]` before it runs. RUN does not reset it, END does not clear it,
 ; a line carrying TROFF is itself traced, and a TRON typed at the prompt does trace a subsequent RUN. Only NEW
 ; clears it, so new_prog is the single writer besides the two statements. It is TRCFLG, the published cell, with
@@ -732,7 +732,7 @@ TRACEFLAG       equ     $F7C4   ; = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (
 ; --- Phase 1: minimal string-variable store (own-design; see PROVENANCE.md) --
 ; String variables are keyed by the same 2-character name as numeric ones and live in the unified scalar chain
 ; [VARTAB, ARYTAB) beside the numeric scalars (basic/varfind.asm). STRMAX is a build-wide knob, consulted by string-heap body allocation.
-; Evidence: docs/spec-basic-arrays-slice4c-string-scalar-unification.md §5.
+; Evidence: docs/archive/spec-basic-arrays-slice4c-string-scalar-unification.md §5.
 STRMAX          equ     255     ; string heap
 
 ; The string in hand: DAC+2 holds the address of its descriptor and VALTYP is 3, as MS-BASIC has it for USR, the disk ROM's
@@ -746,7 +746,7 @@ STRPTR          equ     $F7F8   ; DAC+2: the descriptor [len:1][ptr:2] of the st
 ; The string heap occupies [FRETOP,C) and grows down from the ceiling C. FRETOP is its own literal cell and the
 ; published FRETOP: an allocation pointer, which falls by the string's length on both references and zerobas (their
 ; absolute values differ because their string spaces begin in different places). The equ chain below is the
-; authority for addresses. (docs/sysvar-rehoming-decisions.md §3)
+; authority for addresses. (docs/archive/sysvar-rehoming-decisions.md §3)
 ; Evidence: tools/ws_shift.py.
 RVDESC          equ     $F698               ; [len:1][ptr:2] scratch descriptor (3 B)
                                             ; the reference's DSCTMP; TEMPBASE is the temp pool's exclusive top, never a slot. For a value whose body is not
@@ -823,7 +823,7 @@ TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
 ; cas_wbyte). CASPRV holds a byte that was read and given back.
 ; --- Variables and arrays (basic/varfind.asm, basic/files.asm; docs/concepts/variables.md)
 ; The number of subscripts is not limited: they are collected on the stack, as the reference does (ERR=0 at 120
-; subscripts). Evidence: docs/spec-basic-arrdim-c.md; docs/arrdim-c-vg8020-characterization.md §1.
+; subscripts). Evidence: docs/archive/spec-basic-arrdim-c.md; docs/archive/arrdim-c-vg8020-characterization.md §1.
 ; While an array is looked for, DIMFLG ($F662) is not 0 for DIM, as on the references.
 
 ; --- Phase 1: CLEAR memory-top sysvar --------------------------------------
@@ -833,7 +833,7 @@ TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
 ; against the MSX2 Technical Handbook work-area appendix / MSX Assembly Page.
 ; --- D-HIMRANGE: CLEAR memory-ceiling range-check bounds --------------------
 ; The <memory-top> argument's accepted band, measured identical on the VG-8020 and
-; the CF-3300 (docs/spec-basic-himdom.md §5/§6). value > CLR_HIMEM_TOP or < $8000
+; the CF-3300 (docs/archive/spec-basic-himdom.md §5/§6). value > CLR_HIMEM_TOP or < $8000
 ; -> ERR 5; no room (CLR_ROOM) -> ERR 7 (Out of memory); else accepted and HIMEM moves. Used by clr_himem (basic/clear.asm).
 ; CLR_HIMEM_TOP is a CONSTANT on both machines despite their boot HIMEMs differing
 ; (62336 vs 56951): CLEAR reads a fixed top, NOT live HIMEM, so the ceiling can be
@@ -886,16 +886,16 @@ STOP_TOKEN      equ     $90
 ON_TOKEN        equ     $95
 ; Tokens pinned on the VG-8020 (probes/basic/basic_probe_pin_errtokens.py):
 ; `ERROR` -> $A6 statement token; `a=err` -> ...EF E2, `a=erl` -> ...EF E1 -- both
-; single-byte value tokens (expr.asm). (docs/spec-basic-error-handling-s2a-packet.md §1; MSX2 TH Table 2.20)
+; single-byte value tokens (expr.asm). (docs/archive/spec-basic-error-handling-s2a-packet.md §1; MSX2 TH Table 2.20)
 ERROR_TOKEN     equ     $A6     ; ERROR n  (also ON ERROR GOTO)
 ERR_TOKEN       equ     $E2     ; ERR function (last error's MSX code)
 ERL_TOKEN       equ     $E1     ; ERL function (last error's line, 65535=direct)
 TIME_TOKEN      equ     $CB     ; TIME -- the software-clock pseudo-variable, a single-byte
                                 ; reserved word that is BOTH a factor and an lvalue
-                                ; (docs/spec-basic-time.md §1.1, pinned on the
+                                ; (docs/archive/spec-basic-time.md §1.1, pinned on the
                                 ; VG-8020). It shares no prefix with another entry,
                                 ; so its kwtable position is free.
-; --- the MISSING class (docs/spec-basic-missing-class.md §3.1) ---------------
+; --- the MISSING class (docs/archive/spec-basic-missing-class.md §3.1) ---------------
 ; All five are single-byte statement tokens, as the VG-8020 tokeniser emits them
 ; (`10 LOCATE 5,3` -> d8 20 16 2c 14 00, `10 TRON` -> a2 00). MOTOR ON/OFF crunch
 ; to the existing ON_TOKEN ($95) / OFF_TOKEN ($EB).
@@ -912,7 +912,7 @@ TROFF_TOKEN     equ     $A3     ; TROFF      (== STRIG_TOKEN's byte, other names
 MOTOR_TOKEN     equ     $CE     ; MOTOR | MOTOR ON | MOTOR OFF
 STMOTR          equ     $00F3   ; BIOS: cassette motor. A=0 stop, $FF toggle,
                                 ; else start.
-; RESUME (docs/spec-basic-error-handling-s2b-packet.md §2): `resume next` -> A7 20 83,
+; RESUME (docs/archive/spec-basic-error-handling-s2b-packet.md §2): `resume next` -> A7 20 83,
 ; `resume 0` -> A7 20 0E 00 00.
 RESUME_TOKEN    equ     $A7     ; RESUME / RESUME 0 / RESUME NEXT / RESUME <line>
 CONT_TOKEN      equ     $99     ; CONT (resume a STOPped/broken program)
@@ -924,11 +924,11 @@ DEF_TOKEN       equ     $97     ; DEF (statement; PEEK's $97 is the 2nd byte aft
 USR_TOKEN       equ     $DD     ; USR (function token, single byte; DEF USR target)
 ; FN is one token, the byte after USR's; the NAME is plain ASCII after it
 ; (`FNA` -> $DE 'A'), arbitrary length, read at run time like any identifier.
-; Evidence: measured on both references; docs/deffn-scout-2026-08-22.md §2.
+; Evidence: measured on both references; docs/archive/deffn-scout-2026-08-22.md §2.
 ; There is no definition table in the crunch.
 FN_TOKEN        equ     $DE     ; FN (function token, single byte; DEF FN target)
 ; DEFINT has its own single-byte statement token (`20 DEFINT 10` -> <AC> <0F><0A>,
-; docs/lnref-msx1-characterization.md §4), not DEF_TOKEN + "INT".
+; docs/archive/lnref-msx1-characterization.md §4), not DEF_TOKEN + "INT".
 DEFINT_TOKEN    equ     $AC     ; DEFINT (statement, single byte -- NOT DEF_TOKEN+"INT")
 ; DEFINT's siblings. ex_deftype's type-code lookup indexes off their being
 ; contiguous with DEFINT_TOKEN ($AB..$AE -> 0..3): do not reorder or space them.
@@ -936,11 +936,11 @@ DEFSTR_TOKEN    equ     $AB     ; DEFSTR  (= DEFINT_TOKEN-1; keep adjacent)
 DEFSNG_TOKEN    equ     $AD     ; DEFSNG  (= DEFINT_TOKEN+1; keep adjacent)
 DEFDBL_TOKEN    equ     $AE     ; DEFDBL  (= DEFINT_TOKEN+2; keep adjacent)
 LIST_TOKEN      equ     $93     ; LIST
-; The four editor verbs (docs/spec-basic-kwgap4.md §2). All four arm line-number
+; The four editor verbs (docs/archive/spec-basic-kwgap4.md §2). All four arm line-number
 ; mode, so branch_lineno needs a test for each; without it `DELETE 10` crunches to
 ; `<A8> <0F><0A>`. All are dispatched (stmt_table rows; ex_llist shares ex_list's
 ; body).
-; Evidence: docs/spec-basic-delete.md, docs/spec-basic-editverb.md.
+; Evidence: docs/archive/spec-basic-delete.md, docs/archive/spec-basic-editverb.md.
 ; None of these bytes is equated in either namespace, so there is no
 ; same-value-different-alphabet hazard here (unlike TRON/STICK).
 LLIST_TOKEN     equ     $9E     ; LLIST                 (arms line-number mode)
@@ -949,7 +949,7 @@ AUTO_TOKEN      equ     $A9     ; AUTO [<start>][,<inc>] (arms -- and the INCREM
                                 ; is stored as $0E too, so it is a MODE, not a
                                 ; typed argument)
 RENUM_TOKEN     equ     $AA     ; RENUM [<new>][,[<old>][,<inc>]] (arms)
-; The rest of the printer surface (docs/lnref-msx1-characterization.md §4). None
+; The rest of the printer surface (docs/archive/lnref-msx1-characterization.md §4). None
 ; of the three arms line-number mode.
 ;
 ; Both new tokens collide by value with an equate in the other alphabet; safe
@@ -982,16 +982,16 @@ MOD_TOKEN       equ     $FB     ; MOD  remainder
 AND_TOKEN       equ     $F6     ; AND  (bitwise)
 OR_TOKEN        equ     $F7     ; OR   (bitwise)
 XOR_TOKEN       equ     $F8     ; XOR  (bitwise)
-; EQV/IMP fill the $F9/$FA hole between XOR and MOD. (VG-8020 crunch emission, docs/kwsweep-msx1-coverage.md)
+; EQV/IMP fill the $F9/$FA hole between XOR and MOD. (VG-8020 crunch emission, docs/archive/kwsweep-msx1-coverage.md)
 EQV_TOKEN       equ     $F9     ; EQV  (bitwise equivalence, = NOT (a XOR b))
 IMP_TOKEN       equ     $FA     ; IMP  (bitwise implication, = (NOT a) OR b)
 NOT_TOKEN       equ     $E0     ; NOT  (bitwise complement, unary)
 ; Cursor / PRINT-positioning cluster. TAB( and SPC( include the '(' in the
-; keyword, which keeps a variable named TAB a variable. (VG-8020 crunch emission, docs/kwsweep-msx1-coverage.md)
+; keyword, which keeps a variable named TAB a variable. (VG-8020 crunch emission, docs/archive/kwsweep-msx1-coverage.md)
 CSRLIN_TOKEN    equ     $E8     ; CSRLIN — bare pseudo-variable, 0-based cursor ROW
 POS_TOKEN       equ     $91     ; POS(n) — $FF-prefixed; 0-based COLUMN, arg discarded
 ; LPOS(n) is POS(n)'s printer twin: same $FF alphabet, dummy argument and required
-; parentheses, but it reads the printer column LPTPOS, not the screen's CSRX. (docs/lptverb-msx1-characterization.md)
+; parentheses, but it reads the printer column LPTPOS, not the screen's CSRX. (docs/archive/lptverb-msx1-characterization.md)
 ; $9C is also OUT_TOKEN in the STATEMENT alphabet (see LPRINT_TOKEN).
 LPOS_TOKEN      equ     $9C     ; LPOS(n) — $FF-prefixed; 0-based PRINTER column
 TAB_TOKEN       equ     $DB     ; TAB(n) — PRINT item, ABSOLUTE column
@@ -1094,7 +1094,7 @@ FSECTOR_BUF     equ     $ED95   ; DISK-ONLY: file data / read sector buffer ($ED
 ; a raw-sector verb and an open file would share one buffer (`DSKO$ 0,0` with a file
 ; open would write the file's records over sector 0). The reference's $EB95 is its
 ; directory/raw buffer, disjoint from its file-data buffer at $ED95, as here.
-; $F34D..$F358 is idle on the machine and lies below the sysvar sweep's $F380 floor. (docs/spec-basic-dskio.md)
+; $F34D..$F358 is idle on the machine and lies below the sysvar sweep's $F380 floor. (docs/archive/spec-basic-dskio.md)
 DSKBUF_PTR      equ     $F351   ; DISK-ONLY: word -> the DSKI$/DSKO$ sector buffer (2)
 FWBUF           equ     $EB95   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's)
 
@@ -1192,7 +1192,7 @@ H_LOF           equ     $FE9E   ; LOF of the file at the block HL, into DAC
 ; Main and sub keep no per-channel engine state.
 ; A context block is just the 9-byte FCB header and the record, no data-buffer
 ; save copy: the reference charges 267 B per channel (less than one sector), so it
-; treats the shared sector buffer as a cache (docs/chancost-cf3300-characterization.md).
+; treats the shared sector buffer as a cache (docs/archive/chancost-cf3300-characterization.md).
 ;
 ; The file table is MS-BASIC's file area: FILTAB = MEMSIZ + 2 =
 ; min(HIMEM,the text ceiling) - (MAXF+1)*267, above the string space. FILTAB's table holds each
@@ -1208,7 +1208,7 @@ FCH_CEIL        equ     15      ; the reference's MEASURED ceiling (exactly 15)
 ; channel at every MAXFILES step (the VG-8020 even when diskless), reserved up
 ; front and not sized by LEN=. OPEN adds only 11 B. 267 = 256 + 11.
 FCH_RECMAX      equ     256     ; the largest record (the OPEN LEN= domain is 1..256)
-; The block is the reference's shape: a 9-byte header and the 256-byte record, 265 B (docs/spec-fcbshape.md §7)
+; The block is the reference's shape: a 9-byte header and the 256-byte record, 265 B (docs/archive/spec-fcbshape.md §7)
 ; (the `VARPTR(#n+1) - VARPTR(#n)` stride both references measure); MAXFILES
 ; charges 267 a channel (the 2 extra bytes are the FILTAB word the references keep
 ; per channel; zerobas reserves them above the blocks, contents not yet kept).
@@ -1260,7 +1260,7 @@ FOR_INT         equ     12
 ; plus 8. It is set to the VG-8020's absolute edge: right after an edge DIM, shapes such as
 ; `A%(X)=12345` and `PRINT"[";"OK";"]"` fit exactly where the VG-8020 fits them (never
 ; refuse what the VG-8020 completes), and a PRINT of numeric items is the residual slope.
-; Gated to the byte by dimedge-acceptance rows eval-p4-* / eval-p5-*. (docs/spec-basic-deepexpr-guard.md §4)
+; Gated to the byte by dimedge-acceptance rows eval-p4-* / eval-p5-*. (docs/archive/spec-basic-deepexpr-guard.md §4)
 ; Evidence: evidence/deepctl_edge_probe.py, evidence/flatedge_probe.py, evidence/guardattr_probe.py@75c35e018,
 ;   evidence/stackcorrupt_run.out.
 STK_EVAL_RESERVE equ   119    ; see stk_guard; checked by stackcorrupt's leaf rows
@@ -1291,7 +1291,7 @@ STK_STORE_RESERVE equ   135
 GOSUB_FRAME     equ     7       ; [GOSUB token][the trap's entry in ZTRAP, or 0:2][CURLIN:2][where to go on:2]
 ; The MSX ERR code of the LAST DSKIO failure, mapped by dskio_calslt (2 not ready -> 70,
 ; 0 write protected -> 68, else 69), cleared by every successful DSKIO and at every disk
-; statement; the disk ROM raises it. (docs/spec-basic-diskerr.md)
+; statement; the disk ROM raises it. (docs/archive/spec-basic-diskerr.md)
 DISKOP_ERR      equ     $FC9A   ; DISK-ONLY: ERR code of the last DSKIO failure, 0 = none (1)
 ; --- DEF FN: the running call's formals ---------------------------------------
 ; They live in PARM1 ($F6E8), not in the variable table: `X=5 : P=VARPTR(X) : DEF FNA(X)=PEEK(P)` reads 5 on both
@@ -1335,7 +1335,7 @@ VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 dou
 ; 00 at FBUFFR+0 and the text from FBUFFR+1, so FOUTBUF = FBUFFR+1 puts a formatted
 ; float's digits exactly where the reference's are.
 ; The math functions' scratch (MATH_T, MATH_A, MATH_X) is on it too, as the reference
-; also uses FBUFFR as scratch during SIN. (docs/spec-basic-addr29.md)
+; also uses FBUFFR as scratch during SIN. (docs/archive/spec-basic-addr29.md)
 ; Evidence: evidence/fbuffr_probe.py, evidence/fbuffr_run.out.
 FOUTBUF         equ     FBUFFR+1 ; HEX$, OCT$ and BIN$ make their digits here; the maths' three doubles (24)
 ; --- The float operations' scratch --------------------------------------------
@@ -1366,7 +1366,7 @@ RND_SEED        equ     RNDX+1  ; packed BCD, MSD-first, 7 bytes ($F858..$F85E)
 ; var_name_key. Reset to all-8 (double) by
 ; clear_vars at INIT/RUN.
 ; It sits at the published address and uses the references' encoding (a float type code), so
-; PEEK($F6CA + letter) reads a variable's default type. (docs/spec-basic-deftbl-strcode.md)
+; PEEK($F6CA + letter) reads a variable's default type. (docs/archive/spec-basic-deftbl-strcode.md)
 ; --- DEFTBL_STR: the DEFtbl's STRING code ----------------------
 ; 2 int / 3 string / 4 single / 8 double: what PEEK($F6CA+letter) reads, and also the type
 ; byte of a variable's entry (ARY_TYPE), where it is the size of the value.
@@ -1380,7 +1380,7 @@ RND_SEED        equ     RNDX+1  ; packed BCD, MSD-first, 7 bytes ($F858..$F85E)
 DEFTBL_STR      equ     3       ; an unsuffixed name of this letter is a string
                                 ; var. A namespace-P code: never hand it to the chain (ARY_TYPE) or to a `ldir` count.
 ; --- Math pack slice 1a RAM ------------------------------
-; docs/spec-basic-math-pack.md §9.2.
+; docs/archive/spec-basic-math-pack.md §9.2.
 ; --- The math functions' scratch (docs/mathpack.md §2) -----------------------------
 ; SQR ATN EXP LOG ^ SIN COS TAN never run at the same time, and nothing evaluates or formats while one
 ; does, so three doubles share the formatter's output buffer. The small cells are behind it, with fp_div's.

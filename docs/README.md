@@ -40,10 +40,15 @@ SPDX-License-Identifier: BSD-2-Clause
 | [Clean room, authorship and licence](clean-room.md) | the rules every line follows |
 | [Which sources may be used](allowed-sources.md) and [where each fact comes from](../PROVENANCE.md) | |
 | [How each word stands](tier-status.md) | generated from measurements |
+| [How a statement's page is made](spec-method.md) | rules that a test runs on the original machine and on ours |
+| [The RAM cells BASIC uses](ram-map.md) and [every cell, read and written by what](ram-atlas.md) | both generated |
+| [The number routines](mathpack.md) and [what `GOSUB` and `FOR` keep on the stack](control-stack.md) | how they are built |
+| [Addresses inside the ROM that programs call](game-internal-addresses.md) | |
+| [Which files come from C-BIOS](cbios-provenance.md) and [what makes the build portable](portability.md) | |
 
 ## Working notes
 
-Everything else in this folder is a note from the time something was built or measured. The names say what kind:
+[archive/](archive/README.md) holds the notes from the time something was built or measured. The names say what kind:
 `spec-…` a design, `…-characterization` what an original machine did, `decision-…`, `plan-…`, `…-scout-…` what was considered.
 They are kept because the code and the evidence refer to them. They are not brought up to date, so where one says something else than
-the pages above, the pages above are right. Older ones are in [archive/](archive/).
+the pages above, the pages above are right.

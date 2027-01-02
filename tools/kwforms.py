@@ -602,7 +602,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         ("movement", "move-absolute", "move-relative", "blank-prefix",
          "no-update-prefix", "colour", "scale", "angle", "substring-exec",
          "variable-substitution"),
-        "The command string is a small language, and docs/spec-basic-graphics-g6.md "
+        "The command string is a small language, and docs/archive/spec-basic-graphics-g6.md "
         "\u00a71 enumerates the whole MSX1 surface: the eight direction letters "
         "`U D L R E F G H` (ONE behaviour -- move and draw; the eight directions are "
         "its inputs), ABSOLUTE and RELATIVE `M` (different addressing, so two), the "
@@ -618,7 +618,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
          "default-length", "tempo", "volume", "envelope", "multi-voice",
          "substring-exec"),
         "`PLAY \"<mml>\"[,\"<mml>\"[,\"<mml>\"]]` -- the MML subset is the statement, "
-        "and docs/spec-basic-audio-play.md \u00a72.2 lists it from published sources: "
+        "and docs/archive/spec-basic-audio-play.md \u00a72.2 lists it from published sources: "
         "`A`-`G` notes with accidental and length, `N n` note numbers, `R` rests, "
         "`O n` octave, `L n` default length (with `.`), `T n` "
         "tempo, `V n` volume, `S n`/`M n` envelope, up to THREE voice strings, and "
@@ -682,7 +682,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         ("pattern-write", "enable", "disable"),
         "`SPRITE$(<n>)=<pattern>` writes the pattern table; `SPRITE ON` and "
         "`SPRITE OFF` decide whether a COLLISION is delivered to the trap. "
-        "\U0001f534 `SPRITE STOP` IS NOT A FOURTH: docs/spec-traps-t4-sprite.md \u00a71.3 "
+        "\U0001f534 `SPRITE STOP` IS NOT A FOURTH: docs/archive/spec-traps-t4-sprite.md \u00a71.3 "
         "`G_stop_latch` measured it identical to `SPRITE OFF` with no latch, so a "
         "STOP row is the disable form sampled twice -- worth having, because a tree "
         "that made STOP a no-op would leave the trap enabled and no OFF row could "
@@ -752,7 +752,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         ("numeric", "quoted-string", "unquoted-string", "empty-item"),
         "`DATA <constant>[,<constant>]...` -- and three of the four are about where "
         "an ITEM ENDS. A numeric constant; a QUOTED string, inside which neither `,` "
-        "nor `:` terminates (docs/spec-basic-datacolon.md found the missing quote "
+        "nor `:` terminates (docs/archive/spec-basic-datacolon.md found the missing quote "
         "state twice, once in the body scan and once in the skip); an UNQUOTED "
         "string, which keeps internal spaces and trailing spaces (only the leading ones go); and an "
         "EMPTY item, which reads as 0 or the empty string rather than being skipped.",
@@ -760,7 +760,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
     "VAL": (
         ("integer", "fraction", "exponent", "radix-prefix", "partial-parse"),
         "`VAL(<string>)` re-implements the tokeniser's numeric scanner over "
-        "arbitrary user text, and docs/spec-basic-val.md measured the reference "
+        "arbitrary user text, and docs/archive/spec-basic-val.md measured the reference "
         "across 40 shapes: a signed INTEGER, a FRACTION, an EXPONENT (`E` or `D`), "
         "a RADIX PREFIX (`&H`/`&O`/`&B`), and a PARTIAL PARSE that stops at the "
         "first byte it cannot use. \u26a0\ufe0f VAL never raises on junk -- it returns 0 -- "
@@ -777,9 +777,9 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
     "ON STOP GOSUB": (
         ("arm", "disarm"),
         "`ON STOP GOSUB [<line>]` -- ONE handler line, not a list (that is KEY and "
-        "STRIG), and the bare form CLEARS the slot. docs/spec-traps-t1-stop-reslice.md "
+        "STRIG), and the bare form CLEARS the slot. docs/archive/spec-traps-t1-stop-reslice.md "
         "\u00a75.1 has the arm leaving the STATE untouched (arm \u2260 enable) and "
-        "docs/spec-traps-t4-sprite.md \u00a71.5 has the reference accepting the bare form "
+        "docs/archive/spec-traps-t4-sprite.md \u00a71.5 has the reference accepting the bare form "
         "and clearing the handler. \u26a0\ufe0f Unlike SPRITE and KEY, a cleared slot with the "
         "entry still ON does NOT swallow the event: both machines BREAK, which is "
         "what makes the two forms separable at all.",
@@ -796,7 +796,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
     "ON STRIG GOSUB": (
         ("arm", "list-positional", "empty-slot-clears"),
         "`ON STRIG GOSUB <list>` -- the same three as ON KEY, measured in "
-        "docs/spec-traps-t2-strig.md: Q1 arms trigger 0 from a single-entry list, R5 "
+        "docs/archive/spec-traps-t2-strig.md: Q1 arms trigger 0 from a single-entry list, R5 "
         "has slot n = trigger n, and S3 has a listed-empty slot CLEAR that handler. "
         "Trigger 0 is the SPACE BAR, which is why all three are reachable with a key "
         "matrix and no joystick.",
@@ -804,7 +804,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
     "ON INTERVAL GOSUB": (
         ("arm", "disarm"),
         "`ON INTERVAL=<n> GOSUB [<line>]` -- two behaviours, and the second is the "
-        "BARE one: docs/spec-traps-t5-interval.md \u00a71.6 measured that "
+        "BARE one: docs/archive/spec-traps-t5-interval.md \u00a71.6 measured that "
         "`ON INTERVAL=10 GOSUB` with no line is ACCEPTED and CLEARS the handler "
         "(`R_bare_disarms`: 6 fires before, 0 after). That is not `INTERVAL OFF` -- "
         "the state byte and the handler link are independent -- so arming and "
@@ -814,7 +814,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
     "ON SPRITE GOSUB": (
         ("arm", "disarm"),
         "`ON SPRITE GOSUB [<line>]` -- the same two as ON INTERVAL, and measured the "
-        "same way: docs/spec-traps-t4-sprite.md \u00a71.4 `R_bare_disarms` has the bare "
+        "same way: docs/archive/spec-traps-t4-sprite.md \u00a71.4 `R_bare_disarms` has the bare "
         "form clearing the handler slot while the state byte survives, so firing "
         "stops without the trap being disabled.",
     ),

@@ -12,7 +12,7 @@
       `gfx_cross_ge0` per emitted point and D-CIRCOVF widened each to two
       16×16→32 multiplies + a 32-bit compare — eight times per octant step,
       plotted or not. ⚠️ The widening is FORCED (without it the products wrap,
-      `docs/circovf-msx1-oracle.md` §5.2); the question is whether the 32-bit
+      `docs/archive/circovf-msx1-oracle.md` §5.2); the question is whether the 32-bit
       path can be gated on a cheap 16-bit precondition rather than always taken.
       💰 Not priced. ⚠️ **NO GATE MEASURES TIME AT ALL** — this is invisible to
       `graphics-acceptance`, which only compares planes.

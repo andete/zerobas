@@ -93,7 +93,7 @@ The longer lists of cases on this page were measured on MSX1 only.
   that the last line exists.
 - The lines go in one move, `prg_cut` in [basic/linestore.asm](../../basic/linestore.asm). What follows is the same as after
   typing a line (`prg_changed`): the links from there on, files closed, variables, `DEFINT` and its like, and `CONT` gone.
-- The design notes are in [spec-basic-delete.md](../spec-basic-delete.md).
+- The design notes are in [spec-basic-delete.md](../archive/spec-basic-delete.md).
 
 The tests are `make lnblank-say-acceptance kwsweep statesweep-acceptance`.
 

@@ -4,7 +4,7 @@
 D-MISSOPFIX closed `Missing operand` at the evaluator (13 rows) and could not
 touch CIRCLE: its grammar walk is a sub-ROM page-1 tenant (sub/circleparse.asm)
 that decides for itself that an optional argument is absent, so `eval` is never
-called and `ev_f_missop` never sees the slot. docs/spec-basic-missop.md Sec 16
+called and `ev_f_missop` never sees the slot. docs/archive/spec-basic-missop.md Sec 16
 measured four such slots, all `24` on both references and `0` here.
 
 THIS PROBE EXISTS TO STOP THE OBVIOUS FIX FROM BREAKING THE LANGUAGE. An

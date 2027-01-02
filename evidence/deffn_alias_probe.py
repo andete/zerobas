@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """D-FNALIAS scout: does binding formal 0 shadow the caller for actual 1?
 
-TODO.md (D-DEFFN, docs/deffn-impl-2026-08-22.md §8) filed this against the DRAFT:
+TODO.md (D-DEFFN, docs/archive/deffn-impl-2026-08-22.md §8) filed this against the DRAFT:
 "the draft binds in place ... writes slot 0 before the second actual reads it",
 with the reference's behaviour UNMEASURED. DEF FN has SHIPPED since (D-DEFFNLAND,
 2026-08-23), so the premise is re-run here rather than inherited.

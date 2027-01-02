@@ -26,7 +26,7 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Floor of the stack band call() owns. RAM starts at $8000 and call() puts its
 # own stack at $F380 ($DE00 for the disk ROM, see sp_base), so SP below this was loaded from memory that is not a stack.
 # Measured: the whole 54-file suite (5606 calls) stays within $F326..$F380, 29 KB
-# clear of this floor. docs/spec-tests-runaway-sweep.md §2.3.
+# clear of this floor. docs/archive/spec-tests-runaway-sweep.md §2.3.
 _SP_FLOOR = 0x8000
 
 
@@ -38,7 +38,7 @@ class StackLost(RuntimeError):
     through memory. A row that swallows that and reads RAM afterwards asserts on
     whatever a byte held after 2,000,000 steps from an arbitrary entry point, and
     stays green until an unrelated shift moves where the runaway lands
-    (docs/spec-basic-cont-record.md §5.5).
+    (docs/archive/spec-basic-cont-record.md §5.5).
 
     The step-limit guard also fires on a runaway, but its message names the
     arbitrary landing address (the symptom). This fires at the `ld sp` itself,
@@ -48,7 +48,7 @@ class StackLost(RuntimeError):
     around its dispatch calls and reports it as a failure, so a stack loss stays
     loud there. Unconditional, with no opt-out keyword. A test that models a real
     SAVSTK unwind sets SAVSTK to a plausible stack (>= $8000, <= the call's own
-    SP), which passes this band. docs/spec-tests-runaway-sweep.md §3.1.
+    SP), which passes this band. docs/archive/spec-tests-runaway-sweep.md §3.1.
     """
 
     def __init__(self, msg, sp, pc, steps, where):
@@ -543,7 +543,7 @@ class Machine:
             "the\n  routine under test. Fix the TEST, not the ROM: trap the funnel "
             "(fre_abort_low /\n  raise_error) and sample the state THERE, at the "
             "moment the row is actually about.\n"
-            "  See docs/spec-tests-runaway-sweep.md and tests/test_harness_guard.py.",
+            "  See docs/archive/spec-tests-runaway-sweep.md and tests/test_harness_guard.py.",
             cpu.sp, cpu.pc, steps, where)
 
 

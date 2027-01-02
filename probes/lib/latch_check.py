@@ -4,7 +4,7 @@
 
 """latch_check -- force the delivery race onto its own trigger and score it.
 
-(docs/spec-probe-latch.md.) The batched-injection race has a trigger exactly one
+(docs/archive/spec-probe-latch.md.) The batched-injection race has a trigger exactly one
 instruction wide: the openMSX `after time` callback that performs an injection
 must land on the boundary between C-BIOS `chget`'s
 
@@ -94,12 +94,12 @@ WAIT_OFF = 14
 SIG = "2afaf33af8f3bd"
 TARGET = '10 PRINT"ABCDEFG"'         # stored line 10; a mangle rejects it outright
 
-# --- the second window (docs/spec-probe-latch2.md) --------------------------
+# --- the second window (docs/archive/spec-probe-latch2.md) --------------------------
 # chget_char, past chget_wait and its cursor wait loop. The code waits in D:
 #   +0 ld d,(hl) / +1 call key_next / +4 ld (GETPNT),hl / +7 ld a,d / pop de / pop hl / ei / ret
 # and key_next, shared with the interrupt's side of the buffer:
 #   +0 inc hl / ld a,l / cp $18 / ret nz / +5 ld hl,KEYBUF / ret
-# The window runs from just after the read to the store, through key_next. docs/spec-probe-latch2.md
+# The window runs from just after the read to the store, through key_next. docs/archive/spec-probe-latch2.md
 # quotes the earlier form (ld a,(hl) / push af / ... / pop af, offsets 1/8/11/14).
 # The two signatures span the whole window and embed KEYBUF ($FBF0) and GETPNT
 # ($F3FA), so they vouch for the sysvar contract as well as the addresses; `....` is key_next's address.
@@ -418,7 +418,7 @@ def main() -> int:
     # line, which no `after time` schedule reaches (the buffer was measured drained
     # before 2039/2039 injections). A breakpoint inside `chget_char` manufactures
     # the precondition and forces the boundary at the same time
-    # (docs/spec-probe-latch2.md §3).
+    # (docs/archive/spec-probe-latch2.md §3).
     char, following = address2(int(base))
     print(f"latch-check: chget_char ${char:04X}  window "
           f"${char + B_READ:04X}-${char + B_STORE:04X}, key_next ${following:04X}")

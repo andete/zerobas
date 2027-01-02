@@ -8,7 +8,7 @@ the probe measures the PREVIOUS machine and the runner reports "moved 0 row(s)"
 -- indistinguishable from an arm that legitimately found nothing, and that is the
 verdict specs quote as evidence. Measured 2026-08-28: one runner gave two
 different answers on an unchanged tree, the wrong run reproducing the PREVIOUS
-knife's output byte-for-byte (docs/spec-basic-ngram2.md §3).
+knife's output byte-for-byte (docs/archive/spec-basic-ngram2.md §3).
 
 🎯 THE CONVENTION ALREADY EXISTED; THE GATE DID NOT. 36 of 41 runners already
 hashed the built images. This gate says so out loud and refuses the next runner

@@ -1,6 +1,6 @@
 - [x] ⚠️ **`DEF FN`: two formals of ONE call can alias, and no row separates
       it.** Filed 2026-08-22 by D-DEFFN,
-      [`docs/deffn-impl-2026-08-22.md`](../../docs/deffn-impl-2026-08-22.md) §8. The
+      [`docs/archive/deffn-impl-2026-08-22.md`](../../docs/archive/deffn-impl-2026-08-22.md) §8. The
       draft binds in place: `FNA(P,Q)` called as `FNA(X, X*2)` from inside an FN
       whose own formal is `X` writes slot 0 before the second actual reads it.
       The reference's behaviour is UNMEASURED — the 82-row design set has no
@@ -9,7 +9,7 @@
       alternative (evaluate every actual into a stack temp first) is ~30 B in a
       region that has none.
       ✅ **THE REFERENCE READING IS TAKEN (2026-08-27, D-FNALIAS),**
-      [`docs/spec-deffn-alias.md`](../../docs/spec-deffn-alias.md). Premise re-run on the
+      [`docs/archive/spec-deffn-alias.md`](../../docs/archive/spec-deffn-alias.md). Premise re-run on the
       SHIPPED code, not the draft it was filed against. **Both references agree, so
       there is an oracle: every actual is evaluated in the CALLER's scope.**
       `DEF FNA(P,Q)=P*100+Q : P=3 : FNA(5,P)` → ref **503**, zb **505**;
@@ -131,7 +131,7 @@
       ~~🙋 NEEDS-JOOST~~ — the ~99 B array he authorised is refuted; the pool route
       needs no RAM but is a slice across four files, and that is a bigger yes.
       🏗️ **RULED BY JOOST 2026-09-27 (his "ask me in detail" pass): YES — THE POOL ROUTE.** Evaluate every actual into the control
-      pool before binding (`docs/spec-deffn-alias.md`). ⚠️ The 503-vs-505 reading
+      pool before binding (`docs/archive/spec-deffn-alias.md`). ⚠️ The 503-vs-505 reading
       quoted to him is 2026-08-27's; re-run it on today's ROM before building.
       📏 **RE-RUN 2026-11-05 on today's ROM** ([`fnalias_today.out`](../../evidence/fnalias_today.out),
       evidence/deffn_alias_probe.py): `o.alias` VG-8020 503 / CF-3300 503 / zerobas 505,
@@ -139,7 +139,7 @@
       08-27" HIT. The divergence stands; the pool-route build is next.
       🤖 **AUTONOMOUS** — ruled above; price it from a clean tree, carve first.
       ✅ **SHIPPED 2026-11-07 (built by a subagent from the spec; reviewed, tested and gated
-      here).** Two passes (docs/spec-deffn-alias.md §8): pass 1 (sub/deffn.asm dfn_actual +
+      here).** Two passes (docs/archive/spec-deffn-alias.md §8): pass 1 (sub/deffn.asm dfn_actual +
       basic/deffn.asm fn_st) evaluates every actual in the CALLER's scope and parks it --
       a number coerced into an 11-B `[name][type][value]` entry, a string snapshotted onto
       the temp-descriptor stack (route (a), the reference's own 10-deep shape); pass 2

@@ -77,7 +77,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      #
      # CSRLIN itself is correct and gated elsewhere: cursor-acceptance 67/67 covers
      # it at a pinned WIDTH 40 + CLS across six cases
-     # (docs/cursor-vg8020-characterization.md §2). Treat this row as evidence that
+     # (docs/archive/cursor-vg8020-characterization.md §2). Treat this row as evidence that
      # CSRLIN is present, never as evidence about its value.
      #
      # It is scored WEAK: a row that is evidence of presence and never of value is

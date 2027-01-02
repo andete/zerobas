@@ -1,4 +1,4 @@
-"""D-ADDR29 N set, observable first (docs/spec-basic-addr29.md §4.1): what does
+"""D-ADDR29 N set, observable first (docs/archive/spec-basic-addr29.md §4.1): what does
 a PEEK of each cell READ after the operation RAMFOOT saw the VG-8020 write it
 in? A write that leaves the value a program would read anyway costs nothing to
 skip -- S3 found exactly that for CNSDFG -- so the reading is measured before

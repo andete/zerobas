@@ -1,5 +1,5 @@
 """D-DETOKBUF S2: does the string collector still take its FAST path after its
-sort array left DETOKBUF? (docs/spec-detokbuf-drop.md §2.2.)
+sort array left DETOKBUF? (docs/archive/spec-detokbuf-drop.md §2.2.)
 
 The sort array now goes in the variable free area under the live SP; when it
 does not fit, the O(n^2) gc_slow runs instead. This program keeps N live

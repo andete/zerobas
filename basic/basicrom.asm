@@ -58,7 +58,7 @@ dispatch_line:
                 jr      c,dl_store          ; leading digit -> numbered line
 dl_cmd:
                 ; direct mode: crunch the whole line and execute it now, RUN and NEW as any other
-                ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
+                ; docs/archive/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
                 ; through the run loop, so GOTO, RETURN and NEXT work from it.
                 call    dl_crunch           ; an error here ends the line before it starts
                 xor     a

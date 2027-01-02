@@ -221,7 +221,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NEEDS-DISK: " "raw sector READ: sector 7 is the root directory, whose first "
      "entry is TEST.BIN, so the buffer's first byte is ASC(\"T\") = 84. The buffer "
      "ADDRESS is read through $F351 rather than pinned — it is $EB95 on the "
-     "CF-3300 and $E5C0 on zerobas BY DESIGN (docs/spec-basic-dskio.md). Control: "
+     "CF-3300 and $E5C0 on zerobas BY DESIGN (docs/archive/spec-basic-dskio.md). Control: "
      "FORM:read-sector the same read WITHOUT the DSKI$ gives 254, so the row moves."),
     ("dsko",    "dsko$0,0",
      'A$=DSKI$(0,7):B=PEEK(&HF351)+256*PEEK(&HF352):POKE B,88:DSKO$0,7:A$=DSKI$(0,0):A$=DSKI$(0,7):A=PEEK(B):PRINT"[";A;"]"', "stored",

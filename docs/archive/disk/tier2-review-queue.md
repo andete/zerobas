@@ -127,7 +127,7 @@ byte-identity" + "fold BDOSX4 into the gate").** Signed-off spec
   readings for teeth: *every other frame*, *twice per frame*, *two frames in
   three*, *truncated window*, *errored program* are all caught, and a too-fat
   handler fails the precondition line first, so the diagnosis is legible.
-- **Written up in [`docs/spec-traps-t4-sprite.md`](../../spec-traps-t4-sprite.md)
+- **Written up in [`docs/archive/spec-traps-t4-sprite.md`](../spec-traps-t4-sprite.md)
   §1.1 / §1.2.1 / §1.2.2 / §8 / §8.1; D-T4-5 marked SUPERSEDED (its "per machine,
   never a count" was right and not enough).**
 - ⚠️ **Environment hazard hit mid-session, worth knowing:**
@@ -144,7 +144,7 @@ byte-identity" + "fold BDOSX4 into the gate").** Signed-off spec
   `make repack-machine` cannot build and the gate cannot be re-run yet. **Re-run
   `make sprite-trap-acceptance` as soon as those 14 B are reclaimed.**
   → ✅ **DONE 2026-07-26, `a5a3af2`.** The 14 B were reclaimed by
-  [`docs/spec-basic-direct-ctrl.md`](../../spec-basic-direct-ctrl.md), the
+  [`docs/archive/spec-basic-direct-ctrl.md`](../spec-basic-direct-ctrl.md), the
   tree builds clean (page-1 8 B free), and `make sprite-trap-acceptance` was
   re-run on the merged tree: **ALL PASS**. The deferral is closed — the reading
   is no longer inherited from `1addfbc`, it was measured here.
@@ -224,7 +224,7 @@ to a single sample is worse than no reduction, because it still prints a
 number.** The gate now pads with statements instead (`A=1:` ×2k, cost measured:
 ~5 per jiffy on zerobas, ~11 on the VG-8020) and is green 105/105 both sides.
 
-→ **RESOLVED 2026-07-26 — `docs/spec-basic-direct-ctrl.md`, gate
+→ **RESOLVED 2026-07-26 — `docs/archive/spec-basic-direct-ctrl.md`, gate
 `make direct-ctrl-acceptance` 40/40 boot-per-case.** Characterizing it turned up
 **two** defects on the same path, and the reported one was the less serious:
 `GSP`/`FSP` were initialised only by `run_program`, so before the first `RUN`
@@ -357,7 +357,7 @@ mechanism depends on. zerobas's ROM never writes R7's direction bits (`SOUND` me
 `(curR7 & $C0) | (val & $3F)`, and `play-trace-acceptance` asserts R7 stays `$B8`), so
 shipping behaviour is unaffected; `input-devices-acceptance` 50/50 and
 `play-trace-acceptance` were re-run green after the change. *The mechanism* (spec
-[spec-traps-t2-strig.md](../../spec-traps-t2-strig.md) §7.3): put PSG port A in
+[spec-traps-t2-strig.md](../spec-traps-t2-strig.md) §7.3): put PSG port A in
 output mode, then write R14 — verified byte-identical on both machines, and a
 press/release/press sequence counts exactly 2 rising edges on both. **Residual:** the
 injected latch sits *behind* the port-A/port-B multiplexer, so `STRIG(1)`/`STRIG(2)`
@@ -377,7 +377,7 @@ were misreporting illegal/overflow). Fable review = SHIP; it caught a real
 first-error-wins regression in my first cut (unconditional FPERR=4 clobbered an
 erroring arg's div0/overflow) -> fixed (ev_f_empty conditional), which also
 repaired the pre-existing D-F2-3 sibling `(1/0)+()`. Spec
-docs/spec-basic-malformed-call-syntax-error.md; commits 2929365 + review-fix.
+docs/archive/spec-basic-malformed-call-syntax-error.md; commits 2929365 + review-fix.
 Two PRE-EXISTING gaps surfaced (below) remain the natural next steps.
 
 **[JUDGMENT CALL — malformed-call review, 2026-07-14] Deferred-error DRIVER
@@ -784,7 +784,7 @@ all four post-M26 residuals (LSTOUT characterise+wire, `$2E` VERIFY, M22b slice-
 closed. **Nothing is currently open.** A clean-room finding surfaced by the 2026-07-04
 whole-target paper-trail audit — a decoded-listing quarantine in tier2-m20-spec.md §11.1 —
 was remediated the same pass and logged in
-[clean-room-audit.md](../../clean-room-audit.md), not carried as an open item._
+[clean-room-audit.md](../clean-room-audit.md), not carried as an open item._
 
 ---
 

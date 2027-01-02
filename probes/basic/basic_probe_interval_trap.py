@@ -3,12 +3,12 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """INTERVAL interrupt-trap characterization / differential — slice T5.
 
-docs/spec-traps-t5-interval.md §1. Produced every reading in that §1. Runs as a
+docs/archive/spec-traps-t5-interval.md §1. Produced every reading in that §1. Runs as a
 ASSERTING differential between the reference oracle (Philips VG-8020) and the
 zerobas -- `make interval-trap-acceptance`. `--report` drops back
 to the characterization mode that produced spec §1.
 
-WHY THIS SLICE EXISTS AT ALL: see docs/spec-basic-interrupt-traps.md §0. The arc
+WHY THIS SLICE EXISTS AT ALL: see docs/archive/spec-basic-interrupt-traps.md §0. The arc
 excluded INTERVAL on 2026-07-24 as "an MSX2 keyword" after a crunch probe found
 no keyword-table entry. The measurement was right; the inference was not.
 INTERVAL is a reserved-word COMPOUND (`INT` + the literal bytes "ER" + `VAL`),
@@ -40,7 +40,7 @@ correct "fires often" answer into an error case); no string building; and
 windows bounded by a JIFFY DELTA rather than an iteration count, which means
 the same thing on two machines that run BASIC ~3-7x apart. (The T3-era rule "no
 `TIME` on the zerobas side" is RETIRED as of 2026-07-26 -- `TIME` has landed,
-docs/spec-basic-time.md -- but a JIFFY delta read by PEEK needs no keyword and
+docs/archive/spec-basic-time.md -- but a JIFFY delta read by PEEK needs no keyword and
 is what these windows already use.)
 
 Clean-room: observed I/O only.
@@ -110,7 +110,7 @@ def run(machine, prog, *, span=SPAN_DEFAULT, boot=8.0, step=3.0, poll_from=2.0,
         f' else {{ after time 1 __poll }} }}',
         # KEYBUF injection (probes/lib/omsx_repl.py): atomic, no per-character
         # typing schedule to race. openMSX `type` cost the T3 gate three rounds.
-        # D-LATCH (docs/spec-probe-latch.md): IMPORTED, not copied. The copy this
+        # D-LATCH (docs/archive/spec-probe-latch.md): IMPORTED, not copied. The copy this
         # replaced wrote at KEYBUF and RESET GETPNT -- moving GETPNT BACKWARDS
         # under a CPU that may have latched it, which is the whole delivery
         # race. `make latch-check` scores the shared proc; a copy here would
@@ -292,7 +292,7 @@ CASES = {
     # Round 2 of the domain. D1..D6 established that 255/256/32767/32768/65535/-1
     # are ALL accepted without error, which is only consistent with an UNSIGNED
     # 16-bit period -- and therefore with the same address-domain conversion
-    # `TIME=n` needs (docs/spec-basic-time.md §4: wrap by -65536 above 32767,
+    # `TIME=n` needs (docs/archive/spec-basic-time.md §4: wrap by -65536 above 32767,
     # truncate toward zero, ERR 6 outside -32768..65535). These five cases test
     # that hypothesis at its edges rather than inferring it:
     #   D9  65536   -> outside the domain: ERR 6 if the conversion is shared

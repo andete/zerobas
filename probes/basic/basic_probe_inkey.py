@@ -4,7 +4,7 @@
 
 """Oracle + differential probe -- INKEY$ (INKEY$ slice S3).
 
-INKEY$, per docs/spec-basic-inkey.md. The first keyboard-reading string verb, so
+INKEY$, per docs/archive/spec-basic-inkey.md. The first keyboard-reading string verb, so
 this probe is the first to DRIVE THE KEYBOARD: it injects a keystroke mid-run and
 asserts INKEY$ hands it to the program. Two halves, modelled on basic_probe_str_fn.py:
 

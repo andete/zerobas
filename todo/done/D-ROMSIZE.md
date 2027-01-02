@@ -95,7 +95,7 @@
       cut, byte-neutral) -> dir, boot AND dsko diverge (🔮 "dir, boot": partial
       MISS -- `dsko` reads the sector with DSKI$ before writing it back, so it
       witnesses the read too). Keyword pages DSKI$ / DSKO$ and
-      docs/spec-basic-dskio.md updated; examples re-run.
+      docs/archive/spec-basic-dskio.md updated; examples re-run.
       📏 **S10.D's FIRST MEASUREMENT (2026-10-15): GET / PUT CROSS H.DGET, PER
       RECORD** ([`getputhook_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/getputhook_probe.py) ->
       [`getputhook_run.out`](../../evidence/getputhook_run.out); the D-CHANHOOK

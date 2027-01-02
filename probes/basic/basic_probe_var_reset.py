@@ -3,7 +3,7 @@
 """Variable-reset probe — characterise, then differentially prove, that NEW and
 a bare CLEAR wipe ALL variables (VARTAB + the string table + the per-letter
 DEFtbl), matching MS-BASIC / MSX-BASIC. This is the divergence the acceptance-
-harness rework surfaced (docs/spec-acceptance-harness-rework.md, self-test
+harness rework surfaced (docs/archive/spec-acceptance-harness-rework.md, self-test
 2026-07-12): zerobas's NEW/CLEAR reset the program pointer and string space but
 NOT the variable table, so a direct-mode variable leaked across NEW and CLEAR.
 Because the current acceptance probes boot openMSX once PER CASE, every other

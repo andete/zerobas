@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-KWDRAWX: does `DRAW`'s `X<var>;` or `=<var>;` reach anything, on EITHER machine?
 
-`drawkw_j`/`drawkw_k` were written the way docs/spec-basic-graphics-g6.md §1 names
+`drawkw_j`/`drawkw_k` were written the way docs/archive/spec-basic-graphics-g6.md §1 names
 these -- `DRAW"XA$;"` with `A$="R5"`, and `DRAW"R=A;"` -- and BOTH MACHINES DREW
 NOTHING AND NEITHER RAISED. A row agreeing on an absence both sides produce says
 nothing about either, so the rows were dropped and the question moved here.

@@ -110,7 +110,7 @@ str_only:                                   ; FACTYP must say string
 ; expression (mutually associative), so EQV is simply placed looser. Relationals chain
 ; left-associatively (`1 = 0 = 0` is `(1 = 0) = 0` = -1). AND OR XOR EQV IMP MOD \ are
 ; strict int16 on both sides; + - * / ^ and the relationals keep the typed-operand frame.
-; Evidence: docs/logicops-vg8020-characterization.md §6 (relational chaining, the logical levels).
+; Evidence: docs/archive/logicops-vg8020-characterization.md §6 (relational chaining, the logical levels).
 ;
 ; Operator-precedence parsing with the operator stack on the machine stack:
 ;   * the caller pushes a SENTINEL whose code says the loosest level it accepts, then
@@ -135,7 +135,7 @@ str_only:                                   ; FACTYP must say string
 ; What waits on the stack is what waits there on the references, to the byte, since FRE(0) shows it: `(` 6, NOT and
 ; unary minus 6, a function's argument 10, AND OR XOR EQV IMP MOD \ 8, + - * / ^ 8 and the left operand's width
 ; (2, 4 or 8), a comparison 10 and that width.
-; Evidence: evidence/frestack_probe.out, docs/spec-basic-frelive.md.
+; Evidence: evidence/frestack_probe.out, docs/archive/spec-basic-frelive.md.
 ; Evidence: probes/basic/basic_probe_logicops.py, evidence/evalslope_after.out,
 ;   evidence/evalslope_typed.out, evidence/stackcorrupt_r84.out.
 CL_IMP          equ     2                   ; the codes, 2 x the level (loosest 1)
@@ -508,8 +508,8 @@ ec_low:
                 ; $0B..$0E are one family in the crunched stream: a token followed by a 2-byte
                 ; little-endian value ($0B &O, $0C &H, $0D line address, $0E line number). $0E is needed because
                 ; `IF ERL=100` puts a line-number reference inside an ordinary expression.
-                ; Evidence: docs/spec-basic-lnref.md §3.2;
-                ; docs/lnref-msx1-characterization.md §1.3.
+                ; Evidence: docs/archive/spec-basic-lnref.md §3.2;
+                ; docs/archive/lnref-msx1-characterization.md §1.3.
                 cp      OCT_TOKEN           ; below $0B -> not a 2-byte literal
                 jp      c,ev_f_nonlet_far
                 cp      INT1_TOKEN          ; $0B..$0E -> 2-byte LE value; $0F -> 1-byte value
@@ -553,12 +553,12 @@ evnl_miss:
                 ; Reached only from ev_f's is_letter failure, with A = the offending byte
                 ; (is_letter restores it). A factor was required and what is here cannot start
                 ; one.
-; Evidence: docs/spec-basic-missop.md §5/§13 (Missing operand at every such slot, both references).
+; Evidence: docs/archive/spec-basic-missop.md §5/§13 (Missing operand at every such slot, both references).
 
                 ; Missing operand (ERR 24) is for an empty slot: end of line or ':'. Anything
                 ; else sitting there is a syntax error (`X=*5`, `X=TO`, `X=PRINT`). `X=ELSE`
                 ; is the empty case: ELSE is tokenised as `:ELSE`, so the slot sees a colon.
-                ; Evidence: docs/spec-basic-missopbound.md (measured on both references).
+                ; Evidence: docs/archive/spec-basic-missopbound.md (measured on both references).
                 call    req_operand         ; end of line or statement: Missing operand
                 jp      err_syntax          ; something is here
 
@@ -591,7 +591,7 @@ stk_guard:
                 jp      out_of_memory
 ; --- ev_f_errfn / ev_f_erlfn: ERR / ERL -> DE --------------------------------
 ; Single-byte value tokens with no operand bytes: read a RAM cell, widen to DE, step one
-; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(f).
+; Evidence: docs/archive/spec-basic-error-handling-s2a-packet.md §3/(f).
 ; token; eval's FACTYP=2 on entry already gives these the right numeric domain.
 ev_f_errfn:                                 ; ERR -> ERRFLG (1 B) widened to DE
                 ld      a,(ERRFLG)
@@ -606,11 +606,11 @@ ev_f_erlfn:                                 ; ERL -> ERRLIN (word), widened to F
                 ; 0..65535, 65535 for a typed line: a single, as every unsigned answer
                 ld      de,(ERRLIN)
                 jr      ev_f_uword
-; Evidence: docs/spec-basic-time.md §3.2.
+; Evidence: docs/archive/spec-basic-time.md §3.2.
 ; ev_f_time: TIME, JIFFY as an unsigned word; shares ev_f_uword with ERL. `ld de,(JIFFY)`
 ; is two byte reads and the timer ISR can tick between them ($00FF seen as $01FF), so
 ; interrupts are off around it.
-; Evidence: docs/cursor-vg8020-characterization.md §2 (measured on the VG-8020).
+; Evidence: docs/archive/cursor-vg8020-characterization.md §2 (measured on the VG-8020).
 ; ev_f_csrlin: CSRLIN, the 0-based cursor row (CSRY is 1-based). A bare pseudo-variable
 ; with no argument, so `CSRLIN(0)` is CSRLIN followed by a separate parenthesised item
 ; and prints both. set_factyp2 marks the result an int: a factor that returns int16
@@ -835,7 +835,7 @@ ev_f_neg:
                 ret     po                  ; int, no overflow -> DE is the answer
                 jp      sng_32768           ; int $8000: the true value is +32768,
                                             ; which fits no int16: a single
-                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
+                                            ; (measured: docs/archive/fixpoint8000-msx1-sweep.md §4.6)
 
 ; get_byte2 -- get_byte_arg, and the value in hand is an integer.
 get_byte2:
@@ -853,7 +853,7 @@ fn_peek:
                 jr      ev_ret_e
 ; POS and LPOS: the screen's and the printer's column, from 0. The argument is a dummy of either type: POS(-1) and POS("A")
 ; answer, an error inside it is raised. TTYPOS is BASIC's own column: CLS and SCREEN leave it alone, WIDTH clears it.
-; Evidence: evidence/screencsr_measure.out, docs/lptverb-msx1-characterization.md §3.
+; Evidence: evidence/screencsr_measure.out, docs/archive/lptverb-msx1-characterization.md §3.
 fn_pos:
                 ld      a,(TTYPOS)
                 jr      ev_ret_e
@@ -876,7 +876,7 @@ fvp_sub:
                 jr      ev_ret_e
     ENDIF
 ; STICK(n) and STRIG(n), over the BIOS entries GTSTCK and GTTRIG, which keep no register.
-; Evidence: docs/spec-basic-input-devices.md §5/§6, docs/spec-traps-t2-strig.md §4.
+; Evidence: docs/archive/spec-basic-input-devices.md §5/§6, docs/archive/spec-traps-t2-strig.md §4.
 ; DI/EI: reading triggers 1..4 latches PSG register 15 and then reads 14, and the
 ; VBLANK ISR calls GTTRIG too (the STRIG event poll). A frame interrupt between
 ; this call's latch and its read would be answered by the ISR's own selection.
@@ -977,7 +977,7 @@ ex_on:
                 ld      c,a
 ; ON KEY / STRIG / STOP / SPRITE / INTERVAL GOSUB: each line goes into its event's entry of TRPTBL, and an empty place
 ; in the list clears one.
-; Evidence: docs/spec-traps-t3-key.md, docs/spec-traps-t2-strig.md.
+; Evidence: docs/spec-traps-t3-key.md, docs/archive/spec-traps-t2-strig.md.
                 rst     $10
                 rst     $08
                 db      GOSUB_TOKEN
@@ -1092,7 +1092,7 @@ fmk_go:
 ; The argument is a dummy; its type chooses: a string asks for the free string space, collecting garbage first, a number
 ; for what is free between the variables and the stack. That is the live stack: a bracket, a waiting operator or a function
 ; around FRE is missing from the answer. Our evaluator holds what the references' does, so the stack pointer is all it takes.
-; Evidence: docs/spec-basic-frelive.md, evidence/frestack_probe.out.
+; Evidence: docs/archive/spec-basic-frelive.md, evidence/frestack_probe.out.
 fn_fre:
                 rst     $28
                 jr      z,fre_pool
@@ -1130,7 +1130,7 @@ fn_pad:                                     ; PAD(n): touch panel read
                 jp      ev_ret_e
 
 ; =============================================================================
-; Evidence: docs/spec-basic-math-pack.md §9.
+; Evidence: docs/archive/spec-basic-math-pack.md §9.
 ; ABS/SGN/INT/FIX/CINT/CSNG/CDBL: thin wrappers over basic/float-arith.asm and
 ; basic/dacmath.asm.
 ; =============================================================================
@@ -1356,7 +1356,7 @@ vptr_arr:
                 jr      vptr_close
 vptr_unset:
                 ; Unset scalar: the reference answers Illegal function call.
-                ; Evidence: docs/spec-basic-evferr.md §7.
+                ; Evidence: docs/archive/spec-basic-evferr.md §7.
                 ; The closing ')' is checked first: `A=VARPTR(B` with B unset is ERR 2
                 ; on both references, which resolve the scalar only once the form is
                 ; known to be well formed. The array arm differs on purpose: its

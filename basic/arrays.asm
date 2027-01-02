@@ -16,14 +16,14 @@
 ; --- fre_abort_low: the end of raise_error (interp.asm page 1 jumps here): an error's
 ; message, on a fresh line.
 ; The abort is depth-independent, like the trap branch in raise_error_hl
-; (docs/spec-basic-abort-depth.md §4): an error raised one `call` deeper than the
+; (docs/archive/spec-basic-abort-depth.md §4): an error raised one `call` deeper than the
 ; statement handler must not `ret` into the helper's caller, so SP goes back to SAVSTK.
 fre_abort_low:
                 ld      sp,(SAVSTK)
                 ; An abort ends the handler context; otherwise ONEFLG would stay
                 ; 1 back to the prompt and the next error would force-abort
                 ; instead of trapping (measured against the VG-8020;
-                ; docs/spec-basic-oneflg-reset-scope.md §4).
+                ; docs/archive/spec-basic-oneflg-reset-scope.md §4).
                 ; Unconditional on purpose, no test for a typed line: a direct-mode error
                 ; also kills the handler context of a merely suspended run (the
                 ; reference then reports "RESUME without error in <line>" from
@@ -142,7 +142,7 @@ MCL_PART        defl    9
                 include "basic/mcl.asm"
     ENDIF
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------
-; docs/spec-basic-arrays-slice2-erase.md §4.1.
+; docs/archive/spec-basic-arrays-slice2-erase.md §4.1.
 ; For each comma-separated bare NAME (no bound/subscript list): parse the
 ; name and type with var_name_key, then ary_erase (basic/files.asm). Two kinds of error:
 ;   Syntax error: no name where one is expected (bare ERASE, a stray comma, a digit), or anything but a

@@ -38,7 +38,7 @@
 ; `AB=7 : PRINT A B` reads the variable AB, `NEXT A B` closes a `FOR AB` loop, and
 ; `A B$` keys as `AB$`. The skip lives in this one routine so every variable
 ; reference shares it. The space stays in the stored line; only the parser ignores it
-; (docs/spec-basic-namspc.md).
+; (docs/archive/spec-basic-namspc.md).
 ; The character set is unchanged: `.` is not accepted here (the tokeniser and
 ; executor charsets differ, see PROVENANCE.md), so `B .5` stays a Syntax error.
 ; skip_spaces is called only on a space or below.
@@ -189,7 +189,7 @@ chrgtr_ent:     jp      cxt                 ; $4666
 ; good until the store: working out a value makes no variable, and an array it makes goes behind the others.
 
 ; --- auto_num: the number of the next line, for AUTO --------------------------
-; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
+; docs/archive/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
 ; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
 ; `*`. Clobbers all.
 auto_num:
@@ -388,7 +388,7 @@ deftbl_lookup:
 
 ; --- string-variable store (own-design; see PROVENANCE.md) -----------------
 ; String scalars are entries in the same chain as numeric scalars and arrays
-; (docs/spec-basic-arrays-slice4c-string-scalar-unification.md §3c).
+; (docs/archive/spec-basic-arrays-slice4c-string-scalar-unification.md §3c).
 ; The type is part of the name, so `A` and `A$` are independent.
 
 ; --- clear_vars: empty the numeric AND string tables (called at INIT / RUN) --

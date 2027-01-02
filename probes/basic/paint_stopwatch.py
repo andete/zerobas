@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """D-PAINTVRAM: EXACT emulated-time duration of a PAINT, on all three machines.
 
-The mark stopwatch (docs/spec-probe-budget.md §6): the case's own BASIC POKEs a
+The mark stopwatch (docs/archive/spec-probe-budget.md §6): the case's own BASIC POKEs a
 watched address either side of the operation, and openMSX logs the emulated
 instant of every write -- so the difference IS the operation's duration, on the
 black-box references too, and it repeats bit-identically across runs.

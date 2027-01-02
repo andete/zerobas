@@ -1,9 +1,9 @@
 - [x] **Standing tier: when the autonomous queue drains, review each statement's implementation in full** The
       calibration: PLAY was picked at RANDOM for review and yielded D-MUSICF (a
       stuck-voice bug both references separate,
-      [`docs/spec-basic-musicf.md`](../../docs/spec-basic-musicf.md)) plus
+      [`docs/archive/spec-basic-musicf.md`](../../docs/archive/spec-basic-musicf.md)) plus
       D-PLAYCORNER (four wrap divergences + `M0`,
-      [`docs/spec-basic-playcorner.md`](../../docs/spec-basic-playcorner.md)) — two
+      [`docs/archive/spec-basic-playcorner.md`](../../docs/archive/spec-basic-playcorner.md)) — two
       commits from one verb nobody suspected. Method that worked: read all
       layers of the implementation first, code-review for suspicious mechanism,
       THEN write the differential rows for what the review flags, fix against
@@ -11,7 +11,7 @@
       store that is only wrong across TWO statements, a wrap that only shows
       at 65536+.
       📋 **WORKLIST DRAFTED (2026-08-31, while a battery ran):**
-      [`docs/review-tier-worklist.md`](../../docs/review-tier-worklist.md) — 133
+      [`docs/archive/review-tier-worklist.md`](../../docs/archive/review-tier-worklist.md) — 133
       handlers, 48 with a same-named spec, 85 without, grouped into likely-THIN
       (the `OUT`/`POKE`/`VPOKE` raw-I/O trio first: the coercion SURFACE is
       gated, the port/address MECHANISM never reviewed, and the D-PLAYCORNER
@@ -81,7 +81,7 @@
       🎯 **THE DRAIN RE-FOUND TWO ADJUDICATED CORNERS ON ITS FIRST RUN**, which is the
       apparatus working: raw `ATN(1)` and `EXP(1)` rows came back DIVERGENT, and both
       are already CLOSED by D-MATHACC
-      ([`docs/spec-basic-mathacc.md`](../../docs/spec-basic-mathacc.md)) as last-digit ulp
+      ([`docs/archive/spec-basic-mathacc.md`](../../docs/archive/spec-basic-mathacc.md)) as last-digit ulp
       differences in which **zerobas is the MORE accurate side** (`EXP(1)` at −0.5 ulp
       against the reference's −2.5). Left raw they would have planted two permanently
       red rows in a summary people are meant to read, so both now score

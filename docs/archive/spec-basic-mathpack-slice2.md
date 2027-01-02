@@ -9,12 +9,12 @@ per-sub-slice *implementation* contract still gets written + reviewed before its
 1b `SQR`, + the `SQR` sub-ROM page-1 tenant migration — all green, `make math-acceptance`
 199/0). This spec opens **slice 2**: the transcendental functions `SIN COS TAN ATN EXP
 LOG`, the `^` operator, and `RND`. It is grounded in a **black-box characterization
-campaign** (§1, run this session, the same method [spec-basic-math-pack.md](../spec-basic-math-pack.md)
+campaign** (§1, run this session, the same method [spec-basic-math-pack.md](spec-basic-math-pack.md)
 §5.1 used for `SQR`/`^`).
 
 Builds on the float core ([spec-basic-float-core.md](spec-basic-float-core.md), F1+F2+F3
 concluded) and the **proven** sub-ROM page-1 tenant mechanism
-([spec-basic-overflow-rom-mathpack.md](../spec-basic-overflow-rom-mathpack.md) — `fp_sqrt` is the first
+([spec-basic-overflow-rom-mathpack.md](spec-basic-overflow-rom-mathpack.md) — `fp_sqrt` is the first
 tenant; resident-ABI import + `check_tenant_closure.py` closure gate already exist).
 
 ---

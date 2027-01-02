@@ -4,8 +4,8 @@
 
 """D-EDITVERB acceptance — `RENUM` / `AUTO` / `LLIST`, three sides.
 
-Spec `docs/spec-basic-editverb.md`, measurement
-`docs/editverb-msx1-characterization.md`.
+Spec `docs/archive/spec-basic-editverb.md`, measurement
+`docs/archive/editverb-msx1-characterization.md`.
 
 Three batteries, and they do NOT share a readout — which is the whole reason
 this is its own probe rather than more rows in `basic_probe_lnblank.py`:
@@ -79,7 +79,7 @@ RNM = [
     # CONTROL. An identity renumbering: reads the same on a machine that
     # renumbers correctly and on one that does nothing, so it can never be a
     # test -- it is what says a divergence in the rows below is RENUM's and not
-    # the detokeniser's or LIST's (docs/spec-basic-editverb.md §2.2).
+    # the detokeniser's or LIST's (docs/archive/spec-basic-editverb.md §2.2).
     ("rnm-noop",     ["10 REM A", "20 REM B", "RENUM", "LIST"], "LIST"),
     ("rnm-bare",     PROG9 + ["RENUM", "LIST"], "LIST"),           # R-RN1/R-RN6
     ("rnm-new",      PROG9 + ["RENUM 100", "LIST"], "LIST"),       # R-RN2

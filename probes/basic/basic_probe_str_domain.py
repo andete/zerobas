@@ -7,7 +7,7 @@ WHY THIS EXISTS
 ===============
 `CHR$` / `LEFT$` / `RIGHT$` / `MID$` accept out-of-range arguments SILENTLY and
 compute a wrong answer, where the reference raises. Found by the MISSING-class
-calibration battery (docs/missing-vg8020-characterization.md §8), which was not
+calibration battery (docs/archive/missing-vg8020-characterization.md §8), which was not
 looking for it. Those seven rows are enough to prove the defect and nowhere near
 enough to state the RULE, which is what an implementation needs:
 

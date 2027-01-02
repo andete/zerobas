@@ -25,7 +25,7 @@ Related pages, not repeated here: the hook convention this ROM answers (entry re
 
 **Why a diskless machine needs no second build:** the diskless machine is the same `main.rom` and `overflow.rom` with slot 3-1 empty. Every disk hook cell is then a bare `RET`, and BASIC's own code gives the reference's answer for an unclaimed cell.
 
-**zerobas's own BASIC.** The disk ROM has one set of handlers, in MS-BASIC's convention, and no private entry for zerobas BASIC (Joost, 2026-12-08: "we cannot have private crossings"). zerobas BASIC is being changed to call the hooks as MS-BASIC does ([spec-main-mschain.md](../spec-main-mschain.md)); until it does, its disk `OPEN`, `SAVE`, `LOAD`, `MERGE`, `BSAVE` and `BLOAD` stop with "Illegal function call". A foreign MS-BASIC (the VG-8020's) runs every disk statement on this ROM: `make foreignbasic-acceptance`.
+**zerobas's own BASIC.** The disk ROM has one set of handlers, in MS-BASIC's convention, and no private entry for zerobas BASIC (Joost, 2026-12-08: "we cannot have private crossings"). zerobas BASIC is being changed to call the hooks as MS-BASIC does ([spec-main-mschain.md](../archive/spec-main-mschain.md)); until it does, its disk `OPEN`, `SAVE`, `LOAD`, `MERGE`, `BSAVE` and `BLOAD` stop with "Illegal function call". A foreign MS-BASIC (the VG-8020's) runs every disk statement on this ROM: `make foreignbasic-acceptance`.
 
 ## 2. The hooks
 
@@ -78,4 +78,4 @@ Moved: [How the disk code shares its RAM](../../disk/docs/overview/ram-sharing.m
 | `make foreignbasic-acceptance` | every disk statement under a foreign MS-BASIC (the VG-8020) on this `disk.rom`, against the reference |
 | `make fat-error-acceptance` | a nonexistent name reaches the error disposition and comes back with CF set |
 | `make wrblkalt-acceptance`, `make bdos-acceptance` | BDOS block writes on two FCBs held apart; the MSX-DOS surface |
-| `make unit-test` | the disk-side unit tests; `tests/test_hk_dpbload.py` and its users tested the removed `$FE5D` selector and wait on zerobas BASIC's side ([spec-main-mschain.md](../spec-main-mschain.md)) |
+| `make unit-test` | the disk-side unit tests; `tests/test_hk_dpbload.py` and its users tested the removed `$FE5D` selector and wait on zerobas BASIC's side ([spec-main-mschain.md](../archive/spec-main-mschain.md)) |

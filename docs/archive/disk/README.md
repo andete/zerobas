@@ -13,7 +13,7 @@ and oracle-artifacts.
 
 The index below is the old one, kept as it was.
 
-The docs sort into genres ([cadence](../../documentation-deliverable.md)):
+The docs sort into genres ([cadence](../documentation-deliverable.md)):
 investigation **notebooks** distil settled contracts into **product specs**. Every
 file in this directory is linked once below.
 
@@ -22,7 +22,7 @@ file in this directory is linked once below.
 - [disk-code-home.md](../../disk/disk-code-home.md) — where each statement's work runs, the 35 hook cells this ROM claims, the shared FAT engine and the RAM it uses.
 - [spec-diskrom-kernel.md](spec-diskrom-kernel.md) — the MSX-DOS-1 disk-ROM kernel ABI ($4030/$50A9/$5454 entries + the $F100–$F3FF resident work area).
 - [expansion-protocol.md](expansion-protocol.md) — the expansion-ROM header, slot and DSKIO transport (Phase 1.5) and the reference's control flow (§8).
-- zerobas BASIC's side of the hooks (in progress): [spec-main-mschain.md](../../spec-main-mschain.md).
+- zerobas BASIC's side of the hooks (in progress): [spec-main-mschain.md](../spec-main-mschain.md).
 
 ## Reference — how things work / status
 - [openmsx-probing-toolbox.md](../../disk/openmsx-probing-toolbox.md) — the emulator probing catalogue (reverse-replay, watchpoints, slot/VRAM reads, symbol load).

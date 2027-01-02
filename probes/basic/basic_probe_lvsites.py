@@ -9,7 +9,7 @@ and, in doing so, recorded that its own "FOUR PARSE SITES" figure was a HAND-LIS
 it counted the sites MEASURED to diverge, not the sites that parse an lvalue
 target. Walking every caller of
 `var_name_key` outside `vars.asm` found four more, all of them named in
-docs/spec-basic-arylv.md §3 and none of them measured, because each needs a
+docs/archive/spec-basic-arylv.md §3 and none of them measured, because each needs a
 file/FIELD fixture rather than a bare boot:
 
   inp_readvar   basic/files.asm `inp_readvar`      `INPUT #n` / `LINE INPUT #n`

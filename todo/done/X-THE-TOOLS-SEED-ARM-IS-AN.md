@@ -5,7 +5,7 @@
       routine renamed out from under a `tools/` by-name `.sym` lookup drops out
       of the seed set **silently**. It over-seeds by construction, so the failure
       direction is a MISSED finding rather than a false one — which is why it is
-      filed rather than fixed. 🔴 **`docs/spec-deadcode-gate.md` §2.2 claimed
+      filed rather than fixed. 🔴 **`docs/archive/spec-deadcode-gate.md` §2.2 claimed
       *"every seed name is asserted to resolve to a real label"* for the whole
       set; that sentence was never true of this arm.** Corrected in place, not
       deleted. The real fix is a per-tool lookup model, not a stricter regex.

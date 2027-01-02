@@ -4,7 +4,7 @@
 r"""D-EDITLINE — two of D-EDITSCOUT's named unknowns: the SECOND reference, and
 where a logical line STARTS.
 
-docs/spec-basic-editscout.md §6 lists what the placement scout did NOT price.
+docs/archive/spec-basic-editscout.md §6 lists what the placement scout did NOT price.
 Two of its bullets are cheap and decisive, and this probe takes both:
 
   * *"`CF-3300` was not run. One reference only, so nothing here separates

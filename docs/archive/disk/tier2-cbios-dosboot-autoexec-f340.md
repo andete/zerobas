@@ -150,4 +150,4 @@ finding. Those mnemonics were quarantined and re-expressed as pure data-flow (PC
 watchpointed read/write + observed value + branch target). No conclusion here rested on
 the decode: the load-bearing chain is the poke-causality proof (§2 final test) plus the
 cold/warm BDOS callseq divergence. Logged in
-[`docs/clean-room-audit.md`](../../clean-room-audit.md).
+[`docs/archive/clean-room-audit.md`](../clean-room-audit.md).

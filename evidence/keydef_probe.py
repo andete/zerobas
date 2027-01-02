@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""D-KEYDEF — the EXACT 160 bytes of the references' function-key defaults.
 
-docs/spec-basic-keystr-scout.md measured the storage (base $F87F, stride 16,
+docs/archive/spec-basic-keystr-scout.md measured the storage (base $F87F, stride 16,
 NUL-terminated) and read the HEADS of the defaults through `KEY LIST`, but its
 own §"KEY LIST cannot show trailing spaces or a CR" says the exact bytes need a
 PEEK read -- "a straight 160-byte image sidesteps the question". This is that

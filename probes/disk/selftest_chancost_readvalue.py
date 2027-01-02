@@ -8,7 +8,7 @@ Run from the repo root:  python3 probes/disk/selftest_chancost_readvalue.py
 Boots no machine and needs no reference ROMs, so it is runnable anywhere and in
 seconds -- which is the point: this probe's OTHER guards (the echo guard's K1/K2,
 the NOCAPTURE K3) were run ad hoc and are now only claims in a document. This one
-can be re-run. See docs/chancost-cf3300-characterization.md 0.2.
+can be re-run. See docs/archive/chancost-cf3300-characterization.md 0.2.
 
 RED  = the guard must fire (the screen carries no reading).
 GREEN= the guard must NOT fire (the screen carries a real reading).

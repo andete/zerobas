@@ -14,7 +14,7 @@
 ; (mem_fit), else Out of memory. An accepted CLEAR wipes the variables, closes
 ; every open file and starts the stack anew under STKTOP. A rejected one leaves the variables, the files and the layout.
 ;
-; Each argument passes through the checked evaluators (docs/spec-basic-evalchk.md), so a malformed
+; Each argument passes through the checked evaluators (docs/archive/spec-basic-evalchk.md), so a malformed
 ; expression is not swallowed; trailing garbage falls through to `err_syntax`
 ; via the normal `exec_stmt` dispatch.
 ;
@@ -30,7 +30,7 @@
 ; everything (VARTAB / DEFtbl / strings) is wiped, as NEW does.
 ex_clear:
                 jr      z,clr_done
-                ; No special case for a leading comma (docs/spec-basic-clrfix.md): `CLEAR ,200` is a Syntax error
+                ; No special case for a leading comma (docs/archive/spec-basic-clrfix.md): `CLEAR ,200` is a Syntax error
                 ; on the VG-8020 and the CF-3300. The empty first argument reaches
                 ; eval_int16_checked, whose eval raises it before the layout is stored
                 ; and before clear_vars can eat the ON ERROR trap.
@@ -54,12 +54,12 @@ ex_clear:
                 jr      clr_chk             ; (in range: only CLEAR, boot and the disk
                                             ; kernel store HIMEM, all inside the window)
                 ; Reached by `jr z,clr_himem` above (the comma).
-                ; The value is coerced in the MSX address domain (docs/spec-basic-himdom.md),
+                ; The value is coerced in the MSX address domain (docs/archive/spec-basic-himdom.md),
                 ; -32768..65535 (as
                 ; basic/poke.asm): `CLEAR 200,50000` and `&HFFFF` are accepted on the
                 ; VG-8020 and the CF-3300, `CLEAR 200,70000` is ERR 6. eval_addr
                 ; raises that before the store and the wipe.
-                ; Range rules, agreed by both machines (docs/spec-basic-himrange.md):
+                ; Range rules, agreed by both machines (docs/archive/spec-basic-himrange.md):
                 ; value >= 65536         -> ERR 6 (raised by eval_addr)
                 ;   value >  $F380 (62336) -> ERR 5 (above the top of RAM)
                 ;   value <  $8000         -> ERR 5 (below RAM, in ROM)

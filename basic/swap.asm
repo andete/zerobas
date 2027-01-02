@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; swap.asm -- SWAP, included in front of the fixed address $72D4 (basic/field.asm).
-; Measured surface: docs/spec-basic-missing-class.md, docs/missing-vg8020-characterization.md.
+; Measured surface: docs/archive/spec-basic-missing-class.md, docs/archive/missing-vg8020-characterization.md.
 ; CLEAN-ROOM: our own code; the behaviour is measured on the reference machines from the outside.
 ; Basis: basic/PROVENANCE.md.
 
@@ -66,7 +66,7 @@ ex_swap:
                 ex      (sp),hl             ; HL = value 1, [cursor]
                 ld      b,a                 ; a type is also its size: 2, 3 (a string's descriptor), 4 or 8
                 ; What follows the two operands is the next statement's: `SWAP A,B,C` exchanges A and B, then is a Syntax
-                ; error, as on both references (docs/spec-basic-swap3.md).
+                ; error, as on both references (docs/archive/spec-basic-swap3.md).
                 call    mem_swap
                 pop     hl
                 ret

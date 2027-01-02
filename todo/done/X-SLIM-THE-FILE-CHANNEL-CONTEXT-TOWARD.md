@@ -1,6 +1,6 @@
 - [x] **Slim the file-channel context toward the reference** — ✅ **MEASURED
       2026-07-29; awaiting spec sign-off.**
-      [`docs/chancost-cf3300-characterization.md`](../../docs/chancost-cf3300-characterization.md),
+      [`docs/archive/chancost-cf3300-characterization.md`](../../docs/archive/chancost-cf3300-characterization.md),
       probe [`probes/disk/diskbasic_probe_chancost.py`](../../probes/disk/diskbasic_probe_chancost.py)
       (boot-per-case, both machines, reference answers self-checked for drift).
       🔴 **THE ITEM'S OWN CAVEAT IS REFUTED.** It said 267 "cannot be the goal
@@ -36,7 +36,7 @@
       so this is not a decline the wall can lift in either direction — and note
       the LOW region went the other way (9 B → **5 B**), which is where a
       `files.asm` change is most likely to land.
-      [`docs/repricing-page1-2026-08-19.md`](../../docs/repricing-page1-2026-08-19.md)
+      [`docs/archive/repricing-page1-2026-08-19.md`](../../docs/archive/repricing-page1-2026-08-19.md)
       §4.
       ⚠️ **FREEING PAGE 3 DOES NOT BY ITSELF RETURN PROGRAM SPACE.** `TXTMAX`
       rises only if a page-2 buffer MOVES into the freed window: `TOKBUF`
@@ -46,7 +46,7 @@
       **FORK RESOLVED (user, 2026-07-29): the fully faithful DYNAMIC mechanism**
       — carve channel blocks out of the pool at `MAXFILES` time, ceiling 15,
       nothing charged for channels a program never asks for, `FRE(0)` moves.
-      Spec written: [`docs/spec-basic-filechan-alloc.md`](../../docs/spec-basic-filechan-alloc.md)
+      Spec written: [`docs/archive/spec-basic-filechan-alloc.md`](../../docs/archive/spec-basic-filechan-alloc.md)
       (**D-FCH**), ⚠️ **awaiting sign-off — no code written.**
       Semantics + error codes now MEASURED too (characterization §9/§10):
       `MAXFILES` **CLEARs variables UNCONDITIONALLY**, even when the value does
@@ -176,7 +176,7 @@
       down with the low region and `__MEAS_PAGE1_END` measures BOTH walls. Pin
       the header with an explicit `org $4000`. Corrected: 45 B, not 77.
       ✅ **THE CARVE IS DONE: D-MSGENC LANDED 2026-07-29 (`9a0300d`,
-      docs/spec-basic-msgenc-carve.md).** Phrase-encoding the 25 resident error
+      docs/archive/spec-basic-msgenc-carve.md).** Phrase-encoding the 25 resident error
       messages took page 1 from **0 → 24 B free** and the low region from
       **9 → 68 B free**. S-FCH-2's evicted form needs 20 + 15: **funded, with
       4 B and 53 B spare.**

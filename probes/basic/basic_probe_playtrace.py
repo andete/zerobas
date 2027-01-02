@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """PLAY live-servicer acceptance — per-VBLANK PSG-register trace differential vs the
-VG-8020 (audio arc, Slice 3; docs/audio-slice3-characterization.md).
+VG-8020 (audio arc, Slice 3; docs/archive/audio-slice3-characterization.md).
 
 The parser (Slice 2a) built the queues; THIS gate proves the live drain -- play_service
 reached from C-BIOS's $0038 ISR through the H.TIMI seam -- reproduces the reference's

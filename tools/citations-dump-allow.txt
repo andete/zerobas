@@ -1,5 +1,5 @@
 # Hex-dump-row allowlist for tools/audit_citations.py check 6 —
-# docs/spec-audit-citations-bytes.md §3.3.
+# docs/archive/spec-audit-citations-bytes.md §3.3.
 #
 # Format:  <relpath>  <sha256[:12] of the matched run>  <reason>
 #          A MISSING REASON IS A PARSE ERROR.

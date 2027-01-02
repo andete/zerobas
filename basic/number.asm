@@ -6,7 +6,7 @@
 ; make the integer, single or double of it.
 ;
 ; CLEAN-ROOM: original code. The rules (which type a constant gets, where blanks may stand, what is Overflow) were
-; measured from outside on the VG-8020 and the CF-3300 (docs/spec-basic-valfloat.md, docs/spec-basic-decblank.md,
+; measured from outside on the VG-8020 and the CF-3300 (docs/archive/spec-basic-valfloat.md, docs/archive/spec-basic-decblank.md,
 ; tests/test_float.py); the number format is the public MSX2 Technical Handbook's. No disassembly.
 
 ; --- val_read: a number with its sign, or `&H`, `&O`, `&B`, at HL. It ends at the first character that cannot be in it.

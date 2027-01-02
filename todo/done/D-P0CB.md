@@ -1,6 +1,6 @@
 - [x] **D-P0CB — Cold statements out of main into zerobas-sub2 page 0, through a page-0 call-back**
       🎚️ BUDGET — ROM size toward the reference; the space every later tier spends.
-      🤖 **AUTONOMOUS** — spec [`spec-sub2-p0cb.md`](../../docs/spec-sub2-p0cb.md). A
+      🤖 **AUTONOMOUS** — spec [`spec-sub2-p0cb.md`](../../docs/archive/spec-sub2-p0cb.md). A
       read-only study (2026-10-21) found no statement could move to sub2 page 0 under
       the old rules: every parser uses `rst $10`, and raise / eval / print reach main's
       page 0, which a page-0 tenant switches out. The mechanism is the BIOS's own RAM

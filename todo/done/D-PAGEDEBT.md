@@ -67,9 +67,9 @@
         that 1..255 cap (~843): a GET past the end of such a file may read
         blanks instead of 55 — MEASURE (needs a > 64 KB random file).
       - Found by the CONCEPT pages (2026-10-09), each a reading to verify:
-        `docs/spec-basic-screditor.md` §6 (CHSNS poll vs CHGET in §3 /
+        `docs/archive/spec-basic-screditor.md` §6 (CHSNS poll vs CHGET in §3 /
         `basic/repl.asm`; "ZB shares the typed row", changed by D-ZBCRLF);
-        `docs/echo-delivery-characterization.md` §1 (39 columns, ZB on the typed
+        `docs/archive/echo-delivery-characterization.md` §1 (39 columns, ZB on the typed
         row); `sub/detok.asm` header (512-B DETOKBUF, 96-char limit — now a 96-B
         window and 254); `basic/detok.inc` `dt_oct` ("&O never produced");
         `basic/tokenise.inc` ("NONE OF THE FOUR HAS A stmt_table ROW");
@@ -78,13 +78,13 @@
         `basic/keytrap.asm es_latch` ("TRAPS_T3 = 0 … never run" — it is 1);
         `basic/traps.asm` header (`check_traps` "in a sub-ROM tenant" — resident);
         `sub/errmsg.asm` header ("codes zerobas never RAISES");
-        `docs/chancost-cf3300-characterization.md` §10 / headline and
-        `docs/spec-basic-filechan-alloc.md "2.3 Error codes — measured, with the whole disk block mapped"` ("52 not trappable" — a confound;
+        `docs/archive/chancost-cf3300-characterization.md` §10 / headline and
+        `docs/archive/spec-basic-filechan-alloc.md "2.3 Error codes — measured, with the whole disk block mapped"` ("52 not trappable" — a confound;
         "50 B a channel"); `spec-traps-t1-stop-reslice.md` §1 (INTERVAL "MSX2");
         `sub/strheap.asm` header (heap/array collision before D-CLP, DETOKBUF sort
         buffer before D-DETOKBUF S2, "GC only in heap_alloc / ary_alloc");
         Makefile `txtceil-acceptance` comment ("12 + 50*MAXFILES");
-        `docs/spec-basic-addr29.md` §3/§5; `spec-basic-string-engine.md`
+        `docs/archive/spec-basic-addr29.md` §3/§5; `spec-basic-string-engine.md`
         (STRMAX=64); `spec-basic-clearpool.md` (TEMPTOP); `basic/vars.asm`
         header ("integer-only"); `sub/arrays.asm` header (element size, base,
         column-major vs docs/archive/spec-basic-arrays.md §2.1 row-major); basic/PROVENANCE.md

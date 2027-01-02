@@ -19,7 +19,7 @@ cursor on the RHS OPERAND -- `Q$` and `<` consumed, `5` not -- and freezing at
 is 4 (`str_arg_empty`), never 2 (`fp_div`). So the rest of the expression is not
 merely fault-free after a deferred type fault: IT IS NEVER EVALUATED. That
 answers the question `spec-basic-penderr.md` §3.2 explicitly declined to answer,
-and the screen cannot answer it. See `docs/stmtpend-msx1-characterization.md` §3.
+and the screen cannot answer it. See `docs/archive/stmtpend-msx1-characterization.md` §3.
 
 🔴 AND THE STRANDED CURSOR IS ONLY ONE ROUTE INTO A HOLE THAT NEEDS NO STRING AT
 ALL. `SCREEN 0*(1/0)` and `DEFUSR=0*(1/0)` print NO ERROR on zerobas and
@@ -280,7 +280,7 @@ DEFERRED: dict[str, str] = {
     # 🎯 THE DICT IS EMPTY. Both rows this probe deferred are now scored.
     #
     # 🎯 `c.line.tm` WAS DEFERRED HERE AND IS NOW SCORED. D-LINERR (2026-08-11,
-    # docs/spec-basic-lineerr.md) closed it -- and the reason recorded here was
+    # docs/archive/spec-basic-lineerr.md) closed it -- and the reason recorded here was
     # WRONG. This dict used to say "LINE raises its OWN Illegal function call
     # eagerly from inside its coordinate parse". There is no ERR 5 in
     # parse_coord: the refusal was `ex_line_gfx`'s own opening `cp 2`, three
@@ -293,7 +293,7 @@ DEFERRED: dict[str, str] = {
     # and no optional argument does.
     #
     # 🎯 `u.scr.dz` WAS DEFERRED HERE AND IS NOW SCORED. D-SCRERR (2026-08-10,
-    # docs/spec-basic-screenerr.md) closed it: SCREEN's mode is a checked byte
+    # docs/archive/spec-basic-screenerr.md) closed it: SCREEN's mode is a checked byte
     # and the check runs BEFORE CHGMOD, so the mode is never applied and the
     # `RUN` echo this reading anchors on survives. The statement boundary is
     # still by construction too late for a driver with a side effect -- what
@@ -308,7 +308,7 @@ def clip_at_prompt(tail: str) -> str:
 
     zerobas emits `ZB` with no trailing newline, so the prompt shares a row with
     the next echoed line and `omsx_repl.screen_tail`'s own prompt terminator
-    never fires on zb (D-ONERR0, docs/onerr0-msx1-characterization.md §3.1)."""
+    never fires on zb (D-ONERR0, docs/archive/onerr0-msx1-characterization.md §3.1)."""
     out = []
     for row in tail.split("|"):
         if any(row.startswith(p) for p in omsx_repl.PROMPTS):
@@ -437,7 +437,7 @@ DENOMINATOR = (
     "`make locarg-acceptance` (45), are this slice's green control set. NOT "
     "swept: the cursor POSITION itself, which no screen row can witness -- it "
     "is measured by freezing the machine and reading IX, "
-    "docs/stmtpend-msx1-characterization.md §3."
+    "docs/archive/stmtpend-msx1-characterization.md §3."
 )
 
 

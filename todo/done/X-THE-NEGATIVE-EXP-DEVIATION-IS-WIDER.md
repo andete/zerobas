@@ -1,5 +1,5 @@
 - [x] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** Re-measured 2026-08-31 by D-NGRAM14,
-      [`docs/spec-basic-ngram14.md`](../../docs/spec-basic-ngram14.md) §5, rows in
+      [`docs/archive/spec-basic-ngram14.md`](../../docs/archive/spec-basic-ngram14.md) §5, rows in
       `evidence/ngram14_probe.py@75c35e018`.
       [`docs/archive/spec-basic-mathpack-slice2.md`](../../docs/archive/spec-basic-mathpack-slice2.md)
       §12.9 recorded ONE argument (`EXP(-200)`) as a disposition BUG in the

@@ -33,7 +33,7 @@ first-class deliverable usable independently of zerobas's code.
 > DOS) the gate skips and behaviour is unchanged.
 >
 > This document was assembled by a **notebook → product-spec harvest** (the
-> [`../../docs/documentation-deliverable.md`](../../documentation-deliverable.md)
+> [`../../docs/archive/documentation-deliverable.md`](../documentation-deliverable.md)
 > settle-gated cadence): §1–5 are the boot-path ABI; §6 the BDOS surface; §7 the
 > work-area construction; §8 the C-BIOS seam rules; §9 the Tier-C boundary
 > behaviours. See [§ Frontier / harvest status](#frontier--harvest-status) for the
@@ -671,7 +671,7 @@ What remained after the boot goal was met was a **documentation harvest**, not a
 implementation frontier: a body of already-settled behaviour that lived only in the
 `tier2-*.md` milestone notebook. That harvest is now largely discharged — the
 settled contracts have been promoted section by section (per the settle-gated cadence
-in [`../../docs/documentation-deliverable.md`](../../documentation-deliverable.md)):
+in [`../../docs/archive/documentation-deliverable.md`](../documentation-deliverable.md)):
 
 - **§6** — the BDOS-in-ROM function surface (the ~40 functions the shell drives via
   `$0005`; M13→M36). *Promoted.*

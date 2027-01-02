@@ -4,7 +4,7 @@
 
 """Oracle + differential probe -- MID$ statement (MID$ slice S3).
 
-MID$(A$,n[,m])=B$, per docs/spec-basic-mid-statement.md. The assignment form that
+MID$(A$,n[,m])=B$, per docs/archive/spec-basic-mid-statement.md. The assignment form that
 overwrites a substring of A$ in place (the MID$ function is basic_probe_str_fn.py's
 sibling in the string engine). Two halves, modelled on basic_probe_str_fn.py:
 
@@ -25,7 +25,7 @@ the reference raising `Illegal function call` and zerobas `syntax error`, on the
 premise that zerobas had no "Illegal function call" in its vocabulary (spec D-3).
 That premise had been false for a long time, and it was the reason this path
 funnelled seven distinct reference errors into one wrong one. D-MISS-2
-(docs/spec-basic-str-domain.md §3) closed it; the row is now asserted as
+(docs/archive/spec-basic-str-domain.md §3) closed it; the row is now asserted as
 AGREEMENT, and it earns its place by proving A$ is not mutated by the rejected
 assignment. The rest of the domain (n<1, n>255, m<0, m>255, past int16 ->
 `Overflow`) is gated by `make str-domain-acceptance`.
@@ -164,7 +164,7 @@ def main() -> int:
     if want_err:
         # ⚠️ This block used to assert the DIVERGENCE -- reference 'Illegal
         # function call' vs zerobas 'syntax error' -- as the expected result.
-        # D-MISS-2 (docs/spec-basic-str-domain.md §3) closed it: `ems_range` now
+        # D-MISS-2 (docs/archive/spec-basic-str-domain.md §3) closed it: `ems_range` now
         # raises ERR 5 like the reference, so the assertion is AGREEMENT. The
         # gate went red the moment the divergence was fixed, which is a recorded
         # divergence doing its job; see the same event in basic_probe_missing.py.

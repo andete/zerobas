@@ -5,7 +5,7 @@
 ; The list, its order and the hook are as on the reference machines: a code past the list, 26 to 49 and 60 up, has
 ; the text of 23. The disk ROM's codes, 60 to 71, print through H.ERRP. Without a disk ROM the MSX2 has texts for six of them.
 ; CLEAN-ROOM: our own code. The texts were read off the reference's screen (`ERROR n`), the hook's registers
-; measured at the hook. Evidence: evidence/errtext_probe.py, docs/msgexact-msx1-characterization.md.
+; measured at the hook. Evidence: evidence/errtext_probe.py, docs/archive/msgexact-msx1-characterization.md.
 
 ; The words that come back in the texts, by their place in et_words.
 EW_ERROR        equ     1
@@ -65,7 +65,7 @@ fcla_one:
 ; The body is `hk_name` in disk/kernel.asm, reached through H_NAME, with the same
 ; hook protocol as KILL. The disk ROM looks the OLD file up first, then evaluates
 ; the NEW name (`NAME"X.DAT"AS 5` is ERR 53 with the old file absent, ERR 13 with it
-; present; docs/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
+; present; docs/archive/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
 ; Evidence: evidence/nameexist_probe.py@75c35e018, evidence/sweep_tranche65.py@75c35e018.
 
 ; et_find: HL = text number A, from 1, of the list whose first 0 HL is at. Clobbers A, B.

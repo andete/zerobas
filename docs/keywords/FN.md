@@ -110,7 +110,7 @@ The tests are `make deffn-acceptance deffn-selftest kwsweep missing-acceptance s
 
 ## Not measured
 
-- `DEF FN` typed at the prompt, which these programs cannot do: [other measurements](../deffn-design-2026-08-22.md) have it.
+- `DEF FN` typed at the prompt, which these programs cannot do: [other measurements](../archive/deffn-design-2026-08-22.md) have it.
 
 ## How it was measured
 

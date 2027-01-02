@@ -151,7 +151,7 @@ basicint_3297:
 ; Clobbers A, B, C, H, L.
 vars_reset:
                 ; Clearing the variable world disarms `ON ERROR` (VG-8020, 14
-                ; cases; docs/spec-basic-onelin-reset-scope.md §3/§4): RUN, NEW,
+                ; cases; docs/archive/spec-basic-onelin-reset-scope.md §3/§4): RUN, NEW,
                 ; CLEAR (direct or in-run, MAXFILES too: it ends `jp clr_done`)
                 ; and every program edit disarm; DIM, string traffic, a plain
                 ; direct statement and a STOP/CONT suspension do not. That is

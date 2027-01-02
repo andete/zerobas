@@ -3,7 +3,7 @@
       while doing the routine second split; both were caught by hand, and
       **neither was caught by the tool's own checks**.
       🔴 **(1) IT CLOBBERS THE ARCHIVE.** It regenerates
-      `docs/TODO-done.md` from `TODO.md` ALONE, so a second run rebuilds the
+      `docs/archive/TODO-done.md` from `TODO.md` ALONE, so a second run rebuilds the
       archive out of only what is still in the pickup list: it **deleted 8857 of
       the 8903 lines** already there. Its `lossless` check passed while doing it,
       because that check reconstructs the **SOURCE** (`TODO.md`), not the

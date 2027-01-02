@@ -7,12 +7,12 @@
         `zkey_hook` are gone, yet tools/z80flow (program_zerobas.py, run_zerobas.py), tools/check_dead_code.py
         and tools/check_tenant_closure.py still model or explain it.
       ➡️ Reword each `sub2` comment to "the sub ROM" (check each site: some describe history, and
-        docs/spec-sub2-p0cb.md is a spec name, not a ROM). Drop the z80flow `H_ZKEY` far-call (it is inert:
+        docs/archive/spec-sub2-p0cb.md is a spec name, not a ROM). Drop the z80flow `H_ZKEY` far-call (it is inert:
         guarded by `"zkey_hook" in byname`) and the two docstring examples, after showing each tool's output
         unchanged. ROMs byte-identical.
       🤖 **AUTONOMOUS** — comments and tool models only; the ROMs must stay byte-identical.
       ✅ **DONE 2026-12-12:** every `sub2` naming the ROM now says "the sub ROM" (basic/aliases-early.inc, files.asm,
-        interp.asm, program.asm, save.asm, screen.asm, trapstmt.asm, sub/loadsave.asm); docs/spec-sub2-p0cb.md stays a
+        interp.asm, program.asm, save.asm, screen.asm, trapstmt.asm, sub/loadsave.asm); docs/archive/spec-sub2-p0cb.md stays a
         file name. H_ZKEY / zkey_hook: the z80flow far-call and its Opaque dropped (program_zerobas.py), the hook-policy
         sentence (run_zerobas.py), and the examples in check_dead_code.py, check_tenant_closure.py and carve_scout.py.
         Shown unchanged: tenant closure and dead-code reports identical; z80flow's report.json identical, report.md

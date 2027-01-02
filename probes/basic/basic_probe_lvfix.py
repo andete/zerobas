@@ -4,8 +4,8 @@
 
 """D-LVFIX — an array element as the lvalue target of `MID$(…)=` and `INPUT #n`.
 
-docs/spec-basic-lvsites.md. The measurement this acts on is
-docs/lvsites-msx1-characterization.md, which found that ALL FOUR of the lvalue
+docs/archive/spec-basic-lvsites.md. The measurement this acts on is
+docs/archive/lvsites-msx1-characterization.md, which found that ALL FOUR of the lvalue
 parse sites D-ARYLV never checked diverge on an array element. The carve scout
 (spec §6) prices all four and ships TWO:
 
@@ -18,7 +18,7 @@ FIELDed-READ hook, which lives on `str_eval_arr` and did not exist. Their two
 rows rode here as DEFERRED so a declined half stayed visible in a GATE and not
 only in a document.
 
-✅ AND THAT IS WHY THEY ARE SCORED NOW. D-FLDARY (docs/spec-basic-fldary.md,
+✅ AND THAT IS WHY THEY ARE SCORED NOW. D-FLDARY (docs/archive/spec-basic-fldary.md,
 2026-08-08) re-priced the decline against a design and shipped it: `d.ary` and
 `s.fldary` are promoted in place, with `d.ctl` / `s.fld` added beside them as a
 control PER ARM. The full denominator of that half -- element identity, RANK, the
@@ -165,7 +165,7 @@ CASES = [
     # --- WAS DECLINED (spec §7), SHIPPED 2026-08-08 by D-FLDARY --------------
     # These two rode here as DEFERRED for one slice, which is exactly what a
     # priced decline in a GATE is for: they are promoted in place, with a
-    # control PER ARM added beside them (docs/spec-basic-fldary.md). The full
+    # control PER ARM added beside them (docs/archive/spec-basic-fldary.md). The full
     # denominator of that half -- element identity, RANK, the error faces, RSET
     # -- is basic_probe_fldary.py; these two are the rows THIS probe measured
     # while the half was declined, and they now have to stay green here too.
@@ -199,7 +199,7 @@ SITE_CONTROL = {
     "f.lineary": "f.linectl",
     # The FIELD/LSET half has TWO ARMS and gets a control per arm: a red `d.ctl`
     # must not be allowed to explain away `s.fldary`, whose own control is the
-    # FIELDed scalar `s.fld` (docs/lvsites-msx1-characterization.md §3).
+    # FIELDed scalar `s.fld` (docs/archive/lvsites-msx1-characterization.md §3).
     "d.ary": "d.ctl", "s.fldary": "s.fld",
 }
 
@@ -207,7 +207,7 @@ SITE_CONTROL = {
 # ⚠️ "A row that can only ever be red is doc debt, not a gate."
 #
 # ✅ d.ary / s.fldary WERE HERE AND ARE NOT ANY MORE (2026-08-08, D-FLDARY,
-# docs/spec-basic-fldary.md). They are now SCORED, with d.ctl / s.fld beside them
+# docs/archive/spec-basic-fldary.md). They are now SCORED, with d.ctl / s.fld beside them
 # as a control per arm. This is what carrying a priced decline in a gate is for:
 # the two rows stayed visible for exactly one slice, and the re-pricing found
 # that THREE of the four reasons for the decline did not survive a design --

@@ -225,7 +225,7 @@ def main() -> int:
     # again (restored 2026-08-18, D-DEFINTTOK): until then it was left out
     # because it hit a genuine tokeniser discrepancy from the reference --
     # zerobas emitted DEF_TOKEN + literal ASCII "INT" where the VG-8020 emits
-    # its own single-byte token, $AC (docs/lnref-msx1-characterization.md §4)
+    # its own single-byte token, $AC (docs/archive/lnref-msx1-characterization.md §4)
     # -- unrelated to the read-ahead bug this assertion guards, so keeping it
     # out kept a FAIL here unambiguous while that discrepancy was still open.
     # D-DEFINTTOK closed it (basic/kwtable.inc's "DEFINT" row, plus the handler

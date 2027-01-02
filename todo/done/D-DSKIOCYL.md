@@ -142,7 +142,7 @@
             $F9F5, size $7F, the same format. Durations are interrupt ticks (T120 L4 = 25 on
             this 50 Hz machine). ➡️ **Open before the build:** (a) is R13 rewritten on EVERY
             envelope note (an envelope restart -- the packet has no "S changed" flag, only M's
-            $40; ours restarts only on S / M, the residual docs/audio-slice3-characterization.md
+            $40; ours restarts only on S / M, the residual docs/archive/audio-slice3-characterization.md
             left open) -- count port $A1 writes with R13 selected through an openMSX I/O
             watch, black-box; (b) M equal to its current value: `M255C` read `88`, so "M sent"
             may mean "M changed", not "M named" -- one row (`M1000CM1000C`).

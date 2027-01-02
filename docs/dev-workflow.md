@@ -55,7 +55,7 @@ Each TODO item is largely independent — do one per session, and finish with:
    `PROVENANCE.md` row. **If the work established something new about how the
    original behaves** (a quirk, an oracle-confirmed contract, a corrected finding),
    it owes **two distinct writes, not one** (see
-   [`documentation-deliverable.md`](documentation-deliverable.md)): the **notebook**
+   [`documentation-deliverable.md`](archive/documentation-deliverable.md)): the **notebook**
    entry (the dated finding / characterisation note — provenance trail) *and*, once
    the contract is settled, its distillation into the component's **product spec**
    (`<component>/docs/spec-*.md`). The notebook is scaffolding; the spec is the
@@ -64,7 +64,7 @@ Each TODO item is largely independent — do one per session, and finish with:
 
 **Auditing it afterwards.** Item 2's inline citation is what makes compliance
 *provable* later. To verify a target (especially after a sub-agent lands asm),
-see [`clean-room-audit.md`](clean-room-audit.md): the **paper trail** check walks
+see [`clean-room-audit.md`](archive/clean-room-audit.md): the **paper trail** check walks
 the asm→finding→probe chain for provenance (cheap, read-only — the routine gate),
 and the **full verify trail** adds re-running the probes for correctness (heavy,
 milestone-gated). Probe execution does **not** catch a provenance breach — that
@@ -77,7 +77,7 @@ which is still a human paper-trail pass.
 
 You do not have to remember to run it: since 2026-08-06 it is a step of `make
 basic-reloc` and of CI. It was on-demand-only for its first 761 commits and spent
-268 of them red ([`spec-audit-citations-gate.md`](spec-audit-citations-gate.md)).
+268 of them red ([`spec-audit-citations-gate.md`](archive/spec-audit-citations-gate.md)).
 ⚠️ It exits **2**, not 1, when its own rule self-test or its file-count floor
 fails — that means the instrument is broken and nothing below it was measured.
 
@@ -88,7 +88,7 @@ refuses. State the observation instead: the PC range, the watchpointed read, the
 observed value, the branch **target**. The forbidden-word scan is blind to
 listings (measured: 0 recall on every recorded breach), so this is the only
 mechanical thing standing between a hand-decode and the tree
-([`spec-audit-citations-docs.md`](spec-audit-citations-docs.md)). If the decoded
+([`spec-audit-citations-docs.md`](archive/spec-audit-citations-docs.md)). If the decoded
 code is genuinely from an admissible source, allowlist it **with the reason
 written down** in `tools/citations-listing-allow.txt` — do not reword around the
 gate.
@@ -117,7 +117,7 @@ Then audit what it lands (`make audit-citations` on the diff, then a paper trail
 and then sleeping until the next sets the pace by a timer rather than by the work.
 
 * Finish an item, `python3 tools/ship.py -F message.txt FILE...`, and **start the next item in the same turn**. GitHub tests the push
-  ([`spec-gateskip.md`](spec-gateskip.md)); `ship.py` prints the previous run's result, and a red one is repaired first.
+  ([`spec-gateskip.md`](archive/spec-gateskip.md)); `ship.py` prints the previous run's result, and a red one is repaired first.
 * After a change of a ROM or a probe, `python3 tools/ship.py --local` runs in the background, in a copy of its own; the work goes on.
 * End the turn only when genuinely blocked: a question only Joost can answer, or context getting long;
 * When you do end it, set `ScheduleWakeup` **long** (3600 s). It catches a turn
@@ -188,7 +188,7 @@ The recurring jobs and the library each one uses (all in `probes/lib/`):
 | The same for commands typed in MSX-DOS: the screens and the files on the disk | [`random_msxdos.py`](../probes/programs/random_msxdos.py): `python3 probes/programs/random_msxdos.py --hunt FIRST-LAST`; [`random_msxdosb.py`](../probes/programs/random_msxdosb.py) does it with two drives, and with `--one` on machines whose one drive serves as `A:` and `B:`; [`random_baddos.py`](../probes/programs/random_baddos.py) with a disk that is protected, full or damaged (`--dos2` in front: MSX-DOS 2) |
 | The same with MSX-DOS 2: directories, attributes, paths | [`random_msxdos2.py`](../probes/programs/random_msxdos2.py): `python3 probes/programs/random_msxdos2.py --hunt FIRST-LAST` |
 | Run typed BASIC lines (direct mode, the line editor), compare | `omsx_repl`, `probe_sides`, `probe_report` |
-| Time a program in emulated time | `omsx_repl`'s `sentinel=` stopwatch and `probe_signal` ([spec-probe-mark.md](spec-probe-mark.md)) |
+| Time a program in emulated time | `omsx_repl`'s `sentinel=` stopwatch and `probe_signal` ([spec-probe-mark.md](archive/spec-probe-mark.md)) |
 | Boot headless and capture machine state or work-area RAM | `omsx_run`, `omsx_repl` |
 | Knife a ROM site and prove the build changed | `knife_guard` |
 | Make or read tape images and WAVs | `cas_encode`, `cas_decode` |
@@ -200,7 +200,7 @@ A new probe or knife that rebuilds one of these by hand should use the library i
 
 Every slice here falsifies its own claim by **deleting the code under test** and
 re-running the gate. The runner that does it is a throwaway script in the
-scratchpad, never committed (`docs/spec-probe-injjudge.md` §1.3) — which is why
+scratchpad, never committed (`docs/archive/spec-probe-injjudge.md` §1.3) — which is why
 its discipline lives *here* instead of in a shared module, and why the same
 faults keep being re-derived one runner at a time. The rules below are each a
 landed defect, not advice.
@@ -273,7 +273,7 @@ landed defect, not advice.
   in zerobas can only move zerobas; the references are constants, and comparing
   their formatting is comparing the printer.
 * ✅ **AND SINCE D-ROWSHAPE (2026-08-07) YOU DO NOT HAVE TO WRITE THAT PARSER.**
-  `docs/spec-probe-rowshape.md` closed the probe-side half: the five probes that
+  `docs/archive/spec-probe-rowshape.md` closed the probe-side half: the five probes that
   print report rows on more than one exit path now print **one grammar** on all
   of them, and the parser ships:
 
@@ -495,7 +495,7 @@ preserved or the crunch probe regresses:
   `var_name_key` (HL→BC key) + `var_get_key`/`var_set_key`. REPACK build
   (typed, F3+): variable-width entries `[name0][name1][type][value:2/4/8]`,
   key (name0,name1,type). Through slice-4a these ALSO lived at `VARTAB`;
-  arrays slice-4b (docs/spec-basic-arrays-slice4b-scalar-reloc.md) relocated
+  arrays slice-4b (docs/archive/spec-basic-arrays-slice4b-scalar-reloc.md) relocated
   them into the real-MSX contiguous chain (`program text → scalars → arrays
   → free → string heap`), sharing arrays' own `[VARTAB, FRETOP)` region and
   its insert-and-shift/GC-retry mechanism — `VARTAB` is now DEAD RAM in the

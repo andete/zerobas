@@ -19,7 +19,7 @@
       it names as rebuilding-but-not-cutting rather than passing them silently).
       Two knives have already used it: K-SE5 (D-SPRCOVER) and K-LA5 (D-ZEROSEED).
       ROUTINE.** Filed 2026-08-11 by D-PAINTSEED
-      ([`docs/spec-basic-lineerr.md`](../../docs/spec-basic-lineerr.md) §9.6). K-PS1's
+      ([`docs/archive/spec-basic-lineerr.md`](../../docs/archive/spec-basic-lineerr.md) §9.6). K-PS1's
       first runner did `src.replace("call gfx_point_gate  ; BC/DE/HL preserved",
       …, 1)` — a line that occurs THREE times in `basic/graphics.asm` — and cut
       `gfx_plot_stmt`'s copy, i.e. the probe's own `PSET(7,4)` seed. It was

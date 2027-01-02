@@ -192,7 +192,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "SUBJECT:ON_INTERVAL_GOSUB FORM:arm the trap FIRED: -1. Arming is not "
      "enabling, so `INTERVAL ON` is "
      "there too; the loop exits only when the handler has run"),
-    # The bare form clears the handler slot (docs/spec-traps-t5-interval.md §1.6,
+    # The bare form clears the handler slot (docs/archive/spec-traps-t5-interval.md §1.6,
     # `R_bare_disarms`: 6 fires before, 0 after); it is not the same as `INTERVAL OFF`, which
     # is still ON here. 30 frames is three periods, so an `ON INTERVAL=n GOSUB` that parsed
     # and kept the handler reads 3, not 0.
@@ -214,7 +214,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "stored",
      "NOECHO:[1t FORM:disarm the sprites are STILL COLLIDING and SPRITE is still "
      "ON -- 0 fires in 30 frames is the HANDLER SLOT being cleared "
-     "(docs/spec-traps-t4-sprite.md §1.4 `R_bare_disarms`), which a trap that "
+     "(docs/archive/spec-traps-t4-sprite.md §1.4 `R_bare_disarms`), which a trap that "
      "fires once per colliding frame makes unmissable: it would read ~30"),
     # The two trap composites that need a key held down, now that the matrix rig has a control
     # that says it reaches GTTRIG (`strig_hold`). Trigger 0 is the space bar, so every STRIG
@@ -275,7 +275,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NEEDS-HOLD:6,0x02+7,0x10@0.5/2.0 FORM:arm -1: Ctrl-STOP reached the HANDLER "
      "instead of breaking the program, which is what the statement is FOR. Without "
      "`STOP ON` the same program answers `Break in 30` -- arm is not enable"),
-    # The bare form clears the handler slot (docs/spec-traps-t4-sprite.md §1.5 says T1 shipped
+    # The bare form clears the handler slot (docs/archive/spec-traps-t4-sprite.md §1.5 says T1 shipped
     # ERR 2 here where the reference accepts it; both machines accept it now). Unlike SPRITE
     # and KEY, a cleared slot with the entry still on does not swallow the event: both
     # machines break. That is the reading: `Break in 30` where the armed row reads `[2q-1 ]`,
@@ -444,7 +444,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      'A=0:GOSUB 20:PRINT"[J";A;"]":END:A=7:RETURN',         "stored", "FORM:terminate D-KWDRAIN: END keeps the subroutine from being fallen into"),
     # `readkw`/`restorekw` use `DATA`, but their subject is the statement that consumes it.
     # Four forms, three of them about where an item ends: a numeric constant, a quoted string
-    # (whose `,` and `:` do not terminate it; docs/spec-basic-datacolon.md found the missing
+    # (whose `,` and `:` do not terminate it; docs/archive/spec-basic-datacolon.md found the missing
     # quote state twice), an unquoted string (which keeps internal spaces and is trimmed at
     # the edges), and an empty item, which reads as 0.
     ("datakw",   'data 42',

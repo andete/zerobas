@@ -122,7 +122,7 @@ not run on other models.
 ## Where the records are
 
 - `TODO.md`: D-TAPELOAD's (A1) / (A2) blocks, D-BIOSINT, D-BASICPUB.
-- `docs/TODO-done.md`: D-BASICINT, D-BASICINT2.
+- `docs/archive/TODO-done.md`: D-BASICINT, D-BASICINT2.
 - The pins themselves: `ds $XXXX - $` lines in `basic/field.asm`,
   `basic/files.asm`, `basic/expr.asm` and `basic/float-arith.asm`, and the
   repacked BIOS patch for $0D12.

@@ -49,7 +49,7 @@ oneflg_0:
 ; resumes at the statement after STOP. The run loop records a resume point at every
 ; run stop (STOP, Ctrl-STOP, END, an untrapped abort, running off the end) in RUN
 ; mode; in DIRECT mode it records nothing and invalidates nothing
-; (docs/spec-basic-cont-record.md §1). Only the position each stop hands to
+; (docs/archive/spec-basic-cont-record.md §1). Only the position each stop hands to
 ; cont_record differs.
 ; `STOP ON|OFF|STOP` arms the STOP interrupt trap's
 ; tri-state (spec-traps-t1-stop-reslice.md §5.2); a bare STOP (EOL / ':' / anything
@@ -219,7 +219,7 @@ fat_io_eof:                                 ; EOF of the disk file whose block i
                 include "basic/auto.asm"
 
 ; ===========================================================================
-; INTERVAL (docs/spec-traps-t5-interval.md).
+; INTERVAL (docs/archive/spec-traps-t5-interval.md).
 ;
 ; INTERVAL is not a keyword. It is a reserved-word compound: `INT` + the literal bytes
 ; "ER" + `VAL`, i.e. FF 85 45 52 FF 94 (the same shape as MAXFILES = MAX+FILES in

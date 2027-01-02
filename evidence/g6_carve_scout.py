@@ -4,7 +4,7 @@
 """Eviction scout: which resident page-1 code is a CLEAN carve, and how big?
 
 The G6 space work turned up the structural rule worth automating
-(docs/spec-basic-graphics-g6.md §8): the two sub-ROM tenancies have
+(docs/archive/spec-basic-graphics-g6.md §8): the two sub-ROM tenancies have
 COMPLEMENTARY reach.
 
   * a PAGE-1 tenant  sees BIOS + the page-0 low region (float pack, subrom glue)

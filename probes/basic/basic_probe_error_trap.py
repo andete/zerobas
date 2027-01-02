@@ -36,7 +36,7 @@ signal for a numeric fact):
     `cp` bound and the table's length are one fact in two places and drifted once,
     unnoticed because the sole raiser of 25 bypasses the table. Gates both
     directions: 25 in, 26 out.
-  * ONEFLG_* - the ONEFLG reset scope (docs/spec-basic-oneflg-reset-scope.md).
+  * ONEFLG_* - the ONEFLG reset scope (docs/archive/spec-basic-oneflg-reset-scope.md).
     `ONEFLG` ("inside a handler, no RESUME yet") must not survive the return to the
     REPL, or after a nested forced abort the next error force-aborts instead of
     trapping. The reference clears it on any abort and on any run termination, but
@@ -47,7 +47,7 @@ signal for a numeric fact):
     just zeroes ONEFLG at the prompt passes the first three and fails these), plus
     the no-prior-error control and a direct-RESUME readout that reads the flag
     head-on ("RESUME without error" == ONEFLG is already 0).
-  * E21_* - ERR 21 (docs/spec-basic-err21-no-resume.md). Falling off the end of
+  * E21_* - ERR 21 (docs/archive/spec-basic-err21-no-resume.md). Falling off the end of
     the program while still owing a RESUME is an error, `no resume in <line>`, not a
     silent stop. Twelve rows: three pin which line is named (the last executed one;
     the handler's line agrees only when it happens to be last), two pin where the
@@ -58,7 +58,7 @@ signal for a numeric fact):
     $0000 link into the same exit, so the raise is DIRECTF-gated. Every row arms
     `ON ERROR`, so they live here and not beside the cont2_* family in
     basic_probe_abort_depth.py.
-  * ONELIN_* - the ONELIN reset scope (docs/spec-basic-onelin-reset-scope.md), the
+  * ONELIN_* - the ONELIN reset scope (docs/archive/spec-basic-onelin-reset-scope.md), the
     other half of §7. `ON ERROR` is disarmed exactly when the variable table is
     cleared: RUN, NEW, CLEAR (direct-mode and in-run, so MAXFILES too) and every
     program edit. Oracle-locked rows, some of which require the handler to survive,
@@ -274,12 +274,12 @@ ONEFLG_RESUME_ZB = Case("oneflg_falloff", [
 ])  # The handler runs off the end of the program, then a direct RESUME reads the
     # flag head-on. A full two-machine text differential: the reference raises ERR 21
     # "no resume in 100" before its "RESUME without error", and zerobas raises it
-    # too, so both lines are compared (docs/spec-basic-oneflg-reset-scope.md §5/§8.3).
+    # too, so both lines are compared (docs/archive/spec-basic-oneflg-reset-scope.md §5/§8.3).
     # The abort funnel clears ONEFLG on the way out of the ERR 21 abort
-    # (docs/spec-basic-err21-no-resume.md §2.2).
+    # (docs/archive/spec-basic-err21-no-resume.md §2.2).
 
 # --- ERR 21 `no resume`: falling off the END still owing a RESUME -------------
-# docs/spec-basic-err21-no-resume.md. The run loop's $0000-link exit is a run stop
+# docs/archive/spec-basic-err21-no-resume.md. The run loop's $0000-link exit is a run stop
 # when ONEFLG is clear and an error when it is set. Twelve rows; every one arms
 # `ON ERROR`, so they live here and not beside the cont2_* family in
 # basic_probe_abort_depth.py, whose invariant is that no row may arm `ON ERROR`
@@ -296,7 +296,7 @@ E21 = namedtuple("E21", "label lines anchor want_tail want_r want_counts absent"
 E21_H = "10 ON ERROR GOTO 100"     # the arm
 E21_E = "20 B=SQR(-1)"             # the erroring line -> traps into 100
 # a run suspended inside the handler, the only way ONEFLG reaches the prompt
-# (docs/spec-basic-oneflg-reset-scope.md §3 rule 2).
+# (docs/archive/spec-basic-oneflg-reset-scope.md §3 rule 2).
 E21_SUSPEND = [E21_H, E21_E, "30 END", "100 STOP", "110 RESUME 120",
                '120 PRINT"R<";5;">":END']
 E21_ERRERL = 'PRINT"R<";ERR;",";ERL;">"'
@@ -305,7 +305,7 @@ E21_CASES = [
     # -- must raise ------------------------------------------------------------
     # Discriminates which line is named: the handler is 100 and the last executed
     # line is 110. The reference says 110; `CURLINE := ONELIN` (planned in
-    # docs/spec-basic-cont-record.md §4) would say 100. A program whose handler
+    # docs/archive/spec-basic-cont-record.md §4) would say 100. A program whose handler
     # line is also its last line cannot tell them apart (spec §2.1(1)).
     E21("e21_falloff", [E21_H, E21_E, "30 END", "100 A=1", "110 A=2",
                         "RUN", E21_ERRERL],

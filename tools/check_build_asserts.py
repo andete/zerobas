@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""build-assert-check — an ALIGNMENT assert over a moving symbol is a landmine.
 
-🔴 WHY THIS EXISTS (filed 2026-08-22 by D-DEFFN, docs/deffn-impl-2026-08-22.md
+🔴 WHY THIS EXISTS (filed 2026-08-22 by D-DEFFN, docs/archive/deffn-impl-2026-08-22.md
 §4.5; built 2026-09-05). a guard on the table `edt_codes` —
 
     IF (high edt_codes) != (high (edt_codes+3))

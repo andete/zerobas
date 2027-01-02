@@ -4,7 +4,7 @@
 
 """Standing gate: transitive dead-code sweep of the main ROM's BASIC and the disk ROM.
 
-docs/spec-deadcode-gate.md; background in docs/rom-region-structure-review.md.
+docs/archive/spec-deadcode-gate.md; background in docs/archive/rom-region-structure-review.md.
 
 Why a tool: pasmo's `Var x is never used` is per-symbol, so it cannot see a
 routine that is referenced only from code that is itself dead (`var_find`,
@@ -172,7 +172,7 @@ class Spans:
     # The walk returns the last source line, so a span ending on `include "f"`
     # was handed that directive, `_is_terminator` said no, and the result was a
     # fallthrough edge that does not exist: it makes the next label reachable and
-    # hides dead code (16 B, docs/spec-endifwalk.md: `skip_to_eol`/`ste_done`
+    # hides dead code (16 B, docs/archive/spec-endifwalk.md: `skip_to_eol`/`ste_done`
     # behind an `include` of tok_skip, whose real last instruction is
     # the unconditional `jr tsk_data`, and `fat_delete`).
     # Only `include` is resolved here, by scope decision. Over both builds 68
@@ -332,7 +332,7 @@ class Spans:
                 # (11) A span that emits only data cannot fall through: nothing
                 # runs off the end of a string table (`err_io: db "load",...` was
                 # conferring liveness on `do_cload` by source adjacency;
-                # docs/spec-deadcode-gate.md §12.5). Measured: main 26 edges cut -> 0 findings,
+                # docs/archive/spec-deadcode-gate.md §12.5). Measured: main 26 edges cut -> 0 findings,
                 # sub 37 -> 3, all three the address-arithmetic class (fix 10
                 # seeds two; the third pair was genuinely dead).
                 # An empty span is not data-only (§12.1): cutting those too
@@ -766,7 +766,7 @@ def main(argv):
     # The `tools/` arm is an intersection, not an assertion. `init` and
     # the pin roots fail loudly if they stop resolving; this arm is `set(m.nodes) & external_names(['tools'])`, so a main
     # routine renamed out from under a tools/ by-name `.sym` lookup silently drops
-    # out of the seed set (docs/spec-deadcode-gate.md §11.5).
+    # out of the seed set (docs/archive/spec-deadcode-gate.md §11.5).
     #
     # The standing control below makes that silence observable, and it works
     # because of a measured fact: this arm contributed 37 seeds, 23 of them seeded

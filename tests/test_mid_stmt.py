@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: MID$ statement — MID$(A$,n[,m])=B$,
-docs/spec-basic-mid-statement.md.
+docs/archive/spec-basic-mid-statement.md.
 
 Exercises the in-RAM overwrite math (compute k = min(m|Lb, Lb, La-n+1); copy in
 place; LEN(A$) invariant) directly, with no emulator: tokenise a full
@@ -47,7 +47,7 @@ def run():
     build()
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
-    # Arrays slice-4b (docs/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
+    # Arrays slice-4b (docs/archive/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
     # every string-heap op derives its array-region ceiling via ARYTAB (was
     # VARTAB). A fresh Machine zero-inits ALL RAM, so an unpoked VARTAB/
     # ARYTAB=0 makes that derivation land in the ROM -- a stride-walk over $FF padding can spin
@@ -57,7 +57,7 @@ def run():
     m.poke(0x9000, b"\x00\x00")
     m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
-    # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5):
+    # Arrays slice-4a (docs/archive/spec-basic-arrays-slice4a-string-heap.md §2/§5):
     # a string VALUE lives in the compacting heap; the STRTAB slot
     # holds a [len:1][ptr:2] descriptor. heap_reset seeds FRETOP (empty heap) +
     # TEMPTOP (empty temp stack) as a real cold boot does, so set_str's

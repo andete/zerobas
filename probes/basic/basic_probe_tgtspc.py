@@ -18,7 +18,7 @@ everywhere. VERY LIKELY IS WHAT THIS TREE DOES NOT SHIP -- hence this probe.
 
 🔴 THE CALL-SITE COUNT WAS WRONG WHEN IT WAS FILED, AND WALKING IT IS THE FIRST
 THING THIS PROBE'S DENOMINATOR OWES. `TODO.md` and
-`docs/nxary-msx1-characterization.md` §4 both say **seven** call sites.
+`docs/archive/nxary-msx1-characterization.md` §4 both say **seven** call sites.
 `grep -n "call\\s*tgt_parse\\b" basic/` says **EIGHT** `call tgt_parse`
 instructions, from **NINE** statement surfaces:
 
@@ -69,7 +69,7 @@ quietly mean "some spaces work".
 
 🔴 `z.for` IS A NEGATIVE CONTROL. `FOR A (1)=1 TO 3` must STAY `Syntax error`:
 `ex_for` parses its loop variable with `for_name`, NOT `tgt_parse`
-(docs/spec-basic-nxary.md §5.2), and both references REFUSE an array element
+(docs/archive/spec-basic-nxary.md §5.2), and both references REFUSE an array element
 there.
 
 ⚠️ EACH DISK ROW GETS A FRESH COPY OF THE TEST IMAGE -- the `INPUT #n` rows
@@ -261,7 +261,7 @@ LABEL_W = 10
 # rules.
 # Filed in TODO.md with these two readings as its denominator; a deferred row
 # that started AGREEING would itself be a finding.
-# ✅ CLOSED 2026-08-08 BY D-NAMSPC (docs/spec-basic-namspc.md), and the dict is
+# ✅ CLOSED 2026-08-08 BY D-NAMSPC (docs/archive/spec-basic-namspc.md), and the dict is
 # EMPTY. The wider rule was measured on 55 rows of its own -- a space inside a
 # variable NAME is insignificant at EVERY reference, not just at these nine
 # lvalue targets -- and the fix is one `call skip_spaces` inside `is_ident_cont`

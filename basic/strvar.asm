@@ -18,7 +18,7 @@
 ev_f_svar:
                 call    arr_at
                 jp      z,str_eval_arr      ; string array-element rvalue (basic/arrays.asm;
-                                            ; docs/spec-basic-arrays-slice3-strings.md
+                                            ; docs/archive/spec-basic-arrays-slice3-strings.md
                                             ; §5.2). Only a plain `$` name reaches
                                             ; here (function tokens dispatch earlier),
                                             ; so a `(` is unambiguously a subscript

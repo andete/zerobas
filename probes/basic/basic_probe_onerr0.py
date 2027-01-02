@@ -5,13 +5,13 @@
 """D-ONERR0 — `ON ERROR GOTO 0` executed INSIDE an active handler RE-RAISES.
 
 D-NXARY (2026-08-08) filed the rule from ONE row that was measuring something
-else (`docs/nxary-msx1-characterization.md` §3): its first `a.autodim` disarmed
+else (`docs/archive/nxary-msx1-characterization.md` §3): its first `a.autodim` disarmed
 with `ON ERROR GOTO 0` before a `DIM`, both references answered `NEXT without
 FOR` and zerobas ran on. A clean 3-side divergence, and an answer to a question
 nobody asked.
 
 🔴 ONE ROW IS NOT A RULE, AND THAT ROW HAS SINCE ROTTED WITHOUT THE RULE
-MOVING. Re-measured 2026-08-09 (`docs/todo-staleness-sweep-2026-08.md` §4.6) it
+MOVING. Re-measured 2026-08-09 (`docs/archive/todo-staleness-sweep-2026-08.md` §4.6) it
 reads `Redimensioned array in 60` on zerobas, not `[OK]` — because D-NXARY's own
 auto-DIM now creates `A(0..10)` at the `NEXT`, so the `DIM A(3)` two lines later
 is a redimension. The swallow is intact; the row that reported it is not. **So
@@ -75,7 +75,7 @@ is structurally blind to it.
 ⚠️ Every erroring row is a STORED program driven by `RUN`. In direct mode an
 abort on one line does not stop the next, so a tail anchored on a closing
 `PRINT` reads a value where a reference stopped — two false verdicts during the
-staleness sweep (`docs/todo-staleness-sweep-2026-08.md` §2.1).
+staleness sweep (`docs/archive/todo-staleness-sweep-2026-08.md` §2.1).
 
 Clean-room: observed screen output only; both reference ROMs are black boxes.
 """
@@ -294,7 +294,7 @@ CASES = [
     # --- 8. DIRECT MODE ------------------------------------------------------
     # no handler, typed at the prompt: a no-op
     # === D-ONERRGO: the OPERAND stage of ON ERROR GOTO ======================
-    # 🔴 THREE OUTCOMES AT ONE STAGE, NOT TWO (docs/spec-basic-onerrgo.md).
+    # 🔴 THREE OUTCOMES AT ONE STAGE, NOT TWO (docs/archive/spec-basic-onerrgo.md).
     # zerobas used to answer every non-`$0E` byte with a trapped ERR 2.
     # (a) an operand that IS there but is not a line number -> UNTRAPPED
     #     `Syntax error in <line>`. These rows carry TWO references.
@@ -379,7 +379,7 @@ CONTROLS = ("c.untrap", "c.trap", "c.resume", "c.resume0", "c.disarm",
             "c.never")
 
 # 🔴 THESE ARE PREDICTIONS THAT WERE WRITTEN DOWN BEFORE THE FIRST RUN and then
-# CORRECTED where they missed -- see docs/onerr0-msx1-characterization.md §2,
+# CORRECTED where they missed -- see docs/archive/onerr0-msx1-characterization.md §2,
 # which records every miss. A control's expectation is not allowed to be
 # back-filled silently from the result column.
 CONTROL_WANT = {
@@ -425,9 +425,9 @@ LABEL_W = 11
 # DERIVE and not a constant: forcing DIRECTF:=0 fixed d.instop and broke
 # d.dirtrap, and forcing 1 did the reverse. `derive_directf` (basic/program.asm)
 # is that derive, extracted and called from both places; the constant is
-# falsified live by knife K-LA3 (docs/spec-basic-locarg.md §8).
+# falsified live by knife K-LA3 (docs/archive/spec-basic-locarg.md §8).
 # 💰 THE PRICE WAS PREDICTED AT +7 B AND LANDED AT +7 B, funded by the -29 B
-# `loc_next` carve in the same slice (docs/spec-basic-locarg.md §6).
+# `loc_next` carve in the same slice (docs/archive/spec-basic-locarg.md §6).
 # An EMPTY dict is a CLAIM — "nothing here is measured-but-unscored" — and the
 # footer states it on every run, so it cannot lapse quietly.
 DEFERRED: dict[str, str] = {}

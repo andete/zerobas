@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""STOP interrupt-trap acceptance — slice T1 (docs/spec-traps-t1-stop-reslice.md §9.2/§12).
+"""STOP interrupt-trap acceptance — slice T1 (docs/archive/spec-traps-t1-stop-reslice.md §9.2/§12).
 
 Differential of `ON STOP GOSUB` / `STOP ON|OFF|STOP` against the reference oracle
 Philips VG-8020, alongside zerobas (zerobas_MSX1_EU_DISK,
@@ -188,7 +188,7 @@ def run(machine, prog, presses, *, boot=6.0, step=3.0, run_gap=2.0, done_gap=3.0
         # KEYBUF injection (probes/lib/omsx_repl.py): write the bytes into the
         # 40-byte type-ahead buffer where the machine is already looking, so CHGET
         # delivers the line with no matrix scan and no typing schedule.
-        # D-LATCH (docs/spec-probe-latch.md): IMPORTED, not copied. The copy this
+        # D-LATCH (docs/archive/spec-probe-latch.md): IMPORTED, not copied. The copy this
         # replaced wrote at KEYBUF and RESET GETPNT -- moving GETPNT BACKWARDS
         # under a CPU that may have latched it, which is the whole delivery
         # race. `make latch-check` scores the shared proc; a copy here would
@@ -381,7 +381,7 @@ ASSERTED = [
 # otherwise -- 122 fires against the seeded build's 1 -- so ex_stop carries no seed and
 # says why. Without this case nothing would ever catch a well-meaning "harmonisation".
 # 🔴 CORRECTION 2026-09-20 (D-REARMSENS, evidence/rearmsens_probe.py;
-# docs/spec-traps-t1-stop-reslice.md and docs/archive/spec-diskcode-eviction.md §6.6af).
+# docs/archive/spec-traps-t1-stop-reslice.md and docs/archive/spec-diskcode-eviction.md §6.6af).
 # THIS CASE IS A PHASE METRIC AND IT IS GREEN BY LUCK. Every arm below ran the SHIPPED
 # ROM with nothing rebuilt. Shifting the key-down instant, or the emulator's boot delay,
 # by 5 ms moves zerobas's count across 1/2/3:

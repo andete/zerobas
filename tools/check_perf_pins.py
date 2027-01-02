@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""Standing asymmetric performance check.
 
-Proposed in `docs/spec-basic-paintvram.md`: red only when an operation is
+Proposed in `docs/archive/spec-basic-paintvram.md`: red only when an operation is
 significantly slower than both references, never when it is faster (policy:
 faster or comparable is fine, significantly slower is not).
 
@@ -23,7 +23,7 @@ read 29.742824 on 2026-08-25 and 30.922748 on 2026-09-16 (+4.0 %, ratio 2.02x
 A pin is legitimate because the stopwatch is exact and deterministic: the
 case's own BASIC POKEs a watched cell either side of the operation and openMSX
 logs the emulated instant of each write, so the difference is the duration and
-repeats bit-identically (`docs/spec-probe-budget.md` §6). A wall-clock timer
+repeats bit-identically (`docs/archive/spec-probe-budget.md` §6). A wall-clock timer
 could not be pinned this tightly.
 
 Margin 3 %: above the 0 % the determinism would allow, so a pin refresh is not

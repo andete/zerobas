@@ -9,7 +9,7 @@ The page a fresh session reads to pick the work back up. It holds only what is t
   its item is not in force.
 - `todo/open/<ID>.md`: one file per open item; [TODO.md](../TODO.md) is the generated index. Read an item to its end, latest ruling last.
 - [docs/dev-workflow.md](../docs/dev-workflow.md): build, per-feature checklist, knives, the probe harness.
-- [docs/spec-gateskip.md](../docs/spec-gateskip.md): which tests run where.
+- [docs/archive/spec-gateskip.md](../docs/archive/spec-gateskip.md): which tests run where.
 - [PROVENANCE.md](../PROVENANCE.md): the clean-room rules and allowed sources.
 
 ## How an item runs

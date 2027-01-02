@@ -24,7 +24,7 @@
 
 
 ; --- PDL(n) / PAD(n): analog input devices ------------------------------
-; Evidence: docs/spec-basic-input-devices.md §9.
+; Evidence: docs/archive/spec-basic-input-devices.md §9.
 ; Thin wrappers over C-BIOS's GTPDL ($00DE) / GTPAD ($00DB), which keep no register.
 fn_pdl:                                     ; PDL(n): 0..255 paddle dial position
                 ld      b,13                ; 1..12
@@ -107,7 +107,7 @@ err_texts:      db      0
 ; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
 ; go on at OLDTXT. Otherwise report "Can't CONTINUE".
 ; Reached as a direct-mode statement from the REPL.
-; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
+; CONT does not consume the resume point (docs/archive/spec-basic-cont-record.md §2.1): a second bare CONT
 ; re-resumes the
 ; same point, and after a run that has finished that point is the $0000 end
 ; marker, so it resumes past the end, runs nothing and returns silently to Ok.

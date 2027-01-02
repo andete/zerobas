@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""D-CSRSW -- does LOCATE's cursor switch have a READABLE cell after all?
 
-`docs/decision-missing-class-slicing.md` O-3 proposed LOCATE's third argument be
+`docs/archive/decision-missing-class-slicing.md` O-3 proposed LOCATE's third argument be
 "accepted-and-ignored, documented as a deviation", on this reasoning: *"nothing
 in this tree reads CSRSW ($FCA9) or any equivalent, so there is no existing
 mechanism for the argument to drive and storing it would be a write nobody

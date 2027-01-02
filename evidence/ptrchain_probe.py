@@ -1,6 +1,6 @@
 """D-ADDR29 S2, the premise: does zerobas already KEEP the pointer chain the
 reference publishes -- VARTAB, ARYTAB, STREND -- in some cell of its own,
-with the same value in every state? (docs/spec-basic-addr29.md §2/§5.)
+with the same value in every state? (docs/archive/spec-basic-addr29.md §2/§5.)
 
 If a zerobas cell equals the reference's pointer in every state, S2 is an
 EQUATE move (0 ROM bytes). A state where it does not is the price.

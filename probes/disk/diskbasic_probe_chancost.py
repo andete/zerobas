@@ -37,7 +37,7 @@ would read as an `FRE(0)` finding, an oracle drift or a divergence, never as an
 apparatus failure. Stability across many sessions is not attribution.
 
 ⚠️ `FRE(0)` IS IMPURE — it counts down to the STACK POINTER, and every extra
-expression-nesting level costs 6 bytes (docs/binfre-vg8020-characterization.md
+expression-nesting level costs 6 bytes (docs/archive/binfre-vg8020-characterization.md
 §3.1). Every reading below is therefore the byte-identical expression
 `PRINT FRE(0)` at identical depth. Do not "simplify" one row's expression.
 
@@ -216,7 +216,7 @@ CASES = [
     ("clr_ctl",    ["10 ON ERROR GOTO 100", "20 REM CLEAR", "30 B=SQR(-1)",
                     "40 END", "100 PRINT 7777", "RUN"]),
 
-    # --- D-MFDOM: the MAXFILES ARGUMENT DOMAIN (docs/spec-basic-maxfiles-domain.md).
+    # --- D-MFDOM: the MAXFILES ARGUMENT DOMAIN (docs/archive/spec-basic-maxfiles-domain.md).
     # ⚠️ `mf16`/`mf255` are the ONLY reject rows above, and BOTH have a zero high
     # byte -- so both land on the SAME arm of ex_maxfiles (basic/files.asm):
     #
@@ -405,14 +405,14 @@ COMPARE = {
 # value it is EXPECTED to diverge to, so a row that starts failing DIFFERENTLY
 # still trips the gate.
 KNOWN_DIVERGE = {
-    # ✅ S-FCH-2 ALL-RESIDENT LANDED 2026-07-29 (docs/spec-basic-filechan-alloc.md
+    # ✅ S-FCH-2 ALL-RESIDENT LANDED 2026-07-29 (docs/archive/spec-basic-filechan-alloc.md
     # §5d): ERR 52 `bad file number` and ERR 59 `file not open` are raised and
     # printed by the resident ROM, as ORDINARY TRAPPABLE codes through a sparse
     # arm off raise_error's out-of-table branch. That closed FOUR rows that used
     # to live on this list -- sem_zero, sem_hinum, sem_reopen and err_notopen --
     # and is why they are gone rather than updated.
     #
-    # ✅ D-ONELIN LANDED 2026-07-29 (docs/spec-basic-onelin-reset-scope.md):
+    # ✅ D-ONELIN LANDED 2026-07-29 (docs/archive/spec-basic-onelin-reset-scope.md):
     # THREE MORE rows left this list the same day -- err_badchan, mf_disarm and
     # clr_disarm. `MAXFILES`/`CLEAR` now DISARM an armed `ON ERROR` handler, as
     # the reference does, because the disarm moved to `vars_reset` -- the one
@@ -421,7 +421,7 @@ KNOWN_DIVERGE = {
     # suppressed its handler on the reference and not on zerobas, so the
     # reference reported past the handler while zerobas trapped and printed 52.
     #
-    # ✅ D-LOF LANDED 2026-07-31 (docs/spec-basic-lof-size-field.md): the LAST
+    # ✅ D-LOF LANDED 2026-07-31 (docs/archive/spec-basic-lof-size-field.md): the LAST
     # entry, `lof_new`, is gone -- `LOF` on a freshly-created OUTPUT channel now
     # reads 0 on both machines. It was never an allocation fact either: the
     # per-channel size field simply had no writer on any CREATE path, so `LOF`
@@ -514,7 +514,7 @@ def echo_missing(raw_rows, lines, prompt: str):
     """Which typed lines are NOT echoed on screen -- i.e. arrived mangled.
 
     THE APPARATUS GUARD, ported wholesale from diskbasic_probe_lof.py (its §0 in
-    docs/lof-cf3300-characterization.md is the record of the THREE wrong versions
+    docs/archive/lof-cf3300-characterization.md is the record of the THREE wrong versions
     below -- do not re-derive them). A dropped keystroke turns `PRINT FRE(0)` into
     something shorter, and the machine answers THAT with a completely real
     `Syntax error` -- which reads as a finding about MAXFILES. Concatenating the

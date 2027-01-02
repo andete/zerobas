@@ -52,7 +52,7 @@
       scratchpad experiments — so nothing has been replaced and nothing is at
       risk today. 🔴 **AND THE MODEL GATE THIS ITEM NAMES DOES NOT EXIST:**
       `savestate-check` was **WITHDRAWN 2026-08-24** and the code reverted
-      ([`docs/spec-probe-savestate.md`](../../docs/spec-probe-savestate.md)). The
+      ([`docs/archive/spec-probe-savestate.md`](../../docs/archive/spec-probe-savestate.md)). The
       PATTERN it stands for survives; the target to copy does not.
       ✅ **THE GRAPHICS HALF WAS ALREADY DIFFERENTIALLED** —
       [`evidence/sentinel_screen_diff.py`](../../evidence/sentinel_screen_diff.py),
@@ -154,7 +154,7 @@
       >       tally) so it is no longer copy-pasted; `basic_probe_graphics.py` delegates
       >       to it and its `paint_mark()` — the part that is NOT shareable, because
       >       where the mark goes is the only part that can be silently wrong — stays
-      >       local. See `docs/spec-probe-mark.md`.
+      >       local. See `docs/archive/spec-probe-mark.md`.
       >       🔬 **VERIFIED THE ONLY WAY THAT HAS TEETH: 557 report rows across 13
       >       reports, byte-identical before vs after** (`evidence/sncap/rowdiff.py`,
       >       itself teeth-checked against a mutated log).

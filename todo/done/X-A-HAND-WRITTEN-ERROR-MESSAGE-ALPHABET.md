@@ -1,5 +1,5 @@
 - [x] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** Found 2026-09-02 by D-LSETTM
-      ([`docs/spec-basic-lsettm.md`](../../docs/spec-basic-lsettm.md) §5).
+      ([`docs/archive/spec-basic-lsettm.md`](../../docs/archive/spec-basic-lsettm.md) §5).
       `basic_probe_lrvar.bracket()` classifies a screen against a literal list of
       error strings; anything absent reads `<NO OUTPUT>`, which routes to
       *"without a reference"* — **a sentence about the MACHINE, for a fault in

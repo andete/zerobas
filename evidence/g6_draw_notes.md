@@ -1,7 +1,7 @@
 # G6 `DRAW` — VG-8020 black-box characterization notes (2026-07-22)
 
 Notebook for the G6 slice: dated raw findings, the provenance trail behind the
-pins that get distilled into `docs/spec-basic-graphics-g6.md`. Pure black box —
+pins that get distilled into `docs/archive/spec-basic-graphics-g6.md`. Pure black box —
 `DRAW` was exercised on a real reference machine profile under openMSX and its
 observable effects (work-area cells, VRAM pattern **and** colour planes, `ERR`)
 recorded. No ROM was disassembled.
@@ -111,7 +111,7 @@ Corrected rule, and the corrections are now gated in
 > `f((n × S) mod 65536) ÷ 4`, where the product is negative iff ≥ `$8001`,
 > truncating toward zero.**
 
-See [`../docs/spec-basic-lineerr.md`](../docs/spec-basic-lineerr.md) §12.
+See [`../docs/archive/spec-basic-lineerr.md`](../docs/archive/spec-basic-lineerr.md) §12.
 
 Consequences that fall out of the model and are worth stating separately:
 

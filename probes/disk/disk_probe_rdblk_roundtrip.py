@@ -89,7 +89,7 @@ def patch_params(com: bytearray, recnum: int, rs: int, cnt: int) -> int:
     return com[off + 0]
 
 
-# --- APPARATUS-vs-SUBJECT retry policy (docs/spec-rdblk-anchor-flake.md §4.3) --------
+# --- APPARATUS-vs-SUBJECT retry policy (docs/archive/spec-rdblk-anchor-flake.md §4.3) --------
 # This probe was an intermittent gate row: on 2026-07-30 it failed once inside a full
 # `make diskbasic-acceptance` (33/34) with stock never reaching the anchor, then
 # converged standalone AND on a full re-run of the byte-identical build. The subject was

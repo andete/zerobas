@@ -12,6 +12,6 @@
          older records, allowlist entries.
       ✅ 3b. The two Phase-3 strategy pages, pure history, are in docs/archive/ (2026-12-22). The other design records (docs/spec-*.md,
          docs/decision-*.md) still say "repack"; each is split or archived when its feature is worked on, as Joost ruled 2026-12-08
-         ([D-DOCSREF](../open/D-DOCSREF.md)). basic/PROVENANCE.md and sub/PROVENANCE.md are records and keep their words.
+         ([D-DOCSREF](D-DOCSREF.md)). basic/PROVENANCE.md and sub/PROVENANCE.md are records and keep their words.
       ✅ 4, 5, 6. The preflight's reason for its textual XML read, the lean `--cart` mode of basic_probe_crunch.py, the lean notes of
          basic_probe_linemax.py and the unit tests' docstrings describe the one main ROM (2026-12-22).

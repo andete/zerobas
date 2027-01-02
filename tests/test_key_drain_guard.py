@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-LATCH2 (docs/spec-probe-latch2.md) -- the injector's two standing rules.
+"""D-LATCH2 (docs/archive/spec-probe-latch2.md) -- the injector's two standing rules.
 
 Pure host Python: no emulator, no ROM. `make latch-check` proves both rules on
 the machine, but it needs openMSX and a built zerobas machine; these rows need
@@ -33,7 +33,7 @@ import latch_check  # noqa: E402
 
 # The measured worst case the bound must cover: 40 circular bytes hold at most
 # 39 (MAX_DIRECT + CR), and a pending line of exactly that length drained in 10
-# retries / 20 ms (docs/latch2-window-characterization.md §5). The worst case is
+# retries / 20 ms (docs/archive/latch2-window-characterization.md §5). The worst case is
 # a property of the BUFFER, not of usage, so this number is not a sample.
 WORST_DRAIN_S = 0.020
 
@@ -47,7 +47,7 @@ def check(label, got, want):
 
 
 # THE WRITE FORMAT IS NOT THIS FILE'S TO RESTATE (D-INJSINK,
-# docs/spec-probe-injsink.md §3.2): the predicate is its owner's. R4 below
+# docs/archive/spec-probe-injsink.md §3.2): the predicate is its owner's. R4 below
 # still knifes the predicate, so moving it did not move the judgement.
 writes = omsx_repl.tcl_writes
 

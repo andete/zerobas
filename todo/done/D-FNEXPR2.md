@@ -1,6 +1,6 @@
 - [x] ✅ **CLOSED 2026-08-21 (D-FNEXPR2), 0 ROM BYTES — THE FACE FOR A
       NON-STRING FILENAME (`OPEN 5 AS #1`) WAS UNMEASURED.**
-      [`docs/spec-basic-fnexpr2.md`](../../docs/spec-basic-fnexpr2.md) §2. Measured at
+      [`docs/archive/spec-basic-fnexpr2.md`](../../docs/archive/spec-basic-fnexpr2.md) §2. Measured at
       SIX verbs, not the three this item named: `OPEN 5 AS #1` / `KILL 5` /
       `SAVE 5` / `LOAD 5` / `BLOAD 5` / `FILES 5` are **`Type mismatch`** on the
       CF-3300. 🎯 So the hunch recorded below — *"if `OPEN` agrees with `PLAY`

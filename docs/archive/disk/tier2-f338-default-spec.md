@@ -23,7 +23,7 @@ STROUT-vs-SELDSK fork is a data-driven branch on `$F338`:
 > branches on its value: **`$F338` == 0** → falls through to the STROUT/prompt path (stock's
 > behaviour); **`$F338` != 0** → branches to `$C274`, the SELDSK/loop path (ours).
 >
-> **Clean-room note (2026-08-06, D-DOCJUDGE — [`spec-audit-citations-docs.md`](../../spec-audit-citations-docs.md) §2.5).**
+> **Clean-room note (2026-08-06, D-DOCJUDGE — [`spec-audit-citations-docs.md`](../spec-audit-citations-docs.md) §2.5).**
 > An earlier revision of this section reproduced a hand-decoded three-instruction Z80
 > listing of that range — that is disassembly of the proprietary COMMAND.COM image (✗ per
 > [`allowed-sources.md`](../../allowed-sources.md)), the same class as the 2026-06-30

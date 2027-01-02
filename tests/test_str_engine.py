@@ -15,9 +15,9 @@ Oracle basis:
   reference. 🔴 A COMBINED LENGTH OVER STRMAX=255 RAISES `String too long`
   (ERR 15), it does not truncate: this file asserted the truncation until
   2026-08-28 and the assertion was the divergence (D-STRLONG,
-  docs/spec-basic-strlong.md; docs/spec-basic-string-engine.md §3).
+  docs/archive/spec-basic-strlong.md; docs/archive/spec-basic-string-engine.md §3).
 - str_eval contract: STRPTR -> [len][ptr], a number raises Type mismatch (basic/expr.asm).
-- String home (arrays slice-4a, docs/spec-basic-arrays-slice4a-string-heap.md §3/§6/§7):
+- String home (arrays slice-4a, docs/archive/spec-basic-arrays-slice4a-string-heap.md §3/§6/§7):
   the fixed STRTMP N=3 ring is retired. A CONCAT result is a temp-descriptor-stack
   entry ([TEMPPOOL,TEMPBASE)) owning a heap body; a single un-concatenated literal is
   a zero-copy RVDESC rvalue (STRPTR = RVDESC), never allocated a temp.
@@ -50,7 +50,7 @@ def run():
     build()
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
-    # Arrays slice-4a/4b (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5/§6,
+    # Arrays slice-4a/4b (docs/archive/spec-basic-arrays-slice4a-string-heap.md §2/§5/§6,
     # spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3): the fixed STRTMP N=3 ring
     # is RETIRED. A computed string now lives in the compacting heap (bodies grow
     # down from FRETOP) and its descriptor [len:1][ptr:2] is either an RVDESC
@@ -170,7 +170,7 @@ def run():
     check('"XY" (single operand)', *eval_expr('"XY"'), b"XY", want_temp=True)
 
     # 6) 🔴 A COMBINED LENGTH OVER STRMAX RAISES; IT DOES NOT CLAMP (D-STRLONG,
-    #    docs/spec-basic-strlong.md). Until 2026-08-28 this case asserted
+    #    docs/archive/spec-basic-strlong.md). Until 2026-08-28 this case asserted
     #    `200+200 chars clamps to 255` and PASSED -- the gate encoded the
     #    divergence. `X$=STRING$(200,"A") : PRINT LEN(X$+X$)` is
     #    `String too long` on both the VG-8020 and the CF-3300, so sh_append

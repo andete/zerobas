@@ -3,7 +3,7 @@
 
 ; linerange.asm -- line numbers behind LIST, LLIST, DELETE, RENUM and AUTO; DELETE; AUTO.
 ;
-; CLEAN-ROOM: original code from docs/listrange-msx1-characterization.md, docs/editverb-msx1-characterization.md and
+; CLEAN-ROOM: original code from docs/archive/listrange-msx1-characterization.md, docs/archive/editverb-msx1-characterization.md and
 ; evidence/linestore_probe.out. No disassembly.
 
 ; --- prg_range: HL on the statement's token; [<first>][-[<last>]] up to the statement's end, anything else is a Syntax error. HL = the first
@@ -51,7 +51,7 @@ ev_f_arr:
                 ret
 
 ; =============================================================================
-; String arrays (docs/spec-basic-arrays-slice3-strings.md).
+; String arrays (docs/archive/spec-basic-arrays-slice3-strings.md).
 ; A string element is a 3-byte descriptor, stored like a string variable's. What is
 ; here is the glue at the two dispatch sites, reached from page-1 call sites through a
 ; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's

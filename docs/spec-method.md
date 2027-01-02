@@ -64,7 +64,7 @@ The pages of the MSX2 and turbo R calls have the same order. They have no table 
 reference does, and lists what zerobas does differently NOW. It never says what zerobas used to do:
 no "fixed on <date>", no "until D-X", no "zerobas used to ...". When a difference is fixed, its row
 leaves *Differences* and its sentence leaves the summary: it is DELETED, not moved anywhere else on
-the page. The history lives in git and `docs/TODO-done.md`. What a finding MEASURED stays when it
+the page. The history lives in git and `docs/archive/TODO-done.md`. What a finding MEASURED stays when it
 is evidence for a rule, phrased as the reference's behaviour with its citation. A run's date is
 evidence provenance, which is allowed: "zerobas's side re-run on the 2026-11-18 build".
 

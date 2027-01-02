@@ -195,7 +195,7 @@ CASES = [
     # none separates "checked against the record length" from "checked against a
     # constant 256": both rules predict the same readings. These rows open a
     # non-default record and put the boundary where the two rules disagree
-    # (docs/spec-basic-fldwidth.md §6.5). Under the record-length rule:
+    # (docs/archive/spec-basic-fldwidth.md §6.5). Under the record-length rule:
     #   r.openctl  ` OK ` on both        -- `LEN=` parses at all
     #   r.ok       ` 64 ` on both        -- total == record, legal either way
     #   r.over     CF-3300 FIELD overflow / zerobas ` 65 `
@@ -320,7 +320,7 @@ SITE_CONTROL = {
 
 # Deferred rows are measured and printed but never scored. A deferred row that
 # starts agreeing is itself a finding, so each is pinned to its reading. The
-# record-length rule is documented in docs/spec-basic-fldwidth.md §6.5.
+# record-length rule is documented in docs/archive/spec-basic-fldwidth.md §6.5.
 DEFERRED: dict[str, str] = {
     # Empty: the record-length rows (`r.*`, `d.sum`, `d.sum1`) are all scored. A
     # deferred row cannot fail, so promoting one is the stricter move.
@@ -368,7 +368,7 @@ def bracket(raw: str | None) -> str:
     if tail is None:
         # not "no output": `RUN` off the top of a SCREEN 0 page means the
         # program printed more than a screenful, i.e. a runaway
-        # (docs/spec-basic-namspc.md §10.5(c)).
+        # (docs/archive/spec-basic-namspc.md §10.5(c)).
         return ("<RUN SCROLLED OFF>" if str(raw).strip() else "<NO CAPTURE>")
     txt = " ".join(str(tail).split("\n"))
     i = txt.find("[")

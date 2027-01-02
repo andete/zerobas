@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 # S2 — RETIRE LEAN: stop building it, stop shipping it, stop measuring it
 
-Step 2 of **RETIRE THE LEAN 16 KB CART** ([`../docs/TODO-done.md "RETIRE THE LEAN 16 KB CART — ✅ DONE 2026-07-29 (S1 + S2 + S3)"`](../TODO-done.md)).
+Step 2 of **RETIRE THE LEAN 16 KB CART** ([`../docs/archive/TODO-done.md "RETIRE THE LEAN 16 KB CART — ✅ DONE 2026-07-29 (S1 + S2 + S3)"`](TODO-done.md)).
 Follows [`docs/archive/spec-lean-retire-s1-explicit-machine.md`](spec-lean-retire-s1-explicit-machine.md).
 
 Status: ✅ **LANDED 2026-07-29.** §8 answered by the user:

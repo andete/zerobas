@@ -189,7 +189,7 @@ strheap_engine:
   and never touches BC; the inline stubs (`inl_go`) restore HL and leave DE/BC alone; CALSLT passes
   the main register set to the target (the tree already relies on this: DE as an arg,
   subromcall.asm:68; L as DEF FN's phase, [basic/deffn.asm](basic/deffn.asm):256 /
-  docs/spec-basic-deffnland.md:154). ⚠️ UNVERIFIED FOR BC specifically (nothing measured BC). The
+  docs/archive/spec-basic-deffnland.md:154). ⚠️ UNVERIFIED FOR BC specifically (nothing measured BC). The
   plan uses the register copies only as a byte saving; every op can fall back to `ld c,(iy+6) /
   ld b,(iy+7)` (+2 B a site) if the S16.1 witness rows say BC does not arrive.
 * **Four 7 B helpers make every RE-read / RE-write byte-neutral** (a re-read was 3 B, a call is 3 B):
@@ -441,7 +441,7 @@ prologue (index B either stays as an alias or, being the LAST entry, is dropped 
 table's append-only rule allows dropping the last), **delete SH_BASE..SH_ERR** from
 [basic/sysvars.inc](basic/sysvars.inc):1996-2030, the `ram-width-allow.txt` line, the stale prose
 (sysvars.inc:933, :1451, :1843-1879, :1978; sub/equates.inc:69; strheap.asm's headers; str-engine's
-"canonical shape" comments; [docs/spec-basic-arrays-slice4a-string-heap.md](docs/spec-basic-arrays-slice4a-string-heap.md) §9/§10
+"canonical shape" comments; [docs/archive/spec-basic-arrays-slice4a-string-heap.md](docs/archive/spec-basic-arrays-slice4a-string-heap.md) §9/§10
 — invert, do not delete the old analysis).
 **The vacated-sum row `s16sh`:** load $A5 over the window, run every op once (the program below),
 then `S=0:FOR J=61386 TO 61403:S=S+PEEK(J):NEXT:PRINT"[S";S;"]"` — the frozen old home

@@ -445,7 +445,7 @@ dr_m_x:
 
     IF MCL_PART = 25
 ; DE := DE * S / 4, cut off towards 0; as it is as long as S is 0. The product is a word: $8000 counts as positive.
-; Evidence: docs/spec-basic-lineerr.md, section 12.
+; Evidence: docs/archive/spec-basic-lineerr.md, section 12.
 dr_scale:
                 ld      a,(DRWSCL)
                 or      a

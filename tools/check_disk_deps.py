@@ -23,7 +23,7 @@ This check does not claim a missing image is caught at runtime. With the image
 moved aside, all sixteen candidates were measured to refuse (`omsx_preflight`
 rc 2, an own guard rc 2, or a `shutil.copy` traceback). That is a property of the
 current probes; the dependency is what keeps the refusal from ever happening.
-docs/spec-probe-diskdep.md.
+docs/archive/spec-probe-diskdep.md.
 
     python3 tools/check_disk_deps.py            # gate: non-zero if any target lacks it
     python3 tools/check_disk_deps.py --list     # print every target + verdict

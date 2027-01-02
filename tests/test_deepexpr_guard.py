@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: D-DEEPEXPR (2026-10-20) -- stack room inside an expression, per site
-(docs/spec-basic-deepexpr-guard.md §8.3).
+(docs/archive/spec-basic-deepexpr-guard.md §8.3).
 
 Near the memory edge a deep expression overwrote the arrays or crashed where the
 VG-8020 refuses with Out of memory (evidence/deepexpr_run.out, rows lb1-lb4).

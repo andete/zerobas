@@ -1,4 +1,4 @@
-# Dead-span allowlist for tools/check_dead_code.py — docs/spec-deadcode-gate.md §4.
+# Dead-span allowlist for tools/check_dead_code.py — docs/archive/spec-deadcode-gate.md §4.
 #
 # Format:  <build>  <label>  <reason>
 #          build = main | sub | disk.  A MISSING REASON IS A PARSE ERROR.

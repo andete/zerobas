@@ -118,7 +118,7 @@ costs a question.
   [`../PROVENANCE.md`](../PROVENANCE.md). Charter and legal/provenance firewall:
   [`../README.md`](../README.md).
 - *(from TODO.md@12f23e9d:96-114)* **Re-run everything, inherit no claim.** The 2026-08-26 re-sweep of the whole queue
-  ([`todo-sweep-2026-08-26.md`](todo-sweep-2026-08-26.md)) settled each block by running,
+  ([`todo-sweep-2026-08-26.md`](archive/todo-sweep-2026-08-26.md)) settled each block by running,
   inspecting or reading it; its verdicts rot like any other figure, so re-derive, never quote.
 - *(from TODO.md@12f23e9d:1951-1968)* **When a slice lands, grep `todo/open/` for what it just shipped.** A residual gets
   closed by a slice aiming at something else, and nothing re-reads the list.
@@ -128,7 +128,7 @@ costs a question.
 - *(Joost 2026-12-13)* **The test apparatus is three runs.** The pre-commit hook; GitHub CI on every push (build,
   unit tests, citations, the static tier, the recorded suites replayed); and `make local` on the author's Mac
   (`tests/local-suites.txt` after a push that changes a ROM or a probe; also the knives, the tape corpus, the tier sheet and `kwtime`
-  before a hand-over; no fixed time since 2026-12-28). The scoped and full tiers, the planner and the gate worktree are retired. [`spec-gateskip.md`](spec-gateskip.md).
+  before a hand-over; no fixed time since 2026-12-28). The scoped and full tiers, the planner and the gate worktree are retired. [`spec-gateskip.md`](archive/spec-gateskip.md).
 - *(Joost 2026-12-28)* **What GitHub runs isn't run here**, not before a push either: that a mistake sometimes reaches GitHub *"is the
   whole purpose of a CI"*. `tools/ship.py` commits and pushes; the local run has only what GitHub can't run.
 - *(Joost 2026-10-09)* **Only Joost reverses a ruling.** When work points at reversing one, put it to him and change
@@ -137,7 +137,7 @@ costs a question.
   at all?"*). The local run applies it to the knives and the tape corpus: they run only when the built ROMs
   differ from the last knifed ones.
 - *(Joost 2026-12-07)* **Stay on pasmo; build our own placer** (*"yes, go with the recommendation"*, of
-  [decision-assembler-linker.md](decision-assembler-linker.md)). No switch to another assembler; topic-ordered source
+  [decision-assembler-linker.md](archive/decision-assembler-linker.md)). No switch to another assembler; topic-ordered source
   comes from a placer that writes `org` addresses (D-SPACETOOL design A). Revisit only if D-SPACETOOL step 2 shows a
   placer over pasmo cannot work. pasmo's silent failures are errors in zerobas's pasmo fork (`make pasmo-fork`, `--no-overwrite`).
 - *(Joost 2026-12-05 / 12-08)* **About 1,000 lines per source file, comments included, as a guide** (*"poor
@@ -226,7 +226,7 @@ try to match that"*), the same economy. *"if the references diverge, prefer the 
 with a disk ROM follows the CF-3300. A conflict between free memory and addresses goes back to Joost. An observable
 RAM divergence that breaks an ordinary program (`PEEK(VARPTR(A$))`) takes the tier its impact earns. A cell inside
 reference RAM-resident code is reported as belonging to it, never read. Moves follow
-[sysvar-rehoming-decisions.md](sysvar-rehoming-decisions.md).
+[sysvar-rehoming-decisions.md](archive/sysvar-rehoming-decisions.md).
 
 ### Disk keywords go through the hook to the disk ROM ([X-JOOST-RULED-2026-09-17-EVERY](../todo/done/X-JOOST-RULED-2026-09-17-EVERY.md))
 
@@ -251,7 +251,7 @@ the budget moves.
 ### When the queue drains: the statement review ([D-STMTREVIEW](../todo/open/D-STMTREVIEW.md))
 
 Review each statement's implementation in full: read every layer, review the mechanism, then write differential
-rows and fix against them (worklist [review-tier-worklist.md](review-tier-worklist.md)). Before that, Joost
+rows and fix against them (worklist [review-tier-worklist.md](archive/review-tier-worklist.md)). Before that, Joost
 2026-09-11: *"we still need to get rid of the 'no known gap' items in the table, so we have more known tier-ed
 work."* kwsweep rows: prove each readback moves before keeping the row; audit with the consumer's own parser
 (`tier_table.kwtable_keywords()`); every fixed defect leaves a row behind; re-verify a filed blocker before

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Input-devices acceptance -- the VG-8020 DIFFERENTIAL for STICK / STRIG
-(docs/spec-basic-input-devices.md §8, slice I1).
+(docs/archive/spec-basic-input-devices.md §8, slice I1).
 
 Three phases, each run on BOTH the Philips VG-8020 reference and the merged
 zerobas machine (zerobas_MSX1_EU_DISK), asserting identical results:

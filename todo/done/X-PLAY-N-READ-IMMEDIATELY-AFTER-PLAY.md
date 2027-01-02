@@ -1,5 +1,5 @@
 - [x] **PLAY(n) read right after PLAY sees a reference transient that zerobas does not reproduce** Filed 2026-08-28 by D-PLAYFN,
-      [`docs/spec-basic-playfn.md`](../../docs/spec-basic-playfn.md).
+      [`docs/archive/spec-basic-playfn.md`](../../docs/archive/spec-basic-playfn.md).
       `10 PLAY"L1CDEFGAB" : 20 PRINT PLAY(0);PLAY(1);PLAY(2);PLAY(3)` with NO delay
       between the two lines gives **vg8020 `-1 -1 -1 0`** — voice 2 reading active
       although only one MML string was supplied — against zerobas's `-1 -1 0 0`.

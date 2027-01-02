@@ -5,7 +5,7 @@
 ; that LIST reads the other way.
 ;
 ; CLEAN-ROOM: original code. What a line becomes was observed from outside, in the published KBUF ($F41F) of the
-; VG-8020 and other references (docs/lnref-msx1-characterization.md, docs/spec-basic-linemax.md, evidence/crunchflow_probe.out); the tokens
+; VG-8020 and other references (docs/archive/lnref-msx1-characterization.md, docs/archive/spec-basic-linemax.md, evidence/crunchflow_probe.out); the tokens
 ; are those of basic/sysvars.inc. No disassembly.
 
 ; --- tokenise: HL = the text, 0-terminated, DE = its line's number; the tokens go to KBUF (TOKBUF). A line ends with three zeros, the end byte
@@ -257,7 +257,7 @@ tk_other:
                 xor     a
 tk_state_j:
                 jp      tk_state
-; The words that take line numbers: all the reserved words were tried on the VG-8020 (docs/lnref-msx1-characterization.md, 1.1).
+; The words that take line numbers: all the reserved words were tried on the VG-8020 (docs/archive/lnref-msx1-characterization.md, 1.1).
 tk_lntab:       db      GOTO_TOKEN,GOSUB_TOKEN,THEN_TOKEN,RESTORE_TOKEN,RUN_TOKEN,RESUME_TOKEN,LIST_TOKEN
                 db      RETURN_TOKEN,ERL_TOKEN,ELSE_TOKEN,LLIST_TOKEN,DELETE_TOKEN,AUTO_TOKEN,RENUM_TOKEN
 TK_LNN          equ     $ - tk_lntab
@@ -300,7 +300,7 @@ tk_dataput:
                 inc     hl
                 jr      tk_datalp
 ; CALL's name, up to a `(`, a `:` or the end: no keywords in it, capitals, and the characters $21 to $2F and from $80 on left out
-; (docs/spec-basic-cname.md).
+; (docs/archive/spec-basic-cname.md).
 tk_callname:
                 call    H_NTFN              ; HL = the word's last letter
                 ldi                         ; the `_`

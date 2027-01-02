@@ -5,7 +5,7 @@
 """What a machine prints after `RUN"CAS:x"` / `LOAD"CAS:x",R`.
 
 The tape twin of `basic_probe_runtail.py`; the residual that battery filed is
-`docs/spec-basic-runtail.md` §9.
+`docs/archive/spec-basic-runtail.md` §9.
 
     `basic/cload.asm`'s `dl_cas_close` (LOAD"CAS:x",R) and `dr_is_cas`
     (RUN"CAS:x") end in the identical `jp run_prog` from a statement context, so
@@ -33,7 +33,7 @@ extra screen row):
                        run -- its `:listing` half proves the tape arrived
 
 The `cas2-*` rows read the search itself, on a two-file tape
-(docs/spec-basic-cassearch.md). Their subject is the progress line, so they read
+(docs/archive/spec-basic-cassearch.md). Their subject is the progress line, so they read
 their verb's line unfiltered:
 
   `cas2-load`          `LOAD"CAS:RT"` steps over `SK` and takes `RT`
@@ -92,7 +92,7 @@ the quarantined wording divergence this battery holds out of scope.
 `cas-load-plain:search` pins the search line per side by value, so the filter
 cannot become a normalisation that blesses one machine's silence.
 
-The OPEN rows read the verb's name handling (docs/spec-basic-casopen.md):
+The OPEN rows read the verb's name handling (docs/archive/spec-basic-casopen.md):
 
   `cas2-openbare`    `OPEN"CAS:"` with no name takes the next file, exactly like
                      bare `LOAD"CAS:"` -- the arm that reaches the match without
@@ -119,7 +119,7 @@ a reading is the MSX1 rule rather than a property of one machine's Disk BASIC.
 The `LOAD`/`RUN`/`MERGE`/`OPEN` fixtures are $EA ASCII, forced by the reference.
 `LOAD"CAS:"`/`RUN"CAS:"` on a real MSX search the tape for an ASCII file and skip
 a tokenised ($D3) one -- past it, to the end of the tape, where they wait forever
-(measured in docs/dotgaps-msx1-characterization.md §1.2; zerobas accepts both, a
+(measured in docs/archive/dotgaps-msx1-characterization.md §1.2; zerobas accepts both, a
 divergence filed there). A $D3 fixture would hang both references and gate
 nothing. `CLOAD` is the exception and gets the `twot` tape: it searches for a
 tokenised file, so $D3 is what the reference needs there.
@@ -202,7 +202,7 @@ ASCII_ID = 0xEA          # the $EA ASCII-file id, ten times, ahead of the name
 # A tape read runs ~10-30 emulated seconds while the harness keeps injecting on
 # schedule, and each injection overwrites whatever is still pending, so the clock
 # must be advanced past the operation before the next line is typed
-# (omsx_repl.WAIT_PREFIX; docs/dotgaps-msx1-characterization.md §1.4b measured it).
+# (omsx_repl.WAIT_PREFIX; docs/archive/dotgaps-msx1-characterization.md §1.4b measured it).
 W_LOAD = "@WAIT25"       # find + read the first file on the tape
 W_SEEK = "@WAIT12"       # let the search run before breaking it
 W_AFTER = "@WAIT8"       # let the abort report land
@@ -453,7 +453,7 @@ PINNED = {
         "zb":     f"Found:{CAS_NAME}",
     },
     # `cas2-open` and `cas2-open:echo` are not pinned: `basic/files.asm`
-    # `oo_dev_cas` captures the name into CAS_WANT (docs/spec-basic-casopen.md), so
+    # `oo_dev_cas` captures the name into CAS_WANT (docs/archive/spec-basic-casopen.md), so
     # all three sides read the same thing (both references read `Skip :SK /
     # Found:RT` and `10 PRINT"ZQ9"`), and a pin whose three values are identical
     # is a hand-written want, which this battery does not score by. Both rows are
@@ -760,7 +760,7 @@ def labels_of(row):
 
 
 # The label pad for every report row this probe prints, on every exit path.
-# docs/spec-probe-rowshape.md: one grammar, so a knife runner's baseline taken on
+# docs/archive/spec-probe-rowshape.md: one grammar, so a knife runner's baseline taken on
 # one path can be read against another.
 LABEL_W = 22
 
