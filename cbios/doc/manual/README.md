@@ -13,6 +13,6 @@ C-BIOS is a free BIOS for MSX emulators, with BASIC, Disk BASIC and MSX-DOS 2. T
 | [Kanji and Arabic](kanji-arabic.md) | Japanese text and how to type it, Arabic text |
 | [Known limits](limits.md) | what does not work, or not as on a real MSX |
 
-The examples use [openMSX](https://openmsx.org), and everything here was tried there. Other emulators can use the same ROM files.
+The examples use [openMSX](https://openmsx.org). Other emulators can use the same ROM files.
 
 News and downloads are on [the C-BIOS website](https://cbios.github.io/). Found something wrong? Please [report it](https://github.com/cbios/cbios/issues).
