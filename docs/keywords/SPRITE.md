@@ -114,7 +114,8 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_sprite.ou
 ## Differences from the reference
 
 None known on MSX1. On MSX2 the original machines lose what `PUT SPRITE` leaves out for planes 29 to 31: it becomes bytes of the text typed
-last, which are in the keyboard buffer (`PUT SPRITE 31,(10,20)` changes the pattern as well). zerobas keeps it as it was.
+last, which are in the keyboard buffer (`PUT SPRITE 31,(10,20)` changes the pattern as well). That is so until the program has given the plane its
+colour and pattern once after `SCREEN`. zerobas keeps what the plane had.
 
 ## On MSX2 and up
 

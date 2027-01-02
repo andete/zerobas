@@ -29,6 +29,14 @@ PUT of a record just before 4 GB: National_CF-3300: Ok
 PUT of a record just before 4 GB: zerobas_MSX1_EU_DISK: Disk full
 LPRINT of a number up to column 255: Philips_VG_8020: OS(0) / 6
 LPRINT of a number up to column 255: zerobas_MSX1_EU: OS(0) / 255
+PUT SPRITE 31 without a pattern: Sony_HB-F700P: 77
+PUT SPRITE 31 without a pattern: zerobas_MSX2_EU: 31
+COPY over a longer file: National_CF-3300: T LOF(1) / 27
+COPY over a longer file: zerobas_MSX1_EU_DISK: 6
+COPY of a file onto itself, a small letter: National_CF-3300: Ok
+COPY of a file onto itself, a small letter: zerobas_MSX1_EU_DISK: Illegal function call
+the first byte after a failed BLOAD: National_CF-3300: RINT INPUT$(1,1)="O" / 0
+the first byte after a failed BLOAD: zerobas_MSX1_EU_DISK: UT$(1,1)="O" / -1
 REM that ends in the character 255: National_CF-3300: Syntax error in 19490
 REM that ends in the character 255: zerobas_MSX1_EU_DISK: L20
 DATA that ends in the character 255: National_CF-3300: a / Syntax error in 20

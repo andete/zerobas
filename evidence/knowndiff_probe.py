@@ -17,7 +17,8 @@ sys.path.insert(0, os.path.join(HERE, "..", "probes", "lib"))
 import msxrun  # noqa: E402
 
 OUT = os.path.join(HERE, "knowndiff_probe.out")
-PAIRS = {"MSX1": ("Philips_VG_8020", "zerobas_MSX1_EU"), "disk": ("National_CF-3300", "zerobas_MSX1_EU_DISK")}
+PAIRS = {"MSX1": ("Philips_VG_8020", "zerobas_MSX1_EU"), "disk": ("National_CF-3300", "zerobas_MSX1_EU_DISK"),
+         "MSX2": ("Sony_HB-F700P", "zerobas_MSX2_EU")}
 # name: the pair, the lines; the answer is what the last line shows
 CASES = {
     "a division": ("MSX1", ["PRINT 2/1.4142135623731#;.5^-23"]),
@@ -35,11 +36,16 @@ CASES = {
     "CONT after LOAD in a program": ("disk", ['10 PRINT "NEW":END', 'SAVE "N"', "NEW", '10 LOAD "N"', "RUN", "CONT"]),
     "PUT of a record just before 4 GB": ("disk", ['OPEN "R" AS 1 LEN=8', "PUT #1,536870911"]),
     "LPRINT of a number up to column 255": ("MSX1", ["CLEAR 600", "LPRINT STRING$(249,88);1234;:PRINT LPOS(0)"]),
+    "PUT SPRITE 31 without a pattern": ("MSX2", ["10 SCREEN 5:PUT SPRITE 31,(10,20):A=VPEEK(&H767E):SCREEN 0:PRINT A", "RUN:REM ABCDEFGHIJK"]),
+    "COPY over a longer file": ("disk", ['POKE &HF5E3,1:COPY "S.TXT" TO "L.TXT"', 'OPEN "L.TXT" AS #1 LEN=1:PRINT LOF(1)']),
+    "COPY of a file onto itself, a small letter": ("disk", ['COPY "S.TXT" TO "s.txt"']),
+    "the first byte after a failed BLOAD": ("disk", ['BLOAD "NO"', 'OPEN "L.TXT" FOR INPUT AS 1:PRINT INPUT$(1,1)="O"']),
     "REM that ends in the character 255": ("disk", ['LOAD "R.BAS"', "RUN"]),
     "DATA that ends in the character 255": ("disk", ['LOAD "D.BAS"', "RUN"]),
 }
 
-FILES = {"R.BAS": b'10 REM a\xff\r\n20 PRINT "L20"\r\n\x1a', "D.BAS": b'10 READ A$:PRINT A$\r\n20 DATA a\xff\r\n30 PRINT "L30"\r\n\x1a'}
+FILES = {"S.TXT": "NEW", "L.TXT": "OLD TEXT\nLINE 2\nLINE 3",
+         "R.BAS": b'10 REM a\xff\r\n20 PRINT "L20"\r\n\x1a', "D.BAS": b'10 READ A$:PRINT A$\r\n20 DATA a\xff\r\n30 PRINT "L30"\r\n\x1a'}
 
 
 def answer(screen, line):

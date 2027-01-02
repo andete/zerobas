@@ -69,5 +69,5 @@ A difference that is not here and not on the page of its statement is a fault. P
 - **[The disk ROM](../disk/docs/overview/differences.md)** has its own page, entry by entry.
 - **[Tape routines](concepts/cassette.md#differences-from-the-reference)** called in the middle of a block.
 
-Seventeen of the cases that a few typed lines can show are run regularly, and the answers of both sides are recorded
+Twenty-one of the cases that a few typed lines can show are run regularly, and the answers of both sides are recorded
 ([`knowndiff_probe.out`](../evidence/knowndiff_probe.out)); the rest is measured on the pages it links to.
