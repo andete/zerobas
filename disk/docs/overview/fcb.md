@@ -105,7 +105,7 @@ record number at +33 counts across the whole file instead, so most programs leav
 The calls make capitals of the small letters `a` to `z` in a name; the FCB itself keeps what the program put there. On a European machine the accented letters change too: `ü` becomes `Ü` and
 `ñ` becomes `Ñ`, and a letter whose capital is not in the character set loses its accent (`é` becomes `E`, `á` becomes `A`). On a Japanese machine the same codes are kana and signs, so they
 stay. So a file that a European machine saves as `müller` stands on the disk as `MÜLLER`, and a Japanese machine finds it only under the codes that are on the disk. The codes that change are
-`$81` to `$A4` and `$B0` to `$B9` ([the European machines](../../../probes/basic/answers/namecaps.eu.out), [the Japanese ones](../../../probes/basic/answers/namecaps.jp.out)).
+`$81` to `$A4` and `$B0` to `$B9` ([the European machines](https://github.com/andete/zerobas/blob/fe7d05fd064a/probes/basic/answers/namecaps.eu.out), [the Japanese ones](https://github.com/andete/zerobas/blob/fe7d05fd064a/probes/basic/answers/namecaps.jp.out)).
 
 Our disk ROM takes the machine for a Japanese one when the BIOS writes the year first in a date ([`$F30E`](work-area.md) is 0).
 
