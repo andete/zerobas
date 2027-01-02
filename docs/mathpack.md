@@ -263,8 +263,8 @@ Deviations: none known ([RND](keywords/RND.md)).
 ## 8. Gates
 
 - `make math-acceptance` runs [probes/basic/basic_probe_math_conv.py](../probes/basic/basic_probe_math_conv.py) against the
-  reference machine and the repack build (it needs the reference ROM and openMSX, and runs `ovf-abi-check` first;
-  `ONLY=` scopes it). It checks: the token bytes against the reference's crunch; per-function value batteries with the
+  reference machine and the repack build (it needs openMSX and the reference ROM or its recorded answers;
+  the script's `--only` scopes it). It checks: the token bytes against the reference's crunch; per-function value batteries with the
   bounds named in §3 to §6 (`ATN_MAX_ULP`, `EXP_MAX_ULP`, `LOG_MAX_ULP`, the trig reference tolerances, the `^` per-row caps) plus
   correctly-rounded floors that catch a uniform drift; the error and overflow rows; the `^` grammar rows and integer anchors
   (bit-identical to the reference); the FACTYP-leak rows (function over a float, a typed store, `PEEK`); `check_rnd`, a

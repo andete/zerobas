@@ -34,6 +34,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "probes", "lib"))
 import omsx_preflight  # noqa: E402  -- preflight-check: a variable argv must be guarded (a no-op without -machine)
+import suites  # noqa: E402
 
 OLD_NAMES = ("scratchpad", "evidence")
 HEADER = ("path", "added", "producer", "args", "machine", "confidence", "source")
@@ -96,7 +97,7 @@ def read_text(path, limit=None):
 
 
 def make_targets(root):
-    text = read_text(os.path.join(root, "Makefile")) or ""
+    text = suites.makefile_text(root)
     return set(re.findall(r"^([A-Za-z0-9_.-]+)\s*:(?!=)", text, re.M))
 
 

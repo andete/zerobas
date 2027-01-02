@@ -3051,7 +3051,7 @@ def run_side(side, cases, repeat, echo, saymode=False, isolate=False):
     #
     # The batch decision is per group, not per run: `batch` is an `any()` over
     # the selection, so one SAY_ONLY row would force boot-per-case on every
-    # row and make `make lnblank-echo` a boot-per-case run of everything.
+    # row and make `python3 probes/basic/basic_probe_lnblank.py --echo --repeat 1` a boot-per-case run of everything.
     # Splitting gives the say rows their isolation and leaves the rest
     # batched.
     mixed = (not isolate) and 0 < sum(lb in SAY_ONLY for lb, _l in cases) < len(cases)

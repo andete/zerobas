@@ -32,6 +32,8 @@ import os
 import re
 import sys
 
+import suites
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CALL = re.compile(r"^\s*call\s+(BDOS|\$0005|\$F37D|0005h|5)\b", re.I)
@@ -88,7 +90,7 @@ def scan_asm(path):
 def _targets():
     """*-acceptance target -> its recipe text."""
     out, cur = {}, None
-    for line in open(os.path.join(REPO, "Makefile"), errors="replace"):
+    for line in suites.makefile_text().splitlines(True):
         m = re.match(r"^([A-Za-z0-9_.-]+-acceptance)\s*:", line)
         if m:
             cur = m.group(1)

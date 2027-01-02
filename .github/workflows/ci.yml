@@ -20,7 +20,7 @@
 #
 # MSX-DOS: the suites that boot MSX-DOS run here on zerobas-dos's boot disk (an open-source MSXDOS.SYS and
 # COMMAND.COM, fetched from its pinned release: tools/zerobas-dos.pin), against recorded CF-3300 answers. A few
-# also run on Microsoft's MSX-DOS, locally (tests/local-suites.txt).
+# also run on Microsoft's MSX-DOS, locally (tests/suites.txt).
 #
 # Scope: Linux + Windows on every push; macOS only when started by hand. GitHub often has no macOS
 # runner free within its 15 minutes, and then marks the whole run as failed.
@@ -166,7 +166,14 @@ jobs:
           python3 -u tools/run_gates.py --jobs 4 \
             --exclude tiers-md-check,refcache-check
 
-  recorded-a:
+  # The suites of tests/suites.txt that start an emulator, in three parts that take about the same time; what each script
+  # takes is in the job's last step.
+  recorded:
+    name: recorded-${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [a, b, c]
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -205,169 +212,11 @@ jobs:
           mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
           make machines disk/test720.dsk disk/empty720.dsk
 
-      # The three parts take about the same time; what each script takes is in the job's last step.
-      # One make, four jobs at a time (the runner has four cores): the first part of the recorded and zerobas-only suites (replay: no reference ROM is booted).
+      # One make, four jobs at a time (the runner has four cores). Replay: no reference ROM is booted.
       # -k runs the rest after a red; --output-sync keeps each suite's output together in the log.
       - name: recorded and zerobas-only suites, 4 at a time
         run: |
-          python3 tools/hang_watch.py 600 env ZEROBAS_LAUNCH_LOG=$RUNNER_TEMP/launches ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
-          prec-acceptance tabs-acceptance idioms-acceptance prompt-acceptance drawings-acceptance error-trap-acceptance cursor-acceptance tapebios-acceptance tapewave-acceptance tapecycle-acceptance tapestop-acceptance tapegap-acceptance tapestart-acceptance goneword-acceptance devhook-acceptance str-domain-acceptance \
-          direct-ctrl-acceptance onerr0-acceptance nohash-acceptance loadtail-acceptance drvinf-acceptance \
-          clmlst-acceptance f37dterm-acceptance runtail-acceptance p1multi-acceptance endclose-acceptance diskstart-acceptance cartclaim-acceptance \
-          initio-acceptance blds-acceptance readvar-acceptance startprogs-acceptance casbaud-acceptance runline-acceptance \
-          loc-acceptance copy-acceptance nodiskerr-acceptance fdcdi-acceptance \
-          fdcmasked-acceptance diskfre-acceptance bootkeys-acceptance litref-acceptance \
-          asavechan-acceptance deepexpr-acceptance bsavevar-acceptance fcbhdr-acceptance inpredo-acceptance \
-          closefail-acceptance namecase-acceptance nameord-acceptance readerl-acceptance readref-acceptance jumpaddr-acceptance trapstmt-acceptance \
-          casdirect-acceptance posdummy-acceptance recauto-acceptance usrdef-acceptance filesbare-acceptance diskorder-acceptance \
-          tanbig-acceptance clearclose-acceptance clearhigh-acceptance ctrltop-acceptance dosmem-acceptance kanjiprint-acceptance kanjitype-acceptance kanjigraph-acceptance dateorder-acceptance startbeep-acceptance beeplength-acceptance subslot-acceptance sharedslot-acceptance textload-acceptance intnest-acceptance dosstandin-acceptance page1dta-acceptance dosclock-acceptance diskout-acceptance ignore-acceptance twodrivefiles-acceptance page0basic-acceptance ifsem-acceptance catterm-acceptance key-trap-acceptance \
-          strig-trap-acceptance bootkey-acceptance pustardol-acceptance concat3-acceptance argspace-acceptance \
-          casquote-acceptance catcopy-acceptance cloadverr-acceptance ctrlkeys-acceptance expwrap-acceptance \
-          fldary-acceptance gcdi-acceptance inputary-acceptance keyrepaint-acceptance keyshift-acceptance \
-          lineerr-acceptance hrun-acceptance strtop-acceptance memedge-acceptance lof-acceptance nodev-acceptance playeq-acceptance pustype-acceptance \
-          putiny-acceptance readflt-acceptance savedev-acceptance tmfp-acceptance math-acceptance \
-          intarg-acceptance abort-acceptance trapdepth-acceptance trapsvc-acceptance ctlcross-acceptance \
-          ctllim-acceptance iscntc-acceptance outdlp-acceptance strtms-acceptance namspc-acceptance \
-          cassave-acceptance castail-acceptance wprotect-acceptance deffn-acceptance editverb-acceptance \
-          nodisk-acceptance pusing-acceptance lvfix-acceptance width-acceptance biosflags-acceptance \
-          biosmode-acceptance biosvdp-acceptance biosq-acceptance dout-acceptance pulong-acceptance \
-          basicint-acceptance loaddi-acceptance caswbrk-acceptance opengrp-acceptance instr128-acceptance \
-          phydioerr-acceptance \
-          gicini-acceptance sound-acceptance beep-acceptance input-acceptance biosl-acceptance msx2stage-acceptance msxtr-acceptance pad-acceptance fmcart-acceptance answers-acceptance seqpos-acceptance clock-acceptance \
-          initslot-acceptance \
-          wrblkalt-acceptance dosdate-acceptance strout-acceptance lstout-acceptance dosbasic-acceptance \
-          p1dta-acceptance p1vec-acceptance bootenv-acceptance callsystem-acceptance diskguard-acceptance \
-          verifyread-acceptance dosctl-acceptance dosmode-acceptance bdosunop-acceptance bdosf37d-acceptance \
-          msxrun-check station-check seqwmode-acceptance dosdrvbx-acceptance allocorder-acceptance dosall-acceptance diskbasic-dos-acceptance \
-          speedrest-acceptance dist-acceptance
-
-      # Every start costs a boot: the scripts that start the emulator most are the ones to combine.
-      - name: time and emulator starts per script
-        if: always()
-        run: |
-          python3 tools/launch_report.py $RUNNER_TEMP/launches 80
-
-  recorded-b:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-
-      - name: Install openMSX
-        run: sudo apt-get update && sudo apt-get install -y openmsx && openmsx -v | head -1
-
-      # zerobas's pasmo fork (github.com/andete/pasmo): pasmo 0.5.5 with stricter errors and no new syntax.
-      # Built once per pinned commit (tools/pasmo-fork.pin, `make pasmo-fork`) and cached, outside the checkout.
-      - name: Cache the pasmo fork
-        id: pasmo-fork
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/zerobas
-          key: pasmo-fork-${{ runner.os }}-${{ hashFiles('tools/pasmo-fork.pin') }}
-
-      - name: Build the pasmo fork (cache miss only)
-        if: steps.pasmo-fork.outputs.cache-hit != 'true'
-        run: make pasmo-fork
-
-      # On PATH too: some tools call `pasmo` by name rather than through the Makefile.
-      - name: Put the pasmo fork on PATH
-        run: |
-          d="$HOME/.cache/zerobas/pasmo-$(cat tools/pasmo-fork.pin)"
-          echo "$d" >> "$GITHUB_PATH"
-          "$d/pasmo" 2>&1 | head -1 || true
-
-      - name: Build and install the zerobas machines
-        run: |
-          mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
-          make machines disk/test720.dsk disk/empty720.dsk
-
-      # One make, four jobs at a time (the runner has four cores): the second part (replay: no reference ROM is booted).
-      # -k runs the rest after a red; --output-sync keeps each suite's output together in the log.
-      - name: recorded and zerobas-only suites, 4 at a time
-        run: |
-          python3 tools/hang_watch.py 600 env ZEROBAS_LAUNCH_LOG=$RUNNER_TEMP/launches ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
-          kwsweep kwsweep-msx2-acceptance kwsweep-msx2p-acceptance kwsweep-msxtr-acceptance programs-msx1-acceptance programs-msx2-acceptance programs-msx2p-acceptance programs-msxtr-acceptance country-acceptance trcall-acceptance fmmusic-acceptance cartentry-acceptance knowndiff-acceptance ramdisk-acceptance twodrives-acceptance fardrive-acceptance laterdrive-acceptance strparen-acceptance stmtend-acceptance errtext-acceptance freshline-acceptance tapeload-acceptance inputtyped-acceptance strpeak-acceptance vartab-acceptance evalmix-acceptance logicops-acceptance error-acceptance basicrom-acceptance devcart-acceptance filecells-acceptance statesweep-acceptance disksweep-acceptance twoformats-acceptance biossweep-acceptance tapecells-acceptance frames-acceptance frestack-acceptance scrstmt2-acceptance yjkstmt2-acceptance vdpstmt2-acceptance setstmt2-acceptance sprstmt2-acceptance copystmt2-acceptance drawstmt2-acceptance keystmt2-acceptance keylist-acceptance soundreset-acceptance errbeep-acceptance circcount-acceptance mclread-acceptance paintorder-acceptance spritereg-acceptance openfile-acceptance inplf-acceptance filename-acceptance blankname-acceptance dskierr-acceptance dskibuf-acceptance keytrap-acceptance diskspeed-acceptance dos2names-acceptance dos2-check-2p dos2-check-tr saveerr-acceptance basicrows-acceptance bootset-acceptance bootorder-acceptance hookorder-acceptance startstate-acceptance bootlogo-acceptance dgetverb-acceptance playwait-acceptance rawnum-acceptance circgrp1-acceptance hreadmain-acceptance \
-          arrdim-acceptance curgeo-acceptance diskfull-acceptance savetail-acceptance tapetail-acceptance \
-          savedate-acceptance putdir-acceptance listflt-acceptance namegate-acceptance nxary-acceptance \
-          prnumwrap-acceptance officialcell-acceptance catusr-acceptance lpterrnl-acceptance filesnl-acceptance \
-          dskmsg-acceptance forvar-acceptance nxlist-acceptance casprdir-acceptance banner-acceptance \
-          txtceil-acceptance keystr-acceptance dskio-acceptance screditor-acceptance parennest-acceptance \
-          boot-check cas-ascii-acceptance seqmix-acceptance synchr-acceptance slotregs-acceptance \
-          fnram-acceptance fcb0-acceptance asavedev-acceptance rg7-acceptance ampb-acceptance \
-          bloadrtail-acceptance resnext-acceptance casbrk-acceptance castype-acceptance dimedge-acceptance \
-          nodiskverbs-acceptance tapionlead-acceptance casbin-acceptance locarg-acceptance dskib-acceptance \
-          nodiskopen-acceptance binfre-acceptance penderr-acceptance screenerr-acceptance programs-acceptance \
-          eofcas-acceptance asciidigit-acceptance autorun-acceptance biosclr-acceptance biosvram-acceptance \
-          errtxt60-acceptance fullclash-acceptance inputcont-acceptance inputdn-acceptance \
-          interval-trap-acceptance playarr-acceptance playqueue-acceptance postty-acceptance prstr2x-acceptance \
-          prstrfn-acceptance puneglead-acceptance relspace-acceptance resetboot-acceptance \
-          resnextend-acceptance sessions-acceptance sprite-trap-acceptance stmtpend-acceptance \
-          stop-trap-acceptance usrstr-acceptance float-acceptance array-acceptance graphics-acceptance \
-          clearpool-acceptance stackpool-acceptance biosregs-acceptance paintbios-acceptance \
-          catalias-acceptance inpquote-acceptance time-acceptance arylv-acceptance badfnum-acceptance \
-          fldwidth-acceptance linemax-acceptance lnblank-acceptance lnblank-say-acceptance lptverb-acceptance \
-          lrvar-acceptance play-acceptance tgtspc-acceptance biostext-acceptance grphed-acceptance \
-          bloadofs-acceptance recbig-acceptance wszero-acceptance casrbrk-acceptance string-acceptance \
-          missing-acceptance \
-          input-devices-acceptance geteject-acceptance play-trace-acceptance diskascii-acceptance \
-          boot5e10-acceptance fat-error-acceptance diskbasic-acceptance zerobas-dos-acceptance
-
-      # Every start costs a boot: the scripts that start the emulator most are the ones to combine.
-      - name: time and emulator starts per script
-        if: always()
-        run: |
-          python3 tools/launch_report.py $RUNNER_TEMP/launches 80
-
-  recorded-c:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == 'linux' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-
-      - name: Install openMSX
-        run: sudo apt-get update && sudo apt-get install -y openmsx && openmsx -v | head -1
-
-      # zerobas's pasmo fork (github.com/andete/pasmo): pasmo 0.5.5 with stricter errors and no new syntax.
-      # Built once per pinned commit (tools/pasmo-fork.pin, `make pasmo-fork`) and cached, outside the checkout.
-      - name: Cache the pasmo fork
-        id: pasmo-fork
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/zerobas
-          key: pasmo-fork-${{ runner.os }}-${{ hashFiles('tools/pasmo-fork.pin') }}
-
-      - name: Build the pasmo fork (cache miss only)
-        if: steps.pasmo-fork.outputs.cache-hit != 'true'
-        run: make pasmo-fork
-
-      # On PATH too: some tools call `pasmo` by name rather than through the Makefile.
-      - name: Put the pasmo fork on PATH
-        run: |
-          d="$HOME/.cache/zerobas/pasmo-$(cat tools/pasmo-fork.pin)"
-          echo "$d" >> "$GITHUB_PATH"
-          "$d/pasmo" 2>&1 | head -1 || true
-
-      - name: Build and install the zerobas machines
-        run: |
-          mkdir -p ~/.openMSX/share/machines   # the installer writes into openMSX's user folder; a fresh runner has none yet
-          make machines disk/test720.dsk disk/empty720.dsk
-
-      # One make, four jobs at a time (the runner has four cores): the few that take longest: the random programs and the sweeps (replay: no reference ROM is booted).
-      # -k runs the rest after a red; --output-sync keeps each suite's output together in the log.
-      - name: recorded and zerobas-only suites, 4 at a time
-        run: |
-          python3 tools/hang_watch.py 600 env ZEROBAS_LAUNCH_LOG=$RUNNER_TEMP/launches ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
-          random-acceptance randomdisk-acceptance screensweep-acceptance hooksweep-acceptance
+          python3 tools/hang_watch.py 600 env ZEROBAS_LAUNCH_LOG=$RUNNER_TEMP/launches ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target $(python3 tools/suites.py ${{ matrix.part }})
 
       # Every start costs a boot: the scripts that start the emulator most are the ones to combine.
       - name: time and emulator starts per script

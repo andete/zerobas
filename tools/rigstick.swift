@@ -17,7 +17,7 @@
 // rather than from window events, which is what makes it usable by a HEADLESS
 // openMSX -- the reason key injection could never have worked.
 //
-//     make rigstick                    # build
+//     swiftc -O -parse-as-library -o build/rigstick tools/rigstick.swift    # build
 //     ./build/rigstick --selftest      # pure-logic arms, no device needed
 //     ./build/rigstick --probe         # can this machine create the device?
 //     ./build/rigstick                 # serve commands on stdin

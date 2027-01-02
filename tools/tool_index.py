@@ -14,7 +14,7 @@ it must exist and be at most DESC_MAX characters. Who runs a tool is read from c
     a path to <tool>.py, plus the git hooks that name it; files under tests/ are listed as "tested by" and do not
     count as running the tool.
 Each tool goes in the first group that claims it: gate units (a make target that one of the runs executes: the
-static tier of tools/run_gates.py, the suites of ci.yml and tests/local-suites.txt, or the pre-commit hook), build
+static tier of tools/run_gates.py, the suites of tests/suites.txt, or the pre-commit hook), build
 and other make targets, helpers (called only by other code), by hand (nothing runs it).
 """
 import ast
@@ -24,13 +24,15 @@ import re
 import subprocess
 import sys
 
+import suites
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = "docs/tools.md"
 DESC_MAX = 160
 SHOW = 4                    # targets / callers listed per row before "+N more"
 
-GROUPS = [("gates", "Gate units", "Run by a gate unit (a make target in the static tier, in ci.yml or in "
-                                  "tests/local-suites.txt) or by the pre-commit hook."),
+GROUPS = [("gates", "Gate units", "Run by a gate unit (a check of the static tier, or a suite of "
+                                  "tests/suites.txt) or by the pre-commit hook."),
           ("make", "Build and other make targets", "Run by a make target that is not a gate unit."),
           ("helper", "Helpers", "Imported or run only by other tools, probes or tests."),
           ("hand", "By hand", "Nothing in the tree runs these; the usage is in each tool's docstring.")]
@@ -112,7 +114,7 @@ def survey(read=None):
     """{tool path: {"desc", "make": [targets], "callers": [paths]}} for every top-level tools/*.py."""
     read = read or (lambda p: open(os.path.join(ROOT, p), encoding="utf-8", errors="replace").read())
     names = tools() + libs()
-    rules = make_rules(read("Makefile"))
+    rules = make_rules(suites.makefile_text())
     code = [p for p in tracked("tools", "probes", "tests") if p.endswith(".py")]
     parsed = {p: literals_and_imports(read(p)) for p in code}
     hooks = {p: read(p) for p in tracked("tools/git-hooks")}

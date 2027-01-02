@@ -652,7 +652,7 @@ def pin_rows(path=KWSWEEP_PIN):
 def kwsweep_pin(path=KWSWEEP_PIN):
     """The kwsweep pin, or None when there is none -- and refused when degenerate.
 
-    A `make kwsweep ONLY=...` run overwrites this pin with one row, and every
+    A run of some of the rows overwrites this pin, and every
     reader would draw a plausible sheet from it. A full sweep holds ~380 rows; a
     pin under `KWSWEEP_FLOOR` is a partial run, not a measurement (the knife pin
     has `ROW_FLOOR` for the same reason)."""

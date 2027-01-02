@@ -5,7 +5,7 @@
 
     python3 tools/ship.py -F MESSAGE-FILE [FILE ...]     stage the files (default: what is staged already), commit, push
     python3 tools/ship.py --local [SUITE ...]            after the push: the suites GitHub can't run, on the last commit, in a copy
-                                                         of their own; without names, all of tests/local-suites.txt
+                                                         of their own; without names, those marked `local` in tests/suites.txt
 
 What runs before the push is the commit hook, about ten seconds: it builds the ROMs, renews the generated pages and does the quick
 bookkeeping checks. The unit tests, the static tier and the recorded suites run on GitHub, on every push, and not here. When that run
@@ -102,12 +102,12 @@ def ship(a):
 
 def local(names):
     import local_run
-    known = [n for n, _w, _r in local_run.local_suites()]
+    known = local_run.local_suites()
     for n in names:
         if n in local_run.ci_suites():
             sys.exit(f"ship: {n} runs on GitHub")
         if n not in known:
-            sys.exit(f"ship: {n} is not in tests/local-suites.txt")
+            sys.exit(f"ship: {n} is not a suite that only runs here (tests/suites.txt)")
     only = ["--only", ",".join(names)] if names else []
     return subprocess.run([sys.executable, "tools/agent_wt.py", COPY, "--rev", git("rev-parse", "HEAD"), "--reset", "--",
                            "python3", "tools/local_run.py", "--suites", *only], cwd=ROOT).returncode

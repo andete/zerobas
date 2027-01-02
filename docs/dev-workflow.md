@@ -147,25 +147,22 @@ alive.
 ## Build
 
 ```sh
-make            # build/disk.rom
-make disk       # just build/disk.rom
-make build/zerobas-main-eu.rom  # the main ROM, build/zerobas-main-eu.rom (C-BIOS from cbios/ + BASIC)
-make release    # make + the main ROM + the disk extension
-make machines   # install openMSX configs into ~/.openMSX (separate: see below)
-make install    # make + make machines
+make            # the MSX1's main ROM and the disk ROM, in build/
+make machines   # every ROM, and every openMSX machine, installed in openMSX's user folder
+make dist       # the package for openMSX, in build/dist/
 ```
 
-Build artifacts (the ROMs) land in the gitignored `build/` dir, never the repo
-root — so a stale copy can't linger where a probe or installer would pick it up.
-The main ROM builds from this tree alone: C-BIOS from zerobas's copy in `cbios/`
-(cbios/UPSTREAM).
+Everything that is built goes into `build/`, which git ignores. The main ROM builds from this tree alone: C-BIOS comes from
+zerobas's copy in `cbios/` (`cbios/UPSTREAM` says which version).
 
-The openMSX machine configs are a separate `make machines` target, not part of
-`make`: they embed absolute paths to your openMSX ROMs + this repo, so they're an
-install regenerated per environment, not a portable artifact. `make machines`
-writes, per C-BIOS MSX1 region, a `*_BASIC` and a `*_BASIC_DISK`; the
-`*_ZEROBASDISK` provider-oracle is a test machine (`make machines`), not a
-release config.
+`make machines` is a step of its own because it writes outside the repository: an openMSX machine holds the full paths of its
+ROMs.
+
+A new source file in `basic/`, `disk/` or `disk2/` needs no line in the [Makefile](../Makefile): a ROM is built again when any
+source in its folder changed.
+
+The tests that start openMSX are in one table, [tests/suites.txt](../tests/suites.txt), and a new test is one entry there. `make`
+and GitHub both read it. [tests/README.md](../tests/README.md#adding-a-test-that-starts-openmsx) shows how.
 
 Assembler is pasmo. A linter hook auto-adds SPDX / copyright headers to new
 source files — don't hand-write them.
@@ -504,8 +501,8 @@ preserved or the crunch probe regresses:
   `basic/varfind.asm`; `var_load_fac`/`var_store_fac` (the value codec) and the
   single-letter FOR/NEXT/READ shims are unchanged above that glue.
 - **Statement dispatch** is by token in `basic/interp.asm`; one source file per
-  verb (`basic/clear.asm`, `basic/usr.asm`, `basic/print.asm`, …) added to both
-  `basic/main.asm` (include) and the `Makefile` `DEPS`.
+  verb (`basic/clear.asm`, `basic/usr.asm`, `basic/print.asm`, …) included in
+  `basic/main.asm`.
 - **Out of ROM space?** All of BASIC is in the main ROM, in pieces between the addresses that programs and disk ROMs know
   ([rom-layout.md](concepts/rom-layout.md)); the room left is a few bytes behind each piece. First look for a routine that does the job
   already. The parts of `basic/mcl.asm` are small and may stand anywhere, so swapping two of them often gives the bytes.

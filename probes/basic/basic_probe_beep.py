@@ -21,7 +21,7 @@ I/O bits) not a hardcoded $B8, and that BEEP wipes a prior SOUND 7 mixer. The
 
 Heavy + oracle-dependent (boots openMSX per case; needs your VG-8020 reference ROM).
 The emulator-free fast layer is tests/test_beep.py under `unit-test`. Scope one case
-with `make beep-acceptance ONLY=r7dyn`.
+with `--only r7dyn`.
 """
 import argparse, os, sys
 

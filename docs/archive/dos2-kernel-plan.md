@@ -196,7 +196,7 @@ The first 229 rows are recorded: version, errors, state, names, environment, han
 the same on each kernel. Against our DOS 1 `disk.rom` the suite fails, as it must.
 
 7. Push, and GitHub runs the disk suites and the unit tests with `disk.rom` as the first disk ROM. Run here only what needs the real machines' ROMs: `make dos2-check`, which has it as the second one, and the MSX-DOS 1 suites of
-   [local-suites.txt](../../tests/local-suites.txt).
+   [suites.txt](../../tests/suites.txt).
 
 What the kernels answer differently, in the promised part:
 

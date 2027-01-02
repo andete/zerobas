@@ -31,8 +31,8 @@ def refusal(name):
 
 
 check("runs on GitHub" in refusal(local_run.ci_suites()[0]), "a suite of ci.yml is refused")
-check("is not in" in refusal("no-such-acceptance"), "an unknown suite is refused")
-check(refusal(local_run.local_suites()[0][0]) == "started", "a suite of tests/local-suites.txt is started")
+check("is not a suite" in refusal("no-such-acceptance"), "an unknown suite is refused")
+check(refusal(local_run.local_suites()[0]) == "started", "a local suite is started")
 def run(status, conclusion=None):
     return {"databaseId": 7, "status": status, "conclusion": conclusion, "displayTitle": "x"}
 

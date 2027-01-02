@@ -10,7 +10,7 @@ the host, so kwtime read 51 and then 32 rows HANG in two FULL batteries. The red
 surfaced two units away from its cause and was first blamed on host load.
 
 For every unit of the three runs (the static tier of tools/run_gates.py, the suites of ci.yml's recorded jobs and of
-tests/local-suites.txt, the slow sweeps: tools/local_run.all_units), the Makefile recipe's `python3 <file>.py`
+tests/suites.txt, the slow sweeps: tools/local_run.all_units), the Makefile recipe's `python3 <file>.py`
 scripts are read, plus every in-repo module they import, transitively.
 A host-wide kill -- `pkill`, `killall`, or a `kill` of a pid list from pgrep --
 in CODE, not a comment, is refused. Killing the process group of a child you
@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                       # noqa: E402,F401 -- sets tempfile.tempdir
 import local_run                     # noqa: E402
+import suites                        # noqa: E402
 
 KILL = re.compile(r"""["'](pkill|killall)["']|os\.system\(\s*["'](pkill|killall)\b|\bpgrep\b.*\bkill\b""")
 SEARCH = ("probes/lib", "probes/basic", "probes/disk", "probes", "tools", "evidence")
@@ -78,7 +79,7 @@ def closure(script: str, root: str) -> set[str]:
 
 
 def scan(root: str, units: set[str]) -> list[str]:
-    mk = open(os.path.join(root, "Makefile")).read()
+    mk = suites.makefile_text(root)
     rec = recipes(mk)
     bad = []
     for u in sorted(units):

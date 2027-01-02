@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Small programs started in the three ways a program starts, against the real machines: the same screens.
-`make startprogs-acceptance [ONLY="hello t_list"]`.
+`make startprogs-acceptance`, or this script with the names of the programs to run.
 
   cart   a program in a BASIC cartridge, no disk ROM: variables, strings, arrays, flow, errors, screen, VDP(),
          STRIG(), INPUT$, machine code. Against the VG-8020.

@@ -71,8 +71,8 @@ jobs that run side by side:
 
 - **`linux`** (ubuntu-latest) — builds the ROMs and the released files and runs `make unit-test`.
 - **`static`** — the checks that need no emulator.
-- **`recorded-a`**, **`recorded-b`** and **`recorded-c`** — the tests that run zerobas in openMSX and compare it with the recorded answers of the originals. They are in
-  three parts that take about the same time.
+- **`recorded-a`**, **`recorded-b`** and **`recorded-c`** — the tests that run zerobas in openMSX and compare it with the recorded answers of the originals, in
+  three parts that take about the same time. [tests/suites.txt](../tests/suites.txt) says which test is in which part.
 - **`windows`** (windows-latest) — runs inside **MSYS2**, so the existing Unix-style
   Makefile (`mkdir -p`, `cp`, `rm`, `python3`) works unchanged. pasmo has no Windows
   package, so the job builds it from source (`./configure && make`) in the same
@@ -96,8 +96,7 @@ runner free within 15 minutes, and then marks the whole run as failed.
 
 ## Known non-blockers
 
-- The `Makefile` recipes use `mkdir -p`, `cp`, `rm -rf`, and `/tmp` (the `probe`
-  target). These are fine under the Unix-style `make` Windows uses (MSYS2 / Git Bash /
+- The `Makefile` recipes use `mkdir -p`, `cp`, and `rm -rf`. These are fine under the Unix-style `make` Windows uses (MSYS2 / Git Bash /
   WSL). Making the Makefile cmd.exe-native is out of scope.
 - `pasmo` itself has no Windows package; users build it from source or fetch a binary.
   Documented in the README build table.

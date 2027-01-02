@@ -1568,7 +1568,7 @@ def main() -> int:
     # build/ (regenerated, never tracked) and only when the ROMs held still for
     # the whole run: a discarded report must not leave a pin behind.
     #
-    # An `--only` run writes no pin: a one-row `make kwsweep ONLY=widthkw`
+    # An `--only` run writes no pin: a run of one row
     # overwrote the full pin and tools/tier_table.py drew SQR/PAINT/MOTOR as
     # GAP from it. The reader now refuses a partial pin too, but the writer
     # must not produce one.

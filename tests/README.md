@@ -117,6 +117,19 @@ filesystem writes) stay openMSX-only (`disk_probe_getput.py`,
   stream). **Poor fits (leave in openMSX):** FDC register timing, inter-slot
   CALLF, VDP/interrupt behaviour, the combined-machine integration.
 
+## Adding a test that starts openMSX
+
+These tests are not in this folder: they are the scripts in [`probes/`](../probes). [suites.txt](suites.txt) lists them all. An entry has a
+name, where it runs, what it needs and what it checks, and below that its commands:
+
+```
+abort-acceptance  a  # An error that no handler catches ends the program, STOP and CONT included
+    probes/basic/basic_probe_abort_depth.py --gate --zb-machine zerobas_MSX1_EU_DISK
+```
+
+`make abort-acceptance` runs it. The `a` puts it in the first of GitHub's three parts, where it runs at every push. The other words
+are explained at the top of the file.
+
 ## Adding a test
 
 Drop a new `tests/test_<thing>.py` in place — `tests/run.py` (what `make

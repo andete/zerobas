@@ -8,7 +8,7 @@ The static tier is the checks that read tracked files and the built ROMs: the ci
 generators' freshness, the unit tests, the spec pages' live rules. It is one of the three runs of the test
 apparatus (docs/dev-workflow.md): GitHub CI runs it on every push (minus the checks that need a reference ROM,
 named by --exclude in .github/workflows/ci.yml), and tools/local_run.py runs those few on the author's Mac. The
-emulator suites are not here: ci.yml replays the recorded ones, tests/local-suites.txt lists the rest.
+emulator suites are not here: tests/suites.txt has them.
 
 Parallel running is safe because the harness is (the emulated-time watchdog in probes/lib/omsx_repl.py and the
 temp-path isolation in tests/_tmp.py -- docs/archive/spec-probe-emutime-watchdog.md). The warm-up builds every shared
@@ -51,7 +51,7 @@ WARM = ["machines", "basic-reloc", "disk/test720.dsk", "disk/empty720.dsk"]
 # The static units: what a unit reads is tracked files and the built ROMs, and it boots no machine for a suite.
 # Read today's figures from a run log (the tier is dominated by spec-live, unit-test and selftest-check, which boot
 # or fork heavily -- docs/archive/gate-time-review-2026-11-25.md).
-STATIC = """basic-reloc kwpack-check deps-check diskrom-abi-check diskrom-reach-check disk-standalone-check rom-parts-check unit-test deadcode
+STATIC = """basic-reloc kwpack-check deps-check diskrom-abi-check diskrom-reach-check disk-standalone-check unit-test deadcode
 ram-claim-check ram-map-check pin-check build-assert-check redundant-load-check
 dead-alias-check alias-order-check size-check hostkill-check session-path-check
 temp-root-check tracked-inputs-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check chokepoint-check

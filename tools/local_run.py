@@ -15,10 +15,10 @@ one, which has what GitHub lacks: the reference machines, the tape corpus and an
 What it does, in order:
   1. builds the ROMs, installs the machines and builds the test disks;
   2. when openMSX is another build than at the last green time, or that is over 30 days ago: the suites of
-     .github/workflows/ci.yml's recorded-a, -b and -c steps with ZEROBAS_RECORDED=verify: each reference machine is
+     GitHub's recorded jobs (a, b and c in tests/suites.txt) with ZEROBAS_RECORDED=verify: each reference machine is
      booted for real and its answer compared with the recorded one (probes/lib/recorded.py). A DIFFERS is red; a
      NOT RECORDED is listed. The answers are constants of the reference ROMs, so more often tells nothing;
-  3. the suites of tests/local-suites.txt (those that cannot run on GitHub), live;
+  3. the suites that cannot run on GitHub (`local` and `handover` in tests/suites.txt), live;
   3b. the static checks GitHub's `static` job leaves out (its --exclude and SPEC_LIVE_SKIP), and no others;
      2 and 3 share one pool of --jobs (default 4) make runs, each with a log of its own;
   4. the knives (kwknife --all, --allfn), the tape corpus ($TAPECORPUS_DIR) and the tier sheet, when the built
@@ -30,8 +30,7 @@ A linked git worktree gets an openMSX home of its own under scratch/local/<date>
 seeds a gate's), so it never rewrites the machines the main checkout's runs boot; the main checkout uses the
 normal share. Every file this tool writes lies under scratch/ or the probe temp root.
 
-    python3 tools/local_run.py --check       # the suite lists: every name has a Makefile target, none in both, and
-                                           # every *-acceptance / *-check target is in one run or tests/manual-suites.txt
+    python3 tools/local_run.py --check       # tests/suites.txt is sound, and every check of the Makefile is in a run
 """
 from __future__ import annotations
 
@@ -53,14 +52,12 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import omsx_preflight  # noqa: E402
 import probe_tmp       # noqa: E402
+import suites          # noqa: E402
 
 CI_YML = os.path.join(ROOT, ".github", "workflows", "ci.yml")
-LOCAL_LIST = os.path.join(ROOT, "tests", "local-suites.txt")
-CI_JOBS = ("recorded-a", "recorded-b", "recorded-c")
 SLOW_DAYS = 1.0
 SLOW_SWEEPS = ("kwtime",)          # make targets, run when their pins are older than SLOW_DAYS
 SLOW_PIN_KEEP = "scratch/gate_pins"       # the kept copy of the kwtime pin; tools/tier_table.py reads it too
-MANUAL_LIST = os.path.join(ROOT, "tests", "manual-suites.txt")
 RUN_GATES = os.path.join(ROOT, "tools", "run_gates.py")
 SUITE_TIMEOUT = 3600
 VERIFY_STAMP = "scratch/gate_pins/verify.json"   # the last green verify: the openMSX build and the time
@@ -69,88 +66,14 @@ VERIFY_DAYS = 30.0
 
 # --- the suite lists -------------------------------------------------------------------------------------------
 
-def ci_suites(text: str | None = None) -> list[str]:
-    """The make targets of the `ZEROBAS_RECORDED=replay make ...` steps of the recorded jobs, in file order."""
-    if text is None:
-        with open(CI_YML, encoding="utf-8") as fh:
-            text = fh.read()
-    out: list[str] = []
-    job = None
-    for block in re.split(r"(?m)^(?=  [A-Za-z0-9_-]+:\s*$)", text):
-        m = re.match(r"  ([A-Za-z0-9_-]+):", block)
-        job = m.group(1) if m else None
-        if job not in CI_JOBS:
-            continue
-        for line in block.replace("\\\n", " ").splitlines():
-            if "ZEROBAS_RECORDED=replay make" not in line:
-                continue
-            words = line.split("make", 1)[1].split()
-            out += [w for w in words if not w.startswith("-") and "=" not in w]
-    return out
+def ci_suites() -> list[str]:
+    """The suites of GitHub's recorded jobs."""
+    return suites.names(*suites.GITHUB)
 
 
-def local_suites(text: str | None = None) -> list[tuple[str, list[str], str]]:
-    """tests/local-suites.txt -> (name, make words, reason): `name [VAR=value ...]  # reason` per line."""
-    if text is None:
-        with open(LOCAL_LIST, encoding="utf-8") as fh:
-            text = fh.read()
-    out = []
-    for raw in text.splitlines():
-        body, _, why = raw.partition("#")
-        words = body.split()
-        if words:
-            out.append((words[0], words, why.strip()))
-    return out
-
-
-def after_a_push(suites) -> list:
-    """The suites of a run after a push: without those whose reason starts with `hand-over:`."""
-    return [x for x in suites if not x[2].startswith("hand-over:")]
-
-
-def makefile_targets(text: str | None = None) -> set[str]:
-    if text is None:
-        with open(os.path.join(ROOT, "Makefile"), encoding="utf-8") as fh:
-            text = fh.read()
-    names: set[str] = set()
-    for m in re.finditer(r"(?m)^([A-Za-z0-9_./ -]+?)\s*:(?![=:])", text):
-        names.update(m.group(1).split())
-    return names
-
-
-def list_problems(ci=None, local=None, targets=None) -> list[str]:
-    """What is wrong with the two suite lists; empty when they are sound."""
-    ci = ci_suites() if ci is None else ci
-    local = [n for n, _w, _r in (local_suites() if local is None else local)]
-    targets = makefile_targets() if targets is None else targets
-    bad = []
-    if not ci:
-        bad.append("no suite parsed from the recorded jobs of ci.yml")
-    if not local:
-        bad.append("tests/local-suites.txt names no suite")
-    for label, names in (("ci.yml", ci), ("tests/local-suites.txt", local)):
-        for n in sorted(set(names)):
-            if n not in targets:
-                bad.append(f"{label}: {n} has no Makefile target")
-        for n in sorted({x for x in names if names.count(x) > 1}):
-            bad.append(f"{label}: {n} is listed twice")
-    for n in sorted(set(ci) & set(local)):
-        bad.append(f"{n} is in ci.yml and in tests/local-suites.txt")
-    return bad
-
-
-def manual_suites(text: str | None = None) -> dict[str, str]:
-    """tests/manual-suites.txt -> {name: reason}: `name  # reason` per line."""
-    if text is None:
-        with open(MANUAL_LIST, encoding="utf-8") as fh:
-            text = fh.read()
-    out = {}
-    for raw in text.splitlines():
-        body, _, why = raw.partition("#")
-        words = body.split()
-        if words:
-            out[words[0]] = why.strip()
-    return out
+def local_suites(after_push: bool = False) -> list[str]:
+    """The suites that only run here; after a push without those that wait for a hand-over."""
+    return suites.names("local") if after_push else suites.names("local", "handover")
 
 
 def static_units(src: str | None = None) -> set[str]:
@@ -196,34 +119,19 @@ def policed_targets(mk: str | None = None) -> set[str]:
     return out
 
 
-def membership_problems(ci=None, local=None, manual=None, static=None, policed=None) -> list[str]:
-    """What is wrong with the membership rule: every *-acceptance and *-check target of the Makefile is in ci.yml,
-    in tests/local-suites.txt, in the static tier or in tests/manual-suites.txt, and the manual list says why."""
-    ci = ci_suites() if ci is None else ci
-    local = [n for n, _w, _r in (local_suites() if local is None else local)]
-    manual = manual_suites() if manual is None else manual
+def membership_problems(known=None, static=None, policed=None) -> list[str]:
+    """Every *-acceptance and *-check target of the Makefile is a suite of tests/suites.txt or in the static tier."""
+    known = suites.names(*suites.RUNS) + ["dos2-check"] if known is None else known      # dos2-check starts the kernel's suites
     static = static_units() if static is None else static
     policed = policed_targets() if policed is None else policed
-    if len(static) < 40 or len(policed) < 100 or len(ci) < 50:
-        return [f"the parse broke: {len(static)} static unit(s), {len(policed)} policed target(s), {len(ci)} CI suite(s)"]
-    bad = []
-    runs = set(ci) | set(local) | set(static)
-    for t in sorted(policed - runs - set(manual)):
-        bad.append(f"{t} is in no run: add it to ci.yml, tests/local-suites.txt or tests/manual-suites.txt (with a reason)")
-    for t, why in sorted(manual.items()):
-        if not why:
-            bad.append(f"tests/manual-suites.txt: {t} has no reason")
-        if t in runs:
-            bad.append(f"tests/manual-suites.txt: {t} is run now; delete the line")
-        if t not in policed and t not in runs:
-            bad.append(f"tests/manual-suites.txt: {t} is no -acceptance / -check target with a recipe; delete the line")
-    return bad
+    if len(static) < 40 or len(policed) < 40 or len(known) < 50:
+        return [f"the parse broke: {len(static)} static unit(s), {len(policed)} policed target(s), {len(known)} suite(s)"]
+    return [f"{t} is in no run: add it to tests/suites.txt or to STATIC in tools/run_gates.py" for t in sorted(policed - set(known) - static)]
 
 
 def all_units(run_gates_src: str | None = None) -> set[str]:
     """Every make target some run executes: the static tier, the CI suites, the local suites and the slow sweeps."""
-    return (static_units(run_gates_src) | set(ci_suites()) | {n for n, _w, _r in local_suites()}
-            | set(SLOW_SWEEPS))
+    return static_units(run_gates_src) | set(ci_suites()) | set(local_suites()) | set(SLOW_SWEEPS)
 
 
 # --- the private openMSX home of a linked worktree -------------------------------------------------------------
@@ -335,19 +243,17 @@ def knife_state() -> tuple[str, dict]:
 # --- the plan ---------------------------------------------------------------------------------------------------
 
 def plan(a) -> dict:
-    ci, local = ci_suites(), local_suites()
+    ci, local = ci_suites(), local_suites(after_push=a.suites and not a.only)
     only = [x for x in a.only.split(",") if x]
-    known = set(ci) | {n for n, _w, _r in local}
+    known = set(ci) | set(local)
     unknown = [x for x in only if x not in known]
     if unknown:
-        sys.exit(f"local run: --only names no suite of ci.yml or tests/local-suites.txt: {' '.join(unknown)}")
+        sys.exit(f"local run: --only names no suite that GitHub or this run has: {' '.join(unknown)}")
     pick = (lambda n: n in only) if only else (lambda n: True)
-    if a.suites and not only:
-        local = after_a_push(local)
     why = ("named" if only else "asked for" if a.verify else
            "" if a.suites else verify_due(verify_state(), openmsx_build(), time.time()))
     p = {"ci": [n for n in ci if pick(n)] if why and not a.suites else [], "verify_why": why,
-         "local": [(n, w, r) for n, w, r in local if pick(n)],
+         "local": [n for n in local if pick(n)],
          "knives": not a.no_knives and not a.suites, "sweeps": not a.no_sweeps and not a.suites,
          "static": not a.no_static and not a.suites}
     p["knife_key"], p["knife_last"] = knife_state() if p["knives"] else ("", {})
@@ -377,11 +283,11 @@ def describe(p, a) -> list[str]:
            "  1. build: make -s machines basic-reloc test-dsk",
            f"  2. {nci} CI suite(s) verified against tests/recorded (ZEROBAS_RECORDED=verify), {a.jobs} at a time"
            + (f": {p['verify_why']}" if nci else " (compared under 30 days ago, with this openMSX)" if not a.suites else ""),
-           f"  3. {nloc} local suite(s) live (tests/local-suites.txt), in the same pool"]
+           f"  3. {nloc} local suite(s) live (tests/suites.txt), in the same pool"]
     if nci <= 8:
         out.append(f"     CI: {' '.join(p['ci']) or '-'}")
     if nloc <= 8:
-        out.append(f"     local: {' '.join(n for n, _w, _r in p['local']) or '-'}")
+        out.append(f"     local: {' '.join(p['local']) or '-'}")
     units, rules = static_left_out()
     out.append(f"  3b. the static checks GitHub leaves out: {' '.join(units + rules)}"
                if p["static"] else "  3b. static checks: SKIPPED")
@@ -410,11 +316,11 @@ def describe(p, a) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--only", default="", help="comma-separated suites (ci.yml or tests/local-suites.txt names)")
+    ap.add_argument("--only", default="", help="comma-separated suites of tests/suites.txt")
     ap.add_argument("--no-knives", action="store_true")
     ap.add_argument("--no-sweeps", action="store_true")
     ap.add_argument("--no-static", action="store_true", help="leave out the static checks")
-    ap.add_argument("--suites", action="store_true", help="only the suites of tests/local-suites.txt that a push needs")
+    ap.add_argument("--suites", action="store_true", help="only the suites that a push needs (`local` in tests/suites.txt)")
     ap.add_argument("--verify", action="store_true", help="compare every recorded answer with the real machine, due or not")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and stop")
     ap.add_argument("--jobs", type=int, default=4)
@@ -422,13 +328,9 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="check the suite lists and stop")
     a = ap.parse_args()
     if a.check:
-        bad = list_problems() + membership_problems()
-        print("\n".join(bad) if bad else f"suite lists OK: {len(ci_suites())} CI, {len(local_suites())} local, "
-              f"{len(manual_suites())} manual; every -acceptance / -check target is in a run")
+        bad = suites.check()[1] + membership_problems()
+        print("\n".join(bad) if bad else f"suites OK: {len(ci_suites())} on GitHub, {len(local_suites())} here; every check is in a run")
         return 1 if bad else 0
-    bad = list_problems()
-    if bad:
-        sys.exit("local run: the suite lists are wrong:\n  " + "\n  ".join(bad))
     p = plan(a)
     if a.dry_run:
         print("\n".join(describe(p, a)))
@@ -477,7 +379,7 @@ def main() -> int:
     inputs_before = ciu._snapshot_now()
 
     # 2 + 3. the suites, one pool
-    jobs = ([(n, ["make", "-s", *w], "local") for n, w, _r in p["local"]]
+    jobs = ([(n, ["make", "-s", n], "local") for n in p["local"]]
             + [(n, ["make", "-s", n], "ci") for n in p["ci"]])
     results: dict[str, tuple[int, float, str]] = {}
 
@@ -598,7 +500,7 @@ def main() -> int:
     if changed:
         red.append("inputs")
     return finish(day_dir, head, build, [(n,) + results[n][:2] for n in p["ci"] if n in results],
-                  [(n,) + results[n][:2] for n, _w, _r in p["local"] if n in results], report, extra, red, t_start,
+                  [(n,) + results[n][:2] for n in p["local"] if n in results], report, extra, red, t_start,
                   rep_dir, p)
 
 

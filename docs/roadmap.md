@@ -127,7 +127,7 @@ costs a question.
   each cause it found is a separate item.
 - *(Joost 2026-12-13)* **The test apparatus is three runs.** The pre-commit hook; GitHub CI on every push (build,
   unit tests, citations, the static tier, the recorded suites replayed); and `make local` on the author's Mac
-  (`tests/local-suites.txt` after a push that changes a ROM or a probe; also the knives, the tape corpus, the tier sheet and `kwtime`
+  (`tests/suites.txt` after a push that changes a ROM or a probe; also the knives, the tape corpus, the tier sheet and `kwtime`
   before a hand-over; no fixed time since 2026-12-28). The scoped and full tiers, the planner and the gate worktree are retired. [`spec-gateskip.md`](archive/spec-gateskip.md).
 - *(Joost 2026-12-28)* **What GitHub runs isn't run here**, not before a push either: that a mistake sometimes reaches GitHub *"is the
   whole purpose of a CI"*. `tools/ship.py` commits and pushes; the local run has only what GitHub can't run.

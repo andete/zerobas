@@ -49,7 +49,7 @@ DOCS_UNITS = ("basic-reloc", "ram-map-check", "size-check", "session-path-check"
 # every unit the 2026-12-02 audit classified. A unit run_gates gains later is in NEITHER class until someone measures
 # what it reads: tests/test_docs_tier.py goes red on it, so a new prose reader cannot silently fall out of the tier.
 AUDITED = frozenset("""basic-reloc kwpack-check deps-check diskrom-abi-check diskrom-reach-check disk-standalone-check
-rom-parts-check unit-test deadcode ram-claim-check
+unit-test deadcode ram-claim-check
 ram-map-check pin-check build-assert-check redundant-load-check
 dead-alias-check alias-order-check size-check hostkill-check session-path-check temp-root-check
 tracked-inputs-check line-citation-check todo-marker-check todo-items-check deferral-pin-check

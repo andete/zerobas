@@ -28,6 +28,8 @@ import os
 import re
 import sys
 
+import suites
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROBE_DIRS = ("probes/basic", "probes/disk", "probes/lib", "probes/tape")
 MAKEFILE = os.path.join(ROOT, "Makefile")
@@ -55,7 +57,7 @@ def all_probes():
 def invoked_from_makefile():
     if not os.path.exists(MAKEFILE):
         return set()
-    return set(INVOKE.findall(open(MAKEFILE, errors="replace").read()))
+    return set(INVOKE.findall(suites.makefile_text()))
 
 
 def import_edges(probes):

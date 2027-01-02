@@ -38,6 +38,8 @@ import os
 import re
 import sys
 
+import suites
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 IMAGE = "test720.dsk"
@@ -115,7 +117,7 @@ def probe_needs_image(path: str, _seen: set | None = None) -> str:
 def walk(mk: str | None = None) -> list[tuple[str, str, str, str]]:
     """-> [(target, verdict, probe, reason)] for every image-using target of the Makefile, or of the text `mk`."""
     if mk is None:
-        mk = open(os.path.join(REPO, "Makefile"), encoding="utf-8").read()
+        mk = suites.makefile_text()
     rows = []
     for tgt, deps, recipe in TARGET_RE.findall(mk):
         for rel in sorted(set(PROBE_RE.findall(recipe))):
@@ -178,13 +180,12 @@ SELFTEST = [
                            "stmtpend-acceptance: machines"),
      "stmtpend-acceptance"),
     ("dep stripped from the OTHER half of a pair",
-     lambda mk: mk.replace("dskmsg-characterize: machines $(DISK_TEST_DSK)",
-                           "dskmsg-characterize: machines"),
-     "dskmsg-characterize"),
+     lambda mk: mk.replace("dskmsg-acceptance: machines $(DISK_TEST_DSK)",
+                           "dskmsg-acceptance: machines"),
+     "dskmsg-acceptance"),
     ("dep stripped from a disk-side target",
-     lambda mk: mk.replace("diskbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) "
-                           "machines",
-                           "diskbasic-acceptance: $(DISK_ROM) machines"),
+     lambda mk: mk.replace("diskbasic-acceptance: machines $(DISK_TEST_DSK)",
+                           "diskbasic-acceptance: machines"),
      "diskbasic-acceptance"),
     ("dep spelled as a literal path, which `make test-dsk` does not rebuild",
      lambda mk: mk.replace("namspc-acceptance: machines $(DISK_TEST_DSK)",
@@ -232,7 +233,7 @@ def import_route_control() -> str:
 
 
 def selftest() -> int:
-    original = open(os.path.join(REPO, "Makefile"), encoding="utf-8").read()
+    original = suites.makefile_text()
     base = {t for t, v, _p, _w in walk() if v == "MISSING-DEP"}
     caught = 0
     print(f"baseline MISSING-DEP set: {len(base)} target(s)")

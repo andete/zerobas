@@ -147,7 +147,7 @@ BDOSX/BDOSX2/BDOSX3/BDOSX0 exercisers and asserts each still converges
 0-byte-identical to the stock oracle (`docs/archive/disk/tier2-bdos-coverage.md`). This is
 the **standing regression gate** that turns the one-shot M19–M26 differentials into
 "proven every release". Same oracle prerequisites as `make probe`; scope it with
-`make bdos-acceptance ONLY=BDOSX3`, or run `disk_bdos_acceptance.py --list` to print
+`disk_bdos_acceptance.py --only BDOSX3`, or run it with `--list` to print
 the replay plan without booting openMSX.
 
 > **Disk-image safety.** openMSX can write back to a mounted `.dsk`. Probes that

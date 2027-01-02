@@ -21,7 +21,7 @@ page-1-resident servicer is always mapped when the ISR fires, §4a).
 
 Heavy + oracle-dependent (boots openMSX per case; needs your VG-8020 reference ROM).
 The arithmetic alone is tests/test_mcl.py under `unit-test`.
-Scope one case with `make play-trace-acceptance ONLY=env`.
+Scope one case with `--only env`.
 """
 import argparse, os, sys
 

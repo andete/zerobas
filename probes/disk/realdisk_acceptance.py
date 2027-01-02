@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # CLEAN-ROOM: other makers' disk ROMs run as black boxes; only the screens of our own programs are read.
 """Our BASIC with a real machine's disk ROM in the place of ours, against MS-BASIC with a real disk ROM.
-`make realdisk-acceptance [ONLY="copy save"]`.
+`make realdisk-acceptance`, or this script with the names of the programs to run.
 
 A disk ROM does its statements through hooks, and calls BASIC back at fixed addresses. So a real one works with our
 BASIC only if those addresses, their registers and the words on the stack are there. Each program below runs from
@@ -11,7 +11,7 @@ AUTOEXEC.BAS, and its screen has to be the one of the VG-8020 with an NMS 1200 (
 
 The programs are those of `make startprogs-acceptance` that use a disk, and the statements below.
 --disk NAME ... picks disk ROMs. One whose ROM is not installed is named and left out; none at all is a failure.
-It needs reference ROMs, so it runs on the author's machine and not in CI (tests/local-suites.txt).
+It needs reference ROMs, so it runs on the author's machine and not in CI (tests/suites.txt).
 """
 import argparse
 import concurrent.futures
