@@ -265,6 +265,12 @@ def asks_date(machine):
     return machine == DISK_REF or machine.startswith("zerobas_MSX1")
 
 
+def wants_date_key(machine, text, disk_load):
+    """Ours gets the RETURN only when it asks: a start that reaches the prompt at that very moment would keep it for the program's end.
+    A reference with a clock chip gets it as well, since its recorded answers go with the script they were made with."""
+    return (needs_disk(text) or disk_load and asks_date(machine)) and (asks_date(machine) or not machine.startswith("zerobas_"))
+
+
 def settled(tcl, machine):
     """On ours, 0.1 s more after the prompt: the cursor is drawn up to 10 ms after it, and the references' recorded screens have it."""
     return tcl.replace("{ __done ENDED; return }", "{ after time 0.1 {__done ENDED}; return }") if machine.startswith("zerobas") else tcl
@@ -292,7 +298,7 @@ def run(machine, name, text, gaps=False, typing="inject", disk_load=False):
                          .replace("GAPWATCH", (GAP_TCL if gaps else "") +
                                   ((GAP_TRACE_TCL.replace("TRACEFILE", os.environ["ZB_GAPTRACE"])
                                     if gaps and os.environ.get("ZB_GAPTRACE") else "")) +
-                                  ((DATE_TCL_PAIR if disk_load else DATE_TCL) if needs_disk(text) or disk_load and asks_date(machine) else ""))
+                                  ((DATE_TCL_PAIR if disk_load else DATE_TCL) if wants_date_key(machine, text, disk_load) else ""))
                          .replace("GAPOUT", GAP_OUT if gaps else ""))
     cmd = [OMSX, "-machine", machine, "-command",
            "set renderer none; set sound_driver null", "-script", tcl]

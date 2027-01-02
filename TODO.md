@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (76)
+## Open (79)
 
 ### TIER 1 (1)
 
@@ -27,8 +27,11 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 - [ ] **D-SYSTEMNODISK — `CALL SYSTEM` without a disk: the originals start BASIC again, ours is an error** -> [D-SYSTEMNODISK](todo/open/D-SYSTEMNODISK.md) <!-- item:open/D-SYSTEMNODISK -->
 
-### TIER 5 (11)
+### TIER 5 (14)
 
+- [ ] **D-DOCFMBIOS — The FM BIOS's calls for machine code are on no page** -> [D-DOCFMBIOS](todo/open/D-DOCFMBIOS.md) <!-- item:open/D-DOCFMBIOS -->
+- [ ] **D-DOCBASENTRIES — No page lists BASIC's fixed addresses that disk ROMs call** -> [D-DOCBASENTRIES](todo/open/D-DOCBASENTRIES.md) <!-- item:open/D-DOCBASENTRIES -->
+- [ ] **D-DOCCELLS — Twelve hooks and 43 work-area cells are only in the generated memory map** -> [D-DOCCELLS](todo/open/D-DOCCELLS.md) <!-- item:open/D-DOCCELLS -->
 - [ ] **D-BIGCLAIM — MSX2 and MSX2+: a cartridge that takes 512 bytes before the disk ROM starts has no drives on ours** -> [D-BIGCLAIM](todo/open/D-BIGCLAIM.md) <!-- item:open/D-BIGCLAIM -->
 - [ ] **D-NEXTORVERIFY — Nextor on our turbo R starts with VERIFY off; on the FS-A1GT it is on** -> [D-NEXTORVERIFY](todo/open/D-NEXTORVERIFY.md) <!-- item:open/D-NEXTORVERIFY -->
 - [ ] **D-RAMDISKLOC — On the RAM disk, `LOC` after some `INPUT#`s is one lower than on the originals** -> [D-RAMDISKLOC](todo/open/D-RAMDISKLOC.md) <!-- item:open/D-RAMDISKLOC -->
