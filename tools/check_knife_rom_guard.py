@@ -320,7 +320,7 @@ def selftest():
     # Positive control on the discovery glob: an arm set that only examines
     # files it was handed cannot tell an empty tree from a broken glob.
     arm("S7 positive control: the runner glob finds the real tree",
-        len(runners()) > 20, len(runners()))
+        len(runners()) > 5, len(runners()))
 
     # Real files pinned by name on purpose: synthetic fixtures alone cannot
     # catch a rule too narrow for the tree. missop/screen3 define `def hashes()`

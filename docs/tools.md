@@ -4,9 +4,9 @@
 
 107 top-level scripts in `tools/` and 27 modules in `probes/lib/`. Each line: the file, the first sentence of its docstring, then who runs it -- `make` targets, and the files that call it (from code, never from prose). Run a tool with `--help` or read its docstring for its options.
 
-## Gate units (62)
+## Gate units (61)
 
-Run by a gate unit (a make target in the static tier, in ci.yml or in tests/local-suites.txt) or by the pre-commit hook.
+Run by a gate unit (a check of the static tier, or a suite of tests/suites.txt) or by the pre-commit hook.
 
 - [asm_warnings.py](../tools/asm_warnings.py) -- A build prints only the assembler warnings nobody has accepted, and a gate keeps it so. *make `$(DISK_ROM)`, `$(RELOC_SYM)`, `asm-warn-check`*
 - [audit_citations.py](../tools/audit_citations.py) -- The mechanical half of the clean-room paper-trail audit. *make `audit-citations`, `basic-reloc`; called by `tools/precommit_bookkeeping.py`*
@@ -16,12 +16,12 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/loca
 - [check_cbios_build.py](../tools/check_cbios_build.py) -- Build every ROM C-BIOS's Makefile lists (`ROMS`) from a fresh copy of cbios/ and check each one. *make `cbios-build-check`*
 - [check_cbios_dead.py](../tools/check_cbios_dead.py) -- Gate: the shipped MSX1 main ROM holds no C-BIOS code that nothing reaches, such as an MSX2 routine without its IF. *make `basic-reloc`*
 - [check_chokepoints.py](../tools/check_chokepoints.py) -- Where a shared helper exists, a hand-rolled copy is a bug. *make `chokepoint-check`*
-- [check_citation_paths.py](../tools/check_citation_paths.py) -- A committed doc or source comment may not cite a `evidence/` path the repo does not contain. *make `basic-reloc`, `citation-check`; called by `tools/precommit_bookkeeping.py`*
+- [check_citation_paths.py](../tools/check_citation_paths.py) -- A committed doc or source comment may not cite a `evidence/` path the repo does not contain. *make `basic-reloc`; called by `tools/precommit_bookkeeping.py`*
 - [check_dead_aliases.py](../tools/check_dead_aliases.py) -- An unreferenced `equ` alias of a code label is dead code. *make `dead-alias-check`; called by `tools/check_selftests.py`*
 - [check_dead_code.py](../tools/check_dead_code.py) -- Standing gate: transitive dead-code sweep of the main ROM's BASIC and the disk ROM. *make `basic-reloc`, `deadcode`; called by `tools/who_reaches.py`*
 - [check_deferral_pins.py](../tools/check_deferral_pins.py) -- Every DEFERRED row's value is a face PIN, never free prose. *make `deferral-pin-check`*
 - [check_deps.py](../tools/check_deps.py) -- Every source a ROM includes is a prerequisite of that ROM, or an edit to it rebuilds nothing. *make `deps-check`*
-- [check_disk_deps.py](../tools/check_disk_deps.py) -- Every make target that runs a probe needing the FAT12 test image declares `$(DISK_TEST_DSK)` as a prerequisite. *make `diskdep-check`, `diskdep-selftest`*
+- [check_disk_deps.py](../tools/check_disk_deps.py) -- Every make target that runs a probe needing the FAT12 test image declares `$(DISK_TEST_DSK)` as a prerequisite. *make `diskdep-check`*
 - [check_disk_mount.py](../tools/check_disk_mount.py) -- Scratch probes that type a drive verb must mount a disk. *make `disk-mount-check`*
 - [check_disk_walls.py](../tools/check_disk_walls.py) -- Measure disk.rom's free space — the wall readout the disk ROM never had. *make `basic-reloc`*
 - [check_diskrom_reach.py](../tools/check_diskrom_reach.py) -- Nothing the disk ROM or a game calls in the main ROM below $4000 may reach page 1. *make `diskrom-reach-check`; called by `tools/precommit_bookkeeping.py`*
@@ -42,7 +42,6 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/loca
 - [check_probe_reach.py](../tools/check_probe_reach.py) -- Probe-reach-check — which probes does no `make` target ever run? *make `probe-reach-check`*
 - [check_ram_claims.py](../tools/check_ram_claims.py) -- Ram-claim-check: a RAM "this window is FREE" claim may not contain a name. *make `ram-claim-check`*
 - [check_reloc.py](../tools/check_reloc.py) -- Verify BASIC's part of the merged main ROM (build/basic-reloc.rom, cut from the merged build). *make `basic-reloc`*
-- [check_rom_parts.py](../tools/check_rom_parts.py) -- Every file a ROM INCLUDES must be a prerequisite of that ROM. *make `rom-parts-check`*
 - [check_selftests.py](../tools/check_selftests.py) -- Selftest gate: every script that advertises a `--selftest` must pass it. *make `selftest-check`*
 - [check_session_paths.py](../tools/check_session_paths.py) -- No tracked file carries a path into an assistant session's private space. *make `session-path-check`*
 - [check_shared_bodies.py](../tools/check_shared_bodies.py) -- Shared-body-check: every `.inc` under basic/ and disk/ must be assembled. *make `shared-body-check`*
@@ -54,7 +53,7 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/loca
 - [disk_standalone_check.py](../tools/disk_standalone_check.py) -- C-BIOS integration step 2 (Joost 2026-11-27): disk.rom builds STANDALONE, from its own sources and the COMMITTED resident-ABI include, with no main-ROM build. *make `disk-standalone-check`*
 - [evidence_index.py](../tools/evidence_index.py) -- A generated INDEX.tsv beside the tracked evidence files. *make `evidence-index-check`; called by `tools/precommit_generated.py`*
 - [gen_kwtable.py](../tools/gen_kwtable.py) -- Basic/kwpack.inc, the keyword table the ROM holds, GENERATED from basic/kwtable.inc. *make `kwpack-check`; tested by `tests/test_kwtable.py`*
-- [gen_resident_abi.py](../tools/gen_resident_abi.py) -- The RAM cells and constants of BASIC that the disk ROM uses, from the main ROM's symbol file -> disk/basic-resident-abi.inc. *make `$(BUILD)/msx2/main.rom`, `basic-reloc`, `disk/basic-resident-abi.inc`, `diskrom-abi-check`; called by `tools/build_main.py`, `tools/check_dead_code.py`*
+- [gen_resident_abi.py](../tools/gen_resident_abi.py) -- The RAM cells and constants of BASIC that the disk ROM uses, from the main ROM's symbol file -> disk/basic-resident-abi.inc. *make `$(ABI_INC)`, `$(BUILD)/msx2/main.rom`, `basic-reloc`, `diskrom-abi-check`; called by `tools/build_main.py`, `tools/check_dead_code.py`*
 - [install-foreign-machines.py](../tools/install-foreign-machines.py) -- Install the FOREIGN-BASIC machines (D-FOREIGNBASIC's acceptance; the third for D-IFACEVALID's check 4). *make `foreignbasic-acceptance`, `foreigndisk-acceptance`*
 - [kw_spec_index.py](../tools/kw_spec_index.py) -- Generate docs/keywords/spec-index.md: every keyword page, its region and its spec state. *make `kw-spec-index`, `kw-spec-index-check`; called by `tools/precommit_generated.py`*
 - [local_run.py](../tools/local_run.py) -- The local run: everything the author's Mac can check that GitHub cannot, in one command. *make `battery-membership-check`, `kwcover`, `local`; called by `tools/check_no_hostkill.py`, `tools/ship.py`, `tools/tool_index.py`; tested by `tests/test_local_run.py`, `tests/test_ship.py`*
@@ -71,18 +70,17 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/loca
 - [todo_items.py](../tools/todo_items.py) -- The roadmap as ONE FILE PER ITEM (Joost 2026-11-23: "do the one-file-per-item switch"). *make `todo-items-check`; called by `probes/basic/filed_row_sweep.py`, `tools/check_todo_markers.py`, `tools/precommit_generated.py`, `tools/split_todo_archive.py` +3 more*
 - [tool_index.py](../tools/tool_index.py) -- Docs/tools.md: every top-level tools/*.py and probes/lib module, one line each, with who uses it. *make `tool-index`, `tool-index-check`; called by `tools/precommit_generated.py`*
 
-## Build and other make targets (15)
+## Build and other make targets (14)
 
 Run by a make target that is not a gate unit.
 
-- [build_main.py](../tools/build_main.py) -- Build the merged main ROM, build/zerobas-main-eu.rom — portable, no shell required. *make `$(BUILD)/msx2/main.rom`, `$(MAIN_ROM)`, `$(RELOC_ROM)`*
+- [build_main.py](../tools/build_main.py) -- Build the merged main ROM, build/zerobas-main-eu.rom — portable, no shell required. *make `$(BUILD)/msx2/main.rom`, `$(MAIN_ROM)`*
 - [check_isr_page0.py](../tools/check_isr_page0.py) -- Gate: the main ROM's interrupt routine runs only code in page 0, the RAM hooks apart, as another slot may be in page 1. *make `$(BUILD)/machines.stamp`*
-- [check_layout_invariant.py](../tools/check_layout_invariant.py) -- The invariant a LAYOUT PASS is allowed to preserve. *make `layout-invariant`, `layout-invariant-record`, `layout-invariant-selftest`*
 - [disk_rom_map.py](../tools/disk_rom_map.py) -- Where the disk ROM's free space actually is. *make `diskmap`*
 - [fetch_zerobas_dos.py](../tools/fetch_zerobas_dos.py) -- Fetch the pinned zerobas-dos boot disk (tools/zerobas-dos.pin) to build/zerobas-dos-720k.dsk. *make `$(ZEROBAS_DOS_DSK)`*
 - [gen_math_coeffs.py](../tools/gen_math_coeffs.py) -- The constants of the math functions (basic/math-steps.asm), worked out here. *make `basic/math-consts.inc`*
 - [install_machines.py](../tools/install_machines.py) -- Write every zerobas variant (docs/variants.md) as an openMSX machine. *make `$(BUILD)/machines.stamp`; called by `probes/basic/kwknife.py`, `tools/cbios_handover.py`, `tools/make_dist.py`*
-- [kwcover.py](../tools/kwcover.py) -- Which of the 159 keywords do the local run's suites actually type? *make `kwcover`, `kwcover-report`*
+- [kwcover.py](../tools/kwcover.py) -- Which of the 159 keywords do the local run's suites actually type? *make `kwcover`*
 - [make_disk_extension.py](../tools/make_disk_extension.py) -- The disk ROM as an openMSX extension cartridge, for any MSX1 BIOS (C-BIOS included). *make `disk-ext`*
 - [make_dist.py](../tools/make_dist.py) -- Zerobas for openMSX: the download (`make dist`) and the install (`make install-openmsx`). *make `dist`, `install-openmsx`*
 - [make_test_dsk.py](../tools/make_test_dsk.py) -- Generate a minimal 720 KB FAT12 .dsk for zerobas-disk integration testing. *make `$(DISK_EMPTY_DSK)`, `$(DISK_TEST_DSK)`; called by `probes/basic/basic_probe_cas_match_cf3300.py`, `probes/basic/basic_probe_casdirect.py`, `probes/basic/basic_probe_eofcas.py`, `probes/basic/basic_probe_listflt.py` +14 more; tested by `tests/test_save_fathold.py`*
@@ -111,12 +109,14 @@ Imported or run only by other tools, probes or tests.
 - [todo_inventory.py](../tools/todo_inventory.py) -- The DENOMINATOR instrument for a TODO.md sweep. *called by `tools/check_todo_markers.py`, `tools/split_todo_archive.py`, `tools/tier_table.py`, `tools/todo_subject_check.py`*
 - [z80_decode.py](../tools/z80_decode.py) -- Z80 instruction decoder: length, mnemonic, control flow, register/flag effects. *called by `tools/check_diskrom_reach.py`, `tools/check_isr_page0.py`; tested by `tests/test_bridges.py`, `tests/test_z80_decode.py`*
 
-## By hand (15)
+## By hand (17)
 
 Nothing in the tree runs these; the usage is in each tool's docstring.
 
 - [cbios_handover.py](../tools/cbios_handover.py) -- The next C-BIOS as one patch, with BASIC and both disk ROMs, all as they are at one tag of zerobas.
 - [cbios_review.py](../tools/cbios_review.py) -- Run zerobas's machine-code BIOS suite on a C-BIOS build (a release candidate under review).
+- [check_layout_invariant.py](../tools/check_layout_invariant.py) -- The invariant a LAYOUT PASS is allowed to preserve.
+- [check_rom_parts.py](../tools/check_rom_parts.py) -- Every file a ROM INCLUDES must be a prerequisite of that ROM.
 - [clone_scout.py](../tools/clone_scout.py) -- Find carves of the fat.asm shape: groups of label-blocks that are IDENTICAL except for one or two operands, i.e. N copies of one body saying one thing N times.
 - [dupspan_indep.py](../tools/dupspan_indep.py) -- Decide position-independence for byte-identical spans.
 - [hang_watch.py](../tools/hang_watch.py) -- A test script that runs too long prints where each of its processes and threads stands, and is ended. *tested by `tests/test_hang_watch.py`*
@@ -154,7 +154,7 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [probe_report.py](../probes/lib/probe_report.py) -- The ONE report-row grammar this tree prints, and its parser. *imported by 31 files: probes/basic 29, probes/disk 1, tests 1*
 - [probe_sides.py](../probes/lib/probe_sides.py) -- The machine facts, in one place, so a probe stops re-deriving them. *make `probe-sides-selftest`; imported by 11 files: probes/basic 7, probes/disk 4*
 - [probe_signal.py](../probes/lib/probe_signal.py) -- Capture-on-signal, the plumbing every probe shares. *imported by 7 files: probes/basic 7*
-- [probe_tmp.py](../probes/lib/probe_tmp.py) -- A scratch path THIS PROCESS owns, and gives back when it exits. *imported by 246 files: probes/disk 110, probes/basic 59, tools 30, probes/dos2 15 +7 more directories*
+- [probe_tmp.py](../probes/lib/probe_tmp.py) -- A scratch path THIS PROCESS owns, and gives back when it exits. *imported by 247 files: probes/disk 110, probes/basic 59, tools 30, probes/dos2 15 +7 more directories*
 - [provenance.py](../probes/lib/provenance.py) -- The header a run output starts with, so the file says how it was made. *imported by 3 files: probes/basic/spec 1, probes/bios 1, probes/lib 1*
 - [psgtrace.py](../probes/lib/psgtrace.py) -- Per-frame PSG register trace: the 14 PSG registers sampled at every VBLANK while a PLAY drains. *imported by 3 files: probes/basic 3*
 - [recorded.py](../probes/lib/recorded.py) -- Reference answers recorded into the repository and replayed from there. *imported by 5 files: probes/disk 2, probes/lib 2, probes/basic 1*
