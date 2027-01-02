@@ -84,7 +84,7 @@ CALL SYSTEM works only when MSX-DOS ran before: it reads $F346 (0 after a data-d
 ran). After a data-disk boot it is Illegal function call, also when an MSX-DOS disk has been put in the drive
 since; the program stays in memory. Anything after the name is Syntax error, and so is CALL SYSTEM when the
 MSX-DOS disk has been replaced by a data disk (six machines:
-[systemswap_probe.out](https://github.com/andete/zerobas/blob/f009a6ad8a69/evidence/systemswap_probe.out)).
+[systemswap_probe.out](https://github.com/andete/zerobas/blob/e144f66f17ac/evidence/systemswap_probe.out)).
 
 ## AUTOEXEC
 
