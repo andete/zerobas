@@ -26,7 +26,7 @@ The reverse of [MKS$](H.MKS.md). The string argument is freed with FRESTR, or a 
 
 ## Evidence
 
-[the CVS page, with its measurements](https://github.com/andete/zerobas/blob/f62eb8907bf8/docs/keywords/CVS.md)
+[the CVS page, with its measurements](https://github.com/andete/zerobas/blob/ae0b36dd6360/docs/keywords/CVS.md)
 
 ## Not yet measured
 

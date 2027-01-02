@@ -34,7 +34,7 @@ else. It mounts the disk before that, so a missing disk answers `Disk offline`: 
 
 ## Evidence
 
-[the KILL page, with its measurements](https://github.com/andete/zerobas/blob/f425c37cfb9e/docs/keywords/KILL.md) · [a write-protected disk](https://github.com/andete/zerobas/blob/db54050efffc/scratchpad/AE_openfailclose.out) · [the kernel calls per statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out)
+[the KILL page, with its measurements](https://github.com/andete/zerobas/blob/ae0b36dd6360/docs/keywords/KILL.md) · [a write-protected disk](https://github.com/andete/zerobas/blob/db54050efffc/scratchpad/AE_openfailclose.out) · [the kernel calls per statement](https://github.com/andete/zerobas/blob/c7609149464b/evidence/AE_basdup.out)
 
 ## Not yet measured
 
