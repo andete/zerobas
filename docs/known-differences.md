@@ -57,7 +57,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 | `DSKI$` and `DSKO$` on a disk whose first FAT sector cannot be read | `Disk I/O error` for every sector | the other sectors can be read and written | helps to save such a disk |
 | `TYPE` or `COPY` under MSX-DOS of a file with a sector that cannot be read, answered with `I` (Ignore) | the question comes again and again | the question comes once, and you get the rest of the file | helps to save such a file |
 | [`CLEAR 200,&HE800`](keywords/CLEAR.md) with a disk drive: a top from `&HE595` to `&HEBFF` | gives that memory to the program, and the disk goes on working | the disk works too, but BASIC stays below `&HE595` | zerobas keeps its copy of the FAT there. With MSX-DOS 2 as on the real machine |
-| `CALL SYSTEM` after `MSXDOS.SYS` was deleted | `Boot error` | starts Disk BASIC again | rare; [MSX-DOS](concepts/msx-dos.md) has one more such case |
+| `CALL SYSTEM` after `MSXDOS.SYS` was deleted from a disk that the original formatted | `Boot error` | starts Disk BASIC again | rare; [MSX-DOS](concepts/msx-dos.md) has one more such case |
 | [FM music](concepts/fm-music.md): the voices from the ROM | the maker's | C-BIOS's own, with the same names | the originals are copyrighted; the fifteen in the sound chip are the same |
 
 ## A program in machine code can see it

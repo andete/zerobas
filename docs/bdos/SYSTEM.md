@@ -34,11 +34,10 @@ and ROM programs call it without MSX-DOS loaded. Through it:
   the CF-3300 returns with them off ([callints_probe.out](../../evidence/callints_probe.out)).
 
 zerobas answers VERSION, CURDRV, SELDSK, LOGIN, ALLOC's numbers, GDATE, GTIME and DSKRST's drive the
-same, and SDATE / STIME too (taking a valid date / time and refusing the rest, since D-F37DSETDATE,
-2026-11-22: they refused every one). It leaves interrupts on, as the MSX2 machines and the VG-8020 with an HBD-F1 do. ALLOC
-answers IX at the drive's DPB and IY at its FAT (since D-DOSDEFACTO, 2026-12-18: it left them as entered).
+same, and SDATE / STIME too (taking a valid date / time and refusing the rest). It leaves interrupts on, as the MSX2 machines and the VG-8020 with an HBD-F1 do. ALLOC
+answers IX at the drive's DPB and IY at its FAT.
 Through $F37D it returns other working registers (D-F37DREGS); its DTA
-cell starts at $0000 and DSKRST resets it to $0080 as the references' (D-F37DDTA, fixed 2026-12-02).
+cell starts at $0000 and DSKRST resets it to $0080 as the references'.
 
 ## The specification
 

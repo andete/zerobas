@@ -82,7 +82,7 @@ Declared UNSTABLE on the reference itself (1 cases: XH2 N03): b, c, de, hl, iff 
 
 | TODO item | rules zerobas fails |
 |---|---|
-| none (D-PHYDIOREGS, the set-up read's registers, fixed 2026-12-21) | -- |
+| none | -- |
 
 ## On later generations (MSX2, MSX2+)
 

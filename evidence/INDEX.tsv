@@ -474,7 +474,7 @@ evidence/AE_g4_xdent1.out	739c432695bd				unknown
 evidence/AE_g4_xdent7.out	739c432695bd				unknown	
 evidence/AE_g6_sfirst.out	0fc028b82cdd				unknown	
 evidence/AE_g7_acc.out	8abc284ab30e	build_bdosxm_disk.py			stated	file
-evidence/AE_g7_xm.out	8abc284ab30e	make bdos-acceptance			inferred	cite:docs/bdos/CONOUT.md
+evidence/AE_g7_xm.out	8abc284ab30e				unknown	
 evidence/AE_g8_fmtempty.out	b48fc70a5b69				unknown	
 evidence/AE_g8_fmtwp_calls.out	dbeb9e94246c				unknown	
 evidence/AE_g8_fmtwp_cf.out	dbeb9e94246c				unknown	

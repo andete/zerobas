@@ -61,8 +61,6 @@ has none: [Errors](errors.md).
 
 - It is faster. Writing 15,000 bytes takes 14 seconds and reading them 23; on the originals that is 35 and 33. On a turbo R's R800 it is 3 and 5
   seconds, on the FS-A1GT 7 and 6.
-- `CALL MKILL("Z:NAME")` and `CALL MNAME` with a drive letter that does not exist are `Bad file name`; on the originals with a drive they are
-  `Bad drive name`.
 - MSX BASIC 2.1 (the Philips NMS 8245, 8250 and 8255) has another RAM disk, in the memory mapper: up to 96 KB, 64 files, and 6400 bytes for its own lists. So `CALL MEMINI`
   gives `91904 bytes allocated` there, and a small one that works elsewhere is `No RAM disk`: `n` has to be 6655 or more, not 1023. BASIC 2.0, 3.0
   and 4.1 have the 32 KB described here, and we follow those ([measured](../../evidence/basicversion_probe.out)). It is the version that decides, not the memory: the Sony HB-F700P has a mapper of 256 KB and BASIC 2.0, and stops at 32 KB. Programs written for 2.0 are said to have broken on 2.1 because of it.

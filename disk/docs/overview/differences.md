@@ -11,7 +11,7 @@ that a program could see are listed first.
 
 ## A program or a user can see these
 
-- **CALL SYSTEM with MSXDOS.SYS deleted:** the CF-3300 repeats "Boot error"; ours restarts Disk BASIC with its
+- **CALL SYSTEM with MSXDOS.SYS deleted, on a disk the CF-3300 formatted:** the CF-3300 repeats "Boot error"; ours restarts Disk BASIC with its
   banner (D-SYSBOOTERR).
 - **CALL SYSTEM with no disk in the drive:** the originals start Disk BASIC again, without the program that was in memory; ours
   answers Syntax error and keeps it (D-SYSTEMNODISK).

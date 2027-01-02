@@ -12,8 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 An MSX-DOS program writes one character with `CONOUT` (C = $02, E = the character). The BDOS
 passes it to the screen, expands a TAB into spaces itself, and keeps its own count of the column
-($F237) for that purpose. zerobas writes the same characters and, since 2026-11-26, counts the
-column by the same rule (D-CONCOL, fixed: before, a TAB after a control code landed in the wrong place).
+($F237) for that purpose. zerobas writes the same characters and counts the column by the same rule.
 
 ## The specification
 
@@ -32,7 +31,6 @@ VRAM — is the BIOS's CHPUT contract, specified in
 adds: TAB expansion, the logical column, and the registers.
 
 Reference: the Panasonic CF-3300 under MSX-DOS 1. Ours: zerobas's disk ROM on the C-BIOS repack.
-TODO item **D-CONCOL** (§4): ✅ fixed 2026-11-26 -- BDOSXL is a 0-byte diff against the CF-3300 (evidence/AE_concol4.out).
 
 **Evidence tags.**
 - **[XM n]**: case `n` of the BDOSXM matrix, [`evidence/XM_table.out`](../../evidence/XM_table.out)
@@ -156,35 +154,11 @@ bytes only: `#`, `*`, TAB and `5` [L 41–44, 40, 123, 124]. **[A]** beyond thos
   mid-call observer separates them.
 - At program entry the count was 0 [L head; XM head].
 
-### 4.4 zerobas, and the difference (D-CONCOL) -- ✅ FIXED 2026-11-26
+### 4.4 In zerobas
 
-**Now:** zerobas's `ce_col` (`disk/runtime.asm`) applies §4.2's rule -- printable +1; CR, FF and HOME
-0; BS, cursor-left and DEL −1; every other control code unchanged -- and DIRIO-out leaves the count
-(DIRIO.md). Every BDOSXL row is SAME (evidence/AE_concol_cap2.out, AE_concol4.out), and the whole BDOSXM
-matrix too -- 0 of its 5151 bytes differ (evidence/AE_g7_xm.out, 2026-12-02); `make bdos-acceptance` runs it as
-row BDOSXM. The "Before the fix" text below and the old XM_ours.out are the record of what the fix changed. What follows
-is the difference as it was, kept as the record of what the fix changed.
-
-**Before the fix:** zerobas's CONOUT (`conout_emit_e`, `disk/runtime.asm`, read from our own source) zeroed
-the count on CR, left it on LF, and added 1 for every other byte. Its TAB counts from the cell as the
-reference's does [XM 1280, 1281: identical on both machines].
-
-Per class, the BDOSXL rows that show it:
-- **8, 29, 127:** zerobas +1, the reference −1.
-  - From column 0 or after a printable: L 8, 28, 31, 58, 118, 119.
-  - After a 36-printable desync: L 111, 113, 115.
-  - After an ESC / the prefix: L 120, 126.
-- **11 and 12:** zerobas +1, the reference 0 [L 11, 12, 107, 109].
-- **The other "unchanged" bytes except LF:** zerobas +1, the reference none.
-  - From column 3: L 0–7, 14–27, 29, 30.
-  - After a desync: L 91, 93, 97, 99, 101, 117.
-
-In the MATRIX zerobas's counts are not comparable class by class with the reference's. zerobas
-counts the setup's ESC, so each case starts at 4 instead of 3, and in modes 3 and 4 it also counts
-the ESC or the prefix byte 1. Read the matrix's zerobas column only together with its own rule.
-
-The visible effect is wherever a TAB follows on the same line. For `XYZ` FF `A` TAB `B`, the
-CF-3300 writes B at CSRX 9 and zerobas at 5; the cursor after B is 10 against 6 [L 143].
+zerobas follows the rule of §4.2 (`ce_col`, `disk/runtime.asm`), and DIRIO's output leaves the count alone ([DIRIO](DIRIO.md)). Every row of
+BDOSXL and all 5151 bytes of the matrix BDOSXM are the CF-3300's ([rows](../../evidence/AE_concol4.out), [matrix](../../evidence/AE_g7_xm.out));
+`make bdos-acceptance` runs the matrix.
 
 ## 5. Not measured (open)
 

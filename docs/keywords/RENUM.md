@@ -83,7 +83,7 @@ The VG-8020 and zerobas print the same ([screens](../../evidence/kwdoc_renum.out
 
 ## Differences from the reference
 
-- **Two numbers with only a space between them**, `10 GOTO 57000 30`: the originals leave the first number as it is and renumber the second;
+- **Two numbers with only a space between them**, `10 GOTO 57000 30`, when both lines exist: the originals leave the first number as it is and renumber the second;
   zerobas renumbers both. The second number does nothing: `GOTO` jumps to the first.
 
 ## On MSX2, MSX2+ and turbo R

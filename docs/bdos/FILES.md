@@ -37,10 +37,10 @@ Through the disk ROM's BDOS entry at $F37D (C the function, DE the FCB), on the 
   SETDTA answers $08.
 
 zerobas writes round 1's every FCB and DTA byte the same (its SETDTA's A differs). Its carry
-follows the references' on every answer measured -- set on "not found", clear on FREN's refusal (D-BDOSCARRY,
-fixed 2026-12-02) -- and its FMAKE writes the record size 0 as theirs do (D-FMAKERS, fixed the same day). It
+follows the references' on every answer measured -- set on "not found", clear on FREN's refusal --
+and its FMAKE writes the record size 0 as theirs do. It
 writes sequentially at the FCB's extent and current record, past the end too, as the references do (evidence/seqpos_probe.out);
-its other flags differ (D-F37DREGS). It stamps the date SDATE set (since D-F37DSETDATE, 2026-11-22).
+its other flags differ (D-F37DREGS). It stamps the date SDATE set.
 
 ## The specification
 

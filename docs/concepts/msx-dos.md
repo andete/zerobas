@@ -112,8 +112,8 @@ another slot (`&H000C`, `&H0014`), call into one (`&H001C`, and `RST &H30`), or 
 
 ## Differences from the reference
 
-- **`CALL SYSTEM` with `MSXDOS.SYS` deleted**: the CF-3300 repeats `Boot
-  error` / `Press any key for retry`; zerobas restarts Disk BASIC.
+- **`CALL SYSTEM` with `MSXDOS.SYS` deleted**, on a disk that a CF-3300 formatted: that machine says `Boot
+  error` / `Press any key for retry`, again and again; zerobas starts Disk BASIC again. With zerobas-dos's disk both say `Syntax error`.
 - **`CALL SYSTEM` with no disk in the drive**: the originals start Disk BASIC again, and the program in memory is gone;
   zerobas answers `Syntax error` and keeps the program.
 - **A block write of zero records before the end of a file** (`&H26` with

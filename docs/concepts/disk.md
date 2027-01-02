@@ -166,8 +166,6 @@ The disk ROM takes its work area from the top of BASIC's memory: 23430 bytes are
 ## Differences from the reference
 
 - **Keys typed during long disk work**: the CF-3300 loses some of them, zerobas nearly none.
-- **A disk taken out while a program writes**: `PRINT #` waits on the CF-3300, without a message. Here it is `Disk offline` (70), as for the other statements.
-  And when an error handler ends with `END` after a failed `PUT`, the CF-3300 fails again on closing the file, over and over. Here the file is closed.
 - **Formatting**: two of the questions have other words, and the boot code on the disk is zerobas's own. The rest of the disk is the same byte for byte.
 
 The disk ROM's pages have [the differences for machine code](../../disk/docs/overview/differences.md).
