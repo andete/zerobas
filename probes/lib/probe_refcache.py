@@ -468,14 +468,14 @@ def _path(key: str) -> str:
 
 
 # --- entry expiry ------------------------------------------------------------
-# The hazard is staleness, not disk: a well-formed but wrong reference reading
+# Two reasons. The random programs store gigabytes a day. And a well-formed but wrong reference reading
 # (taken while the machine misbehaved in a way `storable()` does not catch)
 # would be frozen forever. An age cap does not detect a bad reading; it bounds
 # how long one can survive. After MAX_AGE_DAYS an entry reads as a miss and is
 # re-measured against the live machine, with no scheduling or operator step.
 # Deliberately not a random re-verify sample: that would make a probe's
 # wall-clock unpredictable, and this cache exists to make repeats cheap.
-MAX_AGE_DAYS = float(os.environ.get("ZEROBAS_REFCACHE_MAX_AGE_DAYS", "14"))
+MAX_AGE_DAYS = float(os.environ.get("ZEROBAS_REFCACHE_MAX_AGE_DAYS", "3"))
 _MAX_AGE = MAX_AGE_DAYS * 86400.0
 
 

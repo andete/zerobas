@@ -8,14 +8,17 @@ date.
 
 ## [Unreleased]
 
+### Fixed
+- CALL SYSTEM starts MSX-DOS from the disk that is in the drive now. After a disk swap it was a Syntax error
+- On the RAM disk, LOC and EOF behind an INPUT# or LINE INPUT# are those of the real machines
+
+## [0.40a] - 2027-01-02
+
 ### Added
 - A user manual in doc/manual: machines and ROM files, BASIC, disks and drive letters, MSX-DOS, tape, music, kanji and Arabic, and known limits
 
 ### Changed
 - doc/cbios.txt has the full notice of Pubdic+, the source of the kanji dictionary's words
-
-### Fixed
-- CALL SYSTEM starts MSX-DOS from the disk that is in the drive now. After a disk swap it was a Syntax error
 
 ## [0.40] - 2027-01-01
 
@@ -437,7 +440,8 @@ date.
 
 Older releases are described in `doc/cbios.txt` and `doc/changelog-old.txt`.
 
-[Unreleased]: https://github.com/cbios/cbios/compare/v0.40...master
+[Unreleased]: https://github.com/cbios/cbios/compare/v0.40a...master
+[0.40a]: https://github.com/cbios/cbios/compare/v0.40...v0.40a
 [0.40]: https://github.com/cbios/cbios/compare/v0.39...v0.40
 [0.39]: https://github.com/cbios/cbios/compare/v0.38...v0.39
 [0.38]: https://github.com/cbios/cbios/compare/v0.37...v0.38

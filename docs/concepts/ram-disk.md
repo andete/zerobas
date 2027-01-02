@@ -37,6 +37,9 @@ the most is `32000 bytes allocated`. With `n` = 1023 there is one block; below t
 - `OPEN` takes `FOR INPUT`, `FOR OUTPUT` and `FOR APPEND`. Random access is not possible: `Sequential I/O only`.
 - `SAVE`, `LOAD`, `RUN` and `MERGE` work with `MEM:`. `BSAVE` and `BLOAD` do not: `Bad file name`.
 - [`LOC`](../keywords/LOC.md) is the position in bytes, [`LOF`](../keywords/LOF.md) the length, [`FPOS`](../keywords/FPOS.md) the free space.
+- To find where an item ends, `INPUT #` and `LINE INPUT #` read one byte further than its comma, blank or line end, and the next item starts with that
+  byte. `LOC` counts it. When it is the file's last byte, `EOF` is true and the next `INPUT #` is `Input past end`: that byte is lost. So end
+  a file with a whole line, as `PRINT #` does by itself; then this can't happen.
 - A name has 8 characters and 3 behind the point, and is kept in capitals. There are no wildcards: `*` and `?` are ordinary characters.
 - There is room for 32 files.
 - `NEW`, `CLEAR` and the end of a program leave the files alone. A reset does not: `CALL MEMINI` has to come first again.

@@ -16,8 +16,8 @@
 ;   from page 3  the files
 ; This code is in page 0 too, so every byte goes through the main ROM's RDSLT and WRSLT.
 ;
-; A file's block: +0 the mode, +1 the address of the file's 16 bytes, +5 the position, high byte first (its bit 7 = 1: a byte was given
-; back, and the position is the first one of the page in the buffer), +7 the page in the buffer - 2
+; A file's block: +0 the mode, +1 the address of the file's 16 bytes, +5 the position, high byte first (its bit 7 = 1: the byte
+; before it is read once more), +7 the page in the buffer - 2
 ; (0 = none yet), +9 the buffer.
 
 MEM_SLOT:       equ     $FD09           ; the RAM's slot + $40, 0 = no RAM disk: the published SLTWRK entry of the BIOS's own slot
@@ -964,13 +964,13 @@ mem_read:
                 dec     a
                 jr      nz,mem_read_end         ; a file for output has nothing to read
                 call    mem_at_end
-                jr      z,mem_read_end
+                jr      z,mem_read_end          ; also when the last byte was given back: as on the originals it is gone
+                bit     7,(iy+5)
+                res     7,(iy+5)
+                jr      nz,mem_read_again
                 ld      a,(iy+6)
                 or      a
                 jr      nz,mem_read_byte
-                bit     7,(iy+5)
-                res     7,(iy+5)
-                jr      nz,mem_read_byte        ; a byte given back: its page is here already
                 call    mem_next_page
                 sub     2
                 ld      (iy+7),a
@@ -989,16 +989,16 @@ mem_read_end:
                 scf
                 ret
 
-; The byte read last is read again: its page is in the buffer still
-mem_unread:
-                ld      a,(iy+6)
-                or      a
-                jr      nz,mem_unread_low
-                dec     (iy+5)
-mem_unread_low:
+; The byte read last, which is in the buffer still
+mem_read_again:
                 dec     (iy+6)
-                ret     nz
-                set     7,(iy+5)                ; the page's first byte: mem_read must not go on to the next page
+                call    mem_place
+                inc     (iy+6)
+                jr      mem_read_done
+
+; The byte read last is to be read again. The position stays, so LOC and EOF count that byte as read
+mem_unread:
+                set     7,(iy+5)
                 ret
 
 mem_close:
@@ -1041,8 +1041,9 @@ mem_at_end:
                 ld      e,a
                 cp      (iy+6)
                 ret     nz
-                ld      a,d
-                cp      (iy+5)
+                ld      a,(iy+5)
+                and     $7F
+                cp      d
                 ret
 
 mem_eof:
