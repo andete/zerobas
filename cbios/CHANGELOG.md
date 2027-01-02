@@ -12,6 +12,7 @@ date.
 - CALL SYSTEM starts MSX-DOS from the disk that is in the drive now. After a disk swap it was a Syntax error
 - On the RAM disk, LOC and EOF behind an INPUT# or LINE INPUT# are those of the real machines
 - On the MSX2+ and turbo R machines the disk ROM starts with VERIFY on, as Panasonic's machines read back what they write. Writing takes longer; VERIFY OFF in MSX-DOS turns it off
+- RDSLT and WRSLT are as fast as on the real machines for a slot that is not expanded; they took a third longer
 
 ## [0.40a] - 2027-01-02
 

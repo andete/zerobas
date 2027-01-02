@@ -12,22 +12,26 @@
 ; Changes: AF, BC, DE
 ; Note:    Page 0 of slot 0-1, 0-2 and 0-3 on MSX2 and up returns only A and E.
 rdslt:
-        IF VDP != TMS99X8
-                and     $BF             ; bit 6: 0 to read
-                call    slot0_access    ; D = the slot ID
-                ld      a,d
-        ELSE
-                ld      d,a             ; init D in case call is not made
-        ENDIF
-                push    hl
+                ld      d,a             ; D = slot ID
                 and     a               ; expanded slot?
                 di
-                call    m,select_subslot
-                pop     hl
-                push    de              ; D = slot ID, E = saved SSL
+                jp      m,rdslt_expanded
+rdslt_prim:
                 call    slt_select
                 call    rdprim
                 ld      a,e
+                ret
+
+rdslt_expanded:
+        IF VDP != TMS99X8
+                and     $BF             ; bit 6: 0 to read
+                call    slot0_access    ; D = the slot ID
+        ENDIF
+                push    hl
+                call    select_subslot
+                pop     hl
+                push    de              ; D = slot ID, E = saved SSL
+                call    rdslt_prim
                 ; fall through
 
 ; Common end of RDSLT and WRSLT.
@@ -101,24 +105,27 @@ rdsft_lp:
 ;          Interrupts disabled.
 ; Changes: AF, BC, DE
 wrslt:
+                ld      d,a             ; D = slot ID
+                and     a               ; expanded slot?
+                di
+                jp      m,wrslt_expanded
+wrslt_prim:
+                call    slt_select
+                jp      wrprim
+
+wrslt_expanded:
         IF VDP != TMS99X8
                 or      $40             ; bit 6: 1 to write
                 call    slot0_access    ; D = the slot ID
-                ld      a,d
-        ELSE
-                ld      d,a             ; D = slot ID
         ENDIF
                 push    hl
                 push    de
-                and     a               ; expanded slot?
-                di
-                call    m,select_subslot
+                call    select_subslot
                 pop     bc              ; B = slot ID, C = data
                 pop     hl
                 push    de              ; D = slot ID, E = saved SSL
                 ld      e,c             ; E = data
-                call    slt_select
-                call    wrprim
+                call    wrslt_prim
                 jr      slt_end
 
 ;-------------------------------------
@@ -254,9 +261,7 @@ psl_dup_lp:
                 rlca
                 and     $03
 
-                ld      h,a             ; H = page number (0-3)
-
-                ld      b,a
+                ld      b,a             ; B = page number (0-3)
 
                 ld      a,$C0
 page_msk_lp:
@@ -322,15 +327,9 @@ ssl_dup_lp:
                 ld      a,d
                 and     $03             ; A = 000000PP
 
-                add     a,l
-                ld      l,a             ; L = L + A
-
-                ld      a,h
-                adc     a,0
-                ld      h,a             ; H = H + Cy
-
-                ld      a,c
-                ld      (hl),a
+                add     a,l             ; (SLTTBL+3 is in the same 256 bytes)
+                ld      l,a
+                ld      (hl),c
 
                 pop     bc
                 pop     hl
@@ -346,7 +345,7 @@ chg_psl:
 
 ;--------------------------------
 ; Select subslot.
-; Input:   A  = slot ID: E000SSPP
+; Input:   D  = slot ID: E000SSPP
 ;          HL = address which specifies page to select
 ;               (actually, only the highest 2 bits of H are relevant)
 ; Output:  D  = slot ID (same as input)
@@ -357,7 +356,7 @@ chg_psl:
 select_subslot:
                 ; Select primary slot of target in page 3.
                 ; Note: Stack is unavailable until primary slot is restored.
-                ld      d,a             ; D = E000SSPP
+                ld      a,d             ; A = E000SSPP
                 rrca
                 rrca
                 ld      e,a             ; E = PPE000SS
@@ -411,13 +410,11 @@ select_subslot_next:
 ;          E  = original value of secondary slot select register
 ; Output:  SLTTBL[slot] = original value of secondary slot select register
 ;          B  = PSL, C = PP000000
-;          Does nothing for a slot that is not expanded.
+; Note:    For an expanded slot only.
 ; Changes: HL, BC
 ; Note:    Interrupts must be disabled before calling this routine.
 restore_subslot:
                 push    af
-                bit     7,d             ; expanded slot?
-                jr      z,restore_subslot_end
                 ; Select primary slot of target in page 3.
                 ; Note: Stack is unavailable until primary slot is restored.
                 ld      a,d
@@ -443,7 +440,6 @@ restore_subslot:
                 add     a,l
                 ld      l,a
                 ld      (hl),e
-restore_subslot_end:
                 pop     af
                 ret
 

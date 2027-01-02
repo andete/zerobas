@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (60)
+## Open (58)
 
 ### TIER 1 (1)
 
@@ -25,7 +25,7 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (9)
+### TIER 5 (8)
 
 - [ ] **D-BIGCLAIM — MSX2 and MSX2+: a cartridge that takes 512 bytes before the disk ROM starts has no drives on ours** -> [D-BIGCLAIM](todo/open/D-BIGCLAIM.md) <!-- item:open/D-BIGCLAIM -->
 - [ ] **D-CTRLKANJITOP — CTRL at power-on, `CALL KANJI`, `CALL SYSTEM`: 768 bytes less for a program** -> [D-CTRLKANJITOP](todo/open/D-CTRLKANJITOP.md) <!-- item:open/D-CTRLKANJITOP -->
@@ -35,9 +35,8 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-NAMECAPS — European disk ROMs make capitals of accented letters in file names; ours keeps them** -> [D-NAMECAPS](todo/open/D-NAMECAPS.md) <!-- item:open/D-NAMECAPS -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
-- [ ] **D-RDSLTTIME — RDSLT takes a third longer than on the originals** -> [D-RDSLTTIME](todo/open/D-RDSLTTIME.md) <!-- item:open/D-RDSLTTIME -->
 
-### TIER 6 (40)
+### TIER 6 (39)
 
 - [ ] **D-CLEARTOP1 — MSX1: after `CLEAR n,address` the originals have one byte more string memory at first** -> [D-CLEARTOP1](todo/open/D-CLEARTOP1.md) <!-- item:open/D-CLEARTOP1 -->
 - [ ] **D-RENMANY — renaming with a wildcard writes the directory sector once per file in a small directory** -> [D-RENMANY](todo/open/D-RENMANY.md) <!-- item:open/D-RENMANY -->
@@ -74,7 +73,6 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-TEXTAF — The text calls' A / F on return differ from the VG-8020's** -> [D-TEXTAF](todo/open/D-TEXTAF.md) <!-- item:open/D-TEXTAF -->
 - [ ] **D-SLACK — A new file's never-written records hold different garbage** -> [D-SLACK](todo/open/D-SLACK.md) <!-- item:open/D-SLACK -->
 - [ ] **OUTDLP on a non-MSX printer (NTMSXP $F417 != 0): the hiragana to katakana transform is unmeasured** -> [X-OUTDLP-ON-A-NON-MSX-PRINTER](todo/open/X-OUTDLP-ON-A-NON-MSX-PRINTER.md) <!-- item:open/X-OUTDLP-ON-A-NON-MSX-PRINTER -->
-- [ ] **D-SYSBOOTERR — CALL SYSTEM with MSXDOS.SYS deleted: CF-3300 loops on Boot error; zerobas restarts** -> [D-SYSBOOTERR](todo/open/D-SYSBOOTERR.md) <!-- item:open/D-SYSBOOTERR -->
 - [ ] **D-IFACEVALID — Claims about the original in the disk ROM's comments without evidence** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
@@ -92,8 +90,10 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 
-## Done (615)
+## Done (617)
 
+- [x] **D-SYSBOOTERR — CALL SYSTEM with MSXDOS.SYS deleted: CF-3300 loops on Boot error; zerobas restarts** -> [D-SYSBOOTERR](todo/done/D-SYSBOOTERR.md) <!-- item:done/D-SYSBOOTERR -->
+- [x] **D-RDSLTTIME — RDSLT takes a third longer than on the originals** -> [D-RDSLTTIME](todo/done/D-RDSLTTIME.md) <!-- item:done/D-RDSLTTIME -->
 - [x] **D-SCREENTIME — INITXT, INIT32 and the key scan take less time than on the originals** -> [D-SCREENTIME](todo/done/D-SCREENTIME.md) <!-- item:done/D-SCREENTIME -->
 - [x] **D-ERRLISTS — Sixteen test scripts keep their own list of error messages** -> [D-ERRLISTS](todo/done/D-ERRLISTS.md) <!-- item:done/D-ERRLISTS -->
 - [x] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes** -> [D-READONLYINPUTS](todo/done/D-READONLYINPUTS.md) <!-- item:done/D-READONLYINPUTS -->
