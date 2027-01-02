@@ -1,4 +1,4 @@
-- [ ] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B**
+- [x] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B**
       🎚️ TIER 6 — every error: the residue of an error answer, nothing on the disk.
       🤖 **AUTONOMOUS** — black box against the CF-3300; the rows exist (BDOSXG, dskfmt.asm `--waitkey` / read-only).
       (1) A WRBLK / WRRND refused for room on a file FMAKE made: zerobas's FCB keeps +24's $40, the CF-3300's is 0
@@ -20,3 +20,4 @@
       🔨 **(4) DONE (2026-12-02): bdos-acceptance gates the IMAGE.** IMAGE_ROWS (disk_bdos_acceptance.py): the capture keeps
         both machines' written copies (`--keep-disks`) and probes/disk/img_cmp.py must find them byte-identical. Rows
         BDOSXG-TWICE, -WRBLK, -WRRND, -GROW -- all SAME ([`AE_imgrows.out`](../../evidence/AE_imgrows.out)). Left: (3) only.
+      ✅ **CLOSED 2027-01-02** (Joost: yes): a known difference, kept: no program is known that sees it. One that does gets an item of its own.

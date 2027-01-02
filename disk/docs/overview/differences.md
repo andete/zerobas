@@ -46,10 +46,10 @@ that a program could see are listed first.
   - The window follows the CF-3300 (60 interrupts), not the NMS 1200 (49–56): one count cannot be both, and the
     disk ROM follows the CF-3300.
   - The working registers when it reads differ (D-DSKCHGREGS).
-- **[DSKFMT](../bios/DSKFMT.md):** The registers after a format (F, C, E, HL) differ. Tracked as D-DSKFMTREGS.
-- **[GETDPB](../bios/GETDPB.md):** A, C and HL come back with other values. Tracked as D-GETDPBMEDIA.
+- **[DSKFMT](../bios/DSKFMT.md):** The registers after a format (F, C, E, HL) differ. No program is known that reads them.
+- **[GETDPB](../bios/GETDPB.md):** A, C and HL come back with other values. No program is known that reads them.
 - **[FCLOSE](../bdos/FCLOSE.md):** The flags other than the carry (zero, sign, parity) differ after FCLOSE. Nothing known reads them.
-- **[SETDTA](../bdos/SETDTA.md):** The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them. Tracked as D-F37DREGS.
+- **[SETDTA](../bdos/SETDTA.md):** The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them.
 - **[SNEXT](../bdos/SNEXT.md):** BASIC's `OPEN`, `SAVE`, `BSAVE` and `NAME` end or move a search a program has going on the originals; on ours it goes on.
 - **[WRBLK](../bdos/WRBLK.md):** 
   - Shrinking with HL = 0: the CF-3300's own truncation leaves the file unclosable (FCLOSE answers $FF and never writes the FAT chain); ours closes it. A deliberate difference.

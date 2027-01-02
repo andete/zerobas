@@ -1,4 +1,4 @@
-- [ ] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays**
+- [x] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays**
       (Split off 2026-11-27 from D-CLAIM473's option 2.)
       🎚️ TIER 6 — only a cartridge that both breaks the MSX convention (a top claim) and sits before the disk ROM sees it.
       🤖 **AUTONOMOUS** — black box: $F355 / IX at the boot, the $50A9 pointers, the CF-3300 the reference.
@@ -9,3 +9,4 @@
       COST (Joost, D-CLAIM473): the block would sweep $EFBC-$F194 as N grows, over zerobas's fixed cells there (FDC state
       $EFF7, P1_BLIT $EFFE, ...) -- a re-lay of that RAM, a FULL gate, the atlas. Joost chose "option 1 now"; this later.
       ACCEPTANCE: $F355 and the boot's IX = $F195 - N on both machines at N = 0, 300, 473 (a diskguard column).
+      ✅ **CLOSED 2027-01-02** (Joost: yes): a known difference, kept: no program is known that sees it. One that does gets an item of its own.

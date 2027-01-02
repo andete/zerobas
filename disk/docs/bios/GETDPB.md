@@ -58,7 +58,7 @@ A media byte that is not taken, everything below $F8 included: the carry set and
 
 ## Differences from the reference
 
-A, C and HL come back with other values. Tracked as D-GETDPBMEDIA.
+A, C and HL come back with other values. No program is known that reads them.
 
 ## Evidence
 

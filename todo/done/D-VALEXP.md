@@ -1,4 +1,4 @@
-- [ ] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows**
+- [x] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows**
       (Found 2026-11-24 by D-KWSPEC's strings probe.)
       🎚️ TIER 6 — every edge: 200-digit strings, and bytes only `VARPTR` / `PEEK` / `MKD$` can see.
       🤖 **AUTONOMOUS** — measured by [`knum.py`](../../probes/basic/spec/knum.py) ->
@@ -15,3 +15,4 @@
       ➡️ When picked up: decide with Joost whether a byte image nothing but `PEEK` sees is worth matching; if so the
       edge is in `tk_float`'s exponent handling (overflow/tkfloat.asm), the E path only. The controls in
       [`knum_controls.py`](../../probes/basic/spec/knum_controls.py) are zerobas's two rules (FALSE on 4 and 6).
+      ✅ **CLOSED 2027-01-02** (Joost: yes): a known difference, kept. It is in [the list](../../docs/known-differences.md). A program that runs into it gets an item of its own.

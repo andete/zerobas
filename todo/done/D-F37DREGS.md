@@ -1,4 +1,4 @@
-- [ ] **D-F37DREGS — The $F37D BDOS returns other working registers than both references**
+- [x] **D-F37DREGS — The $F37D BDOS returns other working registers than both references**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/SYSTEM.md R-BS-WORK / R-BS-SLOT: the two references agree on F and the open
       parts of BC / DE / HL / IX for every case, and leave IY = the inter-slot call's value ($0110 / $0314); zerobas
@@ -17,3 +17,4 @@
         matching F would mean copying each function's final instructions.
       📏 2026-12-28, at the kernel's own entries ([doscells.out](../../evidence/doscells.out), [doscells_ours.out](../../evidence/doscells_ours.out)): after a record read or written (sequential or random) the CF-3300
       and the VG-8020 with the HBD-F1 have BC 1, DE 0, HL 0 and AF 0044; ours has BC 0, DE 80h or 0, HL what is left over. After a block call they have AF 0042, BC = HL = the count; ours AF 0044, and BC 0 after a write.
+      ✅ **CLOSED 2027-01-02** (Joost: yes): a known difference, kept: no program is known that sees it. One that does gets an item of its own.

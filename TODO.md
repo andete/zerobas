@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (58)
+## Open (28)
 
 ### TIER 1 (1)
 
@@ -36,45 +36,15 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (39)
+### TIER 6 (9)
 
-- [ ] **D-CLEARTOP1 — MSX1: after `CLEAR n,address` the originals have one byte more string memory at first** -> [D-CLEARTOP1](todo/open/D-CLEARTOP1.md) <!-- item:open/D-CLEARTOP1 -->
-- [ ] **D-RENMANY — renaming with a wildcard writes the directory sector once per file in a small directory** -> [D-RENMANY](todo/open/D-RENMANY.md) <!-- item:open/D-RENMANY -->
-- [ ] **D-IGNOREWRITE — MSX-DOS 1: fewer questions for a new file on a protected disk when each is ignored** -> [D-IGNOREWRITE](todo/open/D-IGNOREWRITE.md) <!-- item:open/D-IGNOREWRITE -->
-- [ ] **D-MVDIRPARENT — MSX-DOS 2: MVDIR by way of the directory itself: 2.20 refuses, ours looks only at the end** -> [D-MVDIRPARENT](todo/open/D-MVDIRPARENT.md) <!-- item:open/D-MVDIRPARENT -->
-- [ ] **D-DOS2QUOTENAME — MOVE to a name with a quote asks for the other disk before it refuses the name** -> [D-DOS2QUOTENAME](todo/open/D-DOS2QUOTENAME.md) <!-- item:open/D-DOS2QUOTENAME -->
-- [ ] **D-DOS2LOFERR — MSX-DOS 2: LOF after a failed write does not count the bytes that were not written** -> [D-DOS2LOFERR](todo/open/D-DOS2LOFERR.md) <!-- item:open/D-DOS2LOFERR -->
-- [ ] **D-DOS2EXTRASWAP — MSX-DOS 2 with one drive: now and then one swap of the disks more than 2.20** -> [D-DOS2EXTRASWAP](todo/open/D-DOS2EXTRASWAP.md) <!-- item:open/D-DOS2EXTRASWAP -->
-- [ ] **D-DOS2DSKFERR — Disk BASIC 2: DSKF reports the write error of another drive** -> [D-DOS2DSKFERR](todo/open/D-DOS2DSKFERR.md) <!-- item:open/D-DOS2DSKFERR -->
-- [ ] **D-ASKEMPTYGET — One drive as A: and B:: GET from an empty file asks for its disk** -> [D-ASKEMPTYGET](todo/open/D-ASKEMPTYGET.md) <!-- item:open/D-ASKEMPTYGET -->
 - [ ] **D-TRTWOBASIC — Turbo R with a drive: a cartridge with a maker's Disk BASIC of its own stops with a blue screen** -> [D-TRTWOBASIC](todo/open/D-TRTWOBASIC.md) <!-- item:open/D-TRTWOBASIC -->
-- [ ] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/open/D-KANJISCRMOD.md) <!-- item:open/D-KANJISCRMOD -->
-- [ ] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/open/D-KANJISINGLE.md) <!-- item:open/D-KANJISINGLE -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
-- [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
-- [ ] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B** -> [D-REFUSALREGS](todo/open/D-REFUSALREGS.md) <!-- item:open/D-REFUSALREGS -->
-- [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths** -> [D-INITEDGES](todo/open/D-INITEDGES.md) <!-- item:open/D-INITEDGES -->
-- [ ] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays** -> [D-DPBMOVE](todo/open/D-DPBMOVE.md) <!-- item:open/D-DPBMOVE -->
 - [ ] **D-F371VEC — Vectors $F371 / $F374 read $C9 on zerobas; the CF-3300 holds JP $F327 / JP $F32C** -> [D-F371VEC](todo/open/D-F371VEC.md) <!-- item:open/D-F371VEC -->
-- [ ] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows** -> [D-VALEXP](todo/open/D-VALEXP.md) <!-- item:open/D-VALEXP -->
 - [ ] **D-INITIORACE — A frame interrupt pending at INITIO's entry plays a stale queued note on references** -> [D-INITIORACE](todo/open/D-INITIORACE.md) <!-- item:open/D-INITIORACE -->
-- [ ] **D-CALSLTIY — IY in a CALLF target (and in a target in an expanded slot) differs from the references'** -> [D-CALSLTIY](todo/open/D-CALSLTIY.md) <!-- item:open/D-CALSLTIY -->
-- [ ] **D-GETDPBMEDIA — GETDPB gives other values back in A, C and HL than the reference** -> [D-GETDPBMEDIA](todo/open/D-GETDPBMEDIA.md) <!-- item:open/D-GETDPBMEDIA -->
-- [ ] **D-FRESUB — `FRE(0)` inside `VPOKE`'s or `COLOR`'s argument is 34 bytes lower than on an MSX2** -> [D-FRESUB](todo/open/D-FRESUB.md) <!-- item:open/D-FRESUB -->
-- [ ] **D-F37DDTA — The DTA cell starts at $0080 and DSKRST does not reset it; the references differ on both** -> [D-F37DDTA](todo/open/D-F37DDTA.md) <!-- item:open/D-F37DDTA -->
-- [ ] **D-F37DREGS — The $F37D BDOS returns other working registers than both references** -> [D-F37DREGS](todo/open/D-F37DREGS.md) <!-- item:open/D-F37DREGS -->
-- [ ] **D-F37DSETDTAA — $F37D SETDTA returns A = $E1 (references $08)** -> [D-F37DSETDTAA](todo/open/D-F37DSETDTAA.md) <!-- item:open/D-F37DSETDTAA -->
-- [ ] **D-DSKFMTREGS — DSKFMT returns other working registers than the CF-3300's (the disks are the same)** -> [D-DSKFMTREGS](todo/open/D-DSKFMTREGS.md) <!-- item:open/D-DSKFMTREGS -->
-- [ ] **D-DSKCHGREGS — DSKCHG's unknown answer returns working values; the reference returns the media byte** -> [D-DSKCHGREGS](todo/open/D-DSKCHGREGS.md) <!-- item:open/D-DSKCHGREGS -->
-- [ ] **D-INIREGS — INIGRP / INIMLT return other DE and HL on zerobas** -> [D-INIREGS](todo/open/D-INIREGS.md) <!-- item:open/D-INIREGS -->
-- [ ] **D-TAPECORPUSNOISE — Tape corpus per-title difference counts swing with timing, not only correctness** -> [D-TAPECORPUSNOISE](todo/open/D-TAPECORPUSNOISE.md) <!-- item:open/D-TAPECORPUSNOISE -->
 - [ ] **D-CHRGTRTOK — CHRGTR at $0010 treats numeric tokens as plain characters; the VG-8020's decodes them** -> [D-CHRGTRTOK](todo/open/D-CHRGTRTOK.md) <!-- item:open/D-CHRGTRTOK -->
-- [ ] **D-DATARESUME — After a bad DATA item, RESUME to a READ that starts its line keeps the DATA line's number** -> [D-DATARESUME](todo/open/D-DATARESUME.md) <!-- item:open/D-DATARESUME -->
-- [ ] **D-TEXTAF — The text calls' A / F on return differ from the VG-8020's** -> [D-TEXTAF](todo/open/D-TEXTAF.md) <!-- item:open/D-TEXTAF -->
-- [ ] **D-SLACK — A new file's never-written records hold different garbage** -> [D-SLACK](todo/open/D-SLACK.md) <!-- item:open/D-SLACK -->
 - [ ] **OUTDLP on a non-MSX printer (NTMSXP $F417 != 0): the hiragana to katakana transform is unmeasured** -> [X-OUTDLP-ON-A-NON-MSX-PRINTER](todo/open/X-OUTDLP-ON-A-NON-MSX-PRINTER.md) <!-- item:open/X-OUTDLP-ON-A-NON-MSX-PRINTER -->
 - [ ] **D-IFACEVALID — Claims about the original in the disk ROM's comments without evidence** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
-- [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
 - [ ] **D-SEQREADMOVE — SEQREAD after a random move on a file that FMAKE made, and a record number set above 255** -> [D-SEQREADMOVE](todo/open/D-SEQREADMOVE.md) <!-- item:open/D-SEQREADMOVE -->
 
@@ -90,8 +60,38 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 
-## Done (617)
+## Done (647)
 
+- [x] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/done/D-ZERODIGITS.md) <!-- item:done/D-ZERODIGITS -->
+- [x] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows** -> [D-VALEXP](todo/done/D-VALEXP.md) <!-- item:done/D-VALEXP -->
+- [x] **D-TEXTAF — The text calls' A / F on return differ from the VG-8020's** -> [D-TEXTAF](todo/done/D-TEXTAF.md) <!-- item:done/D-TEXTAF -->
+- [x] **D-TAPECORPUSNOISE — Tape corpus per-title difference counts swing with timing, not only correctness** -> [D-TAPECORPUSNOISE](todo/done/D-TAPECORPUSNOISE.md) <!-- item:done/D-TAPECORPUSNOISE -->
+- [x] **D-SLACK — A new file's never-written records hold different garbage** -> [D-SLACK](todo/done/D-SLACK.md) <!-- item:done/D-SLACK -->
+- [x] **D-RENMANY — renaming with a wildcard writes the directory sector once per file in a small directory** -> [D-RENMANY](todo/done/D-RENMANY.md) <!-- item:done/D-RENMANY -->
+- [x] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B** -> [D-REFUSALREGS](todo/done/D-REFUSALREGS.md) <!-- item:done/D-REFUSALREGS -->
+- [x] **D-MVDIRPARENT — MSX-DOS 2: MVDIR by way of the directory itself: 2.20 refuses, ours looks only at the end** -> [D-MVDIRPARENT](todo/done/D-MVDIRPARENT.md) <!-- item:done/D-MVDIRPARENT -->
+- [x] **D-KANJISINGLE — Kanji input line without a dictionary: the FS-A1FX looks up single kanji** -> [D-KANJISINGLE](todo/done/D-KANJISINGLE.md) <!-- item:done/D-KANJISINGLE -->
+- [x] **D-KANJISCRMOD — In the kanji text screen R#9 and LINLEN change with the first character; ours at once** -> [D-KANJISCRMOD](todo/done/D-KANJISCRMOD.md) <!-- item:done/D-KANJISCRMOD -->
+- [x] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths** -> [D-INITEDGES](todo/done/D-INITEDGES.md) <!-- item:done/D-INITEDGES -->
+- [x] **D-INIREGS — INIGRP / INIMLT return other DE and HL on zerobas** -> [D-INIREGS](todo/done/D-INIREGS.md) <!-- item:done/D-INIREGS -->
+- [x] **D-IGNOREWRITE — MSX-DOS 1: fewer questions for a new file on a protected disk when each is ignored** -> [D-IGNOREWRITE](todo/done/D-IGNOREWRITE.md) <!-- item:done/D-IGNOREWRITE -->
+- [x] **D-GETDPBMEDIA — GETDPB gives other values back in A, C and HL than the reference** -> [D-GETDPBMEDIA](todo/done/D-GETDPBMEDIA.md) <!-- item:done/D-GETDPBMEDIA -->
+- [x] **D-FRESUB — `FRE(0)` inside `VPOKE`'s or `COLOR`'s argument is 34 bytes lower than on an MSX2** -> [D-FRESUB](todo/done/D-FRESUB.md) <!-- item:done/D-FRESUB -->
+- [x] **D-F37DSETDTAA — $F37D SETDTA returns A = $E1 (references $08)** -> [D-F37DSETDTAA](todo/done/D-F37DSETDTAA.md) <!-- item:done/D-F37DSETDTAA -->
+- [x] **D-F37DREGS — The $F37D BDOS returns other working registers than both references** -> [D-F37DREGS](todo/done/D-F37DREGS.md) <!-- item:done/D-F37DREGS -->
+- [x] **D-F37DDTA — The DTA cell starts at $0080 and DSKRST does not reset it; the references differ on both** -> [D-F37DDTA](todo/done/D-F37DDTA.md) <!-- item:done/D-F37DDTA -->
+- [x] **D-DSKFMTREGS — DSKFMT returns other working registers than the CF-3300's (the disks are the same)** -> [D-DSKFMTREGS](todo/done/D-DSKFMTREGS.md) <!-- item:done/D-DSKFMTREGS -->
+- [x] **D-DSKCHGREGS — DSKCHG's unknown answer returns working values; the reference returns the media byte** -> [D-DSKCHGREGS](todo/done/D-DSKCHGREGS.md) <!-- item:done/D-DSKCHGREGS -->
+- [x] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays** -> [D-DPBMOVE](todo/done/D-DPBMOVE.md) <!-- item:done/D-DPBMOVE -->
+- [x] **D-DOS2QUOTENAME — MOVE to a name with a quote asks for the other disk before it refuses the name** -> [D-DOS2QUOTENAME](todo/done/D-DOS2QUOTENAME.md) <!-- item:done/D-DOS2QUOTENAME -->
+- [x] **D-DOS2LOFERR — MSX-DOS 2: LOF after a failed write does not count the bytes that were not written** -> [D-DOS2LOFERR](todo/done/D-DOS2LOFERR.md) <!-- item:done/D-DOS2LOFERR -->
+- [x] **D-DOS2EXTRASWAP — MSX-DOS 2 with one drive: now and then one swap of the disks more than 2.20** -> [D-DOS2EXTRASWAP](todo/done/D-DOS2EXTRASWAP.md) <!-- item:done/D-DOS2EXTRASWAP -->
+- [x] **D-DOS2DSKFERR — Disk BASIC 2: DSKF reports the write error of another drive** -> [D-DOS2DSKFERR](todo/done/D-DOS2DSKFERR.md) <!-- item:done/D-DOS2DSKFERR -->
+- [x] **D-DATARESUME — After a bad DATA item, RESUME to a READ that starts its line keeps the DATA line's number** -> [D-DATARESUME](todo/done/D-DATARESUME.md) <!-- item:done/D-DATARESUME -->
+- [x] **D-CLEARTOP1 — MSX1: after `CLEAR n,address` the originals have one byte more string memory at first** -> [D-CLEARTOP1](todo/done/D-CLEARTOP1.md) <!-- item:done/D-CLEARTOP1 -->
+- [x] **D-CALSLTIY — IY in a CALLF target (and in a target in an expanded slot) differs from the references'** -> [D-CALSLTIY](todo/done/D-CALSLTIY.md) <!-- item:done/D-CALSLTIY -->
+- [x] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/done/D-BIOSSCRATCH.md) <!-- item:done/D-BIOSSCRATCH -->
+- [x] **D-ASKEMPTYGET — One drive as A: and B:: GET from an empty file asks for its disk** -> [D-ASKEMPTYGET](todo/done/D-ASKEMPTYGET.md) <!-- item:done/D-ASKEMPTYGET -->
 - [x] **D-SYSBOOTERR — CALL SYSTEM with MSXDOS.SYS deleted: CF-3300 loops on Boot error; zerobas restarts** -> [D-SYSBOOTERR](todo/done/D-SYSBOOTERR.md) <!-- item:done/D-SYSBOOTERR -->
 - [x] **D-RDSLTTIME — RDSLT takes a third longer than on the originals** -> [D-RDSLTTIME](todo/done/D-RDSLTTIME.md) <!-- item:done/D-RDSLTTIME -->
 - [x] **D-SCREENTIME — INITXT, INIT32 and the key scan take less time than on the originals** -> [D-SCREENTIME](todo/done/D-SCREENTIME.md) <!-- item:done/D-SCREENTIME -->

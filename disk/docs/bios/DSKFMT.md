@@ -58,7 +58,7 @@ The NMS 1200 offers other choices: it refuses 3 and formats $F8 for 1, $F9 for 2
 A drive the machine does not have (D = 2): both references format the disk that is in, and the NMS 1200 then answers
 A = 12. Ours answers A = 12 and writes nothing.
 
-The registers after a format (F, C, E, HL) differ. Tracked as D-DSKFMTREGS.
+The registers after a format (F, C, E, HL) differ. No program is known that reads them.
 
 ## Evidence
 

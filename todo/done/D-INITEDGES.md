@@ -1,4 +1,4 @@
-- [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths**
+- [x] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths**
       🏗️ **RULED (Joost, 2026-11-18): the key-row part (sub ROM page 0) is PARKED**; the C-BIOS parts stay autonomous.
       🎚️ TIER 6 — every edge (each needs a program that changes CRTCNT, garbles RG0SAV or sets LINL40 above 40;
       filed 2026-11-17).
@@ -37,4 +37,4 @@
       part is gone. **Left:** the odd widths and CRTCNT 30 (docs/bios/INITXT.md R-I-KEYS, R-I-KEYEDGE, R-I-EDGE4, R-I-W0), in C-BIOS's code.
       🟡 **2026-12-28:** with one text row (`POKE &HF3B1,1`) `KEY ON` ran a block copy of 64 KB on MSX1 and `ESC J` did not end on any generation; a move down from
       below the last row went to the last row in place of one row up; `CSRLIN` is a signed byte. All as on the originals now ([rows](../../evidence/basicrows_probe.out)).
-
+      ✅ **CLOSED 2027-01-02** (Joost: yes): a known difference, kept. It is in [the list](../../docs/known-differences.md). A program that runs into it gets an item of its own.

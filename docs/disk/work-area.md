@@ -17,7 +17,7 @@ SPDX-License-Identifier: BSD-2-Clause
 The disk ROM claims RAM from the top, as the CF-3300 does: `HIMEM` comes down to **$DF93** at start-up (the
 value MSX-DOS runs with) and to **$DE77** when Disk BASIC starts; holding **CTRL** at power-on gives the one-drive
 start, `HIMEM` **$E48D**. A cartridge initialised before the disk ROM that claims N bytes moves everything below
-the fixed DPB down by N on the CF-3300 (zerobas: [D-DPBMOVE](../../todo/open/D-DPBMOVE.md)). The CF-3300's area is
+the fixed DPB down by N on the CF-3300 (zerobas: [D-DPBMOVE](../../todo/done/D-DPBMOVE.md)). The CF-3300's area is
 laid out **relative to that claim**:
 
 | CF-3300 place (plain boot) | Size | What | zerobas today |

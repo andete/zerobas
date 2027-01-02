@@ -1,4 +1,4 @@
-- [ ] **D-F37DDTA — The DTA cell starts at $0080 and DSKRST does not reset it; the references differ on both**
+- [x] **D-F37DDTA — The DTA cell starts at $0080 and DSKRST does not reset it; the references differ on both**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/SYSTEM.md R-BS-DTA: before any SETDTA the references' DTA cell ($F23D) reads
       $0000 (zerobas $0080, dta_init, disk/driver.asm); after SETDTA $A800 both read $A800; DSKRST then resets it
@@ -34,3 +34,4 @@
         ➡️ Two separate faces now: (a) BASENT from MSX-DOS leaves $F23D 0 where the CF-3300 has $0100; (b) OPEN does
         not move it. (b) names the reference's own buffer address; which zerobas buffer would stand for it (if any)
         is a design question before a fix -- a program reading $F23D after OPEN is the only observer.
+      ✅ **CLOSED 2027-01-02** (Joost: yes): a known difference, kept: no program is known that sees it. One that does gets an item of its own.

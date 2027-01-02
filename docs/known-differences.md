@@ -58,6 +58,27 @@ A difference that is not here and not on the page of its statement is a fault. P
 | `CALL SYSTEM` with no disk in the drive, after MSX-DOS has been started | starts Disk BASIC again: the program and its variables are gone | `Syntax error`, and the program stays | losing the program helps nobody |
 | [FM music](concepts/fm-music.md): the voices from the ROM | the maker's | C-BIOS's own, with the same names | the originals are copyrighted; the fifteen in the sound chip are the same |
 
+## Rare ones
+
+These need an unusual combination. The results on the disk and the screen are the same unless the line says otherwise.
+
+BASIC:
+
+- On an MSX1, right after `CLEAR 100,&HCFFF`, the originals have one byte more string memory: 101 for the 100 asked for. `FRE("")` takes it away again.
+- A bad `DATA` item, a handler that does `RESTORE` and `RESUME`, and then a second error in the same line: `ERL` is the `DATA` line here, and the `READ` line on the originals.
+- `FRE(0)` inside an argument of `VPOKE` or `COLOR` is 34 lower than on an MSX2.
+- The function keys' line at a screen width of 0, 80 or 255, or with 30 rows, set with `POKE`.
+- In `CALL KANJI`, two cells of the work area and VDP register 9 change with the first character on the originals, and at once here.
+- Typing kanji on a machine without the dictionary ROM: the FS-A1FX then offers single kanji. Our MSX2+ and turbo R machines have it.
+
+Disks:
+
+- One drive as A: and B:. `GET` from an empty file on B: asks for its disk before the error, and with MSX-DOS 2 there is now and then one change of disks more.
+- `COPY` to a write-protected disk under MSX-DOS, every question answered with `I`: 2 questions instead of 5. Nothing is written on either.
+- `REN` with a wildcard on a disk with 16 files or fewer writes the directory once for each file.
+- MSX-DOS 2: `LOF` after a failed write is 256 lower; `DSKF` reports a waiting write error of the other drive; `MOVE` to a name with a quote in it asks for a disk before it refuses the name.
+- MSX-DOS 2: `MVDIR S1 S1\..\S2` moves the directory. The original refuses a path that passes through the directory itself.
+
 ## A program in machine code can see it
 
 - **Addresses inside the original BASIC ROM.** Not all work. Of the 67 published math routines 8 are at their address. The other 59 are not;

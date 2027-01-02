@@ -33,7 +33,7 @@ None.
 
 ## Differences from the reference
 
-The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them. Tracked as D-F37DREGS.
+The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them.
 
 ## Evidence
 

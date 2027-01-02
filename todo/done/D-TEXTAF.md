@@ -1,4 +1,4 @@
-- [ ] **D-TEXTAF — The text calls' A / F on return differ from the VG-8020's**
+- [x] **D-TEXTAF — The text calls' A / F on return differ from the VG-8020's**
       🎚️ TIER 6 — every edge (a program testing A or the flags after DSPFNK / ERAFNK / FNKSB / CLS / POSIT; filed
       2026-11-17).
       🤖 **AUTONOMOUS** — docs/bios/DSPFNK.md R-K-AF and docs/bios/CLS.md R-CP-AF
@@ -18,3 +18,4 @@
       - CNVCHR's F (41 OR (A AND $28), 42, A3 per path): a C-BIOS patch, ~8-10 B.
       These are the reference's register leftovers, and the low region's remaining bytes are worth more to the next
       BIOS regions. Re-open a piece only if a real program is found that reads it.
+      ✅ **CLOSED 2027-01-02** (Joost: yes): a known difference, kept: no program is known that sees it. One that does gets an item of its own.

@@ -1,4 +1,4 @@
-- [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here**
+- [x] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here**
       (Found 2026-12-16 while closing D-ZEROMUL.)
       🎚️ TIER 6 — the value agrees on both machines; only the result's bytes (USR / VARPTR) differ.
       🤖 **AUTONOMOUS** — measured by [`kops.py`](../../probes/basic/spec/kops.py) (group ZM) ->
@@ -11,3 +11,4 @@
       None is reachable from a program that does not POKE a variable or USR a FAC; same family as D-ZEROMUL.
       ➡️ When picked up: measure `+` / `-` on exponent-0 operands of each type both orders before choosing a rule;
       main ROM room is tight (the pad before PTRGET holds D-ZEROMUL's 111 B).
+      ✅ **CLOSED 2027-01-02** (Joost: yes): a known difference, kept: no program is known that sees it. One that does gets an item of its own.
