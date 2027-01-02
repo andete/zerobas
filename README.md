@@ -4,7 +4,7 @@
 At the moment that is MSX BASIC, for MSX1, MSX2, MSX2+ and turbo R. The disk ROM, the cassette routines and many BIOS calls went the same way.
 
 - **A staging area.** What works here moves to C-BIOS at one of its releases. If you want a free BIOS for your emulator, use C-BIOS;
-  come here for what is not in a release of it yet. BASIC has been handed over for the next one ([release notes](docs/release-notes.md)).
+  come here for what is not in [a release of it](https://github.com/cbios/cbios/releases) yet. BASIC and the disk ROMs are in C-BIOS already.
 - **A testing ground for documentation.** How the original system software behaves is found out by testing it, never by reading its code,
   and written down for anyone to use.
 

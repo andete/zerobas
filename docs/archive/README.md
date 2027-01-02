@@ -9,6 +9,7 @@ The disk ROM's notebooks are in [disk/](disk/README.md).
 
 | Page | What it records |
 |---|---|
+| [basic-release-plan.md](basic-release-plan.md), [release-notes.md](release-notes.md) | The plan for the first C-BIOS release with BASIC, and its release notes |
 | [spec-lean-retire-s1-explicit-machine.md](spec-lean-retire-s1-explicit-machine.md) | The machine a probe measures is named at its call site |
 | [spec-lean-retire-s2-switch.md](spec-lean-retire-s2-switch.md) | The lean build stopped being built, shipped and measured |
 | [spec-lean-retire-s3-gates.md](spec-lean-retire-s3-gates.md) | The lean build's conditional code and cartridge corpus deleted; the unit tests' `rom_base` made explicit |

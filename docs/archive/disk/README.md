@@ -7,9 +7,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 The investigation notebooks and specs from building the disk ROM: how each piece was measured, specified and
 signed off. They are kept as evidence, and source comments cite their sections, but they do not describe the
-disk ROM as it is now. For that read [the disk ROM's documentation](../../../disk/docs/README.md). Four pages
-that still describe the code now live in [docs/disk/](../../disk/): disk-code-home, openmsx-probing-toolbox,
-oracle-artifacts and cbios-diskrom-status.
+disk ROM as it is now. For that read [the disk ROM's documentation](../../../disk/docs/README.md). Three pages
+that still describe the code now live in [docs/disk/](../../disk/): disk-code-home, openmsx-probing-toolbox
+and oracle-artifacts.
 
 The index below is the old one, kept as it was.
 
@@ -27,7 +27,7 @@ file in this directory is linked once below.
 ## Reference — how things work / status
 - [openmsx-probing-toolbox.md](../../disk/openmsx-probing-toolbox.md) — the emulator probing catalogue (reverse-replay, watchpoints, slot/VRAM reads, symbol load).
 - [oracle-artifacts.md](../../disk/oracle-artifacts.md) — Tier-2 oracle artifact identity & provenance (hashes).
-- [cbios-diskrom-status.md](../../disk/cbios-diskrom-status.md) — C-BIOS disk-ROM status; what a `cbios-disk` effort faces.
+- [cbios-diskrom-status.md](cbios-diskrom-status.md) — C-BIOS disk-ROM status; what a `cbios-disk` effort faces.
 - [tier2-workarea-map.md](tier2-workarea-map.md) — the $F100–$F3FF DOS work area the disk ROM builds at boot.
 - [tier2-alloc-order-findings.md](tier2-alloc-order-findings.md) — the CF-3300's cluster allocation order.
 - [tier2-lstout-characterisation.md](tier2-lstout-characterisation.md) — BDOS `$05` LSTOUT, characterised.

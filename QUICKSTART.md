@@ -5,8 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Quickstart — run zerobas in openMSX
 
-zerobas is where the MSX BASIC of [C-BIOS](https://cbios.github.io) is made, for MSX1, MSX2, MSX2+ and turbo R. This page is how to try it before it is in a
-C-BIOS release. It runs in the [openMSX](https://openmsx.org/) emulator and needs no other ROMs.
+zerobas is where the MSX BASIC of [C-BIOS](https://cbios.github.io) is made, for MSX1, MSX2, MSX2+ and turbo R. C-BIOS's releases have it, and openMSX comes
+with C-BIOS. This page is for trying what is newer than that. It runs in the [openMSX](https://openmsx.org/) emulator and needs no other ROMs.
 
 ## 1. Get openMSX
 
@@ -22,7 +22,7 @@ Download **`zerobas-openmsx.zip`** from the
 unpack it. Copy its folder `share` into openMSX's user folder, merging it with
 the `share` folder already there.
 
-That adds 32 machines, four extensions and their ROMs, and changes nothing else.
+That adds 36 machines, four extensions and their ROMs, and changes nothing else.
 
 The nightly is rebuilt from every change to zerobas. It is checked by the unit
 tests on GitHub, and against recorded answers of the original machines. The comparison with those machines
@@ -70,7 +70,8 @@ Start openMSX and choose a zerobas machine in its **Machine** menu:
 | **zerobas_MSXTR_JP** | an MSX turbo R |
 
 The end of the name is the country: `_EU` Europe, `_JP` Japan, `_BR` Brazil, and
-no country for the international machine. Every generation has all four.
+no country for the international machine. Every generation has all four, and MSX1 and MSX2 also
+have an Arabic one, `_AR`.
 
 With `_DISK` behind it (`zerobas_MSX2_EU_DISK`) the machine has a disk drive:
 insert a disk image as drive A from the **Media** menu (`test720.dsk`, in the

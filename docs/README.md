@@ -33,8 +33,6 @@ SPDX-License-Identifier: BSD-2-Clause
 | | |
 |---|---|
 | [What it is for](../MISSION.md) and [how to contribute](../CONTRIBUTING.md) | |
-| [The plan for the first release of BASIC](basic-release-plan.md) | what is done and what is not |
-| [The release notes](release-notes.md) | what C-BIOS with BASIC brings |
 | [How the work is done](roadmap.md) | priorities and standing decisions |
 | [Building, running and checking](building.md) | what to install, the `make` targets, where things are |
 | [Development](dev-workflow.md) | from a change to its proof; [the tools](tools.md), [the test machines](openmsx-harness.md) |

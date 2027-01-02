@@ -22,7 +22,8 @@ a file, by calling address `&H0005` with a function number
 in register C. This is the BDOS. Much of
 the work behind those calls is done by routines in the disk ROM.
 
-This page is about MSX-DOS 1. On a turbo R zerobas also has an MSX-DOS 2 system ROM: [its pages](../../disk2/docs/README.md).
+This page is about MSX-DOS 1. zerobas also has MSX-DOS 2: built into the turbo R machines, and as a cartridge for an MSX2 or MSX2+ with a disk drive and 128 KB. It has
+[its own pages](../../disk2/docs/README.md).
 
 ## How it works
 
@@ -76,7 +77,7 @@ Some details a program can see:
   under DOS is stamped with it, and `&H10` re-dates a file that was written
   while open.
 - **The time** is always zero on a machine without a clock chip, and `&H2D` does not change it there.
-- **The verify flag** is stored and has no effect on writes.
+- **The verify flag** makes the disk ROM read back what it has written, and report an error when that fails. Writing then takes about twice as long. `VERIFY ON` and `VERIFY OFF` in MSX-DOS set it.
 - **The free space** of `&H1B` is what `DIR` prints at the end of a listing.
 
 ### MSX-DOS from BASIC: `&HF37D`

@@ -51,9 +51,9 @@ one. [docs/variants.md](variants.md) lists them.
 
 **The openMSX package** is what users get: `make install-openmsx`
 (or the `zerobas-openmsx.zip` the CI publishes on the
-[nightly release](https://github.com/andete/zerobas/releases/tag/nightly)) puts the 32
+[nightly release](https://github.com/andete/zerobas/releases/tag/nightly)) puts the 36
 machines, four extensions and their ROMs into openMSX's user folder: the four
-generations, each for four countries, without and with a disk drive. It ships the ready-made
+generations, each for four countries, and the Arabic MSX1 and MSX2, without and with a disk drive. It ships the ready-made
 ROMs (C-BIOS's BSD-2 notice beside them), and the machines are the ones the tests run on,
 with ROMs by relative path, so nothing points back into this checkout. `make dist-acceptance`
 starts every one of them from an empty openMSX folder. See [QUICKSTART.md](../QUICKSTART.md).
@@ -70,7 +70,7 @@ openmsx -machine zerobas_MSX1_EU_DISK -diska disk/test720.dsk   # + disk
 These configs embed absolute paths to your openMSX ROMs and this repo, so they're
 an install (regenerated per environment), not a portable file — which is why
 `make machines` is separate from `make`. Which machines it writes, and why, is
-[docs/variants.md](variants.md): the 32 `zerobas_*` ones and the `National_CF-3300_ZEROBASDISK` test rig.
+[docs/variants.md](variants.md): the 36 `zerobas_*` ones and the `National_CF-3300_ZEROBASDISK` test rig.
 
 ## How it is checked
 

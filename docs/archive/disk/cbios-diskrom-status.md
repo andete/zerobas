@@ -1,5 +1,7 @@
 # C-BIOS disk ROM: status and what a `cbios-disk` effort would face
 
+> Written before zerobas had a disk ROM. C-BIOS has one now, from [disk/](../../../disk/docs/README.md).
+
 A survey of where open-source MSX disk-ROM support stands, why C-BIOS has none,
 and what a hypothetical clean-room disk-ROM sibling project (analogous to
 [cbios-tape](https://github.com/andete/cbios-tape) and zerobas) would actually be
@@ -73,13 +75,13 @@ development), **March–April 2013**:
   the clean-room firewall: *"If you suggest to use code from copyrighted ROMs in
   C-BIOS, then what's the point of C-BIOS? ... the whole point of C-BIOS is not to use
   such code."* — the same discipline this repo follows (see
-  [`CONTRIBUTING.md`](../../CONTRIBUTING.md)).
+  [`CONTRIBUTING.md`](../../../CONTRIBUTING.md)).
 
 Notably, the user's actual request was **not** full disk-BASIC but a **minimal
 bload/load/run loader** — *"few commands would be needed like: bload, defusr,
 call"* — including the multi-part megaROM idiom
 `bload"usas.1",r:bload"usas.2",r:...`. That is exactly the scope of this repo's
-[zerobas-BASIC](../../basic/docs/feasibility.md), whose Phase 1 is
+[zerobas-BASIC](../../../basic/docs/feasibility.md), whose Phase 1 is
 "first light: `BLOAD\"name\",R`". The community articulated this minimal-loader shape
 in 2013; zerobas-BASIC is one clean-room realization of it.
 
@@ -114,7 +116,7 @@ upstream merges.
    route is using an actual machine's system+disk ROMs (e.g. Panasonic FS-A1FX) under
    openMSX.
 3. **Reusable infrastructure still applies.** The openMSX harness
-   ([`docs/openmsx-harness.md`](../openmsx-harness.md)), the pass/quarantine/bug
+   ([`docs/openmsx-harness.md`](../../openmsx-harness.md)), the pass/quarantine/bug
    classification, and the IPS-patch / machine-install mechanism that cbios-tape and
    zerobas use would all carry over.
 4. **State-heavy contract.** The FDC contract (`DSKIO`/`DSKCHG`/`GETDPB`/`PHYDIO`) is

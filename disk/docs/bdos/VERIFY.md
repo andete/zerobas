@@ -35,7 +35,7 @@ A sector that does not read back is reported as that write's disk error.
 
 ## Differences from the reference
 
-- In a write of several sectors the CF-3300 writes them all, then reads them all back; ours reads each one back after writing it.
+- The CF-3300 starts with VERIFY on, ours with VERIFY off, as the VG-8020 with a Philips NMS 1200 ([measured](https://github.com/andete/zerobas/blob/844cf6fda/evidence/AE_verifydefault.out)).
 
 ## Evidence
 

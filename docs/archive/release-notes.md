@@ -6,6 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # C-BIOS with BASIC: release notes
 
+> The notes of the first C-BIOS release with BASIC, 0.37. For later ones see [C-BIOS's changelog](../../cbios/CHANGELOG.md).
+
 This release adds BASIC to C-BIOS, on MSX1, MSX2, MSX2+ and turbo R. A machine without a cartridge now starts like this:
 
     C-BIOS BASIC version 1.0
@@ -19,7 +21,7 @@ fit together in the usual 32 KB ROM. You also get the same amount of free memory
 original machines do.)
 
 BASIC and the disk ROMs come from [zerobas](https://github.com/andete/zerobas). They were written from published documentation, and by running the original
-machines in openMSX and watching what they do. The original ROMs were not read or disassembled ([details](clean-room.md)).
+machines in openMSX and watching what they do. The original ROMs were not read or disassembled ([details](../clean-room.md)).
 
 ## Disk BASIC and MSX-DOS
 
@@ -47,25 +49,25 @@ You can plug in more disk interfaces, C-BIOS's own or those of other makers, in 
   does nothing, and you get Disk BASIC 1.0 or MSX-DOS 1.
 
 In openMSX, plug a Philips NMS 1200 and a Sony HBD-F1 into the C-BIOS turbo R: the Philips becomes A:, the Sony C: and the built-in drive E:. The emulated
-Panasonic FS-A1GT gives them the same letters. The full description, with all the memory cells, is [here](../disk2/docs/start.md#beside-other-disk-roms).
+Panasonic FS-A1GT gives them the same letters. The full description, with all the memory cells, is [here](../../disk2/docs/start.md#beside-other-disk-roms).
 
 ## Sound
 
 - MSX-MUSIC has its BASIC statements: `CALL MUSIC`, `CALL VOICE`, `PLAY #2` and the others, with 9 FM channels, or 6 and drums, next to the PSG. MSX2+ and
   turbo R have it built in; for other machines there is the C-BIOS_MSX-MUSIC cartridge. The 64 voices are C-BIOS's own, so most sound a bit different from Panasonic's. You can
-  also define your own with `CALL VOICE COPY` ([FM music](concepts/fm-music.md)).
+  also define your own with `CALL VOICE COPY` ([FM music](../concepts/fm-music.md)).
 - The turbo R has `CALL PCMREC` and `CALL PCMPLAY`, to record from the microphone and play samples, with the data in an array, in memory or in VRAM
-  ([turbo R statements](concepts/turbor-statements.md)).
+  ([turbo R statements](../concepts/turbor-statements.md)).
 - All turbo R machines have MSX-MIDI. The BIOS calls the MIDI interrupt hooks. There are no MIDI statements in BASIC.
 
 ## Other things
 
 - `CALL KANJI` switches to a kanji text screen on every MSX2+ and turbo R. It doesn't have to be a Japanese one. `PRINT`, `LIST` and the screen editor work in it, with up to 80 columns and
-  24 lines ([kanji](concepts/kanji.md)).
+  24 lines ([kanji](../concepts/kanji.md)).
 - The turbo R runs BASIC on the R800, or on the Z80 when it was started with an MSX-DOS 1 disk.
 - MSX2 and up have the RAM disk `MEM:`, which uses the 32 KB that BASIC leaves free.
 - Besides the Japanese turbo R there is now one for Europe, one for Brazil and an international one.
-- The hooks of BASIC are supported, so a cartridge can add statements ([list](concepts/extension-hooks.md)).
+- The hooks of BASIC are supported, so a cartridge can add statements ([list](../concepts/extension-hooks.md)).
 
 ## Known limits
 
@@ -73,9 +75,9 @@ Panasonic FS-A1GT gives them the same letters. The full description, with all th
   C-BIOS 0.38 repairs it, so take that one.
 - `BASIC PROGRAM.BAS` typed in MSX-DOS starts BASIC, but not the program. If the disk has an `AUTOEXEC.BAS`, that runs instead.
 - Kanji can't be typed by their sound (yet).
-- Programs that jump to undocumented addresses in the original BASIC ROM may not work ([known cases](game-internal-addresses.md)).
+- Programs that jump to undocumented addresses in the original BASIC ROM may not work ([known cases](../game-internal-addresses.md)).
 - Everything was tested in openMSX only, nothing on real hardware yet.
-- Other differences with a real MSX are listed [here](known-differences.md). If you find one that isn't, please [report it](https://github.com/andete/zerobas/issues).
+- Other differences with a real MSX are listed [here](../known-differences.md). If you find one that isn't, please [report it](https://github.com/andete/zerobas/issues).
 
 ## Updating from 0.36
 

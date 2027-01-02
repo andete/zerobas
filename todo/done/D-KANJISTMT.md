@@ -1,6 +1,6 @@
 - [x] **D-KANJISTMT — The kanji text mode (`CALL KANJI`) of MSX2+ and turbo R is missing**
       🎚️ TIER 3 — Japanese programs only (filed 2026-12-26).
-      🤖 **AUTONOMOUS** — in the first release of BASIC, after step 4a of [the plan](../../docs/basic-release-plan.md) (Joost, 2026-12-26: "yes"). A RAM cell of its own: ask first, with what the references keep there.
+      🤖 **AUTONOMOUS** — in the first release of BASIC, after step 4a of [the plan](../../docs/archive/basic-release-plan.md) (Joost, 2026-12-26: "yes"). A RAM cell of its own: ask first, with what the references keep there.
       Done: `PUT KANJI`, and the ten statements for strings ([the page](../../docs/concepts/kanji.md), `cbios/src/kanji_driver.asm`, `make trcall-acceptance`).
       Measured ([`kanjistmt_probe.out`](../../evidence/kanjistmt_probe.out), 121 lines on the FS-A1WX, FS-A1WSX, FS-A1GT and the Japanese MSX2 HB-F1XD):
         `CALL KANJI`, `KANJI0` to `KANJI3`, `ANK`, `CLS` and `PALETTE` are there from MSX2+ on, where the three machines agree on every line; the HB-F1XD says

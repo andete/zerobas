@@ -70,12 +70,12 @@ graphics screen the prompt is back in kanji.
 
 ### Typing kanji
 
-After `CALL KANJI`, press CTRL+SPACE. The function keys make room for an input line. Type the sound of a word there in Latin letters, `nihon`, and にほん appears. The space key turns it into kanji, and
+After `CALL KANJI`, press CTRL+SPACE. The function keys make room for an input line. Type the sound of a word there in Latin letters, `nihongo`, and にほんご appears. The space key turns it into kanji, and
 Return gives the result to BASIC, as if it came from the keyboard. CTRL+SPACE closes the line.
 
 | Key | On the input line |
 |---|---|
-| letters | become kana as soon as they are a syllable; with the KANA key on you type kana directly |
+| letters | become kana as soon as they are a syllable; with the KANA key on you type kana directly. For ん at the end of a word type `nn`: `nihonn` is にほん, and `nihon` keeps a loose n |
 | space | turns the text into kanji; each next press shows another way to write the first phrase. With cursor down too, and cursor up goes back |
 | Return | accepts the first phrase; the rest stays for you to choose |
 | typing on | accepts everything |
