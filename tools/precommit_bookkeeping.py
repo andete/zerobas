@@ -36,6 +36,8 @@ DIRECT = {"audit-citations": ["python3", "tools/audit_citations.py"],
           "new-evidence-header": ["python3", "tools/check_new_evidence_header.py"],
           # a routine that games or the disk ROM call with other memory at $4000 must stay below it
           "diskrom-reach": ["python3", "tools/check_diskrom_reach.py"],
+          # a generated rule table edited by hand, or its rules file changed without the page
+          "staged-rules": ["python3", "tools/check_staged_rules.py"],
           "private-words": ["python3", "tools/check_private_words.py"],
           # a patch applied with conflicts leaves these lines in the file, and `git add` takes them
           "conflict-markers": ["sh", "-c", "! git grep --cached -nE '^(<{7}|>{7}) '"]}
