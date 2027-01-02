@@ -96,7 +96,7 @@ RULES = [
          lambda c: c.src == "XS2" and c.fn in ("ALLOC", "ALLOC1"),
          lambda c: c.atix == [0x00, 0xF9, 0x00, 0x02] and c.atiy == [0xF9, 0xFF, 0xFF, 0x00]
          and (c.a, (c.b << 8) | c.c, de(c), hl(c)) == (2, 512, 713, 713)),
-    Rule("R-BS-DATE2", S1, "SDATE of a Monday (2026-11-23) answers A 0 too -- A 0 is 'accepted', not the day -- and "
+    Rule("R-BS-DATE2", S1, "SDATE of a Monday answers A 0 too -- A 0 is 'accepted', not the day -- and "
          "GDATE then answers A 1, the day of the week (Sunday 0). A refused SDATE (month 13) leaves the stored date. "
          "Month 0, day 0 and day 32 are refused (A $FF).", lambda c: c.src == "XS2" and c.fn.startswith(("SDATE", "GDATE")),
          lambda c: {"SDATE23": c.a == 0, "GDATE23": (hl(c), c.d, c.e, c.a) == (2026, 11, 23, 1),

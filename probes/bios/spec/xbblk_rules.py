@@ -495,7 +495,7 @@ RULES = [
          and c.fcb == fcb(B, size=512, b24=0, c1=3, c2=3, cr=3, rr=3)),
     Rule("R-BK-RDABS", S1, "RDABS ($2F) with DE 0, H 1, L 0 reads sector 0 of drive A into the DTA (the generated "
          "image's boot sector) and answers A 0, HL 0. DE is the sector, so it takes no FCB: the FCB in RAM is "
-         "checked as FSIZE left it (+14 0), which is why this case also fails on D-FSIZERS.", F("RDABS0"),
+         "checked as FSIZE left it (+14 0).", F("RDABS0"),
          lambda c: (c.a, c.hl) == (0, 0) and c.dta == BOOT and c.fcb == fcb(B, b24=0, date=0, rr=2)),
     Rule("R-BK-ROUND2", S1, "Round 2 (the DTA filled for 512 bytes): FOPEN leaves +14 0 and +15 the records of 128 (2 for "
          "200 bytes), so the record-size word is $0200 -- 512 -- and RDBLK HL 1 straight after it reads one 512-byte record: B.TXT's 200 bytes, then ZEROS (+511 0; A 0, HL 1, RR 1). RDBLK at the end (RS 1, RR 200, HL 5) reads nothing: A 1, HL 0, RR and the DTA left. "

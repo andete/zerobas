@@ -2764,6 +2764,8 @@ random-acceptance: machines $(DOS2_ROM) $(ZEROBAS_DOS_DSK)
 	python3 -u probes/programs/random_direct.py --check
 	python3 -u probes/programs/random_keys.py --check
 	python3 -u probes/programs/random_kanji.py --check
+# --- randomdisk-acceptance: the same for programs under MSX-DOS and with damaged disks.
+randomdisk-acceptance: machines $(DOS2_ROM) $(ZEROBAS_DOS_DSK)
 	python3 -u probes/programs/random_msxdos.py --check
 	python3 -u probes/programs/random_msxdosb.py --check
 	python3 -u probes/programs/random_msxdosb.py --one --check

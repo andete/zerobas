@@ -15,7 +15,7 @@ one, which has what GitHub lacks: the reference machines, the tape corpus and an
 What it does, in order:
   1. builds the ROMs, installs the machines and builds the test disks;
   2. when openMSX is another build than at the last green time, or that is over 30 days ago: the suites of
-     .github/workflows/ci.yml's recorded-a / recorded-b steps with ZEROBAS_RECORDED=verify: each reference machine is
+     .github/workflows/ci.yml's recorded-a, -b and -c steps with ZEROBAS_RECORDED=verify: each reference machine is
      booted for real and its answer compared with the recorded one (probes/lib/recorded.py). A DIFFERS is red; a
      NOT RECORDED is listed. The answers are constants of the reference ROMs, so more often tells nothing;
   3. the suites of tests/local-suites.txt (those that cannot run on GitHub), live;
@@ -56,7 +56,7 @@ import probe_tmp       # noqa: E402
 
 CI_YML = os.path.join(ROOT, ".github", "workflows", "ci.yml")
 LOCAL_LIST = os.path.join(ROOT, "tests", "local-suites.txt")
-CI_JOBS = ("recorded-a", "recorded-b")
+CI_JOBS = ("recorded-a", "recorded-b", "recorded-c")
 SLOW_DAYS = 1.0
 SLOW_SWEEPS = ("kwtime",)          # make targets, run when their pins are older than SLOW_DAYS
 SLOW_PIN_KEEP = "scratch/gate_pins"       # the kept copy of the kwtime pin; tools/tier_table.py reads it too

@@ -66,10 +66,13 @@ minutes become free — uncomment the `push` / `pull_request` block in the workf
 get automatic CI on every change (the job `if:` conditions already fall through to
 "always run" on those events).
 
-[`../.github/workflows/ci.yml`](../.github/workflows/ci.yml) has two jobs, each of
-which builds the ROMs, smoke-imports the host tooling, and runs `make unit-test`:
+[`../.github/workflows/ci.yml`](../.github/workflows/ci.yml) builds and tests in
+jobs that run side by side:
 
-- **`linux`** (ubuntu-latest) — installs pasmo from apt (it is in Ubuntu *universe*).
+- **`linux`** (ubuntu-latest) — builds the ROMs and the released files and runs `make unit-test`.
+- **`static`** — the checks that need no emulator.
+- **`recorded-a`**, **`recorded-b`** and **`recorded-c`** — the tests that run zerobas in openMSX and compare it with the recorded answers of the originals. They are in
+  three parts that take about the same time.
 - **`windows`** (windows-latest) — runs inside **MSYS2**, so the existing Unix-style
   Makefile (`mkdir -p`, `cp`, `rm`, `python3`) works unchanged. pasmo has no Windows
   package, so the job builds it from source (`./configure && make`) in the same
@@ -78,8 +81,8 @@ which builds the ROMs, smoke-imports the host tooling, and runs `make unit-test`
   repo-wide [`../.gitattributes`](../.gitattributes) forces LF line endings so the
   runner's `autocrlf=true` cannot corrupt the Makefile or the tracked binary patches.
 
-Neither job builds the `.ips/.bps` patches (they need a stock C-BIOS ROM, not a pure
-build input) or runs the probes (they need your own reference ROMs).
+No job builds the `.ips/.bps` patches (they need a stock C-BIOS ROM, not a pure
+build input) or starts an original machine (that needs your own reference ROMs).
 
 **The macOS job runs only when started by hand**: `gh workflow run ci.yml -f target=macos`. It
 builds from a clean checkout with Apple's own `make` and pasmo 0.5.5 from source, for a release or a
