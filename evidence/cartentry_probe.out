@@ -1,4 +1,4 @@
-# command: python3 evidence/cartentry_probe.py --record
+# command: python3 probes/cartridge/cartentry_probe.py --record
 == $401B: what the registers are after it
 -- Philips_VG_8020+Sony_HBD-F1 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
 0112345678ABCDEF ->0112345678ABCDEF

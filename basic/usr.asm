@@ -98,7 +98,7 @@ usr_value:
 zb_frmqnt:
                 jp      eval_addr
 ; $5432, FRMQNT behind its FRMEVL: DE = the value in DAC, of type VALTYP, as an address. HL is kept. A disk ROM calls it for the
-; record's number of GET and PUT. Evidence: evidence/dbldiv_probe.py.
+; record's number of GET and PUT. Evidence: probes/cartridge/dbldiv_probe.py.
                 push    hl
                 call    $5439
                 ex      de,hl

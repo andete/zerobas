@@ -213,11 +213,11 @@ ABC
 - **`KACNV` with bytes that are no character** behind `&H82` or `&H83` leaves them as they are, where a real machine gives something arbitrary.
 
 The kanji screen of zerobas's MSX2+ and turbo R has the same text, places and colours as that of the FS-A1WX, FS-A1WSX and FS-A1GT in 122 cases, and is as fast or faster:
-forty times ten kanji take 2.41 seconds against the FS-A1WSX's 3.71, forty scrolls 1.00 against 2.03 ([`kanjitext_probe.py`](../../evidence/kanjitext_probe.py),
+forty times ten kanji take 2.41 seconds against the FS-A1WSX's 3.71, forty scrolls 1.00 against 2.03 ([`kanjitext_probe.py`](../../probes/kanji/kanjitext_probe.py),
 [`kanjitext_probe.out`](../../evidence/kanjitext_probe.out)).
 
 The statements for strings give the FS-A1WSX's answer in the other 8,618 cases we tried, with every byte in every place
-([`kanjistr_probe.py`](../../evidence/kanjistr_probe.py), [`kanjistr_probe.out`](../../evidence/kanjistr_probe.out); `make trcall-acceptance`).
+([`kanjistr_probe.py`](../../probes/kanji/kanjistr_probe.py), [`kanjistr_probe.out`](../../evidence/kanjistr_probe.out); `make trcall-acceptance`).
 All of this is in a ROM of its own beside the sub-ROM ([cbios/src/kanji_driver.asm](../../cbios/src/kanji_driver.asm), [kanji_screen.asm](../../cbios/src/kanji_screen.asm)), as on the real machines.
 
 ## See also

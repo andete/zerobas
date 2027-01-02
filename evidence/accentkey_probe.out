@@ -1,4 +1,4 @@
-# command: python3 evidence/accentkey_probe.py --record
+# command: python3 probes/bios/accentkey_probe.py --record
 Philips_VG_8020,Philips_NMS_8250,Sony_HB-F700P|accent then letters: :acc :a :acc :e :acc :i :acc :o :acc :u :acc :y :acc :b :acc :c :acc :n :acc :z|-/1 85 -/1 8A -/1 8D -/1 95 -/1 97 -/1 79 -/1 62 -/1 63 -/1 6E -/1 7A
 Philips_VG_8020,Philips_NMS_8250,Sony_HB-F700P|accent then shift letters: :acc s:a :acc s:e :acc s:i :acc s:o :acc s:u :acc s:y :acc s:b :acc s:c :acc s:n :acc s:z|-/1 41 -/1 45 -/1 49 -/1 4F -/1 55 -/1 59 -/1 42 -/1 43 -/1 4E -/1 5A
 Philips_VG_8020,Philips_NMS_8250,Sony_HB-F700P|accent+s then letters: s:acc :a s:acc :e s:acc :i s:acc :o s:acc :u s:acc :y s:acc :b s:acc :c s:acc :n s:acc :z|-/2 A0 -/2 82 -/2 A1 -/2 A2 -/2 A3 -/2 79 -/2 62 -/2 63 -/2 6E -/2 7A

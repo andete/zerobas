@@ -1,4 +1,4 @@
-# command: python3 evidence/circsum_probe.py --record
+# command: python3 probes/basic/circsum_probe.py --record
 # the same on Philips_VG_8020, Philips_NMS_8250, Panasonic_FS-A1GT
 r=1: 1 sums, crc f4dbdf21: 0
 r=2: 3 sums, crc c45681b8: 0 -3 1

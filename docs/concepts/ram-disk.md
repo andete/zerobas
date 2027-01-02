@@ -69,7 +69,7 @@ has none: [Errors](errors.md).
 ## Where this comes from
 
 Measured on the Sony HB-F700P, the Panasonic FS-A1WSX and FS-A1GT, and on the Canon V-25, which has no disk drive: 45 cases
-([probe](../../evidence/ramdiskplace_probe.py), [results](../../evidence/ramdiskplace_probe.out)). zerobas gives the same answers
+([probe](../../probes/disk/ramdiskplace_probe.py), [results](../../evidence/ramdiskplace_probe.out)). zerobas gives the same answers
 (`make ramdisk-acceptance`).
 
 The statements are not in BASIC itself. The sub-ROM offers them as a cartridge would: the words `STATEMENT` and `DEVICE` of its header point at

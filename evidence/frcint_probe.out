@@ -1,4 +1,4 @@
-# command: python3 evidence/frcint_probe.py --record
+# command: python3 probes/cartridge/frcint_probe.py --record
 == Philips_VG_8020
 0% 0 0 2 
 7% 7 7 2 

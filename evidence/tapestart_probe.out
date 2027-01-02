@@ -1,4 +1,4 @@
-# command: python3 evidence/tapestart_probe.py
+# command: python3 probes/tape/tapestart_probe.py
 Philips_VG_8020    start    AF=0040 BC=0000 DE=0007 HL=D000
 Philips_VG_8020    prompt   SCRMOD=2
 Philips_VG_8020    files    second

@@ -1,4 +1,4 @@
-# command: python3 evidence/bootset_probe.py Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# command: python3 probes/start/bootset_probe.py Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT
 # case | Philips_NMS_8250 | Panasonic_FS-A1WSX | Panasonic_FS-A1GT
 no title                                       | at once, blue (all)
 a title of 3                                   | at once, red (all)

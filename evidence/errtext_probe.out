@@ -1,4 +1,4 @@
-# command: python3 evidence/errtext_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 probes/basic/errtext_probe.py Philips_VG_8020 Philips_NMS_8250
 # the text of each code, a column per machine: Philips_VG_8020 Philips_NMS_8250
 ERROR1	NEXT without FOR	NEXT without FOR
 ERROR2	Syntax error	Syntax error

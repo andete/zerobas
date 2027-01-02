@@ -37,7 +37,7 @@ runc_reset:
 ; run_reset: what RUN does before the first line, and before RUN <lineno> looks for its line.
 run_reset:
                 ; RUN closes every open file first, as CLEAR, NEW, LOAD, DELETE, END and a typed line do;
-                ; RENUM does not (evidence/devcart_probe.py). clear_vars closes them.
+                ; RENUM does not (probes/cartridge/devcart_probe.py). clear_vars closes them.
                 call    clear_vars
 oneflg_0:
                 xor     a
@@ -160,7 +160,7 @@ vsa_int:
 ; --- $7810, which programs made from BASIC call: the event a word names --------
 ; in: HL on the word behind ON, A = its token. out: NC: B = the first of its places in TRPTBL (KEY 0, STOP 10, SPRITE 11, STRIG
 ; 12, INTERVAL 17), C = how many it has, HL on the word's last byte; INTERVAL's period is read too and set. CF: no event, HL kept.
-; Evidence: evidence/cartentry_probe.py.
+; Evidence: probes/cartridge/cartentry_probe.py.
                 ds      $7810 - $, $00
 ms_ongotp:
                 call    H_ONGO              ; the token in A

@@ -1,4 +1,4 @@
-# command: python3 evidence/zerolink_probe.py --record
+# command: python3 probes/disk/zerolink_probe.py --record
 National_CF-3300: F0.TXT input S0050 S0051 S0010
 National_CF-3300: F0.TXT get S0050 S0051 S0010
 National_CF-3300:  ERR 55 in 60

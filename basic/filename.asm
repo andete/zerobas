@@ -5,7 +5,7 @@
 ; here, the disk ROM's too ($6A0E).
 ;
 ; CLEAN-ROOM: own code. What a name becomes, and the hooks on the way, were measured on the VG-8020 and the NMS 8250
-; (evidence/filename_probe.py and .out). The hooks' registers and stack words are in disk/docs/hooks.
+; (probes/disk/filename_probe.py and .out). The hooks' registers and stack words are in disk/docs/hooks.
 
 ; str_arg -- the string expression at HL. Out: HL = its text, A = E = the length, TEMP2 = the text behind the expression.
 str_arg:

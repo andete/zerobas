@@ -1,4 +1,4 @@
-# command: python3 evidence/mtoff4029_probe.py National_CF-3300 REF_VG_8020_NMS_1200 Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300+Philips_NMS_1200 Philips_NMS_8250+Philips_NMS_1200 zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+# command: python3 probes/dos2/mtoff4029_probe.py National_CF-3300 REF_VG_8020_NMS_1200 Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300+Philips_NMS_1200 Philips_NMS_8250+Philips_NMS_1200 zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 # in: A=12 BC=3456 DE=789A HL=BCDE
 National_CF-3300                       none   light on, out after 1.9 s
 National_CF-3300                       $401F  light on, out after 0.0 s;  AF=0044 BC=3456 DE=789A HL=BCDE in 3-1; table 0287000000000000

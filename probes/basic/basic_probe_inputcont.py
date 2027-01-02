@@ -23,7 +23,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "evidence/inputcont_measure.bas"
+PROG = "probes/basic/inputcont_measure.bas"
 ROWS = 31
 
 

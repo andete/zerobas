@@ -58,7 +58,7 @@ Ours had twenty-one bytes for two things, and has none now:
 - the disk's layout: `$F2F7`-`$F2F8`, `$F2FB`-`$F303`. The references take it from the parameter block.
 
 The media ID comes from the parameter block too, when the caller gives none; `$F2F0` held that of the last disk.
-One set of cells for two drives was wrong: with disks of two formats and files open on both, the FAT's second copy and the files' data went to the wrong sectors of B: ([twoformats_probe.py](twoformats_probe.py)).
+One set of cells for two drives was wrong: with disks of two formats and files open on both, the FAT's second copy and the files' data went to the wrong sectors of B: ([twoformats_probe.py](../probes/disk/twoformats_probe.py)).
 
 ## disk.rom: what the originals do with the rest
 

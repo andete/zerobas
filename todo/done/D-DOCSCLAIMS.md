@@ -6,5 +6,5 @@
       (`docs/bdos/CONOUT.md` has some).
       ✅ **CLOSED 2027-01-02**: of the claims that typed lines can show about forty were run again on the original they name. Gone, because both do the same: `CALL SYSTEM` after a disk swap, `PRINT #` without a disk, `END`
       after a failed `PUT`, `MKILL` with an unknown drive, two mistakes at once in `VDP(`/`BASE(`/`COLOR SPRITE(`, the Japanese question for the date, `PLAY` after an error. Made precise: `RENUM`'s two numbers, `CALL SYSTEM`
-      without `MSXDOS.SYS`, `PUT SPRITE` on planes 29 to 31. Twenty-one cases are now in [knowndiff_probe.py](../../evidence/knowndiff_probe.py) (`knowndiff-acceptance`), which names the case when a repair changes ours.
+      without `MSXDOS.SYS`, `PUT SPRITE` on planes 29 to 31. Twenty-one cases are now in [knowndiff_probe.py](../../probes/basic/knowndiff_probe.py) (`knowndiff-acceptance`), which names the case when a repair changes ours.
       Not run again, each has a recording of its own from December: the tape page, the sound and kanji pages, inserting in the screen editor, `INPUT #` after the disk was out, and what only machine code can see.

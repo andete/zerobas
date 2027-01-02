@@ -5,7 +5,7 @@
 ; CLEAN-ROOM: own design; the constants are our own fits (tools/gen_math_coeffs.py). How it works: basic/math-steps.asm.
 
 ; --- EXP. Too large is Overflow. Too small is 0 or Overflow, as on the references: Overflow from 1E-65 down to 1E-129 and when
-; x * LOG10(e), cut to a whole number, is below -32768; 0 for the rest (evidence/expneg_measure.bas).
+; x * LOG10(e), cut to a whole number, is below -32768; 0 for the rest (probes/basic/expneg_measure.bas).
 ; x less n times LOG(10)/2, n the nearest whole number, gives r; EXP(r) = 1 + 2a/(Q - a), a = r*P of r*r; then times SQR(10) for
 ; an odd n, and n/2 on the scale -------------------------------------------------------------
 fn_exp:

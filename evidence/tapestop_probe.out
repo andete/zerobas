@@ -1,4 +1,4 @@
-# command: python3 evidence/tapestop_probe.py
+# command: python3 probes/tape/tapestop_probe.py
 Philips_VG_8020     0.5 stops
 Philips_VG_8020     1.5 stops
 Philips_VG_8020     2.5 stops

@@ -1,4 +1,4 @@
-# command: python3 evidence/runclayout_probe.py --record
+# command: python3 probes/cartridge/runclayout_probe.py --record
 == Philips_VG_8020
 HIMEM
   INIT: HIMEM F180 MEMSIZ F168 STKTOP F0A0 SAVSTK F09E MAXFIL 1 FILTAB F16A NULBUF F177 table F16E F277

@@ -1,4 +1,4 @@
-# command: python3 evidence/kanjigraph_probe.py --record
+# command: python3 probes/kanji/kanjigraph_probe.py --record
 # the same answers on Panasonic_FS-A1WSX, Panasonic_FS-A1FX, Panasonic_FS-A1GT
 == a blank: KANJI0, SCREEN 5, row 0, column 0
 dots 0 15 lines 0 15 colour 4| 2 0 0

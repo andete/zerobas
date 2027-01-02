@@ -9,5 +9,5 @@
   The MSX2+ and turbo R machines stay without: no real one has it (nine machine files checked).
 
   ✅ **DONE 2026-12-24**: the cartridge has a ROM of its own (cbios/src/music_cart.asm): PAC2OPLL, and INIOPL turns the ports on, as the FM-PAC's does
-  (evidence/fmpac_probe.py, `make fmcart-acceptance`). openMSX's device crashes on a 16 KB ROM when a program selects another bank, so the file has the
+  (probes/bios/fmpac_probe.py, `make fmcart-acceptance`). openMSX's device crashes on a 16 KB ROM when a program selects another bank, so the file has the
   16 KB four times. Not tried: a game that saves to it.

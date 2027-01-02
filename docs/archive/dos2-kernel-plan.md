@@ -113,7 +113,7 @@ This part needs no disk and no BASIC, so it is a good early piece with a complet
 |---|---|
 | Published (System 2.1, 2.2) | the first disk ROM becomes the master, the others are used for their drivers only; memory is claimed by lowering `HIMEM`; two segments for the kernel; the boot sector is copied to `$C000` and called at `$C01E` with carry clear if its first byte is EBh or E9h; MSXDOS2.SYS is looked for on the boot drive, then on every drive, loaded at `$0100` and jumped to |
 | Measured by zerobas-dos | everything MSXDOS2.SYS finds: registers, SP = `$C1F8`, segments 3, 2, 1, 0, page 0's six entries, `HIMEM` |
-| Recorded | [dos2k_boot_probe.out](../../evidence/dos2k_boot_probe.out), by [dos2k_boot_probe.py](../../evidence/dos2k_boot_probe.py): one change at a time to an empty disk, and keys held |
+| Recorded | [dos2k_boot_probe.out](../../evidence/dos2k_boot_probe.out), by [dos2k_boot_probe.py](../../probes/dos2/dos2k_boot_probe.py): one change at a time to an empty disk, and keys held |
 | To measure | how a second disk ROM knows it is second; what happens with a cartridge that has set `H.STKE` or holds a BASIC program |
 
 Where a measurement differs from System 2.00:

@@ -2059,7 +2059,7 @@ bas_get_clock_digit:
                 ret
 
 ; COPY SCREEN [mode][,mask]: the picture of a video digitiser goes into the screen. Mode 0: during one frame; mode 1: during
-; two, from the second field on. The mask (255) is in register 7 meanwhile. Evidence: evidence/copyscreen_probe.py.
+; two, from the second field on. The mask (255) is in register 7 meanwhile. Evidence: probes/bios/copyscreen_probe.py.
 bas_copy_screen:
                 call    bas_next
                 ld      de,255                  ; D = the mode, E = the mask

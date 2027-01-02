@@ -1,4 +1,4 @@
-# command: python3 evidence/dosclock_probe.py Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX    (the three give the same)
+# command: python3 probes/disk/dosclock_probe.py Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX    (the three give the same)
 0C 0022
 18 0003
 19 00 C400

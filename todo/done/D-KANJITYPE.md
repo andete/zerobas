@@ -31,7 +31,7 @@
         switched banks and SRAM in a 64 KB window; the Panasonics the firmware ROM, with SRAM (openMSX's machine descriptions, file sizes).
       The interface between the input line and a dictionary (MSX-JE) is published; described in [MSX-JE](../../docs/concepts/msx-je.md). The four Panasonics have every ability of it, adding words included.
       The calls of that interface, 51 programs, the same on the four Panasonics ([msxje_probe.out](../../evidence/msxje_probe.out)): the order of the calls, every drawing code, the ends of the lists, the groups, and what an accepted word does.
-        `python3 evidence/msxje_probe.py --check MACHINE` compares ours once there is a dictionary.
+        `python3 probes/kanji/msxje_probe.py --check MACHINE` compares ours once there is a dictionary.
       The calls of MSX-JE change none of BASIC's published cells, and a choice that was accepted is still first after power off and on (same file). The Panasonics have 16 or 32 KB of battery memory for all their software.
 
       **The plan**

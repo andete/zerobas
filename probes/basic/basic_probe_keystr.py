@@ -6,7 +6,7 @@ r"""D-KEYSTR — `KEY n,"str"`, `KEY LIST` and the function-key defaults, gated.
 Both forms were `Syntax error` here and work on both references (D-MISSOP3's
 `r.keyok`, D-KEYSCOUT2's eleven rows); the slots read `0 0 0 0` on a cold boot
 where the references hold `color `, `auto `, ... The expectations below are the
-references' MEASURED faces (evidence/keylist_probe.py, evidence/
+references' MEASURED faces (probes/basic/keylist_probe.py, evidence/
 keydef_probe.py): the two agree on every row, F6 excepted, and F6 ships the
 VG-8020 value on both targets by the standing style ruling (Joost, 2026-09-04).
 

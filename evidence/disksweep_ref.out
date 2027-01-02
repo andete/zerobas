@@ -1,4 +1,4 @@
-# command: python3 evidence/disksweep.py --record
+# command: python3 probes/disk/disksweep.py --record
 # The 32-byte rows of the disk that changed with each statement, on six original machines emulated in openMSX; ? = the generation's originals differ.
 ## 1 modes (empty disk): National_CF-3300 Philips_VG_8020+Sony_HBD-F1
 'MAXFILES=3' ERR=0

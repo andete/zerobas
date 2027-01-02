@@ -1,4 +1,4 @@
-# command: python3 evidence/usrcall_probe.py Philips_VG_8020 Panasonic_FS-A1WSX
+# command: python3 probes/cartridge/usrcall_probe.py Philips_VG_8020 Panasonic_FS-A1WSX
 == Philips_VG_8020
 B$=USR(Z$)  => 3 F7F6 low
 B$=USR("AB")  => 3 F7F6  2 [A][B]

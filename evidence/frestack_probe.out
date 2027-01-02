@@ -1,4 +1,4 @@
-# command: python3 evidence/frestack_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 probes/basic/frestack_probe.py Philips_VG_8020 Philips_NMS_8250
 # bytes of stack more than in A=FRE(0), a column per machine: Philips_VG_8020 Philips_NMS_8250
     6     6  A=(FRE(0))
    12    12  A=((FRE(0)))

@@ -1,4 +1,4 @@
-# command: python3 evidence/inputtyped_probe.py
+# command: python3 probes/basic/inputtyped_probe.py
 # the file of the last block: lines of 255, 1, 254, 2, 255, 3, 255, 4 characters
 A=8:INPUT A:PRINT A;1 <- [1E99]
     Philips_VG_8020    ? 1E99 / Overflow

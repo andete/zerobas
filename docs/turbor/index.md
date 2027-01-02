@@ -46,7 +46,7 @@ C-BIOS has the four calls and the MIDI hooks. What differs is on the pages of th
 ## How it was measured
 
 On the Panasonic FS-A1GT and FS-A1ST in openMSX, by [biosl_run.py](../../probes/bios/biosl_run.py) with `--row turbor`. It starts both models with the same cartridge. In its output "ref" is the FS-A1GT and "ours" the FS-A1ST; it also
-reports which processor is active. The MIDI hooks were measured with [xmidi.asm](../../evidence/xmidi.asm) ([AE_xmidi.out](../../evidence/AE_xmidi.out)) and by [turbor_calls_probe.py](../../evidence/turbor_calls_probe.py). C-BIOS is tested by `make msxtr-acceptance`.
+reports which processor is active. The MIDI hooks were measured with [xmidi.asm](../../probes/bios/xmidi.asm) ([AE_xmidi.out](../../evidence/AE_xmidi.out)) and by [turbor_calls_probe.py](../../probes/bios/turbor_calls_probe.py). C-BIOS is tested by `make msxtr-acceptance`.
 
 The names and addresses are from the MSX Assembly Page (`map.grauw.nl/resources/msxbios.php`), and the description of MIDI from the MSX Datapack, volume 3 (`map.grauw.nl/resources/midi/msx-midi.php`). ASCII's turbo R Technical Handbook was
 not read. Two cells in the work area were found by measuring: `$FCB1` holds what CHGCPU last wrote to port `$A7`, and `$FFFD` its stack pointer.

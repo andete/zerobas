@@ -1,4 +1,4 @@
-# command: python3 evidence/dosstandin_probe.py National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX
+# command: python3 probes/disk/dosstandin_probe.py National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX
 # The five machines, emulated in openMSX, gave the same marks in each case, so each case is one line.
 no call: started 1 done 1
 $F37D: started 1 done 1

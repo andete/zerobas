@@ -1,4 +1,4 @@
-# command: python3 evidence/diskstmtspeed_probe.py 
+# command: python3 probes/disk/diskstmtspeed_probe.py 
 # seconds, mean (least-most): National_CF-3300, zerobas_MSX1_EU_DISK, Philips_NMS_8250, zerobas_MSX2_EU_DISK
 SAVE tokens            4.23 ( 4.03- 4.63)   2.00 ( 1.85- 2.45)   2.02 ( 2.02- 2.02)   1.90 ( 1.85- 2.05)
 SAVE ,A                9.97 ( 9.65-10.25)   6.45 ( 6.27- 6.68)   7.05 ( 7.05- 7.06)   6.97 ( 6.87- 7.08)

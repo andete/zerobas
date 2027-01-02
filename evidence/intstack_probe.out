@@ -1,4 +1,4 @@
-# command: python3 evidence/intstack_probe.py --record
+# command: python3 probes/disk/intstack_probe.py --record
 National_CF-3300: IDLE 48 MOTOR 48 READ 48
 Philips_VG_8020+Sony_HBD-F1: IDLE 38 MOTOR 38 READ 38
 Philips_NMS_8250: IDLE 48 MOTOR 48 READ 48

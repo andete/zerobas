@@ -1,4 +1,4 @@
-# command: python3 evidence/stopwait_probe.py --record
+# command: python3 probes/bios/stopwait_probe.py --record
 National_CF-3300: INPUT$(1): INTFLG 4 then 0, not paused; INPUT$(2): INTFLG 4 then 0, not paused; LINE INPUT: INTFLG 4 then 0, not paused; CHGET: INTFLG 4 then 0, not paused; KILBUF, CHGET: INTFLG 4 then 0, not paused; question for B: INTFLG 4 then 0, not paused; question for A: INTFLG 4 then 0, not paused
 Philips_NMS_8250: INPUT$(1): INTFLG 4 then 0, not paused; INPUT$(2): INTFLG 4 then 0, not paused; LINE INPUT: INTFLG 4 then 0, not paused; CHGET: INTFLG 4 then 0, not paused; KILBUF, CHGET: INTFLG 4 then 0, not paused; question for B: INTFLG 4 then 0, not paused; question for A: INTFLG 4 then 0, not paused
 Sony_HB-F700P: INPUT$(1): INTFLG 4 then 0, not paused; INPUT$(2): INTFLG 4 then 0, not paused; LINE INPUT: INTFLG 4 then 0, not paused; CHGET: INTFLG 4 then 0, not paused; KILBUF, CHGET: INTFLG 4 then 0, not paused; question for B: INTFLG 4 then 0, not paused; question for A: INTFLG 4 then 0, not paused

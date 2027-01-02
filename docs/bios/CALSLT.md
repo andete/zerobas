@@ -44,7 +44,7 @@ Machine differences, not the call's: RAM is the expanded slot 3-1 on the HB-F900
 **On the turbo R** (FS-A1GT, FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds ([AE_trall/xcalslt.out](../../evidence/AE_trall/xcalslt.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 **Page 0 of slot 0's other subslots** (0-1, 0-2 and 0-3, where the main ROM is 0-0; measured with a ROM of our own
-there, address $0138, [xcals0.asm](../../evidence/xcals0.asm), [AE_xcals0.out](../../evidence/AE_xcals0.out)):
+there, address $0138, [xcals0.asm](../../probes/bios/xcals0.asm), [AE_xcals0.out](../../evidence/AE_xcals0.out)):
 - FS-A1GT and FS-A1ST: nothing is switched. The main ROM's routine at that address runs, whatever subslot the slot ID names
   ($84, $88, $8C and $F4 tried), with the registers as set and interrupts off, and returns to the caller. CALLF is the same.
 - FS-A1WSX: the machine crashes at the first such call; the target is not reached.

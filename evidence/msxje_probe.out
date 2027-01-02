@@ -1,4 +1,4 @@
-# command: python3 evidence/msxje_probe.py --record
+# command: python3 probes/kanji/msxje_probe.py --record
 # Panasonic_FS-A1WX, Panasonic_FS-A1WSX, Panasonic_FS-A1ST, Panasonic_FS-A1GT
 == keys: without a key
 start

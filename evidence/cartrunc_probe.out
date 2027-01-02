@@ -1,4 +1,4 @@
-# command: python3 evidence/cartrunc_probe.py --record
+# command: python3 probes/cartridge/cartrunc_probe.py --record
 == Philips_VG_8020
 no program: R 8001 8003 8003 8003 | S 8001 8003 8003 8003
 a program: R 8201 C000 8003 8003 | S 8201 C000 C000 C000

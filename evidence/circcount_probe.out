@@ -1,4 +1,4 @@
-# command: python3 evidence/circcount_probe.py
+# command: python3 probes/basic/circcount_probe.py
 # the first machine's cells; a machine that differs has a line of its own below
 CIRCLE(100,90),40,5,1.570796,6	CNPNTS=28 CSTCNT=56 CENCNT=213 CLINEF=0 CPLOTF=0 ASPECT=256 CSCLXY=1
 CIRCLE(100,90),40,5,1.5707963267949,6	CNPNTS=28 CSTCNT=56 CENCNT=213 CLINEF=0 CPLOTF=0 ASPECT=256 CSCLXY=1

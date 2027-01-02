@@ -1,4 +1,4 @@
-# command: python3 evidence/keysdown_probe.py --record
+# command: python3 probes/bios/keysdown_probe.py --record
 == Philips_VG_8020+Sony_HBD-F1
 FF 1 1: kept, 0 [35] 0 0 0
 FF 1 2: kept, 0 [36] 0 0 0

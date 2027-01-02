@@ -1,4 +1,4 @@
-# command: python3 evidence/hookadd_probe.py Philips_VG_8020 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT
+# command: python3 probes/cartridge/hookadd_probe.py Philips_VG_8020 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT
 == Philips_VG_8020
 n CMD
      => Ok / CMD / * / Ok

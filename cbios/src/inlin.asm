@@ -145,7 +145,7 @@ inlin_del_done:
                 ld      a,' '
                 call    wrtvrm
                 jr      inlin_setcur
-; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: evidence/dblentry_probe.py.
+; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: probes/cartridge/dblentry_probe.py.
                 ds      $268C - $
                 call    dac_dbl
                 jp      fp_sub
@@ -228,7 +228,7 @@ inlin_put:
         IF VDP != TMS99X8
         IF MODEL_MSX != MODEL_MSXTR
         IF NOT DEFINED KANJI_SCREEN
-; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: evidence/dblentry_probe.py.
+; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: probes/cartridge/dblentry_probe.py.
                 ds      $268C - $
                 call    dac_dbl
                 jp      fp_sub
@@ -244,7 +244,7 @@ cas_readbit_0:
         ENDIF
         IF MODEL_MSX = MODEL_MSXTR
         IF NOT DEFINED KANJI_SCREEN
-; $26FA DECNRM, the math pack's: the number in DAC without zeros in front, rounded. Evidence: evidence/cartentry_probe.py.
+; $26FA DECNRM, the math pack's: the number in DAC without zeros in front, rounded. Evidence: probes/cartridge/cartentry_probe.py.
                 ds      $26FA - $
                 jp      dad_norm
         ENDIF
@@ -336,7 +336,7 @@ inlin_clreol_lp:
         IF VDP != TMS99X8
         IF MODEL_MSX != MODEL_MSXTR
         IF NOT DEFINED KANJI_SCREEN
-; $26FA DECNRM, the math pack's: the number in DAC without zeros in front, rounded. Evidence: evidence/cartentry_probe.py.
+; $26FA DECNRM, the math pack's: the number in DAC without zeros in front, rounded. Evidence: probes/cartridge/cartentry_probe.py.
                 ds      $26FA - $
                 jp      dad_norm
         ENDIF
@@ -383,7 +383,7 @@ inlin_startpos_col:
 
         IF VDP = TMS99X8
         IF NOT DEFINED ARABIC_SCREEN
-; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: evidence/dblentry_probe.py.
+; $268C DECSUB, the math pack's: DAC := DAC - ARG, both doubles. Evidence: probes/cartridge/dblentry_probe.py.
                 ds      $268C - $
                 call    dac_dbl
                 jp      fp_sub
@@ -476,7 +476,7 @@ rd_curs:
 
         IF VDP = TMS99X8
         IF NOT DEFINED ARABIC_SCREEN
-; $26FA DECNRM, the math pack's: the number in DAC without zeros in front, rounded. Evidence: evidence/cartentry_probe.py.
+; $26FA DECNRM, the math pack's: the number in DAC without zeros in front, rounded. Evidence: probes/cartridge/cartentry_probe.py.
                 ds      $26FA - $
                 jp      dad_norm
         ENDIF
@@ -631,7 +631,7 @@ inlin_insert_look:
         IF MODEL_MSX = MODEL_MSXTR
         IF NOT DEFINED KANJI_SCREEN
                 jr      inlin_insert_row
-; $289F DECDIV, the math pack's: DAC := DAC / ARG, both doubles. A disk ROM calls it. Evidence: evidence/dbldiv_probe.py.
+; $289F DECDIV, the math pack's: DAC := DAC / ARG, both doubles. A disk ROM calls it. Evidence: probes/cartridge/dbldiv_probe.py.
                 ds      $289F - $
                 call    dac_dbl
                 jp      fp_div

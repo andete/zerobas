@@ -1,4 +1,4 @@
-# command: python3 evidence/cartscan_probe.py --record
+# command: python3 probes/cartridge/cartscan_probe.py --record
 == Philips_VG_8020
 INIT
   INIT A: C = 1, pages slot 0, cartridge, RAM, RAM, SP F08E

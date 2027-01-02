@@ -1,4 +1,4 @@
-# command: python3 evidence/romaji_probe.py --record
+# command: python3 probes/bios/romaji_probe.py --record
 Sony_HB-F1XD,Panasonic_FS-A1WSX,Panasonic_FS-A1GT|-, 61-7A|91 /B /C /D 94 /F /G /H 92 /J /K /L /M /N 95 /P /R /S /T 93 /V /W B0 /Y /Z
 Sony_HB-F1XD,Panasonic_FS-A1WSX,Panasonic_FS-A1GT|-, 41-5A|B1' /B' /C' /D' B4' /F' /G' /H' B2' /J' /K' /L' /M' /N' B5' /P' ' /R' /S' /T' B3' /V' /W' B0' /Y' /Z'
 Sony_HB-F1XD,Panasonic_FS-A1WSX,Panasonic_FS-A1GT|B, 61-7A|EADE 8F/B /BC /BD EDDE /BF /BG /BH EBDE /BJ /BK /BL /BM /BN EEDE /BP /BQ /BR /BS /BT ECDE /BV /BW B0 /BY /BZ

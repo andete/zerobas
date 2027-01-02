@@ -29,7 +29,7 @@ AUTOEXEC.BAT if the disk has one. The disk ROM clears $F340 so that COMMAND.COM 
 
 $F340 is 0 until BASIC starts and $F3 from then on. So `CALL SYSTEM` typed in BASIC comes back to MSX-DOS without the
 banner, the date question and AUTOEXEC.BAT. A boot sector may call BASIC too, before it has started: the system disk of
-the FS-A1GT lets it run `CALL KANJI0` and then `CALL SYSTEM`, and that is a cold start with all three (evidence/bootcall_probe.py).
+the FS-A1GT lets it run `CALL KANJI0` and then `CALL SYSTEM`, and that is a cold start with all three (probes/start/bootcall_probe.py).
 BASIC closes its files at `CALL SYSTEM`, so the file blocks below HIMEM say "closed" when the boot sector is called.
 
 ## The BDOS
@@ -54,12 +54,12 @@ disk ROM's own dispatcher, so the disk ROM need not be switched in.
   which the handler pages away: the main BIOS into page 0 for KEYINT, the disk ROM into page 1 for H.TIMI (the bdos suite's LOWSTK row). zerobas-dos's MSXDOS.SYS
   installs its own handler, so this one serves programs that a disk's boot sector starts.
 - **Reserved memory.** What takes memory below HIMEM under BASIC and lowers the reserved top to it keeps that memory in MSX-DOS: `CALL KANJI`,
-  `CALL MUSIC`, MemMan. MSX-DOS ends below it, and no byte of it changes, as on four reference machines (evidence/dosmem_probe.py).
+  `CALL MUSIC`, MemMan. MSX-DOS ends below it, and no byte of it changes, as on four reference machines (probes/disk/dosmem_probe.py).
 - **Interrupts inside an interrupt.** Such a program's timer hook may put its RAM back into page 0 and let interrupts in, as a music
   player does. The handler is then entered again and goes on below itself on the same stack. An interrupt takes 6 bytes of the program's
-  own stack; the reference machines take 18 (evidence/intnest_probe.py).
+  own stack; the reference machines take 18 (probes/bios/intnest_probe.py).
 - **The slot routines after a start into BASIC.** They stay in RAM. A program loaded from BASIC that puts RAM into page 0 can use RDSLT,
-  WRSLT, and CALSLT and `RST $30` to a BIOS entry, as on six reference machines (evidence/page0basic_probe.py): on ours they lie from
+  WRSLT, and CALSLT and `RST $30` to a BIOS entry, as on six reference machines (probes/bios/page0basic_probe.py): on ours they lie from
   $DDAE to $DE8F, below the file blocks. A call into page 1 or 2, such as $F37D's to the disk ROM, goes through the BIOS there: it works,
   but page 0 is the BIOS until it comes back, so a disk read into page 0 is lost. On the VG-8020 with an HBD-F1 page 0 stays the
   program's RAM; five other reference machines hang at such a call. ENASLT is overwritten by BASIC. A program that fills the memory up to

@@ -61,7 +61,7 @@ def rows(scr):
     if scr is None:
         return None
     r = [scr[i:i + 40].rstrip() for i in range(0, len(scr), 40)]
-    # DIR's date: its order is the machine's own (evidence/dosdateorder_probe.py)
+    # DIR's date: its order is the machine's own (probes/start/dosdateorder_probe.py)
     r = [re.sub(r"[ \d]\d-\d\d-\d\d\b", "(date)  ", x) for x in r]
     # the BASIC prompt is the one thing that may differ (Ok / ZB): drop it
     return " | ".join(x for x in r if x and x.strip() not in ("Ok", "ZB"))

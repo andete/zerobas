@@ -9,5 +9,5 @@
       status in those places, no write at the change of the drive (only when there are more than two drives: C: and D: share B:'s image), and call 0Dh writes the
       FAT of both. Some 50 bytes in a full disk ROM.
       ✅ **CLOSED 2027-01-01**: done as above. Each image has its byte of status, a change of the drive writes nothing with one or two drives, and call 0Dh writes
-      both. The room came from seven routines that do the same in fewer bytes. Check: [fatwaits_probe.py](../../evidence/fatwaits_probe.py) in twodrives-acceptance,
+      both. The room came from seven routines that do the same in fewer bytes. Check: [fatwaits_probe.py](../../probes/disk/fatwaits_probe.py) in twodrives-acceptance,
       20 rows recorded on the four originals: all 20 the same on ours, 10 on the ROM before.

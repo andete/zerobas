@@ -7,7 +7,7 @@ CLEAN-ROOM: typed BASIC; the program reads its own text and PTRFLG ($F6A9) with 
 
 Three groups, the VG-8020 against zerobas:
   text   which references are numbers (n20) and which addresses (@20) afterwards: the 38 programs of
-         evidence/lineptr2_probe.py
+         probes/basic/lineptr2_probe.py
   flag   PTRFLG after a jump, NEW, an edit, DELETE, RENUM, CSAVE
   run    programs that are edited, renumbered or listed between two runs still do what they say; the error of a typed line number that is not there
 
@@ -21,7 +21,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
-sys.path.insert(0, os.path.join(REPO, "evidence"))
+sys.path.insert(0, os.path.join(REPO, "probes", "basic"))
 import lineptr2_probe  # noqa: E402
 import omsx_repl  # noqa: E402
 

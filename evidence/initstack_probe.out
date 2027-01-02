@@ -1,4 +1,4 @@
-# command: python3 evidence/initstack_probe.py --record
+# command: python3 probes/cartridge/initstack_probe.py --record
 == Philips_VG_8020+Sony_HBD-F1
 SLOT IS C:-1
 HEADER 8004

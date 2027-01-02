@@ -1,4 +1,4 @@
-# command: python3 evidence/inplf_probe.py --record
+# command: python3 probes/disk/inplf_probe.py --record
 # the same on National_CF-3300 and Philips_NMS_8250
 string	lsAB:[ AB]
 string	slsAB:[ AB]

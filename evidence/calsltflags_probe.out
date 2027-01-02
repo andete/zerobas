@@ -1,4 +1,4 @@
-# command: python3 evidence/calsltflags_probe.py --record
+# command: python3 probes/bios/calsltflags_probe.py --record
 Philips_VG_8020: CHGCAP F454  KILBUF F454  own-slot F410
 National_CF-3300: CHGCAP F454  KILBUF F454  own-slot F410
 Philips_NMS_8250: CHGCAP F454  KILBUF F454  own-slot F410

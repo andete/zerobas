@@ -28994,7 +28994,7 @@ the phase narrative above still have somewhere to land.
       THEIR LINE RUN.** 🎚️ TIER 1 — happy path: `BLOAD"X.BIN":DEFUSR=&HC000` is how
       a BASIC loader is written. Found by D-ERRKEEP2's write-protect probe, whose
       every row put a `:` statement after the verb.
-      📏 `evidence/colon_probe.py`, 13 cases, every disk
+      📏 `probes/disk/colon_probe.py`, 13 cases, every disk
       verb followed by `:PRINT"[OK]"`, the CF-3300 against zerobas's DISK build:
       before [`colon_run.out`](https://github.com/andete/zerobas/blob/5da5c0ae03cd/scratchpad/colon_run.out) — SAVE, `SAVE … ` (a space),
       BSAVE (3 and 4 arguments) and BLOAD failed, the other seven agreed; after

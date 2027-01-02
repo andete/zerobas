@@ -1,4 +1,4 @@
-# command: python3 evidence/dbldiv_probe.py --record
+# command: python3 probes/cartridge/dbldiv_probe.py --record
 == Philips_VG_8020
  1  256 DIV 3E39062500000000 8  INT 4110000000000000 8 
  3  256 DIV 3F11718750000000 8  INT 4130000000000000 8 

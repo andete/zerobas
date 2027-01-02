@@ -1,4 +1,4 @@
-# command: python3 evidence/trbasiccpu.py
+# command: python3 probes/bios/trbasiccpu.py
 no disk                          | Panasonic_FS-A1GT      | prompt on the R800 DRAM, H.READ on the R800 DRAM
 a boot disk                      | Panasonic_FS-A1GT      | prompt on the Z80, H.READ on the Z80
 an unformatted disk              | Panasonic_FS-A1GT      | prompt on the R800 DRAM, H.READ on the R800 DRAM

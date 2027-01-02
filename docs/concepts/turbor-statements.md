@@ -71,6 +71,6 @@ A turbo R has no cassette port. [`CSAVE`](../keywords/CSAVE.md), [`CLOAD`](../ke
 
 ## Where this comes from
 
-Measured on the Panasonic FS-A1GT: 108 lines ([probe](../../evidence/trcall_probe.py), [results](../../evidence/trcall_probe.out)). zerobas gives the same
+Measured on the Panasonic FS-A1GT: 108 lines ([probe](../../probes/bios/trcall_probe.py), [results](../../evidence/trcall_probe.out)). zerobas gives the same
 answers (`make trcall-acceptance`). The code is [cbios/src/pcmcall.asm](../../cbios/src/pcmcall.asm); the sound itself is made by the BIOS calls
 `PCMPLY` (`$0186`) and `PCMREC` (`$0189`).

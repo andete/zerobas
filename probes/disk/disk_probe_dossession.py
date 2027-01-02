@@ -50,7 +50,7 @@ if os.environ.get("DOSSESSION_ZB_MACHINE"):
 # arguments may follow either name.
 if os.environ.get("DOSSESSION_REF_MACHINE"):
     MACHINES = (("CF", os.environ["DOSSESSION_REF_MACHINE"]), MACHINES[1])
-# the order of a date is the machine's own (evidence/dosdateorder_probe.py): year first on both here
+# the order of a date is the machine's own (probes/start/dosdateorder_probe.py): year first on both here
 TYPE_LINE = DATE_LINE = '  if {$tag ni {boot date}} { debug write memory 0xF30E 0 }\n'
 HELLO = b"HELLO FROM THE SESSION\r\nSECOND LINE\r\n\x1a"
 # D-DISKMSX2HOST (2026-11-27): P1TEST.COM, our own 53 bytes -- keeps a byte in page 1 of the TPA across a call of

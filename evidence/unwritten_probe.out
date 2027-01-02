@@ -1,4 +1,4 @@
-# command: python3 evidence/unwritten_probe.py National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX
+# command: python3 probes/disk/unwritten_probe.py National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX
 T=1 ??3   nothing
 T=2 KK3   the first sector of a file read
 T=3 KK3   800 bytes of a file read

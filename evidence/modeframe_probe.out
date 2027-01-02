@@ -1,4 +1,4 @@
-# command: python3 evidence/modeframe_probe.py --record
+# command: python3 probes/bios/modeframe_probe.py --record
 # MACHINE: call, interrupts at the call, the row at the return for D = 0 to 3
 Philips_VG_8020: CHGMOD 0, off: 9 81 172 286
 Philips_VG_8020: CHGMOD 0, on: 303 100 172 286

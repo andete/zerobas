@@ -406,7 +406,7 @@ def status_of(kt, kw, t3, conn, t1, nobare, parts, refuses, forms):
 #   T3  a `PROVES-T3:` row (a common error situation scored against the
 #       reference) plus the same connectedness requirement.
 # T2 and T6 come from the kwtime and `PROVES-T6:` pins, T4 from the statements of
-# evidence/statesweep.py (see `proven_rungs`); T5 has no bar and never ticks. A rung with no proof prints
+# probes/basic/statesweep.py (see `proven_rungs`); T5 has no bar and never ticks. A rung with no proof prints
 # `—`, so unproven work stays visible.
 RUNGS = ("T1", "T2", "T3", "T4", "T5", "T6")
 
@@ -917,7 +917,7 @@ def kwtime_rungs(kws, sweep=None, timing=None):
 
 
 def statesweep_words(kws, sweeps=None):
-    """{keyword: number of statements} for the statements that evidence/statesweep.py runs.
+    """{keyword: number of statements} for the statements that probes/basic/statesweep.py runs.
 
     `make statesweep-acceptance` compares the documented work area, the free-memory pointers included, with the
     original machines' after each of these statements, on every push, and is red at the first difference. So a word
@@ -925,7 +925,7 @@ def statesweep_words(kws, sweeps=None):
     the longest word first, outside quotes. `sweeps`, a list of statements, is injectable for the selftest."""
     import kwforms
     if sweeps is None:
-        sys.path.insert(0, os.path.join(ROOT, "evidence"))
+        sys.path.insert(0, os.path.join(ROOT, "probes", "basic"))
         import statesweep_cases as cases
         sweeps = [x for _prep, steps in [*cases.GROUPS.values(), *cases.MSX2.values()] for x in steps]
         sweeps += [x for steps in cases.TYPED.values() for x in steps]

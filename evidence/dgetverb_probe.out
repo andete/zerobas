@@ -1,4 +1,4 @@
-# command: python3 evidence/dgetverb_probe.py
+# command: python3 probes/disk/dgetverb_probe.py
 Philips_VG_8020      C=06 word=80; C=06 word=80; C=91 word=00; C=91 word=00 | 1=FIRST / 2=SECOND / 32
 Canon_V-25           C=AC word=80; C=AC word=80; C=AC word=00; C=AC word=00 | 1=FIRST / 2=SECOND / 32
 Philips_NMS_8250     C=AC word=80; C=AC word=80; C=AC word=00; C=AC word=00 | 1=FIRST / 2=SECOND / 32

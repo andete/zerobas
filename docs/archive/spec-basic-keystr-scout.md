@@ -111,7 +111,7 @@ page 1 before it needs a design.
 The item is marked SCOUT-THEN-ASK and draws its own line: *"the decision is
 yours; the measuring and pricing in front of it are not"*. It then names what was
 missing — the `n` domain, the truncation length, and `KEY LIST` entirely.
-`evidence/keylist_probe.py`, 11 rows × 3 machines.
+`probes/basic/keylist_probe.py`, 11 rows × 3 machines.
 
 ### The `n` domain
 

@@ -39,12 +39,12 @@
         and IX as C-BIOS's own inner call leaves it (it differs from the reference on the MSX2+ row too). Found on the way: every
         reference, MSX1 to turbo R, calls H.ISFL from ISFLIO; zerobas and C-BIOS did not, and now do (probe xisflhk).
       🧭 **JOOST 2026-12-23**: CALSLT into page 0 of 0-1, 0-2 and 0-3 is finished before a C-BIOS release.
-      ✅ PART 7 DONE 2026-12-23: measured with a ROM of our own in those places ([`xcals0.py`](../../evidence/xcals0.py)). The FS-A1GT and
+      ✅ PART 7 DONE 2026-12-23: measured with a ROM of our own in those places ([`xcals0.py`](../../probes/bios/xcals0.py)). The FS-A1GT and
         FS-A1ST do not go there: they run the main ROM's routine at that address. The FS-A1WSX crashes. Our turbo R build does as
         the turbo Rs now, all 15 cases, and msxtr-acceptance runs them. CALLF passes the caller's F in IY's low byte, on every build.
       🧭 **JOOST 2026-12-23**: "shouldn't our turbo-r config have a midi port?" MSX-MIDI is no longer left out.
       ✅ PART 8 DONE 2026-12-23: the machine has the FS-A1GT's MSX-MIDI, $002E says so, and the interrupt handler calls H.MDIN and H.MDTM as
-        measured on the FS-A1GT ([`xmidi.py`](../../evidence/xmidi.py), in msxtr-acceptance). Illusion City offers its MIDI choice.
+        measured on the FS-A1GT ([`xmidi.py`](../../probes/bios/xmidi.py), in msxtr-acceptance). Illusion City offers its MIDI choice.
       ⏭ LEFT:
         The BIOS's copy in RAM for DRAM mode: D-TRDRAM. The recording rate has its own item, D-PCMRECRATE.
       ✅ **CLOSED 2026-12-26**: all eight parts are done; what was left has its own items (D-TRDRAM, D-PCMRECRATE).

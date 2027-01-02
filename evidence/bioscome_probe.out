@@ -1,4 +1,4 @@
-# command: python3 evidence/bioscome_probe.py --record
+# command: python3 probes/start/bioscome_probe.py --record
 # registers as F A C B E D L H, before -> after
 == Philips_VG_8020+Sony_HBD-F1
 $1504 0100345678ABCDEF ->6800000078AB59F9

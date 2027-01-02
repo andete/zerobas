@@ -1,4 +1,4 @@
-# command: python3 evidence/kanjiroma_probe.py Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1ST Panasonic_FS-A1GT
+# command: python3 probes/kanji/kanjiroma_probe.py Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1ST Panasonic_FS-A1GT
 # 3113 inputs, each with the text it gives
 == Panasonic_FS-A1WX: 0 answers differ from Panasonic_FS-A1WX 
 == Panasonic_FS-A1WSX: 0 answers differ from Panasonic_FS-A1WX 

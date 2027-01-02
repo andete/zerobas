@@ -158,7 +158,7 @@ EXP_OVER = 63 * LN10          # e^x >= 1E63 from here: Overflow
 EXP_M64 = -64 * LN10          # e^x = 1E-64
 EXP_M65 = -65 * LN10
 EXP_M129 = -129 * LN10
-EXP_HUGE = Fr(-75454)         # Overflow from here down: 0 at -75453, Overflow at -75454 (evidence/expneg_measure.bas)
+EXP_HUGE = Fr(-75454)         # Overflow from here down: 0 at -75453, Overflow at -75454 (probes/basic/expneg_measure.bas)
 
 
 # --- numbers ---

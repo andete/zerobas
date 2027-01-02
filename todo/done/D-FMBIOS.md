@@ -9,7 +9,7 @@
       FIRST: a probe that plays the same data on a reference and on ours and compares the chip writes frame by frame.
       NOT IN IT: FM BASIC (CALL MUSIC), which needs a BASIC; the FM-PAC's own name, switch and SRAM.
       ✅ DONE 2026-12-23. `cbios/src/music.asm` has the seven calls and a player; the turbo R has its own build of it (`music_msxtr.asm`),
-      because the R800 needs other waits between two writes to the chip. `evidence/xfm.py` plays 33 pieces of data through the calls and
+      because the R800 needs other waits between two writes to the chip. `probes/bios/xfm.py` plays 33 pieces of data through the calls and
       logs every write to the chip with its frame: the turbo R and MSX2+ machines write what the FS-A1GT writes, in the same frames and
       order (401 lines, `evidence/AE_xfm.out`). The FS-A1WSX and the FM-PAC write the same but for the voice INIOPL sets first.
       `make msxtr-acceptance` runs the comparison, against the recording.

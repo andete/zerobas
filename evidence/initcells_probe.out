@@ -1,4 +1,4 @@
-# command: python3 evidence/initcells_probe.py --record
+# command: python3 probes/cartridge/initcells_probe.py --record
 == Philips_VG_8020+Sony_HBD-F1
 TXTTAB 8001
 VARTAB 8003

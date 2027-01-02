@@ -1,4 +1,4 @@
-# command: python3 evidence/getspa_probe.py --record
+# command: python3 probes/start/getspa_probe.py --record
 # $668E, the same on National_CF-3300, Philips_VG_8020, Philips_NMS_8250, Sony_HB-F700P, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
 300 bytes, 0 of garbage, A = 5: DE=FRETOP+ 1 FELL 5 A 5 BC 0 HL 0
 300 bytes, 0 of garbage, A = 0: DE=FRETOP+ 1 FELL 0 A 0 BC 0 HL 0

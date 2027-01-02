@@ -1,4 +1,4 @@
-# command: OPENMSX_SYSTEM_DATA=... python3 evidence/slot0calls_probe.py --refs
+# command: OPENMSX_SYSTEM_DATA=... python3 probes/disk/slot0calls_probe.py --refs
 # A National CF-3300 (MSX1) and a Philips NMS 8250 (MSX2) with their ROMs, RAM and drive moved to subslots of slot 0, the BIOS in 0-0
 MSX1, all in slot 0: WRSLT, RAM page 0 = interrupts off, A=44 E=44 HL=2F00 $A8=00 subslots=A0
 MSX1, all in slot 0: RDSLT, RAM page 0 = interrupts off, A=5A E=5A HL=2F00 $A8=00 subslots=A0

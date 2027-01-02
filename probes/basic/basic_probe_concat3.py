@@ -5,7 +5,7 @@ still live; zerobas extended the first step's body in place for every step, so
 `T$=T$+L$+" "` needed 100 free bytes here and 199 on the VG-8020 and the CF-3300 --
 a program that runs out of string space on a real MSX ran on here. Two programs,
 both zerobas targets against the VG-8020: the 3-term threshold
-(evidence/concat3_measure.bas) and six chain shapes (evidence/concat_chain.bas:
+(probes/basic/concat3_measure.bas) and six chain shapes (probes/basic/concat_chain.bas:
 4 terms, a function first, a function in the middle, a literal first, an unassigned
 chain inside LEN(), and the 2-term control D-CONCATPEAK already matched).
 
@@ -17,7 +17,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROGS = [("evidence/concat3_measure.bas", 2), ("evidence/concat_chain.bas", 6)]
+PROGS = [("probes/basic/concat3_measure.bas", 2), ("probes/basic/concat_chain.bas", 6)]
 
 
 def main():

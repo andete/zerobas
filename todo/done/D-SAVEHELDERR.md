@@ -4,4 +4,4 @@
       a cluster, on ours it is empty. Found by `random_baddisk.py`, pair 2b, seed 251.
       ✅ **CLOSED 2027-01-01**: the 1 byte is the end mark, which the originals put behind every such file but a `SAVE` in tokens. Ours does too now. With seed 251
       the original also loses a cluster: it claims one, fails, and claims another. Ours does not. Check:
-      [heldsector_probe.py](../../evidence/heldsector_probe.py), 4 new rows, and [savefail_probe.py](../../evidence/savefail_probe.py).
+      [heldsector_probe.py](../../probes/disk/heldsector_probe.py), 4 new rows, and [savefail_probe.py](../../probes/disk/savefail_probe.py).

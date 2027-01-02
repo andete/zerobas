@@ -1925,7 +1925,7 @@ kt_onto:
 ;--------------------------------
 ; The line editor's part. After INS and DEL the logical line is laid out again from the cursor on, a character at a time:
 ; a kanji that does not fit at a row's end goes to the next row and the cell stays free, and a free cell that is not
-; needed any more goes. Evidence: evidence/kanjitext_probe.py.
+; needed any more goes. Evidence: probes/kanji/kanjitext_probe.py.
 ; Characters that are read but not yet written wait in a ring of 64 bytes. It is in BUF, which gets its line only at Enter.
 KT_RING:        equ     $F580
 KT_SRC:         equ     $F5C0           ; the row and column of the next cell to read; row 0: all are read

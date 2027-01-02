@@ -1,4 +1,4 @@
-# command: python3 evidence/kanjiline_probe.py --record
+# command: python3 probes/kanji/kanjiline_probe.py --record
 # Panasonic_FS-A1WSX Panasonic_FS-A1GT: the same answers
 == CLS
   1,1 {_}/~//{_}

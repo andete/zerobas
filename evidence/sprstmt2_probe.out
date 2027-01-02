@@ -1,4 +1,4 @@
-# command: python3 evidence/sprstmt2_probe.py Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# command: python3 probes/basic/sprstmt2_probe.py Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT
 # state at the end of the statement or at its error; the first machine in full, the others where they differ
 
 SCREEN 5:COLOR SPRITE(0)=1

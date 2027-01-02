@@ -1,4 +1,4 @@
-# command: python3 evidence/kanjitext_probe.py Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX
+# command: python3 probes/kanji/kanjitext_probe.py Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX
 # Panasonic_FS-A1WSX's answers; those of the others where they differ
 ## CLS and WIDTH 20
 R0-2 06 60 1F, R5-9 EF 0F 04 0A 80, length 40 29 32, 13 rows, cursor 1,8, palette standard

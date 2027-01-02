@@ -19,5 +19,5 @@
       MEASUREMENT rather than repeating the mistake.
       ✅ **CLOSED 2026-12-26: the references are followed** (Joost). Measured on the VG-8020, the NMS 8250 and the FS-A1WSX, all three
       the same: 0 down to a result of 1E-65, `Overflow` to 1E-129 (x = -149.67 to -297.03), 0 again to x = -75453, `Overflow` from -75454.
-      `^` follows where it goes through `EXP`. 104 rows in `make argspace-acceptance` (`evidence/expneg_measure.bas`).
+      `^` follows where it goes through `EXP`. 104 rows in `make argspace-acceptance` (`probes/basic/expneg_measure.bas`).
       🎚️ TIER 3 — an error where zerobas gave 0

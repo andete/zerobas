@@ -1,4 +1,4 @@
-# command: python3 evidence/oddcall_probe.py --record
+# command: python3 probes/bios/oddcall_probe.py --record
 == Philips_VG_8020+Sony_HBD-F1
 115:10 0 C300 0 1111 22 ?
 171:0 3FC F000 0 1111 22 ?

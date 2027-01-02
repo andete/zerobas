@@ -6,7 +6,7 @@
 
 ; tap_bsave -- BSAVE "CAS:name",first,last[,entry], from the text behind the name; ZF = the name is on tape. On another
 ; device the numbers are read before that is an error, and a turbo R has no tape at all.
-; Evidence: evidence/hooksweep.py.
+; Evidence: probes/cartridge/hooksweep.py.
 tap_bsave:
     IF NOT DEFINED TURBOR_BASIC
                 push    af

@@ -31,7 +31,7 @@ import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [os.path.join(ROOT, "probes", "lib"), os.path.join(ROOT, "probes", "disk"), os.path.join(ROOT, "evidence")]
+sys.path[:0] = [os.path.join(ROOT, "probes", "lib"), os.path.join(ROOT, "probes", "disk")]
 import omsx_preflight  # noqa: E402
 import omsx_repl  # noqa: E402
 import dskierr_probe  # noqa: E402

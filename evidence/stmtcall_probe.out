@@ -1,4 +1,4 @@
-# command: python3 evidence/stmtcall_probe.py --record
+# command: python3 probes/disk/stmtcall_probe.py --record
 # the same on: National_CF-3300, Philips_VG_8020+Sony_HBD-F1, Philips_NMS_8250, Sony_HB-F700P, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
 KILL"K1": hook 1, back 1, error 0, went on 1
 KILL"NONE": hook 1, back 0, error 53, went on 1

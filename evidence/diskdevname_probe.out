@@ -1,4 +1,4 @@
-# command: python3 evidence/diskdevname_probe.py
+# command: python3 probes/disk/diskdevname_probe.py
 names: 'CAS:P' 'CAS:' 'GRP:P' 'LPT:' 'crt:x' ':P' 'P:' 'AB:P' 'XYZW:P' 'LONGNAME:P' 'LONGNAMEX:P' 'A.B:P' 'C:P' '1:P' 'A:B:C' 'AB?:P' 'CA S:P' ' :P' 'P:Q.R' 'CAS' 'A:CAS:X' ''
 KILL"%s"           | REF_VG_8020_NMS_1200 | 62 62 62 62 62 56 62 56 56 56 56 56 62 62 56 56 56 62 62 70 56 56
 KILL"%s"           | National_CF-3300     | 62 62 62 62 62 56 62 56 56 56 56 56 62 62 56 56 56 62 62 70 56 56

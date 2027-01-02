@@ -127,7 +127,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "fixed. `[Z9]` on the screen half additionally says the program ran at all."),
     # 🏗️ D-KWT6 BATCH 1 (2026-09-27) — the T6 rung (Joost's ruling): ONE row per
     # error the REFERENCE raises for a form, in `stored` mode so ` in <line>` is
-    # compared. The set and each row's line come from evidence/t6enum_probe.py
+    # compared. The set and each row's line come from probes/basic/t6enum_probe.py
     # (-> t6enum_run.out, t6enum_exp.out); tools/kwerrset.py holds the set.
     ("t6abs2", 'a=abs()', 'PRINT ABS()', "stored",
      "PROVES-T6:2 FORM:magnitude"),
@@ -184,7 +184,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("t6peek13", 'a=peek("A")', 'PRINT PEEK("A")', "stored",
      "PROVES-T6:13 FORM:address-read"),
     # 🏗️ D-KWT6 BATCH 2 (2026-09-27) — multi-argument functions and statements;
-    # each ARGUMENT got its own faults (evidence/t6enum_probe.py --batch=2 ->
+    # each ARGUMENT got its own faults (probes/basic/t6enum_probe.py --batch=2 ->
     # t6enum_b2.out). MKI$/CVI are EXCLUDED (Disk BASIC functions: the diskless
     # VG-8020 is the wrong oracle), and TAN's code 6 has NO row: its only case,
     # TAN(1E38), DIVERGES (ref Overflow, zb OK) and is filed.

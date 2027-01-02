@@ -299,7 +299,7 @@ set_ramad:
                 ; on (black-box probe); with C-BIOS's 0 / 0 a program that finds the disk ROM through them would
                 ; call DSKIO / DSKCHG / GETDPB direct, CALSLT slot 0. INIT has stored the count (install_basic_hooks); it stays for
                 ; a restart, where DRVCNT ($F347) holds the drives of the whole machine.
-                ; Evidence: evidence/dskent_drvtbl.out, evidence/dosbasic_name_probe.py.
+                ; Evidence: evidence/dskent_drvtbl.out, probes/disk/dosbasic_name_probe.py.
                 ld      a, (HOOK_SLOT)      ; our slot
                 ld      ($FB22), a
                 call    drv_count           ; and with a later disk ROM's drives, DRVCNT for the whole machine

@@ -28,7 +28,7 @@ that a program could see are listed first.
 
 - **`LOAD` at the prompt after `POKE -1`:** the originals put page 1's subslot back to the disk ROM's; ours keeps the program's value.
 - **A disk call from a BASIC program with RAM in page 0:** on the VG-8020 with an HBD-F1 page 0 stays that RAM during the call; on ours it is the
-  BIOS until the call comes back, so a sector read into page 0 is lost. Five other reference machines hang (evidence/page0basic_probe.py).
+  BIOS until the call comes back, so a sector read into page 0 is lost. Five other reference machines hang (probes/bios/page0basic_probe.py).
 - **A read from a sequential file that failed, tried again:** the originals go on 256 bytes back for each error, so BASIC gets some lines twice; ours goes on where
   it was. When `OPEN` for INPUT or APPEND can open the file but not
   read it, the file is open after the error, as on the originals; a read then gives `Disk I/O error` again on ours, and what the buffer held on the originals.

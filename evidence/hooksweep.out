@@ -1,4 +1,4 @@
-# command: python3 evidence/hooksweep.py --record
+# command: python3 probes/cartridge/hooksweep.py --record
 # the hooks BASIC calls for each typed line, without H.CHRG; put: OUTD ISFL CHPU, a character on the screen; out: OUTD ISFL, one that goes elsewhere; X*3: three times in a row
 == typed Philips_VG_8020
 A=1	ERAC put CHGE put CHGE put CHGE put*6 CRUN CRUS NOTR DIRD ISFL GONE PTRG FRME NEWS PRGE READ FRET put*3 ISFL put MAIN ISFL PINL CHGE DSPC

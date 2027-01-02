@@ -1,4 +1,4 @@
-# command: python3 evidence/dos2names_probe.py Philips_NMS_8250+msxdos2
+# command: python3 probes/dos2/dos2names_probe.py Philips_NMS_8250+msxdos2
 'Q1.BAS FOO'                              56
 'Q2 .BAS'                                 Q2.BAS
 'Q3 FOO'                                  Q3.FOO

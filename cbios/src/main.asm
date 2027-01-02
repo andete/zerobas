@@ -1151,7 +1151,7 @@ search_roms_init_variables:
                 jr      search_roms_page_done
 
 ; FETCHC's entry jumps here. A cartridge calls $0115, one past that entry, so the CPU takes this address for instructions:
-; $85 is ADD A,L and $0D is DEC C. STOREC's entry behind them then returns. Evidence: evidence/oddcall_probe.py.
+; $85 is ADD A,L and $0D is DEC C. STOREC's entry behind them then returns. Evidence: probes/bios/oddcall_probe.py.
                 ds      $0D85 - $
 fetchc_entry:
                 jp      fetchc

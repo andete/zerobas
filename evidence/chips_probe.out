@@ -1,4 +1,4 @@
-# command: python3 evidence/chips_probe.py --record
+# command: python3 probes/bios/chips_probe.py --record
 ## clock: Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
 alarm 0 0 0 0 0 0 0
 alarm 1 5 5 1 5 5 1

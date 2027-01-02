@@ -1,4 +1,4 @@
-# command: python3 evidence/fmstmt_probe.py Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250+fmpac Philips_VG_8020+fmpac
+# command: python3 probes/basic/fmstmt_probe.py Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250+fmpac Philips_VG_8020+fmpac
 # the first machine in full; of the others only the answers that differ (the free memory of BASIC does by itself)
 == Panasonic_FS-A1WSX
 CALL MUSIC | PRINT FRE(0);ERR  => 22607  0

@@ -8,7 +8,7 @@ python3 evidence/hookset_probe.py Sony_HB-F700P Philips_NMS_8250
     90 typed lines, 0 different in which hooks BASIC calls; 6 lines that go to the drive and 2 to the printer were cut off by the clock at another moment
 python3 evidence/{scrstmt2,vdpstmt2,setstmt2,sprstmt2,copystmt2,copydisk2,drawstmt2,keystmt2}_probe.py --check Sony_HB-F700P
     2188 lines, 0 different; the one that setstmt2_probe prints for the prompt is its own reading: the answer is `Yes?` and `Ok` on every machine
-python3 evidence/setstmt2_probe.py --check MACHINE, two more of each version
+python3 probes/basic/setstmt2_probe.py --check MACHINE, two more of each version
     Canon V-25, Sony HB-F900 (2.0), Philips NMS 8245, NMS 8255 (2.1): only the order of day, month and year in SET DATE and GET DATE, which is the
     country's, and on the Canon SET PAGE 2 and 3, which its smaller video memory does not have
 # Seconds for nine loops, by the emulated clock

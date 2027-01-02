@@ -43,7 +43,7 @@ On the FS-A1GT and FS-A1ST: A, F, the block and the files are the FS-A1WSX's, on
 
 > **Spec:** FINAL (2026-12-30)
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbltd.asm](../../../probes/bios/spec/xsubbltd.asm), [evidence/AE_xsubbltd_msx2.out](../../../evidence/AE_xsubbltd_msx2.out), decoded with the files read back from each machine's disk image by `evidence/xsubbltd.py` into [evidence/AE_xsubbltd_msx2_decoded.out](../../../evidence/AE_xsubbltd_msx2_decoded.out)). `[XD n]` = that run's case n.
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubbltd.asm](../../../probes/bios/spec/xsubbltd.asm), [evidence/AE_xsubbltd_msx2.out](../../../evidence/AE_xsubbltd_msx2.out), decoded with the files read back from each machine's disk image by `probes/bios/xsubbltd.py` into [evidence/AE_xsubbltd_msx2_decoded.out](../../../evidence/AE_xsubbltd_msx2_decoded.out)). `[XD n]` = that run's case n.
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 

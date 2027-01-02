@@ -1,4 +1,4 @@
-# command: python3 evidence/beeplength_probe.py --record
+# command: python3 probes/basic/beeplength_probe.py --record
 # Panasonic FS-A1GT: CHGCPU's value (128 Z80, 130 R800), SET BEEP's, milliseconds, then volume/tone of each step
 128 1,4 42 15/85
 128 2,4 366 15/166 14/166 13/166 12/166 11/166 10/166 9/166 8/166 7/166 6/166 5/166 4/166 3/166 2/166 1/166

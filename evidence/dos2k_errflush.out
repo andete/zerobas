@@ -1,4 +1,4 @@
-# command: python3 evidence/dos2errflush_probe.py --record
+# command: python3 probes/dos2/dos2errflush_probe.py --record
 # Philips NMS 8255, kernel 2.20: the error at the statement, the error at CLOSE #1, the statement
  11  68  X=1/0
   5  68  ERROR 5

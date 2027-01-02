@@ -42,7 +42,7 @@ variable while the right side runs), a `PRINT` and an `IF` condition read 4 byte
 more free, a `FOR` start 2 bytes less. At the top of a `LET` the VG-8020 reads 18
 bytes below zerobas's fixed value, so 14 in a `PRINT`.
 
-Measured for 142 lines on the VG-8020 and the NMS 8250, which agree on 140 ([`frestack_probe.py`](../../evidence/frestack_probe.py),
+Measured for 142 lines on the VG-8020 and the NMS 8250, which agree on 140 ([`frestack_probe.py`](../../probes/basic/frestack_probe.py),
 [results](../../evidence/frestack_probe.out)), in bytes more than in a plain `A=FRE(0)`:
 
 | pending construct | bytes |

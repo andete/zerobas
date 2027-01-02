@@ -8,4 +8,4 @@
       ✅ **CLOSED 2026-12-28**: 159 statements on four kinds of disk, on six original machines and ours of four generations: every byte of the FAT, the directory and the files equal;
         recorded, `make disksweep-acceptance` on GitHub (7 s). Repaired: with a full directory (112 files) SAVE, OPEN, COPY and BSAVE of a new file did nothing and said `Ok`; now
         `Too many files` (67), as there. The hand-overs `cbios-handover-1` and `-2` have the same lines, so C-BIOS 0.37 and 0.38 lose such a SAVE too. Not compared, with the reason, in
-        evidence/disksweep_cases.py: PRINT#'s comma, BSAVE ,S over unprotected memory, never written random records, and what follows a file's end.
+        probes/disk/disksweep_cases.py: PRINT#'s comma, BSAVE ,S over unprotected memory, never written random records, and what follows a file's end.

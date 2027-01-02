@@ -20,7 +20,7 @@
 ;
 ; Clean-room: the header's word and the function numbers are the MSX2 Technical Handbook's; the registers, the order of
 ; the calls and the block's bytes were measured on the VG-8020 and the CF-3300 with a cartridge of our own
-; (evidence/devcart_probe.py). See basic/PROVENANCE.md.
+; (probes/cartridge/devcart_probe.py). See basic/PROVENANCE.md.
 
 
 ; --- PDL(n) / PAD(n): analog input devices ------------------------------

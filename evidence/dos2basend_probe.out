@@ -1,4 +1,4 @@
-# command: python3 evidence/dos2basend_probe.py Philips_NMS_8250+msxdos2 Panasonic_FS-A1GT
+# command: python3 probes/dos2/dos2basend_probe.py Philips_NMS_8250+msxdos2 Panasonic_FS-A1GT
 == 62h, codes 1 to 40
    Ok
    RUN

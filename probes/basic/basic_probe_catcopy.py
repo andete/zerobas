@@ -25,7 +25,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-ROWS = {"temp": "evidence/catcopy_temp.bas", "var": "evidence/catcopy_var.bas"}
+ROWS = {"temp": "probes/basic/catcopy_temp.bas", "var": "probes/basic/catcopy_var.bas"}
 
 
 def main():

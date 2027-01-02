@@ -2607,7 +2607,7 @@ setmode_dppage:
                 ret
 
 ; Waits until the VDP has just finished the picture (bit 6 of S#2 goes to 1): all calls that set a mode or a page do,
-; and come back right after it. Evidence: evidence/modeframe_probe.py.
+; and come back right after it. Evidence: probes/bios/modeframe_probe.py.
 ; Output   : interrupts are off, with that moment's interrupt waiting, so the clock loses no tick
 ; Registers: AF
 wait_retrace:

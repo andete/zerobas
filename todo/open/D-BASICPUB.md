@@ -37,7 +37,7 @@
         a return address in the program's own memory, BASIC in page 0. 843 cartridges, 43 seconds each, on the VG-8020 and the NMS 8250:
         one calls IMULT (`$3193`, in place since 2026-12-26), none anything else. 130 disks, 64 seconds each, on the CF-3300 and the
         NMS 8250: one, a demo for the MSX2, calls IDIV (`$31E6`) in a loop. IDIV is at its address now, the same as the references in 60
-        rows with and without BASIC in page 1 (`evidence/idiv_probe.py`, `make cartentry-acceptance`). Not counted: tapes, and what a
+        rows with and without BASIC in page 1 (`probes/cartridge/idiv_probe.py`, `make cartentry-acceptance`). Not counted: tapes, and what a
         program does later than that.
       💰 **What the other 59 would cost.** At their address are IMULT, IDIV, DECADD, FMULT, FRCSNG, VMOVE, VMOVFM and VMOVMF; 67 are published.
         A jump to a routine we have is 3 bytes, about 35 entries. About 24 have no routine of their own here, the short moves

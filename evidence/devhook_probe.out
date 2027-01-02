@@ -1,4 +1,4 @@
-# command: python3 evidence/devhook_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 probes/cartridge/devhook_probe.py Philips_VG_8020 Philips_NMS_8250
 == Philips_VG_8020
 - OPEN"CRT:"AS#1:PRINT#1,"AB" | CLOSE
      calls 0:FD04 6:41 6:42 6:0D 6:0A 2

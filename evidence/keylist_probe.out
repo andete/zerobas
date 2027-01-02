@@ -1,4 +1,4 @@
-# command: python3 evidence/keylist_probe.py
+# command: python3 probes/basic/keylist_probe.py
 # the character codes at OUTDO, in lines of one key each
 
 width 36

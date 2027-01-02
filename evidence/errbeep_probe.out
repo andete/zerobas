@@ -1,4 +1,4 @@
-# command: python3 evidence/errbeep_probe.py
+# command: python3 probes/basic/errbeep_probe.py
 # the characters at OUTDO, codes outside $20-$7E as <hex>, the beep's tone as [beep]
 
 an error

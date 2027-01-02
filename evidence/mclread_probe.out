@@ -1,4 +1,4 @@
-# command: python3 evidence/mclread_probe.py
+# command: python3 probes/basic/mclread_probe.py
 # DRAW: the error; GRPACX, GRPACY, DRWFLG, DRWSCL, DRWANG. PLAY: the error; the first bytes of VOICAQ; its PUT offset. A machine that differs from the first has a line of its own
 DRAW	'R 9'	0 6d005a00000000
 DRAW	'R1 2'	0 70005a00000000

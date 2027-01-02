@@ -1,4 +1,4 @@
-# command: python3 evidence/typededit_probe.py
+# command: python3 probes/tape/typededit_probe.py
 # The six originals: one line for a case where they all agree.
 a read-only file, OPEN FOR INPUT: OPEN"RO"FOR INPUT AS#1:LINE INPUT#1,A | $:?A$:CLOSE | 80 REM r
 a read-only file, OPEN FOR OUTPUT: OPEN"RO"FOR OUTPUT AS#1 | ?#1,"new":CLOSE | OPEN"RO"FOR INPUT AS#1:LINE INPUT#1,A | $:?A$:CLOSE | new | FILES | BAD6         BAD8 | HOLD         OK | RO

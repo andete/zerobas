@@ -140,7 +140,7 @@ install_basic_hooks:
                 rrca
                 inc     a
                 ld      ($FB21), a          ; ours; set_ramad counts all disk ROMs' drives into DRVCNT
-                call    $00C0               ; BEEP: CTRL has been seen, as on the references. Evidence: evidence/startbeep_probe.py
+                call    $00C0               ; BEEP: CTRL has been seen, as on the references. Evidence: probes/start/startbeep_probe.py
                 call    set_ramad
                 ld      a, (DRVCNT)         ; for a later disk ROM's INIT, as on the references: 0 says that one drive
                 dec     a                   ; has one letter (CTRL held). init_p2's set_ramad selects A: again
@@ -414,7 +414,7 @@ hkn_io:
                 ld      a,2                 ; mount / I-O -> the mapped disk code
                 jr      hkn_done
 ; fmt_etxt -- what the dialogue says about DSKFMT's error A: HL = the text. A drive's error in Disk BASIC's words (hk_errp).
-; Clobbers AF, BC, DE. Evidence: evidence/diskphys_probe.py.
+; Clobbers AF, BC, DE. Evidence: probes/disk/diskphys_probe.py.
 fmt_etxt:
                 cp      12
                 ld      hl,fmt_t_parm

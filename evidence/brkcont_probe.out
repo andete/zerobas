@@ -1,4 +1,4 @@
-# command: python3 evidence/brkcont_probe.py
+# command: python3 probes/bios/brkcont_probe.py
 # CTRL+STOP while a statement waits, the six originals: one line for a case where they all agree.
 WAIT, typed: Ok | WAIT &HA8,0:PRINT 7 | Break | Ok
 WAIT: Break in 10 | Ok | C 0 | Ok | CONT | Can't CONTINUE | Ok

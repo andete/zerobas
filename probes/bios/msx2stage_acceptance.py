@@ -45,8 +45,8 @@ ROWS = ("msx2eu", "msx2jp", "msx2p")
 TURBOR = "msxtr"                        # the same probes on the turbo R build, against the FS-A1GT, in a run of their own
 # probes with a harness of their own around biosl_run, whose output it prints: xsubbltd needs a prepared disk image, and
 # the files on the disk afterwards are part of its answer
-OWN_HARNESS = {"xsubbltd": ("evidence/xsubbltd.py", "check"),
-               "xknj2": ("evidence/xknj2.py", "check")}
+OWN_HARNESS = {"xsubbltd": ("probes/bios/xsubbltd.py", "check"),
+               "xknj2": ("probes/bios/xknj2.py", "check")}
 # probes that call entries only some rows' machines have: elsewhere nothing says what the address runs
 ONLY_ROWS = {"xrdres": ("msx2p",)}
 NOT_TURBOR = {

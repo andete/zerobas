@@ -1,4 +1,4 @@
-# command: python3 evidence/dos2nameerr_probe.py --record Philips_NMS_8250+msxdos2 Panasonic_FS-A1GT
+# command: python3 probes/dos2/dos2nameerr_probe.py --record Philips_NMS_8250+msxdos2 Panasonic_FS-A1GT
 # the columns: KILL N$ | OPEN N$ FOR INPUT AS#1 | OPEN N$ FOR OUTPUT AS#1 | OPEN N$ FOR APPEND AS#1 | OPEN N$ AS#1 | NAME N$ AS "NEW.X" | NAME "T.TXT" AS N$ | COPY N$ TO "NEW.X" | COPY "T.TXT" TO N$ | FILES N$ | BLOAD N$ | BSAVE N$,&HC000,&HC001 | CALL MKDIR(N$) | CALL CHDIR(N$) | CALL RMDIR(N$)
 == Philips_NMS_8250+msxdos2
 '.DAT'              56  56  56  56  56  56  56  56  56  56  56  56  56  56  56

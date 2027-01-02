@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-# CLEAN-ROOM: typed lines of our own go in; read back are the VDP's registers, published cells and the text of the screen (evidence/kanjitext_probe.py). No picture of a letter is kept.
+# CLEAN-ROOM: typed lines of our own go in; read back are the VDP's registers, published cells and the text of the screen (probes/kanji/kanjitext_probe.py). No picture of a letter is kept.
 """Random lines and keys on the text screen of CALL KANJI: ours has to show what the two Japanese originals show.
 
     python3 probes/programs/random_kanji.py --check                ours against the recorded answers
@@ -19,7 +19,7 @@ import sys
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, "..", "..", "evidence")]
+sys.path[:0] = [os.path.join(HERE, "..", "kanji")]
 import kanjitext_probe as kt  # noqa: E402
 
 RECORD = os.path.join(HERE, "random_basic", "typed", "kanji.json")

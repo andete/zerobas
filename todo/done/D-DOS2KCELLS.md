@@ -15,7 +15,7 @@
         1. ✅ done (2026-12-27): the nine cells the references had elsewhere are where they have them, with their values
            ([doscells_ours.out](../../evidence/doscells_ours.out)). VERIFY (`$F30D`) and DSKCHG's clock (`$F1C0`) had moved before, with Joost's approval.
         2. cells the references do not have. The disk's layout is ✅ done (2026-12-28): it is read from the drive's parameter block, and so is the media ID when a transfer gets none.
-           That repaired damage to B: with disks of two formats in two drives ([twoformats_probe.py](../../evidence/twoformats_probe.py)). The transfer in progress (`$F314`-`$F31A`, `$F2F0`-`$F2F2`) is ✅ done (2026-12-28): a frame on the stack.
+           That repaired damage to B: with disks of two formats in two drives ([twoformats_probe.py](../../probes/disk/twoformats_probe.py)). The transfer in progress (`$F314`-`$F31A`, `$F2F0`-`$F2F2`) is ✅ done (2026-12-28): a frame on the stack.
         3. ✅ done (2026-12-28, with Joost's word): which addresses each call writes on six originals ([doscells_writes.out](../../evidence/doscells_writes.out)), addresses only.
            The originals never write `$F31D`-`$F322` in these calls, and `$F2C5`-`$F2DB` only in `NAME`. `$F2EA` and `$F2E4` had no user in ours and are free.
         4. the originals have no such cells either, so ours should do without, as far as the disk ROM's room allows:

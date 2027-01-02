@@ -1,4 +1,4 @@
-# command: python3 evidence/dos2pages_probe.py --record
+# command: python3 probes/dos2/dos2pages_probe.py --record
 1: R62/30@8400 R92/18@8000
 2: R62/8@B000 R70/32@8000
 3: R62/32@8000

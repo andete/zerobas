@@ -1,4 +1,4 @@
-# command: python3 evidence/rawnum_probe.py
+# command: python3 probes/basic/rawnum_probe.py
 # the text; the error and GRPACX after, 100 is the start; a machine that differs from the first has a line of its own
 '1.6'	0 102
 '1E1'	0 130

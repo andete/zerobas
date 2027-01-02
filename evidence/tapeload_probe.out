@@ -1,4 +1,4 @@
-# command: python3 evidence/tapeload_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 probes/tape/tapeload_probe.py Philips_VG_8020 Philips_NMS_8250
 verify the same	CLOAD? / Found:X / Ok
 verify after RUN	RUN / Ok / CLOAD? / Found:X / Ok / LIST / 10 GOTO 20 / 20 A=1 / Ok
 verify after RUN, saved after RUN	RUN / Ok / CLOAD? / Found:X / Ok

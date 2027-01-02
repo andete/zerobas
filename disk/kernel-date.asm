@@ -513,7 +513,7 @@ dbk_have:
                 call    ft_blk
                 pop     de
                 ret
-; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: evidence/killopen_probe.py) ---
+; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: probes/disk/killopen_probe.py) ---
 ; Walks BASIC's file blocks 1..MAXFIL (FILTAB); for each open one on a disk device (+0 the mode, +4 the
 ; device, a negative one being BASIC's own CAS / CRT / GRP / LPT) it matches the FCB's name against the
 ; pattern with fat_find's name_cmp, so `KILL "K*.TXT"` sees an open K1.TXT as the reference does. The byte before the

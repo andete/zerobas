@@ -367,10 +367,10 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NEEDS-DISK: PROVES-T6:62 SUBJECT:KILL FORM:delete-file"),
     ('t8namerename65', 'open "n1.txt" for output as #1:close:open "n2.txt" for output as #1:close:name "n1.txt" as "n2.txt"', 'OPEN "N1.TXT" FOR OUTPUT AS #1:CLOSE:OPEN "N2.TXT" FOR OUTPUT AS #1:CLOSE:NAME "N1.TXT" AS "N2.TXT"', "stored",
      "NEEDS-DISK: PROVES-T6:65 SUBJECT:NAME FORM:rename"),
-    # KILL of an OPEN file is 64 `File still open` on the CF-3300 (evidence/killopen_probe.py).
+    # KILL of an OPEN file is 64 `File still open` on the CF-3300 (probes/disk/killopen_probe.py).
     # Own names: the refused file stays behind on the image, and nothing else may trip over it.
     # SAVE / BSAVE / BLOAD end the line, and a `:` after them is a following statement,
-    # not junk: `SAVE "X.BAS":PRINT 1` saves and prints (evidence/colon_probe.py). Real
+    # not junk: `SAVE "X.BAS":PRINT 1` saves and prints (probes/disk/colon_probe.py). Real
     # junk is Syntax error on the CF-3300 before the write, which batch 8 never asked.
     ('t8savetokenised2', 'save "sj.bas" 5', 'SAVE "SJ.BAS" 5', "stored",
      "NEEDS-DISK: PROVES-T6:2 SUBJECT:SAVE FORM:tokenised"),

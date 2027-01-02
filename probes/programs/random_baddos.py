@@ -21,7 +21,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, "..", "lib"), os.path.join(HERE, "..", "..", "evidence")]
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "lib"), os.path.join(HERE, "..", "disk")]
 import dskierr_probe  # noqa: E402
 import msxrun  # noqa: E402
 import probe_tmp  # noqa: E402

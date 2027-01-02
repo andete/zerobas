@@ -1,4 +1,4 @@
-# command: python3 evidence/dosbasic_name_probe.py DOS-DISK National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Philips_VG_8020+Philips_NMS_1200
+# command: python3 probes/disk/dosbasic_name_probe.py DOS-DISK National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Philips_VG_8020+Philips_NMS_1200
 # DOS-DISK: a 720 KB disk with Microsoft's MSX-DOS 1.03 / COMMAND 1.08. Machines emulated in openMSX. BUF+9 on is hex; the name in it is what the file open left there.
 ## National_CF-3300
   BASIC                            Ok

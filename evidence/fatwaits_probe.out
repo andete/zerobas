@@ -1,4 +1,4 @@
-# command: python3 evidence/fatwaits_probe.py --record
+# command: python3 probes/disk/fatwaits_probe.py --record
 # two, sector: Philips_NMS_8255 and National_FS-5500F2; one: National_CF-3300 and Philips_NMS_8250; the same on both
 two     waits waits 0            REM
 two     waits waits 0            FILES"A:ONE.TXT"

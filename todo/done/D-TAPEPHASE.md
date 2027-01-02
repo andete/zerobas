@@ -10,4 +10,4 @@
       re-solve them from a new trace, not by hand.
       ✅ **CLOSED 2026-12-31**: it mattered. No original could load a tape that ours wrote (names came back as `Skip :F@@@@@`). TAPOUT and TAPOON
       write each cycle low first now, and the time between two bytes falls in the start bit's low half, as on four originals
-      ([tapecycle_probe.out](../../evidence/tapecycle_probe.out)); two originals load our tapes at both speeds (evidence/tapeswap_probe.py).
+      ([tapecycle_probe.out](../../evidence/tapecycle_probe.out)); two originals load our tapes at both speeds (probes/tape/tapeswap_probe.py).

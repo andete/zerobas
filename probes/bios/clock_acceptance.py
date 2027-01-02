@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [HERE, os.path.join(REPO, "probes", "lib"), os.path.join(REPO, "tools"), os.path.join(REPO, "evidence")]
+sys.path[:0] = [HERE, os.path.join(REPO, "probes", "lib"), os.path.join(REPO, "tools")]
 os.environ.setdefault("ZEROBAS_REFCACHE", "refs")          # our own machines are always run, never read from the store
 os.environ["ZEROBAS_DATE_PROMPT"] = "keep"                  # the start-up part looks for the question; the probe disk skips it
 import probe_tmp  # noqa: E402,F401

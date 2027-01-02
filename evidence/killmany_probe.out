@@ -1,4 +1,4 @@
-# command: python3 evidence/killmany_probe.py --record
+# command: python3 probes/disk/killmany_probe.py --record
 time 99 12       National_CF-3300             62 | 701
 time 99 12       Philips_VG_8020+Sony_HBD-F1  5 | 701
 time 99 12       Philips_NMS_8250             9 | 701

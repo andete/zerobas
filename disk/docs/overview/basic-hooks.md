@@ -65,7 +65,7 @@ NEWSTT ($4601), with HL = the line. BLOAD does the same with $6EF4, BASIC's end 
 stay. The inter-slot call puts the register back as it was, but only when the handler returns through it. A handler that drops the frame
 and switches page 1 by hand leaves page 1 on the disk ROM's subslot, and the program that is loaded next finds the disk ROM where its RAM
 should be. After an error, and after a `LOAD` at the prompt, the register is not kept on the originals either
-([subslot_probe.py](https://github.com/andete/zerobas/blob/main/evidence/subslot_probe.py)).
+([subslot_probe.py](https://github.com/andete/zerobas/blob/main/probes/bios/subslot_probe.py)).
 
 ## A string result
 

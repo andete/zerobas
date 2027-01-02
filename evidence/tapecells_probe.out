@@ -1,4 +1,4 @@
-# command: python3 evidence/tapecells_probe.py Philips_VG_8020 National_CF-3300 Philips_NMS_8250
+# command: python3 probes/tape/tapecells_probe.py Philips_VG_8020 National_CF-3300 Philips_NMS_8250
 # after each step: the block of file 1, +0..+8 | its buffer's first four and last three bytes | CASPRV | PTRFIL PRTFLG, then the last lines on the screen
 
 === a file of two blocks

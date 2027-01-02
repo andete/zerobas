@@ -6,4 +6,4 @@
       `PRINT#` give the error 68 or 69 themselves; after `FILES`, `KILL`, `NAME`, `DSKF` and `OPEN` it comes at CLOSE. Found by `random_baddisk.py`, pair 2b, seed 251.
       The repair: the sector stays, `dbuf_flush` writes it to `DBUF_DRV`, and a read compares the drive with the tag's too.
       ✅ **CLOSED 2026-12-31**: a sector that waits stays in the buffer when the drive changes. `dbuf_flush` writes it to its own drive and comes back, and the error reaches the statement
-      that needed the buffer, or `CLOSE`: 34 of 34 as the two originals (evidence/heldsector_probe.py). With one drive as A: and B: the questions for a disk are the originals' too.
+      that needed the buffer, or `CLOSE`: 34 of 34 as the two originals (probes/disk/heldsector_probe.py). With one drive as A: and B: the questions for a disk are the originals' too.

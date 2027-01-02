@@ -97,7 +97,7 @@ injection, delivery verified, one boot per probe group), so a case is exactly wh
 | harness | reads | how | used by |
 |---|---|---|---|
 | **RAM record** | per case: ERR, the result, the source / bystander variables | the typed program evaluates every case of a matrix in a loop and POKEs a fixed-size record per case above `CLEAR`'s limit; values come from `VARPTR` + `PEEK` (a string's descriptor and bytes; a number's own 2 / 4 / 8 bytes); `capture=("mem_abs", ...)`, `sentinel_capture` on the done flag | strings, maths, conversion, operators, memory; flow and errors for their values |
-| **screen** | the text screen's rows | the SCREEN 0 name table (omsx_repl's default capture), as [kwdoc_examples.py](../../evidence/kwdoc_examples.py) reads an example | what a keyword PRINTS: LIST, PRINT, error messages, `INPUT`'s prompt |
+| **screen** | the text screen's rows | the SCREEN 0 name table (omsx_repl's default capture), as [kwdoc_examples.py](../../probes/basic/kwdoc_examples.py) reads an example | what a keyword PRINTS: LIST, PRINT, error messages, `INPUT`'s prompt |
 | **work area** | cursor and screen cells, the program text | `mem_abs` of the published cells (CSRX / CSRY, TXTTAB ...) | text, program |
 | **VRAM / VDP** | the pattern, colour and sprite tables; R0-R7 | `vram_segs`, `vdpregs` | graphics |
 | **PSG / devices** | PSG registers, held keys, the rig | `probes/lib/psgtrace.py`; `holds`, `@BREAK`; `rigfw.py` | sound-input |
@@ -704,7 +704,7 @@ would miss exactly that). 17 controls, every rule pinned. AUTO and LLIST have a 
 
 Region 8, the first seven: PEEK, POKE, INP, OUT, WAIT, VPEEK and VPOKE with [kmem.py](../../probes/basic/spec/kmem.py), one BASIC program a word that puts the same bytes in memory, video
 memory and the sound chip before each case: 261 cases, 26 rules. The two video memory words are region 11's; they share the shape. A wait that never ends is in
-[brkcont_probe.py](../../evidence/brkcont_probe.py).
+[brkcont_probe.py](../../probes/bios/brkcont_probe.py).
 
 TIME and BASE with [kclock.py](../../probes/basic/spec/kclock.py), the frame interrupt off so that the clock stands still: 218 cases, 10 rules.
 VARPTR and USR with [kvar.py](../../probes/basic/spec/kvar.py), an address as its distance from another one: 150 cases, 13 rules.

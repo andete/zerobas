@@ -7,7 +7,7 @@
 ; the file (basic/repl.asm). A program saved as numbers and tokens is the disk ROM's own (H.BINS, H.BINL).
 ;
 ; CLEAN-ROOM: own code. The hooks, their registers and their order were measured on the VG-8020 and the NMS 8250
-; (evidence/fileflow_probe.py and .out).
+; (probes/disk/fileflow_probe.py and .out).
 
 din_len:
                 ld      bc,din_out

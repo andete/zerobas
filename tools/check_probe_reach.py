@@ -31,7 +31,7 @@ import sys
 import suites
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROBE_DIRS = ("probes/basic", "probes/disk", "probes/lib", "probes/tape")
+PROBE_DIRS = ("probes/basic", "probes/disk", "probes/lib", "probes/tape", "probes/cartridge", "probes/kanji", "probes/start")
 MAKEFILE = os.path.join(ROOT, "Makefile")
 ALLOW = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                      "probe-reach-allow.txt")

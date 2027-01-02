@@ -1,4 +1,4 @@
-# command: python3 evidence/seqpos_probe.py National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX
+# command: python3 probes/disk/seqpos_probe.py National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX
 == Q1: M +32=5 W W C
    C16 0 : 0 0 0 0 0 0 0 0 : 0 0 0 0 0 0
    C15 0 : 0 0 0 0 0 3 0 0 : 0 0 6 0 0 0

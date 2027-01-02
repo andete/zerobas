@@ -1,4 +1,4 @@
-# command: python3 evidence/dosmem_probe.py
+# command: python3 probes/disk/dosmem_probe.py
 National_CF-3300, nothing: $0006, HIMEM, changed D606 DE77 0000, after BASIC D606 DE77 0000, other files written
 Philips_NMS_8250, nothing: $0006, HIMEM, changed D606 DE79 0000, after BASIC D606 DE79 0000, other files written
 Panasonic_FS-A1WX, nothing: $0006, HIMEM, changed D606 DE67 0000, after BASIC D606 DE67 0000, other files written

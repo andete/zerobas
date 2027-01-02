@@ -1,4 +1,4 @@
-# command: python3 evidence/goneword_probe.py
+# command: python3 probes/cartridge/goneword_probe.py
 Philips_VG_8020    empty statements           | 89 41 91 ' 5'
 Philips_VG_8020    a word nobody knows        | 89 7C error 2 'Syntax error in 10'
 Philips_VG_8020    A = CMD's token, Z         | 89 7C CMD

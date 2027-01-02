@@ -5,7 +5,7 @@
 
 The numbers are measurements: DRAW's in evidence/g6_draw_notes.md and evidence/mclread_probe.out, the tones and lengths in
 docs/archive/audio-slice3-characterization.md and evidence/playrate_grid_3way.out. How the strings are read is
-evidence/mclread_probe.py's and evidence/playwait_probe.py's subject.
+probes/basic/mclread_probe.py's and probes/basic/playwait_probe.py's subject.
 
 CLEAN-ROOM: our own code, run on a Z80 in Python, against measured values. No disassembly."""
 import os

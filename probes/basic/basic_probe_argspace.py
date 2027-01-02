@@ -4,9 +4,9 @@
 """argspace-acceptance (D-ARGSPACE): blanks where a statement or a function reads its arguments.
 A space after `(` or `,` (or SPRITE$'s `=`) in front of a string function's STRING argument is
 ignored, as on the VG-8020; so is one in front of the comma of a list (`ON 2 GOTO 80 , 70`), while
-the `(` of STRIG(n) ON and of MID$(a$,n)= must stand right behind the word (evidence/blankcomma_measure.bas).
-And which numbers DRAW's and PLAY's letters take: C and A go by the number's low byte, C257 is C1 (evidence/mclrange_measure.bas).
-And which negative arguments EXP answers with 0 and which with Overflow (evidence/expneg_measure.bas).
+the `(` of STRIG(n) ON and of MID$(a$,n)= must stand right behind the word (probes/basic/blankcomma_measure.bas).
+And which numbers DRAW's and PLAY's letters take: C and A go by the number's low byte, C257 is C1 (probes/basic/mclrange_measure.bas).
+And which negative arguments EXP answers with 0 and which with Overflow (probes/basic/expneg_measure.bas).
 
 Found 2026-10-31 by a D-REREAD batch 7 reviewer and measured the same day
 (evidence/argspace_run.out, evidence/argspace_sprite_probe.py): zerobas raised
@@ -23,10 +23,10 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROGS = (("argspace", "evidence/argspace_measure.bas", 8),
-         ("blankcomma", "evidence/blankcomma_measure.bas", 23),
-         ("mclrange", "evidence/mclrange_measure.bas", 85),
-         ("expneg", "evidence/expneg_measure.bas", 104))
+PROGS = (("argspace", "probes/basic/argspace_measure.bas", 8),
+         ("blankcomma", "probes/basic/blankcomma_measure.bas", 23),
+         ("mclrange", "probes/basic/mclrange_measure.bas", 85),
+         ("expneg", "probes/basic/expneg_measure.bas", 104))
 
 
 def one(name, prog, rows):

@@ -42,7 +42,7 @@
         is OPEN with 64 before deleting anything — every disk mode (OUTPUT,
         INPUT, APPEND, RANDOM), the live channel or a saved one, and through a
         wildcard, all measured against the CF-3300:
-        [`evidence/killopen_probe.py`](../../evidence/killopen_probe.py) → before
+        [`probes/disk/killopen_probe.py`](../../probes/disk/killopen_probe.py) → before
         [`killopen_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/killopen_run.out) /
         [`killopen_run2.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/killopen_run2.out), after
         [`killopen_after_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/killopen_after_run.out). Zero main

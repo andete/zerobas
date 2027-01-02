@@ -1,4 +1,4 @@
-# command: python3 evidence/tapewave_probe.py
+# command: python3 probes/tape/tapewave_probe.py
 Philips_VG_8020    1200 silence before 0.565, after 0.549, before 0.567, after 0.549 s; halves high 740 and 1492, low 756 and 1476 T
 Philips_VG_8020    2400 silence before 0.564, after 0.549, before 0.567, after 0.549 s; halves high 372 and 740, low 372 and 740 T
 zerobas_MSX1_EU    1200 silence before 0.563, after 0.549, before 0.567, after 0.549 s; halves high 748 and 1490, low 750 and 1484 T: as the Philips_VG_8020

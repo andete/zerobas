@@ -114,7 +114,7 @@ With a file it is much faster when there is free memory: the picture then goes t
 - **`COPY SCREEN` takes a picture from a video digitiser**, on the few machines that have one, in any `SCREEN` mode. Mode 0, also when it is left out,
   takes one frame, mode 1 two frames. The mask, 0 to 255 (255 when left out), is put in VDP register 7 for that time and sets which bits of the picture are kept.
   The statement waits until a frame starts, and `TIME` goes one further for all the frames it takes.
-  Without a digitiser nothing changes on the screen ([what it writes to the VDP](../../evidence/copyscreen_probe.py),
+  Without a digitiser nothing changes on the screen ([what it writes to the VDP](../../probes/bios/copyscreen_probe.py),
   [its errors](../../probes/basic/answers/copyscreen.msx2.bas)).
 
 | situation | error |
@@ -133,7 +133,7 @@ With a file it is much faster when there is free memory: the picture then goes t
 
 Measured on the NMS 8250, the FS-A1WSX and the FS-A1GT, 398 lines; zerobas gives the same answers
 ([results](../../evidence/copystmt2_probe.out),
-[`copydisk2_probe.py`](../../evidence/copydisk2_probe.py), [`copydisk2_probe.out`](../../evidence/copydisk2_probe.out);
+[`copydisk2_probe.py`](../../probes/basic/copydisk2_probe.py), [`copydisk2_probe.out`](../../evidence/copydisk2_probe.out);
 `make copystmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)), which hands
 a file to a file back to the disk ROM. The rest of this page is about that form, the only one on MSX1.
 

@@ -1,4 +1,4 @@
-# command: python3 evidence/startfree_probe.py --record
+# command: python3 probes/start/startfree_probe.py --record
 # the rows of the start-up header above the prompt; a machine with / was started without its drive
 MSX1	Philips_VG_8020	text text free
 MSX1	Toshiba_HX-10	text text free

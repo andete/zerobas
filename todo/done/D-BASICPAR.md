@@ -11,11 +11,11 @@
         our overflow ROM sits in slot 3-3, the disk ROM is the same file on every generation. 986 of 995 keyword rows equal the VG-8020; two differ
         as a real MSX2 does, 5 cannot be judged there, 2 are a fault in the row's own program (they fail the same way on MSX1).
       ✅ **STEP 2, `COLOR`, `SCREEN`, `WIDTH` 2026-12-24**: in C-BIOS's sub-ROM at the published entries on the MSX2 machine, with `SCREEN` 4 to 8,
-        interlace, 80 columns and the palette. 227 lines as three real MSX2 and up answer (evidence/scrstmt2_probe.py and .out, `scrstmt2-acceptance`).
+        interlace, 80 columns and the palette. 227 lines as three real MSX2 and up answer (probes/basic/scrstmt2_probe.py and .out, `scrstmt2-acceptance`).
         `CLMLST` after a `WIDTH` below 14 is now the reference's on MSX1 too.
-      ✅ **STEP 2, `VDP()`, `BASE()`, `VPOKE`, `VPEEK` 2026-12-24**: the same way, 339 lines as the three answer (evidence/vdpstmt2_probe.py and .out,
+      ✅ **STEP 2, `VDP()`, `BASE()`, `VPOKE`, `VPEEK` 2026-12-24**: the same way, 339 lines as the three answer (probes/basic/vdpstmt2_probe.py and .out,
         `vdpstmt2-acceptance`). Main's `$520F` and `$5439` are new at their MS-BASIC places, on MSX1 too (evidence/mainentry_probe.py and .out).
-      ✅ **STEP 2, `SET`, `GET DATE`, `GET TIME` 2026-12-24**: 334 lines as four machines answer (evidence/setstmt2_probe.py and .out, `setstmt2-acceptance`).
+      ✅ **STEP 2, `SET`, `GET DATE`, `GET TIME` 2026-12-24**: 334 lines as four machines answer (probes/basic/setstmt2_probe.py and .out, `setstmt2-acceptance`).
         Fixed on the way: `CHRGTR` ($4666) gave Z on the character `0`, on MSX1 too; C-BIOS's MSX2 start-up now writes `$D3` to the AV control port and
         AVCSAV, as seven machines do. The prompt comes from the sub-ROM's PROMPT ($0181), so `SET PROMPT` shows.
       ✅ The start uses what `SET` kept: the title and its colour, the password, the screen (`bootset-acceptance`, 41 cases as three machines). The title and
@@ -35,14 +35,14 @@
         (`errbeep-acceptance`, `soundreset-acceptance`), `KEY LIST` prints 16 cells a key (`keylist-acceptance`), and C-BIOS's `CHSNS` follows SHIFT
         (evidence/chsnskey_probe.py and .out). `BEEP` sounds what `SET BEEP` chose.
       ✅ **STEP 3, `PSET`, `PRESET`, `LINE`, `CIRCLE` 2026-12-25**: drawn through the BIOS's pixel calls and counted in the published cells, as the VG-8020, NMS 8250
-        and FS-A1WSX do (evidence/drawcalls_probe.py and .out, evidence/circcount_probe.py and .out, `circcount-acceptance`). In overflow/grstmt.asm; about 1,700 bytes became 1,010, and our own copy of `SETC` (125) went.
+        and FS-A1WSX do (evidence/drawcalls_probe.py and .out, probes/basic/circcount_probe.py and .out, `circcount-acceptance`). In overflow/grstmt.asm; about 1,700 bytes became 1,010, and our own copy of `SETC` (125) went.
         None is slower than the reference in SCREEN 2, 3 or 5 (evidence/drawspeed2_probe.out). 
       ✅ **STEP 3, `DRAW` AND `PLAY` 2026-12-25**: one reader for both strings, in overflow/mcl.asm, 2,290 bytes less; 373 strings and 29 full queues as the VG-8020 and NMS 8250
         answer (`mclread-acceptance`, `playwait-acceptance`), PLAY's state in the published voice blocks as they keep it (evidence/vcbstate_probe.py and .out). Fixed on the way: a number as plain
         text in an expression is read whole, `1E1` and `&HA` too (`rawnum-acceptance`). `DRAW` takes 0.76 to 0.87 of the reference's time, `PLAY` about a third
         (evidence/drawspeed2_probe.out, evidence/playspeed_probe.py and .out).
       ✅ **STEP 3, `PAINT` 2026-12-25**: through `SCANR` and `SCANL`, in the references' own order (`paintorder-acceptance`: 44 pictures, call by call), its state in the
-        published cells and its work list on the stack, with the VG-8020's memory limit (evidence/paintmem_probe.py and .out). 448 random pictures are the same, the last
+        published cells and its work list on the stack, with the VG-8020's memory limit (probes/basic/paintmem_probe.py and .out). 448 random pictures are the same, the last
         column too. About 1,030 bytes less, and the pixel routines of our own went with it. 0.94 of the reference's time in SCREEN 2, 0.69 to 0.77 in SCREEN 3; there
         `LINE ,,BF` takes a third now, as `NSETCX` sets two blocks at once (evidence/drawspeed2_probe.out).
       ✅ **STEP 3, SPRITES, `VDP(n)`, `BASE(n)` 2026-12-25**: through the BIOS's calls in the references' order (evidence/spritecalls_probe.py and .out); the self-made part in the
@@ -50,7 +50,7 @@
         the sprites, on MSX1 and MSX2; a wrong `VDP` or `BASE` number is refused before the value is read; the colour tables' step is &H40; the start-up logo no longer leaves its own
         position in `GRPACX`. All faster than the references, about 0.7 of their time. The drawing part is done and under its target.
       ✅ **STEP 3, FILES, TAPE AND DEVICES 2026-12-25**: one routine reads a file's name, one opens a file of any kind, and `LOAD`, `MERGE` and `RUN "name"` take their lines
-        through the prompt, as the references do (evidence/fileflow_probe.py and .out). About 1,850 bytes less in all, seven source files gone. 93 names as three references read them
+        through the prompt, as the references do (probes/disk/fileflow_probe.py and .out). About 1,850 bytes less in all, seven source files gone. 93 names as three references read them
         (`filename-acceptance`), a `SAVE` that fails (`saveerr-acceptance`). Fixed on the way: a search for a line ends at a higher number (`basicrows-acceptance`); the disk ROM takes the drive
         from H.NULO and raises a failed read itself, so BASIC no longer looks at a disk cell of our own. Left: 4,037 bytes against a target of 2,500; H.GEND and a table of functions
         per device, and `BSAVE` and `BLOAD` through H.NULO. The overflow ROM got its name after it.
@@ -59,7 +59,7 @@
         routine they share, and the four ways into the number reader are one. About 930 bytes less in all. Fixed on the way: `LINE INPUT` with no memory left for its variable is refused
         before the line is typed, as the references do. Left: 5,509 bytes in this part against a target of 3,100.
       ✅ **STEP 3, FUNCTIONS AND `FRE(0)` 2026-12-25**: one reader for the arguments of all functions, and `FRE(0)` is the stack pointer less the end of the variables, as on the
-        references (evidence/frestack_probe.py and .out, 138 lines, 19 still different and listed; `fnram-acceptance`). A `DEF FN` call takes the reference's stack to the byte. About
+        references (probes/basic/frestack_probe.py and .out, 138 lines, 19 still different and listed; `fnram-acceptance`). A `DEF FN` call takes the reference's stack to the byte. About
         1,450 bytes less.
       ✅ **STEP 3, TYPING A LINE 2026-12-25**: the BIOS's `PINLIN`, `QINLIN` and `INLIN` read every line, in the references' order (evidence/linein_probe.py and .out); BASIC's own editor
         and its two RAM cells are gone, about 1,150 bytes. Fixed on the way in C-BIOS's editor: 254 characters, H.INLI, `AUTO`, the column after Enter. Left in typing and listing: 4,605 bytes
@@ -78,10 +78,10 @@
         (evidence/mathcalls_probe.py and .out). On average closer to the true value than the VG-8020 (evidence/mathulp_probe.py and .out) and faster (evidence/floatspeed_run.out@a5bdd1314). About
         1,000 bytes less. Total 27,955 bytes.
       ✅ **STEP 3, THE ENTRY AND THE END OF A STATEMENT 2026-12-25**: a statement is entered behind its word with CHRGTR's registers and the token in C, reads its text with SYNCHR
-        and CHRGTR, and the run loop alone looks at whether it ended (evidence/stmtend_probe.py and .out, `stmtend-acceptance`). Fixed on the way: `A=1 B=2` carried out both. `DEFINT` and its
+        and CHRGTR, and the run loop alone looks at whether it ended (probes/basic/stmtend_probe.py and .out, `stmtend-acceptance`). Fixed on the way: `A=1 B=2` carried out both. `DEFINT` and its
         like are in the main ROM, with two RAM cells of our own less. About 640 bytes less. Total 27,315 bytes.
       ✅ **STEP 3, THE ERROR TEXTS 2026-12-25**: one list in the main ROM and one walk, `H.ERRP` and `H.ERRF` called as on the references, so a handler's own text is printed
-        (evidence/errtext_probe.py and .out, `errtext-acceptance`). `READ`, `DATA`, `ON ERROR`, `LOCATE` and `SWAP` are files of their own. About 190 bytes less. Total 27,120 bytes.
+        (probes/basic/errtext_probe.py and .out, `errtext-acceptance`). `READ`, `DATA`, `ON ERROR`, `LOCATE` and `SWAP` are files of their own. About 190 bytes less. Total 27,120 bytes.
       ✅ **STEP 3, THE TAPE 2026-12-25**: searched, read and written as on the references, by one module in the main ROM (evidence/tapeskip_probe.out,
         tapeload_probe.out, tapecells2_probe.out; `tapeload-acceptance`). `CLOAD`'s and `CLOAD?`'s ends and the entry of a `BLOAD` with an offset
         are the references' now; `SAVENT`, `SAVEND` and `RUNBNF` hold what they hold there. About 1,040 bytes less. Total 26,077 bytes.
@@ -97,7 +97,7 @@
         for its caller any more. About 660 bytes less.
       ✅ **STEP 3, `INPUT`, `READ` AND `INPUT #` 2026-12-25**: `READ` and the typed `INPUT` are one loop, and one routine reads an item of a file, whatever the device; the text
         stands in `BUF` behind a comma, as on the references (evidence/inputbuf_probe.py and .out). Fixed on the way: a file's item of more than 255 characters lost its tail, RETURN
-        alone set the variables to 0, and `1E99` was asked again (evidence/inputtyped_probe.py and .out, `inputtyped-acceptance`). About 260 bytes less. Total 24,537 bytes.
+        alone set the variables to 0, and `1E99` was asked again (probes/basic/inputtyped_probe.py and .out, `inputtyped-acceptance`). About 260 bytes less. Total 24,537 bytes.
       ✅ **STEP 3, `FOR`, A FILE'S BYTES, SKIPPED TEXT, `PLAY` AND `DRAW` 2026-12-25**: `FOR` builds its frame on the stack while it reads the statement, as on the references
         (evidence/forbuild_probe.py and .out). `INPUT #` takes a byte and gives it back with `H.BAKU` when it is one too many, instead of looking ahead. `REM` and `DATA` are
         run and skipped by the same routine; fixed with it: a colon between quotes in a `DATA` ended it for `RENUM` and for `IF` (`readerl-acceptance`). `DRAW`'s eight directions
@@ -116,7 +116,7 @@
         `diskrom-reach-check` follows every entry the disk ROM calls for a way into page 1. About 280 bytes less. Total 22,942 bytes.
         ➡️ Next: the parts over target (running a program, numbers, `PLAY` and `DRAW`).
       ✅ **THE MSX2+ MACHINE 2026-12-26**: `zerobas_MSX2P_JP` and `zerobas_MSX2P_JP_DISK` run the same BASIC on C-BIOS's MSX2+ (not shipped), with `SCREEN` 10 to 12
-        and `SET SCROLL` in its sub-ROM: 186 lines as three machines answer (evidence/yjkstmt2_probe.py and .out, `yjkstmt2-acceptance`). C-BIOS's MSX2 start-up
+        and `SET SCROLL` in its sub-ROM: 186 lines as three machines answer (probes/basic/yjkstmt2_probe.py and .out, `yjkstmt2-acceptance`). C-BIOS's MSX2 start-up
         is 97 bytes shorter for it. Fixed on the way, on MSX2 too: a `WIDTH` that stays on its side of 40 columns only clears the text.
       ✅ **THE TURBO R MACHINE 2026-12-26**: `zerobas_MSXTR_JP` and `zerobas_MSXTR_JP_DISK` run the same BASIC on C-BIOS's turbo R (not shipped), and answer the same
         186 lines. Its BIOS is about 500 bytes longer than the MSX2's, so the work of `PCMPLY` and `PCMREC` is in the sub-ROM now (cbios/src/pcm.asm), reached
@@ -131,13 +131,13 @@
         memory set-up, `SWAP`'s exchange loop, and the brackets read by hand where `SYNCHR` reads them. 207 bytes less. Total 22,640 bytes.
         One fault came out of it: a blank between a line number and its comma (`ON 2 GOTO 80 , 70`) was a Syntax error; and
         `STRIG (1) ON` and `MID$ (A$,2)=` were taken where the references report one. `make argspace-acceptance` has the rows,
-        recorded on the VG-8020 (evidence/blankcomma_measure.bas).
+        recorded on the VG-8020 (probes/basic/blankcomma_measure.bas).
       ✅ **STEP 3, SHARED ENDS 2026-12-26**: the four comparisons (whole numbers, reals, digits, strings) end in one place; a missing
         operand, the address behind a string's length, `#n,` of `PRINT`, `INPUT` and `LINE INPUT`, runs of bytes to the tape and four error
         messages have one routine each. 91 bytes less. Total 22,549 bytes.
         One fault came out of it: `DRAW "C257"` and `DRAW "A256"` were errors, the references use the number's low byte for these two
         letters. `make argspace-acceptance` has 85 strings for `DRAW` and `PLAY` at and past their limits, recorded on the VG-8020 and
-        equal on the NMS 8250 (evidence/mclrange_measure.bas).
+        equal on the NMS 8250 (probes/basic/mclrange_measure.bas).
       ✅ **EXP AS THE REFERENCES 2026-12-26** (Joost: follow the reference): a negative argument whose result lies between 1E-129 and
         1E-65, or one from -75454 down, is `Overflow`. 8 bytes more, with an unreachable ending removed. Total 22,557 bytes.
       ➡️ BASIC fits on every machine, so it does not have to become smaller. What is left is in the plan for the release,

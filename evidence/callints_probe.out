@@ -1,4 +1,4 @@
-# command: python3 evidence/callints_probe.py --record
+# command: python3 probes/disk/callints_probe.py --record
 == National_CF-3300
 0B console status: called off: off, clock stood; called on : off
 0C version: called off: off, clock stood; called on : off

@@ -373,7 +373,7 @@ zb_frestr:
                 jp      nz,err_type
                 ld      hl,(DAC+2)
 ; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Keeps HL; clobbers A, DE.
-; H.FRET finds the string in DE, as on the references (evidence/hooksweep.py).
+; H.FRET finds the string in DE, as on the references (probes/cartridge/hooksweep.py).
 str_drop:
                 ex      de,hl
                 call    H_FRET

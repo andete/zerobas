@@ -1,4 +1,4 @@
-# command: python3 evidence/imult_probe.py
+# command: python3 probes/cartridge/imult_probe.py
 # IMULT, $3193: Philips_VG_8020, Philips_NMS_8250
 # Philips_VG_8020: 60 rows, the same as Philips_VG_8020
 # Philips_NMS_8250: 60 rows, the same as Philips_VG_8020

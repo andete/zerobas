@@ -1,4 +1,4 @@
-# command: python3 evidence/keyclick_probe.py 
+# command: python3 probes/bios/keyclick_probe.py 
 # a key is ROW.BIT of the keyboard matrix
 
 == Philips_VG_8020

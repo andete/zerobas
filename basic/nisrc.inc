@@ -25,7 +25,7 @@ ms_blk:
 ; ms_get -- ms_blk for a file that is about to be used, as on the references: an open one on a drive goes through H.GETP, with the
 ; block under the return word: a disk ROM drops both and returns to our caller, HL = the block, A = the mode, CF clear. Any other
 ; device: the same with CF set. DE = 4.
-; Evidence: disk/docs/hooks/H.GETP.md, evidence/hooksweep.py.
+; Evidence: disk/docs/hooks/H.GETP.md, probes/cartridge/hooksweep.py.
 ms_get:
                 call    ms_blk
                 ret     z

@@ -593,7 +593,7 @@ dpb_mnt:
 ; prompt ($F24F) asks for it and comes back to page 1 by it. Out: A = the slot ID, page 1's, with
 ; the flags of `or a`, B = 0, DE kept. In an expanded slot C = $80 + its primary slot and HL = that slot's SLTTBL cell ($FCC5 + it),
 ; else C = the slot and HL = its EXPTBL cell ($FCC1 + it). The originals' answers, measured as a black box (HL is never called).
-; Evidence: evidence/K402D_run.out, evidence/diskentry_probe.py.
+; Evidence: evidence/K402D_run.out, probes/disk/diskentry_probe.py.
 k402d_body:
                 in      a, ($A8)
                 rrca

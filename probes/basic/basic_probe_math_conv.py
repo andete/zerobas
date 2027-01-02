@@ -953,7 +953,7 @@ EXP_BROAD_XS = [
     "-999.9",
 ]
 EXPRS = EXPRS + [f"exp({_x})" for _x in EXP_BROAD_XS]
-# Overflow on both: the two ends of the band, its middle, and from -75454 down (evidence/expneg_measure.bas)
+# Overflow on both: the two ends of the band, its middle, and from -75454 down (probes/basic/expneg_measure.bas)
 EXP_BAND = {f"exp({_x})" for _x in ("-149.67", "-200", "-297.02", "-75454", "-1E30")}
 EXPRS = EXPRS + sorted(EXP_BAND)
 

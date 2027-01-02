@@ -1,4 +1,4 @@
-# command: python3 evidence/kanjikana_probe.py --record
+# command: python3 probes/kanji/kanjikana_probe.py --record
 # key=the codes INPUT$(1) got, the same on Panasonic_FS-A1WX, Panasonic_FS-A1WSX, Panasonic_FS-A1ST, Panasonic_FS-A1GT
 == kana
   0=82ED 1=82CA 2=82D3 3=82A0 4=82A4 5=82A6 6=82A8 7=82E2 8=82E4 9=82E6 -=82D9 ^=82D6

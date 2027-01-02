@@ -1,4 +1,4 @@
-# command: python3 evidence/stkeboot_probe.py --record
+# command: python3 probes/start/stkeboot_probe.py --record
 # kind, cartridge, in the drive, machine, what is on the screen at the first prompt | the hooks up to it
 MSX1	H.STKE	nothing	National_CF-3300	the title | RUNC CLEA LOPD STKE READ PINL
 MSX1	H.STKE	nothing	Philips_VG_8020+Sony_HBD-F1	the title | RUNC CLEA LOPD STKE READ PINL

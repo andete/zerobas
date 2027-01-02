@@ -1,4 +1,4 @@
-# command: python3 evidence/frames_probe.py
+# command: python3 probes/basic/frames_probe.py
 # at each mark: SP, then the frames from SAVSTK up to STKTOP, newest first; the last word is what ends a search
 
 === typed lines

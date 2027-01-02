@@ -256,7 +256,7 @@ msn_ap:
 ; the block; the position (+6) := the place in it; the byte read ahead (+3) := the Ctrl-Z, found or not. A file of whole
 ; records without a Ctrl-Z: position 0 of its LAST record, so the next bytes overwrite that one from its start.
 ; IX = the row, opened (msn_fopen). Raises on a read failure.
-; Evidence: evidence/append_probe.py (six machines).
+; Evidence: probes/disk/append_probe.py (six machines).
 msn_app:
                 call    din_fill            ; the next record: HL = its bytes; the random record moves past them
                 ld      b,h

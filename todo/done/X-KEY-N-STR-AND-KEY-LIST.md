@@ -38,7 +38,7 @@
       too"*.
       ✅ **MEASURED AND PRICED 2026-09-04 — D-KEYSCOUT2**
       ([`docs/archive/spec-basic-keystr-scout.md`](../../docs/archive/spec-basic-keystr-scout.md),
-      [`evidence/keylist_probe.py`](../../evidence/keylist_probe.py), 11 rows x 3
+      [`probes/basic/keylist_probe.py`](../../probes/basic/keylist_probe.py), 11 rows x 3
       machines). All three unmeasured things are now read off machines:
       • **the `n` domain is 1..10**, and `KEY 0,` / `KEY 11,` / `KEY -1,` are
         **ERR 5**; the empty string is legal. zerobas answers **ERR 2 to every

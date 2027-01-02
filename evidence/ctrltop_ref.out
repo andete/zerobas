@@ -1,4 +1,4 @@
-# command: python3 evidence/ctrltop_probe.py
+# command: python3 probes/start/ctrltop_probe.py
 National_CF-3300, plain: D606 | HIMEM DE77 | D606
 National_CF-3300, CTRL: D606 | HIMEM E48D | D606
 National_CF-3300, CTRL, lowered: D606 | HIMEM E48D | D406

@@ -1,4 +1,4 @@
-# command: python3 evidence/fmsound_probe.py Panasonic_FS-A1WSX Philips_NMS_8250+fmpac
+# command: python3 probes/basic/fmsound_probe.py Panasonic_FS-A1WSX Philips_NMS_8250+fmpac
 == Panasonic_FS-A1WSX
 CALL MUSIC | PLAY#2,"O4L4CDEFGAB"
      => [0] 22=00 21=00 20=00 10=59 20=05 30=33 20=15 [30] 20=05 10=83 20=05 30=33 20=15 [60] 20=05 10=B2 20=05 30=33 20=15 [90] 20=05 10=CC 20=05 30=33 20=15 [120] 20=05 10=02 20=07 30=33 20=17 [150] 20=07 10=22 20=07 30=33 20=17 [180] 20=07 10=45 20=07 30=33 20=17 [210] 20=07

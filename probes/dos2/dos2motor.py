@@ -6,7 +6,7 @@ come back, and whether the drive's light goes out within a second and a half.
 
     python3 probes/dos2/dos2motor.py --rom build/dos2.rom          our kernel against the recorded answers of 2.20
     python3 probes/dos2/dos2motor.py --record                      kernel 2.20 and the turbo Rs, to evidence/dos2k_motor_220.out
-It uses evidence/mtoff4029_probe.py, with a disk that has VOL_ID: without it a turbo R starts in its DOS 1 mode.
+It uses probes/dos2/mtoff4029_probe.py, with a disk that has VOL_ID: without it a turbo R starts in its DOS 1 mode.
 CLEAN-ROOM: as that probe; no ROM byte is read.
 """
 import concurrent.futures
@@ -18,7 +18,7 @@ import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [os.path.join(ROOT, "evidence"), os.path.join(ROOT, "probes", "lib")]
+sys.path[:0] = [os.path.join(ROOT, "probes", "lib")]
 import probe_tmp  # noqa: E402,F401
 import mtoff4029_probe as M  # noqa: E402
 import omsx_preflight  # noqa: E402

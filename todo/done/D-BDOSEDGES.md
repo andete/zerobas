@@ -11,6 +11,6 @@
       8. SFIRST with a DTA from $3FE0 to $3FFF loses the part from $4000 on.
       Done: 1 to 6 and 8 are repaired. 7 is no fault: the originals do the same.
       Tests: [farrecord](../../probes/basic/answers/farrecord.out), [fcbrandom](../../probes/basic/answers/fcbrandom.out),
-      [fcbnames](../../probes/basic/answers/fcbnames.out), [page1dta_probe.py](../../evidence/page1dta_probe.py),
-      [twodrivefiles_probe.py](../../evidence/twodrivefiles_probe.py).
+      [fcbnames](../../probes/basic/answers/fcbnames.out), [page1dta_probe.py](../../probes/disk/page1dta_probe.py),
+      [twodrivefiles_probe.py](../../probes/disk/twodrivefiles_probe.py).
       ✅ **CLOSED 2026-12-30**: every fault that the originals don't share is repaired.

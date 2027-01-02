@@ -1,4 +1,4 @@
-# command: python3 evidence/fileflag_probe.py --record
+# command: python3 probes/disk/fileflag_probe.py --record
 # the same on Philips_VG_8020+Philips_NMS_1200, Philips_NMS_8250, Philips_NMS_8250+msxdos2, Panasonic_FS-A1WSX
 POKE VARPTR(#1)-258,128 : RUN"Q.BAS": taken for tokens
 POKE VARPTR(#1)-258,128 : LOAD"Q.BAS",R: taken for tokens

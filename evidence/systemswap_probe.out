@@ -1,5 +1,5 @@
 # CALL SYSTEM with another disk in the drive than at power-on: what the screen shows after it
-# command: python3 evidence/systemswap_probe.py --record
+# command: python3 probes/disk/systemswap_probe.py --record
 # machines: National_CF-3300, Philips_VG_8020+Sony_HBD-F1, Philips_NMS_8250, Sony_HB-F700P, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
 a data disk, stays in: Illegal function call / Ok / LIST / 10 PRINT "KEEP" / Ok
 a data disk, then an MSX-DOS disk: Illegal function call / Ok / LIST / 10 PRINT "KEEP" / Ok

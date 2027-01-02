@@ -1,4 +1,4 @@
-# command: python3 evidence/freshline_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 probes/basic/freshline_probe.py Philips_VG_8020 Philips_NMS_8250
 # / a new line, * the beep, ^ CLS, @ a cursor move, <ERRP> <ERRF> the hooks; a column per machine: Philips_VG_8020 Philips_NMS_8250
 ERROR5	@<ERRP><ERRF>*Illegal function call in 10/Ok/	@<ERRP><ERRF>Illegal function call* in 10/Ok/
 PRINT"A";:ERROR5	@A/<ERRP><ERRF>*Illegal function call in 10/Ok/	@A/<ERRP><ERRF>Illegal function call* in 10/Ok/

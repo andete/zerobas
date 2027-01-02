@@ -1,5 +1,5 @@
 # BASIC's own files and file calls through $F37D in one program: name, length, checksum of each file afterwards
-# command: python3 evidence/mixedfiles_probe.py --record
+# command: python3 probes/disk/mixedfiles_probe.py --record
 # machines: National_CF-3300, Philips_VG_8020+Sony_HBD-F1, Philips_NMS_8250, Sony_HB-F700P, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
 text out, random records of another: 9 18 27 36 45 54 63 72 81 90 END | P200 BIN 200 bb401620, P201 BIN 201 0524a513, BIG BIN 51200 2e39bf89, R1 TXT 4 0c883dd6, R2 TXT 5 8dad28a9, R3 TXT 6 fff8d57f, Q2 TXT 4 9914ad00, HIDDEN TXT 0 d41d8cd9, T.TXT 3781, 90 good lines; free 651, lost 0, the two FATs the same
 text out, a new file by calls: END | P200 BIN 200 bb401620, P201 BIN 201 0524a513, BIG BIN 51200 76214453, R1 TXT 4 0c883dd6, R2 TXT 5 8dad28a9, R3 TXT 6 fff8d57f, Q2 TXT 4 9914ad00, HIDDEN TXT 0 d41d8cd9, T.TXT 6301, 150 good lines, NEW BIN 3072 a394a28d; free 645, lost 0, the two FATs the same

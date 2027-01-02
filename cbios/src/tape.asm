@@ -75,7 +75,7 @@ CAS_BYTET:      equ     33              ; to a start bit, for a quick caller
 stmotr_off:
                 ld      a,MOTOR_OFF
                 jr      stmotr_out
-; $289F DECDIV, the math pack's: DAC := DAC / ARG, both doubles. A disk ROM calls it. Evidence: evidence/dbldiv_probe.py.
+; $289F DECDIV, the math pack's: DAC := DAC / ARG, both doubles. A disk ROM calls it. Evidence: probes/cartridge/dbldiv_probe.py.
                 ds      $289F - $
                 call    dac_dbl
                 jp      fp_div
@@ -238,7 +238,7 @@ tapion_nocy:
                 ld      b,4
         IF VDP = TMS99X8
                 jr      tapion_avg
-; $289F DECDIV, the math pack's: DAC := DAC / ARG, both doubles. A disk ROM calls it. Evidence: evidence/dbldiv_probe.py.
+; $289F DECDIV, the math pack's: DAC := DAC / ARG, both doubles. A disk ROM calls it. Evidence: probes/cartridge/dbldiv_probe.py.
                 ds      $289F - $
                 call    dac_dbl
                 jp      fp_div

@@ -1,4 +1,4 @@
-# command: python3 evidence/statesweep.py --record
+# command: python3 probes/basic/statesweep.py --record
 # The work area ($F39A-$FD98) six original machines, emulated in openMSX, leave after each statement. A cell is named where it changed since the statement before; ? = the generation's originals differ.
 ## 1 vars: National_CF-3300 Philips_VG_8020+Sony_HBD-F1
 'REM'

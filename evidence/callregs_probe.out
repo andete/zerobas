@@ -1,4 +1,4 @@
-# command: python3 evidence/callregs_probe.py
+# command: python3 probes/cartridge/callregs_probe.py
 # Philips_VG_8020: 12 rows, the same as Philips_VG_8020
 # Philips_NMS_8250: 12 rows, the same as Philips_VG_8020
 _ZZ                    A=00 Z=1 C=0 DE=the routine (HL)=00 BC=0001; H.DIRD called 1, the line begins with 5F

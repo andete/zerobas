@@ -12,7 +12,7 @@ renderer read PRINT's text ` -3.38081E-15 ` and stopped at the `E`. Measured
     (`5D-6` -> `+0.00001`, `4D-6` -> `+0.00000`, `-6D-6` -> `-0.00001`);
   * a LARGE one is `%`, a space, and PRINT's own E text, whatever the field:
     no padding, its `-` dropped, and `+`, a trailing `-`, `**` and `$$` ignored.
-One program, evidence/putiny_probe.bas; both zerobas targets against the
+One program, probes/basic/putiny_probe.bas; both zerobas targets against the
 VG-8020.
 
 Clean-room: typed keys and a tape in; the printer port out.
@@ -23,7 +23,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "evidence/putiny_probe.bas"
+PROG = "probes/basic/putiny_probe.bas"
 ROWS = 13
 
 

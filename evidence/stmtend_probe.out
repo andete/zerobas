@@ -1,8 +1,8 @@
-# command: python3 evidence/stmtend_probe.py
+# command: python3 probes/basic/stmtend_probe.py
 # describe: cbios-disk-rom-9-124-g558abe091-dirty
 # machines: Philips_NMS_8250
 # roms: basic-reloc.rom=7b6da873 cbios_logo_msx1_basic.rom=0ef89046 cbios_with_basic.rom=c591f0e1 cbios_with_basic_br.rom=48c4ff6f cbios_with_basic_eu.rom=f6e1c326 cbios_with_basic_jp.rom=1f01c684 disk.rom=6869f890 loader-c-bios.rom=06e1393e loader.rom=2261a728 overflow.rom=d713a428 prompt-c-bios.rom=5b0d31eb prompt-c-bios_br.rom=e092bb4d prompt-c-bios_eu.rom=326b4aab prompt-c-bios_jp.rom=69b01a2e prompt.rom=db6b3e45 sub.rom=892c5d76 zerobas-main-eu.rom=657aadaf
-# command: python3 evidence/stmtend_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 probes/basic/stmtend_probe.py Philips_VG_8020 Philips_NMS_8250
 # [error, and what the statement should have changed], a column per machine: Philips_VG_8020 Philips_NMS_8250
 A=1 B=2	[ 2 1 0 ]	[ 2 1 0 ]
 A=1)	[ 2 1 ]	[ 2 1 ]

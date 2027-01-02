@@ -1,4 +1,4 @@
-# command: python3 evidence/kanakey_probe.py --record
+# command: python3 probes/bios/kanakey_probe.py --record
 National_CF-3300|kana plain, KANAMD own|E9 91 92 93 94 95 E5 E6 E7 E8 F7 F8 F9 FA FB F3 DE DF F6 FC 86 FD 9B E4 E2 9D 98 9E 9F EF EC F0 F1 F2 F5 F4 ED EE 96 99 9C 9A EB E3 97 E1 EA E0 /FF,0,0
 Sony_HB-F1XD,Panasonic_FS-A1WSX,Panasonic_FS-A1FX,Panasonic_FS-A1GT|kana plain, KANAMD own|FC E7 EC 91 93 94 95 F4 F5 F6 EE ED B0 DE DF FA 99 F1 E8 F9 F2 FB E1 9A 9F 9C 92 EA 97 98 E6 EF E9 F8 F3 F0 F7 9E E0 9D E4 96 E5 EB E3 9B FD E2 /FF,40,0
 National_CF-3300|kana s, KANAMD own|E9 87 88 89 8A 8B E5 E6 E7 E8 F7 F8 F9 FA A2 F3 B0 A3 8E A4 A1 A5 9B E4 8F 9D 98 9E 9F EF EC F0 F1 F2 8D 8C ED EE 96 99 9C 9A EB E3 97 E1 EA E0 /FF,0,0

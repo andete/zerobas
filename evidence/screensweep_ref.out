@@ -1,4 +1,4 @@
-# command: python3 evidence/screensweep.py --record
+# command: python3 probes/basic/screensweep.py --record
 # After each statement: the error, a checksum of the video memory, the registers and the palette; " when as before.
 == 1 text0 a4d43bb2
 0 c749abfb 00f00000010000f4 0000000011063307170127035101270671017303610664061104650255057707

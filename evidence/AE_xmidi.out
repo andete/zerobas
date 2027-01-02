@@ -1,4 +1,4 @@
-# command: python3 evidence/xmidi.py measure
+# command: python3 probes/bios/xmidi.py measure
 # Panasonic_FS-A1GT
 $002D-$002F: 03 01 00
 [0] VDP: H.KEYI 8 H.MDIN 0 H.MDTM 0 H.TIMI 8; order KVKVKVKVKVKVKVKV; depth K26 V26; first K:05/00 V:05/9F K:05/00 V:05/9F K:05/00 V:05/9F K:05/00 V:05/9F K:05/00 V:05/9F K:05/00 V:05/9F K:05/00 V:05/9F K:05/00 V:05/9F

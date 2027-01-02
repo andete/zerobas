@@ -1,4 +1,4 @@
-# command: python3 evidence/kernelyield_probe.py --record
+# command: python3 probes/bios/kernelyield_probe.py --record
 # kernels 2.20 (Philips NMS 8250) and 2.31 (Panasonic FS-A1GT)
 2.20 behind a kernel with $F313 = 00h: starts
 2.20 behind a kernel with $F313 = 21h: starts

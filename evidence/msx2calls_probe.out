@@ -1,4 +1,4 @@
-# command: python3 evidence/msx2calls_probe.py --record
+# command: python3 probes/bios/msx2calls_probe.py --record
 # a line without a machine: the same on Philips_NMS_8250, Sony_HB-F700P, Sony_HB-F900, Panasonic_FS-A1WSX
 BIGFIL SCREEN 0 width 40, $03FF8 length $10: byte at $00000 C7
 BIGFIL SCREEN 0 width 40, $03FF8 length $10: byte at $04000 11

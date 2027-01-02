@@ -11,7 +11,7 @@
 ; The published cells: PDIREC, bit 7 up, else down, 0 behind the last stretch; CSAVEA, CSAVEM and MOVCNT, the stretch just painted;
 ; SKPCNT, what SCANR left of the length it was given; LFPROG and RTPROG, not 0 when SCANL and SCANR met another colour than the
 ; paint; LOHADR, LOHMSK, LOHCNT and LOHDIR, the part that sticks out to the left, LOHDIR 0 without one.
-; Evidence: evidence/paintorder_probe.py.
+; Evidence: probes/basic/paintorder_probe.py.
 
 PAINT_TUPC         equ     $0105
 PAINT_TDOWNC       equ     $010B
@@ -195,7 +195,7 @@ paint_hold:
                 ex      (sp),hl
                 push    hl
 ; Out of memory when the stack comes within PAINT_ROOM of the arrays: at the free memory where the VG-8020 gives it. BC lost.
-; Evidence: evidence/paintmem_probe.py.
+; Evidence: probes/basic/paintmem_probe.py.
 PAINT_ROOM      equ     120
 paint_room:
                 ld      hl,(STREND)

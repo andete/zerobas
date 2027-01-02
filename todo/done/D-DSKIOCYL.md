@@ -173,7 +173,7 @@
             [`playq_run8.out`](../../evidence/playq_run8.out) **34 / 34 rows byte-identical** to the VG-8020 (🔮 HIT), [`psgenv_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/psgenv_run3.out) every
             R11..R13 sequence SAME; tests/test_play_parse.py ALL PASS (decoder rewritten, N0 /
             M-same / S3's $13 rows); play, play-trace, playqueue, playeq, playarr, sound, beep
-            acceptance green. Gate: playqueue-acceptance gains [`playpkt_gate.bas`](../../evidence/playpkt_gate.bas) (14 rows, the
+            acceptance green. Gate: playqueue-acceptance gains [`playpkt_gate.bas`](../../probes/basic/playpkt_gate.bas) (14 rows, the
             appended bytes in hex) 14 / 14 on both targets; knife (the M-unchanged skip ->
             `nop`s) -> RED on `M1000CM1000C` ([`playpkt_knife1.out`](../../evidence/playpkt_knife1.out); `M255C` stayed SAME -- 🔮 MISSED:
             the rows run in sequence, M was 1000 by then). ➡️ (3) STRTMS.

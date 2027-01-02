@@ -1,4 +1,4 @@
-# command: python3 evidence/ramdiskplace_probe.py
+# command: python3 probes/disk/ramdiskplace_probe.py
 == route | all
   60
   1 32000 bytes allocated

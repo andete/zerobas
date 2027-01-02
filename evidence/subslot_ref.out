@@ -1,4 +1,4 @@
-# command: python3 evidence/subslot_probe.py
+# command: python3 probes/bios/subslot_probe.py
 Philips_NMS_8250
   page 0 at the prompt: RAM
   REM: kept

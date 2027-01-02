@@ -266,11 +266,11 @@ def main():
         # the inter-slot calls into page 0 of slot 0's other subslots, on a machine with our own ROM there; the FS-A1GT's
         # answers are in evidence/AE_xcals0.out
         print("CALSLT / CALLF into page 0 of slot 0:", flush=True)
-        slot0 = subprocess.run([sys.executable, "evidence/xcals0.py", "check"], cwd=REPO, stderr=subprocess.DEVNULL).returncode
+        slot0 = subprocess.run([sys.executable, "probes/bios/xcals0.py", "check"], cwd=REPO, stderr=subprocess.DEVNULL).returncode
         print("the interrupt handler and the built-in MSX-MIDI:", flush=True)
-        midi = subprocess.run([sys.executable, "evidence/xmidi.py", "check"], cwd=REPO, stderr=subprocess.DEVNULL).returncode
+        midi = subprocess.run([sys.executable, "probes/bios/xmidi.py", "check"], cwd=REPO, stderr=subprocess.DEVNULL).returncode
         print("the FM BIOS, here and on the MSX2+:", flush=True)
-        fm = subprocess.run([sys.executable, "evidence/xfm.py", "check"], cwd=REPO, stderr=subprocess.DEVNULL).returncode
+        fm = subprocess.run([sys.executable, "probes/bios/xfm.py", "check"], cwd=REPO, stderr=subprocess.DEVNULL).returncode
         return max(check(), slot0, midi, fm)
     finally:
         shutil.rmtree(WAVS, ignore_errors=True)
@@ -278,7 +278,7 @@ def main():
 
 def check():
     worst = 0
-    subprocess.run([sys.executable, "evidence/xpcmwav_mk.py"], cwd=REPO, env=dict(os.environ, ZEROBAS_TMP=WAVS), check=True,
+    subprocess.run([sys.executable, "probes/bios/xpcmwav_mk.py"], cwd=REPO, env=dict(os.environ, ZEROBAS_TMP=WAVS), check=True,
                    capture_output=True)
     # recording writes one file: one run at a time
     workers = 1 if os.environ.get("ZEROBAS_RECORDED") == "record" else 4

@@ -155,7 +155,7 @@ cpy8:                                       ; (DE) := (HL), 8 bytes; HL and DE p
                 ret
 
 ; $3425 FOUT and $3426 PUFOUT, the math pack's: the number in DAC as text, as PRINT, and as PRINT USING with A, B and C for num_fmt.
-; Evidence: evidence/cartentry_probe.py.
+; Evidence: probes/cartridge/cartentry_probe.py.
 ; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
 ; the one under it). D = the device, HL = the text, which H.BINS gets as well.
 sav_tokens:

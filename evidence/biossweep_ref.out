@@ -1,4 +1,4 @@
-# command: python3 evidence/biossweep.py --record
+# command: python3 probes/bios/biossweep.py --record
 # What six original machines, emulated in openMSX, leave after each BIOS call: the registers they keep, the answers, IFF = interrupts on, the cells changed. ? = the originals differ.
 ## 1 text: National_CF-3300 Philips_VG_8020+Sony_HBD-F1
 CHGMOD 005F A=0 base

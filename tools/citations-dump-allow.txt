@@ -22,7 +22,17 @@
 # source per docs/allowed-sources.md. A dump of a proprietary binary (reference
 # BIOS / BASIC ROM / disk ROM / MSXDOS.SYS / COMMAND.COM) is ✗ and does not get an
 # entry — it gets regrounded on the black-box observation it actually rests on,
-# the 2026-07-04 M20 §11.1 pattern. This list should stay at one line.
+# the 2026-07-04 M20 §11.1 pattern. Machine code of our own, written for a test, is admissible; the reason says what it does.
 
 tools/audit_citations.py  0c30593198a1  The check's own synthetic self-test vector (_DUMP_VEC). INVENTED bytes — no provenance, no derivation, not decoded from anything — so recording it forbids nothing; a REAL positive vector would be the artifact this check refuses and would make the tool its own first finding. Unlike check 5's LISTING_LINE this rule is not anchored at line start (a dump lives inside a markdown table cell), so the vector is necessarily a hit on this file. That is turned into the canary rather than worked around: if this line stops matching, check 6 has gone blind and exits 2 rather than printing "clean".
 cbios/src/video_msx1.asm  f3342273c6f1  C-BIOS's own source (BSD-2, zerobas's copy in cbios/): a comment drawing VDP register R#7's bits in binary and hex columns, not a dump of any binary
+probes/bios/brkcont_probe.py  047fb6766c05  Our own machine code, written for this test: it sets the break flag, calls a BIOS entry and stores the registers
+probes/bios/turbor_calls_probe.py  9a4238923ec3  Our own machine code, written for this test: it an interrupt handler that fills every register with a mark
+probes/cartridge/cartentry2_probe.py  10515c2e6453  Our own machine code, written for this test: it loads the registers, calls a BASIC entry and stores the registers
+probes/cartridge/cartentry2_probe.py  4eba2a314904  Our own machine code, written for this test: it loads the registers, calls a BASIC entry and stores the registers
+probes/cartridge/cartentry2_probe.py  c6e9fe38ad7d  Our own machine code, written for this test: it loads the registers, calls a BASIC entry and stores the registers
+probes/cartridge/cartentry_probe.py  4eba2a314904  Our own machine code, written for this test: it loads the registers, calls a BASIC entry and stores the registers
+probes/cartridge/cartentry_probe.py  b251d194a9a7  Our own machine code, written for this test: it loads the registers, calls a BASIC entry and stores the registers
+probes/cartridge/dbldiv_probe.py  4ca7ee4a9b9f  Our own machine code, written for this test: it copies two numbers of ours to DAC and ARG, calls a division entry and stores the registers
+probes/dos2/mtoff4029_probe.py  408779019618  Our own machine code, written for this test: it loads the registers, calls a disk ROM entry through CALSLT and stores the registers
+probes/start/getspa_probe.py  99f526828d58  Our own machine code, written for this test: it loads the registers, calls BASIC's string-space entry and stores the registers

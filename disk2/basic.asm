@@ -120,7 +120,7 @@ X_DRIVE   equ 62
 ; --- the ways back to BASIC ---
 
 ; Every one returns through the inter-slot call that came here, so that the subslot register is as the caller had it: a program that wants RAM
-; in all four pages sets it itself (evidence/subslot_probe.py). SP is as at the start, unless a line says otherwise.
+; in all four pages sets it itself (probes/bios/subslot_probe.py). SP is as at the start, unless a line says otherwise.
 
 ; The end of a CALL statement: HL = the text behind it, no carry.
 stmtend:

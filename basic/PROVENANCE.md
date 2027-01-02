@@ -1917,7 +1917,7 @@ drive that proven BDOS write subset.
 
 
 **The rest of the line runs (D-SAVECOLON, 2026-09-28).** Measured on the CF-3300
-(`evidence/colon_probe.py` → `evidence/colon_after_run.out`): `SAVE "X.BAS":PRINT`,
+(`probes/disk/colon_probe.py` → `evidence/colon_after_run.out`): `SAVE "X.BAS":PRINT`,
 `BSAVE "X.BIN",&HC000,&HC010:PRINT` and `BLOAD "Y.BIN":PRINT` save or load and then
 print, and real junk after SAVE's name (`SAVE "J.BAS" 5`) is `Syntax error`
 raised before anything is written. zerobas read the `:` as trailing junk
@@ -2372,7 +2372,7 @@ byte-identical CF-3300 differential. No disassembly.
 
 
 **An OPEN file is refused (D-KILLOPEN, 2026-09-28).** Measured on the CF-3300
-oracle (`evidence/killopen_probe.py`): `KILL` of a file open on any channel —
+oracle (`probes/disk/killopen_probe.py`): `KILL` of a file open on any channel —
 FOR OUTPUT, INPUT, APPEND or RANDOM, the live channel or a saved one, named or
 matched by a wildcard — raises 64 `File still open` and deletes nothing; a
 CLOSEd file deletes. `hk_kill` (disk.rom) walks `FCH_MODES` before its delete

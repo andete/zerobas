@@ -1,8 +1,8 @@
-# command: python3 evidence/tokraw_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300
+# command: python3 probes/basic/tokraw_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300
 # describe: cbios-disk-rom-9-191-g2e5d75c09-dirty
 # machines: National_CF-3300
 # roms: basic-reloc.rom=af933c8f cbios_logo_msx1_basic.rom=0ef89046 cbios_with_basic.rom=50916f79 cbios_with_basic_br.rom=d9672290 cbios_with_basic_eu.rom=849739ab cbios_with_basic_jp.rom=ec6ea455 disk.rom=2d445a8f loader-c-bios.rom=ebf24ead loader.rom=1cfd6d16 overflow.rom=1682b71d pc_now-c.rom=e8ef1299 pc_now.rom=f054ec32 pc_prompt.rom=aa7af1b9 pc_prompt_LIST.rom=241cfd19 pc_prompt_LIST_CONT.rom=612bf99b pc_prompt_LIST_CONT_DELETE_RENUM_AUTO.rom=010aee9f pr.rom=a411d0ee pr_c.rom=b0c01745 pr_c_br.rom=033d6aea pr_c_eu.rom=c2b7714f pr_c_jp.rom=71108aa6 pr_flat.rom=82b08a2d prompt-c-bios.rom=886f5869 prompt-c-bios_br.rom=25728daf prompt-c-bios_eu.rom=18b121d2 prompt-c-bios_jp.rom=a998aeba prompt.rom=72771947 sub.rom=892c5d76 zerobas-main-eu.rom=fa5c1ff0
-# command: python3 evidence/tokraw_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300
+# command: python3 probes/basic/tokraw_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300
 # Philips_VG_8020's answers; those of the others where they differ
 128 to 157 => line 10: 41 42
 158 to 187 => line 10: 41 42

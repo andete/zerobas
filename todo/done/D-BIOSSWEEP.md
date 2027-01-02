@@ -10,5 +10,5 @@
       ✅ **CLOSED 2026-12-28**: about 250 published calls and inputs (main ROM, sub-ROM), each twice with opposite registers, on six original machines and ours of four generations; recorded,
         `make biossweep-acceptance` on GitHub (a few seconds). Every answer agreed. Repaired, where all the originals keep a register and ours did not, or leave a cell or the interrupts otherwise:
         ERAFNK (BC, HL), CHGCLR (DE, HL), TAPOUT (C, E), EOL (BC, L), CLS (BC), the sub-ROM's CHGCLR, GETPAT, WRTVDP, INSLNO, INIPLT, NVBXFL, PUTCHR, BEEP and NEWPAD; POSIT sets `TTYPOS`; TOTEXT
-        and GETPAT leave interrupts on. What stays otherwise, each with its reason: EXCEPT in evidence/biossweep_cases.py (GTPAD's B and HL would cost 8 bytes in a full place; the kana layout pin and
+        and GETPAT leave interrupts on. What stays otherwise, each with its reason: EXCEPT in probes/bios/biossweep_cases.py (GTPAD's B and HL would cost 8 bytes in a full place; the kana layout pin and
         the values both sides leave in a destroyed register are not part of the check).

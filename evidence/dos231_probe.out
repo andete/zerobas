@@ -1,4 +1,4 @@
-# command: python3 evidence/dos231_probe.py --record; -machine Panasonic_FS-A1GT
+# command: python3 probes/dos2/dos231_probe.py --record; -machine Panasonic_FS-A1GT
 == no disk, a sector first
 1A SETDTA:
 19 a pause: A=00 L=00

@@ -1,4 +1,4 @@
-# command: python3 evidence/heldsector_probe.py --record
+# command: python3 probes/disk/heldsector_probe.py --record
 # Philips_NMS_8255 and National_FS-5500F2, the same on both
 protected  0 0 68 512 68                  REM
 protected  0 68 68 609 68                 SAVE "A:S1.BAS"

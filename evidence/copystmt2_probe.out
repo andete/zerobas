@@ -1,4 +1,4 @@
-# command: python3 evidence/copystmt2_probe.py Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# command: python3 probes/basic/copystmt2_probe.py Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT
 # state at the end of the statement or at its error; the first machine in full, the others where they differ
 
 DIM A%(99),B%(3),C!(40),D#(20):SCREEN 5:FOR I=0TO 11:FOR J=0TO 7:VPOKE I*128+J,I*16+J+1:NEXTJ,I|COPY(0,0)-(9,9)TO(20,20)

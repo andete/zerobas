@@ -1,4 +1,4 @@
-# command: python3 evidence/vdpstmt2_probe.py
+# command: python3 probes/basic/vdpstmt2_probe.py
 # state at the end of the statement or at its error; the first machine in full, the others where they differ
 
 A=VDP(-10)

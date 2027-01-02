@@ -1,4 +1,4 @@
-# command: python3 evidence/drawstmt2_probe.py Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# command: python3 probes/basic/drawstmt2_probe.py Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT
 # state at the end of the statement or at its error; the first machine in full, the others where they differ
 
 SCREEN 5:POKE&HF3F2,9:POKE&HFB02,15|PSET(10,20)

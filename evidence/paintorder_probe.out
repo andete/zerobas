@@ -1,4 +1,4 @@
-# command: python3 evidence/paintorder_probe.py
+# command: python3 probes/basic/paintorder_probe.py
 SCREEN 2: LINE(8,9)-(40,20),5,B: PAINT(20,14),5
    Philips_VG_8020:
       SCANR cloc=0116 mask=08 bc=0014 de=0001 depth=0 00000000000000000000000000

@@ -83,8 +83,8 @@ Run by a make target that is not a gate unit.
 - [kwcover.py](../tools/kwcover.py) -- Which of the 159 keywords do the local run's suites actually type? *make `kwcover`*
 - [make_disk_extension.py](../tools/make_disk_extension.py) -- The disk ROM as an openMSX extension cartridge, for any MSX1 BIOS (C-BIOS included). *make `disk-ext`*
 - [make_dist.py](../tools/make_dist.py) -- Zerobas for openMSX: the download (`make dist`) and the install (`make install-openmsx`). *make `dist`, `install-openmsx`*
-- [make_test_dsk.py](../tools/make_test_dsk.py) -- Generate a minimal 720 KB FAT12 .dsk for zerobas-disk integration testing. *make `$(DISK_EMPTY_DSK)`, `$(DISK_TEST_DSK)`; called by `probes/basic/basic_probe_cas_match_cf3300.py`, `probes/basic/basic_probe_casdirect.py`, `probes/basic/basic_probe_eofcas.py`, `probes/basic/basic_probe_listflt.py` +14 more; tested by `tests/test_save_fathold.py`*
-- [openmsx_paths.py](../tools/openmsx_paths.py) -- Cross-platform discovery of openMSX locations and the stock C-BIOS ROM. *make `$(BUILD)/machines.stamp`; called by `probes/bios/biosl_run.py`, `probes/bios/clock_acceptance.py`, `probes/bios/msxtr_acceptance.py`, `probes/bios/play_trace.py` +11 more*
+- [make_test_dsk.py](../tools/make_test_dsk.py) -- Generate a minimal 720 KB FAT12 .dsk for zerobas-disk integration testing. *make `$(DISK_EMPTY_DSK)`, `$(DISK_TEST_DSK)`; called by `probes/basic/basic_probe_cas_match_cf3300.py`, `probes/basic/basic_probe_casdirect.py`, `probes/basic/basic_probe_eofcas.py`, `probes/basic/basic_probe_listflt.py` +15 more; tested by `tests/test_save_fathold.py`*
+- [openmsx_paths.py](../tools/openmsx_paths.py) -- Cross-platform discovery of openMSX locations and the stock C-BIOS ROM. *make `$(BUILD)/machines.stamp`; called by `probes/bios/biosl_run.py`, `probes/bios/clock_acceptance.py`, `probes/bios/msxtr_acceptance.py`, `probes/bios/play_trace.py` +13 more*
 - [pad_rom.py](../tools/pad_rom.py) -- Verify a raw ROM image is exactly <size> bytes (or, with --pad, fill it to that size with $00). *make `$(DISK_ROM)`*
 - [pasmo_fork.py](../tools/pasmo_fork.py) -- Build zerobas's pinned pasmo fork into a per-commit cache directory (`make pasmo-fork`). *make `pasmo-fork`*
 - [ram_atlas.py](../tools/ram_atlas.py) -- A measured atlas of high RAM ($D000-$FFFF): who writes each range, when, and on which machine. *make `ram-atlas`; called by `tools/ram_atlas_render.py`*
@@ -136,26 +136,26 @@ Nothing in the tree runs these; the usage is in each tool's docstring.
 
 The shared modules in `probes/lib/`. A new probe or knife imports these instead of repeating their setup; each line says how many files in tools/, probes/ and tests/ import it.
 
-- [basrun.py](../probes/lib/basrun.py) -- Run one BASIC program on several machines and show where their answers differ. *imported by 11 files: probes/basic/spec 8, probes/basic 1, probes/programs 1, tests 1*
+- [basrun.py](../probes/lib/basrun.py) -- Run one BASIC program on several machines and show where their answers differ. *imported by 45 files: probes/cartridge 9, probes/basic/spec 8, probes/disk 7, probes/bios 6 +7 more directories*
 - [cas_decode.py](../probes/lib/cas_decode.py) -- Decode an MSX cassette FSK recording (WAV) back to bytes. *imported by 10 files: probes/basic 7, probes/tape 2, probes/basic/spec 1*
-- [cas_encode.py](../probes/lib/cas_encode.py) -- Encode a logical .cas file containing a BSAVE-format binary block. *imported by 34 files: probes/basic 29, probes/programs 2, probes/basic/spec 1, probes/lib 1 +1 more directories*
+- [cas_encode.py](../probes/lib/cas_encode.py) -- Encode a logical .cas file containing a BSAVE-format binary block. *imported by 36 files: probes/basic 30, probes/programs 2, probes/tape 2, probes/basic/spec 1 +1 more directories*
 - [emu_slot.py](../probes/lib/emu_slot.py) -- Hold one of N host-wide emulator slots for as long as one openMSX runs. *imported by 1 file: probes/lib 1*
 - [errmsg_alphabet.py](../probes/lib/errmsg_alphabet.py) -- The messages this ROM can print, read from its source. *imported by 1 file: probes/basic 1*
 - [knife_guard.py](../probes/lib/knife_guard.py) -- Guard for knife runners: a knife that did not reach the ROM must say so, not report "0 rows". *imported by 3 files: tools 2, probes/basic 1*
 - [latch_check.py](../probes/lib/latch_check.py) -- Force the delivery race onto its own trigger and score it. *make `latch-check`; imported by 1 file: tests 1*
-- [msxrun.py](../probes/lib/msxrun.py) -- Start openMSX for a test: with a script, or with lines that are typed one after the other. *imported by 26 files: probes/basic/spec 8, probes/programs 8, probes/disk 5, probes/dos2 2 +2 more directories*
+- [msxrun.py](../probes/lib/msxrun.py) -- Start openMSX for a test: with a script, or with lines that are typed one after the other. *imported by 120 files: probes/disk 39, probes/bios 21, probes/cartridge 15, probes/start 10 +7 more directories*
 - [msxrun_check.py](../probes/lib/msxrun_check.py) -- Does probes/lib/msxrun.py type what it is given, wait as long as it should, and say what went wrong? *make `msxrun-check`; imported by nothing*
 - [omsx_missing_teeth.py](../probes/lib/omsx_missing_teeth.py) -- The falsification for `omsx_repl._why_missing`. *make `omsx-diag-teeth`; imported by nothing*
-- [omsx_preflight.py](../probes/lib/omsx_preflight.py) -- Refuse to measure a machine whose ROMs are missing or stale. *imported by 137 files: probes/disk 66, probes/basic 36, tools 10, probes/lib 8 +5 more directories*
-- [omsx_repl.py](../probes/lib/omsx_repl.py) -- Typing-free REPL driver for the differential acceptance probes. *imported by 237 files: probes/basic 168, probes/disk 41, probes/basic/spec 7, probes/lib 6 +5 more directories*
+- [omsx_preflight.py](../probes/lib/omsx_preflight.py) -- Refuse to measure a machine whose ROMs are missing or stale. *imported by 182 files: probes/disk 71, probes/basic 47, tools 10, probes/bios 9 +8 more directories*
+- [omsx_repl.py](../probes/lib/omsx_repl.py) -- Typing-free REPL driver for the differential acceptance probes. *imported by 285 files: probes/basic 189, probes/disk 50, probes/kanji 8, probes/basic/spec 7 +8 more directories*
 - [omsx_run.py](../probes/lib/omsx_run.py) -- Drive openMSX headlessly and capture machine state to a file. *imported by 27 files: probes/basic 18, probes/lib 4, probes/tape 3, probes/programs 2*
 - [probe_awake.py](../probes/lib/probe_awake.py) -- Hold off macOS idle and system sleep for the life of this process. *imported by 2 files: probes/lib 1, tools 1*
 - [probe_cart.py](../probes/lib/probe_cart.py) -- Mint a tiny, self-authored MSX cartridge for the openMSX harness. *imported by nothing*
-- [probe_refcache.py](../probes/lib/probe_refcache.py) -- Cache of the raw capture of a `run_cases` call, so a repeat is served from disk. *make `refcache-check`; imported by 71 files: probes/disk 38, probes/basic 23, probes/lib 4, probes/programs 3 +2 more directories*
+- [probe_refcache.py](../probes/lib/probe_refcache.py) -- Cache of the raw capture of a `run_cases` call, so a repeat is served from disk. *make `refcache-check`; imported by 74 files: probes/disk 38, probes/basic 24, probes/bios 4, probes/lib 4 +2 more directories*
 - [probe_report.py](../probes/lib/probe_report.py) -- The ONE report-row grammar this tree prints, and its parser. *imported by 31 files: probes/basic 29, probes/disk 1, tests 1*
 - [probe_sides.py](../probes/lib/probe_sides.py) -- The machine facts, in one place, so a probe stops re-deriving them. *make `probe-sides-selftest`; imported by 11 files: probes/basic 7, probes/disk 4*
 - [probe_signal.py](../probes/lib/probe_signal.py) -- Capture-on-signal, the plumbing every probe shares. *imported by 7 files: probes/basic 7*
-- [probe_tmp.py](../probes/lib/probe_tmp.py) -- A scratch path THIS PROCESS owns, and gives back when it exits. *imported by 247 files: probes/disk 110, probes/basic 59, tools 30, probes/dos2 15 +7 more directories*
+- [probe_tmp.py](../probes/lib/probe_tmp.py) -- A scratch path THIS PROCESS owns, and gives back when it exits. *imported by 361 files: probes/disk 138, probes/basic 81, tools 30, probes/bios 23 +10 more directories*
 - [provenance.py](../probes/lib/provenance.py) -- The header a run output starts with, so the file says how it was made. *imported by 3 files: probes/basic/spec 1, probes/bios 1, probes/lib 1*
 - [psgtrace.py](../probes/lib/psgtrace.py) -- Per-frame PSG register trace: the 14 PSG registers sampled at every VBLANK while a PLAY drains. *imported by 3 files: probes/basic 3*
 - [recorded.py](../probes/lib/recorded.py) -- Reference answers recorded into the repository and replayed from there. *imported by 5 files: probes/disk 2, probes/lib 2, probes/basic 1*

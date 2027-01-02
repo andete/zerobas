@@ -19,5 +19,5 @@
   refuse the name (56). `SAVE` and `OPEN` took a `"` into the name, and character 255 was refused where the originals allow it.
 
       ✅ **CLOSED 2026-12-28**: all 1,024 names and 68 odd ones in `KILL`, `FILES`, `NAME`, `COPY`, `SAVE`, `BSAVE` and `OPEN` give the same as on the originals.
-      The end of a name is a place in memory now, no character. The disk sweep has 34 of these statements (evidence/disksweep_cases.py, `sectors`).
+      The end of a name is a place in memory now, no character. The disk sweep has 34 of these statements (probes/disk/disksweep_cases.py, `sectors`).
       One difference stays: a `:` behind 129 characters or more is `File not found` on the originals, `Bad file name` here.

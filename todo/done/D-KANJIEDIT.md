@@ -5,4 +5,4 @@
       2. BS, DEL and INS near a kanji that did not fit in the last column: the original takes the free cell away with it or puts it back; ours tears the kanji.
       3. INS of a kanji in the last column loses the character behind it on ours.
       4. BS, DEL, INS, a cursor key or a control code after the first byte of a kanji.
-      ✅ **CLOSED 2026-12-30**: all four repaired. The editor lays the line out again after each INS and DEL, as the originals do; 24 new cases in [kanjitext_probe](../../evidence/kanjitext_probe.py), 122 of 122 on four of our machines. Left as they are, in [kanji](../../docs/concepts/kanji.md): a lone first half before a control key, a kanji inserted at the end of the last line.
+      ✅ **CLOSED 2026-12-30**: all four repaired. The editor lays the line out again after each INS and DEL, as the originals do; 24 new cases in [kanjitext_probe](../../probes/kanji/kanjitext_probe.py), 122 of 122 on four of our machines. Left as they are, in [kanji](../../docs/concepts/kanji.md): a lone first half before a control key, a kanji inserted at the end of the last line.

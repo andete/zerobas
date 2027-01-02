@@ -1,4 +1,4 @@
-# command: python3 evidence/clearhigh_probe.py
+# command: python3 probes/disk/clearhigh_probe.py
 National_CF-3300: DE00 FRE(0) 23311 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
 National_CF-3300: E400 FRE(0) 24847 | BLOAD ok | INPUT# ok | FILES ok | SAVE ok | lower ok | SAVE ok | FILES ok
 National_CF-3300: EC00 FRE(0) 26895 | BLOAD restart

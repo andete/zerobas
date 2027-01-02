@@ -20,6 +20,6 @@
       `bt_keep` in `tests/test_bootdate.py`. `probes/disk/disk_probe_dosbasic.py` asks for a machine called None and measures nothing.
       ✅ **CLOSED 2026-12-29**: built. `$4022` goes back into the H.RUNC part of the disk ROM's own start, with every BASIC. The word at `$4002`
       and the mark `ZB_HOST` ($FD0A) are gone from the main ROM. A cartridge with a BASIC program of its own still gets a restart of the machine,
-      which runs that program. The three faults are repaired and checked: [stkerestart_probe.py](../../evidence/stkerestart_probe.py) and
-      [dosbasic_name_probe.py](../../evidence/dosbasic_name_probe.py) run on the turbo R too, the second one also with a cartridge that claims 240 bytes.
+      which runs that program. The three faults are repaired and checked: [stkerestart_probe.py](../../probes/cartridge/stkerestart_probe.py) and
+      [dosbasic_name_probe.py](../../probes/disk/dosbasic_name_probe.py) run on the turbo R too, the second one also with a cartridge that claims 240 bytes.
       `disk_probe_dosbasic.py` needs `ZEROBAS_BASIC_MACHINE`, as its make target sets; run that way it passes.

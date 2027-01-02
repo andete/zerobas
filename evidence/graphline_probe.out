@@ -1,4 +1,4 @@
-# command: python3 evidence/graphline_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 probes/basic/graphline_probe.py Philips_VG_8020 Philips_NMS_8250
 in a string: LEN and the codes => 3  1  65
 in a string, stored => 41 24 EF 22 1 50 1 5F 22 0 0
 in REM, stored => 8F 20 1 41 5A 0 0 0

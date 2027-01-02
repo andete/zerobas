@@ -1,4 +1,4 @@
-# command: python3 evidence/circgrp1_probe.py Philips_VG_8020
+# command: python3 probes/basic/circgrp1_probe.py Philips_VG_8020
 # the error number and POINT's value + 1 (hex); GXPOS, GYPOS, GRPACX, GRPACY; a checksum of video memory -- per machine
 SCREEN2:PSET(200,100),7:CIRCLE(50,50),20,5,-1,-3 | 0008 3200320032003200 2074CF1E
 SCREEN2:PSET(200,100),7:CIRCLE(50,50),20,5,-5,-4 | 0008 2500410032003200 1158DE22

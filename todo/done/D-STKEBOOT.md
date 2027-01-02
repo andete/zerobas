@@ -1,4 +1,4 @@
 - [x] **D-STKEBOOT — A cartridge that starts through `H.STKE` waited for the disk; on a turbo R it ran on the wrong processor**
       🎚️ TIER 2 — common use: a game cartridge with a disk in the drive.
       🤖 **AUTONOMOUS** — Seven original machines start nothing from the disk when a cartridge has taken `H.STKE` or holds a BASIC program: no boot sector, no date question, no "Disk BASIC" line, no AUTOEXEC.BAS. The turbo R also stays on the Z80 then ([record](../../evidence/stkeboot_probe.out)). Ours started MSX-DOS or Disk BASIC first, and a turbo R game ran more than twice too fast on the R800.
-      ✅ **CLOSED 2026-12-29**: the disk ROM and the MSX-DOS 2 kernel test for both kinds of cartridge first; a turbo R without a drive runs a cartridge's BASIC program on the R800, as the originals. Check: [stkeboot_probe.py](../../evidence/stkeboot_probe.py), 32 of 32 starts.
+      ✅ **CLOSED 2026-12-29**: the disk ROM and the MSX-DOS 2 kernel test for both kinds of cartridge first; a turbo R without a drive runs a cartridge's BASIC program on the R800, as the originals. Check: [stkeboot_probe.py](../../probes/start/stkeboot_probe.py), 32 of 32 starts.

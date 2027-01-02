@@ -1,4 +1,4 @@
-# command: python3 evidence/xsubbltd.py decode (the run in AE_xsubbltd_msx2.out, the kept disk images)
+# command: python3 probes/bios/xsubbltd.py decode (the run in AE_xsubbltd_msx2.out, the kept disk images)
 # msx2eu ref Philips_NMS_8250
   finished=A5 cases=49
   [0] BLTDM $9000-$903F -> "DM1.BIN": no H.ERRO; A=00 F=54 BC=0301 DE=0007 HL=0300 IX=F197 IY=0154 IFF=1

@@ -256,7 +256,7 @@ DBUF_TAG        equ     $F23F   ; the logical sector SECTOR_BUF holds, set only 
                                 ; own load; $FFxx = nothing -- the CF-3300's data-buffer tag cell (2 B)
 KANJ_TAB        equ     $F30F   ; the first halves of a kanji: from one byte up to before the next, twice; zeros but in the kanji mode, where CALL KANJI writes them (4 B)
 DOSVER          equ     $F313   ; PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B)
-                                ; programs read it to know whether they have MSX-DOS 2. Evidence: evidence/filecells_probe.py.
+                                ; programs read it to know whether they have MSX-DOS 2. Evidence: probes/disk/filecells_probe.py.
 
 ; Sector buffer (512 bytes), the data sector. It is main's FSECTOR_BUF, and WBUF below is main's
 ; FWBUF; why sharing them is safe: disk/docs/overview/ram-sharing.md. disk.asm asserts both

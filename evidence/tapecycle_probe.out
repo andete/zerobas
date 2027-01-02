@@ -1,4 +1,4 @@
-# command: python3 evidence/tapecycle_probe.py --record; the same on Philips_VG_8020+Sony_HBD-F1, National_CF-3300, Philips_NMS_8250, Panasonic_FS-A1WSX
+# command: python3 probes/tape/tapecycle_probe.py --record; the same on Philips_VG_8020+Sony_HBD-F1, National_CF-3300, Philips_NMS_8250, Panasonic_FS-A1WSX
 # T-states of each half, L = low, H = high
 1200 leader: 756L 740H 756L 740H
 1200 byte: 1427L 1492H 739L 740H 757L 740H 1487L 1492H 745L 740H 757L 740H 1487L 1492H 745L 740H 757L 740H 1487L 1492H 745L 740H 757L 740H 1487L 1492H 735L 740H 757L 740H 726L 740H 757L 740H

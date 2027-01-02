@@ -106,7 +106,7 @@ nf_scale0:
 
 ; IMULT, the math pack's published entry: HL := DE times HL, two integers, FACTYP 2. Past the integers the product is in DAC, as `*`
 ; gives it: 32768 a single, anything else a double. Page 0 alone, as a cartridge that calls it can have page 1.
-; Evidence: evidence/imult_probe.py.
+; Evidence: probes/cartridge/imult_probe.py.
                 ds      $3193 - $, $00
                 call    set_factyp2
                 call    opi_times
@@ -161,7 +161,7 @@ nf_up:
                 jr      nf_ready
 
 ; IDIV, the math pack's published entry: HL := DE divided by HL, two integers, FACTYP 2; DE = twice the remainder, without a sign.
-; -32768 divided by -1 is a single in DAC. HL = 0 is Division by zero. Page 0 alone, as IMULT. Evidence: evidence/idiv_probe.py.
+; -32768 divided by -1 is a single in DAC. HL = 0 is Division by zero. Page 0 alone, as IMULT. Evidence: probes/cartridge/idiv_probe.py.
 lg_and:         and     e
                 ret
 

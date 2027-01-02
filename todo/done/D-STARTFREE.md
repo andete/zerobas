@@ -1,4 +1,4 @@
 - [x] **D-STARTFREE — The European MSX2 machines do not print the free memory at the start; ours did**
       🎚️ TIER 2 — common use: the first screen of every European MSX2.
       🤖 **AUTONOMOUS** — Four European MSX2 machines (NMS 8250, NMS 8255, VG 8230, HB-F700P) start without the line "… Bytes free", with and without a drive, so their prompt stands one row higher without a drive. Two Japanese MSX2 machines and all MSX1, MSX2+ and turbo R machines tried do print it ([record](../../evidence/startfree_probe.out)).
-      ✅ **CLOSED 2026-12-29**: ours follows, per country; a European MSX2+ or turbo R, which was never sold, follows the European MSX2 ([Generations and countries](../../docs/concepts/generations.md)). Check: [startfree_probe.py](../../evidence/startfree_probe.py), 8 of 8 kinds of machine.
+      ✅ **CLOSED 2026-12-29**: ours follows, per country; a European MSX2+ or turbo R, which was never sold, follows the European MSX2 ([Generations and countries](../../docs/concepts/generations.md)). Check: [startfree_probe.py](../../probes/start/startfree_probe.py), 8 of 8 kinds of machine.

@@ -40,7 +40,7 @@ bdosunop-acceptance  a disk  # FCLOSE and SEQREAD with an FCB that was never ope
 beep-acceptance  a  # The sound chip's registers during BEEP, frame by frame
     probes/basic/basic_probe_beep.py
 beeplength-acceptance  a  # How long BEEP's four sounds last, with the Z80 and with the R800
-    evidence/beeplength_probe.py --check
+    probes/basic/beeplength_probe.py --check
 biosflags-acceptance  a  # BIOS calls that answer with a flag: DCOMPR, CHRGTR, GETYPR, CHSNS, BREAKX, LPTSTT, SCALXY
     probes/basic/basic_probe_biosflags.py
     probes/bios/biosl_run.py probes/bios/spec/xisflhk.asm --row both
@@ -64,7 +64,7 @@ bsavevar-acceptance  a disk  # BSAVE's start address may be an expression
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_bsavevar.py
 callsystem-acceptance  a disk dos  # CALL SYSTEM goes back to MSX-DOS and closes open files
     probes/disk/disk_probe_callsystem.py
-    evidence/systemswap_probe.py --check
+    probes/disk/systemswap_probe.py --check
 cartclaim-acceptance  a disk  # RAM that a cartridge reserves through HIMEM or BOTTOM stays its own under BASIC
     probes/basic/basic_probe_cartclaim.py
 casbaud-acceptance  a  # The tape speed values after SCREEN ,,,n and CSAVE ,n
@@ -86,7 +86,7 @@ catterm-acceptance  a  # Which error comes first when + joins a number and a str
 clearclose-acceptance  a disk  # CLEAR closes every file; a refused CLEAR closes none
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_clearclose.py
 clearhigh-acceptance  a  # CLEAR into the disk ROM's memory: FRE(0), and disk statements refused until a lower CLEAR
-    evidence/clearhigh_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/clearhigh_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 clmlst-acceptance  a  # The cells CLMLST and CLIKSW as BASIC keeps them
     probes/basic/basic_probe_clmlst.py
 cloadverr-acceptance  a  # CLOAD? that finds a difference is Verify error
@@ -95,7 +95,7 @@ clock-acceptance  a  # Date and time calls, file dates and the date question, wi
     probes/bios/clock_acceptance.py
 closefail-acceptance  a disk  # CLOSE that fails on a protected or full disk, and a second CLOSE
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_closefail.py
-    evidence/savefail_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
+    probes/disk/savefail_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 concat3-acceptance  a  # The string space that a chain of + needs
     probes/basic/basic_probe_concat3.py
 copy-acceptance  a disk  # COPY "a" TO "b"
@@ -107,18 +107,18 @@ ctllim-acceptance  a  # FOR and GOSUB frames never reach the variables
 ctrlkeys-acceptance  a  # CTRL with every key gives its control code
     probes/basic/basic_probe_ctrlkeys.py
 ctrltop-acceptance  a dosimage  # CTRL held at the start, from MSX-DOS to BASIC and back, and the memory that is then free
-    evidence/ctrltop_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK
+    probes/start/ctrltop_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK
 cursor-acceptance  a  # Where PRINT, TAB(, SPC(, LOCATE and the comma put the cursor; CSRLIN and POS
     probes/basic/basic_probe_cursor.py --gate --zb-machine zerobas_MSX1_EU_DISK
 dateorder-acceptance  a dosimage  # The date question at the start, in the machine's order, with 98 typed dates
-    evidence/dateorder_probe.py --check
-    evidence/dosdateorder_probe.py --check
+    probes/start/dateorder_probe.py --check
+    probes/start/dosdateorder_probe.py --check
 deepexpr-acceptance  a  # Deeply nested expressions when memory is nearly full
     probes/basic/basic_probe_deepexpr.py
 deffn-acceptance  a  # DEF FN and FN
     probes/basic/basic_probe_deffn.py --gate --strict
 devhook-acceptance  a  # The hooks for files on GRP:, CRT: and LPT: and for RENUM, and an extension that takes them
-    evidence/devhook_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/cartridge/devhook_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 direct-ctrl-acceptance  a  # FOR, GOSUB, GOTO, IF and ON GOTO typed at the prompt
     probes/basic/basic_probe_direct_ctrl.py
 diskbasic-dos-acceptance  a disk dos  # GET and PUT of Disk BASIC, with the file read back from MSX-DOS
@@ -130,7 +130,7 @@ diskguard-acceptance  a disk dos  # A cartridge that takes memory before the dis
 diskorder-acceptance  a empty  # What a disk statement has done when it stops with an error
     probes/disk/disk_probe_order.py
 diskout-acceptance  a  # File statements with no disk in the drive or a directory that cannot be read
-    evidence/diskout_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/diskout_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 diskstart-acceptance  a  # The start with no disk, with a disk that does not start, and with one that goes to BASIC
     probes/disk/disk_probe_diskstart.py
 dist-acceptance  a dist disk  # The package unpacked into an empty openMSX folder: every machine in it starts
@@ -140,21 +140,21 @@ dosall-acceptance  a dos  # Commands typed in MSX-DOS, on every machine with a d
 dosbasic-acceptance  a dos  # BASIC typed in MSX-DOS starts Disk BASIC and keeps the date
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_dosbasic.py
 dosclock-acceptance  a dosimage  # Time, date and free space asked by an MSX-DOS program, with a clock chip
-    evidence/dosclock_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
-    evidence/clockset_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
+    probes/disk/dosclock_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+    probes/start/clockset_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 dosctl-acceptance  a dos  # CTRL+C and CTRL+P at the MSX-DOS prompt
     probes/disk/disk_probe_dosctl.py
 dosdate-acceptance  a dos  # The date of a file written with WRRND, and SDATE
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_dosdate.py
 dosdrvbx-acceptance  a dos  # DIR A: and DIR B: with one drive: the questions to change the disk
     probes/disk/disk_probe_dosdrvbx.py
-    PASMO="$(PASMO)" evidence/swapkey_probe.py --check
+    PASMO="$(PASMO)" probes/disk/swapkey_probe.py --check
 dosmem-acceptance  a dosimage  # Memory reserved under BASIC stays whole in MSX-DOS
-    evidence/dosmem_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/dosmem_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 dosmode-acceptance  a dos  # MODE 40 and MODE 32 in MSX-DOS
     probes/disk/disk_probe_dosmode.py
 dosstandin-acceptance  a dosimage  # A program of our own in the place of MSXDOS.SYS is started once
-    evidence/dosstandin_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK
+    probes/disk/dosstandin_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK
 dout-acceptance  a disk  # Files open for output: LOF, LOC, two at a time, next to files for input and append
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_dout.py
 drawings-acceptance  a  # Everyday drawing, sprites, sound and screens, one line each
@@ -182,14 +182,14 @@ filesbare-acceptance  a disk  # FILES with a blank name or only a drive
 fldary-acceptance  a disk  # An array element in FIELD, LSET and RSET
     probes/basic/basic_probe_fldary.py --gate
 fmcart-acceptance  a  # Our FM music cartridge's registers and SRAM; the player in docs/concepts/fm-bios.md
-    evidence/fmpac_probe.py check
-    evidence/fmexample_probe.py
+    probes/bios/fmpac_probe.py check
+    probes/bios/fmexample_probe.py
 gcdi-acceptance  a  # The clock runs and keys are kept while BASIC tidies its strings
     probes/basic/basic_probe_gcdi.py
 gicini-acceptance  a  # An error or a break stops the music
     probes/basic/basic_probe_gicini.py --gate
 goneword-acceptance  a  # The hook H.GONE: which statements call it, and with which word in A
-    evidence/goneword_probe.py --check
+    probes/cartridge/goneword_probe.py --check
 hrun-acceptance  a  # Lines, boxes, fills and DRAW over a drawing
     probes/basic/basic_probe_hrun.py
 idioms-acceptance  a empty  # Small everyday programs and common mistakes, one each
@@ -197,7 +197,7 @@ idioms-acceptance  a empty  # Small everyday programs and common mistakes, one e
 ifsem-acceptance  a  # IF, THEN and ELSE: what counts as true and where the program goes on
     probes/basic/basic_probe_ifsem.py --gate
 ignore-acceptance  a dosimage  # Ignore as the answer to a disk error in MSX-DOS
-    evidence/ignore_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+    probes/disk/ignore_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 initio-acceptance  a  # INITIO called by a program: the sound chip and port $AA
     probes/basic/basic_probe_initio.py
 initslot-acceptance  a  # The search for cartridges goes on after one whose start returns
@@ -213,22 +213,22 @@ instr128-acceptance  a  # INSTR in strings of 128 characters and more
 intarg-acceptance  a  # Numbers out of range: Overflow or Illegal function call
     probes/basic/basic_probe_intarg.py
 intnest-acceptance  a  # A boot sector program that allows interrupts inside its timer hook
-    evidence/intnest_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+    probes/bios/intnest_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 iscntc-acceptance  a  # STOP and CTRL+STOP as the BIOS calls ISCNTC and CKCNTC see them
     probes/basic/basic_probe_iscntc.py --gate
-    evidence/brkcont_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
-    evidence/stopwait_probe.py --check
+    probes/bios/brkcont_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+    probes/bios/stopwait_probe.py --check
 jumpaddr-acceptance  a  # A taken jump's line number becomes an address in the program
     probes/basic/basic_probe_jumpaddr.py
 kanjigraph-acceptance  a  # PRINT on the graphics screens in the kanji mode
-    evidence/kanjigraph_probe.py --check zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+    probes/kanji/kanjigraph_probe.py --check zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 kanjiprint-acceptance  a dosimage  # What a printer gets in the kanji mode, from BASIC, the BIOS and MSX-DOS
-    evidence/kanjiprint_probe.py --check zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+    probes/kanji/kanjiprint_probe.py --check zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 kanjitype-acceptance  a  # Typing kanji: letters to kana, the dictionary, and every key of the input line
-    evidence/msxje_probe.py --check zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
-    evidence/kanjiroma_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
-    evidence/kanjiline_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
-    evidence/kanjikeys_probe.py --check zerobas_MSXTR_JP
+    probes/kanji/msxje_probe.py --check zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+    probes/kanji/kanjiroma_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/kanji/kanjiline_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/kanji/kanjikeys_probe.py --check zerobas_MSXTR_JP
 key-trap-acceptance  a  # ON KEY GOSUB and KEY(n) ON, OFF and STOP
     probes/basic/basic_probe_key_trap.py
 keyrepaint-acceptance  a  # KEY n,"..." draws the shown key row again
@@ -258,16 +258,16 @@ memedge-acceptance  a  # CLEAR and MAXFILES when memory is nearly full
 msx2stage-acceptance  a  # The BIOS and sub-ROM calls of the MSX2, MSX2+ and turbo R
     probes/bios/msx2stage_acceptance.py --selftest
     probes/bios/msx2stage_acceptance.py
-    evidence/msx2calls_probe.py --check
-    evidence/copyscreen_probe.py zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+    probes/bios/msx2calls_probe.py --check
+    probes/bios/copyscreen_probe.py zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 msxrun-check  a  # The launcher the tests share: it types, waits and reports as it should
     probes/lib/msxrun_check.py
 msxtr-acceptance  a dosimage  # The turbo R's BIOS calls and its start
     probes/bios/msxtr_acceptance.py --selftest
     probes/bios/msxtr_acceptance.py
-    evidence/chgcpuframe_probe.py --check zerobas_MSXTR_JP
-    evidence/turbor_calls_probe.py --check zerobas_MSXTR_JP
-    evidence/kernelyield_probe.py --check
+    probes/bios/chgcpuframe_probe.py --check zerobas_MSXTR_JP
+    probes/bios/turbor_calls_probe.py --check zerobas_MSXTR_JP
+    probes/bios/kernelyield_probe.py --check
 namecase-acceptance  a disk  # Small and capital letters in the name of an open file
     probes/disk/disk_probe_namecase.py
 nameord-acceptance  a  # NAME without a drive: which error comes first
@@ -297,9 +297,9 @@ p1vec-acceptance  a dos  # Page 1 and the slot calls of an MSX-DOS program
 pad-acceptance  a  # GTPAD with a light pen played from a recording
     probes/bios/pad_replay.py
 page0basic-acceptance  a  # The slot calls that stand in RAM on page 0, used from BASIC
-    evidence/page0basic_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+    probes/bios/page0basic_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 page1dta-acceptance  a dosimage  # BDOS calls with a buffer in or across page 1
-    evidence/page1dta_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+    probes/disk/page1dta_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 phydioerr-acceptance  a disk  # PHYDIO: a write, and its errors
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_phydioerr.py
 playeq-acceptance  a  # PLAY's =name; for every command that takes a number
@@ -337,36 +337,36 @@ runtail-acceptance  a disk  # What is on the screen after RUN "file" and LOAD "f
 savedev-acceptance  a disk  # SAVE to LPT:, CRT: and GRP:
     probes/basic/basic_probe_savedev.py
 seqpos-acceptance  a dosimage  # Where disk calls read and write for a record at or behind the end of the file
-    evidence/seqpos_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
-    evidence/unwritten_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
-    evidence/bdosprot_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
-    evidence/fcbcall_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
-    evidence/mixedfiles_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
-    evidence/conkeys_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
-    evidence/diskphys_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
-    evidence/drivehook_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
-    evidence/append_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
-    evidence/diskentry_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX1_EU+zerobas-disk zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/seqpos_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+    probes/disk/unwritten_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+    probes/disk/bdosprot_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/fcbcall_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/mixedfiles_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/conkeys_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/diskphys_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/drivehook_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/append_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/diskentry_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX1_EU+zerobas-disk zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 seqwmode-acceptance  a disk  # SEQWRITE in a file that was opened, not made
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/seqwmode_acceptance.py
 sharedslot-acceptance  a dosimage  # MSX-DOS and Disk BASIC with the BIOS and the RAM in one expanded slot
     probes/disk/sharedslot_probe.py
-    evidence/slot0calls_probe.py --check
+    probes/disk/slot0calls_probe.py --check
 sound-acceptance  a  # SOUND: its errors, and the sound chip's registers
     probes/basic/basic_probe_sound.py
 speedrest-acceptance  a  # Thirty statements timed on the four generations; ours may not be slower
-    evidence/speedrest_probe.py
+    probes/basic/speedrest_probe.py
 startbeep-acceptance  a dosimage  # The start's beep, CTRL and SHIFT, and the disk ROM's first calls
-    evidence/startbeep_probe.py --check
-    evidence/shiftstart_probe.py --check
-    evidence/getspa_probe.py --check
-    evidence/modeframe_probe.py --check
-    evidence/oddcall_probe.py --check
-    evidence/bootcall_probe.py --check
-    evidence/initmoment_probe.py --check
-    evidence/screentime_probe.py --check
-    evidence/calsltflags_probe.py --check
-    evidence/bioscome_probe.py --check
+    probes/start/startbeep_probe.py --check
+    probes/start/shiftstart_probe.py --check
+    probes/start/getspa_probe.py --check
+    probes/bios/modeframe_probe.py --check
+    probes/bios/oddcall_probe.py --check
+    probes/start/bootcall_probe.py --check
+    probes/start/initmoment_probe.py --check
+    probes/bios/screentime_probe.py --check
+    probes/bios/calsltflags_probe.py --check
+    probes/start/bioscome_probe.py --check
 startprogs-acceptance  a empty  # Small programs from a cartridge, a disk and the keyboard
     probes/basic/basic_probe_startprogs.py
 station-check  a  # Cases that share one openMSX do not see each other
@@ -382,7 +382,7 @@ strtms-acceptance  a  # STRTMS and the count of PLAY statements that wait
 strtop-acceptance  a  # Where the bytes of a string lie
     probes/basic/basic_probe_strtop.py
 subslot-acceptance  a  # A program's subslot value stays after disk statements
-    evidence/subslot_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK@2 zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
+    probes/bios/subslot_probe.py --check zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK@2 zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 tabs-acceptance  a disk  # Text programs with TABs and line feeds between the words
     probes/basic/basic_probe_tabs.py
 tanbig-acceptance  a disk  # SIN, COS and TAN of large angles
@@ -390,17 +390,17 @@ tanbig-acceptance  a disk  # SIN, COS and TAN of large angles
 tapebios-acceptance  a  # The six tape calls of the BIOS, called by a program
     probes/tape/bios_probe_tapdiff.py
 tapecycle-acceptance  a  # The length of every half wave on a tape that ours writes
-    evidence/tapecycle_probe.py --check
+    probes/tape/tapecycle_probe.py --check
 tapegap-acceptance  a  # TAPIN over a silence or a long leader in the middle of a file
-    evidence/tapegap_probe.py --check
+    probes/tape/tapegap_probe.py --check
 tapestart-acceptance  a  # The registers of BLOAD ,R from tape, the prompt after CLOAD, and RUN "CAS:" with a file open
-    evidence/tapestart_probe.py --check
+    probes/tape/tapestart_probe.py --check
 tapestop-acceptance  a  # CTRL+STOP at thirteen moments of a tape
-    evidence/tapestop_probe.py --check
+    probes/tape/tapestop_probe.py --check
 tapewave-acceptance  a  # The silences and tones that CSAVE puts on a tape
-    evidence/tapewave_probe.py --check
+    probes/tape/tapewave_probe.py --check
 textload-acceptance  a  # LOAD of a text program of every length around a record's end
-    evidence/textload_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+    probes/disk/textload_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 tmfp-acceptance  a disk  # Of two faults in one expression, the first one is reported
     probes/basic/basic_probe_tmfp.py --gate
 trapdepth-acceptance  a  # The memory that comes back when a trap's routine is left without RETURN
@@ -410,7 +410,7 @@ trapstmt-acceptance  a  # A trap comes between two statements, also inside a lin
 trapsvc-acceptance  a  # A trap's routine that is left without RETURN: does that trap still work?
     probes/basic/basic_probe_trapsvc.py --gate --zb-machine zerobas_MSX1_EU_DISK
 twodrivefiles-acceptance  a  # Files open on A: and B: at the same time
-    evidence/twodrivefiles_probe.py --check zerobas_MSX1_EU+zerobas-disk-2drives zerobas_MSX2_EU+zerobas-disk-2drives
+    probes/disk/twodrivefiles_probe.py --check zerobas_MSX1_EU+zerobas-disk-2drives zerobas_MSX2_EU+zerobas-disk-2drives
 usrdef-acceptance  a  # USR without DEF USR is Illegal function call
     probes/basic/basic_probe_usrdef.py --gate
 verifyread-acceptance  a dos  # What VERIFY ON adds to a write
@@ -444,7 +444,7 @@ banner-acceptance  b  # The text that the machine shows at the start
 basicrom-acceptance  b  # A cartridge with a BASIC program runs at the start
     probes/basic/basic_probe_basicrom.py
 basicrows-acceptance  b  # Short programs that belong to no larger test
-    evidence/basicrows_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+    probes/basic/basicrows_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 binfre-acceptance  b  # BIN$ and FRE
     probes/basic/basic_probe_binfre.py --gate --zb-machine zerobas_MSX1_EU_DISK
 biosclr-acceptance  b  # The video memory that the screen mode calls and CLS leave
@@ -452,16 +452,16 @@ biosclr-acceptance  b  # The video memory that the screen mode calls and CLS lea
 biosregs-acceptance  b  # The registers that BIOS calls leave
     probes/basic/basic_probe_biosregs.py
 biossweep-acceptance  b  # The registers and the work area after about 250 BIOS calls, on four generations
-    evidence/biossweep.py --check
+    probes/bios/biossweep.py --check
 biostext-acceptance  b  # What the BIOS's text calls change in the work area
     probes/basic/basic_probe_biostext.py
 biosvram-acceptance  b  # BIOS calls that fill, copy and clear video memory
     probes/basic/basic_probe_biosvram.py
 blankname-acceptance  b dosimage  # File names with blanks and odd characters, in the BDOS and in BASIC
-    evidence/fcbodd_probe.py --check
-    evidence/blankname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
-    evidence/bloadcall_probe.py --check
-    evidence/stmtcall_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
+    probes/disk/fcbodd_probe.py --check
+    probes/disk/blankname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+    probes/disk/bloadcall_probe.py --check
+    probes/disk/stmtcall_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 bloadofs-acceptance  b disk  # BLOAD with an offset
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_bloadofs.py
 bloadrtail-acceptance  b  # The rest of the line behind BLOAD "CAS:",R runs after the program returns
@@ -471,43 +471,43 @@ boot-check  b  # The machine starts and runs a statement
 boot5e10-acceptance  b disk  # A boot sector that calls the disk ROM at $5E10
     probes/disk/disk_probe_5e10.py
 bootlogo-acceptance  b  # The logo at power-on, not after a jump to $0000
-    evidence/bootvram_probe.py --check
+    probes/start/bootvram_probe.py --check
 bootorder-acceptance  b dosimage  # The start with a cartridge that holds a BASIC program, with and without a disk ROM
-    evidence/bootorder_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
-    evidence/startfree_probe.py --check
-    evidence/stkeboot_probe.py --check
+    probes/start/bootorder_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
+    probes/start/startfree_probe.py --check
+    probes/start/stkeboot_probe.py --check
 bootset-acceptance  b  # The title, the password and the screen that the clock chip keeps
-    evidence/bootset_probe.py --check zerobas_MSX2_EU zerobas_MSX2_EU_DISK
+    probes/start/bootset_probe.py --check zerobas_MSX2_EU zerobas_MSX2_EU_DISK
 cartentry-acceptance  b  # What a cartridge gets from BASIC for CALL, USR, CMD, IPL, SET and ATTR$
-    evidence/enasltsub_probe.py --check zerobas_MSX1_EU_DISK+slotexpander zerobas_MSX2_EU_DISK+slotexpander zerobas_MSX2P_JP_DISK+slotexpander zerobas_MSXTR_JP_DISK
-    evidence/cartentry_probe.py --check
-    evidence/cartentry2_probe.py --check
-    evidence/crunchentry_probe.py --check
-    evidence/arrbracket_probe.py --check
-    evidence/initcells_probe.py --check
-    evidence/cartscan_probe.py --check
-    evidence/runclayout_probe.py --check
-    evidence/cartrunc_probe.py --check
-    evidence/handoverline_probe.py --check
-    evidence/startentry_probe.py --check
-    evidence/nlonly_probe.py --check
-    evidence/closeorder_probe.py --check
-    evidence/lsetown_probe.py --check
-    evidence/stkerestart_probe.py --check
-    evidence/initstack_probe.py --check
-    evidence/callregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
-    evidence/imult_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
-    evidence/idiv_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
-    evidence/idiv_probe.py --mod --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
-    evidence/dblentry_probe.py --check
-    evidence/dbldiv_probe.py --check
-    evidence/newsttcall_probe.py --check
-    evidence/savstk_probe.py --check
-    evidence/frcint_probe.py --check
-    evidence/chrgtrnum_probe.py --check
-    evidence/hookadd_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
-    evidence/hookregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
-    evidence/usrcall_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/cartridge/enasltsub_probe.py --check zerobas_MSX1_EU_DISK+slotexpander zerobas_MSX2_EU_DISK+slotexpander zerobas_MSX2P_JP_DISK+slotexpander zerobas_MSXTR_JP_DISK
+    probes/cartridge/cartentry_probe.py --check
+    probes/cartridge/cartentry2_probe.py --check
+    probes/cartridge/crunchentry_probe.py --check
+    probes/cartridge/arrbracket_probe.py --check
+    probes/cartridge/initcells_probe.py --check
+    probes/cartridge/cartscan_probe.py --check
+    probes/cartridge/runclayout_probe.py --check
+    probes/cartridge/cartrunc_probe.py --check
+    probes/cartridge/handoverline_probe.py --check
+    probes/cartridge/startentry_probe.py --check
+    probes/cartridge/nlonly_probe.py --check
+    probes/cartridge/closeorder_probe.py --check
+    probes/cartridge/lsetown_probe.py --check
+    probes/cartridge/stkerestart_probe.py --check
+    probes/cartridge/initstack_probe.py --check
+    probes/cartridge/callregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/cartridge/imult_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/cartridge/idiv_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/cartridge/idiv_probe.py --mod --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/cartridge/dblentry_probe.py --check
+    probes/cartridge/dbldiv_probe.py --check
+    probes/cartridge/newsttcall_probe.py --check
+    probes/cartridge/savstk_probe.py --check
+    probes/cartridge/frcint_probe.py --check
+    probes/cartridge/chrgtrnum_probe.py --check
+    probes/cartridge/hookadd_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/cartridge/hookregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/cartridge/usrcall_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 cas-ascii-acceptance  b  # LOAD "CAS:" of text programs of one to four blocks
     probes/basic/basic_probe_cas_ascii.py
 casbin-acceptance  b  # Searching a tape that also holds binary files
@@ -525,24 +525,24 @@ catalias-acceptance  b  # V$=V$+... with little string space left
 catusr-acceptance  b disk  # How often USR runs as an operand of + when the other one has the wrong type
     probes/basic/basic_probe_catusr.py
 circcount-acceptance  b  # The cells in which CIRCLE counts its dots
-    evidence/circcount_probe.py --check zerobas_MSX1_EU
-    evidence/circsum_probe.py --check
+    probes/basic/circcount_probe.py --check zerobas_MSX1_EU
+    probes/basic/circsum_probe.py --check
 circgrp1-acceptance  b  # CIRCLE's radius lines, the last point, the default shape and POINT, on the MSX1
-    evidence/circgrp1_probe.py --check zerobas_MSX1_EU
+    probes/basic/circgrp1_probe.py --check zerobas_MSX1_EU
 clearpool-acceptance  b  # How CLEAR divides the memory between strings and the rest
     probes/basic/basic_probe_clearpool.py --gate --zb-machine zerobas_MSX1_EU_DISK
 copystmt2-acceptance  b empty  # COPY on the MSX2 between screen, arrays and files
-    evidence/copystmt2_probe.py --check zerobas_MSX2_EU
-    evidence/copydisk2_probe.py --check zerobas_MSX2_EU_DISK
-    evidence/copyfiletime_probe.py --check zerobas_MSX2_EU_DISK
+    probes/basic/copystmt2_probe.py --check zerobas_MSX2_EU
+    probes/basic/copydisk2_probe.py --check zerobas_MSX2_EU_DISK
+    probes/disk/copyfiletime_probe.py --check zerobas_MSX2_EU_DISK
 country-acceptance  b  # What the country changes in BASIC, on all sixteen main ROMs
-    evidence/country_probe.py --check
+    probes/basic/country_probe.py --check
 curgeo-acceptance  b disk  # The line editor's cursor after a program moved the screen's table by POKE
     probes/basic/basic_probe_curgeo.py --gate
 devcart-acceptance  b  # A cartridge with a device of its own in OPEN, and the statements that close files
-    evidence/devcart_probe.py
+    probes/cartridge/devcart_probe.py
 dgetverb-acceptance  b empty  # The word that tells the disk ROM whether GET or PUT called it
-    evidence/dgetverb_probe.py --check
+    probes/disk/dgetverb_probe.py --check
 dimedge-acceptance  b  # How close to the end of memory DIM and program lines go
     probes/basic/basic_probe_dimedge.py
 diskascii-acceptance  b disk  # MERGE, LOAD and SAVE ,A of text programs on disk
@@ -554,28 +554,28 @@ diskbasic-acceptance  b disk  # The statements of Disk BASIC, one by one
 diskfull-acceptance  b disk  # CLOSE, SAVE and PRINT# on a full disk
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_diskfull.py
 diskspeed-acceptance  b disk  # How long the statements of Disk BASIC take
-    evidence/diskstmtspeed_probe.py --check
+    probes/disk/diskstmtspeed_probe.py --check
 disksweep-acceptance  b  # The disk after each of 229 statements, on empty, full and fragmented disks
-    evidence/disksweep.py --check
+    probes/disk/disksweep.py --check
 dos2-check-2p  b dos2  # The calls on devices, on our MSX2+
     probes/dos2/dos2calls.py --devices --rom build/dos2.rom --machine zerobas_MSX2P_JP
 dos2-check-tr  b dos2  # The MSX-DOS 2 kernel on the turbo R: calls, mapper routines and Disk BASIC
     probes/dos2/dos2calls.py --devices --rom build/dos2.rom --machine zerobas_MSXTR_JP
     probes/dos2/dos2calls.py --machine zerobas_MSXTR_JP_DISK --against 231
     probes/dos2/dos2map.py --turbor
-    evidence/dos231_probe.py --check
-    evidence/dos2basend_probe.py --check zerobas_MSXTR_JP_DISK
+    probes/dos2/dos231_probe.py --check
+    probes/dos2/dos2basend_probe.py --check zerobas_MSXTR_JP_DISK
 dos2names-acceptance  b  # File names in Disk BASIC with MSX-DOS 2
-    evidence/dos2names_probe.py --check zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
-    evidence/dos2nameerr_probe.py --check zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
+    probes/dos2/dos2names_probe.py --check zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
+    probes/dos2/dos2nameerr_probe.py --check zerobas_MSXTR_JP_DISK zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 drawstmt2-acceptance  b  # PSET, LINE, PAINT, CIRCLE and DRAW on the MSX2 in SCREEN 4 to 8
-    evidence/drawstmt2_probe.py --check zerobas_MSX2_EU
+    probes/basic/drawstmt2_probe.py --check zerobas_MSX2_EU
 dskib-acceptance  b disk  # One drive as A: and B:, and the question to change the disk
     probes/disk/disk_probe_dskib.py
 dskibuf-acceptance  b  # DSKI$ and DSKO$ with a disk without a format and with no disk
-    evidence/dskibuf_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/dskibuf_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 dskierr-acceptance  b  # DSKI$ and DSKO$ with a protected and a damaged disk
-    evidence/dskierr_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+    probes/disk/dskierr_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 dskio-acceptance  b disk  # DSKI$ and DSKO$
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/diskbasic_probe_dskio.py
 dskmsg-acceptance  b disk  # What KILL, NAME and the other disk statements say when no file fits
@@ -583,13 +583,13 @@ dskmsg-acceptance  b disk  # What KILL, NAME and the other disk statements say w
 eofcas-acceptance  b  # EOF of a tape file
     probes/basic/basic_probe_eofcas.py
 errbeep-acceptance  b  # The beep of an error, of STOP and of a break
-    evidence/errbeep_probe.py --check zerobas_MSX1_EU
-    evidence/errbeep_probe.py --check zerobas_MSX2_EU
+    probes/basic/errbeep_probe.py --check zerobas_MSX1_EU
+    probes/basic/errbeep_probe.py --check zerobas_MSX2_EU
 error-acceptance  b  # Errors that end a program: the message, the line, and what is left
     probes/basic/error_acceptance.py
 errtext-acceptance  b  # The text of each error, and hooks that change it
-    evidence/errtext_probe.py --check zerobas_MSX1_EU
-    evidence/errmode_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/basic/errtext_probe.py --check zerobas_MSX1_EU
+    probes/cartridge/errmode_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 errtxt60-acceptance  b disk  # ERROR 60 and up have a text only with a disk ROM
     probes/basic/basic_probe_errtxt60.py --gate
 evalmix-acceptance  b  # Expressions that mix strings and numbers
@@ -601,9 +601,9 @@ fat-error-acceptance  b disk  # A disk fault inside a disk statement gives the r
 fcb0-acceptance  b  # Where the files' blocks lie in memory, file 0 included
     probes/basic/basic_probe_fcb0.py
 filecells-acceptance  b  # The work area while a statement reads or writes a file
-    evidence/filecells_probe.py --check zerobas_MSX1_EU_DISK
+    probes/disk/filecells_probe.py --check zerobas_MSX1_EU_DISK
 filename-acceptance  b  # What BASIC makes of a file's name
-    evidence/filename_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
+    probes/disk/filename_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
 filesnl-acceptance  b disk  # Where the cursor is after FILES
     probes/disk/disk_probe_filesnl.py
 fldwidth-acceptance  b disk  # The widths that FIELD takes
@@ -615,19 +615,19 @@ float-acceptance  b  # Numbers with a fraction: reading, calculating and printin
     probes/basic/basic_probe_float_vars.py --zb-machine zerobas_MSX1_EU_DISK
     probes/basic/basic_probe_var_reset.py --zb-machine zerobas_MSX1_EU_DISK
 fmmusic-acceptance  b  # FM music in BASIC: the answers, and what the chip is told
-    evidence/fmstmt_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
-    evidence/fmsound_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
+    probes/basic/fmstmt_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
+    probes/basic/fmsound_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
 fnram-acceptance  b  # The memory that a call of a DEF FN function takes
     probes/basic/basic_probe_fnram.py --gate
 forvar-acceptance  b disk  # The variables that FOR takes
     probes/basic/basic_probe_forvar.py --gate
 frames-acceptance  b  # How FOR and GOSUB lie on the stack
-    evidence/frames_probe.py --check zerobas_MSX1_EU_DISK
+    probes/basic/frames_probe.py --check zerobas_MSX1_EU_DISK
 freshline-acceptance  b  # When an error or a break goes to a new line
-    evidence/freshline_probe.py --check zerobas_MSX1_EU
+    probes/basic/freshline_probe.py --check zerobas_MSX1_EU
 frestack-acceptance  b  # The stack an expression uses while FRE(0) runs
-    evidence/frestack_probe.py --check zerobas_MSX1_EU
-    evidence/frestack_probe.py --check zerobas_MSX2_EU
+    probes/basic/frestack_probe.py --check zerobas_MSX1_EU
+    probes/basic/frestack_probe.py --check zerobas_MSX2_EU
 fullclash-acceptance  b  # Colour clash in SCREEN 2
     probes/basic/basic_probe_fullclash.py
 geteject-acceptance  b disk  # GET after the disk was taken out
@@ -637,43 +637,43 @@ graphics-acceptance  b  # PSET, PRESET, POINT, LINE, CIRCLE, PAINT and DRAW on t
 grphed-acceptance  b  # The cell GRPHED after the screen mode calls
     probes/basic/basic_probe_grphed.py
 hookorder-acceptance  b  # The hooks H.RUNC and H.STKE for a typed line
-    evidence/hookorder_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+    probes/cartridge/hookorder_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 hreadmain-acceptance  b empty  # The hooks H.READ and H.MAIN around every statement that loads a program
-    evidence/hread_hmain_probe.py
+    probes/cartridge/hread_hmain_probe.py
 inplf-acceptance  b  # INPUT# and LINE INPUT# with blanks, line ends, commas and quotes in every place
-    evidence/inplf_probe.py --check zerobas_MSX1_JP_DISK zerobas_MSX2_EU_DISK
+    probes/disk/inplf_probe.py --check zerobas_MSX1_JP_DISK zerobas_MSX2_EU_DISK
 inpquote-acceptance  b disk  # INPUT# of text in quotes
     probes/disk/disk_probe_inpquote.py
 input-devices-acceptance  b  # STICK, STRIG, PDL and PAD
     probes/basic/basic_probe_input_devices.py
-    evidence/padport_probe.py --check
+    probes/bios/padport_probe.py --check
 inputcont-acceptance  b  # INPUT with too few values, and ?Redo from start
     probes/basic/basic_probe_inputcont.py
 inputdn-acceptance  b disk  # INPUT$ of 0 or more than 255 characters
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_inputdn.py
 inputtyped-acceptance  b  # What a typed answer does in INPUT and LINE INPUT
-    evidence/inputtyped_probe.py --check
+    probes/basic/inputtyped_probe.py --check
 interval-trap-acceptance  b  # ON INTERVAL GOSUB
     probes/basic/basic_probe_interval_trap.py
 keylist-acceptance  b  # What KEY LIST prints, at six widths
-    evidence/keylist_probe.py --check zerobas_MSX1_EU
+    probes/basic/keylist_probe.py --check zerobas_MSX1_EU
 keystmt2-acceptance  b  # CLS, KEY and BEEP on the MSX2, in every screen
-    evidence/keystmt2_probe.py --check zerobas_MSX2_EU
+    probes/basic/keystmt2_probe.py --check zerobas_MSX2_EU
 keystr-acceptance  b  # KEY n,"..." and the keys' texts at the start
     probes/basic/basic_probe_keystr.py
 keytrap-acceptance  b  # Traps with real key presses, and traps inside an error handler
-    evidence/keytrap_probe.py --check
-    evidence/keysdown_probe.py --check
-    evidence/traporder_probe.py --check
-    evidence/keystates_probe.py --check
-    evidence/accentkey_probe.py --check
-    evidence/kanakey_probe.py --check
-    evidence/romaji_probe.py --check
-    evidence/cursorfont_probe.py --check
-    evidence/keyclick_probe.py --check
-    evidence/chips_probe.py --check
+    probes/bios/keytrap_probe.py --check
+    probes/bios/keysdown_probe.py --check
+    probes/bios/traporder_probe.py --check
+    probes/bios/keystates_probe.py --check
+    probes/bios/accentkey_probe.py --check
+    probes/bios/kanakey_probe.py --check
+    probes/bios/romaji_probe.py --check
+    probes/bios/cursorfont_probe.py --check
+    probes/bios/keyclick_probe.py --check
+    probes/bios/chips_probe.py --check
 knowndiff-acceptance  b  # The differences that docs/known-differences.md names are still there
-    evidence/knowndiff_probe.py --check
+    probes/basic/knowndiff_probe.py --check
 kwsweep  b disk  # Every word of MSX1 BASIC is known and does something
     probes/basic/basic_probe_kwsweep.py --zb-machine zerobas_MSX1_EU_DISK
 kwsweep-msx2-acceptance  b disk  # The same on the MSX2
@@ -686,8 +686,8 @@ laterdrive-acceptance  b  # The disk ROM as the second disk interface
     probes/disk/laterdrive_acceptance.py
 linemax-acceptance  b disk  # How long a typed line may be
     probes/basic/basic_probe_linemax.py --gate --zb-machine zerobas_MSX1_EU_DISK
-    evidence/tokraw_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU_DISK
-    evidence/graphline_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/basic/tokraw_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU_DISK
+    probes/basic/graphline_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 listflt-acceptance  b  # How LIST and SAVE ,A write a number with a fraction
     probes/basic/basic_probe_listflt.py
 lnblank-acceptance  b disk  # Blanks inside a line number
@@ -705,8 +705,8 @@ lptverb-acceptance  b disk empty  # LPRINT, LPRINT USING, LLIST, LFILES and LPOS
 lrvar-acceptance  b disk  # LSET and RSET of an ordinary variable
     probes/basic/basic_probe_lrvar.py --gate
 mclread-acceptance  b  # How DRAW and PLAY read their strings
-    evidence/mclread_probe.py --check zerobas_MSX1_EU
-    evidence/mclread_probe.py --check zerobas_MSX2_EU
+    probes/basic/mclread_probe.py --check zerobas_MSX1_EU
+    probes/basic/mclread_probe.py --check zerobas_MSX2_EU
 missing-acceptance  b  # LOCATE, SWAP, TRON, TROFF and MOTOR
     probes/basic/basic_probe_missing.py --gate --zb-machine zerobas_MSX1_EU_DISK
 namegate-acceptance  b disk  # NAME with wrong operands, without a disk ROM
@@ -722,15 +722,15 @@ nxlist-acceptance  b disk  # NEXT with several variables
 officialcell-acceptance  b  # TRON, MAXFILES and READ keep their state in the published cells
     probes/basic/basic_probe_officialcell.py
 openfile-acceptance  b  # KILL, NAME and COPY of a file that is open
-    evidence/openfile_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
-    evidence/intstack_probe.py --check
-    evidence/callints_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
-    evidence/zerolink_probe.py --check
+    probes/disk/openfile_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/intstack_probe.py --check
+    probes/disk/callints_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/zerolink_probe.py --check
 paintbios-acceptance  b  # The BIOS's paint calls PNTINI, SCANR and SCANL
     probes/basic/basic_probe_paintbios.py --gate
 paintorder-acceptance  b  # The order in which PAINT fills, and the memory it needs
-    evidence/paintorder_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
-    evidence/paintmem_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+    probes/basic/paintorder_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+    probes/basic/paintmem_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 parennest-acceptance  b  # How deep brackets may nest
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/basic/basic_probe_parennest.py
 penderr-acceptance  b disk  # Of two faults in one statement, the first one is reported
@@ -744,8 +744,8 @@ playarr-acceptance  b  # PLAY's =name; with an array element
 playqueue-acceptance  b  # PLAY with full queues, and voices that wait for each other
     probes/basic/basic_probe_playqueue.py
 playwait-acceptance  b  # What is kept of a PLAY string that waits
-    evidence/playwait_probe.py --check zerobas_MSX1_EU
-    evidence/playwait_probe.py --check zerobas_MSX2_EU
+    probes/basic/playwait_probe.py --check zerobas_MSX1_EU
+    probes/basic/playwait_probe.py --check zerobas_MSX2_EU
 postty-acceptance  b  # POS after CLS, SCREEN and WIDTH
     probes/basic/basic_probe_postty.py
 prnumwrap-acceptance  b  # PRINT moves a number that does not fit to the next line whole
@@ -769,10 +769,10 @@ puneglead-acceptance  b  # PRINT USING: the place of the sign
 putdir-acceptance  b disk  # The directory changes at CLOSE, not at each PUT
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_putdir.py
 ramdisk-acceptance  b  # The RAM disk, and device names in disk statements
-    evidence/ramdiskplace_probe.py --check zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX2_EU_DISK
-    evidence/diskdevname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
+    probes/disk/ramdiskplace_probe.py --check zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX2_EU_DISK
+    probes/disk/diskdevname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 rawnum-acceptance  b  # Numbers inside the strings of DRAW
-    evidence/rawnum_probe.py --check zerobas_MSX1_EU
+    probes/basic/rawnum_probe.py --check zerobas_MSX1_EU
 recbig-acceptance  b disk  # The record numbers that GET# and PUT# take
     probes/disk/disk_probe_recbig.py
 relspace-acceptance  b  # A space behind <=, >= and <> before a string
@@ -788,7 +788,7 @@ rg7-acceptance  b  # The video chip's colour register after COLOR, in each scree
 savedate-acceptance  b disk  # The date that SAVE and OPEN give a file
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_savedate.py
 saveerr-acceptance  b  # After a SAVE that fails, the next one works
-    evidence/saveerr_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+    probes/disk/saveerr_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 savetail-acceptance  b disk  # Wrong text behind SAVE "file" is an error that can be caught
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_savetail.py
 screditor-acceptance  b  # The screen editor: Enter on a changed line reads it from the screen
@@ -796,35 +796,35 @@ screditor-acceptance  b  # The screen editor: Enter on a changed line reads it f
 screenerr-acceptance  b disk  # Wrong values in SCREEN, and which error comes first
     probes/basic/basic_probe_screenerr.py --gate
 scrstmt2-acceptance  b  # COLOR, SCREEN and WIDTH on the MSX2 and MSX2+
-    evidence/scrstmt2_probe.py --check zerobas_MSX2_EU
-    evidence/scrstmt2_probe.py --check zerobas_MSX2P_JP
+    probes/basic/scrstmt2_probe.py --check zerobas_MSX2_EU
+    probes/basic/scrstmt2_probe.py --check zerobas_MSX2P_JP
 seqmix-acceptance  b empty  # SEQWRITE with another file read in between
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/disk/disk_probe_seqmix.py
 sessions-acceptance  b  # Work at the prompt: AUTO, RENUM, DELETE, LIST, retyped lines, STOP and CONT
     probes/programs/run_sessions.py
 setstmt2-acceptance  b  # SET, GET DATE and GET TIME, and what the clock chip keeps
-    evidence/setstmt2_probe.py --check zerobas_MSX2_EU
-    evidence/setstmt2_probe.py --check zerobas_MSX2P_JP
-    evidence/putkanji_probe.py --check zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/basic/setstmt2_probe.py --check zerobas_MSX2_EU
+    probes/basic/setstmt2_probe.py --check zerobas_MSX2P_JP
+    probes/kanji/putkanji_probe.py --check zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 slotregs-acceptance  b  # The registers that RDSLT, WRSLT and ENASLT leave
     probes/basic/basic_probe_slotregs.py --gate
 soundreset-acceptance  b  # What stops the sound: BEEP, errors, STOP and a break
-    evidence/soundreset_probe.py --check zerobas_MSX1_EU
-    evidence/soundreset_probe.py --check zerobas_MSX2_EU
+    probes/basic/soundreset_probe.py --check zerobas_MSX1_EU
+    probes/basic/soundreset_probe.py --check zerobas_MSX2_EU
 sprite-trap-acceptance  b  # ON SPRITE GOSUB
     probes/basic/basic_probe_sprite_trap.py
 spritereg-acceptance  b  # PUT SPRITE, VDP(n), BASE(n) and the sprite sizes
-    evidence/spritereg_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+    probes/basic/spritereg_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 sprstmt2-acceptance  b  # PUT SPRITE, COLOR SPRITE and SPRITE$ on the MSX2
-    evidence/sprstmt2_probe.py --check zerobas_MSX2_EU
+    probes/basic/sprstmt2_probe.py --check zerobas_MSX2_EU
 stackpool-acceptance  b  # FOR and GOSUB nest as deep as memory allows
     probes/basic/basic_probe_stackpool.py --gate --zb-machine zerobas_MSX1_EU_DISK
 startstate-acceptance  b  # Every test starts with the same clock chip memory and SRAM
     probes/basic/basic_probe_startstate.py
 statesweep-acceptance  b  # The work area after each of 300 statements and functions, on four generations
-    evidence/statesweep.py --check
+    probes/basic/statesweep.py --check
 stmtend-acceptance  b  # Statements with wrong text behind them: which act first
-    evidence/stmtend_probe.py --check zerobas_MSX1_EU
+    probes/basic/stmtend_probe.py --check zerobas_MSX1_EU
 stmtpend-acceptance  b disk  # A fault in an expression stops the statement before it does anything
     probes/basic/basic_probe_stmtpend.py --gate
 stop-trap-acceptance  b  # ON STOP GOSUB
@@ -838,11 +838,11 @@ strpeak-acceptance  b  # The string space that 53 operations need
 synchr-acceptance  b  # The registers and flags of SYNCHR and CHRGTR
     probes/basic/basic_probe_synchr.py --gate
 tapecells-acceptance  b  # The position and buffer of a file on tape
-    evidence/tapecells_probe.py --check zerobas_MSX1_EU_DISK
+    probes/tape/tapecells_probe.py --check zerobas_MSX1_EU_DISK
 tapeload-acceptance  b  # CLOAD and CLOAD? with odd tapes
-    evidence/tapeload_probe.py --check zerobas_MSX1_EU
-    evidence/tapesilence_probe.py --check
-    evidence/typededit_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
+    probes/tape/tapeload_probe.py --check zerobas_MSX1_EU
+    probes/tape/tapesilence_probe.py --check
+    probes/tape/typededit_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK
 tapetail-acceptance  b disk  # Wrong text behind the tape statements
     ZEROBAS_BASIC_MACHINE=zerobas_MSX1_EU_DISK probes/basic/basic_probe_tapetail.py
 tapionlead-acceptance  b  # TAPION called in the middle of a file waits for the next one
@@ -851,21 +851,21 @@ tgtspc-acceptance  b disk  # A space between an array's name and its bracket
     probes/basic/basic_probe_tgtspc.py --gate
 time-acceptance  b  # TIME and TIME=
     probes/basic/basic_probe_time.py --mode differential
-trcall-acceptance  b  # CALL PAUSE, PCMPLAY, PCMREC and CALL KANJI on the turbo R
-    evidence/trcall_probe.py --check zerobas_MSXTR_JP_DISK
-    evidence/trbasiccpu.py --check zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
-    evidence/kanjidrv_probe.py --check zerobas_MSX2P_JP zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
-    evidence/kanjistr_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
-    evidence/kanjitext_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX2P_EU_DISK zerobas_MSXTR_BR
-    evidence/kanjikana_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
-    evidence/kanjiplace_probe.py
+trcall-acceptance  b disk  # CALL PAUSE, PCMPLAY, PCMREC and CALL KANJI on the turbo R
+    probes/bios/trcall_probe.py --check zerobas_MSXTR_JP_DISK
+    probes/bios/trbasiccpu.py --check zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
+    probes/kanji/kanjidrv_probe.py --check zerobas_MSX2P_JP zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
+    probes/kanji/kanjistr_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/kanji/kanjitext_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX2P_EU_DISK zerobas_MSXTR_BR
+    probes/kanji/kanjikana_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
+    probes/kanji/kanjiplace_probe.py
 twodrives-acceptance  b dosimage  # The disk ROM with two drives and with one
     probes/disk/twodrives_acceptance.py
-    evidence/heldsector_probe.py --check
-    evidence/fatwaits_probe.py --check
-    evidence/killmany_probe.py --check
+    probes/disk/heldsector_probe.py --check
+    probes/disk/fatwaits_probe.py --check
+    probes/disk/killmany_probe.py --check
 twoformats-acceptance  b  # Files open on two drives with disks of different formats
-    evidence/twoformats_probe.py
+    probes/disk/twoformats_probe.py
 txtceil-acceptance  b  # Program lines stop at the memory that CLEAR keeps for strings
     probes/basic/basic_probe_txtceil.py --gate
 usrstr-acceptance  b  # USR with a string
@@ -873,16 +873,16 @@ usrstr-acceptance  b  # USR with a string
 vartab-acceptance  b  # How variables and arrays lie in memory, byte for byte
     probes/basic/basic_probe_vartab.py --gate
 vdpstmt2-acceptance  b  # VDP, BASE, VPOKE and VPEEK on the MSX2 and MSX2+
-    evidence/vdpstmt2_probe.py --check zerobas_MSX2_EU
-    evidence/vdpstmt2_probe.py --check zerobas_MSX2P_JP
+    probes/basic/vdpstmt2_probe.py --check zerobas_MSX2_EU
+    probes/basic/vdpstmt2_probe.py --check zerobas_MSX2P_JP
 wszero-acceptance  b  # A program loaded into the work area, and BASIC after it
     probes/basic/basic_probe_wszero.py
 yjkstmt2-acceptance  b  # SCREEN 10 to 12 and SET SCROLL on the MSX2+ and turbo R
-    evidence/yjkstmt2_probe.py --check zerobas_MSX2P_JP
-    evidence/yjkstmt2_probe.py --check zerobas_MSXTR_JP
+    probes/basic/yjkstmt2_probe.py --check zerobas_MSX2P_JP
+    probes/basic/yjkstmt2_probe.py --check zerobas_MSXTR_JP
 zerobas-dos-acceptance  b dos disk  # The MSX-DOS tests on zerobas-dos's disk: commands, input line, control keys, FORMAT and BDOS calls
     probes/disk/disk_probe_dossession.py
-    evidence/dosbasic_name_probe.py --check build/zerobas-dos-720k.dsk zerobas_MSX1_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK zerobas_MSX1_DISK+zerobas-disk zerobas_MSX1_DISK+claim
+    probes/disk/dosbasic_name_probe.py --check build/zerobas-dos-720k.dsk zerobas_MSX1_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK zerobas_MSX1_DISK+zerobas-disk zerobas_MSX1_DISK+claim
     probes/disk/disk_probe_bufinctl.py
     probes/disk/disk_probe_ctlout.py
     ZEROBAS_OURS_MACHINE=zerobas_MSX1_EU_DISK probes/disk/fmtdos_acceptance.py
@@ -891,7 +891,7 @@ zerobas-dos-acceptance  b dos disk  # The MSX-DOS tests on zerobas-dos's disk: c
 
 # --- Job recorded-c: the tests that take longest
 hooksweep-acceptance  c  # Which hooks BASIC calls, and in which order, for 1142 typed lines
-    evidence/hooksweep.py --check
+    probes/cartridge/hooksweep.py --check
 random-acceptance  c dos2 dosimage  # Random BASIC programs, typed lines, edits and kanji
     probes/programs/random_programs.py --check
     probes/programs/random_editing.py --check
@@ -907,7 +907,7 @@ randomdisk-acceptance  c dos2 dosimage  # Random programs in MSX-DOS, and random
     probes/programs/random_baddos.py --check
     probes/programs/random_baddos.py --two --check
 screensweep-acceptance  c  # The screen after each of 4400 graphics statements, in every screen mode
-    evidence/screensweep.py --check
+    probes/basic/screensweep.py --check
 
 # --- On the author's Mac after a change of a ROM or a test
 bdos-cfhost-acceptance  local  # The same programs on an original CF-3300, as a control (needs its ROM)
@@ -929,9 +929,9 @@ perf-pin-check  local  # No statement got slower than on record (the record hold
     tools/check_perf_pins.py
 realdisk-acceptance  local  # Our BASIC with five makers' own disk ROMs (needs their ROMs)
     probes/disk/realdisk_acceptance.py
-    evidence/fileflag_probe.py --check
+    probes/disk/fileflag_probe.py --check
 tapeswap-acceptance  local  # Originals load the tapes that ours writes (needs their ROMs)
-    evidence/tapeswap_probe.py
+    probes/tape/tapeswap_probe.py
 
 # --- On the author's Mac before a hand-over: GitHub runs the same tests on zerobas-dos's disk
 bdos-acceptance  handover  # Every BDOS call, from a program on the MSX-DOS disk
@@ -976,11 +976,11 @@ dos2-check-drv  kernel dos2  # When the driver is asked whether the disk was cha
     probes/dos2/dos2drv.py --rom build/dos2.rom
 dos2-check-order  kernel dos2  # The order in which the kernel starts the disk ROMs
     probes/dos2/dos2order.py --rom build/dos2.rom
-dos2-check-turbor  kernel dos2  # The turbo R: the start, and which processor runs
-    evidence/dos2k_boot_probe.py --turbor
-    evidence/trbasiccpu.py --check zerobas_MSXTR_JP_DISK
-    evidence/trbasiccpu.py --drivers zerobas_MSXTR_JP_DISK
-    evidence/trbasiccpu.py --second zerobas_MSXTR_JP_DISK
+dos2-check-turbor  kernel dos2 disk  # The turbo R: the start, and which processor runs
+    probes/dos2/dos2k_boot_probe.py --turbor
+    probes/bios/trbasiccpu.py --check zerobas_MSXTR_JP_DISK
+    probes/bios/trbasiccpu.py --drivers zerobas_MSXTR_JP_DISK
+    probes/bios/trbasiccpu.py --second zerobas_MSXTR_JP_DISK
 dos2-check-map  kernel dos2  # The mapper routines
     probes/dos2/dos2map.py --rom build/dos2.rom
 dos2-check-primary  kernel dos2  # The kernel in a slot without subslots
@@ -998,17 +998,17 @@ dos2-check-basic-zb  kernel dos2  # Disk BASIC 2 on our BASIC
 dos2-check-zb  kernel dos2  # Our kernel on our disk ROM, random programs and damaged disks included
     probes/dos2/dos2calls.py --sets --rom build/dos2.rom --machine zerobas_MSX2_EU_DISK
     probes/dos2/dos2fmt.py --rom build/dos2.rom --machine zerobas_MSX2_EU_DISK
-    evidence/dos2pages_probe.py --check
+    probes/dos2/dos2pages_probe.py --check
     probes/programs/random_msxdos2.py --check
     probes/programs/random_msxdos2.py --swap --check
     probes/programs/random_msxdos2.py --turbor --check
-    PASMO="$(PASMO)" evidence/dos2screen_probe.py --check
-    PASMO="$(PASMO)" evidence/dos2errflush_probe.py --check
+    PASMO="$(PASMO)" probes/dos2/dos2screen_probe.py --check
+    PASMO="$(PASMO)" probes/dos2/dos2errflush_probe.py --check
     probes/programs/random_baddos.py --dos2 --check
     probes/programs/random_baddos.py --dos2 --two --check
     probes/programs/random_baddos.py --turbor --check
-    evidence/dos2verify_probe.py --check
-    evidence/dos2basend_probe.py --check zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
+    probes/dos2/dos2verify_probe.py --check
+    probes/dos2/dos2basend_probe.py --check zerobas_MSX2_EU+zerobas-dos2+zerobas-disk
 dos2-check-startdrive  kernel dos2  # Two more disk ROMs behind the kernel's
     probes/dos2/dos2startdrive.py --rom build/dos2.rom
 dos2-check-entries  kernel dos2  # The fixed addresses that MSX-DOS 1 calls, and the words for a break

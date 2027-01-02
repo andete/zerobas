@@ -1,4 +1,4 @@
-# command: python3 evidence/initmoment_probe.py --record
+# command: python3 probes/start/initmoment_probe.py --record
 Philips_VG_8020: INIT at row 121, 149
 National_CF-3300: INIT at row 82, 109
 Philips_NMS_8250: INIT at row 263, 263

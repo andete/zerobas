@@ -1,4 +1,4 @@
-# command: python3 evidence/filecells_probe.py National_CF-3300 Philips_NMS_8250 zerobas_MSX1_EU_DISK
+# command: python3 probes/disk/filecells_probe.py National_CF-3300 Philips_NMS_8250 zerobas_MSX1_EU_DISK
 # after each step: the cells (hex, high byte first), then the last lines on the screen
 
 === a read inside PRINT#

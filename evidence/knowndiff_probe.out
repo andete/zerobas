@@ -1,4 +1,4 @@
-# command: python3 evidence/knowndiff_probe.py --record
+# command: python3 probes/basic/knowndiff_probe.py --record
 a division: Philips_VG_8020: 1.4142135623729  8388608
 a division: zerobas_MSX1_EU: 1.4142135623731  8388608.0000001
 SQR, EXP: Philips_VG_8020: 1.7320508075688  2.7182818284588 / .13533528329591

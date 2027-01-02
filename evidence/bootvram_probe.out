@@ -1,4 +1,4 @@
-# command: python3 evidence/bootvram_probe.py
+# command: python3 probes/start/bootvram_probe.py
 Philips_VG_8020      unused colours $00 2016 times
 Philips_NMS_8250     power-on: logo; restart: logo; page 1 $00 32768 times; $10000 $00
 Philips_VG_8230      power-on: logo; restart: no logo; page 1 $00 32768 times; $10000 $00

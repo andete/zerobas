@@ -438,7 +438,7 @@ hke_pr:
 ; B the line's length, C the maximum, D the insert flag, E the template characters left, HL the template pointer.
 ; A graphic character is two bytes, $01 and $40..$5F, in the line and in the template alike: typed, copied, skipped and
 ; erased as one, and dropped when only one place is left. The searches of SELECT and CLS count bytes: they can stop
-; between the two. Evidence: evidence/conkeys_probe.py.
+; between the two. Evidence: probes/disk/conkeys_probe.py.
 ; CLEAN-ROOM: the published BDOS $0A buffer layout and black-box readings (keys in; the buffers, the screen, and the
 ; write addresses and registers of the copy into the buffer out). No stock routine read or decoded.
 ;   in:  DE = buffer base ; out: buffer filled (func-$0A layout); BC/DE/HL preserved

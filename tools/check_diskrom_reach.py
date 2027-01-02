@@ -24,7 +24,7 @@ from z80_decode import decode  # noqa: E402
 ROMS = (("build/zerobas-main-eu.rom", "build/basic-reloc.sym"), ("build/msx2/main.rom", "build/msx2/main.sym"),
         ("build/msx2+/main.rom", "build/msx2+/main.sym"), ("build/msxtr/main.rom", "build/msxtr/main.sym"))
 BASIC, PAGE1 = 0x2000, 0x4000           # below $2000 stand the BIOS's own entries
-GAMES = {0x3193: "IMULT, for games", 0x31E6: "IDIV, for games"}     # evidence/imult_probe.py, evidence/idiv_probe.py
+GAMES = {0x3193: "IMULT, for games", 0x31E6: "IDIV, for games"}     # probes/cartridge/imult_probe.py, probes/cartridge/idiv_probe.py
 NOT_TAKEN = {"op_pow"}                  # op_dbl's branch for `^`: IMULT comes there with `*`
 
 

@@ -1,4 +1,4 @@
-# command: python3 evidence/savefail_probe.py --record
+# command: python3 probes/disk/savefail_probe.py --record
 # the bad sector (and how many clusters are free), the statements, and the error after each of them, then END
 16 BSAVE"D.BIN",&HC000,&HC8FF|SAVE"S.BAS"|OPEN"D.BIN"AS#1|LPRINT LOF(1);|CLOSE = 69 0 0 8 0 0 END
 16 BSAVE"D.BIN",&HC000,&HC8FF|BSAVE"E.BIN",&HC000,&HC8FF|BLOAD"E.BIN" = 69 0 0 END

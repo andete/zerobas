@@ -130,7 +130,7 @@ The tests are `make keystr-acceptance kwsweep keylist-acceptance keystmt2-accept
 
 ## Not measured
 
-- The texts at power-on and the second five with SHIFT: [`keylist_probe`](../../evidence/keylist_probe.py) has those.
+- The texts at power-on and the second five with SHIFT: [`keylist_probe`](../../probes/basic/keylist_probe.py) has those.
 
 ## How it was measured
 

@@ -4,8 +4,8 @@
 # probes/ — the openMSX oracle harness
 
 This is the **reproduction half** of zerobas's [dual mission](../MISSION.md): the
-emulator-driven probes that establish, against real hardware behaviour, that a
-zerobas implementation is byte-identical to what an MSX does — and that capture,
+emulator-driven probes that establish, against original machines in openMSX, that
+zerobas does what an MSX does — and that capture,
 as observed facts, behaviour no public source documents.
 
 Where [`tests/`](../tests) is the fast, emulator-free regression layer (a Z80
@@ -18,12 +18,24 @@ dumps, or disassembles any reference ROM. This is the clean-room discipline of
 
 ## Layout
 
-| Dir | Contents |
+A test is in the folder of its subject. [tests/suites.txt](../tests/suites.txt) lists the tests that run regularly, what each one checks and how
+to start it.
+
+| Folder | Subject |
 |-----|----------|
-| `lib/`   | shared infrastructure — `omsx_run.py` (headless openMSX state capture; the `--bp`-landmark trigger path), `omsx_repl.py` (typing-free KEYBUF-injection REPL driver — see below), `z80probe.py` (Z80 cartridge builder), `probe_cart.py` (sentinel-cart generator), `cas_encode.py` / `cas_decode.py` (cassette codecs) |
-| `basic/` | `basic_probe_*.py` — zerobas-BASIC vs a reference MSX-BASIC ROM (Philips VG-8020) |
-| `disk/`  | `disk_probe_*.py`, `diskbasic_probe_*.py` — zerobas-disk vs a reference disk ROM (National CF-3300) and real MSX-DOS 1 |
-| `tape/`  | `bios_probe_*.py` — the cbios-tape cassette read/write path (TAPION/TAPIN/TAPOON/TAPOUT…) on patched C-BIOS |
+| [`basic/`](basic) | The statements and functions of BASIC, the editor and the screen |
+| [`disk/`](disk) | Disk BASIC, the disk ROM's calls and MSX-DOS |
+| [`dos2/`](dos2) | The MSX-DOS 2 kernel and its Disk BASIC |
+| [`tape/`](tape) | The cassette: the BIOS calls, and programs and files on tape |
+| [`kanji/`](kanji) | The kanji mode: the screens, typing, the printer |
+| [`bios/`](bios) | The calls of the BIOS, the sub-ROM, FM music and the turbo R; `bios/spec/` has the rules that the pages in docs/ state |
+| [`start/`](start) | What happens between power-on and the prompt |
+| [`cartridge/`](cartridge) | What a cartridge gets from BASIC: the hooks, and the calls at fixed addresses |
+| [`programs/`](programs) | Whole programs, and the random tests |
+| [`sessions/`](sessions) | Typed sessions that the other tests use |
+| [`lib/`](lib) | What they share: starting openMSX, typing, reading the screen, the recorded answers |
+
+What an original machine answered is in [`tests/recorded/`](../tests/recorded) and [`evidence/`](../evidence).
 
 Each probe is self-contained: it locates `lib/` and its sibling probes relative
 to its own path, so it runs from anywhere with no `PYTHONPATH` set-up.

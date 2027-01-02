@@ -1,4 +1,4 @@
-# command: python3 evidence/dos2names_probe.py Panasonic_FS-A1GT
+# command: python3 probes/dos2/dos2names_probe.py Panasonic_FS-A1GT
 # The FS-A1ST gives the same but for names with bytes from $80 on: its kernel 2.30 knows no kanji.
 'Q1.BAS FOO'                              Q1.BAS
 'Q2 .BAS'                                 Q2.BAS

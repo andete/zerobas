@@ -1,4 +1,4 @@
-# command: python3 evidence/hookregs_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1ST Panasonic_FS-A1GT
+# command: python3 probes/cartridge/hookregs_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1ST Panasonic_FS-A1GT
 == Philips_VG_8020
 A=1
      => GONE A=41 -- HL=F41F; PTRG A=00 z- HL=F41F; FRME A=7F -c HL=46E5; NEWS A=00 -- HL=F422; PRGE A=00 z- HL=F424

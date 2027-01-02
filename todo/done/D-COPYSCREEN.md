@@ -6,5 +6,5 @@
       `COPY SCREEN 1,2,3` error 2, `COPY SCREEN"x"` error 13. zerobas gives error 2 for all.
       TO DO: which VDP registers the statement writes in SCREEN 5 to 8 for each argument, and which hook it calls; build that.
       ✅ **CLOSED 2026-12-30**: `bas_copy_screen` ([cbios/src/basic_sub.asm](../../cbios/src/basic_sub.asm)). It calls no hook. The mask goes to register 7
-      and the digitise bit of register 0 is on for one frame, or two in mode 1. Check: [copyscreen_probe.py](../../evidence/copyscreen_probe.py), 35 statements
+      and the digitise bit of register 0 is on for one frame, or two in mode 1. Check: [copyscreen_probe.py](../../probes/bios/copyscreen_probe.py), 35 statements
       on four originals and ours; errors: [copyscreen.msx2.bas](../../probes/basic/answers/copyscreen.msx2.bas).

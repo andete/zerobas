@@ -560,7 +560,7 @@ def test_clear_vars_invalidates_cont(m, fails):
 
     Oracle: measured, not the code -- `CLEAR` typed while a program sits at a
     STOP, then `CONT`, is `Can't CONTINUE` on the VG-8020 (typed session
-    S12_progedit) and on the CF-3300 (evidence/clearcont_cf.ses), while a
+    S12_progedit) and on the CF-3300 (probes/basic/clearcont_cf.ses), while a
     plain `A=5` between the two leaves CONT live (D-CLEARCONT).
     """
     call_new_prog(m)

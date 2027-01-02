@@ -202,4 +202,4 @@ After a run of silence no sample of the sound is lost.
 
 The test is `make msxtr-acceptance`.
 
-See also [AE_xpcmwav_decoded.out](../../../evidence/AE_xpcmwav_decoded.out), [xpcmwav_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xpcmwav_decode.py), [xpcmwav_mk.py](../../../evidence/xpcmwav_mk.py), [xpcmwav.inc](../../../probes/bios/spec/xpcmwav.inc).
+See also [AE_xpcmwav_decoded.out](../../../evidence/AE_xpcmwav_decoded.out), [xpcmwav_decode.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/xpcmwav_decode.py), [xpcmwav_mk.py](../../../probes/bios/xpcmwav_mk.py), [xpcmwav.inc](../../../probes/bios/spec/xpcmwav.inc).

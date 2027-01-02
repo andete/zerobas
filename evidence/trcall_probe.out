@@ -1,4 +1,4 @@
-# command: python3 evidence/trcall_probe.py
+# command: python3 probes/bios/trcall_probe.py
 # describe: cbios-disk-rom-9-160-gac65bc9c4-dirty
 # machines: Panasonic_FS-A1GT
 # roms: basic-reloc.rom=d31d494c cbios_logo_msx1_basic.rom=0ef89046 cbios_with_basic.rom=51767cb5 cbios_with_basic_br.rom=3101c3a5 cbios_with_basic_eu.rom=f2b347c4 cbios_with_basic_jp.rom=1dd01491 disk.rom=0ca33fbc loader-c-bios.rom=a82b9835 loader.rom=bcd18e71 prompt-c-bios.rom=db27c212 prompt-c-bios_br.rom=11664105 prompt-c-bios_eu.rom=d79635a8 prompt-c-bios_jp.rom=96385de2 prompt.rom=df5d71be sub.rom=7b4c34ca t3_main.rom=6e0c5af4 t3_sub.rom=676a3d6d t_main.rom=6e0c5af4 t_main2.rom=6e0c5af4 t_sub.rom=676a3d6d x_msx1_eu.rom=9ca79335 x_msx2+_jp.rom=6e053a7c x_msx2_eu.rom=f0842166 x_msxtr_jp.rom=f1b33e56 y_msx1_eu.rom=e45c301c y_msx2+_jp.rom=5e0a0d27 y_msx2_eu.rom=bfe1f76b y_msxtr_jp.rom=098934d0 zerobas-main-eu.rom=4f421df1

@@ -1,4 +1,4 @@
-# command: python3 evidence/xfm.py measure
+# command: python3 probes/bios/xfm.py measure
 # Panasonic_FS-A1GT
 FM BIOS in slot 88
 [0] one note

@@ -1,4 +1,4 @@
-# command: python3 evidence/dblentry_probe.py --record
+# command: python3 probes/cartridge/dblentry_probe.py --record
 == Philips_VG_8020
  1  1 SUB 0000000000000000 8 CMP 0 40
  1  2 SUB C110000000000000 8 CMP 255 81

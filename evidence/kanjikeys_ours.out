@@ -1,4 +1,4 @@
-# command: python3 evidence/kanjikeys_probe.py --ours zerobas_MSXTR_JP
+# command: python3 probes/kanji/kanjikeys_probe.py --ours zerobas_MSXTR_JP
 # the keys that do something else than on the originals
 == off: 21 tests
 1,2 Ok/{_}///////////color auto  goto  list  run	SHIFT+CTRL+0 SHIFT+CTRL+d SHIFT+GRAPH+ESC

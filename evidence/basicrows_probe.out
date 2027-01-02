@@ -1,4 +1,4 @@
-# command: python3 evidence/basicrows_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX
+# command: python3 probes/basic/basicrows_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX
 line: its own number raised   | Undefined line number in 2324 | Undefined line number in 2324 | Undefined line number in 2324
 line: one between raised      | Undefined line number in 20 | Undefined line number in 20 | Undefined line number in 20
 line: one between lowered     | 777 | 777 | 777

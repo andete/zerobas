@@ -1,4 +1,4 @@
-# command: python3 evidence/runcells_probe.py
+# command: python3 probes/basic/runcells_probe.py
 # after each step: the cells (hex, high byte first), then the last lines on the screen
 
 === stop, END, the end

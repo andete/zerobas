@@ -34,7 +34,7 @@ MCL_PART        defl    20
                 include "basic/mcl.asm"
     ENDIF
 ; IMOD, the math pack's published entry: HL := the remainder of DE divided by HL, two integers, FACTYP 2, with DE's sign; DE = twice the
-; remainder, without a sign. HL = 0 is Division by zero. Page 0 alone, as IDIV. Evidence: evidence/idiv_probe.py --mod.
+; remainder, without a sign. HL = 0 is Division by zero. Page 0 alone, as IDIV. Evidence: probes/cartridge/idiv_probe.py --mod.
                 ds      $323A - $, $00
                 call    signed_mod
 int_hl:                                     ; the integer DE in HL and in DAC; a product past the integers is in DAC already

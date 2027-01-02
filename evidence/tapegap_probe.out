@@ -1,4 +1,4 @@
-# command: python3 evidence/tapegap_probe.py
+# command: python3 probes/tape/tapegap_probe.py
 Philips_VG_8020 no gap                           | 4.0:11 4.0:22 4.0:33 4.0:44 4.0:55 4.1:66
 Philips_VG_8020 2 s high, a leader               | 4.0:11 4.0:22 6.0:FF 9.0:33 9.0:44 9.0:55
 Philips_VG_8020 2 s low, a leader                | 4.0:11 4.0:22 4.1:1 9.0:33 9.0:44 9.0:55

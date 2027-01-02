@@ -1,4 +1,4 @@
-# command: python3 evidence/startentry_probe.py --record
+# command: python3 probes/cartridge/startentry_probe.py --record
 # H.RUNC's calls, three bytes of the program area, MEMSIZ STKTOP TXTTAB BOTTOM HIMEM VARTAB
 Philips_VG_8020: 2  0  0  0 0 E6 0 E5 11 83 10 83 0 E8 13 83
 National_CF-3300: 2  0  0  0 0 E6 0 E5 11 83 10 83 0 E8 13 83

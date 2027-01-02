@@ -25,7 +25,7 @@ ms_smul:
                 jp      fp_mul
 
 ; FRCINT ($2F8A; the jump there is in basic/str-engine.asm): DAC, of any type, to an integer in DAC+2 and HL, cut towards 0; VALTYP 2.
-; Outside -32768 to 32767: Overflow; a string: Type mismatch. Evidence: evidence/frcint_probe.py.
+; Outside -32768 to 32767: Overflow; a string: Type mismatch. Evidence: probes/cartridge/frcint_probe.py.
 ms_frcint:
                 rst     $28
                 ld      hl,(DAC+2)

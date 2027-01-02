@@ -5,7 +5,7 @@
 ; The list, its order and the hook are as on the reference machines: a code past the list, 26 to 49 and 60 up, has
 ; the text of 23. The disk ROM's codes, 60 to 71, print through H.ERRP. Without a disk ROM the MSX2 has texts for six of them.
 ; CLEAN-ROOM: our own code. The texts were read off the reference's screen (`ERROR n`), the hook's registers
-; measured at the hook. Evidence: evidence/errtext_probe.py, docs/archive/msgexact-msx1-characterization.md.
+; measured at the hook. Evidence: probes/basic/errtext_probe.py, docs/archive/msgexact-msx1-characterization.md.
 
 ; The words that come back in the texts, by their place in et_words.
 EW_ERROR        equ     1

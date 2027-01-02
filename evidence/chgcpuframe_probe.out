@@ -1,4 +1,4 @@
-# command: python3 evidence/chgcpuframe_probe.py --record
+# command: python3 probes/bios/chgcpuframe_probe.py --record
 # the frame's words from the bottom: 12ff (ff = F) 2121 2222 ... 2A2A and the return address
 Panasonic_FS-A1GT: F=00: I=12 interrupts on HL'=2424 DE'=2323 BC'=2222 AF'=2121 IY=2525 IX=2626 HL=2A2A DE=2929 BC=2828 AF=2727 SP=D018
 Panasonic_FS-A1GT: F=01: I=12 interrupts on HL'=2424 DE'=2323 BC'=2222 AF'=2121 IY=2525 IX=2626 HL=2A2A DE=2929 BC=2828 AF=2727 SP=D018

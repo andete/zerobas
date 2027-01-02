@@ -484,7 +484,7 @@ evidence/AE_trall/xspr2.out	23f4e97d2359				unknown
 evidence/AE_trall/xspr3.out	23f4e97d2359				unknown	
 evidence/AE_trall/xsubbeep.out	23f4e97d2359				unknown	
 evidence/AE_trall/xsubblt.out	23f4e97d2359				unknown	
-evidence/AE_trall/xsubbltd.out	23f4e97d2359	evidence/xsubbltd.py			inferred	name
+evidence/AE_trall/xsubbltd.out	23f4e97d2359	probes/bios/xsubbltd.py			inferred	name
 evidence/AE_trall/xsubbox.out	23f4e97d2359				unknown	
 evidence/AE_trall/xsubbox2.out	23f4e97d2359				unknown	
 evidence/AE_trall/xsubcls.out	23f4e97d2359				unknown	
@@ -594,7 +594,7 @@ evidence/AE_xbstamp_run2.out	018fa5592289				unknown
 evidence/AE_xbsys4_run1.out	1382a80e570e				unknown	
 evidence/AE_xbsys4_run2.out	1382a80e570e				unknown	
 evidence/AE_xcallf.out	927ba09f411f				unknown	
-evidence/AE_xcals0.out	d8ded23f0dad	evidence/xcals0.py	measure		stated	file
+evidence/AE_xcals0.out	d8ded23f0dad	probes/bios/xcals0.py	measure		stated	file
 evidence/AE_xcalslt_nodisk.out	62b80711a169				unknown	
 evidence/AE_xchgcpu2_tr.out	64eec20d3bae				unknown	
 evidence/AE_xchgcpu2_tr_decoded.out	64eec20d3bae				unknown	
@@ -625,7 +625,7 @@ evidence/AE_xextrom_msx2.out	f7f187865c23	evidence/xextrom_decode.py			inferred	
 evidence/AE_xextromnx_msx2.out	fd70393bd562				unknown	
 evidence/AE_xf4port_msx2.out	3236155f7f2f				unknown	
 evidence/AE_xf4reset_msx2.out	3236155f7f2f				unknown	
-evidence/AE_xfm.out	7262661bc600	evidence/xfm.py	measure		stated	file
+evidence/AE_xfm.out	7262661bc600	probes/bios/xfm.py	measure		stated	file
 evidence/AE_xfont_msx1.out	bfd6dffbc260	probes/bios/biosl_run.py	probes/bios/spec/xfont.asm --row nodisk	Philips_VG_8020,zerobas_MSX1_EU	stated	file
 evidence/AE_xfont_msx2.out	bfd6dffbc260	probes/bios/biosl_run.py	probes/bios/spec/xfont.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xgetcpu2_tr.out	64eec20d3bae				unknown	
@@ -636,9 +636,9 @@ evidence/AE_xinig_cf.out	658d345744b4				unknown
 evidence/AE_xinitguard_nodisk.out	87aa16ec24e8				unknown	
 evidence/AE_xisflhk.out	018384f40250	probes/bios/biosl_run.py	probes/bios/spec/xisflhk.asm --row both   (then --row cf3300, --row msx2all, --row msxtr)	Philips_VG_8020,zerobas_MSX1_EU,Philips_VG_8020_NMS1200,zerobas_MSX1_EU_DISK	stated	file
 evidence/AE_xkana_msx2_decoded.out	5a4147d23db1	probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
-evidence/AE_xknj2_msx2.out	4a773d684cec	evidence/xknj2.py	measure		stated	file
+evidence/AE_xknj2_msx2.out	4a773d684cec	probes/bios/xknj2.py	measure		stated	file
 evidence/AE_xlinready_nodisk.out	d7c8c142b546				unknown	
-evidence/AE_xmidi.out	169dd930bf0f	evidence/xmidi.py	measure		stated	file
+evidence/AE_xmidi.out	169dd930bf0f	probes/bios/xmidi.py	measure		stated	file
 evidence/AE_xmode2_msx2.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
 evidence/AE_xmode2_msx2_decoded.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
 evidence/AE_xmode_msx2.out	821bce8c7070	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
@@ -679,7 +679,7 @@ evidence/AE_xsubbeep_c.out	c6f8c05d8b16	probes/bios/biosl_run.py	probes/bios/spe
 evidence/AE_xsubbeep_msx2.out	8e50168ff8eb	xsubbeep_decode.py			inferred	cite:docs/msx2/sub/BEEP.md
 evidence/AE_xsubblt_msx2.out	e1f1eece2eee	xsubblt_decode.py			inferred	cite:docs/msx2/sub/BLTMV.md
 evidence/AE_xsubbltd_msx2.out	967f8cef9d5e	probes/bios/biosl_run.py	probes/bios/spec/xsubbltd.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
-evidence/AE_xsubbltd_msx2_decoded.out	967f8cef9d5e	evidence/xsubbltd.py	decode (the run in AE_xsubbltd_msx2.out, the kept disk images)		stated	file
+evidence/AE_xsubbltd_msx2_decoded.out	967f8cef9d5e	probes/bios/xsubbltd.py	decode (the run in AE_xsubbltd_msx2.out, the kept disk images)		stated	file
 evidence/AE_xsubbmv_msx2.out	4b2da5ae2d19	probes/bios/biosl_run.py	probes/bios/spec/xsubbmv.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xsubbmv_msx2_decoded.out	4b2da5ae2d19	probes/bios/biosl_run.py	probes/bios/spec/xsubbmv.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xsubbox2_msx2.out	646dd164f0ce	xsubbox_decode.py			inferred	cite:docs/msx2/sub/DOGRPH.md
@@ -1195,21 +1195,17 @@ evidence/XVDPREG_run4.out	86c03d3a15ba				unknown
 evidence/XVDPREG_run4_repeat.out	86c03d3a15ba				unknown	
 evidence/XVDPREG_run5.out	34b48db894f7	probes/bios/biosl_run.py	probes/bios/spec/xvdpreg.asm --row nodisk	Philips_VG_8020,zerobas_MSX1_EU	stated	file
 evidence/XVRAM_run4.out	f267b63c7aed				unknown	
-evidence/accentkey_probe.out	3be9f7a9f019	evidence/accentkey_probe.py	--record		stated	file
-evidence/accentkey_probe.py	3be9f7a9f019				n/a	
+evidence/accentkey_probe.out	3be9f7a9f019	probes/bios/accentkey_probe.py	--record		stated	file
 evidence/ampb_blank.out	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/ampb_blank.rows		stated	file
-evidence/append_probe.py	80593977b3de				n/a	
 evidence/arabicmsx_probe.out	db3820199567	evidence/arabicmsx_probe.py		Al_Alamiah_AX170+Sony_HBD-F1,Bawareth_Perfect_MSX1+Sony_HBD-F1,Al_Alamiah_AX370	stated	file
 evidence/arabicmsx_probe.py	db3820199567				n/a	
 evidence/arabictext_probe.out	77a20a95b294	evidence/arabictext_probe.py		Al_Alamiah_AX170+Sony_HBD-F1,Yamaha_AX500,Bawareth_Perfect_MSX1+Sony_HBD-F1	stated	file
 evidence/arabictext_probe.py	77a20a95b294				n/a	
 evidence/argspace_after.out	5f10c9f239b8				unknown	
-evidence/argspace_measure.bas	5f10c9f239b8				n/a	
 evidence/argspace_run.out	5f10c9f239b8	evidence/argspace_sprite_probe.py			inferred	cite:probes/basic/basic_probe_argspace.py
 evidence/argspace_sprite_probe.py	5f10c9f239b8				n/a	
 evidence/arithnest_run.out	bd3fe40aba52				unknown	
-evidence/arrbracket_probe.out	267d61e0aad4	evidence/arrbracket_probe.py	--record		stated	file
-evidence/arrbracket_probe.py	267d61e0aad4				n/a	
+evidence/arrbracket_probe.out	267d61e0aad4	probes/cartridge/arrbracket_probe.py	--record		stated	file
 evidence/autocells_probe.out	81e273162aac	evidence/autocells_probe.py			stated	file
 evidence/autoexec_ref.py	a9f0cee330a9				n/a	
 evidence/autorun_cell_probe.out	c39c6e596717				unknown	
@@ -1237,8 +1233,7 @@ evidence/basicint_tape_probe.out	93ad1e8e4255	evidence/basicint_tape_probe.py			
 evidence/basicint_tape_probe.py	93ad1e8e4255				n/a	
 evidence/basicrom_golf.out	fc16fb814cd0				unknown	
 evidence/basicrom_synth.out	18f684639c78				unknown	
-evidence/basicrows_probe.out	9796fb30d298	evidence/basicrows_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX		stated	file
-evidence/basicrows_probe.py	9796fb30d298				n/a	
+evidence/basicrows_probe.out	9796fb30d298	probes/basic/basicrows_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX		stated	file
 evidence/basicversion_probe.out	2ea3a36c0bde	evidence/basicversion_probe.py			stated	file
 evidence/batchcheck.py	50d8ef148c85				n/a	
 evidence/bdos_dtacell.out	790144096245	probes/programs/random_basic/bdos.py			inferred	name
@@ -1246,33 +1241,25 @@ evidence/bdosfcb_run1.out	6d554eddc643	probes/programs/random_basic/bdos.py			in
 evidence/bdosfcb_run3.out	d0d2984d6a7b	probes/programs/random_basic/bdos.py			inferred	name
 evidence/bdosfcb_run4.out	d96655583370	probes/programs/random_basic/bdos.py			inferred	name
 evidence/bdosfcb_run5.out	ba7204d79eb1	probes/programs/random_basic/bdos.py			inferred	name
-evidence/bdosprot_probe.out	eaf53715300e	evidence/bdosprot_probe.py	National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/bdosprot_probe.py	eaf53715300e				n/a	
+evidence/bdosprot_probe.out	eaf53715300e	probes/disk/bdosprot_probe.py	National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/bdosset_run.out	e567317e7d07	probes/programs/random_basic/bdos.py			inferred	name
 evidence/bdosunop_run3.out	6313e5bdb619	probes/programs/random_basic/bdos.py			inferred	name
 evidence/bdosx9_run6.out	4650c0a78a8b	probes/programs/random_basic/bdos.py			inferred	name
 evidence/bdosx9_stock.out	754e100d22e4	probes/programs/random_basic/bdos.py			inferred	name
-evidence/beeplength_probe.out	c53acf455c6b	evidence/beeplength_probe.py	--record		stated	file
-evidence/beeplength_probe.py	c53acf455c6b				n/a	
+evidence/beeplength_probe.out	c53acf455c6b	probes/basic/beeplength_probe.py	--record		stated	file
 evidence/before_error.out	18628eadeec3	per row a typed program 10 ONERRORGOTO90 / 15 <setup> / 20 <statement> / 22 ?"<"; / 25 <print> / 30 ?">":END / 90 ?ERR;ERL;:RESUMENEXT, RUN; the screen on Philips VG-8020 || zerobas_MSX1_EU			stated	file
 evidence/before_error_disk.out	54b9e7150210	evidence/before_error_files.py	National_CF-3300 zerobas_MSX1_EU_DISK evidence/before_error_disk.rows		stated	file
 evidence/before_error_files.py	ee3bc3038372				n/a	
 evidence/before_error_files.rows	ee3bc3038372	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU   (its input, one row a line)		stated	file
 evidence/binform_probe.out	4c9e5ec1bd15	evidence/binform_probe.py			stated	file
-evidence/bioscome_probe.out	28f6d01a56ec	evidence/bioscome_probe.py	--record		stated	file
-evidence/bioscome_probe.py	28f6d01a56ec				n/a	
+evidence/bioscome_probe.out	28f6d01a56ec	probes/start/bioscome_probe.py	--record		stated	file
 evidence/biosl_b2_run1.out	5d295b775647	probes/programs/random_basic/bios.py			inferred	name
-evidence/biossweep.py	e3f336a72fea				n/a	
-evidence/biossweep_b5.out	2b1d5a081652	evidence/biossweep.py			inferred	name
-evidence/biossweep_cases.py	e3f336a72fea				n/a	
-evidence/biossweep_fnk.out	ec5b0171f50c	evidence/biossweep.py			inferred	name
-evidence/biossweep_ref.out	e3f336a72fea	evidence/biossweep.py	--record		stated	file
+evidence/biossweep_b5.out	2b1d5a081652	probes/bios/biossweep.py			inferred	name
+evidence/biossweep_fnk.out	ec5b0171f50c	probes/bios/biossweep.py			inferred	name
+evidence/biossweep_ref.out	e3f336a72fea	probes/bios/biossweep.py	--record		stated	file
 evidence/bisect_A_inpquote.out	6b62265a8edc				unknown	
-evidence/blankcomma_measure.bas	ac65bc9c4a56				n/a	
-evidence/blankname_probe.out	f92299d4ed43	evidence/blankname_probe.py	REF_VG_8020_NMS_1200 Philips_NMS_8250		stated	file
-evidence/blankname_probe.py	f92299d4ed43				n/a	
-evidence/bloadcall_probe.out	ca32da71643e	evidence/bloadcall_probe.py	--record		stated	file
-evidence/bloadcall_probe.py	ca32da71643e				n/a	
+evidence/blankname_probe.out	f92299d4ed43	probes/disk/blankname_probe.py	REF_VG_8020_NMS_1200 Philips_NMS_8250		stated	file
+evidence/bloadcall_probe.out	ca32da71643e	probes/disk/bloadcall_probe.py	--record		stated	file
 evidence/blocker_cload.out	af78aeca57f5				unknown	
 evidence/blocker_list.out	af78aeca57f5				unknown	
 evidence/blocker_trace.out	64903472fe19				unknown	
@@ -1281,8 +1268,7 @@ evidence/blocker_watch.out	64903472fe19				unknown
 evidence/blockoverpart.bas	37f9c38e2e7c				n/a	
 evidence/blockoverpart.out	37f9c38e2e7c	probes/lib/basrun.py	--limit 200 evidence/blockoverpart.bas refs; then the same for zerobas_MSX1_EU_DISK		stated	file
 evidence/boot5e10_gate.out	1192bf95f108	probes/disk/disk_probe_5e10.py			inferred	cite:disk/docs/fixed/5E10.md
-evidence/bootcall_probe.out	a084fe365f12	evidence/bootcall_probe.py	--record		stated	file
-evidence/bootcall_probe.py	a084fe365f12				n/a	
+evidence/bootcall_probe.out	a084fe365f12	probes/start/bootcall_probe.py	--record		stated	file
 evidence/bootcallf_gen.out	daf15c8de46e	evidence/bootcallf_gen_probe.py	National_CF-3300 REF_VG_8020_NMS_1200 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Sony_HB-F1XD zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK		stated	file
 evidence/bootcallf_run.out	0b417fb308a2				unknown	
 evidence/bootcallf_run2.out	0b417fb308a2				unknown	
@@ -1296,20 +1282,16 @@ evidence/bootkeys_1019.out	5b47be6f388c				unknown
 evidence/bootkeys_gate.out	3a12822de9b2				unknown	
 evidence/bootkeys_knives.out	3a12822de9b2				unknown	
 evidence/bootkeys_run.out	aeb0715135a5				unknown	
-evidence/bootorder_probe.out	52c2a7b9c614	evidence/bootorder_probe.py	Philips_VG_8020 National_CF-3300 REF_VG_8020_NMS_1200 Panasonic_FS-A1 Philips_NMS_8250 Panasonic_FS-A1WSX		stated	file
-evidence/bootorder_probe.py	52c2a7b9c614				n/a	
+evidence/bootorder_probe.out	52c2a7b9c614	probes/start/bootorder_probe.py	Philips_VG_8020 National_CF-3300 REF_VG_8020_NMS_1200 Panasonic_FS-A1 Philips_NMS_8250 Panasonic_FS-A1WSX		stated	file
 evidence/bootpath_autoexec00.out	747c53d53c2a				unknown	
 evidence/bootpath_robocop_bdos.out	d7dca9b4285a				unknown	
-evidence/bootset_probe.out	52c2a7b9c614	evidence/bootset_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/bootset_probe.py	52c2a7b9c614				n/a	
+evidence/bootset_probe.out	52c2a7b9c614	probes/start/bootset_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/bootsp_ours.out	6aa627f8bdc0	evidence/bootsp_probe.py	zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK National_CF-3300_ZEROBASDISK zerobas_MSX2P_JP_DISK		stated	file
 evidence/bootsp_ref.out	6aa627f8bdc0	evidence/bootsp_probe.py			stated	file
-evidence/bootvram_probe.out	6a5257576202	evidence/bootvram_probe.py			stated	file
-evidence/bootvram_probe.py	6a5257576202				n/a	
+evidence/bootvram_probe.out	6a5257576202	probes/start/bootvram_probe.py			stated	file
 evidence/bpbrule_probe.py	8c938ad5d186				n/a	
 evidence/breakbuf_probe.out	6a3cf7ac3da6	evidence/breakbuf_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/brkcont_probe.out	c2f161651882	evidence/brkcont_probe.py			stated	file
-evidence/brkcont_probe.py	c2f161651882				n/a	
+evidence/brkcont_probe.out	c2f161651882	probes/bios/brkcont_probe.py			stated	file
 evidence/bsave_hook_run.out	87151bbd2d10	evidence/bsave_hook_probe.py			inferred	cite:basic/PROVENANCE.md
 evidence/buftmpl.asm	4a8fc9202b5a				n/a	
 evidence/buftmpl_probe.py	4a8fc9202b5a				n/a	
@@ -1319,10 +1301,8 @@ evidence/calbas_bb.tcl	07cf4760af28				n/a
 evidence/calbas_run.out	702b31a1831f				unknown	
 evidence/callattr_probe.out	da52fb340aef	evidence/callattr_probe.py		Philips_VG_8020,Panasonic_FS-A1WSX,zerobas_MSX1_EU,zerobas_MSX2P_JP	stated	file
 evidence/callfmt_lowmem.out	28ba70613fd4				unknown	
-evidence/callints_probe.out	1a81cb012871	evidence/callints_probe.py	--record		stated	file
-evidence/callints_probe.py	1a81cb012871				n/a	
-evidence/callregs_probe.out	96c752d24eab	evidence/callregs_probe.py			stated	file
-evidence/callregs_probe.py	96c752d24eab				n/a	
+evidence/callints_probe.out	1a81cb012871	probes/disk/callints_probe.py	--record		stated	file
+evidence/callregs_probe.out	96c752d24eab	probes/cartridge/callregs_probe.py			stated	file
 evidence/callsystem_after.out	aa2385286106	probes/programs/random_basic/calls.py			inferred	name
 evidence/callsystem_cells.out	aa2385286106	probes/programs/random_basic/calls.py			inferred	name
 evidence/callsystem_gate_noseed.out	aa2385286106	probes/programs/random_basic/calls.py			inferred	name
@@ -1335,21 +1315,14 @@ evidence/callsystem_swap.out	aa2385286106	evidence/callsystem_swap.py			inferred
 evidence/callsystem_swap.py	aa2385286106				n/a	
 evidence/callsystem_swap_zb.out	aa2385286106	evidence/callsystem_swap.py			inferred	name
 evidence/callsystem_warm.out	aa2385286106	probes/programs/random_basic/calls.py			inferred	name
-evidence/calsltflags_probe.out	7663fee556f1	evidence/calsltflags_probe.py	--record		stated	file
-evidence/calsltflags_probe.py	7663fee556f1				n/a	
-evidence/cartentry2_probe.out	7257ffa71e2c	evidence/cartentry2_probe.py	--record		stated	file
-evidence/cartentry2_probe.py	7257ffa71e2c				n/a	
-evidence/cartentry_probe.out	259c0b18b758	evidence/cartentry_probe.py	--record		stated	file
-evidence/cartentry_probe.py	259c0b18b758				n/a	
-evidence/cartrunc_probe.out	e2e8494fda61	evidence/cartrunc_probe.py	--record		stated	file
-evidence/cartrunc_probe.py	e2e8494fda61				n/a	
-evidence/cartscan_probe.out	7a8ed7b5fd52	evidence/cartscan_probe.py	--record		stated	file
-evidence/cartscan_probe.py	7a8ed7b5fd52				n/a	
+evidence/calsltflags_probe.out	7663fee556f1	probes/bios/calsltflags_probe.py	--record		stated	file
+evidence/cartentry2_probe.out	7257ffa71e2c	probes/cartridge/cartentry2_probe.py	--record		stated	file
+evidence/cartentry_probe.out	259c0b18b758	probes/cartridge/cartentry_probe.py	--record		stated	file
+evidence/cartrunc_probe.out	e2e8494fda61	probes/cartridge/cartrunc_probe.py	--record		stated	file
+evidence/cartscan_probe.out	7a8ed7b5fd52	probes/cartridge/cartscan_probe.py	--record		stated	file
 evidence/casfch_probe.py	038c9eec36d4				n/a	
 evidence/caswbrk_hold_tap.out	c6b706b4bc5a	probes/tape/bios_probe_tapdiff.py			inferred	cite:basic/expr.asm
 evidence/catalias_design.md	51c771cb7160				n/a	
-evidence/catcopy_temp.bas	06029681afd2				n/a	
-evidence/catcopy_var.bas	06029681afd2				n/a	
 evidence/cellpriv.out	3f8141492f84				unknown	
 evidence/cf_stubfind.py	8ac73a366523				n/a	
 evidence/cf_trace.py	8ac73a366523				n/a	
@@ -1358,22 +1331,16 @@ evidence/cf_whoreads2.py	8ac73a366523				n/a
 evidence/cf_whoreads3.py	8ac73a366523				n/a	
 evidence/chanload_item_edit.py	bc5848571f60				n/a	
 evidence/chdir_run.out	2cb9aba061ee	probes/basic/basic_probe_casprdir.py			inferred	cite:basic/print.asm
-evidence/chgcpuframe_probe.out	53347227fc91	evidence/chgcpuframe_probe.py	--record		stated	file
-evidence/chgcpuframe_probe.py	53347227fc91				n/a	
-evidence/chips_probe.out	3e0568ffe7ef	evidence/chips_probe.py	--record		stated	file
-evidence/chips_probe.py	3e0568ffe7ef				n/a	
-evidence/chrgtrnum_probe.out	539514f14239	evidence/chrgtrnum_probe.py	--record		stated	file
-evidence/chrgtrnum_probe.py	539514f14239				n/a	
+evidence/chgcpuframe_probe.out	53347227fc91	probes/bios/chgcpuframe_probe.py	--record		stated	file
+evidence/chips_probe.out	3e0568ffe7ef	probes/bios/chips_probe.py	--record		stated	file
+evidence/chrgtrnum_probe.out	539514f14239	probes/cartridge/chrgtrnum_probe.py	--record		stated	file
 evidence/chsnskey_probe.out	a7f431bd5892	evidence/chsnskey_probe.py			stated	file
 evidence/chsnskey_probe.py	a7f431bd5892				n/a	
 evidence/circcells_probe.out	c5a12235fa0f	evidence/circcells_probe.py			stated	file
-evidence/circcount_probe.out	c5a12235fa0f	evidence/circcount_probe.py			stated	file
-evidence/circcount_probe.py	c5a12235fa0f				n/a	
+evidence/circcount_probe.out	c5a12235fa0f	probes/basic/circcount_probe.py			stated	file
 evidence/circdom_knives.py	8c719bd7b9c5				n/a	
-evidence/circgrp1_probe.out	854283db86fd	evidence/circgrp1_probe.py	Philips_VG_8020		stated	file
-evidence/circgrp1_probe.py	854283db86fd				n/a	
-evidence/circsum_probe.out	6160811ab821	evidence/circsum_probe.py	--record		stated	file
-evidence/circsum_probe.py	6160811ab821				n/a	
+evidence/circgrp1_probe.out	854283db86fd	probes/basic/circgrp1_probe.py	Philips_VG_8020		stated	file
+evidence/circsum_probe.out	6160811ab821	probes/basic/circsum_probe.py	--record		stated	file
 evidence/claim_ix_probe.py	1847a8949e86				n/a	
 evidence/claimuse_probe.py	45cda5eaf51b				n/a	
 evidence/classify_open.py	c93edf74fac9				n/a	
@@ -1381,9 +1348,7 @@ evidence/clear3_after.out	6b63fe98927c				unknown
 evidence/clear3_run.out	6b63fe98927c				unknown	
 evidence/clear3_run2.out	6b63fe98927c				unknown	
 evidence/clearcont_cf.out	aeb3df074072				unknown	
-evidence/clearcont_cf.ses	aeb3df074072				unknown	
-evidence/clearhigh_probe.py	ce6a3628f008				n/a	
-evidence/clearhigh_ref.out	ce6a3628f008	evidence/clearhigh_probe.py			stated	file
+evidence/clearhigh_ref.out	ce6a3628f008	probes/disk/clearhigh_probe.py			stated	file
 evidence/clearhimem_probe.py	5ce574aa4d42				n/a	
 evidence/clearmax_run.out	b63ba7915ec2				unknown	
 evidence/clearmode_ref.out	92d10708a83d	python3 -		National_CF-3300	stated	file
@@ -1393,41 +1358,31 @@ evidence/clearwrap_after.out	5604b869b497				unknown
 evidence/clearwrap_run.out	5604b869b497				unknown	
 evidence/clicksw_probe.py	6566babcc4af				n/a	
 evidence/clipnoop_phasea.py	63fa91f4672c				n/a	
-evidence/clockset_probe.out	66c56108f83a	evidence/clockset_probe.py	Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Philips_NMS_8250+msxdos2		stated	file
-evidence/clockset_probe.py	66c56108f83a				n/a	
+evidence/clockset_probe.out	66c56108f83a	probes/start/clockset_probe.py	Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Philips_NMS_8250+msxdos2		stated	file
 evidence/clockvalid_probe.out	c7145e4d44da	evidence/clockvalid_probe.py		Philips_NMS_8250,Sony_HB-F1XD,Panasonic_FS-A1WX,zerobas_CBIOS_MSX2_EU,zerobas_CBIOS_MSX2+_JP	stated	file
-evidence/closeorder_probe.out	e3ea1e9d3e56	evidence/closeorder_probe.py	--record		stated	file
-evidence/closeorder_probe.py	e3ea1e9d3e56				n/a	
+evidence/closeorder_probe.out	e3ea1e9d3e56	probes/cartridge/closeorder_probe.py	--record		stated	file
 evidence/clrtrapstk_sprite_probe.py	f82530a3fe66				n/a	
 evidence/cluster1.out	daf15c8de46e	evidence/cluster1_probe.py			stated	file
 evidence/cluster1_probe.py	daf15c8de46e				n/a	
-evidence/colon_after_run.out	5da5c0ae03cd	evidence/colon_probe.py			inferred	cite:basic/PROVENANCE.md
-evidence/colon_probe.py	5da5c0ae03cd				n/a	
+evidence/colon_after_run.out	5da5c0ae03cd	probes/disk/colon_probe.py			inferred	cite:basic/PROVENANCE.md
 evidence/coloreq_after.out	984f4ae5ba83				unknown	
-evidence/concat3_measure.bas	ca2bbbbb7baf				n/a	
-evidence/concat_chain.bas	ca2bbbbb7baf				n/a	
-evidence/conkeys.asm	4aae91da6f53				n/a	
-evidence/conkeys_probe.out	4aae91da6f53	evidence/conkeys_probe.py	Philips_NMS_8250 National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/conkeys_probe.py	4aae91da6f53				n/a	
+evidence/conkeys_probe.out	4aae91da6f53	probes/disk/conkeys_probe.py	Philips_NMS_8250 National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/contusr_after.out	d947ce2df141				unknown	
 evidence/contusr_knife.py	d947ce2df141				n/a	
 evidence/contusr_run.out	d947ce2df141				unknown	
 evidence/copy_survey.out	e7d13dcdc5a4				unknown	
 evidence/copyall_cmp.out	e866d632a4a1				unknown	
 evidence/copyall_zb.out	e866d632a4a1				unknown	
-evidence/copydisk2_probe.out	511630a23b3d	evidence/copydisk2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/copydisk2_probe.py	511630a23b3d				n/a	
+evidence/copydisk2_probe.out	511630a23b3d	probes/basic/copydisk2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/copydrive_probe.out	87bf68ca0f25	evidence/copydrive_probe.py			stated	file
 evidence/copydrive_probe.py	87bf68ca0f25				n/a	
-evidence/copyfiletime_probe.out	f9be43299a9c	evidence/copyfiletime_probe.py	--record		stated	file
-evidence/copyfiletime_probe.py	f9be43299a9c				n/a	
+evidence/copyfiletime_probe.out	f9be43299a9c	probes/disk/copyfiletime_probe.py	--record		stated	file
 evidence/copymulti_run1.out	1ecac26f86c2				unknown	
 evidence/copymulti_run2.out	1ecac26f86c2				unknown	
 evidence/copymulti_run3.out	1ecac26f86c2				unknown	
 evidence/copymulti_run4.out	1ecac26f86c2				unknown	
-evidence/copynameopen_run.out	2ef751fc36cb	evidence/killopen_probe.py			inferred	cite:tools/kwerrset.py
+evidence/copynameopen_run.out	2ef751fc36cb	probes/disk/killopen_probe.py			inferred	cite:tools/kwerrset.py
 evidence/copyruns/AE_copy_runwrites.out	d93285a30c6a	evidence/copytime_probe.py	MSXBUNSE.ROM National_CF-3300 National_CF-3300_ZEROBASDISK C-BIOS_MSX1_EU_REPACK_DISK		stated	file
-evidence/copyscreen_probe.py	50c52e815065				n/a	
 evidence/copyslow_24b_cells.md	407b798022b8				n/a	
 evidence/copyslow_buffers_plan.md	515b302385ab				n/a	
 evidence/copyslow_fatimage_plan.md	03dfd91b0de6				n/a	
@@ -1435,27 +1390,22 @@ evidence/copyslow_fcb0_plan.md	ca9ac3f265be				n/a
 evidence/copyslow_fcbstate_plan.md	2ba23840dcc7				n/a	
 evidence/copyslow_overlay_plan.md	2c3e6aeb8e99				n/a	
 evidence/copyslow_s6e_overlay.md	aaa14267bc1f				n/a	
-evidence/copystmt2_probe.out	511630a23b3d	evidence/copystmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/copystmt2_probe.py	511630a23b3d				n/a	
+evidence/copystmt2_probe.out	511630a23b3d	probes/basic/copystmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/copyverb_probe.py	3faaed1d7140				n/a	
 evidence/copywild_kwtime.out	caae71d36a4c	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/copywild_probe.py	ea50a6fe6654				n/a	
 evidence/copywild_run6.out	3146e8d6e54c				unknown	
-evidence/country_probe.out	416276446016	evidence/country_probe.py	Philips_VG_8020 Canon_V-20_JP Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/country_probe.py	416276446016				n/a	
-evidence/crunchentry_probe.out	3f0fd74a33f0	evidence/crunchentry_probe.py	--record		stated	file
-evidence/crunchentry_probe.py	3f0fd74a33f0				n/a	
+evidence/country_probe.out	416276446016	probes/basic/country_probe.py	Philips_VG_8020 Canon_V-20_JP Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/crunchentry_probe.out	3f0fd74a33f0	probes/cartridge/crunchentry_probe.py	--record		stated	file
 evidence/crunchflow_probe.out	4e4ff8e50587	evidence/crunchflow_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/crunchflow_probe.py	4e4ff8e50587				n/a	
 evidence/csrlin_probe.py	c1427a7202c1				n/a	
 evidence/csrsw_probe.py	f217704090c3				n/a	
 evidence/cstables.out	c58ffa975b90				unknown	
 evidence/ctrlstop_probe.py	609b36bd9bc5				n/a	
-evidence/ctrltop_probe.py	5eadf7011383				n/a	
-evidence/ctrltop_ref.out	5eadf7011383	evidence/ctrltop_probe.py			stated	file
+evidence/ctrltop_ref.out	5eadf7011383	probes/start/ctrltop_probe.py			stated	file
 evidence/cursorcalls_probe.out	4d8db7b27234	evidence/cursorcalls_probe.py		Philips_NMS_8250,(zerobas_CBIOS_MSX2_EU),Panasonic_FS-A1WX,(zerobas_CBIOS_MSX2+_JP)	stated	file
-evidence/cursorfont_probe.out	3be9f7a9f019	evidence/cursorfont_probe.py	--record		stated	file
-evidence/cursorfont_probe.py	3be9f7a9f019				n/a	
+evidence/cursorfont_probe.out	3be9f7a9f019	probes/bios/cursorfont_probe.py	--record		stated	file
 evidence/d06e_trace.out	033eec4ef6e4				unknown	
 evidence/data_error_line.out	f84547d9ed42	evidence/data_error_line.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
 evidence/data_error_line.py	f84547d9ed42				n/a	
@@ -1463,25 +1413,19 @@ evidence/datareset_knife.out	993a8fd8e82b				unknown
 evidence/datareset_probe.out	993a8fd8e82b	evidence/datareset_probe.py			inferred	name
 evidence/datareset_probe.py	993a8fd8e82b				n/a	
 evidence/datedit_probe.out	767a00ed2014	evidence/datedit_probe.py			stated	file
-evidence/dateorder_probe.out	8ecbc861af1d	evidence/dateorder_probe.py	--record		stated	file
-evidence/dateorder_probe.py	8ecbc861af1d				n/a	
-evidence/dbldiv_probe.out	fedbc954bb24	evidence/dbldiv_probe.py	--record		stated	file
-evidence/dbldiv_probe.py	fedbc954bb24				n/a	
-evidence/dblentry_probe.out	ca32da71643e	evidence/dblentry_probe.py	--record		stated	file
-evidence/dblentry_probe.py	ca32da71643e				n/a	
+evidence/dateorder_probe.out	8ecbc861af1d	probes/start/dateorder_probe.py	--record		stated	file
+evidence/dbldiv_probe.out	fedbc954bb24	probes/cartridge/dbldiv_probe.py	--record		stated	file
+evidence/dblentry_probe.out	ca32da71643e	probes/cartridge/dblentry_probe.py	--record		stated	file
 evidence/deepctl_edge_probe.py	9e8b2447d986				n/a	
 evidence/deepexpr_run.out	cfd7a9ca6667				unknown	
 evidence/deferr_side_run.out	fa0b793bddc4				unknown	
 evidence/deffnary_run.out	9bde705e21ca				unknown	
 evidence/deffnparam_run.out	8ba58b9244b2				unknown	
 evidence/deffnvar_cases.out	986541b677b5				unknown	
-evidence/devcart_probe.py	39b43e9e3d52				n/a	
-evidence/devhook_probe.out	aec5022211a1	evidence/devhook_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/devhook_probe.py	aec5022211a1				n/a	
+evidence/devhook_probe.out	aec5022211a1	probes/cartridge/devhook_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/devtab_probe.out	aec5022211a1	evidence/devtab_probe.py	Philips_VG_8020 National_CF-3300 Canon_V-20_JP Sony_HB-F700P Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT zerobas_MSX1_EU zerobas_MSX2_EU		stated	file
 evidence/devtab_probe.py	aec5022211a1				n/a	
-evidence/dgetverb_probe.out	c69f01aa21a6	evidence/dgetverb_probe.py			stated	file
-evidence/dgetverb_probe.py	c69f01aa21a6				n/a	
+evidence/dgetverb_probe.out	c69f01aa21a6	probes/disk/dgetverb_probe.py			stated	file
 evidence/dimedge2_run.out	681ce39d2d6d	evidence/dimedge2_probe.py			stated	file
 evidence/disk-carve-scout-2026-12-08.md	a4fdeb91d66c				n/a	
 evidence/disk-rom-budget.md	26adfa877475				n/a	
@@ -1493,7 +1437,6 @@ evidence/diskbasic2_probe.out	b0274c85910e	evidence/diskbasic2_probe.py			stated
 evidence/diskbasic_bin_ref.out	4c9e5ec1bd15	evidence/diskbasic_cells_probe.py	--bin		stated	file
 evidence/diskbasic_cells.md	c8d18a97a274				n/a	
 evidence/diskbasic_cells_ref.out	3e6a6a1cf111	evidence/diskbasic_cells_probe.py			stated	file
-evidence/diskbuf.asm	402030ec2a0a				n/a	
 evidence/diskcarve_dupspan.out	10cc15b3e407				unknown	
 evidence/diskcarve_jr.out	68a6d298679e				unknown	
 evidence/diskcarve_ngram.out	b11c502366f8				unknown	
@@ -1518,27 +1461,19 @@ evidence/diskcorpus_rerun5.out	fa9488b7fc04				unknown
 evidence/diskcorpus_rescore.out	b11c502366f8				unknown	
 evidence/diskcorpus_rescore2.out	c092c08c9da4				unknown	
 evidence/diskcorpus_unsettled.out	890df5ba1389	diskcorpus_run.py			stated	file
-evidence/diskdevname_probe.out	e26896f05f61	evidence/diskdevname_probe.py			stated	file
-evidence/diskdevname_probe.py	e26896f05f61				n/a	
-evidence/diskentry.asm	e52a97edf245				n/a	
-evidence/diskentry_probe.py	e52a97edf245				n/a	
+evidence/diskdevname_probe.out	e26896f05f61	probes/disk/diskdevname_probe.py			stated	file
 evidence/diskfre_after.out	a072b1662df6				unknown	
 evidence/diskfre_probe.py	a072b1662df6				n/a	
 evidence/diskfre_run.out	a072b1662df6	diskfre_probe.py			inferred	cite:docs/archive/TODO-done.md
 evidence/diskmount_machine_edit.py	99719bc97a0f				n/a	
-evidence/diskout_probe.out	c050964c97f7	evidence/diskout_probe.py	--record		stated	file
-evidence/diskout_probe.py	c050964c97f7				n/a	
-evidence/diskphys_probe.py	402030ec2a0a				n/a	
+evidence/diskout_probe.out	c050964c97f7	probes/disk/diskout_probe.py	--record		stated	file
 evidence/diskreads_probe.py	3f4d9c7a71ab				n/a	
-evidence/diskstmtspeed_probe.out	f6c8f84227f1	evidence/diskstmtspeed_probe.py			stated	file
-evidence/diskstmtspeed_probe.py	f6c8f84227f1				n/a	
+evidence/diskstmtspeed_probe.out	f6c8f84227f1	probes/disk/diskstmtspeed_probe.py			stated	file
 evidence/diskswap.ses	142c792a83a7				unknown	
 evidence/diskswap_cf.out	142c792a83a7				unknown	
 evidence/diskswap_zb.out	142c792a83a7				unknown	
 evidence/diskswap_zb_cache.out	3c2709ad8966				unknown	
-evidence/disksweep.py	0ca77a90b0cd				n/a	
-evidence/disksweep_cases.py	0ca77a90b0cd				n/a	
-evidence/disksweep_ref.out	0ca77a90b0cd	evidence/disksweep.py	--record		stated	file
+evidence/disksweep_ref.out	0ca77a90b0cd	probes/disk/disksweep.py	--record		stated	file
 evidence/diskwait_probe.out	78ba40830142	evidence/diskwait_probe.py	zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK National_CF-3300 Philips_NMS_8250		stated	file
 evidence/diskwait_probe.py	78ba40830142				n/a	
 evidence/diskwork_fill_run.out	0f0accdf2ec1				unknown	
@@ -1547,16 +1482,12 @@ evidence/docfacts_probe.out	fe9c9b592a20	evidence/docfacts_probe.py		Philips_VG_
 evidence/donothing_probe.py	fd1d826f0e07				n/a	
 evidence/door_probe.asm	9d6fb2206523				n/a	
 evidence/door_probe.py	9d6fb2206523				n/a	
-evidence/dos231_probe.out	b8bc9e2c7e3b	evidence/dos231_probe.py	--record; -machine Panasonic_FS-A1GT	Panasonic_FS-A1GT	stated	file
-evidence/dos231_probe.py	b8bc9e2c7e3b				n/a	
-evidence/dos2basend_probe.out	9ccbc707ad4a	evidence/dos2basend_probe.py	Philips_NMS_8250+msxdos2 Panasonic_FS-A1GT		stated	file
-evidence/dos2basend_probe.py	9ccbc707ad4a				n/a	
-evidence/dos2errflush_probe.py	c540d2a0a9c2				n/a	
+evidence/dos231_probe.out	b8bc9e2c7e3b	probes/dos2/dos231_probe.py	--record; -machine Panasonic_FS-A1GT	Panasonic_FS-A1GT	stated	file
+evidence/dos2basend_probe.out	9ccbc707ad4a	probes/dos2/dos2basend_probe.py	Philips_NMS_8250+msxdos2 Panasonic_FS-A1GT		stated	file
 evidence/dos2fcbmiss.out	6c11acb10d2b	probes/lib/basrun.py	--limit 200 evidence/dos2fcbmiss.bas MACHINE, for each machine below		stated	file
 evidence/dos2k_badfat_220.out	6051354d4b29	probes/dos2/dos2badfat.py	--record; kernel 2.20, Philips_NMS_8250 with msxdos2		stated	file
 evidence/dos2k_basic_220.out	52e8aa6a466b	probes/dos2/dos2basic.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
-evidence/dos2k_boot_probe.out	e72f8ca17d20	evidence/dos2k_boot_probe.py			stated	file
-evidence/dos2k_boot_probe.py	e72f8ca17d20				n/a	
+evidence/dos2k_boot_probe.out	e72f8ca17d20	probes/dos2/dos2k_boot_probe.py			stated	file
 evidence/dos2k_bootscr.out	f1f31ae36535	openmsx -machine Philips_NMS_8250 [-ext msxdos2] -diska (a copy of an MSX-DOS 1 disk) -script (the script below), PCO=(the output file)		Philips_NMS_8250	stated	file
 evidence/dos2k_break_220.out	f1f31ae36535	probes/dos2/dos2break.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_calls_220.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
@@ -1571,7 +1502,7 @@ evidence/dos2k_eight_220.out	077a31f71ef8	probes/dos2/dos2eight.py	--record		sta
 evidence/dos2k_eight_dos1.out	077a31f71ef8	probes/dos2/dos2eight.py	--dos1		stated	file
 evidence/dos2k_entries_220.out	f1f31ae36535	probes/dos2/dos2entries.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_entry.out	88bcff36d107	probes/dos2/dos2entry.py			stated	file
-evidence/dos2k_errflush.out	c540d2a0a9c2	evidence/dos2errflush_probe.py	--record		stated	file
+evidence/dos2k_errflush.out	c540d2a0a9c2	probes/dos2/dos2errflush_probe.py	--record		stated	file
 evidence/dos2k_f300_220.out	c59c93bf3221	probes/dos2/dos2sessions.py	show ignore --kernel220 --errors FILE; -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_f37a_220.out	c59c93bf3221	probes/dos2/dos2calls.py	--f37a --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_fcb_220.out	3fd640a111b5	probes/dos2/dos2fcb.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
@@ -1591,7 +1522,7 @@ evidence/dos2k_order_220.out	c59c93bf3221	probes/dos2/dos2order.py	--record; -ma
 evidence/dos2k_past_end.out	c59c93bf3221	probes/dos2/dos2calls.py	--sets abssec, on -machine Sony_HB-F700P -ext msxdos2 (kernel 2.20); the two rows with sectors behind the disk's end	Sony_HB-F700P	stated	file
 evidence/dos2k_primary_220.out	ba3b6332ff67	probes/dos2/dos2primary.py	--record; kernel 2.20		stated	file
 evidence/dos2k_ramdisk_220.out	1a3131276db2	probes/dos2/dos2ram.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
-evidence/dos2k_screen.out	8141d02c4159	evidence/dos2screen_probe.py	--record		stated	file
+evidence/dos2k_screen.out	8141d02c4159	probes/dos2/dos2screen_probe.py	--record		stated	file
 evidence/dos2k_second_hbf700p.out	e649d89df411	probes/dos2/dos2second.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
 evidence/dos2k_slave_hbf700p_220.out	d6729a8964e1	probes/dos2/dos2slave.py	--record; -machine Sony_HB-F700P -ext msxdos2	Sony_HB-F700P	stated	file
 evidence/dos2k_slave_late_220.out	65dcef768ddf	probes/dos2/dos2slave.py	--record; -machine Philips_NMS_8250 -ext Sony_HBD-F1 -ext msxdos2	Philips_NMS_8250	stated	file
@@ -1606,61 +1537,43 @@ evidence/dos2k_startdrive_220.out	dc42a61f535b	probes/dos2/dos2startdrive.py	--r
 evidence/dos2k_undel_fib.out	c59c93bf3221	probes/dos2/dos2undel.py	; -machine Philips_NMS_8250 with our build/dos2.rom	Philips_NMS_8250	stated	file
 evidence/dos2k_vect.out	8c64c6ea4fab	probes/dos2/dos2vect.py	; repeated with --cells		stated	file
 evidence/dos2k_writes_220.out	5c65bafc5cc8	probes/dos2/dos2kwrites.py	; which addresses only, no values		stated	file
-evidence/dos2nameerr_probe.out	82ff74bf8d05	evidence/dos2nameerr_probe.py	--record Philips_NMS_8250+msxdos2 Panasonic_FS-A1GT		stated	file
-evidence/dos2nameerr_probe.py	82ff74bf8d05				n/a	
-evidence/dos2names_220.out	fd33ed713c56	evidence/dos2names_probe.py	Philips_NMS_8250+msxdos2		stated	file
-evidence/dos2names_probe.out	988d0981efb2	evidence/dos2names_probe.py	Panasonic_FS-A1GT		stated	file
-evidence/dos2names_probe.py	988d0981efb2				n/a	
-evidence/dos2pages.asm	130572e53e91				n/a	
-evidence/dos2pages_probe.out	130572e53e91	evidence/dos2pages_probe.py	--record		stated	file
-evidence/dos2pages_probe.py	130572e53e91				n/a	
-evidence/dos2screen_probe.py	8141d02c4159				n/a	
-evidence/dos2verify_probe.out	12db0bed01c3	evidence/dos2verify_probe.py	--record		stated	file
-evidence/dos2verify_probe.py	12db0bed01c3				n/a	
-evidence/dosbasic_name_probe.py	d7873ed2f0ec				n/a	
-evidence/dosbasic_name_ref.out	d7873ed2f0ec	evidence/dosbasic_name_probe.py	DOS-DISK National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Philips_VG_8020+Philips_NMS_1200		stated	file
+evidence/dos2nameerr_probe.out	82ff74bf8d05	probes/dos2/dos2nameerr_probe.py	--record Philips_NMS_8250+msxdos2 Panasonic_FS-A1GT		stated	file
+evidence/dos2names_220.out	fd33ed713c56	probes/dos2/dos2names_probe.py	Philips_NMS_8250+msxdos2		stated	file
+evidence/dos2names_probe.out	988d0981efb2	probes/dos2/dos2names_probe.py	Panasonic_FS-A1GT		stated	file
+evidence/dos2pages_probe.out	130572e53e91	probes/dos2/dos2pages_probe.py	--record		stated	file
+evidence/dos2verify_probe.out	12db0bed01c3	probes/dos2/dos2verify_probe.py	--record		stated	file
+evidence/dosbasic_name_ref.out	d7873ed2f0ec	probes/disk/dosbasic_name_probe.py	DOS-DISK National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Philips_VG_8020+Philips_NMS_1200		stated	file
 evidence/doscells.out	dd10a9a9c3fb	probes/dos2/doscells.py	National_CF-3300 Philips_VG_8020,-ext,Sony_HBD-F1	National_CF-3300	stated	file
 evidence/doscells_ours.out	17010e2044a6	probes/dos2/doscells.py	zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK	zerobas_MSX1_EU_DISK	stated	file
 evidence/doscells_writes.out	bef47113e65c	probes/dos2/doscells.py	--writes zerobas_MSX1_EU_DISK National_CF-3300 Philips_VG_8020,-ext,Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT	zerobas_MSX1_EU_DISK	stated	file
-evidence/dosclock.asm	067ecfd861c1				n/a	
-evidence/dosclock_probe.out	067ecfd861c1	evidence/dosclock_probe.py	Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX    (the three give the same)		stated	file
-evidence/dosclock_probe.py	067ecfd861c1				n/a	
-evidence/dosdateorder_probe.out	067ecfd861c1	evidence/dosdateorder_probe.py	--record		stated	file
-evidence/dosdateorder_probe.py	067ecfd861c1				n/a	
+evidence/dosclock_probe.out	067ecfd861c1	probes/disk/dosclock_probe.py	Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX    (the three give the same)		stated	file
+evidence/dosdateorder_probe.out	067ecfd861c1	probes/start/dosdateorder_probe.py	--record		stated	file
 evidence/dosl_d5_1.out	70abd6cdf4ff				unknown	
 evidence/dosl_d5_2.out	b231a762f85c				unknown	
 evidence/dosl_d6_3.out	5d295b775647				unknown	
 evidence/dosl_d7_trunc_ours.out	73fe9010ff74				unknown	
 evidence/dosl_d7_trunc_stock.out	73fe9010ff74				unknown	
-evidence/dosmem.asm	6fc748c3475b				n/a	
-evidence/dosmem_probe.out	6fc748c3475b	evidence/dosmem_probe.py			stated	file
-evidence/dosmem_probe.py	6fc748c3475b				n/a	
-evidence/dosstandin.asm	dfbe4a93af0c				n/a	
-evidence/dosstandin_probe.out	dfbe4a93af0c	evidence/dosstandin_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
-evidence/dosstandin_probe.py	95f62ef9a4e8				n/a	
+evidence/dosmem_probe.out	6fc748c3475b	probes/disk/dosmem_probe.py			stated	file
+evidence/dosstandin_probe.out	dfbe4a93af0c	probes/disk/dosstandin_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
 evidence/drawcalls_probe.out	c5a12235fa0f	evidence/drawcalls_probe.py			stated	file
 evidence/drawcalls_probe.py	c5a12235fa0f				n/a	
 evidence/drawings.out	c5a7c5182afc	probes/basic/basic_probe_drawings.py			stated	file
 evidence/drawspeed2_probe.out	854283db86fd	evidence/drawspeed2_probe.py			stated	file
 evidence/drawspeed2_probe.py	854283db86fd				n/a	
-evidence/drawstmt2_probe.out	854283db86fd	evidence/drawstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/drawstmt2_probe.py	854283db86fd				n/a	
-evidence/drivehook_probe.py	c147dff6c24f				n/a	
+evidence/drawstmt2_probe.out	854283db86fd	probes/basic/drawstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/drvb_probe.py	82c1923e6024				n/a	
 evidence/dskchg_ours3.out	dd31ab9a2a2d				unknown	
 evidence/dskchg_stock2.out	dd31ab9a2a2d	evidence/diskngram.py			inferred	cite:disk/kernel-filecmd.asm
 evidence/dskent_both3.out	53ab1db18f55				unknown	
-evidence/dskent_drvtbl.out	af8a8b85cd89	evidence/dosbasic_name_probe.py			inferred	cite:disk/init.asm
+evidence/dskent_drvtbl.out	af8a8b85cd89	probes/disk/dosbasic_name_probe.py			inferred	cite:disk/init.asm
 evidence/dskfmt_acc.out	a3d96d015d7d				unknown	
 evidence/dskiarg/ref.out	3a00e3ab80b6				unknown	
 evidence/dskib_run.out	54ad23292391				unknown	
 evidence/dskib_run2.out	0b305b6a177a				unknown	
 evidence/dskib_run3.out	0b305b6a177a				unknown	
-evidence/dskibuf_probe.out	a58ad0c52243	evidence/dskibuf_probe.py	National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/dskibuf_probe.py	a58ad0c52243				n/a	
+evidence/dskibuf_probe.out	a58ad0c52243	probes/disk/dskibuf_probe.py	National_CF-3300 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/dskibytes_probe.py	aa24b9b888a9				n/a	
-evidence/dskierr_probe.out	a9d28d1adcbe	evidence/dskierr_probe.py	National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Sony_HB-F900 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/dskierr_probe.py	a9d28d1adcbe				n/a	
+evidence/dskierr_probe.out	a9d28d1adcbe	probes/disk/dskierr_probe.py	National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Sony_HB-F900 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/edge_array.out	062d35f0884a	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/edge_lnblank-say.out	062d35f0884a	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/edges_b2_contract.out	a66eca77caea	tools/build_patches.py	--main --cbios ~/projects/cbios		stated	file
@@ -1673,41 +1586,33 @@ evidence/editclear_a.ses	5d295b775647				unknown
 evidence/editclear_a2.out	72c96aa9e6da	tests/test_program.py			inferred	cite:todo/done/D-SESSIONS.md
 evidence/editline_probe.py	6345ffba9ac2				n/a	
 evidence/ejectsweep_run.out	38ef2589ae27				unknown	
-evidence/enasltsub_probe.py	878c28550adb				n/a	
 evidence/eofcas_run.out	e4e46bbfa930				unknown	
 evidence/eofmode_run.out	e4e46bbfa930				unknown	
-evidence/errbeep_probe.out	a7f431bd5892	evidence/errbeep_probe.py			stated	file
-evidence/errbeep_probe.py	a7f431bd5892				n/a	
+evidence/errbeep_probe.out	a7f431bd5892	probes/basic/errbeep_probe.py			stated	file
 evidence/errkeep2_probe.py	5da5c0ae03cd				n/a	
 evidence/errkeep2_run3.out	5da5c0ae03cd	evidence/wptrace_probe.py			inferred	cite:disk/kernel.asm
-evidence/errmode_probe.out	5dc99a94146c	evidence/errmode_probe.py	--record		stated	file
-evidence/errmode_probe.py	5dc99a94146c				n/a	
+evidence/errmode_probe.out	5dc99a94146c	probes/cartridge/errmode_probe.py	--record		stated	file
 evidence/errorarg_after.out	0c1d92f75bdd				unknown	
 evidence/errorarg_knife.out	0c1d92f75bdd	evidence/errorarg_knife.py			inferred	name
 evidence/errorarg_knife.py	0c1d92f75bdd				n/a	
 evidence/errorarg_run.out	0c1d92f75bdd				unknown	
-evidence/errsetgap_probe.out	ec3019d4b08d	evidence/errsetgap_probe.py			inferred	name
-evidence/errsetgap_probe.py	ec3019d4b08d				n/a	
-evidence/errtext_probe.out	5f384b7b6050	evidence/errtext_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/errtext_probe.py	5f384b7b6050				n/a	
+evidence/errsetgap_probe.out	ec3019d4b08d	probes/basic/errsetgap_probe.py			inferred	name
+evidence/errtext_probe.out	5f384b7b6050	probes/basic/errtext_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/evalcell_probe.out	3d6569e79ca1	evidence/evalcell_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/evalcell_probe.py	3d6569e79ca1				n/a	
 evidence/evalmix_run.out	7baa6a85810c	probes/basic/basic_probe_evalmix.py	Philips_VG_8020	Philips_VG_8020	stated	file
 evidence/evalslope_after.out	de3a0e508ef6	probes/basic/basic_probe_logicops.py			inferred	cite:basic/expr.asm
 evidence/evalslope_typed.out	bd3fe40aba52				unknown	
-evidence/expneg_measure.bas	0a31dd1e87f3				n/a	
 evidence/f1sp3d_rdabs.out	bd101027843c				unknown	
 evidence/f346_run.out	e9a472a91345				unknown	
 evidence/f371_probe.py	7dac6cfa0247				n/a	
 evidence/fardrive_calls.out	d89715893f29	evidence/fardrive_calls.py	OUT 20 Philips_NMS_8250 Sony_HBD-F1 -- 'FILES"C:"' 'FILES"D:"' ' ' 'PRINT DSKF(3)'		stated	file
 evidence/fardrive_ref.out	d89715893f29	probes/disk/fardrive_acceptance.py	--record		stated	file
 evidence/fatbuf_probe.py	9b1499aa2175				n/a	
-evidence/fatwaits_probe.out	ec4471b0842e	evidence/fatwaits_probe.py	--record		stated	file
-evidence/fatwaits_probe.py	ec4471b0842e				n/a	
+evidence/fatwaits_probe.out	ec4471b0842e	probes/disk/fatwaits_probe.py	--record		stated	file
 evidence/fbuffr_probe.py	3dee402408f6				n/a	
 evidence/fbuffr_run.out	3dee402408f6	evidence/fbuffr_probe.py			inferred	cite:basic/sysvars.inc
-evidence/fcbcall_probe.out	bb7867ff1cb9	evidence/fcbcall_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/fcbcall_probe.py	bb7867ff1cb9				n/a	
+evidence/fcbcall_probe.out	bb7867ff1cb9	probes/disk/fcbcall_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/fcbcase2_run.out	c040781eca82				unknown	
 evidence/fcbcase_run.out	74317ca18159				unknown	
 evidence/fcbchars.asm	d0b09693f809				n/a	
@@ -1715,9 +1620,7 @@ evidence/fcbchars_probe.out	d0b09693f809	evidence/fcbchars_probe.py	National_CF-
 evidence/fcbchars_probe.py	d0b09693f809				n/a	
 evidence/fcbhid.asm	8b25f2dac721				n/a	
 evidence/fcbname229.out	ce98ca960bb0	probes/lib/basrun.py	--limit 300 evidence/fcbname229.bas refs; the same with ours		stated	file
-evidence/fcbodd.asm	e175437ff840				n/a	
-evidence/fcbodd_probe.out	e175437ff840	evidence/fcbodd_probe.py	--record National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/fcbodd_probe.py	e175437ff840				n/a	
+evidence/fcbodd_probe.out	e175437ff840	probes/disk/fcbodd_probe.py	--record National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/fcbs12_chancost.out	c5f876fdb660	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/fdccmd_cf1107.out	7815d474af9d	fdccmd_probe.py			inferred	cite:todo/done/X-STEP-9-RE-OPENED-WITH-AN.md
 evidence/fdccmd_probe.py	3a0ca550e570				n/a	
@@ -1728,20 +1631,16 @@ evidence/fdcseq_win_diag.out	22ff4db90485				unknown
 evidence/fieldei_run.out	6af2bc7b74cb				unknown	
 evidence/fieldram_run.out	315da996556b				unknown	
 evidence/fieldram_run_after.out	31b05c913df9				unknown	
-evidence/filecells_probe.out	b3571459c269	evidence/filecells_probe.py	National_CF-3300 Philips_NMS_8250 zerobas_MSX1_EU_DISK		stated	file
-evidence/filecells_probe.py	b3571459c269				n/a	
+evidence/filecells_probe.out	b3571459c269	probes/disk/filecells_probe.py	National_CF-3300 Philips_NMS_8250 zerobas_MSX1_EU_DISK		stated	file
 evidence/filedrow_clrtrapstk.out	f82530a3fe66				unknown	
 evidence/filedrow_ramfree.out	014b12d807c6				unknown	
 evidence/filedrow_slice1.out	06f571a97999				unknown	
 evidence/filedrow_slice2.out	06f571a97999				unknown	
 evidence/filedrow_slice3.out	06f571a97999				unknown	
 evidence/filedrow_slice4.out	06f571a97999				unknown	
-evidence/fileflag_probe.out	929fdcc0f6cd	evidence/fileflag_probe.py	--record		stated	file
-evidence/fileflag_probe.py	929fdcc0f6cd				n/a	
-evidence/fileflow_probe.out	52c2a7b9c614	evidence/fileflow_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/fileflow_probe.py	52c2a7b9c614				n/a	
-evidence/filename_probe.out	9796fb30d298	evidence/filename_probe.py	Philips_VG_8020 Philips_NMS_8250 REF_VG_8020_NMS_1200		stated	file
-evidence/filename_probe.py	9796fb30d298				n/a	
+evidence/fileflag_probe.out	929fdcc0f6cd	probes/disk/fileflag_probe.py	--record		stated	file
+evidence/fileflow_probe.out	52c2a7b9c614	probes/disk/fileflow_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/filename_probe.out	9796fb30d298	probes/disk/filename_probe.py	Philips_VG_8020 Philips_NMS_8250 REF_VG_8020_NMS_1200		stated	file
 evidence/filesbare_after.out	5e532aaf0213	probes/programs/random_basic/files.py			inferred	name
 evidence/filesguard2_knife.py	95834e5f95d8				n/a	
 evidence/filesinp_knife.py	2859acac5bff				n/a	
@@ -1754,14 +1653,9 @@ evidence/filestmt_run.out	adaa22e8cf3f	probes/programs/random_basic/files.py			i
 evidence/findquiet.out	3f8141492f84				unknown	
 evidence/flatedge_probe.py	50cc4868b7b0				n/a	
 evidence/flddesc_run.out	75df7f547d2b				unknown	
-evidence/fmexample_probe.py	51f94b681269				n/a	
-evidence/fmpac_probe.out	1989bad72dc7	evidence/fmpac_probe.py			stated	file
-evidence/fmpac_probe.py	1989bad72dc7				n/a	
-evidence/fmsound_probe.out	011fd9a0b10d	evidence/fmsound_probe.py	Panasonic_FS-A1WSX Philips_NMS_8250+fmpac		stated	file
-evidence/fmsound_probe.py	011fd9a0b10d				n/a	
-evidence/fmstmt_probe.out	7befff2f5f81	evidence/fmstmt_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250+fmpac Philips_VG_8020+fmpac		stated	file
-evidence/fmstmt_probe.py	7befff2f5f81				n/a	
-evidence/fmterr.asm	c147dff6c24f				n/a	
+evidence/fmpac_probe.out	1989bad72dc7	probes/bios/fmpac_probe.py			stated	file
+evidence/fmsound_probe.out	011fd9a0b10d	probes/basic/fmsound_probe.py	Panasonic_FS-A1WSX Philips_NMS_8250+fmpac		stated	file
+evidence/fmstmt_probe.out	7befff2f5f81	probes/basic/fmstmt_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250+fmpac Philips_VG_8020+fmpac		stated	file
 evidence/fmtfill_ref.out	8c7b9fd9976e	scratchpad/fmt_fillmap.py			stated	file
 evidence/fmttrace.out	2c7f4340762c				unknown	
 evidence/fncall_probe.out	0d3915190e72	evidence/fncall_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
@@ -1773,19 +1667,14 @@ evidence/format_onedrive.out	ec705673d0db	evidence/format_onedrive.py	National_C
 evidence/forret_knives.py	3db99ae36e26				n/a	
 evidence/framelog_key.out	f5f48df7f9f6				unknown	
 evidence/framelog_run.out	f5f48df7f9f6	framelog_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
-evidence/frames_probe.out	c49e7df2ac1b	evidence/frames_probe.py			stated	file
-evidence/frames_probe.py	c49e7df2ac1b				n/a	
-evidence/frcint_probe.out	ca32da71643e	evidence/frcint_probe.py	--record		stated	file
-evidence/frcint_probe.py	ca32da71643e				n/a	
+evidence/frames_probe.out	c49e7df2ac1b	probes/basic/frames_probe.py			stated	file
+evidence/frcint_probe.out	ca32da71643e	probes/cartridge/frcint_probe.py	--record		stated	file
 evidence/freemem_probe.out	81e60584c45b	evidence/freemem_probe.py	Philips_VG_8020 zerobas_MSX1_EU National_CF-3300 zerobas_MSX1_EU_DISK Philips_NMS_8250 zerobas_MSX2_EU_DISK Panasonic_FS-A1WSX zerobas_MSX2P_JP_DISK		stated	file
 evidence/fremem_probe.py	9e939cb53a98				n/a	
 evidence/fremem_run.out	9e939cb53a98	evidence/fremem_probe.py			inferred	cite:todo/done/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md
-evidence/freshline_probe.out	5f384b7b6050	evidence/freshline_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/freshline_probe.py	5f384b7b6050				n/a	
-evidence/frestack_probe.out	6a3cf7ac3da6	evidence/frestack_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/frestack_probe.py	6a3cf7ac3da6				n/a	
+evidence/freshline_probe.out	5f384b7b6050	probes/basic/freshline_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/frestack_probe.out	6a3cf7ac3da6	probes/basic/frestack_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/fspecchar_probe.py	e6d246aa670e				n/a	
-evidence/fullclash_probe.bas	c7742c2e786e				n/a	
 evidence/g5_paint_notes.md	907d5b614384				n/a	
 evidence/g6_draw_notes.md	907d5b614384				n/a	
 evidence/g7_sprite_notes.md	06bc13964112				n/a	
@@ -1796,66 +1685,48 @@ evidence/gcwalk_probe.py	8c14a41b288d				n/a
 evidence/genlist_probe.out	eaa493a83147	evidence/genlist_probe.py	> evidence/genlist_probe.out		stated	file
 evidence/getdpb_entry.out	bacde488f9f3				unknown	
 evidence/getputhook_run.out	347452e034a1				unknown	
-evidence/getspa_probe.out	c0c1ad8a1921	evidence/getspa_probe.py	--record		stated	file
-evidence/getspa_probe.py	c0c1ad8a1921				n/a	
+evidence/getspa_probe.out	c0c1ad8a1921	probes/start/getspa_probe.py	--record		stated	file
 evidence/getypr_run.out	ec85d2af8f14				unknown	
-evidence/goneword_probe.out	2a9ef757f16b	evidence/goneword_probe.py			stated	file
-evidence/goneword_probe.py	2a9ef757f16b				n/a	
-evidence/graphline_probe.out	81e60584c45b	evidence/graphline_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/graphline_probe.py	81e60584c45b				n/a	
+evidence/goneword_probe.out	2a9ef757f16b	probes/cartridge/goneword_probe.py			stated	file
+evidence/graphline_probe.out	81e60584c45b	probes/basic/graphline_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/grpac_knife.py	d40f3efcfa7c				n/a	
 evidence/grpheader_probe.out	d247bdc62943	evidence/grpheader_probe.py	Philips_VG_8020:2 zerobas_MSX1_EU:2 Philips_VG_8020:3 zerobas_MSX1_EU:3 Philips_NMS_8250:2 zerobas_MSX2_EU:2 Philips_NMS_8250:5 zerobas_MSX2_EU:5		stated	file
 evidence/grpheader_probe.py	d247bdc62943				n/a	
-evidence/handoverline_probe.out	a5ba41222865	evidence/handoverline_probe.py	--record		stated	file
-evidence/handoverline_probe.py	a5ba41222865				n/a	
+evidence/handoverline_probe.out	a5ba41222865	probes/cartridge/handoverline_probe.py	--record		stated	file
 evidence/header_cell.out	c58ffa975b90				unknown	
-evidence/heldsector_probe.out	dd2980129514	evidence/heldsector_probe.py	--record		stated	file
-evidence/heldsector_probe.py	dd2980129514				n/a	
+evidence/heldsector_probe.out	dd2980129514	probes/disk/heldsector_probe.py	--record		stated	file
 evidence/herro2_run.out	81097b93629b				unknown	
 evidence/herro_run2.out	81097b93629b				unknown	
 evidence/hole477_probe.py	9e754a839292				n/a	
-evidence/hookadd_probe.out	b0274c85910e	evidence/hookadd_probe.py	Philips_VG_8020 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT		stated	file
-evidence/hookadd_probe.py	b0274c85910e				n/a	
+evidence/hookadd_probe.out	b0274c85910e	probes/cartridge/hookadd_probe.py	Philips_VG_8020 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT		stated	file
 evidence/hookclaim_run.out	e0e55d70f3fa				unknown	
 evidence/hookcount_probe.py	5e9171441326				n/a	
 evidence/hookfill_probe.out	aa21dbf3432c	evidence/hookfill_probe.py			stated	file
 evidence/hookfill_probe.py	aa21dbf3432c				n/a	
 evidence/hookid_load.py	e4f9cfdbd428				n/a	
 evidence/hookid_probe.py	8d76e2e6d77e				n/a	
-evidence/hookorder_probe.out	52c2a7b9c614	evidence/hookorder_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX		stated	file
-evidence/hookorder_probe.py	52c2a7b9c614				n/a	
-evidence/hookregs_probe.out	7c4ef67a4f2f	evidence/hookregs_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1ST Panasonic_FS-A1GT		stated	file
-evidence/hookregs_probe.py	7c4ef67a4f2f				n/a	
+evidence/hookorder_probe.out	52c2a7b9c614	probes/cartridge/hookorder_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX		stated	file
+evidence/hookregs_probe.out	7c4ef67a4f2f	probes/cartridge/hookregs_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1ST Panasonic_FS-A1GT		stated	file
 evidence/hookregs_run.out	5d80bc9ab777				unknown	
 evidence/hookscan_probe.py	d368e783534e				n/a	
-evidence/hooksweep.out	a58ad0c52243	evidence/hooksweep.py	--record		stated	file
-evidence/hooksweep.py	8f1c18c565c7				n/a	
-evidence/hread_hmain_probe.py	d27f8d26437e				n/a	
+evidence/hooksweep.out	a58ad0c52243	probes/cartridge/hooksweep.py	--record		stated	file
 evidence/i1_input_char2.py	84094084df03				n/a	
 evidence/i1_input_notes.md	84094084df03				n/a	
-evidence/idiv_probe.out	f6c8f84227f1	evidence/idiv_probe.py			stated	file
-evidence/idiv_probe.py	f6c8f84227f1				n/a	
+evidence/idiv_probe.out	f6c8f84227f1	probes/cartridge/idiv_probe.py			stated	file
 evidence/ifgoto_run.out	d43b2bd398d6				unknown	
-evidence/ignore_probe.asm	bbbf058562fc				n/a	
-evidence/ignore_probe.out	bbbf058562fc	evidence/ignore_probe.py	--record		stated	file
-evidence/ignore_probe.py	bbbf058562fc				n/a	
-evidence/imod_probe.out	3e0568ffe7ef	evidence/idiv_probe.py	--mod		stated	file
-evidence/imult_probe.out	96c752d24eab	evidence/imult_probe.py			stated	file
-evidence/imult_probe.py	96c752d24eab				n/a	
-evidence/initcells_probe.out	00ab16eed071	evidence/initcells_probe.py	--record		stated	file
-evidence/initcells_probe.py	00ab16eed071				n/a	
+evidence/ignore_probe.out	bbbf058562fc	probes/disk/ignore_probe.py	--record		stated	file
+evidence/imod_probe.out	3e0568ffe7ef	probes/cartridge/idiv_probe.py	--mod		stated	file
+evidence/imult_probe.out	96c752d24eab	probes/cartridge/imult_probe.py			stated	file
+evidence/initcells_probe.out	00ab16eed071	probes/cartridge/initcells_probe.py	--record		stated	file
 evidence/initio_cf.out	d5a7316d5008				unknown	
-evidence/initmoment_probe.out	7663fee556f1	evidence/initmoment_probe.py	--record		stated	file
-evidence/initmoment_probe.py	7663fee556f1				n/a	
+evidence/initmoment_probe.out	7663fee556f1	probes/start/initmoment_probe.py	--record		stated	file
 evidence/initslot_probe.py	6365bc1c840e				n/a	
-evidence/initstack_probe.out	835b636000f6	evidence/initstack_probe.py	--record		stated	file
-evidence/initstack_probe.py	835b636000f6				n/a	
+evidence/initstack_probe.out	835b636000f6	probes/cartridge/initstack_probe.py	--record		stated	file
 evidence/initstate.out	94144f8de335				unknown	
 evidence/inkeycmp_measure.bas	84084f595fb3				n/a	
 evidence/inkeycmp_measure.out	84084f595fb3				unknown	
 evidence/inplf_grid2.out	3383fb2a75e5				unknown	
-evidence/inplf_probe.out	86547aca7c1a	evidence/inplf_probe.py	--record		stated	file
-evidence/inplf_probe.py	86547aca7c1a				n/a	
+evidence/inplf_probe.out	86547aca7c1a	probes/disk/inplf_probe.py	--record		stated	file
 evidence/inpnum_run2.out	0e9dcaa091d2	evidence/val_probe.py			inferred	cite:basic/number.asm
 evidence/inpoom_probe.out	8bc36ef80d6f				unknown	
 evidence/inpquote_cas_run.out	135ea38e1be6				unknown	
@@ -1864,78 +1735,52 @@ evidence/inputbuf_probe.out	3d6569e79ca1	evidence/inputbuf_probe.py	Philips_VG_8
 evidence/inputbuf_probe.py	3d6569e79ca1				n/a	
 evidence/inputcomma_measure.bas	2ad07675f2fa				n/a	
 evidence/inputcomma_measure.out	2ad07675f2fa				unknown	
-evidence/inputcont_measure.bas	2ad07675f2fa				n/a	
 evidence/inputcont_measure.out	2ad07675f2fa				unknown	
-evidence/inputtyped_probe.out	3d6569e79ca1	evidence/inputtyped_probe.py			stated	file
-evidence/inputtyped_probe.py	3d6569e79ca1				n/a	
+evidence/inputtyped_probe.out	3d6569e79ca1	probes/basic/inputtyped_probe.py			stated	file
 evidence/int_edge_type.out	894609816962	kmath.py	's: probes/basic/spec/kmath.py)		stated	file
 evidence/intflg_isr_probe.py	e86da8e7d36e				n/a	
 evidence/intflg_isr_run6.out	e86da8e7d36e	intflg_isr_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
 evidence/intflg_left_run.out	e86da8e7d36e	evidence/ctrlstop_probe.py			inferred	cite:basic/fat.asm
-evidence/intnest.asm	d2c2234b1fba				n/a	
-evidence/intnest_probe.py	d2c2234b1fba				n/a	
-evidence/intnest_ref.out	d2c2234b1fba	evidence/intnest_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/intstack_probe.out	695c3cf7884a	evidence/intstack_probe.py	--record		stated	file
-evidence/intstack_probe.py	695c3cf7884a				n/a	
+evidence/intnest_ref.out	d2c2234b1fba	probes/bios/intnest_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/intstack_probe.out	695c3cf7884a	probes/disk/intstack_probe.py	--record		stated	file
 evidence/ipe_after_run.out	17576a9e0fb2	evidence/ipe_probe.py			inferred	cite:basic/PROVENANCE.md
 evidence/ipe_probe.py	6918e1bb7b58				n/a	
 evidence/iscntc_probe.py	e86da8e7d36e				n/a	
 evidence/k5c11_run2.out	f24a748890a2				unknown	
 evidence/k5c11_run3.out	f24a748890a2	//github.com/andete/zerobas/blob/8525679eaf65/scratchpad/k5c11_probe.py			inferred	cite:disk/docs/fixed/5C11.md
-evidence/kanakey_probe.out	5d117a375a1a	evidence/kanakey_probe.py	--record		stated	file
-evidence/kanakey_probe.py	5d117a375a1a				n/a	
+evidence/kanakey_probe.out	5d117a375a1a	probes/bios/kanakey_probe.py	--record		stated	file
 evidence/kanjidev16.bas	e325ae61c17d				n/a	
 evidence/kanjidev16.out	e325ae61c17d	probes/lib/basrun.py	--limit 60 evidence/kanjidev16.bas Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1FX Panasonic_FS-A1ST Panasonic_FS-A1GT Sony_HB-F1XD		stated	file
-evidence/kanjidrv_probe.out	391bbd1f2d87	evidence/kanjidrv_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
-evidence/kanjidrv_probe.py	391bbd1f2d87				n/a	
-evidence/kanjigraph_probe.out	5a48314d9c38	evidence/kanjigraph_probe.py	--record		stated	file
-evidence/kanjigraph_probe.py	5a48314d9c38				n/a	
-evidence/kanjikana_probe.out	b661c1ef0063	evidence/kanjikana_probe.py	--record		stated	file
-evidence/kanjikana_probe.py	b661c1ef0063				n/a	
-evidence/kanjikeys_ours.out	47ff28bf9efb	evidence/kanjikeys_probe.py	--ours zerobas_MSXTR_JP		stated	file
-evidence/kanjikeys_probe.out	0f5df466e47b	evidence/kanjikeys_probe.py	Panasonic_FS-A1WSX		stated	file
-evidence/kanjikeys_probe.py	0f5df466e47b				n/a	
-evidence/kanjiline_probe.out	8cc21162d7ff	evidence/kanjiline_probe.py	--record		stated	file
-evidence/kanjiline_probe.py	8cc21162d7ff				n/a	
+evidence/kanjidrv_probe.out	391bbd1f2d87	probes/kanji/kanjidrv_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
+evidence/kanjigraph_probe.out	5a48314d9c38	probes/kanji/kanjigraph_probe.py	--record		stated	file
+evidence/kanjikana_probe.out	b661c1ef0063	probes/kanji/kanjikana_probe.py	--record		stated	file
+evidence/kanjikeys_ours.out	47ff28bf9efb	probes/kanji/kanjikeys_probe.py	--ours zerobas_MSXTR_JP		stated	file
+evidence/kanjikeys_probe.out	0f5df466e47b	probes/kanji/kanjikeys_probe.py	Panasonic_FS-A1WSX		stated	file
+evidence/kanjiline_probe.out	8cc21162d7ff	probes/kanji/kanjiline_probe.py	--record		stated	file
 evidence/kanjimem.bas	e325ae61c17d				n/a	
 evidence/kanjimem.out	e325ae61c17d				unknown	
 evidence/kanjimode_probe.out	391bbd1f2d87	evidence/kanjimode_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
-evidence/kanjiplace_probe.py	b661c1ef0063				n/a	
-evidence/kanjiprint_probe.out	d8290163f349	evidence/kanjiprint_probe.py	--record		stated	file
-evidence/kanjiprint_probe.py	d8290163f349				n/a	
-evidence/kanjiroma_probe.out	45be57f58ce4	evidence/kanjiroma_probe.py	Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1ST Panasonic_FS-A1GT		stated	file
-evidence/kanjiroma_probe.py	45be57f58ce4				n/a	
+evidence/kanjiprint_probe.out	d8290163f349	probes/kanji/kanjiprint_probe.py	--record		stated	file
+evidence/kanjiroma_probe.out	45be57f58ce4	probes/kanji/kanjiroma_probe.py	Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1ST Panasonic_FS-A1GT		stated	file
 evidence/kanjistmt_probe.out	7befff2f5f81	evidence/kanjistmt_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX Sony_HB-F1XD		stated	file
-evidence/kanjistr_probe.out	391bbd1f2d87	evidence/kanjistr_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
-evidence/kanjistr_probe.py	391bbd1f2d87				n/a	
-evidence/kanjitext_probe.out	77d950e036cb	evidence/kanjitext_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX		stated	file
-evidence/kanjitext_probe.py	77d950e036cb				n/a	
+evidence/kanjistr_probe.out	391bbd1f2d87	probes/kanji/kanjistr_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
+evidence/kanjitext_probe.out	77d950e036cb	probes/kanji/kanjitext_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX		stated	file
 evidence/keepix_probe.out	5535268c004a	evidence/keepix_probe.py		Philips_VG_8020,Philips_NMS_8250,zerobas_MSX1_EU,zerobas_MSX2_EU	stated	file
-evidence/kernelyield_probe.out	7e0401cb221c	evidence/kernelyield_probe.py	--record		stated	file
-evidence/kernelyield_probe.py	7e0401cb221c				n/a	
+evidence/kernelyield_probe.out	7e0401cb221c	probes/bios/kernelyield_probe.py	--record		stated	file
 evidence/keycells_vg.out	4000867b5cc2				unknown	
-evidence/keyclick_probe.out	608262be52d5	evidence/keyclick_probe.py			stated	file
-evidence/keyclick_probe.py	608262be52d5				n/a	
+evidence/keyclick_probe.out	608262be52d5	probes/bios/keyclick_probe.py			stated	file
 evidence/keyline_probe.py	7407346830cd				n/a	
-evidence/keylist_probe.out	a7f431bd5892	evidence/keylist_probe.py			stated	file
-evidence/keylist_probe.py	dbee1273a65e				n/a	
-evidence/keyrepaint_measure.bas	84084f595fb3				n/a	
-evidence/keysdown_probe.out	717ee1ad328f	evidence/keysdown_probe.py	--record		stated	file
-evidence/keysdown_probe.py	717ee1ad328f				n/a	
+evidence/keylist_probe.out	a7f431bd5892	probes/basic/keylist_probe.py			stated	file
+evidence/keysdown_probe.out	717ee1ad328f	probes/bios/keysdown_probe.py	--record		stated	file
 evidence/keyshift_probe.py	b2b5ad38cfd1				n/a	
 evidence/keyshift_run.out	b2b5ad38cfd1				unknown	
 evidence/keyshift_wait.out	a173e3ec2060				unknown	
-evidence/keystates_probe.out	078477951f1a	evidence/keystates_probe.py	--record		stated	file
-evidence/keystates_probe.py	078477951f1a				n/a	
-evidence/keystmt2_probe.out	a7f431bd5892	evidence/keystmt2_probe.py			stated	file
-evidence/keystmt2_probe.py	a7f431bd5892				n/a	
+evidence/keystates_probe.out	078477951f1a	probes/bios/keystates_probe.py	--record		stated	file
+evidence/keystmt2_probe.out	a7f431bd5892	probes/basic/keystmt2_probe.py			stated	file
 evidence/keystr_recheck.out	dffc389154f1				unknown	
-evidence/keytrap_probe.out	86547aca7c1a	evidence/keytrap_probe.py	--record		stated	file
-evidence/keytrap_probe.py	86547aca7c1a				n/a	
+evidence/keytrap_probe.out	86547aca7c1a	probes/bios/keytrap_probe.py	--record		stated	file
 evidence/keytrapref_vg5.out	368fc19db617				unknown	
-evidence/killmany_probe.out	d8fc7be15080	evidence/killmany_probe.py	--record		stated	file
-evidence/killmany_probe.py	d8fc7be15080				n/a	
-evidence/killopen_probe.py	8212cb588a5f				n/a	
+evidence/killmany_probe.out	d8fc7be15080	probes/disk/killmany_probe.py	--record		stated	file
 evidence/knife_base.out	91e1e6c9a7ac				unknown	
 evidence/knife_guard.py	39f8cea63864				n/a	
 evidence/knives1/RESULTS	0f182217748f				unknown	
@@ -1943,8 +1788,7 @@ evidence/knives1/dupspan_knives.log	0f182217748f				unknown
 evidence/knives1/paintbord_knives.log	0f182217748f				unknown	
 evidence/knives1/paintmc_knives.log	0f182217748f				unknown	
 evidence/knives1/paints2seed_knives.log	0f182217748f				unknown	
-evidence/knowndiff_probe.out	eaa493a83147	evidence/knowndiff_probe.py	--record		stated	file
-evidence/knowndiff_probe.py	275fb9a9731c				n/a	
+evidence/knowndiff_probe.out	eaa493a83147	probes/basic/knowndiff_probe.py	--record		stated	file
 evidence/kwdoc_abs.out	7d1e86fbcc71				unknown	
 evidence/kwdoc_and.out	7d1e86fbcc71				unknown	
 evidence/kwdoc_asc.out	7d1e86fbcc71				unknown	
@@ -1992,7 +1836,6 @@ evidence/kwdoc_erl.out	7d1e86fbcc71				unknown
 evidence/kwdoc_err.out	7d1e86fbcc71				unknown	
 evidence/kwdoc_error.out	7d1e86fbcc71				unknown	
 evidence/kwdoc_errors.out	c83992d06cec				unknown	
-evidence/kwdoc_examples.py	20bf506a730a				n/a	
 evidence/kwdoc_exp.out	7d1e86fbcc71				unknown	
 evidence/kwdoc_field.out	7d1e86fbcc71				unknown	
 evidence/kwdoc_files-and-devices.out	c83992d06cec				unknown	
@@ -2113,8 +1956,7 @@ evidence/letnew_run.out	3f3ff9565ee1	evidence/letnew_probe.py			inferred	cite:ba
 evidence/linecells_probe.out	9f39cdefcbc2	evidence/linecells_probe.py			stated	file
 evidence/linein_probe.out	6a3cf7ac3da6	evidence/linein_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/linein_probe.py	6a3cf7ac3da6				n/a	
-evidence/lineptr2_probe.out	2d8ff6cd421f	evidence/lineptr2_probe.py		Philips_VG_8020	stated	file
-evidence/lineptr2_probe.py	2d8ff6cd421f				n/a	
+evidence/lineptr2_probe.out	2d8ff6cd421f	probes/basic/lineptr2_probe.py		Philips_VG_8020	stated	file
 evidence/lineptr3_ours.out	37e39237d146	evidence/lineptr3_probe.py	zerobas_MSX1_EU_DISK	zerobas_MSX1_EU_DISK	stated	file
 evidence/lineptr3_probe.out	92b32f15df69	evidence/lineptr3_probe.py	National_CF-3300	National_CF-3300	stated	file
 evidence/lineptr_probe.out	fa4a28d9c84d	evidence/lineptr_probe.py		Philips_VG_8020	stated	file
@@ -2176,8 +2018,7 @@ evidence/loops4_time7.out	05e7aa5c6229				unknown
 evidence/loops4_time8.out	8b1d19816e24				unknown	
 evidence/loops4_time9.out	2436f7dbc675				unknown	
 evidence/lpterrnl_run.out	ff1fefdbc218				unknown	
-evidence/lsetown_probe.out	d0120ae721e5	evidence/lsetown_probe.py	--record		stated	file
-evidence/lsetown_probe.py	d0120ae721e5				n/a	
+evidence/lsetown_probe.out	d0120ae721e5	probes/cartridge/lsetown_probe.py	--record		stated	file
 evidence/m1on2-triage-disk.md	d6472ae1c8c8				n/a	
 evidence/m1on2-triage-gfx.md	d6472ae1c8c8				n/a	
 evidence/m1on2-triage-slots.md	d6472ae1c8c8				n/a	
@@ -2193,9 +2034,7 @@ evidence/mathulp_probe.out	71dfcc67fba9	evidence/mathulp_probe.py		Philips_VG_80
 evidence/mathulp_probe.py	71dfcc67fba9				n/a	
 evidence/mb_5e10.out	d6e9a71d1032				unknown	
 evidence/mbtime_run.out	1192bf95f108	probes/disk/disk_probe_5e10.py			inferred	cite:disk/docs/fixed/5E10.md
-evidence/mclrange_measure.bas	4ce78183abef				n/a	
-evidence/mclread_probe.out	7158346b8ce6	evidence/mclread_probe.py			stated	file
-evidence/mclread_probe.py	7158346b8ce6				n/a	
+evidence/mclread_probe.out	7158346b8ce6	probes/basic/mclread_probe.py			stated	file
 evidence/mergeecho_trace.py	5b247b94fd39				n/a	
 evidence/midextra_run.out	f777e3a5dc93				unknown	
 evidence/missop_after2_zb.out	81ae426d73c1				unknown	
@@ -2212,21 +2051,15 @@ evidence/missop_knives.py	81ae426d73c1				n/a
 evidence/missop_msg_probe.py	1611dd5be4c8				n/a	
 evidence/missop_probe.out	4dd24f69e732	evidence/missop_probe.py			inferred	name
 evidence/missop_probe.py	4dd24f69e732				n/a	
-evidence/mixedfiles_probe.out	0a1febeee9f3	evidence/mixedfiles_probe.py	--record	National_CF-3300,Philips_VG_8020+Sony_HBD-F1,Philips_NMS_8250,Sony_HB-F700P,Panasonic_FS-A1WSX,Panasonic_FS-A1GT	stated	file
-evidence/mixedfiles_probe.py	0a1febeee9f3				n/a	
+evidence/mixedfiles_probe.out	0a1febeee9f3	probes/disk/mixedfiles_probe.py	--record	National_CF-3300,Philips_VG_8020+Sony_HBD-F1,Philips_NMS_8250,Sony_HB-F700P,Panasonic_FS-A1WSX,Panasonic_FS-A1GT	stated	file
 evidence/mkcv_type.out	cf4995d21b1d	22 calls of the MKI$ and CVI families, one per line of a typed program with ON ERROR GOTO (the lines below), on four machines			stated	file
-evidence/modeframe_probe.out	a084fe365f12	evidence/modeframe_probe.py	--record		stated	file
-evidence/modeframe_probe.py	a084fe365f12				n/a	
+evidence/modeframe_probe.out	a084fe365f12	probes/bios/modeframe_probe.py	--record		stated	file
 evidence/modeorder_probe.out	0e9920e3b478	evidence/modeorder_probe.py			stated	file
 evidence/modes_probe.out	943e909090cb	evidence/modes_probe.py		Philips_VG_8020	stated	file
-evidence/msx2calls_probe.out	5fd9dcb5b442	evidence/msx2calls_probe.py	--record		stated	file
-evidence/msx2calls_probe.py	5fd9dcb5b442				n/a	
-evidence/msxje.asm	a16b601c7579				n/a	
-evidence/msxje_ours.out	53b25a6e0b66	evidence/msxje_probe.py	--ours MACHINE		stated	file
-evidence/msxje_probe.out	a16b601c7579	evidence/msxje_probe.py	--record		stated	file
-evidence/msxje_probe.py	a16b601c7579				n/a	
-evidence/mtoff4029_probe.out	f62b89c5836d	evidence/mtoff4029_probe.py	National_CF-3300 REF_VG_8020_NMS_1200 Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300+Philips_NMS_1200 Philips_NMS_8250+Philips_NMS_1200 zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK		stated	file
-evidence/mtoff4029_probe.py	f62b89c5836d				n/a	
+evidence/msx2calls_probe.out	5fd9dcb5b442	probes/bios/msx2calls_probe.py	--record		stated	file
+evidence/msxje_ours.out	53b25a6e0b66	probes/kanji/msxje_probe.py	--ours MACHINE		stated	file
+evidence/msxje_probe.out	a16b601c7579	probes/kanji/msxje_probe.py	--record		stated	file
+evidence/mtoff4029_probe.out	f62b89c5836d	probes/dos2/mtoff4029_probe.py	National_CF-3300 REF_VG_8020_NMS_1200 Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300+Philips_NMS_1200 Philips_NMS_8250+Philips_NMS_1200 zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSXTR_JP_DISK		stated	file
 evidence/name229.bas	8d43759c6476				n/a	
 evidence/name229.out	8d43759c6476	probes/lib/basrun.py	--limit 300 evidence/name229.bas refs; the same with ours		stated	file
 evidence/namechars.bas	8d43759c6476				n/a	
@@ -2235,21 +2068,17 @@ evidence/nameexist_run.out	f91f72ea70d1				unknown
 evidence/narrow_exp_fields.out	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/narrow_exp_fields.rows		stated	file
 evidence/narrow_exp_fields.rows	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/narrow_exp_fields.rows		stated	file
 evidence/newarg_before.out	f0b3a7c3cadf				unknown	
-evidence/newsttcall_probe.out	922cdd442e26	evidence/newsttcall_probe.py	--record		stated	file
-evidence/newsttcall_probe.py	922cdd442e26				n/a	
+evidence/newsttcall_probe.out	922cdd442e26	probes/cartridge/newsttcall_probe.py	--record		stated	file
 evidence/nextcost_counts.out	2c7e3d9e6e42				unknown	
 evidence/nkscan_a.asm	4f311aad873e				n/a	
 evidence/nkscan_b.asm	4f311aad873e				n/a	
 evidence/nkscan_phase.out	4f311aad873e	evidence/nkscan_phase.py		Philips_VG_8020	stated	file
 evidence/nkscan_phase.py	4f311aad873e				n/a	
-evidence/nlonly_probe.out	e3ea1e9d3e56	evidence/nlonly_probe.py	--record		stated	file
-evidence/nlonly_probe.py	e3ea1e9d3e56				n/a	
+evidence/nlonly_probe.out	e3ea1e9d3e56	probes/cartridge/nlonly_probe.py	--record		stated	file
 evidence/noasto_run.out	caae71d36a4c				unknown	
 evidence/noautorun_diag2.out	c39c6e596717				unknown	
-evidence/nodev_open.bas	4f4cfa337bcc				n/a	
 evidence/nodiskgap_probe.py	d368e783534e				n/a	
-evidence/oddcall_probe.out	a084fe365f12	evidence/oddcall_probe.py	--record		stated	file
-evidence/oddcall_probe.py	a084fe365f12				n/a	
+evidence/oddcall_probe.out	a084fe365f12	probes/bios/oddcall_probe.py	--record		stated	file
 evidence/officialcell_probe.out	5f2e0e5e6fb6	evidence/officialcell_probe.py			inferred	name
 evidence/officialcell_probe.py	5f2e0e5e6fb6				n/a	
 evidence/oldedges_probe.py	8cfde0450bb2				n/a	
@@ -2259,8 +2088,7 @@ evidence/open2_recheck.out	dffc389154f1				unknown
 evidence/open_buckets.json	c93edf74fac9				unknown	
 evidence/openbusy_knife.out	280c5db0d94c				unknown	
 evidence/openbusy_kwsweep.out	280c5db0d94c				unknown	
-evidence/openfile_probe.out	86547aca7c1a	evidence/openfile_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT		stated	file
-evidence/openfile_probe.py	86547aca7c1a				n/a	
+evidence/openfile_probe.out	86547aca7c1a	probes/disk/openfile_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT		stated	file
 evidence/opengrp2_probe.out	2a7dde020b48				unknown	
 evidence/opengrp3_probe.out	2a7dde020b48				unknown	
 evidence/opengrp4_probe.out	2a7dde020b48				unknown	
@@ -2281,17 +2109,12 @@ evidence/operands_probe.out	7b41fab11656	evidence/operands_probe.py			stated	fil
 evidence/outdlp_probe.py	df76ec94d5bf				n/a	
 evidence/p1dta_run.out	88aa7cbd0fff				unknown	
 evidence/pad_replay_refs.out	d261166e0d12	probes/bios/pad_replay.py	Philips_VG_8020 National_CF-3300 Philips_NMS_8250 zerobas_CBIOS_MSX1_EU		stated	file
-evidence/padport_probe.out	09ad43f14ff5	evidence/padport_probe.py			stated	file
-evidence/padport_probe.py	09ad43f14ff5				n/a	
+evidence/padport_probe.out	09ad43f14ff5	probes/bios/padport_probe.py			stated	file
 evidence/padrange2.out	4e8d19980eed	evidence/padrange2_probe.py			stated	file
 evidence/padwatch.py	ec0f7da7d86c				n/a	
 evidence/padwatch_4ede.out	68a6d298679e	evidence/padwatch.py			inferred	name
-evidence/page0basic.asm	4436fff433fd				n/a	
-evidence/page0basic_probe.py	4436fff433fd				n/a	
-evidence/page0basic_ref.out	4436fff433fd	evidence/page0basic_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/page1dta.asm	f60b1db3395a				n/a	
-evidence/page1dta_probe.out	f60b1db3395a	evidence/page1dta_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
-evidence/page1dta_probe.py	f60b1db3395a				n/a	
+evidence/page0basic_ref.out	4436fff433fd	probes/bios/page0basic_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/page1dta_probe.out	f60b1db3395a	probes/disk/page1dta_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
 evidence/pagecase/bytemap.tcl	34460ffecccd				n/a	
 evidence/pagecase/pagecase.asm	5904c7654dab				n/a	
 evidence/pagecase/pagecase.com	5904c7654dab				n/a	
@@ -2301,35 +2124,28 @@ evidence/pagecase/slotw.tcl	5cd8e75132a0				n/a
 evidence/pagemeasure.out	1058fa2b0ade	evidence/pagemeasure_probe.py			stated	file
 evidence/paint_random.out	40fbcf79d0bc	evidence/paint_random.py			inferred	name
 evidence/paint_random.py	40fbcf79d0bc				n/a	
-evidence/paintmem_probe.out	027f5f9361ec	evidence/paintmem_probe.py			stated	file
-evidence/paintmem_probe.py	027f5f9361ec				n/a	
-evidence/paintorder_probe.out	027f5f9361ec	evidence/paintorder_probe.py			stated	file
-evidence/paintorder_probe.py	027f5f9361ec				n/a	
+evidence/paintmem_probe.out	027f5f9361ec	probes/basic/paintmem_probe.py			stated	file
+evidence/paintorder_probe.out	027f5f9361ec	probes/basic/paintorder_probe.py			stated	file
 evidence/pcmrec_rate.out	ac5b156fc4eb	evidence/pcmrec_rate.py			stated	file
 evidence/phydrv.out	e8fc197b0be7	evidence/phydrv_probe.py		National_CF-3300	stated	file
-evidence/playarr_measure.bas	8b2f527d407a				n/a	
 evidence/playarr_measure.out	8b2f527d407a	probes/programs/random_basic/play.py			inferred	name
 evidence/playbeepstate_measure.bas	fad8757d358b				n/a	
 evidence/playbeepstate_measure.out	fad8757d358b	probes/programs/random_basic/play.py			inferred	name
 evidence/playeq_measure.bas	c7742c2e786e				n/a	
 evidence/playeq_measure.out	c7742c2e786e	probes/programs/random_basic/play.py			inferred	name
-evidence/playeq_probe.bas	442e16094fa8				n/a	
 evidence/playfn_fixture_probe.py	84c0a49b7481				n/a	
 evidence/playfn_impl.patch	e0829059a818				n/a	
 evidence/playfn_recheck.out	06f571a97999	probes/programs/random_basic/play.py			inferred	name
 evidence/playfn_recheck2.out	06f571a97999	probes/programs/random_basic/play.py			inferred	name
 evidence/playlit_probe.out	6958b32d42ec	probes/programs/random_basic/play.py			inferred	name
 evidence/playmml_probe.py	9fe552e453c7				n/a	
-evidence/plaympend_measure.bas	fad8757d358b				n/a	
 evidence/playmusicf_probe.py	3eb2e3f23108				n/a	
 evidence/playnlen_measure.bas	96c752d24eab				n/a	
 evidence/playnlen_measure.out	96c752d24eab	the program evidence/playnlen_measure.bas from disk, its printer output			stated	file
-evidence/playnlen_probe.bas	96c752d24eab				n/a	
 evidence/playnote_probe.py	9fe552e453c7				n/a	
 evidence/playnote_run.out	fc86b2c11a3e	probes/programs/random_basic/play.py			inferred	name
 evidence/playphase_k.out	5366794b066c	probes/programs/random_basic/play.py			inferred	name
 evidence/playphase_k_after.out	5366794b066c	probes/programs/random_basic/play.py			inferred	name
-evidence/playpkt_gate.bas	24667db22c02				n/a	
 evidence/playpkt_knife1.out	24667db22c02	probes/programs/random_basic/play.py			inferred	name
 evidence/playpsg_probe.py	9fe552e453c7				n/a	
 evidence/playq_probe.py	6b4059f6800d				n/a	
@@ -2341,9 +2157,6 @@ evidence/playq_run6.out	24667db22c02	probes/programs/random_basic/play.py			infe
 evidence/playq_run7.out	24667db22c02	probes/programs/random_basic/play.py			inferred	name
 evidence/playq_run8.out	24667db22c02	probes/programs/random_basic/play.py			inferred	name
 evidence/playq_run9.out	ea2a3eadef76	probes/programs/random_basic/play.py			inferred	name
-evidence/playqbytes2_measure.bas	e37600c3433a				n/a	
-evidence/playqbytes_measure.bas	e37600c3433a				n/a	
-evidence/playqueue_gate.bas	fad8757d358b				n/a	
 evidence/playqueue_measure.bas	e37600c3433a				n/a	
 evidence/playqueue_measure.out	e37600c3433a	probes/programs/random_basic/play.py			inferred	name
 evidence/playrate60.out	c579b1aac8ca	evidence/playrate60_probe.py			stated	file
@@ -2358,8 +2171,7 @@ evidence/playswitch.out	c579b1aac8ca	evidence/playswitch_probe.py			stated	file
 evidence/playtemp.out	6492ace752a7	evidence/playtemp_probe.py			stated	file
 evidence/playtrace_run1.out	8eac343a65b6	probes/bios/play_trace.py			stated	file
 evidence/playtrace_run2.out	8eac343a65b6	probes/bios/play_trace.py			stated	file
-evidence/playwait_probe.out	7158346b8ce6	evidence/playwait_probe.py			stated	file
-evidence/playwait_probe.py	7158346b8ce6				n/a	
+evidence/playwait_probe.out	7158346b8ce6	probes/basic/playwait_probe.py			stated	file
 evidence/playx_after.out	b7864309fba8	probes/programs/random_basic/play.py			inferred	name
 evidence/playxyz_20261104.out	81c990f010cf	probes/programs/random_basic/play.py			inferred	name
 evidence/powneg_measure.out	f70fbb30c769	probes/programs/run_programs.py			stated	file
@@ -2386,27 +2198,16 @@ evidence/progladder_marks.out	d5cb094414ae				unknown
 evidence/progladder_marks3.out	e63a8bcf5fef				unknown	
 evidence/prompt.out	60a29c068338	probes/basic/basic_probe_prompt.py			stated	file
 evidence/prompttraps_probe.out	8cfde0450bb2	evidence/prompttraps_probe.py			stated	file
-evidence/prstr2x_measure.bas	84084f595fb3				n/a	
-evidence/prstrfn_measure.bas	91836d85a864				n/a	
-evidence/prstrfn_op2_measure.bas	91836d85a864				n/a	
 evidence/ptrchain_probe.py	19adc6aea4d9				n/a	
 evidence/pufout_probe.out	ad0de9fb0079	evidence/pufout_probe.py			stated	file
 evidence/pufout_probe.py	ad0de9fb0079				n/a	
-evidence/puneglead_probe.bas	1efc156b8205				n/a	
-evidence/pustardol_probe.bas	6864fda81450				n/a	
-evidence/pustype2_measure.bas	9305055035b2				n/a	
-evidence/pustype_measure.bas	9305055035b2				n/a	
-evidence/putiny_probe.bas	9f88bcc8699a				n/a	
-evidence/putkanji_probe.out	011fd9a0b10d	evidence/putkanji_probe.py	Sony_HB-F1XD Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/putkanji_probe.py	011fd9a0b10d				n/a	
+evidence/putkanji_probe.out	011fd9a0b10d	probes/kanji/putkanji_probe.py	Sony_HB-F1XD Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/ramatlas.json	e5df8ffc3d5b	tools/ram_atlas_render.py			inferred	cite:docs/ram-atlas.md
 evidence/ramdisk_probe.out	8877138939a2	evidence/ramdisk_probe.py	MACHINE PART, parts 1 to 4 (3 and 4: the sizes, a full disk, many files, two files at once, LOAD, names)		stated	file
-evidence/ramdiskplace_probe.out	e26896f05f61	evidence/ramdiskplace_probe.py			stated	file
-evidence/ramdiskplace_probe.py	e26896f05f61				n/a	
+evidence/ramdiskplace_probe.out	e26896f05f61	probes/disk/ramdiskplace_probe.py			stated	file
 evidence/ramfree_probe.py	582c10dcbacf				n/a	
 evidence/ramslots_ref.out	5750a7980560	probes/disk/sharedslot_probe.py	--refs		stated	file
-evidence/rawnum_probe.out	7158346b8ce6	evidence/rawnum_probe.py			stated	file
-evidence/rawnum_probe.py	7158346b8ce6				n/a	
+evidence/rawnum_probe.out	7158346b8ce6	probes/basic/rawnum_probe.py			stated	file
 evidence/readamp_run.out	ce3963c4d51f	four typed BASIC programs (a, b, c: one answer or `<n> E <ERR>` per line; d: `<n> E <ERR> <ERL>`), Philips VG-8020 | zerobas_MSX1_EU			stated	file
 evidence/readerl_run.out	a20afa3ffeb0				unknown	
 evidence/readerl_trace.out	a20afa3ffeb0				unknown	
@@ -2427,13 +2228,8 @@ evidence/refbuf_ref_r300.out	572250ba5e29				unknown
 evidence/refbuf_zb_in.out	572250ba5e29				unknown	
 evidence/refwork_probe.out	ae9fba3cf515	evidence/refwork_probe.py			inferred	name
 evidence/refwork_probe.py	ae9fba3cf515				n/a	
-evidence/relspace_measure.bas	1d1a79871125				n/a	
 evidence/resetboot_trace.out	a435fdb0ee32				unknown	
-evidence/resnextdirect_measure.bas	04fb1237b328				n/a	
-evidence/resnexteol_measure.bas	9305055035b2				n/a	
-evidence/resnextlast_measure.bas	04fb1237b328				n/a	
 evidence/resnextlast_measure.out	04fb1237b328	probes/basic/basic_probe_resnext.py			inferred	cite:basic/interp.asm
-evidence/resnexttron_measure.bas	04fb1237b328				n/a	
 evidence/resume_contxt.out	18628eadeec3	per row a program 10 ONERRORGOTO90 / 20 <first> / 25 ?"L25" / 30 ?"END":END / 90 ?ERR;:<handler>, RUN; the screen on Philips VG-8020 || zerobas_MSX1_EU			stated	file
 evidence/rigfw_window_probe.py	df970b0a71c3				n/a	
 evidence/rigfw_window_touchpad_zb_after_run.out	601a44c9fdc4	probes/lib/rigfw.py			inferred	name
@@ -2441,12 +2237,9 @@ evidence/rndfcb_stock.out	3881a0bc92b3	evidence/diskngram.py			inferred	cite:dis
 evidence/rndx_probe.py	a7d464935d4b				n/a	
 evidence/roboirq_fix15.out	b727b981f081				unknown	
 evidence/roboirq_run9.out	655810312a9a				unknown	
-evidence/romaji_probe.out	14056533839b	evidence/romaji_probe.py	--record		stated	file
-evidence/romaji_probe.py	14056533839b				n/a	
-evidence/runcells_probe.out	542fe306ecca	evidence/runcells_probe.py			stated	file
-evidence/runcells_probe.py	542fe306ecca				n/a	
-evidence/runclayout_probe.out	0ab7953d39c0	evidence/runclayout_probe.py	--record		stated	file
-evidence/runclayout_probe.py	0ab7953d39c0				n/a	
+evidence/romaji_probe.out	14056533839b	probes/bios/romaji_probe.py	--record		stated	file
+evidence/runcells_probe.out	542fe306ecca	probes/basic/runcells_probe.py			stated	file
+evidence/runclayout_probe.out	0ab7953d39c0	probes/cartridge/runclayout_probe.py	--record		stated	file
 evidence/runsq_triage.out	9cef66baa1e9	runsq_triage.py			inferred	cite:todo/done/D-TAPELOAD.md
 evidence/s10b_stopwatch.py	c6d03ec815a6				n/a	
 evidence/s10b_wip_measure.out	13b115a1ba6f	scratchpad/s10b_stopwatch.py			stated	file
@@ -2463,30 +2256,22 @@ evidence/savecas_len_probe.py	c38b7f94683d				n/a
 evidence/savecas_len_run2.out	c38b7f94683d	savecas_len_probe.py			inferred	cite:todo/done/D-SESSIONS.md
 evidence/savedate_run.out	6dab796d117d				unknown	
 evidence/savedev_gate.out	e11981b0782e				unknown	
-evidence/saveerr_probe.out	9796fb30d298	evidence/saveerr_probe.py	Philips_VG_8020 REF_VG_8020_NMS_1200 Philips_NMS_8250		stated	file
-evidence/saveerr_probe.py	9796fb30d298				n/a	
-evidence/savefail_dos2.out	74d961e57d40	evidence/savefail_probe.py	--record2		stated	file
-evidence/savefail_probe.out	605d50bf9b74	evidence/savefail_probe.py	--record		stated	file
-evidence/savefail_probe.py	605d50bf9b74				n/a	
+evidence/saveerr_probe.out	9796fb30d298	probes/disk/saveerr_probe.py	Philips_VG_8020 REF_VG_8020_NMS_1200 Philips_NMS_8250		stated	file
+evidence/savefail_dos2.out	74d961e57d40	probes/disk/savefail_probe.py	--record2		stated	file
+evidence/savefail_probe.out	605d50bf9b74	probes/disk/savefail_probe.py	--record		stated	file
 evidence/savefull_run.out	a10d2fbecfd3	probes/programs/random_baddisk.py			inferred	cite:disk/kernel-chanout.asm
 evidence/savetrap_after.out	8ab05e190210				unknown	
 evidence/savetrap_run.out	8ab05e190210				unknown	
-evidence/savstk_probe.out	896b8d178175	evidence/savstk_probe.py	--record		stated	file
-evidence/savstk_probe.py	896b8d178175				n/a	
+evidence/savstk_probe.out	896b8d178175	probes/cartridge/savstk_probe.py	--record		stated	file
 evidence/scankskip_probe.out	863130603116	evidence/scankskip_probe.py		Philips_VG_8020	stated	file
 evidence/scratch_archive.txt	cabe0d095ad3				unknown	
 evidence/scratch_uncited.txt	359c85e59616	scratchpad/noautorun_diag.py			stated	file
 evidence/screen3_knives.py	abeccc2c3a72				n/a	
 evidence/screen_timeline.py	617cdb8d2c22				n/a	
-evidence/screencsr_measure.bas	fed975298dd5				n/a	
 evidence/screencsr_measure.out	fed975298dd5	probes/programs/random_basic/screen.py			inferred	name
-evidence/screensweep.py	7fe7df630fd0				n/a	
-evidence/screensweep_cases.py	7fe7df630fd0				n/a	
-evidence/screensweep_ref.out	7fe7df630fd0	evidence/screensweep.py	--record		stated	file
-evidence/screentime_probe.out	7663fee556f1	evidence/screentime_probe.py	--record		stated	file
-evidence/screentime_probe.py	7663fee556f1				n/a	
-evidence/scrstmt2_probe.out	22eeb53d6163	evidence/scrstmt2_probe.py			stated	file
-evidence/scrstmt2_probe.py	22eeb53d6163				n/a	
+evidence/screensweep_ref.out	7fe7df630fd0	probes/basic/screensweep.py	--record		stated	file
+evidence/screentime_probe.out	7663fee556f1	probes/bios/screentime_probe.py	--record		stated	file
+evidence/scrstmt2_probe.out	22eeb53d6163	probes/basic/scrstmt2_probe.py			stated	file
 evidence/sdatebad.out	4191f4d72946				unknown	
 evidence/sdatebasic.out	b910494b2388				unknown	
 evidence/sdatemem.out	9e10f5a82beb				unknown	
@@ -2498,8 +2283,7 @@ evidence/sentinel_text_diff.py	0af70b305bf0				n/a
 evidence/seqbugs_probe.py	2ba23840dcc7				n/a	
 evidence/seqmix_run1.out	00a42efeb4d8				unknown	
 evidence/seqmix_run3.out	4eb6be1bf26d				unknown	
-evidence/seqpos_probe.out	d4adc263820c	evidence/seqpos_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
-evidence/seqpos_probe.py	d4adc263820c				n/a	
+evidence/seqpos_probe.out	d4adc263820c	probes/disk/seqpos_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
 evidence/sessions_S12_progedit.out	aeb3df074072				unknown	
 evidence/sessions_S12_progedit2.out	aeb3df074072				unknown	
 evidence/sessions_S13_datafile.out	8ca96b23f4f3				unknown	
@@ -2532,35 +2316,27 @@ evidence/sessions_s8910b.out	87fd61197423				unknown
 evidence/sessions_s8b.out	cd19b0a87790				unknown	
 evidence/sessions_s8c.out	cd19b0a87790				unknown	
 evidence/setrnd_run2.out	5d295b775647				unknown	
-evidence/setstmt2_probe.out	b7379d3fa0f1	evidence/setstmt2_probe.py	Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/setstmt2_probe.py	b7379d3fa0f1				n/a	
-evidence/shiftstart_probe.out	929fdcc0f6cd	evidence/shiftstart_probe.py	--record		stated	file
-evidence/shiftstart_probe.py	929fdcc0f6cd				n/a	
+evidence/setstmt2_probe.out	b7379d3fa0f1	probes/basic/setstmt2_probe.py	Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/shiftstart_probe.out	929fdcc0f6cd	probes/start/shiftstart_probe.py	--record		stated	file
 evidence/sliceB_edit.py	2706c280c77e				n/a	
 evidence/sliceE_editverb.out	539f1a10d8de	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/sliceoom_run.out	d8b1365e1b59				unknown	
-evidence/slot0calls_probe.out	a73b0abc1cf3	evidence/slot0calls_probe.py	--refs		stated	file
-evidence/slot0calls_probe.py	a73b0abc1cf3				n/a	
+evidence/slot0calls_probe.out	a73b0abc1cf3	probes/disk/slot0calls_probe.py	--refs		stated	file
 evidence/slotcalls_nowaste.out	f067c19c4b61				unknown	
 evidence/slotcalls_probe.py	f067c19c4b61				n/a	
 evidence/slotregs_run2.out	74cff8533603				unknown	
 evidence/slotregs_wr.out	74cff8533603				unknown	
 evidence/sncap/rowdiff.py	11a1722fb256				n/a	
-evidence/snext_dos.asm	ed5b3f907d64				n/a	
-evidence/soundreset_probe.out	a7f431bd5892	evidence/soundreset_probe.py			stated	file
-evidence/soundreset_probe.py	a7f431bd5892				n/a	
+evidence/soundreset_probe.out	a7f431bd5892	probes/basic/soundreset_probe.py			stated	file
 evidence/space_profile.py	ac788b8eceb5				n/a	
-evidence/speedrest_probe.py	f6c8f84227f1				n/a	
 evidence/sprite5_after.out	14fd9a5c44d6				unknown	
 evidence/sprite5_before.out	14fd9a5c44d6				unknown	
 evidence/spritecalls_probe.out	cc9b0bf849b3	evidence/spritecalls_probe.py			stated	file
 evidence/spritecalls_probe.py	cc9b0bf849b3				n/a	
-evidence/spritereg_probe.out	cc9b0bf849b3	evidence/spritereg_probe.py			stated	file
-evidence/spritereg_probe.py	cc9b0bf849b3				n/a	
+evidence/spritereg_probe.out	cc9b0bf849b3	probes/basic/spritereg_probe.py			stated	file
 evidence/spritestate.out	7d0a6f3f0b95	probes/programs/random_basic/sprites.py			inferred	name
 evidence/spritestate_probe.py	7d0a6f3f0b95				n/a	
-evidence/sprstmt2_probe.out	9d56b8b93efc	evidence/sprstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/sprstmt2_probe.py	9d56b8b93efc				n/a	
+evidence/sprstmt2_probe.out	9d56b8b93efc	probes/basic/sprstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/srchfcb_ref.out	09517d262789	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/stackattr_run.out	8f90058910ee				unknown	
 evidence/stackcorrupt_r84.out	50cc4868b7b0				unknown	
@@ -2573,35 +2349,25 @@ evidence/stackhwref_after_s2.out	fff84e4d7b23				unknown
 evidence/stackhwref_run.out	8f90058910ee				unknown	
 evidence/stackpool_probe.py	8c72e4ad709c				n/a	
 evidence/starsh2_p1.out	c5ff1966fb23				unknown	
-evidence/startbeep_probe.out	c53acf455c6b	evidence/startbeep_probe.py	--record		stated	file
-evidence/startbeep_probe.py	c53acf455c6b				n/a	
-evidence/startentry_probe.out	e50077903a8b	evidence/startentry_probe.py	--record		stated	file
-evidence/startentry_probe.py	e50077903a8b				n/a	
-evidence/startfree_probe.out	7b76db8d1e91	evidence/startfree_probe.py	--record		stated	file
-evidence/startfree_probe.py	7b76db8d1e91				n/a	
-evidence/statesweep.py	e6a817f44966				n/a	
-evidence/statesweep_cases.py	e6a817f44966				n/a	
-evidence/statesweep_ref.out	e6a817f44966	evidence/statesweep.py	--record		stated	file
+evidence/startbeep_probe.out	c53acf455c6b	probes/start/startbeep_probe.py	--record		stated	file
+evidence/startentry_probe.out	e50077903a8b	probes/cartridge/startentry_probe.py	--record		stated	file
+evidence/startfree_probe.out	7b76db8d1e91	probes/start/startfree_probe.py	--record		stated	file
+evidence/statesweep_ref.out	e6a817f44966	probes/basic/statesweep.py	--record		stated	file
 evidence/step7b_scncnt.out	84137e8cbf2d				unknown	
 evidence/step7c_keyrep.out	84137e8cbf2d				unknown	
 evidence/step7c_lof_v.out	84137e8cbf2d				unknown	
 evidence/stepret_plain_cf.out	ab95d0c0a017				unknown	
 evidence/stepret_plain_nms.out	ab95d0c0a017				unknown	
 evidence/stke_memman.out	f067c19c4b61				unknown	
-evidence/stkeboot_probe.out	5e561f3a2340	evidence/stkeboot_probe.py	--record		stated	file
-evidence/stkeboot_probe.py	5e561f3a2340				n/a	
+evidence/stkeboot_probe.out	5e561f3a2340	probes/start/stkeboot_probe.py	--record		stated	file
 evidence/stkedrv_after.out	7f5dbf5b91ed				unknown	
 evidence/stkedrv_before.out	7f5dbf5b91ed	stkedrv_probe.py			inferred	cite:todo/done/D-STKEDRV.md
-evidence/stkerestart_probe.out	e7b5cebcc8c7	evidence/stkerestart_probe.py	--record		stated	file
-evidence/stkerestart_probe.py	e7b5cebcc8c7				n/a	
-evidence/stmtcall_probe.out	922cdd442e26	evidence/stmtcall_probe.py	--record		stated	file
-evidence/stmtcall_probe.py	922cdd442e26				n/a	
-evidence/stmtend_probe.out	4300032713d6	evidence/stmtend_probe.py		Philips_NMS_8250	stated	file
-evidence/stmtend_probe.py	4300032713d6				n/a	
+evidence/stkerestart_probe.out	e7b5cebcc8c7	probes/cartridge/stkerestart_probe.py	--record		stated	file
+evidence/stmtcall_probe.out	922cdd442e26	probes/disk/stmtcall_probe.py	--record		stated	file
+evidence/stmtend_probe.out	4300032713d6	probes/basic/stmtend_probe.py		Philips_NMS_8250	stated	file
 evidence/stmteq_run.out	dfa5dfb86430				unknown	
 evidence/stopinput_a.out	cd19b0a87790				unknown	
-evidence/stopwait_probe.out	a3890edfdaf5	evidence/stopwait_probe.py	--record		stated	file
-evidence/stopwait_probe.py	a3890edfdaf5				n/a	
+evidence/stopwait_probe.out	a3890edfdaf5	probes/bios/stopwait_probe.py	--record		stated	file
 evidence/storeedge_after.out	062d35f0884a	evidence/storeedge_probe.py			inferred	cite:basic/sysvars.inc
 evidence/storeedge_s3.out	062d35f0884a				unknown	
 evidence/storekeep_probe.out	ad0de9fb0079	evidence/storekeep_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
@@ -2620,32 +2386,26 @@ evidence/subentry_probe.out	22eeb53d6163	evidence/subentry_probe.py			stated	fil
 evidence/subentry_probe.py	22eeb53d6163				n/a	
 evidence/subrom_use_probe.out	dd9ddae2ac52	evidence/subrom_use_probe.py			stated	file
 evidence/subsig_probe.out	4dcead09c863				unknown	
-evidence/subslot_probe.py	47ee49f647ae				n/a	
-evidence/subslot_ref.out	47ee49f647ae	evidence/subslot_probe.py			stated	file
-evidence/swapkey.asm	c52f9682b2d2				n/a	
-evidence/swapkey_probe.out	c52f9682b2d2	evidence/swapkey_probe.py	--record		stated	file
-evidence/swapkey_probe.py	c52f9682b2d2				n/a	
+evidence/subslot_ref.out	47ee49f647ae	probes/bios/subslot_probe.py			stated	file
+evidence/swapkey_probe.out	c52f9682b2d2	probes/disk/swapkey_probe.py	--record		stated	file
 evidence/sweep_verdicts.json	fcd1a874796e	tools/todo_subject_check.py			stated	file
-evidence/systemswap_probe.out	f009a6ad8a69	evidence/systemswap_probe.py	--record	National_CF-3300,Philips_VG_8020+Sony_HBD-F1,Philips_NMS_8250,Sony_HB-F700P,Panasonic_FS-A1WSX,Panasonic_FS-A1GT	stated	file
-evidence/systemswap_probe.py	f009a6ad8a69				n/a	
+evidence/systemswap_probe.out	f009a6ad8a69	probes/disk/systemswap_probe.py	--record	National_CF-3300,Philips_VG_8020+Sony_HBD-F1,Philips_NMS_8250,Sony_HB-F700P,Panasonic_FS-A1WSX,Panasonic_FS-A1GT	stated	file
 evidence/sysvarwrites_probe.py	427bce54c8ec				n/a	
-evidence/t6enum_b10.out	7813db7c4480	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
-evidence/t6enum_b2.out	0bbb86bedfe2	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
-evidence/t6enum_b3.out	eb6f4940d49b	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
-evidence/t6enum_b4.out	d42bfc78cb2a	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
-evidence/t6enum_b5.out	f5073b4d803d	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
-evidence/t6enum_b6.out	94c45b58b545	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
-evidence/t6enum_b7.out	8ab5e977c4cb	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
-evidence/t6enum_b8.out	4dbb6dfb6fed	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
-evidence/t6enum_b9.out	2b4ecd161ba5	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
+evidence/t6enum_b10.out	7813db7c4480	probes/basic/t6enum_probe.py			inferred	cite:tools/kwerrset.py
+evidence/t6enum_b2.out	0bbb86bedfe2	probes/basic/t6enum_probe.py			inferred	cite:tools/kwerrset.py
+evidence/t6enum_b3.out	eb6f4940d49b	probes/basic/t6enum_probe.py			inferred	cite:tools/kwerrset.py
+evidence/t6enum_b4.out	d42bfc78cb2a	probes/basic/t6enum_probe.py			inferred	cite:tools/kwerrset.py
+evidence/t6enum_b5.out	f5073b4d803d	probes/basic/t6enum_probe.py			inferred	cite:tools/kwerrset.py
+evidence/t6enum_b6.out	94c45b58b545	probes/basic/t6enum_probe.py			inferred	cite:tools/kwerrset.py
+evidence/t6enum_b7.out	8ab5e977c4cb	probes/basic/t6enum_probe.py			inferred	cite:tools/kwerrset.py
+evidence/t6enum_b8.out	4dbb6dfb6fed	probes/basic/t6enum_probe.py			inferred	cite:tools/kwerrset.py
+evidence/t6enum_b9.out	2b4ecd161ba5	probes/basic/t6enum_probe.py			inferred	cite:tools/kwerrset.py
 evidence/t6enum_exp.out	c013ffcc4c3b				unknown	
-evidence/t6enum_probe.py	c013ffcc4c3b				n/a	
-evidence/t6enum_run.out	c013ffcc4c3b	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
+evidence/t6enum_run.out	c013ffcc4c3b	probes/basic/t6enum_probe.py			inferred	cite:tools/kwerrset.py
 evidence/tabs.out	8b00cc1cfec8	probes/basic/basic_probe_tabs.py			stated	file
 evidence/tapecells2_probe.out	d192b010f921	evidence/tapecells2_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapecells2_probe.py	d192b010f921				n/a	
-evidence/tapecells_probe.out	ff3977aea7bc	evidence/tapecells_probe.py	Philips_VG_8020 National_CF-3300 Philips_NMS_8250		stated	file
-evidence/tapecells_probe.py	ff3977aea7bc				n/a	
+evidence/tapecells_probe.out	ff3977aea7bc	probes/tape/tapecells_probe.py	Philips_VG_8020 National_CF-3300 Philips_NMS_8250		stated	file
 evidence/tapecorpus_20261224.out	8e1e05d107a1	probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
 evidence/tapecorpus_20261226.out	daf15c8de46e	probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
 evidence/tapecorpus_bloadstk.out	24205b17f952	probes/programs/random_basic/tape.py			inferred	name
@@ -2658,12 +2418,9 @@ evidence/tapecorpus_run1.out	af78aeca57f5	probes/tape/tapecorpus_run.py			inferr
 evidence/tapecorpus_sliceD.out	ab27657c00c8	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapecorpus_sliceE.out	539f1a10d8de	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapecorpus_tapeloop.out	2f4700f040aa	probes/programs/random_basic/tape.py			inferred	name
-evidence/tapecycle_probe.out	85b1f744e308	evidence/tapecycle_probe.py	--record; the same on Philips_VG_8020+Sony_HBD-F1, National_CF-3300, Philips_NMS_8250, Panasonic_FS-A1WSX		stated	file
-evidence/tapecycle_probe.py	85b1f744e308				n/a	
-evidence/tapegap_probe.out	2a9ef757f16b	evidence/tapegap_probe.py			stated	file
-evidence/tapegap_probe.py	2a9ef757f16b				n/a	
-evidence/tapeload_probe.out	d192b010f921	evidence/tapeload_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/tapeload_probe.py	d192b010f921				n/a	
+evidence/tapecycle_probe.out	85b1f744e308	probes/tape/tapecycle_probe.py	--record; the same on Philips_VG_8020+Sony_HBD-F1, National_CF-3300, Philips_NMS_8250, Panasonic_FS-A1WSX		stated	file
+evidence/tapegap_probe.out	2a9ef757f16b	probes/tape/tapegap_probe.py			stated	file
+evidence/tapeload_probe.out	d192b010f921	probes/tape/tapeload_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeload_space_t300.out	bd907e899297	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapeload_space_timing.out	bd907e899297	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapenext_b.out	efe53276d85f	probes/programs/random_basic/tape.py			inferred	name
@@ -2671,15 +2428,11 @@ evidence/tapes_xmachine_Canon_V-20.out	9b4cf1f6e40d	probes/programs/random_basic
 evidence/tapes_xmachine_Philips_NMS_8250.out	9b4cf1f6e40d	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapes_xmachine_Sony_HB-75P.out	9b4cf1f6e40d	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapes_xmachine_Toshiba_HX-10.out	9b4cf1f6e40d	probes/programs/random_basic/tape.py			inferred	name
-evidence/tapesilence_probe.out	ed54a89e33c4	evidence/tapesilence_probe.py	--record		stated	file
-evidence/tapesilence_probe.py	ed54a89e33c4				n/a	
+evidence/tapesilence_probe.out	ed54a89e33c4	probes/tape/tapesilence_probe.py	--record		stated	file
 evidence/tapeskip_probe.out	d192b010f921	evidence/tapeskip_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/tapeskip_probe.py	d192b010f921				n/a	
-evidence/tapestart_probe.out	2a9ef757f16b	evidence/tapestart_probe.py			stated	file
-evidence/tapestart_probe.py	2a9ef757f16b				n/a	
-evidence/tapestop_probe.out	1466b9afdd3c	evidence/tapestop_probe.py			stated	file
-evidence/tapestop_probe.py	1466b9afdd3c				n/a	
-evidence/tapeswap_probe.py	85b1f744e308				n/a	
+evidence/tapestart_probe.out	2a9ef757f16b	probes/tape/tapestart_probe.py			stated	file
+evidence/tapestop_probe.out	1466b9afdd3c	probes/tape/tapestop_probe.py			stated	file
 evidence/tapetail_after.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapetail_before.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapetail_big.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
@@ -2687,18 +2440,15 @@ evidence/tapetail_knives.out	5c620c87aa86	probes/programs/random_basic/tape.py		
 evidence/tapetail_knives_miss.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapetail_s.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
 evidence/tapetail_witness.out	5c620c87aa86	probes/programs/random_basic/tape.py			inferred	name
-evidence/tapewave_probe.out	1466b9afdd3c	evidence/tapewave_probe.py			stated	file
-evidence/tapewave_probe.py	1466b9afdd3c				n/a	
+evidence/tapewave_probe.out	1466b9afdd3c	probes/tape/tapewave_probe.py			stated	file
 evidence/tapleadn_phold1.out	c58ffa975b90				unknown	
 evidence/target_probe.out	f371572e4e6e	evidence/target_probe.py			stated	file
 evidence/tempd10_run.out	731557297553				unknown	
 evidence/tempst_probe.py	910966d0a260				n/a	
 evidence/testameb_cf_regs.out	617cdb8d2c22				unknown	
 evidence/testameb_timeline.out	617cdb8d2c22				unknown	
-evidence/textload_probe.py	f9665fb26217				n/a	
 evidence/tokovf_probe.out	73e4c5a9444e				unknown	
-evidence/tokraw_probe.out	77d950e036cb	evidence/tokraw_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300	National_CF-3300	stated	file
-evidence/tokraw_probe.py	77d950e036cb				n/a	
+evidence/tokraw_probe.out	77d950e036cb	probes/basic/tokraw_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300	National_CF-3300	stated	file
 evidence/trailblank_probe.py	2174ade9987a				n/a	
 evidence/trall-triage-disk.md	23f4e97d2359				n/a	
 evidence/trall-triage-msx1.md	23f4e97d2359				n/a	
@@ -2711,8 +2461,7 @@ evidence/trapcost_prof4.out	5d295b775647				unknown
 evidence/trapcost_trace.out	cd4002895443				unknown	
 evidence/traplatchwhen_run.out	adfe6029e640				unknown	
 evidence/trapneveron_run.out	6ddc948894cd				unknown	
-evidence/traporder_probe.out	1da6c389ae30	evidence/traporder_probe.py	--record		stated	file
-evidence/traporder_probe.py	1da6c389ae30				n/a	
+evidence/traporder_probe.out	1da6c389ae30	probes/bios/traporder_probe.py	--record		stated	file
 evidence/traps_knife_t1.out	973875461412	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/trapstate_probe.py	8e85080370fc				n/a	
 evidence/trapstmt_cost.out	6ced079f99fc				unknown	
@@ -2727,38 +2476,27 @@ evidence/trapsvc_probe.out	051630fd66d1	evidence/trapsvc_probe.py			inferred	nam
 evidence/trapsvc_probe.py	051630fd66d1				n/a	
 evidence/trapsvc_six.out	051630fd66d1				unknown	
 evidence/trapsvc_six_zb.out	051630fd66d1	evidence/trapsvc_screen.py			inferred	cite:docs/archive/spec-basic-trapsvc.md
-evidence/trbasiccpu.out	e26896f05f61	evidence/trbasiccpu.py			stated	file
-evidence/trbasiccpu.py	e26896f05f61				n/a	
-evidence/trcall_probe.out	6cdb45b63a39	evidence/trcall_probe.py		Panasonic_FS-A1GT	stated	file
-evidence/trcall_probe.py	6cdb45b63a39				n/a	
+evidence/trbasiccpu.out	e26896f05f61	probes/bios/trbasiccpu.py			stated	file
+evidence/trcall_probe.out	6cdb45b63a39	probes/bios/trcall_probe.py		Panasonic_FS-A1GT	stated	file
 evidence/ttypos_probe.out	47c0c6125c10	evidence/ttypos_probe.py			stated	file
-evidence/turbor_calls_probe.out	aada40cc8700	evidence/turbor_calls_probe.py	--record		stated	file
-evidence/turbor_calls_probe.py	aada40cc8700				n/a	
-evidence/twodrivefiles_probe.out	f60b1db3395a	evidence/twodrivefiles_probe.py	Philips_NMS_8255 National_FS-5500F2		stated	file
-evidence/twodrivefiles_probe.py	f60b1db3395a				n/a	
+evidence/turbor_calls_probe.out	aada40cc8700	probes/bios/turbor_calls_probe.py	--record		stated	file
+evidence/twodrivefiles_probe.out	f60b1db3395a	probes/disk/twodrivefiles_probe.py	Philips_NMS_8255 National_FS-5500F2		stated	file
 evidence/twodrives_ref.out	ee82447c3de3	probes/disk/twodrives_acceptance.py	--record		stated	file
-evidence/twoformats_probe.py	794bc8821ae9				n/a	
-evidence/typededit_probe.out	156338a9faed	evidence/typededit_probe.py			stated	file
-evidence/typededit_probe.py	156338a9faed				n/a	
-evidence/unwritten_probe.out	c73a9543cd36	evidence/unwritten_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
-evidence/unwritten_probe.py	c73a9543cd36				n/a	
+evidence/typededit_probe.out	156338a9faed	probes/tape/typededit_probe.py			stated	file
+evidence/unwritten_probe.out	c73a9543cd36	probes/disk/unwritten_probe.py	National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX		stated	file
 evidence/upframes_rerun.out	0fe98ec681e6	evidence/upframes_rerun.py	(and the variants below, by editing its DATA line)		stated	file
 evidence/usingmany_probe.out	ad0de9fb0079	evidence/usingmany_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
 evidence/usingmany_probe.py	ad0de9fb0079				n/a	
 evidence/usingregion.out	c579b1aac8ca	evidence/usingregion_probe.py			stated	file
-evidence/usrcall_probe.out	011fd9a0b10d	evidence/usrcall_probe.py	Philips_VG_8020 Panasonic_FS-A1WSX		stated	file
-evidence/usrcall_probe.py	011fd9a0b10d				n/a	
+evidence/usrcall_probe.out	011fd9a0b10d	probes/cartridge/usrcall_probe.py	Philips_VG_8020 Panasonic_FS-A1WSX		stated	file
 evidence/usrdac_probe.py	30a03764a805				n/a	
 evidence/usrdef_run.out	457c63894644	probes/basic/basic_probe_usr.py			inferred	cite:basic/interp.asm
 evidence/usrstr_measure.out	72bf01c695f8				unknown	
-evidence/usrstr_probe.bas	72bf01c695f8				n/a	
-evidence/varptrch_probe.py	00ee880b353d				n/a	
-evidence/varptrch_run.out	00ee880b353d	evidence/varptrch_probe.py			inferred	cite:tools/kwerrset.py
+evidence/varptrch_run.out	00ee880b353d	probes/disk/varptrch_probe.py			inferred	cite:tools/kwerrset.py
 evidence/vartab_run.out	681ce39d2d6d	probes/basic/basic_probe_vartab.py	Philips_VG_8020		stated	file
 evidence/vcbstate_probe.out	7158346b8ce6	evidence/vcbstate_probe.py			stated	file
 evidence/vcbstate_probe.py	7158346b8ce6				n/a	
-evidence/vdpstmt2_probe.out	b7379d3fa0f1	evidence/vdpstmt2_probe.py			stated	file
-evidence/vdpstmt2_probe.py	b7379d3fa0f1				n/a	
+evidence/vdpstmt2_probe.out	b7379d3fa0f1	probes/basic/vdpstmt2_probe.py			stated	file
 evidence/vectors_probe.py	d39fd5431955				n/a	
 evidence/verbclock_after.out	ed41b306d34c				unknown	
 evidence/verbclock_bldi.out	1b471045e760				unknown	
@@ -2772,21 +2510,11 @@ evidence/wait_probe.py	d22a9db677ff				n/a
 evidence/waitmask_after.out	370ce54b4b18				unknown	
 evidence/wptrace_probe.py	6b24106a2e9b				n/a	
 evidence/wrzer_stock3.out	e590c4e290be				unknown	
-evidence/xcals0.asm	d8ded23f0dad				n/a	
-evidence/xcals0.py	d8ded23f0dad				n/a	
-evidence/xcals0t.asm	d8ded23f0dad				n/a	
 evidence/xchanload.py	bc5848571f60				n/a	
 evidence/xdiskentries_regs.out	2dc1968687cd	evidence/xdiskentries.py	regs bload offset copy files		stated	file
 evidence/xfbhook.py	cdd4b610ccdb				n/a	
-evidence/xfm.asm	7262661bc600				n/a	
-evidence/xfm.py	7262661bc600				n/a	
-evidence/xknj2.py	4a773d684cec				n/a	
-evidence/xmidi.asm	169dd930bf0f				n/a	
-evidence/xmidi.py	169dd930bf0f				n/a	
 evidence/xmode2_decode.py	b49d2b6771bb				n/a	
-evidence/xpcmwav_mk.py	5459dda6968a				n/a	
 evidence/xreg_knife.py	0b93cb4babc4				n/a	
-evidence/xsubbltd.py	967f8cef9d5e				n/a	
 evidence/xsubdln_decode.py	3af15e78ca73				n/a	
 evidence/xsubkyk_decode.py	9fa725e10924				n/a	
 evidence/xsubmv2_decode.py	c23305408f37				n/a	
@@ -2794,7 +2522,5 @@ evidence/xsubpch_decode.py	674b2363f572				n/a
 evidence/xsubpvr_decode.py	4599b062f048				n/a	
 evidence/xva13_run.py	6f475cd1df00				n/a	
 evidence/y192_knife.py	66ddb705295a				n/a	
-evidence/yjkstmt2_probe.out	6a141488736b	evidence/yjkstmt2_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
-evidence/yjkstmt2_probe.py	6a141488736b				n/a	
-evidence/zerolink_probe.out	ccf197a8e681	evidence/zerolink_probe.py	--record		stated	file
-evidence/zerolink_probe.py	ccf197a8e681				n/a	
+evidence/yjkstmt2_probe.out	6a141488736b	probes/basic/yjkstmt2_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
+evidence/zerolink_probe.out	ccf197a8e681	probes/disk/zerolink_probe.py	--record		stated	file

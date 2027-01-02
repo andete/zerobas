@@ -7,4 +7,4 @@
       Test: the layouts as machine files, as [sharedslot_probe.py](../../probes/disk/sharedslot_probe.py) makes them.
       ✅ **CLOSED 2026-12-30**: slot.asm stands at the same address in the main ROM and the sub-ROM, so a call between them goes on in the other copy; RDSLT and WRSLT to page 0 of slot 0's
       other subslots run from page 1 (cbios/src/slot0.asm); the sub-ROM's calls to BASIC have a way of their own there; a file on a device in slot 0-x is no longer taken for a disk's.
-      Checked by `make sharedslot-acceptance` (five built-in layouts, and [slot0calls_probe.py](../../evidence/slot0calls_probe.py)). The MSX1's RDSLT and WRSLT: [D-SLOT0MSX1](../open/D-SLOT0MSX1.md).
+      Checked by `make sharedslot-acceptance` (five built-in layouts, and [slot0calls_probe.py](../../probes/disk/slot0calls_probe.py)). The MSX1's RDSLT and WRSLT: [D-SLOT0MSX1](../open/D-SLOT0MSX1.md).

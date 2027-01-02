@@ -1,4 +1,4 @@
-# command: python3 evidence/padport_probe.py
+# command: python3 probes/bios/padport_probe.py
 # the port and what is in it, the machine, PAD(0) to PAD(7)
 a paddle       Philips_VG_8020+Sony_HBD-F1  0 0 0 0 0 0 0 0
 a paddle       National_CF-3300             0 0 0 0 0 0 0 0

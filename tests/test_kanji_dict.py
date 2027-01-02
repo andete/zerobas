@@ -18,7 +18,7 @@ import sys
 from _tmp import tp
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "evidence"), str(ROOT / "probes/lib")]
+sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "probes/kanji"), str(ROOT / "probes/lib")]
 from z80 import Z80  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("kanji_words", ROOT / "cbios/tools/kanji_words.py")

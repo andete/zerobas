@@ -1,4 +1,4 @@
-# command: python3 evidence/dos2screen_probe.py --record
+# command: python3 probes/dos2/dos2screen_probe.py --record
 Philips_NMS_8250+msxdos2: stored, nothing: scr0 w37 colours 15,4,4 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
 Philips_NMS_8250+msxdos2: stored, 80 columns: scr0 w80 colours 1,7,5 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>
 Philips_NMS_8250+msxdos2: stored, 30 columns: scr0 w30 colours 15,4,4 keys 0 | MSX-DOS version 2.30 | zerobas-dos, BSD-2-Clause | A>

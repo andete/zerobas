@@ -5,8 +5,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # evidence/
 
-The files the rest of the repository cites as proof: probe and gate run outputs, the one-off scripts that
-produced them, notes, and a few pins the tools keep. A file is here because something cites it.
+The files the rest of the repository cites as proof: what the tests and measurements gave, notes, and a few pins the tools
+keep. A file is here because something cites it. The tests themselves are in [probes/](../probes/README.md); the scripts that are still
+here ran once, for the record they made.
 
 A file that nothing current cites any more is removed. Old notes name such a file with the last commit that has it:
 `evidence/<name>@<commit>`, or a link to it on GitHub. A bare name in an old note that is not in this directory is in
@@ -17,9 +18,7 @@ is moved here and committed together with the citation.
 
 The files are kept as the exact bytes that were cited, so they are never edited afterwards. That is why
 paths inside them name this directory by its former name, `scratchpad/`: read `scratchpad/X` as
-`evidence/X`. A script the gate runs from here (the keyword knives, the tape corpus runner, the filed-row
-sweep, a script whose `--selftest` selftest-check runs) is live code: it is maintained like any other and
-uses the current name.
+`evidence/X`. Only the line `# command:` at the top is kept right, so that the command still works.
 
 [INDEX.tsv](INDEX.tsv) has one row per file: the commit that added it, what produced it with which arguments
 on which machine, and how sure that is (stated in the file, inferred from its name or a citing line, or

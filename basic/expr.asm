@@ -807,7 +807,7 @@ ev_disp:                                    ; keeps DE and HL
 fn_back:
                 pop     hl
                 ret
-; $4D86, which programs made from BASIC call: the routine at HL, with every register as it is. Evidence: evidence/cartentry_probe.py.
+; $4D86, which programs made from BASIC call: the routine at HL, with every register as it is. Evidence: probes/cartridge/cartentry_probe.py.
                 ds      $4D86 - $, $00
 basicint_4d86:
                 jp      (hl)

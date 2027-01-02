@@ -1,4 +1,4 @@
-# command: python3 evidence/closeorder_probe.py --record
+# command: python3 probes/cartridge/closeorder_probe.py --record
 == Philips_VG_8020+Sony_HBD-F1
 CLOSE: F3 F2 F1
 CLEAR: F3 F2 F1

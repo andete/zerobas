@@ -136,7 +136,7 @@ The tests are `make screensweep-acceptance circcount-acceptance circgrp1-accepta
 ## Not measured
 
 - The modes of the MSX2 and up: the section on them above has other sources.
-- Radii of 8192 and up, where the sum runs over: [`circsum_probe`](../../evidence/circsum_probe.py) has those.
+- Radii of 8192 and up, where the sum runs over: [`circsum_probe`](../../probes/basic/circsum_probe.py) has those.
 
 ## How it was measured
 

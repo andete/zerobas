@@ -1,4 +1,4 @@
-# command: python3 evidence/savstk_probe.py --record
+# command: python3 probes/cartridge/savstk_probe.py --record
 == Philips_VG_8020
 IN-7 
 NOW-7 

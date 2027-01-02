@@ -1,4 +1,4 @@
-# command: python3 evidence/spritereg_probe.py
+# command: python3 probes/basic/spritereg_probe.py
 # the error; the registers' copies in RAM; a checksum of the table of addresses; $1B0C-$1B10, $3808 and $1B00 of video memory
 
 SCREEN 1: PUT SPRITE 32,"A"

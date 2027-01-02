@@ -38,7 +38,7 @@ def timer(_):
 def stopped(age, running):
     """does the watch stop a script that ps says is `age` seconds old?"""
     sent, old = [], (hang_watch.processes, hang_watch.send)
-    hang_watch.processes = lambda: {} if signal.SIGTERM in sent else {5: (1, age, "python3 -u evidence/scrstmt2_probe.py")}
+    hang_watch.processes = lambda: {} if signal.SIGTERM in sent else {5: (1, age, "python3 -u probes/basic/scrstmt2_probe.py")}
     hang_watch.send = lambda pid, sig: sent.append(sig)
     hang_watch.look(1, 600, running)
     hang_watch.processes, hang_watch.send = old

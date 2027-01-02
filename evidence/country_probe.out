@@ -1,4 +1,4 @@
-# command: python3 evidence/country_probe.py Philips_VG_8020 Canon_V-20_JP Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# command: python3 probes/basic/country_probe.py Philips_VG_8020 Canon_V-20_JP Philips_NMS_8250 Sony_HB-F700P Sony_HB-F1XD Panasonic_FS-A1WSX Panasonic_FS-A1GT
 PRINT USING "&  &";"ABCDEF"
    Philips_VG_8020         ABCDEF
    Canon_V-20_JP           ABCD

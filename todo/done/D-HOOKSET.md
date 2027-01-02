@@ -1,6 +1,6 @@
 - [x] **D-HOOKSET — About 40 hooks that both references call and our BASIC does not**
       🎚️ TIER 2 — extensions count on them (filed 2026-12-26).
-      🤖 **AUTONOMOUS** — [`hooksweep.py`](../../evidence/hooksweep.py) has the hooks and their order for 403 typed lines on five originals, the
+      🤖 **AUTONOMOUS** — [`hooksweep.py`](../../probes/cartridge/hooksweep.py) has the hooks and their order for 403 typed lines on five originals, the
       characters that are printed included, and `make hooksweep-acceptance` compares ours on four generations. The page is
       [extension-hooks.md](../../docs/concepts/extension-hooks.md).
       Not followed: the number of H.CHRG calls, one for each character BASIC looks at, which is the inside of the interpreter.

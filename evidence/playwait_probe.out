@@ -1,4 +1,4 @@
-# command: python3 evidence/playwait_probe.py
+# command: python3 probes/basic/playwait_probe.py
 # N$(0) = 30 x E, N$(n) = XN$(n-1);E. The error; PRSCNT; where the queues of the voices A, B and C are written next; the last bytes of A's, newest first
 PLAY"CQ"	5 2 5 1 1 1 136 25 96 0 0 0 0 0
 PLAY"C","CDQ"	5 2 6 10 1 172 1 136 25 96 0 0 0 0

@@ -1,4 +1,4 @@
-# command: python3 evidence/turbor_calls_probe.py --record
+# command: python3 probes/bios/turbor_calls_probe.py --record
 # the same on Panasonic_FS-A1GT and Panasonic_FS-A1ST
 PCMREC of silence with $04, speed 0, 16 bytes: interrupts on, carry 0, A=0, BC=0000, HL=8010, DE=0000; area 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5A 5A 5A 5A
 PCMREC of silence with $04, speed 3, 16 bytes: interrupts on, carry 0, A=0, BC=0000, HL=8010, DE=0000; area 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5A 5A 5A 5A

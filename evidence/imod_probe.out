@@ -1,4 +1,4 @@
-# command: python3 evidence/idiv_probe.py --mod
+# command: python3 probes/cartridge/idiv_probe.py --mod
 # IMOD, $323A: Philips_VG_8020, Philips_NMS_8250, National_CF-3300, Sony_HB-F700P, Panasonic_FS-A1WSX, Panasonic_FS-A1GT
 # Philips_VG_8020: 60 rows, the same as Philips_VG_8020
 # Philips_NMS_8250: 60 rows, the same as Philips_VG_8020

@@ -19,6 +19,12 @@
 # is a RUNTIME-BUDGET call TODO.md marks NEEDS-JOOST -- one tape probe alone is
 # ~4 min against a ~460 s battery. Same shape as citations-advisory-allow.txt.
 
+t6enum_probe measures which errors a statement can give, for the table in tools/kwerrset.py; run by hand
+errsetgap_probe measures rows of the table in tools/kwerrset.py; run by hand
+colon_probe measures rows of the table in tools/kwerrset.py; run by hand
+killopen_probe measures rows of the table in tools/kwerrset.py; run by hand
+varptrch_probe measures rows of the table in tools/kwerrset.py; run by hand
+kwdoc_examples runs the example of every keyword page on zerobas and an original; run by hand
 basic_probe_lvsites lists where each statement accepts a variable, on the originals and ours; run by hand
 diskbasic_probe_chancost measures what a file channel costs; run by hand
 basic_probe_bload  ✅ ARCHIVED AND STILL RE-PROVABLE -- RUN GREEN 2026-08-31 (D-PROBEREACH4), serially on a fresh build. Its finding is written up in a spec; keeping it means the fact can be RE-PROVEN when the code changes, which is the point of an archive. No `make` target by choice; the slot is the NEEDS-JOOST runtime call.

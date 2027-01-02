@@ -4,7 +4,7 @@
 """PAINT's way through a picture (basic/paint.asm) without an emulator: random screens of 64 by 48 blocks against a plain flood fill.
 
 The BIOS's pixel calls are played by Python, with junk in every register they do not promise to keep. The order of the calls is
-evidence/paintorder_probe.py's subject.
+probes/basic/paintorder_probe.py's subject.
 
 A stretch that goes back the other way starts one pixel too far to the left when its run ended at the screen's right edge, so a dot
 in the last column can stay as it was: as on the VG-8020 (evidence/paint_random.py). A wall in that column takes that away.

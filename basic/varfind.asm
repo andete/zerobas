@@ -77,7 +77,7 @@ gty_dbl:
                 or      a                   ; 8 -> 5 (PE), NC
                 ret
 ; $0B98, which programs made from BASIC call: HL = the place in video memory of row L, column H, counted from 1.
-; Evidence: evidence/cartentry_probe.py.
+; Evidence: probes/cartridge/cartentry_probe.py.
 ; DRAW and PLAY's parts here
     IF DEFINED MSX2_BASIC
 MCL_PART        defl    14
@@ -187,7 +187,7 @@ gty_dbl:
                 or      a                   ; 8 -> 5 (PE), NC
                 ret
 ; $0BF2, which programs made from BASIC call: HL = the place in video memory of row L, column H, counted from 1.
-; Evidence: evidence/cartentry_probe.py.
+; Evidence: probes/cartridge/cartentry_probe.py.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    38

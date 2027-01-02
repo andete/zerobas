@@ -1,4 +1,4 @@
-# command: python3 evidence/filename_probe.py Philips_VG_8020 Philips_NMS_8250 REF_VG_8020_NMS_1200
+# command: python3 probes/disk/filename_probe.py Philips_VG_8020 Philips_NMS_8250 REF_VG_8020_NMS_1200
 "a"                    | PN D=FF  a20202020202020202020   | PN D=00  a20202020202020202020   | PN D=00  a20202020202020202020
 "ABCDEFGHI"            | PN D=FF  A B C D E F G H I2020   | PN D=00  A B C D E F G H I2020   | PN D=00  A B C D E F G H I2020
 "A.B"                  | PN D=FF  A20202020202020 B2020   | PN D=00  A20202020202020 B2020   | PN D=00  A20202020202020 B2020

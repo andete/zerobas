@@ -142,7 +142,7 @@ The tests are `make screensweep-acceptance graphics-acceptance paintorder-accept
 
 - The modes of the MSX2 and up: the section on them above has other sources.
 - What stands on the screen after a fill that ran out of memory.
-- The pocket that can stay unpainted in the last column, and the memory a fill takes: [`paintorder_probe`](../../evidence/paintorder_probe.py) and [`paintmem_probe`](../../evidence/paintmem_probe.py) have those.
+- The pocket that can stay unpainted in the last column, and the memory a fill takes: [`paintorder_probe`](../../probes/basic/paintorder_probe.py) and [`paintmem_probe`](../../probes/basic/paintmem_probe.py) have those.
 
 ## How it was measured
 

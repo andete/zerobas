@@ -1,4 +1,4 @@
-# command: python3 evidence/openfile_probe.py National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT
+# command: python3 probes/disk/openfile_probe.py National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT
 == MSX1: National_CF-3300, Philips_VG_8020+Sony_HBD-F1
 OPEN"P"FOR OUTPUT AS#1:CLOSE:OPEN"A"FOR OUTPUT AS#1 => [0]
 COPY"A"TO".X" => [64]

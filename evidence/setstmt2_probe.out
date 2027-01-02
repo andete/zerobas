@@ -1,4 +1,4 @@
-# command: python3 evidence/setstmt2_probe.py Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# command: python3 probes/basic/setstmt2_probe.py Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WSX Panasonic_FS-A1GT
 # state at the end of the statement or at its error; the first machine in full, the others where they differ
 # the prompt after SET PROMPT "Yes?", and after SET TITLE "Hi": Philips_NMS_8250 Yes? Ok, Sony_HB-F900 Yes? Ok, Panasonic_FS-A1WSX Yes? Ok, Panasonic_FS-A1GT Yes? Ok
 

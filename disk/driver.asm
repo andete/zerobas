@@ -112,7 +112,7 @@ dw_go:
                 jr      nz, dskio_write
 ; All are written. With VERIFY on (VERIFY_F) they are read back now, the whole stretch at once, as the CF-3300 does:
 ; a read behind each write costs a turn of the disk every time. An error of the reading is the write's.
-; Evidence: evidence/dos2verify_probe.py. CLEAN-ROOM: the published VERIFY function, the commands to the disk chip watched.
+; Evidence: probes/dos2/dos2verify_probe.py. CLEAN-ROOM: the published VERIFY function, the commands to the disk chip watched.
                 ld      a, (VERIFY_F)
                 or      a
                 jr      z, dskio_err    ; off: done, A = 0 and NC

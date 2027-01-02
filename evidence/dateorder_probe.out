@@ -1,5 +1,5 @@
 # The date question at start-up and what each typed date gives (the date a file saved afterwards has; 1984-1-1 is the date kept)
-# command: python3 evidence/dateorder_probe.py --record
+# command: python3 probes/start/dateorder_probe.py --record
 # month first: Philips_VG_8020+Sony_HBD-F1, Philips_VG_8020+Philips_NMS_1200
 # day first: Sony_HB-75P+Sony_HBD-F1, Toshiba_HX-10+Philips_NMS_1200
 # year first: Sony_HB-10+Sony_HBD-F1, Sony_HB-10+Philips_NMS_1200, National_CF-3300

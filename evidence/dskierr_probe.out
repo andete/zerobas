@@ -1,4 +1,4 @@
-# command: python3 evidence/dskierr_probe.py National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Sony_HB-F900 Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# command: python3 probes/disk/dskierr_probe.py National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Sony_HB-F900 Panasonic_FS-A1WSX Panasonic_FS-A1GT
 == National_CF-3300
 protected disk  SAVE"X": 68  DSKO$0,701: 0  DSKO$0,1440: 0  A$=DSKI$(0,700): 0  A$=DSKI$(0,1440): 0
 sector 700 bad  A$=DSKI$(0,700): 0  DSKO$0,701: 0  A$=DSKI$(0,1440): 0  DSKO$0,1440: 0

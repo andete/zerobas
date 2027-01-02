@@ -1,4 +1,4 @@
-# command: python3 evidence/msxje_probe.py --ours MACHINE
+# command: python3 probes/kanji/msxje_probe.py --ours MACHINE
 # our dictionary: the rows that are not as on the originals, by their number
 == keys: one key at a time
 7: status 1 {<column 1><line 1><clear on><colours 245>〓〓<colours 31>ｎ<column 7><line 1>} keys left 0

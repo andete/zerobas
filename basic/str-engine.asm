@@ -645,7 +645,7 @@ MCL_PART        defl    23
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2F5C - $, $00
-; XDCOMP ($2F5C), the math pack's: DAC against ARG, both doubles. A = $FF with S and carry, 0 with Z, or 1. Evidence: evidence/dblentry_probe.py.
+; XDCOMP ($2F5C), the math pack's: DAC against ARG, both doubles. A = $FF with S and carry, 0 with Z, or 1. Evidence: probes/cartridge/dblentry_probe.py.
                 call    fp_cmp
                 sub     2
                 ret     z
@@ -940,7 +940,7 @@ str_fill:                                   ; shx_fill, and HL is kept
 
 ; $30D1, the math pack's INT behind its test of the type: DAC := the largest whole number that is not above it. A disk ROM calls it
 ; with its own code in page 1, so all of it is in page 0. fp_trunc cuts toward 0; a negative number that lost digits by it is one
-; less, and a double. Clobbers A, BC, DE, HL. Evidence: evidence/dbldiv_probe.py.
+; less, and a double. Clobbers A, BC, DE, HL. Evidence: probes/cartridge/dbldiv_probe.py.
                 ds      $30D1 - $, $00
 ms_int:
                 call    dac_dbl

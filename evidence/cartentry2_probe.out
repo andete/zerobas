@@ -1,4 +1,4 @@
-# command: python3 evidence/cartentry2_probe.py --record
+# command: python3 probes/cartridge/cartentry2_probe.py --record
 == MSX1: $0BF2, a character's place in video memory. In: H = the column, L = the row
 -- Philips_VG_8020+Sony_HBD-F1 National_CF-3300
 SCREEN 0  0 1 AF 3A5 27B0 BC 1234

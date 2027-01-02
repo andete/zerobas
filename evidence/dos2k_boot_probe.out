@@ -1,4 +1,4 @@
-# command: python3 evidence/dos2k_boot_probe.py
+# command: python3 probes/dos2/dos2k_boot_probe.py
 == 2.20, no disk
    screen: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
 == 2.20, disk: empty

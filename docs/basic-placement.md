@@ -160,7 +160,7 @@ number in `#.` lost its 0.
 
 ### Files, tape and devices
 
-Measured on the VG-8020 and the NMS 8250, 62 typed lines ([probe](../evidence/fileflow_probe.py), [results](../evidence/fileflow_probe.out)):
+Measured on the VG-8020 and the NMS 8250, 62 typed lines ([probe](../probes/disk/fileflow_probe.py), [results](../evidence/fileflow_probe.out)):
 
 - One routine reads a file name: the device's number goes in `D` (`$FF` tape, `$FE` printer, `$FD` text screen, `$FC` graphics screen, a drive
   from 0) and the name, filled up with spaces, in `FILNAM`.
@@ -204,7 +204,7 @@ every error with the list and the text in HL, so a handler can put its own text 
 
 ### Functions and `FRE(0)`
 
-Measured on the VG-8020 and the NMS 8250, 142 expressions ([probe](../evidence/frestack_probe.py), [results](../evidence/frestack_probe.out)): every function of
+Measured on the VG-8020 and the NMS 8250, 142 expressions ([probe](../probes/basic/frestack_probe.py), [results](../evidence/frestack_probe.out)): every function of
 one argument costs the same 10 bytes of stack, whichever it is, so its argument is read before the function is chosen. `FRE(0)` is the distance between the stack
 pointer and the end of the variables.
 

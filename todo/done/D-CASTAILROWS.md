@@ -17,4 +17,4 @@
         the header read itself fails (the search's exit), and with any bytes after it C-BIOS's TAPION locks onto them.
         It needs a WAV tape with silence after the header block.
       ✅ **CLOSED 2026-12-30**: a tape with a header and then silence, ended by CTRL+STOP, for all seven statements that read a tape
-      ([tapesilence_probe.py](../../evidence/tapesilence_probe.py), in `make tapeload-acceptance`): five originals and three of ours give the same.
+      ([tapesilence_probe.py](../../probes/tape/tapesilence_probe.py), in `make tapeload-acceptance`): five originals and three of ours give the same.

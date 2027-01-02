@@ -16,7 +16,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path[:0] = [os.path.join(ROOT, "probes", "lib"), os.path.join(ROOT, "evidence")]
+sys.path[:0] = [os.path.join(ROOT, "probes", "lib"), os.path.join(ROOT, "probes", "disk")]
 ARGS, sys.argv = sys.argv[1:], sys.argv[:1]
 import dskierr_probe  # noqa: E402
 import msxrun  # noqa: E402

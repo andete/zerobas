@@ -1,4 +1,4 @@
-# command: python3 evidence/bdosprot_probe.py National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# command: python3 probes/disk/bdosprot_probe.py National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
 # The five answer alike. The VG-8020 with the HBD-F1 differs in five rows: after a refused deletion or renaming the file is gone for the next
 # FOPEN, and with an empty drive it still answers three searches from what it has in memory.
 == a drive number

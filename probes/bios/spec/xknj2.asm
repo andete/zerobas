@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XKNJ2 -- docs/msx2/sub/KNJPRT.md: the sub-ROM's KNJPRT ($01BD) in every screen mode, for codes over the whole table, at the
-; edges, on another page and with other logical operations. evidence/xknj2.py generates the case table, gives every machine
+; edges, on another page and with other logical operations. probes/bios/xknj2.py generates the case table, gives every machine
 ; the same kanji font (our own), runs this and decodes it.
 ; Per case: CHGMOD (SCREEN 10-12: 8, then R#25 through WRTVDP, and MODE bit 5 in 11); ACPAGE; all 128 KB of VRAM := $33; FORCLR $0F,
 ; BAKCLR, $F3F2, $F3F3 $0A; GRPACX / GRPACY; GXPOS / GYPOS 40; LOGOPR; DE $2468 HL $369C; the call; the command engine waited
@@ -401,7 +401,7 @@ vd_done:
                 pop     hl
                 ret
 
-; ---- CASES BEGIN (generated: python3 evidence/xknj2.py table) ----
+; ---- CASES BEGIN (generated: python3 probes/bios/xknj2.py table) ----
 cases:
                 db      5, 0, 0
                 dw      $3021

@@ -10,10 +10,10 @@ name is 0, a string 13, a missing `;` 5, spaces are skipped, a literal or `(` is
 5. Thirty rows, each PLAY's error code; `O=X9;` / `O=X8;` and `T=Y1;` / `T=Y2;`
 prove the VALUE is read (9 and 31 are out of range). An array element
 (`V=I%(1);`) is not a row: D-PLAYEQARR.
-One program, evidence/playeq_probe.bas; both zerobas targets against the
+One program, probes/basic/playeq_probe.bas; both zerobas targets against the
 VG-8020.
 
-A second one, evidence/playnlen_probe.bas: `N` and its number may be followed by a
+A second one, probes/basic/playnlen_probe.bas: `N` and its number may be followed by a
 length once a `;` has ended the number (`N40;8`, `N=A;4.`), as a note letter's
 number is one. Each row is PLAY's error code, or `plays` and 1 when it lasts more
 than 9 ticks. Measured: evidence/playnlen_measure.out.
@@ -26,7 +26,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROGS = [("playeq", "evidence/playeq_probe.bas", 31), ("playnlen", "evidence/playnlen_probe.bas", 34)]
+PROGS = [("playeq", "probes/basic/playeq_probe.bas", 31), ("playnlen", "probes/basic/playnlen_probe.bas", 34)]
 
 
 def compare(name, prog, rows):

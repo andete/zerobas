@@ -1,4 +1,4 @@
-# command: python3 evidence/errmode_probe.py --record
+# command: python3 probes/cartridge/errmode_probe.py --record
 # at each hook: m = SCRMOD, S = SP - SAVSTK; machines: Philips_VG_8020 National_CF-3300 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
 MSX1	ERROR5	STKE m0,ERRO m0,STKE m0,ERRP A0 D0 E5 S-2 m0,ERRF S-4 m0,MAIN m0,
 MSX1	SCREEN2:ERROR5	STKE m0,ERRO m2,STKE m2,ERRP A0 D0 E5 S-2 m2,ERRF S-4 m2,TOTE m2,MAIN m0,

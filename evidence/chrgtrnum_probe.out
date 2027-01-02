@@ -1,4 +1,4 @@
-# command: python3 evidence/chrgtrnum_probe.py --record
+# command: python3 probes/cartridge/chrgtrnum_probe.py --record
 == National_CF-3300
 0B070020292C00 A 11 F 8 HL 46 E6 cells 4  194  11  2  7  0  103  104  105  106  107  108 
   then 4666 HL C2 5 A 41 F 42 

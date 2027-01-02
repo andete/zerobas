@@ -14,7 +14,7 @@ puneglead_both.out):
     `-$.50`, and `$$.##`;.5 keeps its `0` (`$0.50`) -- `$$` has the column;
   * after a leading `+`, a trailing `+` / `-` is a literal: `+.##+`;-.25 is
     `-.25+`, `+#.##-`;.25 is `+0.25-`. It used to replace the leading sign.
-One program, evidence/puneglead_probe.bas; both zerobas targets against the
+One program, probes/basic/puneglead_probe.bas; both zerobas targets against the
 VG-8020.
 
 Clean-room: typed keys and a tape in; the printer port out.
@@ -25,7 +25,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "evidence/puneglead_probe.bas"
+PROG = "probes/basic/puneglead_probe.bas"
 ROWS = 11
 
 

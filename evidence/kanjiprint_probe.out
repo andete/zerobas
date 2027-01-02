@@ -1,4 +1,4 @@
-# command: python3 evidence/kanjiprint_probe.py --record
+# command: python3 probes/kanji/kanjiprint_probe.py --record
 # Panasonic_FS-A1WX, Panasonic_FS-A1WSX, Panasonic_FS-A1GT, Panasonic_FS-A1FX
 text and codes: LPRINT"AB";
     1b 4b 00 41 00 42

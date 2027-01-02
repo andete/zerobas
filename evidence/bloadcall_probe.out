@@ -1,4 +1,4 @@
-# command: python3 evidence/bloadcall_probe.py --record
+# command: python3 probes/disk/bloadcall_probe.py --record
 == National_CF-3300
  0 C6 D.BIN back 1 text 0 stack 0 ran 0 loaded 1  0 
  0 C6 D.BIN,&H100 back 1 text 0 stack 0 ran 0 loaded 0  1 

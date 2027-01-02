@@ -22,9 +22,9 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROGS = [("evidence/resnextdirect_measure.bas", 2),
-         ("evidence/resnextlast_measure.bas", 2),
-         ("evidence/resnexttron_measure.bas", 3)]
+PROGS = [("probes/basic/resnextdirect_measure.bas", 2),
+         ("probes/basic/resnextlast_measure.bas", 2),
+         ("probes/basic/resnexttron_measure.bas", 3)]
 
 
 def main():

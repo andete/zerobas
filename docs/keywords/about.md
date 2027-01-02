@@ -23,7 +23,7 @@ How well each keyword is tested is in the generated [tier status](../tier-status
 
 ## The examples
 
-[`evidence/kwdoc_examples.py`](../../evidence/kwdoc_examples.py) types the `## Example` block of every page on zerobas and on an original machine, and compares both screens with
+[`probes/basic/kwdoc_examples.py`](../../probes/basic/kwdoc_examples.py) types the `## Example` block of every page on zerobas and on an original machine, and compares both screens with
 each other and with the page. The first comment line of a page says how:
 
 ```
@@ -32,6 +32,6 @@ each other and with the page. The first comment line of a page says how:
 <!-- example: verify=no reason="needs a cassette" -->
 ```
 
-`python3 -u evidence/kwdoc_examples.py [--dir DIR] [--write] [KEYWORD …]` runs it. A typed line has at most 39
+`python3 -u probes/basic/kwdoc_examples.py [--dir DIR] [--write] [KEYWORD …]` runs it. A typed line has at most 39
 characters. The screens are kept as `evidence/kwdoc_<keyword>.out`, which the page links to. An example that needs a tape, a printer or keys pressed at the right moment
 is not run.

@@ -1,4 +1,4 @@
-# command: python3 evidence/lineptr2_probe.py
+# command: python3 probes/basic/lineptr2_probe.py
 # describe: cbios-disk-rom-8-9-gb78350f2a-dirty
 # machines: Philips_VG_8020
 # roms: basic-reloc.rom=79037fed cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb sub.rom=a4065e81 zerobas-main-eu.rom=526a1db0
