@@ -69,4 +69,4 @@ call them from RAM with the main ROM in that page. zerobas's `GETYPR` works eith
 The addresses and names come from the published MSX2 Technical Handbook. What a call does with them was measured by calling it on the
 original machines in openMSX and on zerobas; the original is the VG-8020. Each call's own page has the measurements.
 
-See also [the BIOS](bios.md), [adding to BASIC](extension-hooks.md), [numbers](numbers.md) and [errors](errors.md).
+See also [BASIC's fixed addresses](basic-entries.md), [the BIOS](bios.md), [adding to BASIC](extension-hooks.md), [numbers](numbers.md) and [errors](errors.md).

@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (78)
+## Open (77)
 
 ### TIER 1 (1)
 
@@ -27,9 +27,8 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 - [ ] **D-SYSTEMNODISK — `CALL SYSTEM` without a disk: the originals start BASIC again, ours is an error** -> [D-SYSTEMNODISK](todo/open/D-SYSTEMNODISK.md) <!-- item:open/D-SYSTEMNODISK -->
 
-### TIER 5 (13)
+### TIER 5 (12)
 
-- [ ] **D-DOCBASENTRIES — No page lists BASIC's fixed addresses that disk ROMs call** -> [D-DOCBASENTRIES](todo/open/D-DOCBASENTRIES.md) <!-- item:open/D-DOCBASENTRIES -->
 - [ ] **D-DOCCELLS — Twelve hooks and 43 work-area cells are only in the generated memory map** -> [D-DOCCELLS](todo/open/D-DOCCELLS.md) <!-- item:open/D-DOCCELLS -->
 - [ ] **D-BIGCLAIM — MSX2 and MSX2+: a cartridge that takes 512 bytes before the disk ROM starts has no drives on ours** -> [D-BIGCLAIM](todo/open/D-BIGCLAIM.md) <!-- item:open/D-BIGCLAIM -->
 - [ ] **D-NEXTORVERIFY — Nextor on our turbo R starts with VERIFY off; on the FS-A1GT it is on** -> [D-NEXTORVERIFY](todo/open/D-NEXTORVERIFY.md) <!-- item:open/D-NEXTORVERIFY -->
@@ -113,8 +112,9 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (595)
+## Done (596)
 
+- [x] **D-DOCBASENTRIES — No page lists BASIC's fixed addresses that disk ROMs call** -> [D-DOCBASENTRIES](todo/done/D-DOCBASENTRIES.md) <!-- item:done/D-DOCBASENTRIES -->
 - [x] **D-DOCFMBIOS — The FM BIOS's calls for machine code are on no page** -> [D-DOCFMBIOS](todo/done/D-DOCFMBIOS.md) <!-- item:done/D-DOCFMBIOS -->
 - [x] **D-SPECHISTORY — The specification pages still tell their own history** -> [D-SPECHISTORY](todo/done/D-SPECHISTORY.md) <!-- item:done/D-SPECHISTORY -->
 - [x] **D-DOCSREF — The working notes still lie between the live pages in docs/** -> [D-DOCSREF](todo/done/D-DOCSREF.md) <!-- item:done/D-DOCSREF -->

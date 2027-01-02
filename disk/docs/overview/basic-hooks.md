@@ -92,7 +92,7 @@ returns with E and HL untouched.
 ## Addresses BASIC publishes
 
 A disk ROM may rely on these; the first five were measured to behave the same on the reference and on
-zerobas's BASIC.
+zerobas's BASIC. [BASIC's fixed addresses](../../../docs/concepts/basic-entries.md) has all the routines that disk ROMs call.
 
 | Name | Address | Use |
 |---|---|---|

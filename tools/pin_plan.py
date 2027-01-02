@@ -981,6 +981,11 @@ def main() -> int:
             print(f"pin_plan --check: {len(missing)} `ds`-placed pin(s) not in PINS, so neither checked nor counted "
                   f"in the wall readout: {', '.join(missing)}")
             return 1
+        page = open(os.path.join(ROOT, "docs/concepts/basic-entries.md")).read()
+        missing = [] if a.pin else [f"${p.addr:04X}" for p in pins if f"`${p.addr:04X}`" not in page]
+        if missing:
+            print(f"pin_plan --check: not described in docs/concepts/basic-entries.md: {', '.join(missing)}")
+            return 1
         return check(im, pins, a.rom, a.budget)
     return plan(im, pins, a.top)
 

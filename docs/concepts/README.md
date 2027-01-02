@@ -50,6 +50,7 @@ VG-8020, or a National CF-3300 for disk.
 | [The input calls](input-calls.md) | the key matrix, joysticks and CTRL+STOP in the BIOS |
 | [Adding to BASIC through its hooks](extension-hooks.md) | a statement of your own for `CMD`, `IPL`, `SET` or `ATTR$`; the hooks of the screen |
 | [The interpreter entries](interpreter-entries.md) | BASIC's text and value helpers in the BIOS table |
+| [BASIC's fixed addresses](basic-entries.md) | the routines in the BASIC ROM that disk ROMs, cartridges and compiled programs call |
 
 ## Storage
 

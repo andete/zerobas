@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ← [Keyword pages](README.md)
 
-This page is for people who maintain them. The rest of `docs/` is mostly working notes: measurements, designs and plans. The pages say what came out of it.
+This page is for people who maintain them. The working notes behind them, measurements, designs and plans, are in `docs/archive/`; the pages say what came out of it.
 
 ## The rules
 
