@@ -47,7 +47,7 @@ INIT is entered with the disk ROM's own slot in A (and C): $87, slot 3-1, on the
 
 The keys are looked at first, then a short beep sounds (the BIOS's `BEEP`), once per start however many disk ROMs there are. A key that is down as the beep begins counts, also when it is let go
 during it; one that is pressed during it does not. CTRL gives a single drive one letter, B: is then no second name for it
-([startbeep_probe.out](https://github.com/andete/zerobas/blob/a084fe365f12/evidence/startbeep_probe.out)).
+([startbeep_probe.out](https://github.com/andete/zerobas/blob/02db6c303428/evidence/startbeep_probe.out)).
 
 SHIFT keeps the disk ROM out, and the ones after it too. DEVICE ($FD99) counts the disk ROMs during the start, and INIT goes by it:
 
@@ -196,7 +196,7 @@ HIMEM $DE77, is claimed only now.
 - As the first of several: [two references with a Sony HBD-F1](https://github.com/andete/zerobas/blob/d89715893f29/evidence/fardrive_calls.out), the calls and the cells; [the VG-8020 with a driver of our own](https://github.com/andete/zerobas/blob/ec705673d0db/evidence/fardrive_ref.out), the screens,
   compared by `make fardrive-acceptance`
 - As a later one under Disk BASIC 1: the VG-8020 with an NMS 1200 and an HBD-F1, compared by `make laterdrive-acceptance`
-- [The date question and 98 typed dates](https://github.com/andete/zerobas/blob/8ecbc861af1d/evidence/dateorder_probe.out) on seven originals, two or three for each order, compared by `make dateorder-acceptance`
+- [The date question and 98 typed dates](https://github.com/andete/zerobas/blob/02db6c303428/evidence/dateorder_probe.out) on seven originals, two or three for each order, compared by `make dateorder-acceptance`
 - [The start-up screen on five MSX1 machines](https://github.com/andete/zerobas/blob/fdfdcc4c85cf/scratchpad/AE_dosref_msx1.out) · [the hand-back](https://github.com/andete/zerobas/blob/52b007d2e17e/scratchpad/AE_banner_handback_ref.out)
 
 **See also:** [H.RUNC](../hooks/H.RUNC.md) · [MSX-DOS](msx-dos.md) · [The work area](work-area.md) · [$4030](../fixed/4030.md)

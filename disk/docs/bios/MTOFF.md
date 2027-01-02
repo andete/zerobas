@@ -36,6 +36,6 @@ Raw logs: one hex record per case (the registers after the call and the buffer b
 - With the motor off: [NMS 1200](https://github.com/andete/zerobas/blob/2100fd867b9b/scratchpad/XCHOICE1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/2100fd867b9b/scratchpad/XCHOICE1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xchoice1.asm)
 - Right after a read: [NMS 1200](https://github.com/andete/zerobas/blob/e220dc7906a7/scratchpad/XCHOICE2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/e220dc7906a7/scratchpad/XCHOICE2_run2.out) · [probe](https://github.com/andete/zerobas/blob/62bf6fe9a651/probes/bios/spec/xchoice2.asm)
 
-The motor itself: the drive's light goes out at once on the CF-3300 and the NMS 1200, and within a second on the NMS 8250 ([mtoff4029_probe.out](https://github.com/andete/zerobas/blob/f62b89c5836d/evidence/mtoff4029_probe.out)).
+The motor itself: the drive's light goes out at once on the CF-3300 and the NMS 1200, and within a second on the NMS 8250 ([mtoff4029_probe.out](https://github.com/andete/zerobas/blob/02db6c303428/evidence/mtoff4029_probe.out)).
 
 **See also:** [$4029](../fixed/4029.md), every interface's motors · [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)

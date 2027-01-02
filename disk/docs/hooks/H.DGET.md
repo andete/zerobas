@@ -40,7 +40,7 @@ GET puts the record in the block from its +9 on, where FIELD's variables point (
 
 ## Evidence
 
-[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the word on the stack](https://github.com/andete/zerobas/blob/613598e9cf0a/evidence/dgetverb_probe.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [GET against PUT in C](https://github.com/andete/zerobas/blob/fbb08b669621/scratchpad/AE_dget_verb.out)
+[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the word on the stack](https://github.com/andete/zerobas/blob/02db6c303428/evidence/dgetverb_probe.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [GET against PUT in C](https://github.com/andete/zerobas/blob/fbb08b669621/scratchpad/AE_dget_verb.out)
 
 
 **See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

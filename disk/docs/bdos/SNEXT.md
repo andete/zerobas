@@ -59,7 +59,7 @@ sectors ([every command of two DIRs](https://github.com/andete/zerobas/blob/df28
 
 ## Evidence
 
-[Two searches, other calls in between, from BASIC and under MSX-DOS](https://github.com/andete/zerobas/blob/ed5b3f907d64/evidence/bdosprot_probe.out). Measured on the NMS 1200 and the CF-3300; holds on both, and on ours.
+[Two searches, other calls in between, from BASIC and under MSX-DOS](https://github.com/andete/zerobas/blob/02db6c303428/evidence/bdosprot_probe.out). Measured on the NMS 1200 and the CF-3300; holds on both, and on ours.
 
 Raw logs, for checking the tables above. Each holds one hex record per call (A, F, the FCB, the DTA's first
 13 bytes), the reference's line first; the record layout is in the probe's header comment.

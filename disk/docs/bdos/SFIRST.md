@@ -25,7 +25,7 @@ directory entry (time, date, first cluster, size).
 
 The DTA may lie in page 1, but the bytes 0 and 12..15 don't reach the RAM there: byte 0 keeps what it was, and bytes 12..15 are
 bytes 11..14 of the directory entry. For a DTA that begins below $4000 this goes for each of the five that falls in page 1
-([measured on five machines](https://github.com/andete/zerobas/blob/f60b1db3395a/evidence/page1dta_probe.out)).
+([measured on five machines](https://github.com/andete/zerobas/blob/02db6c303428/evidence/page1dta_probe.out)).
 
 ## Behaviour
 

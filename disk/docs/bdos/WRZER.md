@@ -25,7 +25,7 @@ The record is always 128 bytes, whatever the record size at +14 and whatever HL.
 the end, every record between the old end and it is written as zeros, in new clusters too, over whatever the
 disk held. WRZER never shrinks a file.
 
-The DTA keeps the caller's record, also when it lies in page 1 ([measured on five machines](https://github.com/andete/zerobas/blob/f60b1db3395a/evidence/page1dta_probe.out)).
+The DTA keeps the caller's record, also when it lies in page 1 ([measured on five machines](https://github.com/andete/zerobas/blob/02db6c303428/evidence/page1dta_probe.out)).
 
 It clears the record size (+14, keeping +15) and sets CP/M's split of the position: +12 the extent
 (record ÷ 128) and +32 the record inside it (record mod 128). +28 and +30 point at the cluster the call
@@ -36,7 +36,7 @@ reached last: the record's own, or, when it zero-filled a gap, the one holding t
 | Condition | What happens |
 |---|---|
 | no such drive (the drive byte) | A = 1 |
-| the disk has no room up to the record | A = 1, the file as it was; +12, +14 and +32 hold the record asked for ([measured on six machines](https://github.com/andete/zerobas/blob/f69a29d79de6/evidence/fcbcall_probe.out)) |
+| the disk has no room up to the record | A = 1, the file as it was; +12, +14 and +32 hold the record asked for ([measured on six machines](https://github.com/andete/zerobas/blob/02db6c303428/evidence/fcbcall_probe.out)) |
 | the disk is write-protected | [When the disk fails](../overview/fcb.md#when-the-disk-fails). Without a handler ours answers A = 2 when it is refused while filling with zeros |
 
 ## Our implementation

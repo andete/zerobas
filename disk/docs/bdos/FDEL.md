@@ -26,7 +26,7 @@ in every copy of the FAT, and its directory entry is marked free ($E5 in its fir
 be taken by the next [FMAKE](FMAKE.md).
 
 A directory sector is written once, however many of its files go, so on a write-protected disk the question comes once for each directory sector,
-and not for each file ([killmany_probe.out](https://github.com/andete/zerobas/blob/d8fc7be15080/evidence/killmany_probe.out)). The directory is written first, the FAT after it. When the directory write fails (a write-protected disk,
+and not for each file ([killmany_probe.out](https://github.com/andete/zerobas/blob/02db6c303428/evidence/killmany_probe.out)). The directory is written first, the FAT after it. When the directory write fails (a write-protected disk,
 answered Abort), the FAT is left as it was: nothing is pending, so the next warm start ([$50A9](../fixed/50A9.md))
 has nothing to write and asks nothing more.
 

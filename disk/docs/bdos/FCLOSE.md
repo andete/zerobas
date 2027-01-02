@@ -50,7 +50,7 @@ FCLOSE answers 0 in every case measured but a wrong drive and a file that is not
 | the disk is write-protected, the file written | the disk-error handler is called for each write FCLOSE makes: the data still held from the last sequential write, then the directory entry. After Ignore, A = 0 |
 | the same from BASIC, without a handler | BASIC's error 68: [When the disk fails](../overview/fcb.md#when-the-disk-fails) |
 | no such drive (the drive byte) | A = $FF |
-| a file that was never opened, whether it exists or not | A = $FF, the FCB left ([measured on six machines](https://github.com/andete/zerobas/blob/f69a29d79de6/evidence/fcbcall_probe.out)) |
+| a file that was never opened, whether it exists or not | A = $FF, the FCB left ([measured on six machines](https://github.com/andete/zerobas/blob/02db6c303428/evidence/fcbcall_probe.out)) |
 | the disk filled up during the writes | A = 0 |
 
 ## Our implementation

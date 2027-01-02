@@ -38,14 +38,14 @@ usually 0), and then leaves the rest alone.
 When +0 names a drive that the machine does not have, nothing is done on any disk. FOPEN, FCLOSE, SFIRST, FDEL, FMAKE,
 FREN and FSIZE answer A = $FF. The calls that read or write a record answer A = 1. B: exists on a machine with one drive too:
 there it is the same drive with another diskette. MSX-DOS programs get the same answers.
-([The calls and their answers, on five machines](https://github.com/andete/zerobas/blob/ed5b3f907d64c77b4b1cade6563b3ac7c39e862b/evidence/bdosprot_probe.out).)
+([The calls and their answers, on five machines](https://github.com/andete/zerobas/blob/02db6c303428/evidence/bdosprot_probe.out).)
 
 ## A name that no file can have
 
 A name with a control character or one of `" + , . / : ; = [ ]` in it, or with a blank as its first letter, is refused before the
 disk is touched: no question for another diskette, no error when the disk cannot be read. FOPEN, FCLOSE, SFIRST, FDEL, FMAKE, FREN
 (either name) and FSIZE then answer A = $FF. FMAKE refuses a `?` too.
-([The characters, on six machines](https://github.com/andete/zerobas/blob/e175437ff840/evidence/fcbodd_probe.out); [for FMAKE](https://github.com/andete/zerobas/blob/e175437ff840/evidence/fcbchars_probe.out).)
+([The characters, on six machines](https://github.com/andete/zerobas/blob/02db6c303428/evidence/fcbodd_probe.out); [for FMAKE](https://github.com/andete/zerobas/blob/e175437ff840/evidence/fcbchars_probe.out).)
 
 `TYPE` without a name in MSX-DOS is such a call: it says `File not found`.
 
@@ -60,7 +60,7 @@ A disk that is write-protected, missing or unreadable is not an answer in A. Who
 | in a boot sector, before BASIC has started | the call returns |
 
 The handler is asked once for a bad sector, also when a program reads it in records of 128 bytes
-([six machines](https://github.com/andete/zerobas/blob/bbbf058562fc/evidence/ignore_probe.out)).
+([six machines](https://github.com/andete/zerobas/blob/02db6c303428/evidence/ignore_probe.out)).
 
 WRSEQ, WRRND and WRBLK keep a partly written sector in memory. The error for that sector comes when it is written, which can be at
 a later call.
@@ -80,7 +80,7 @@ is passed by:
 | [FMAKE](../bdos/FMAKE.md) | a second entry of the same name | the entry is made again |
 
 The volume label (bit 3) follows the same rule: with $80 SFIRST finds it, FOPEN opens it and FDEL deletes it
-([measured](https://github.com/andete/zerobas/blob/f69a29d79de6/evidence/fcbcall_probe.out)). Read-only (bit 0) stops nothing: FDEL deletes such a file, WRSEQ and
+([measured](https://github.com/andete/zerobas/blob/02db6c303428/evidence/fcbcall_probe.out)). Read-only (bit 0) stops nothing: FDEL deletes such a file, WRSEQ and
 WRRND write into it, FREN renames it, and FMAKE or COPY over it makes a new file, its attribute byte 0
 ([measured](https://github.com/andete/zerobas/blob/c8fef5d8f938/evidence/AE_rowrite.out)). Plain writes and a rename keep the read-only bit.
 
