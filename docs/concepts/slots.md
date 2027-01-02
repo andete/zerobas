@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 The Z80 sees 64 KB, in four **pages** of 16 KB. An MSX has more memory and ROM than that, spread over **slots**. There are four primary slots, and
 each can be **expanded** into four secondary slots. Every page shows one slot at a time. The BIOS has calls to read, write and call code in a slot
-that is not shown, and to switch a page.
+that is not shown, and to switch a page. What the machine does with the ROMs it finds at power-on: [How a cartridge starts](cartridge-start.md).
 
 ## The slot number
 

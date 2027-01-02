@@ -3161,6 +3161,7 @@ cartentry-acceptance: machines
 	python3 evidence/crunchentry_probe.py --check
 	python3 evidence/arrbracket_probe.py --check
 	python3 evidence/initcells_probe.py --check
+	python3 evidence/cartscan_probe.py --check
 	python3 evidence/runclayout_probe.py --check
 	python3 evidence/cartrunc_probe.py --check
 	python3 evidence/handoverline_probe.py --check

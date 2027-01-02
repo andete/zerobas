@@ -1,0 +1,97 @@
+# command: python3 evidence/cartscan_probe.py --record
+== Philips_VG_8020
+INIT
+  INIT A: C = 1, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT B: C = 1, pages slot 0, slot 0, cartridge, RAM, SP F08E
+  INIT C: C = 2, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT D: C = 2, pages slot 0, slot 0, cartridge, RAM, SP F08E
+a program in both
+  PROGRAM 1
+a program, its header at $4000
+  no answer
+200 bytes taken, then FILES
+  Illegal function call
+400 bytes taken, then FILES
+  Illegal function call
+512 bytes taken, then FILES
+  Illegal function call
+== National_CF-3300
+INIT
+  INIT A: C = 1, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT B: C = 1, pages slot 0, slot 0, cartridge, RAM, SP F08E
+  INIT C: C = 2, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT D: C = 2, pages slot 0, slot 0, cartridge, RAM, SP F08E
+a program in both
+  PROGRAM 1
+a program, its header at $4000
+  no answer
+200 bytes taken, then FILES
+  Disk offline
+400 bytes taken, then FILES
+  Disk offline
+512 bytes taken, then FILES
+  Illegal function call
+== Philips_NMS_8250
+INIT
+  INIT A: C = 1, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT B: C = 1, pages slot 0, slot 0, cartridge, RAM, SP F08E
+  INIT C: C = 2, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT D: C = 2, pages slot 0, slot 0, cartridge, RAM, SP F08E
+a program in both
+  PROGRAM 1
+a program, its header at $4000
+  no answer
+200 bytes taken, then FILES
+  Disk offline
+400 bytes taken, then FILES
+  Disk offline
+512 bytes taken, then FILES
+  Disk offline
+== Sony_HB-F700P
+INIT
+  INIT A: C = 1, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT B: C = 1, pages slot 0, slot 0, cartridge, RAM, SP F08E
+  INIT C: C = 2, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT D: C = 2, pages slot 0, slot 0, cartridge, RAM, SP F08E
+a program in both
+  PROGRAM 1
+a program, its header at $4000
+  no answer
+200 bytes taken, then FILES
+  Disk offline
+400 bytes taken, then FILES
+  Disk offline
+512 bytes taken, then FILES
+  Disk offline
+== Panasonic_FS-A1WSX
+INIT
+  INIT A: C = 1, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT B: C = 1, pages slot 0, slot 0, cartridge, RAM, SP F08E
+  INIT C: C = 2, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT D: C = 2, pages slot 0, slot 0, cartridge, RAM, SP F08E
+a program in both
+  PROGRAM 1
+a program, its header at $4000
+  no answer
+200 bytes taken, then FILES
+  Disk offline
+400 bytes taken, then FILES
+  Disk offline
+512 bytes taken, then FILES
+  Disk offline
+== Panasonic_FS-A1GT
+INIT
+  INIT A: C = 1, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT B: C = 1, pages slot 0, slot 0, cartridge, RAM, SP F08E
+  INIT C: C = 2, pages slot 0, cartridge, RAM, RAM, SP F08E
+  INIT D: C = 2, pages slot 0, slot 0, cartridge, RAM, SP F08E
+a program in both
+  PROGRAM 1
+a program, its header at $4000
+  no answer
+200 bytes taken, then FILES
+  Illegal function call
+400 bytes taken, then FILES
+  Illegal function call
+512 bytes taken, then FILES
+  Illegal function call

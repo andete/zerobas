@@ -43,6 +43,7 @@ VG-8020, or a National CF-3300 for disk.
 | [The memory map](memory-map.md) | where BASIC keeps things in RAM |
 | [The BIOS](bios.md) | the machine's own routines: where they live, how to call them, one page per call |
 | [Slots](slots.md) | how an MSX reaches more than 64 KB, and the BIOS's slot calls |
+| [How a cartridge starts](cartridge-start.md) | the header of a ROM, the order at power-on, what INIT finds, memory for an extension |
 | [The graphics calls](graphics-calls.md) | pixels, the graphics cursor and PAINT in the BIOS |
 | [The sound calls](sound-calls.md) | the PSG, PLAY's queues and the 1-bit port in the BIOS |
 | [The input calls](input-calls.md) | the key matrix, joysticks and CTRL+STOP in the BIOS |

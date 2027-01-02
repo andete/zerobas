@@ -66,6 +66,8 @@ A difference that is not here and not on the page of its statement is a fault. P
   none of 843 cartridges and 130 disks calls one of them in its first minute ([D-BASICPUB](../todo/open/D-BASICPUB.md)); of the unpublished ones only some are there, and
   [this list](game-internal-addresses.md) says which programs use them.
 - **[The hooks of BASIC](concepts/extension-hooks.md#differences-from-the-reference)** are called at the same places, some in another order.
+- **A cartridge that lowers `HIMEM` by more than 473 bytes at its start** leaves a machine without its disk drives, as on the CF-3300; the original MSX2 machines
+  take more ([table](concepts/cartridge-start.md#memory-for-an-extension)).
 - **Registers a BIOS call is not documented to return** can hold something else. Each [BIOS page](bios/index.md) says so.
 - **[The disk ROM](../disk/docs/overview/differences.md)** has its own page, entry by entry.
 - **[Tape routines](concepts/cassette.md#differences-from-the-reference)** called in the middle of a block.
