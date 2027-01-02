@@ -10,6 +10,9 @@ channel is in use by an expression inside the statement, or by a USR routine of 
 usage: filecells_probe.py [MACHINE ...] [=GROUP ...]
        filecells_probe.py --check [MACHINE]     (filecells-acceptance: ours against the references' answers in EXPECT)
 """
+import os
+import sys
+
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), d) for d in ("basic",)]
 import runcells_probe as R
 Q = "PEEK(&HF864)+256*PEEK(&HF865)"          # PTRFIL
