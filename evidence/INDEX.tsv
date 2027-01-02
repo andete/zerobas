@@ -2454,8 +2454,8 @@ evidence/cartentry_probe.out	259c0b18b758	evidence/cartentry_probe.py	--record		
 evidence/cartentry_probe.py	259c0b18b758				n/a	
 evidence/cartrunc_probe.out	e2e8494fda61	evidence/cartrunc_probe.py	--record		stated	file
 evidence/cartrunc_probe.py	e2e8494fda61				n/a	
-evidence/cartscan_probe.out		evidence/cartscan_probe.py	--record		stated	file
-evidence/cartscan_probe.py					n/a	
+evidence/cartscan_probe.out	7a8ed7b5fd52	evidence/cartscan_probe.py	--record		stated	file
+evidence/cartscan_probe.py	7a8ed7b5fd52				n/a	
 evidence/cartstart_probe.out	5535268c004a	evidence/cartstart_probe.py			stated	file
 evidence/carve2_knife.out	97b3a7b1505c				unknown	
 evidence/carve2_knife_arrays.out	97b3a7b1505c				unknown	

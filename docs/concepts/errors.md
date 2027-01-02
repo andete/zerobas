@@ -167,6 +167,9 @@ machine code take part, on the originals and on zerobas:
 | `H.ERRP` (`$FEFD`) | before the text is looked up, with the code in E and HL in front of the list of texts | both, so that another list is used. The disk ROM adds its texts here |
 | `H.ERRF` (`$FF02`) | before the text is printed, also for `Break`, with HL at the text | the text, by leaving another address in HL |
 
+After an error or a break in a graphics screen, all three hooks still find that screen. The text screen comes back behind `H.ERRF`, just before the text
+([measured](../../evidence/errmode_probe.out) on six originals).
+
 ([Measured](../../evidence/errtext_probe.out) on the VG-8020 and the NMS 8250.) The tests are `make error-acceptance error-trap-acceptance onerr0-acceptance msgexact-gate
 stmtpend-acceptance`.
 

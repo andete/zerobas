@@ -26,7 +26,8 @@ Neither checks the width or `CRTCNT`. A width of 0, or function keys on a row th
 ## The font
 
 INITXT, INIT32 and CHGMOD 0 and 1 copy **2048 bytes from the font at CGPNT** ($F91F the slot, $F920 the address) to the pattern
-table. CGPNT may point into any slot and page: a cartridge and RAM in page 3 were measured, at $4400, $4481 and $D000. So a
+table. CGPNT may point into any slot and page: a cartridge and RAM in page 3 were measured, at $4400, $4481 and $D000, and
+RAM in page 0, at $1BBF ([font_ram.bas](../../probes/basic/answers/font_ram.bas)). So a
 program can install its own font once, and it stays through mode changes. CHGMOD 2 loads no font (VG-8020, NMS 8250,
 HB-F900 and FS-A1WSX: [xfont.asm](../../probes/bios/spec/xfont.asm),
 [evidence/AE_xfont_msx1.out](../../evidence/AE_xfont_msx1.out), [evidence/AE_xfont_msx2.out](../../evidence/AE_xfont_msx2.out)).

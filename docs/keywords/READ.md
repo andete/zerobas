@@ -33,6 +33,7 @@ type suffix (`%`, `!`, `#`, `$`), or an array element such as `A(I)` or
 - **Reading past the last item is `Out of DATA`** (error 4), also mid-`READ`. 
 - **Text read into a number is `Syntax error`** (error 2). The error is reported in the line of the `DATA`, where the mistake is: `ERL` is that line. The
   variable gets the number up to the wrong character: 12 for `DATA 12X`, 0 for `DATA HELLO`.
+- **Something behind a closing quote is a `Syntax error` too**, and the variable gets the text between the quotes: `a` for `DATA "a"b`. Blanks there are fine ([measured](../../probes/basic/answers/read_quote.bas)).
 - **After an error the next `READ` starts where the failed one began**: when `READ B,C` fails on `C`, for want of items or for another reason, it gives `B`'s item again ([measured](../../probes/basic/answers/datafn.bas)).
 - **An array element with a bad subscript** gives the array's own error, as an
   assignment would: `READ A(9)` after `DIM A(3)` is `Subscript out of range`.
@@ -46,7 +47,7 @@ type suffix (`%`, `!`, `#`, `$`), or an array element such as `A(I)` or
 | situation | error |
 |---|---|
 | no items left (`READ A` with no `DATA`) | 4 `Out of DATA` |
-| a text item read into a number | 2 `Syntax error` |
+| a text item read into a number, or something behind a closing quote | 2 `Syntax error` |
 | a number too large for the target (`READ A%` of 70000) | 6 `Overflow`, in the line of the `READ`; the variable stays as it was ([measured](../../probes/basic/answers/dataquote.bas)) |
 
 ## Example
