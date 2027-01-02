@@ -14,7 +14,7 @@
       📏 2026-11-29 (D-COPYSLOW 2.4b-1b): the same cause shows in the per-drive DPBs -- under MSX-DOS a B: operation mounts
       with DSK_CURDRV unchanged (the FCB's drive byte is not followed), so drive B's DPB at $F1AA fills only from Disk
       BASIC's FILES "B:" (evidence/dpbb_probe.py@75c35e018). Fixing the drive selection here fixes both.
-      📏 **MEASURED (2026-12-02, zerobas only -- [drvb_probe.py](../../evidence/drvb_probe.py): DIR MSX*.* / DIR B:MSX*.* / DIR A:MSX*.* at A>, and at
+      📏 **MEASURED (2026-12-02, zerobas only -- [drvb_probe.py](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/drvb_probe.py): DIR MSX*.* / DIR B:MSX*.* / DIR A:MSX*.* at A>, and at
       each entry to the disk ROM's SFIRST ($4FB8) DE, the FCB copy's first bytes, DK_FCB_DRV):** the FCB copy (DE $DA40)
       arrives with its drive byte = $80 + the NAMED drive -- $80 the default, $82 for B:, $81 for A: -- and DK_FCB_DRV
       stays $00 for all three (BASIC's parser is its only writer, init.asm's power-on 0 under MSX-DOS), so mnt_keep's

@@ -214,7 +214,7 @@ the candidate list is printed rather than acted on.
 
 ### 8.1 The verdicts are a CONTROL, not a suppression list
 
-They live in [`tools/redundant-load-reviewed.txt`](../../tools/redundant-load-reviewed.txt),
+They live in [`tools/redundant-load-reviewed.txt`](https://github.com/andete/zerobas/blob/3934b4f4d/tools/redundant-load-reviewed.txt),
 and the sweep **still prints every candidate site** — the file changes nothing
 about what is reported. What it buys is that the zero stops being re-derived:
 

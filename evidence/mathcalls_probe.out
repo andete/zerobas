@@ -1,4 +1,4 @@
-# command: python3 evidence/mathcalls_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 evidence/mathcalls_probe.py@3934b4f4d Philips_VG_8020 Philips_NMS_8250
 # set first: D=1.2345678901234:E=9.8765432109876:S!=1.5:I%=7:J%=3
 X=D+E
     (VMOVFM MOVVFM VMOVE)x2 VMOVAF VMOVMF VMOVE MOVFR FRCDBL DECADD DECROU VMOVE

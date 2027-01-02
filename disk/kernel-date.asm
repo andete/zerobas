@@ -449,7 +449,7 @@ hkc_open:
                 jr      nz,hkc_fail
                 call    rr_set              ; from the first byte
                 ld      ix,COPY_DFCB        ; the destination's FCB: made before the source is read, as on the
-                call    mk_file             ; CF-3300 (its diskette is asked for first; evidence/copydrive_probe.py)
+                call    mk_file             ; CF-3300 (its diskette is asked for first; evidence/copydrive_probe.py@3934b4f4d)
                 call    msn_rs              ; Z: made, A = 0
                 jr      nz,hkc_fail
                 call    rr_set

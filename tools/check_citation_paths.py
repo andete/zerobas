@@ -67,8 +67,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # form `evidence/<name>.py` — the one prose has to use to talk about this
 # check at all — is not itself a citation. A commit pin, `evidence/x.py@<sha>`,
 # is not one either: it names the file as it was in that commit, which a fresh
-# clone resolves through history (the pin rule of check_line_citations.py checks
-# that it exists there). The lookahead also stops a backtrack to a shorter
+# clone resolves through history. The lookahead also stops a backtrack to a shorter
 # extension (`x.p` before `y@<sha>`).
 CITE = re.compile(r'\bevidence/([A-Za-z0-9_][A-Za-z0-9_./-]*\.[A-Za-z0-9]+)'
                   r'(?![A-Za-z0-9]*@[0-9a-f]{7,40})')

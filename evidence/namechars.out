@@ -1,4 +1,4 @@
-# command: python3 probes/lib/basrun.py --limit 1500 evidence/namechars.bas refs; the same with ours
+# command: python3 probes/lib/basrun.py --limit 1500 evidence/namechars.bas@3934b4f4d refs; the same with ours
 # A line: the characters from - to, and the 11 bytes of the name in the directory (C: the character itself), or the error of OPEN.
 == Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250 Sony_HB-F700P
 printer:

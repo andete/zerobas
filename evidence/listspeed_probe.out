@@ -1,4 +1,4 @@
-# command: python3 evidence/listspeed_probe.py Philips_VG_8020 zerobas_MSX1_EU
+# command: python3 evidence/listspeed_probe.py@3934b4f4d Philips_VG_8020 zerobas_MSX1_EU
 # milliseconds, stored / listed, a pair of columns per machine: Philips_VG_8020 zerobas_MSX1_EU
   14.21   54.51    10.48   29.54  10 A=1
   20.05   85.71    15.79   61.17  20 FORI=1TO10:PRINTI;:NEXT

@@ -1,4 +1,4 @@
-# command: python3 evidence/pufout_probe.py
+# command: python3 evidence/pufout_probe.py@3934b4f4d
 == ?12
   Philips_VG_8020
     H.CRUN A=00 B=217 C=90 HL=F55E type 3 DAC 00007af600000000

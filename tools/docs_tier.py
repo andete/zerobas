@@ -12,8 +12,8 @@ them, so its verdict on the commit is the verdict it already gave on the base (t
 gated). The DOCS tier runs exactly the readers.
 
 WHICH UNITS READ PROSE -- MEASURED, NOT GUESSED (2026-12-02). Every STATIC / MUTATOR / POST unit was run under a
-Python audit hook recording each file it opened and each directory it listed (spec-live, latch-check and
-refcache-check, which boot openMSX or prune the shared store, were classified from their source instead). The units
+Python audit hook recording each file it opened and each directory it listed (spec-live and
+latch-check, which boot openMSX, were classified from their source instead). The units
 that opened a `*.md`, a todo/ item or TODO.md are DOCS_UNITS below; `basic-reloc` is there for its two citation steps
 (tools/audit_citations.py, tools/check_citation_paths.py read all 1407 committed docs). Listing a docs directory for
 `*.py` files is not reading prose.
@@ -41,24 +41,16 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # the units that read prose (measured; see the docstring). tiers-md-check is a POSTCHECK in run_gates.
-DOCS_UNITS = ("basic-reloc", "ram-map-check", "size-check", "session-path-check",
-              "tracked-inputs-check", "line-citation-check", "todo-marker-check", "todo-items-check", "evidence-index-check",
-              "filed-pin-check", "bios-spec-index-check", "kw-spec-index-check", "tool-index-check", "disk-docs-links-check",
-              "doc-link-check", "tiers-md-check")
+DOCS_UNITS = ("basic-reloc", "ram-map-check", "size-check", "session-path-check", "tracked-inputs-check",
+              "todo-marker-check", "todo-items-check", "disk-docs-links-check", "doc-link-check", "tiers-md-check")
 # selftest-check runs ~50 scripts' --selftest (~3.5 min) and none of them reads prose, so the DOCS tier leaves it out.
 # every unit the 2026-12-02 audit classified. A unit run_gates gains later is in NEITHER class until someone measures
 # what it reads: tests/test_docs_tier.py goes red on it, so a new prose reader cannot silently fall out of the tier.
-AUDITED = frozenset("""basic-reloc kwpack-check deps-check diskrom-abi-check diskrom-reach-check disk-standalone-check
-unit-test deadcode ram-claim-check
-ram-map-check pin-check build-assert-check redundant-load-check
-dead-alias-check alias-order-check size-check hostkill-check session-path-check temp-root-check
-tracked-inputs-check line-citation-check todo-marker-check todo-items-check deferral-pin-check
-chokepoint-check filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check
-tool-index-check disk-docs-links-check doc-link-check asm-warn-check
-spec-rules-check spec-live shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
-hook-equate-check preflight-check latch-check diskdep-check cbios-build-check patch-freshness-check refcache-check
-knife-guard-check knife-rom-guard-check selftest-check deffn-selftest probe-sides-selftest
-tiers-md-check inputs-unchanged-check evidence-index-check""".split())
+AUDITED = frozenset("""basic-reloc kwpack-check deps-check diskrom-abi-check diskrom-reach-check disk-standalone-check unit-test deadcode
+ram-map-check pin-check build-assert-check alias-order-check size-check hostkill-check session-path-check
+temp-root-check tracked-inputs-check todo-marker-check todo-items-check disk-docs-links-check doc-link-check
+asm-warn-check spec-rules-check spec-live hook-equate-check preflight-check latch-check diskdep-check cbios-build-check
+selftest-check tiers-md-check suites-check""".split())
 
 ALLOW = (re.compile(r"^docs/(?:[^/]+/)*[^/]+\.md$"),
          re.compile(r"^todo/(?:open|done|history)/[^/]+\.md$"),

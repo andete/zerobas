@@ -108,7 +108,7 @@ rp_break:
                 ; the press's own ^C and what was typed before it. With a STOP trap the program goes on: the trap's event is noted, for
                 ; the next look at the traps, HL is kept and Z is reset. Otherwise the break, which does not return.
                 ; A press under STOP STOP, or in the trap's handler, cannot fire then; the next STOP ON, or RETURN, counts it in TRAPPEND.
-                ; Evidence: evidence/intflg_left_run.out, evidence/breakbuf_probe.out, evidence/ctrlstop_probe.py, evidence/brkcont_probe.out.
+                ; Evidence: evidence/intflg_left_run.out, evidence/breakbuf_probe.out, evidence/ctrlstop_probe.py@3934b4f4d, evidence/brkcont_probe.out.
                 push    hl
                 xor     a
                 ld      (INTFLG),a

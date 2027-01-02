@@ -3,7 +3,7 @@
 //
 // rigfw -- the host joystick openMSX does not have, as a REAL USB device.
 //
-// tools/rigstick.swift is the same rig as a CoreHID virtual device, and it is
+// tools/rigstick.swift@3934b4f4d is the same rig as a CoreHID virtual device, and it is
 // inert without an Apple-issued entitlement. Joost's fallback ruling
 // (2026-09-23): a native-USB board flashed as a HID joystick needs nothing from
 // Apple -- macOS sees a genuine joystick and SDL (inside openMSX) enumerates it.

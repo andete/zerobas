@@ -448,7 +448,7 @@ def _holdtime_of(rigs: tuple[str, ...]) -> tuple[float, float] | None:
 
     Ctrl-STOP needs both, and the defaults blank the reference's screen.
     Measured on the VG-8020 with each combination separated
-    (`evidence/ctrlstop_probe.py`):
+    (`evidence/ctrlstop_probe.py@3934b4f4d`):
       * duration: a 2 s Ctrl-STOP reads a clean `Break in 20`; 5 s and the 12 s
         default leave the screen completely blank. CTRL alone and STOP alone at
         12 s both leave the program running to completion, so it is the combo
@@ -805,7 +805,7 @@ SKIP_EXEC = {k for k, _, ex, _, _ in SWEEP if ex is None}
 # one. SET ($D2), IPL ($D5) and CMD ($D7) are not Disk BASIC words: the
 # diskless VG-8020 answers ERR 5 to `SET`, `IPL`, `CMD` and `SET=1`, so all
 # three are reserved in plain MSX BASIC and the VG-8020 is a good oracle for
-# them (evidence/donothing_probe.py, four sides).
+# them (evidence/donothing_probe.py@3934b4f4d, four sides).
 #
 # SUPPORT_DIVERGENT_PINNED holds support rows that diverge on purpose, each
 # with its measured why. EXTRA rows (the reference errors, zerobas does not)
@@ -1531,7 +1531,7 @@ def main() -> int:
             if cv.get("code_digest") != live:
                 print(f"  ⚠️  {k}: gtpad CHANGED since it was measured (then "
                       f"{cv.get('code_digest')}, now {live}) -- re-measure windowed "
-                      "(evidence/rigfw_window_probe.py); the verdict is kept")
+                      "(evidence/rigfw_window_probe.py@3934b4f4d); the verdict is kept")
     skipped = [(k, n) for k, _, ex, _, n in rows if ex is None]
     if skipped:
         print()

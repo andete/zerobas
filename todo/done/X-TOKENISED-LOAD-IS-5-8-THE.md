@@ -28,7 +28,7 @@
       every FAT_MBUF reader still passes it. [`loadhold_after.out`](../../evidence/loadhold_after.out): 0.568 / 1.654 / 3.070 s.
       🔴 Lesson: a speed item's baseline ROTS -- re-measure before the first experiment; an
       unrelated ~85 T moved this loop by a second.
-      🔬 **WHERE THE MISSES ARE (2026-11-11, [`loadgap_drq.out`](../../evidence/loadgap_drq.out); `FDC_DRQ=1 evidence/fdccmd_probe.py`,
+      🔬 **WHERE THE MISSES ARE (2026-11-11, [`loadgap_drq.out`](../../evidence/loadgap_drq.out); `FDC_DRQ=1 evidence/fdccmd_probe.py@3934b4f4d`,
       C = a command, D = its first data byte, J = an interrupt taken):** sectors 1-3 read back
       to back (command -> data in 2-8 ms); sector 3's transfer ends ~164.448, a J lands at
       164.4487 -- IN the ~3.5 ms gap before sector 4 -- and sector 4's command leaves at
@@ -51,7 +51,7 @@
       🔭 **SCOUT-THEN-ASK** — profiling `dpl_*`'s per-byte path is free;
       SPENDING BYTES on it is not, and the byte budget is Joost's call.
       Measured 2026-09-18 by
-      `evidence/loadrun_probe.py` (D-LOADRUN), three program sizes per machine,
+      `evidence/loadrun_probe.py@3934b4f4d` (D-LOADRUN), three program sizes per machine,
       linearity checked: **zerobas 0.2178 ms/byte, CF-3300 0.0376**
       ⚠️ **BOTH FIGURES WERE READ FROM `TIME`, AND BOTH CLOCKS LOSE TIME DURING A
       LOAD (2026-10-10):** the CF-3300's runs ~50 % of a load, zerobas's did not

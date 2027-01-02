@@ -106,7 +106,7 @@ and each further level of one function calling another 25 more ([measured](../..
 - Every search for a variable looks at the running call's parameters first
   ([basic/varfind.asm](../../basic/varfind.asm)).
 
-The tests are `make deffn-acceptance deffn-selftest kwsweep missing-acceptance statesweep-acceptance`.
+The tests are `make deffn-acceptance kwsweep missing-acceptance statesweep-acceptance`.
 
 ## Not measured
 

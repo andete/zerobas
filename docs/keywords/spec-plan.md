@@ -132,8 +132,8 @@ A spec page describes behaviour, not history: how something was found is in git.
 ## 5. The index
 
 [docs/keywords/spec-index.md](spec-index.md) is generated like [docs/bios/index.md](../bios/index.md):
-[tools/kw_spec_index.py](../../tools/kw_spec_index.py) (`make kw-spec-index`; `make kw-spec-index-check` is in
-STATIC; the pre-commit hook regenerates it when a keyword page is staged). It lists every keyword page in loop order
+[tools/kw_spec_index.py](../../tools/kw_spec_index.py) (`make kw-spec-index`; the
+commit hook regenerates it when a keyword page is staged). It lists every keyword page in loop order
 with its region, the region's harness, the reference, the page's spec state, its open count and its differences.
 Every page must have a region and every region entry a page, so neither can be lost quietly. A page without a Spec
 line is a "user page", not an error: the loop converts the pages region by region. The README stays the reader's

@@ -1930,7 +1930,7 @@ def maintain(now: float | None = None,
     """Prune expired entries and print what the store looks like.
 
     The prune has to be somewhere that actually runs: an age cap that only acts
-    on `load` bounds staleness but never reclaims disk. `make refcache-check`
+    on `load` bounds staleness but never reclaims disk. `--maintain`
     runs every battery, costs nothing, and is already the file's gate."""
     # One clock reading for both walks: the prune and the post-condition must
     # agree about what time it is, or an entry at cap-epsilon passes the prune

@@ -61,11 +61,11 @@
       BLIND date RETURNs at 6 / 10 s (one landed in the session); IDLE needs the screen too --
       a direct command must reach a prompt that has been still for 0.3 s (zerobas's FILES was
       still reading the directory; the CF-3300's SAVE is silent > 2 s; a read DURING a scroll
-      shows a row twice -- [`mergeecho_trace.py`](../../evidence/mergeecho_trace.py) found
+      shows a row twice -- [`mergeecho_trace.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/mergeecho_trace.py) found
       `MERGE "SUBS"` printed ONCE where the snapshot showed it twice); the function-key row
       is skipped when CNSDFG says it is up (it was always the "last row", so no prompt was
       ever seen). After: S1 / S2 / S4 / S5 ALL SAME ([`sessions_all.out`](../../evidence/sessions_all.out)).
-      ⏸️ **S6_tape PARKED (2026-11-06)** ([`S6_tape_parked.ses`](../../evidence/S6_tape_parked.ses)): CSAVE / CLOAD /
+      ⏸️ **S6_tape PARKED (2026-11-06)** ([`S6_tape_parked.ses`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/S6_tape_parked.ses)): CSAVE / CLOAD /
       CLOAD? on a blank tape inserted by a new `{TCL ...}` step ({TMP} = the machine's
       scratch prefix). A tape RECORDED in the session does not play back reliably in this
       harness: in 7 layouts the VG-8020 found PROG1 again in exactly one (CSAVE, BSAVE, then
@@ -184,7 +184,7 @@
       - [ ] **SAVE "CAS:" (ASCII): no pause between the header block and the data on zerobas** --
             🎚️ TIER 6 — (filed as TIER 5 "the VG-8020 writes for longer": 6 s after the command
             it was still writing where zerobas showed Ok, [`sessions_S20_tape3.out`](../../evidence/sessions_S20_tape3.out) snapshot 10).
-            📏 MEASURED, neither speed nor length ([`savecas_len_probe.py`](../../evidence/savecas_len_probe.py) -> [`savecas_len_run2.out`](../../evidence/savecas_len_run2.out)):
+            📏 MEASURED, neither speed nor length ([`savecas_len_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/savecas_len_probe.py) -> [`savecas_len_run2.out`](../../evidence/savecas_len_run2.out)):
             both machines record the SAME 272 bytes, but the VG-8020's signal is the header
             block (6.57 s), **1.10 s of silence**, then the data block (3.95 s); zerobas's is
             one continuous 10.90 s. The VG-8020 reads zerobas's tapes (tape-save's reference-load

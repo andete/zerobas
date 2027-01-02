@@ -133,7 +133,7 @@ and a positive one (a window Disk BASIC demonstrably writes), or an agreement
 proves nothing *a case that agrees can agree for the wrong reason*.
 ### 0.1a 🟢 MEASURED 2026-09-18 (D-FATBUF): THE REFERENCE KEEPS THEM SEPARATE
 
-`evidence/fatbuf_probe.py`, on the National CF-3300. The probe builds its own
+`evidence/fatbuf_probe.py@3934b4f4d`, on the National CF-3300. The probe builds its own
 FAT12 disk so it knows every sector's bytes, reads a file across a cluster
 boundary — forcing a chain walk with file data live — and then searches
 `$8000-$FFFF` for the payload and the FAT sector in 64-byte windows.
@@ -535,7 +535,7 @@ both sides and cannot manufacture the 19× normalised gap.
 
 §6.2a settled steps 11 and 12 and explicitly left step 9 open: the tokenised
 `LOAD` loop runs INSIDE the ROM with no per-byte interpreter overhead for a
-crossing to hide behind. `evidence/loadtime_probe.py` was built to close it and
+crossing to hide behind. `evidence/loadtime_probe.py@3934b4f4d` was built to close it and
 **cannot**.
 
 **Why.** The two clock reads sit either side of the `LOAD` in separate injected
@@ -570,14 +570,14 @@ it is the reason the second attempt was shaped the way it was.
 
 ### 6.2c 🟢 STEP 9 MEASURED 2026-09-18 (D-LOADRUN) — §6.3 STANDS, AND IT IS NOW A NUMBER
 
-`evidence/loadrun_probe.py` is the instrument §6.2b specified. Two changes make
+`evidence/loadrun_probe.py@3934b4f4d` is the instrument §6.2b specified. Two changes make
 the clock honest:
 
   * **`LOAD"x",R`**, with the marker as the loaded program's FIRST line — so the
     second clock read is triggered BY THE WORK and the injection gap that
     defeated `loadtime_probe` cannot intervene. The capture may fire arbitrarily
     late; the reading is TIME AS PRINTED.
-  * **`TIME`, not a variable.** `evidence/loadtime_probe.py`'s own docstring
+  * **`TIME`, not a variable.** `evidence/loadtime_probe.py@3934b4f4d`'s own docstring
     concluded *"`LOAD"x",R` does not help — it clears variables too"* (that
     sentence is in the PROBE, not in §6.2b), and it was the sentence to attack: `TIME`
     is a SYSTEM cell, not a BASIC variable, so `TIME=0` before the load survives
@@ -960,7 +960,7 @@ map is a reading:
 
 ➡️ **TWO WAYS TO GET THE 6 BYTES, AND THE SECOND IS PROBABLY RIGHT:**
   1. **A RAM hunt** — fill a candidate window, exercise every subsystem, read it
-     back (`evidence/ramfree_probe.py` is the template). Honest, and a probe of
+     back (`evidence/ramfree_probe.py@3934b4f4d` is the template). Honest, and a probe of
      its own.
   2. **Time-division reuse of BDOS's per-call scratch**, e.g. `RDBLK_BUFPOS`
      ($E774, *"byte offset into SECTOR_BUF (word, 0..512)"* — literally
@@ -1051,7 +1051,7 @@ length that `df_or_loaderr` reads a `DISKOP_OP` that is stale unless the carry
 came straight out of a main-side `fat_io_open`. Under the code contract nothing
 reads that cell on this path at all.
 
-➡️ **WHAT THE MEASUREMENT IS.** `evidence/hookid_probe.py` has the method and
+➡️ **WHAT THE MEASUREMENT IS.** `evidence/hookid_probe.py@3934b4f4d` has the method and
 its three controls (poke nothing → must not move; poke a NAMED cell → must flip
 its verb; poke that same named cell → a DIFFERENT verb must NOT flip). Two things
 must change before it can answer this one:
@@ -1071,7 +1071,7 @@ for an address.
 
 ### 6.6i 🔧 THE INSTRUMENT FOR §6.6h EXISTS; THE RUN IS UNFINISHED (D-LOADHOOK, 2026-09-19)
 
-`evidence/hookid_load.py` is built: the `POKE <cell>,201` method
+`evidence/hookid_load.py@3934b4f4d` is built: the `POKE <cell>,201` method
 `hookid_probe.py` used to answer `FIELD`, `LSET` and `RSET`, aimed at `LOAD`. It
 does **not** yet have the answer, and what it has instead is worth keeping.
 
@@ -1114,7 +1114,7 @@ emulator in flight.**
 
 ### 6.6j 🔴 MEASURED: `LOAD` HAS NO HOOK CELL OF ITS OWN (D-LOADHOOK, 2026-09-19)
 
-`evidence/hookid_load.py` ran end to end. All three controls passed — the
+`evidence/hookid_load.py@3934b4f4d` ran end to end. All three controls passed — the
 baseline raises ERR 53 with the program intact, un-claiming a NAMED cell flips
 its own verb to ERR 5, and that same poke leaves the LOAD case at 53. Of **18**
 candidate cells (35 claimed, read through the debugger, minus the **17** named in
@@ -1219,7 +1219,7 @@ nothing to do with whether it is LOAD's: `$FE80`, `$FE85`, `$FE8A`, `$FE99`,
 `$FE9E`, `$FEA3`, `$FEAD` (`docs/archive/spec-basic-nodisk.md`). **Seven of the eighteen
 rows are uninformative, and they are the seven nearest the subject.**
 ⚠️ Smaller, same family: `$FEBC` never entered the candidate list because the
-census requires the `F7 … C9` idiom (`evidence/hookid_load.py`), and
+census requires the `F7 … C9` idiom (`evidence/hookid_load.py@3934b4f4d`), and
 `docs/archive/spec-basic-nodisk.md` flags that cell as an unexplained loose end.
 
 🟢 **(3) AND LOAD IS NOT AN ANOMALY, WHICH CHANGES THE QUESTION.** The CF-3300
@@ -1479,7 +1479,7 @@ free space at the last reading, so a private buffer may simply be affordable.
 
 ### 6.6r 🟢 MEASURED AT LAST: `LOAD` **DOES** HAVE CELLS OF ITS OWN, AND THE REFERENCE'S LOOP IS **PER SECTOR** (D-HOOKCOUNT, 2026-09-19)
 
-`evidence/hookcount_probe.py`. Two independent runs, every figure identical,
+`evidence/hookcount_probe.py@3934b4f4d`. Two independent runs, every figure identical,
 all three controls passing. This answers both open questions and it corrects
 §6.6j, §6.6l and §6.6p — in the direction of *more* was knowable, not less.
 
@@ -1923,7 +1923,7 @@ Two readings fit — the disk side returned control to main by a route that is n
 `$0030` or `$001C` (a ROM can page slots itself with `out ($a8)`), or `$FE76` is
 reached by a `jp` so its top-of-stack is a caller's caller, the limit D-LOADPROTO
 named up front. 🔼 **The discriminator is cheap and unrun:** watch `$A8` writes
-inside the window, the idiom `evidence/cf_trace.py` already carries.
+inside the window, the idiom `evidence/cf_trace.py@3934b4f4d` already carries.
 
 🟢 **WHAT §6.6u KEEPS.** Its central finding does not depend on claim state:
 every per-sector entry's CALLER is in the disk ROM, at 3 data sectors and at 29,
@@ -1942,7 +1942,7 @@ to name a slot it did not sample.
 
 §6.6v left one question: the registers at `$FE5D` are invariant across four
 loads, so what tells the disk side which operation it is serving? Two
-measurements answer it — `evidence/selector_probe.py` (a RAM differential at
+measurements answer it — `evidence/selector_probe.py@3934b4f4d` (a RAM differential at
 the crossing) and an extension to `evidence/crossabi_probe.py@75c35e018` (the register
 comparison §6.6v never made).
 
@@ -2027,7 +2027,7 @@ pointer into RAM; anything in page 0 or 1 is reported as differing and no more.
 §6.6w measured what main HANDS the disk side at `$FE5D`. This measures what the
 disk side FETCHES for itself once control has crossed — the other half of the
 input contract, and the surface a faithful `disk.rom` would have to read the same
-way. `evidence/diskreads_probe.py`.
+way. `evidence/diskreads_probe.py@3934b4f4d`.
 
 🎯 **THE METHOD.** A `read_mem` watchpoint over `$F380..$FFFF`, armed between
 the `$FE5D` entry breakpoint and its exit at cell+4, recording each read's
@@ -2094,7 +2094,7 @@ is never printed — only the region it falls in.
 §6.6w measured what main hands over, §6.6x what the disk side fetches. This is the
 return direction, asked as two deliberately redundant questions:
 **(a)** what does the disk ROM WRITE during the crossing, and **(b)** what has
-CHANGED by the time main gets control back. `evidence/diskwrites_probe.py`.
+CHANGED by the time main gets control back. `evidence/diskwrites_probe.py@3934b4f4d`.
 
 🔴 **THEY ARE NOT THE SAME SET, AND THAT IS THE POINT.** A cell the disk side
 writes and then restores appears in (a) and not in (b). A cell changed by a
@@ -2184,7 +2184,7 @@ an identical set, and the ceiling was not reached.
 | `$F1F4` | 1 B | 1 | 2 | |
 | `$F255..$F2A3` | **79 B** | 18 | 45 | the largest |
 | `$F365..$F36B` | 7 B | 4 | 196 | |
-| `$F38C..$F399` | 14 B | 10 | 520 | 🔑 matches the stub `evidence/cf_trace.py` found empirically and labelled CLPRIM |
+| `$F38C..$F399` | 14 B | 10 | 520 | 🔑 matches the stub `evidence/cf_trace.py@3934b4f4d` found empirically and labelled CLPRIM |
 
 Plus execution inside the published hook table itself, which is expected and is
 its own confirmation: `$FD9A..$FDA3` (the interrupt pair), `$FE5D` once, and
@@ -2353,7 +2353,7 @@ read off five timelines that only happen to start alike — and the run is repea
 
 🔑 **AND THE ONE THE DISK ROM DOES NOT WRITE IS EXACTLY THE ONE INDEPENDENTLY
 IDENTIFIED AS BIOS INFRASTRUCTURE.** §6.6z noted that `$F38C..$F399` matches the
-stub `evidence/cf_trace.py` located empirically and labelled CLPRIM — the
+stub `evidence/cf_trace.py@3934b4f4d` located empirically and labelled CLPRIM — the
 inter-slot call primitive. Two measurements that knew nothing of each other agree:
 one found the range by matching an old probe's note, the other found it by being
 the only cluster with no disk-side writer.

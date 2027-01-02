@@ -153,10 +153,10 @@ def main():
     elif "--check" in sys.argv:
         cur = open(INDEX, encoding="utf-8").read() if os.path.exists(INDEX) else ""
         if cur != text:
-            print("🔴 kw-spec-index-check: docs/keywords/spec-index.md DIFFERS from its generator -- run "
+            print("🔴 kw-spec-index: docs/keywords/spec-index.md DIFFERS from its generator -- run "
                   "`make kw-spec-index`")
             return 1
-        print("kw-spec-index-check: docs/keywords/spec-index.md matches its generator")
+        print("kw-spec-index: docs/keywords/spec-index.md matches its generator")
     else:
         sys.stdout.write(text)
     return 0

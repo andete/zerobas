@@ -132,7 +132,7 @@ def run():
         check(cpu.a == 0x00, f"BDOS ${fn:02X} (no row): A = ${cpu.a:02X} (want $00, the CF-3300's answer)")
 
     # --- D-COPYSLOW 2.1: the $F37D door (install_f37d) -- a 5-byte CALLF at $F331, the CF-3300's ----------
-    # (evidence/door_probe.py: the CF's door runs whatever page 0 holds at $0030 -- no page-0 test, so the
+    # (evidence/door_probe.py@3934b4f4d: the CF's door runs whatever page 0 holds at $0030 -- no page-0 test, so the
     # caller's CALLF does the slot work; the old 28 B stub's CALSLT / bridge rows went with it)
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     m.poke(m.addr("HOOK_SLOT"), b"\x87")

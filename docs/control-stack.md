@@ -150,4 +150,4 @@ Evaluator and `DEF FN` depth meet the frames only at the floor. Expression recur
 | `make frames-acceptance` | sections 1 to 3: `SAVSTK`, `SP` and every frame's token, trap entry, line and place, at 35 points of seven programs, equal to the three references |
 | `make unit-test` | [tests/test_traps.py](../tests/test_traps.py): a trap's dispatch and the frame it leaves, with no emulator |
 
-The `trapsvc` gate is checked by cutting the code it guards ([evidence/trapsvc_calib.py](../evidence/trapsvc_calib.py)): cutting the in-service-to-ON value in `trap_return_check` reddens the rows that depend on the re-enable.
+The `trapsvc` gate is checked by cutting the code it guards ([evidence/trapsvc_calib.py@3934b4f4d](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/trapsvc_calib.py)): cutting the in-service-to-ON value in `trap_return_check` reddens the rows that depend on the re-enable.

@@ -53,7 +53,7 @@ MARKER = re.compile(r"(?:🔴\s*DIFF\b|\bDIFF\s*$|\bDIVERGENCE\b|"
                     r"^\s*DIFF\s|\bDIFFER\b|^\s*FAIL\s)", re.M)
 # 🔴 A PROBE WHOSE FILED READING NEEDS A FLAG WAS MEASURED IN THE WRONG MODE
 # BY CONSTRUCTION. This sweep ran every probe BARE, and `casfch_probe`'s entry
-# says in as many words that *"`evidence/casfch_probe.py --input-only` is the
+# says in as many words that *"`evidence/casfch_probe.py@3934b4f4d --input-only` is the
 # reading"*. Run bare, its CAS-OUT and LPT arms go first and the CF-3300 then
 # never completes the CAS-INPUT block, so the sweep scored an apparatus
 # interaction instead of the filed subject -- and reported it as UNFILED.
@@ -95,7 +95,7 @@ def open_items():
 
 # tools/, not evidence/: `evidence/*.txt` is gitignored, and a pinned
 # adjudication set must be COMMITTED -- it lives beside the other pinned sets
-# (probe-reach-allow.txt, citations-advisory-allow.txt).
+# (citations-advisory-allow.txt).
 KNOWN_FILE = os.path.join(ROOT, "tools", "filed-row-known.txt")
 
 

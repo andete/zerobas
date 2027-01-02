@@ -139,9 +139,7 @@ def install(before=None):
     🔴 Verifying the bytes I wrote is not enough: the probe reads the INSTALLED
     machine, and an install that silently did not happen reports exactly like a
     keyword with nothing to find. `knife_guard.hashes()` is the shared
-    implementation the tree already uses for this, and `knife-guard-check` refuses
-    a runner that invokes machines without it -- it refused THIS one, and was
-    right [[a-knife-can-be-inert-because-the-build-did-not-happen]]."""
+    implementation the tree already uses for this."""
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "install_machines.py"),
                     "--only", "zerobas_MSX1_EU,zerobas_MSX1_EU_DISK"],
                    check=True, capture_output=True)

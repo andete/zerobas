@@ -10,7 +10,7 @@
      parse of the name allows a blank inside it, and only the disk ROM refuses it. Ours does both in one go
      (basic/fcbname-body.inc); `dev_name` in basic/program.asm is the reference's first step.
 
-  Rows: evidence/before_error_files.rows and .out (the disk row with DISK=1).
+  Rows: evidence/before_error_files.rows@3934b4f4d and .out (the disk row with DISK=1).
 
   2026-12-26 ([`oldedges_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/oldedges_probe.out)): the first one agrees now, error 52 on both; the second is left.
 

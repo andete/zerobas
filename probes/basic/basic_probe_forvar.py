@@ -272,7 +272,7 @@ def run_side(side: str, only: list[str]) -> dict:
     if cfg["diska"]:
         kw["diska"] = TEST_DSK
     out = {}
-    # BATCHED (D-BATCH8); `evidence/batchcheck.py` found every row identical
+    # BATCHED (D-BATCH8); `evidence/batchcheck.py@3934b4f4d` found every row identical
     # both ways. Each case's own `cfg["reset"]` is prepended to its lines.
     group = [(l, ln) for l, ln in CASES if not only or l in only]
     if not group:

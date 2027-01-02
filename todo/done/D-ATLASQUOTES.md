@@ -1,6 +1,6 @@
 - [x] **D-ATLASQUOTES — The RAM atlas's file-statement keys were never typed: a bare " ends the Tcl string**
       🎚️ TIER 2 — docs/ram-atlas.md's "B" moment misses every disk statement on every machine.
-      🤖 **AUTONOMOUS** — escape the quotes as evidence/sysvarwrites_probe.py does, re-run, read the diff.
+      🤖 **AUTONOMOUS** — escape the quotes as evidence/sysvarwrites_probe.py@3934b4f4d does, re-run, read the diff.
       (Filed 2026-12-20 from D-FCACKANAST: the atlas's `basic` scenario never showed FILES writing $FCAC.)
 
       📍 tools/ram_atlas.py types each step as `type "..."`; FILEOPS (`OPEN"Y.TXT"FOR OUTPUT AS 1:...FILES`)

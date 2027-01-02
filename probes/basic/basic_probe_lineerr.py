@@ -901,7 +901,7 @@ def run_side(side: str, only: list[str]) -> dict:
     """Run every selected case on one side, each in its own boot.
 
     Boot-per-case is load-bearing: batching leaks across cases (measured: 30 of
-    220 rows move). `evidence/batchcheck.py`, batched vs boot-per-case:
+    220 rows move). `evidence/batchcheck.py@3934b4f4d`, batched vs boot-per-case:
         d.defd40k  ' 0 , 7 , 7236 '   vs  ' 0 , 7 , 40004 '
         d.a0.32k   ' 0 , 7 , 5 '      vs  ' 0 , 7 , 32773 '
         d.prev32k  ' 0 , 8 , 4 '      vs  ' 0 , 7 , 5 '

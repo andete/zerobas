@@ -45,7 +45,7 @@ is a scope statement and not a claim about them.
 
 ## 2. The instrument
 
-`evidence/trapsvc_probe.py`, the shape D-DEFERBLIND calibrated: whole
+`evidence/trapsvc_probe.py@3934b4f4d`, the shape D-DEFERBLIND calibrated: whole
 programs, **boot-per-case**, run on **both references and zerobas**, each
 printing one fenced value; a row that printed nothing reads `<NO OUTPUT>` and is
 scored **NOT MEASURED**, never as agreement. Frame windows are bounded by a
@@ -145,7 +145,7 @@ of the subject**, not by reasoning about which limit "should" have fired.
 
 ## 5. 🔴 …and none of that is worth anything until the shape can go red
 
-`evidence/trapsvc_calib.py`. The **same seven rows**, zerobas only, under two
+`evidence/trapsvc_calib.py@3934b4f4d`. The **same seven rows**, zerobas only, under two
 size-neutral cuts inside `trap_return_check` — the routine that owns both halves
 of the re-enable. Both cut a **VALUE, not a call** (a deleted call fails
 `make deadcode` and builds no ROM), and each build is preceded by `rm -rf build`
@@ -266,11 +266,11 @@ measure**; this row needed both fixes, and only the second one produced a number
 
 ## 9. What was run
 
-`evidence/trapsvc_probe.py` (7 rows × 3 machines, boot-per-case) →
+`evidence/trapsvc_probe.py@3934b4f4d` (7 rows × 3 machines, boot-per-case) →
 `evidence/trapsvc_probe.out`; `evidence/trapsvc_six.out` (the redesigned row,
 3 machines); `evidence/trapsvc_screen.py@75c35e018` → `evidence/trapsvc_six_zb.out`
 (the raw screen that read `Out of memory in 800`);
-`evidence/trapsvc_calib.py` → `evidence/trapsvc_calib.out` (2 knives × 7
+`evidence/trapsvc_calib.py@3934b4f4d` → `evidence/trapsvc_calib.out` (2 knives × 7
 rows, 3 clean builds). Predictions written before the matrix:
 `evidence/trapsvc_predictions.md`. Gates in §10.
 
@@ -351,7 +351,7 @@ number into a per-dispatch cost rather than a program-size artefact.
 
 Joost's read of §10: *"does that smell like they use the generic stack?"* — ~4000
 frames, nothing reclaimed, and the two references disagreeing with **each other**.
-`evidence/stackpool_probe.py` tests it with `CLEAR`, which resizes the string
+`evidence/stackpool_probe.py@3934b4f4d` tests it with `CLEAR`, which resizes the string
 space (`CLEAR n`) and sets HIMEM outright (`CLEAR n,addr`).
 
 | row | VG-8020 | CF-3300 | zerobas |
@@ -1040,7 +1040,7 @@ least gets re-run when someone re-runs the probe.
 ### The gate: `make trapsvc-acceptance`
 
 [`probes/basic/basic_probe_trapsvc.py`](../../probes/basic/basic_probe_trapsvc.py),
-promoted out of `evidence/trapsvc_probe.py` and collected by `make gates`
+promoted out of `evidence/trapsvc_probe.py@3934b4f4d` and collected by `make gates`
 alongside the three control-frame-pool gates. Contract:
 
 * **One pin per row, serving both references** — they agree on all seven, and a
@@ -1057,7 +1057,7 @@ alongside the three control-frame-pool gates. Contract:
 
 ### 🔴 The second knife had been inert-by-anchor since the pool landed
 
-`evidence/trapsvc_calib.py` re-run on the post-pool build
+`evidence/trapsvc_calib.py@3934b4f4d` re-run on the post-pool build
 ([`.out`](../../evidence/trapsvc_calib_2026-09-09.out)):
 
 * **K-TR1 EXACT** — `or ZTS_ON` → `or ZTS_SERVICING` moves exactly

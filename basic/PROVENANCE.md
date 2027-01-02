@@ -227,7 +227,7 @@ VG-8020 reference via `basic_probe_crunch.py` (`defusr=&h9000`, `defusr0=&h9000`
 | `LIST`/`CLS`/`SCREEN`/`COLOR`/`WIDTH`/`KEY` tokens | `$93`/`$9F`/`$C5`/`$BD`/`$A0`/`$CC` | MSX2 TH Table 2.20 (handlers land in later Phase-1 tasks) | sourced |
 | `USRTAB` (10 USR vectors, 2 bytes each) | `$F39A` | C-BIOS system variables (BSD 2-clause) | sourced |
 | `DEFUSR[n]=<addr>` / `USR[n](<arg>)` syntax + USR-number 0..9 as a digit token | — | public MSX-BASIC language reference; crunch byte-identical (oracle) | sourced |
-| USR calling convention (since D-ADDR29 DAC, 2026-09-25): integer arg in `DAC+2..3` (LE, 8-byte DAC `$F7F6`, `DAC+0..1` = 0) or a float as the whole DAC, `VALTYP $F663` = 2/4/8, `HL`→DAC base, `A` = VALTYP; the result is DAC per VALTYP; refuse a `0` (un-DEF'd) vector. (Was an own design: arg in HL, HL = result.) | — | oracle-measured black-box on the VG-8020 (`basic_probe_usr.py` entry side, `evidence/usrdac_probe.py` return side) — observed outputs only, NOT taken from any disassembly | sourced |
+| USR calling convention (since D-ADDR29 DAC, 2026-09-25): integer arg in `DAC+2..3` (LE, 8-byte DAC `$F7F6`, `DAC+0..1` = 0) or a float as the whole DAC, `VALTYP $F663` = 2/4/8, `HL`→DAC base, `A` = VALTYP; the result is DAC per VALTYP; refuse a `0` (un-DEF'd) vector. (Was an own design: arg in HL, HL = result.) | — | oracle-measured black-box on the VG-8020 (`basic_probe_usr.py` entry side, `evidence/usrdac_probe.py@3934b4f4d` return side) — observed outputs only, NOT taken from any disassembly | sourced |
 | DEF USR / USR parse + trampoline algorithm | — | **own code**; not derived from any disassembly | sourced |
 
 The USR *calling convention* is the one **quarantined** item so far: zerobas's
@@ -1972,7 +1972,7 @@ runs). It was the sub-ROM FAT engine's last user: `fat-prim-body.inc` and
 
 
 **A write error reaches BASIC (D-WPROTECT / D-SAVEOPEN, 2026-09-28).** Measured on
-the CF-3300 (`evidence/errkeep2_probe.py`, gate `wprotect-acceptance`): SAVE,
+the CF-3300 (`evidence/errkeep2_probe.py@3934b4f4d`, gate `wprotect-acceptance`): SAVE,
 SAVE ,A, BSAVE and OPEN FOR OUTPUT on a write-protected disk raise 68, and SAVE
 with another file open saves. zerobas answered OK to all of them: our driver's
 `fdc_write_phys` tested the DSKIO code with `cp 0`, which clears the carry, so no
@@ -2230,7 +2230,7 @@ from the public MSX-BASIC language reference and the black-box CF-3300 DSKIO tra
 
 
 **Text-file rules (D-SEQEOF, 2026-09-28).** Measured on the CF-3300 oracle
-(`evidence/ipe_probe.py` → `evidence/ipe_after_run.out`, 16 cases): Ctrl-Z
+(`evidence/ipe_probe.py@3934b4f4d` → `evidence/ipe_after_run.out`, 16 cases): Ctrl-Z
 ($1A) is a soft end of file and is never consumed (INPUT stops before it, EOF() is
 -1 when it is next, a read at it is 55, LOF still counts it); INPUT#/LINE INPUT#
 swallow the LF after their CR while INPUT$ reads the pair as data; a read at the
@@ -3106,11 +3106,11 @@ the NMS 8250. No disassembly.
 **How a number gets its text.** Both references send every number, for `PRINT`, `STR$` and
 `PRINT USING`, through one published math-pack entry, `PUFOUT` ($3426), with a format byte in A, the
 columns before the point in B and the places in C; `FOUT` is the same with A = 0. The registers and
-the text in `FBUFFR` were read at that entry (evidence/pufout_probe.py and .out); the entry's name is
+the text in `FBUFFR` were read at that entry (evidence/pufout_probe.py@3934b4f4d and .out); the entry's name is
 the MSX2 Technical Handbook's. `num_fmt` (basic/numtext.asm) takes the same three values; how it makes
 the text is own code.
 
-**Oracle.** evidence/usingmany_probe.py and .out: 983 pairs of a format and a number, as a double, a
+**Oracle.** evidence/usingmany_probe.py@3934b4f4d and .out: 983 pairs of a format and a number, as a double, a
 single and an integer, are the same on the VG-8020 and here; tests/test_printusing.py replays a
 quarter of them without an emulator. `probes/basic/basic_probe_printusing.py`,
 `basic_probe_pusing.py` and `basic_probe_pulong.py` cover string fields, errors and long formats.
@@ -5249,7 +5249,7 @@ refused on the reference. Found while building an unrelated row
 
 **The domain was swept before anything was written**, 45 byte values as
 `FILES CHR$(n)+"BC.TXT"` on the CF-3300 and zerobas
-(`evidence/fspecchar_probe.py`):
+(`evidence/fspecchar_probe.py@3934b4f4d`):
 
 | | bytes |
 |---|---|
@@ -5295,7 +5295,7 @@ would turn a terminator into a reject.
 
 **Behaviour source: black-box measurement only.** Typed BASIC in, the text screen
 out, VG-8020 vs zerobas NODISK, boot per row
-([`letnew_probe.py`](../evidence/letnew_probe.py) ->
+([`letnew_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/letnew_probe.py) ->
 [`letnew_run.out`](../evidence/letnew_run.out)): an absolute `FRE(0)` inside the
 statement, each row with a `.pre` twin whose target already exists. With the
 target new, zerobas read more by exactly the new entry's size -- `X=` 11, `X%=` 5,
@@ -5327,7 +5327,7 @@ raise their errors at once.
 
 **The collector (2026-12-25), basic/strspace.asm.** Own code. That the reference looks for the highest string again for each one it
 moves is concluded from its times: they grow with the number of strings times the number of descriptors, and a collection without
-garbage costs the same ([`gcwalk_probe.py`](../evidence/gcwalk_probe.py)). `TEMP9` is the MSX2 Technical Handbook's cell for this work.
+garbage costs the same ([`gcwalk_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/gcwalk_probe.py)). `TEMP9` is the MSX2 Technical Handbook's cell for this work.
 
 ## `FOR` and `NEXT` rewritten (2026-12-23) — basic/fat.asm, basic/program.asm
 
@@ -5353,9 +5353,9 @@ rows are in `basic_probe_intarg.py` and `diskbasic_probe_badfnum.py`.
 
 **Behaviour source: black-box measurement only.** What a typed line becomes was read from the
 published `KBUF`, and the state kept in `DONUM` / `DORES`, the hooks called and their registers
-from [`crunchflow_probe.py`](../evidence/crunchflow_probe.py) on the VG-8020 and the NMS 8250;
-where a listed line is cut from [`listlong_probe.py`](../evidence/listlong_probe.py); the speeds
-from [`listspeed_probe.py`](../evidence/listspeed_probe.py); how `VAL`, `INPUT` and `READ` read a
+from [`crunchflow_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/crunchflow_probe.py) on the VG-8020 and the NMS 8250;
+where a listed line is cut from [`listlong_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/listlong_probe.py); the speeds
+from [`listspeed_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/listspeed_probe.py); how `VAL`, `INPUT` and `READ` read a
 number from `inpnum_probe.py@75c35e018` and [`val_probe.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/val_probe.py). No reference ROM
 byte was read, hashed or disassembled.
 
@@ -5366,7 +5366,7 @@ first letter, the last letter marked, the token behind it.
 ## Storing a line, `DELETE`, `RENUM` and `AUTO` rewritten (2026-12-25) — basic/linestore.asm, basic/linerange.asm, basic/linerefs.asm, basic/renum.asm, basic/auto.asm
 
 **Behaviour source: black-box measurement only.** The order of the steps was read from the writes to the program text and the
-published work area, and from the hooks called, with [`linestore_probe.py`](../evidence/linestore_probe.py) on the VG-8020 and
+published work area, and from the hooks called, with [`linestore_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/linestore_probe.py) on the VG-8020 and
 the NMS 8250; what is refused, and with which error, from docs/archive/editverb-msx1-characterization.md and
 docs/archive/listrange-msx1-characterization.md. No reference ROM byte was read, hashed or disassembled.
 

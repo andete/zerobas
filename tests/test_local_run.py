@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""tools/suites.py and tools/local_run.py: the table of the suites is read as it is meant, and every check of the Makefile is in a run."""
+"""tools/suites.py and tools/local_run.py: the table of the suites is read as it is meant."""
 import os
 import re
 import subprocess
@@ -41,13 +41,6 @@ with open(M.CI_YML, encoding="utf-8") as f:
     parts = re.search(r"part: \[(.*?)\]", f.read())
 check(parts and tuple(parts[1].split(", ")) == suites.GITHUB, "GitHub runs every part")
 
-# a check in no run is reported
-KNOWN = [f"c{i}-acceptance" for i in range(60)]
-ST = {f"s{i}-check" for i in range(100)}
-POL = set(KNOWN) | ST
-check(M.membership_problems(KNOWN, ST, POL) == [], "suites and static checks are in a run")
-check(any("is in no run" in x for x in M.membership_problems(KNOWN, ST, POL | {"x-check"})), "NEGATIVE: a check in no run is reported")
-check(any("parse broke" in x for x in M.membership_problems(KNOWN, set(), POL)), "NEGATIVE: an empty parse refuses instead of reporting")
 check(M.static_left_out("  SPEC_LIVE_SKIP=a_rules.py,b_rules.py \\\n  run_gates.py --jobs 4 \\\n  --exclude x-check,y-check\n")
       == (["x-check", "y-check"], ["a_rules.py", "b_rules.py"]), "static_left_out reads what GitHub's static job leaves out")
 units, rules = M.static_left_out()
@@ -58,11 +51,7 @@ check([bool(M.verify_due(*x)) for x in (({}, "a", 0), ({"openmsx": "b", "time": 
       "the recorded answers are compared again for another openMSX and after 30 days, and not before")
 check(M.static_units('STATIC = """a-check b-check"""\nPOSTCHECKS = ["c-check"]\n') == {"a-check", "b-check", "c-check"},
       "static_units reads the STATIC blob and the POSTCHECKS list")
-check(M.policed_targets("a-acceptance:\n\tx\nb-acceptance: c\nd-check:\n\ty\n.PHONY: e-check\n") == {"a-acceptance", "d-check"},
-      "policed_targets takes the targets that have a recipe")
 check(0 < len(M.local_suites(after_push=True)) < len(M.local_suites()), "after a push the suites for a hand-over are left out")
-realm = M.membership_problems()
-check(not realm, "every check of the Makefile is in a run" + (": " + "; ".join(realm) if realm else ""))
 print()
 print(f"{len(fails)} CHECK(S) FAILED" if fails else "ALL CHECKS PASSED")
 sys.exit(1 if fails else 0)

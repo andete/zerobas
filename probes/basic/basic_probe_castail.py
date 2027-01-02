@@ -702,7 +702,7 @@ def run_rec_group(side, only, row, out):
         cfg["machine"], [("direct", list(cfg["reset"]) + list(lines))],
         batch=False, reset=(),
                 # Boot-per-case is load-bearing, measured:
-                # `evidence/batchcheck.py` ran it both ways and the two modes
+                # `evidence/batchcheck.py@3934b4f4d` ran it both ways and the two modes
                 # disagree on pass/fail (rc 2 batched vs 0 boot-per-case) -- the
                 # cassette tail state does not survive being shared.
                  boot=cfg["boot"], step=cfg["step"],

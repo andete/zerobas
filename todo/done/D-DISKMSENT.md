@@ -7,7 +7,7 @@
 
       **Rule.** Use only an entry the NMS 1200 is measured to call (evidence/AE_nmscalbas_ref.out) and main pins
       (tools/pin_plan.py). Each slice prints the same on REF_VG_8020_NMS_1200 (the reference), ZB_FOREIGN_VG_8020
-      (our disk ROM under the reference BASIC) and C-BIOS_MSX1_EU_REPACK_DISK (zerobas), through evidence/xchanload.py.
+      (our disk ROM under the reference BASIC) and C-BIOS_MSX1_EU_REPACK_DISK (zerobas), through evidence/xchanload.py@3934b4f4d.
       Why it matters: a result built by hand follows one BASIC's conventions. MKI$ built its string by zerobas's
       FRETOP rule, and the reference BASIC overwrote it (evidence/AE_fbmki_fretop.out).
 

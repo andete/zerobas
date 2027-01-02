@@ -41,7 +41,7 @@ hkc_to:
                 ld      de,COPY_DST
                 call    nm_swap             ; the source back, the destination at COPY_DST
                 ; An open destination is 64 as well. No disk is read for this, so a machine with one drive does
-; not ask for a diskette first (evidence/copydrive_probe.py).
+; not ask for a diskette first (evidence/copydrive_probe.py@3934b4f4d).
                 ld      de,COPY_DST+1
                 call    hoc_name
                 jr      c,hkn_open

@@ -1,4 +1,4 @@
-# command: python3 evidence/oldfacts_probe.py
+# command: python3 evidence/oldfacts_probe.py@3934b4f4d
 == Philips_VG_8020
 start  LINL40 37, LINL32 29, BUFMIN 2C
 fstpos scroll from 16 0F, scroll from 0 FF, no scroll 10, ESC M 0F

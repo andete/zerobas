@@ -33,7 +33,7 @@ addresses. Of the usual Z80 toolchains, only WLA-DX does that by itself.
 
 ## For switching
 
-- **Source by topic.** With a placer, a file holds one topic. [D-KERNELTOPIC](../../todo/open/D-KERNELTOPIC.md)
+- **Source by topic.** With a placer, a file holds one topic. [D-KERNELTOPIC](../../todo/done/D-KERNELTOPIC.md)
   would come free, and so would the [D-FILESIZE](../../todo/open/D-FILESIZE.md) splits.
 - **No hand moves.** Freeing a byte anywhere makes it usable everywhere. Today a fix can touch five files to make
   room.

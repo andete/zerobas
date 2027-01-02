@@ -1,4 +1,4 @@
-# command: python3 evidence/evalcell_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 evidence/evalcell_probe.py@3934b4f4d Philips_VG_8020 Philips_NMS_8250
 # the cell behind each statement, less the address of the statement's first character: how far into the text it points
 statement                 Philips_VG_8020   Philips_NMS_8250
 A=1+2                                  18                 18

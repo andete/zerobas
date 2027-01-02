@@ -116,7 +116,7 @@ DSKBUF_PTR      equ     $F351   ; word -> the DSKI$/DSKO$ sector buffer; the dis
 ; field.asm's three verbs. Addresses measured on the CF-3300 by un-claiming
 ; each cell and seeing which verb starts answering ERR 5; consecutive, 5 apart,
 ; the shape a hook table has.
-; Evidence: evidence/hookid_probe.py.
+; Evidence: evidence/hookid_probe.py@3934b4f4d.
 H_LSET          equ     $FE21   ; LSET
 H_RSET          equ     $FE26   ; RSET
 H_FIELD         equ     $FE2B   ; FIELD
@@ -295,7 +295,7 @@ FAT_CLUSSEC     equ     $F2DD   ; sector index within current cluster (byte)
 ; HOOK_SLOT and CLAIM_D stay clear of $F1C5-$F1C8, which a foreign
 ; claim of 440..473 B covers (the CF-3300 installs up to 473 and keeps nothing fixed
 ; below $F1C9). Both are copies of published DRVTBL cells.
-; Evidence: evidence/AE_claim473_1.out, evidence/claimuse_probe.py.
+; Evidence: evidence/AE_claim473_1.out, evidence/claimuse_probe.py@3934b4f4d.
 HOOK_SLOT       equ     $F348   ; our slot byte = DRVTBL+0 itself (INIT copies it there) (1)
 ; CLAIM_D: a cartridge scanned before ours that claimed N bytes (HIMEM = $F380 - N
 ; at our INIT) moves every number the references publish by -N and leaves every

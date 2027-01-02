@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """D-CALLSYSTEM (gate: callsystem-acceptance): CALL SYSTEM, back to MSX-DOS.
-Measured 2026-10-09 (evidence/callsystem_probe.py, callsystem_swap.py): on the
+Measured 2026-10-09 (evidence/callsystem_probe.py@3934b4f4d, callsystem_swap.py): on the
 CF-3300 it returns WARM to A> after a DOS boot, closing the open files first,
 and is Illegal function call after a data-disk boot; zerobas said Syntax error.
 

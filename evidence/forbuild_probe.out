@@ -1,4 +1,4 @@
-# command: python3 evidence/forbuild_probe.py
+# command: python3 evidence/forbuild_probe.py@3934b4f4d
 # STKTOP - SP, VARTAB, then the stack from SP up
 a plain statement
     Philips_VG_8020    18 806f 97 32 2b 80 73 4c 82 00 91 48 aa 08 82 80 01 46 65 00 

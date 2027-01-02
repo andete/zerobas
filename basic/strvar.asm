@@ -81,7 +81,7 @@ sid_filef:
                 call    fch_check              ; 5 / 59 / 52 for a bad channel
                 push    hl                  ; guard the eval cursor
                 ; Mode 1 reads, a disk's file or a tape's; RANDOM is ERR 61 at the first byte; every other mode is ERR 55.
-                ; Evidence: evidence/casfch_probe.py.
+                ; Evidence: evidence/casfch_probe.py@3934b4f4d.
                 ld      hl,(PTRFIL)
                 push    hl
                 call    fch_use             ; A = the mode, HL = the block; ERR 59 if not open

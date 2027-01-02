@@ -3,7 +3,7 @@
 """Unit test: PRINT USING (basic/printusing.asm) and a number's text (basic/numtext.asm, basic/numwrite.asm), no emulator.
 
 The statement runs whole, from the tokeniser's output; what it sends to the screen is compared with the VG-8020's recorded answers in
-evidence/usingmany_probe.out. The string fields' answers were read on the VG-8020 too (evidence/pufout_probe.py's session).
+evidence/usingmany_probe.out. The string fields' answers were read on the VG-8020 too (evidence/pufout_probe.py@3934b4f4d's session).
 """
 import os
 import re

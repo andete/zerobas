@@ -541,7 +541,7 @@
         can call through those entries (they point at buffers): no counterpart, case 4 (design debt). Step 2 publishes the
         buffer addresses at +5 / +7 / +9 as the CF does (and +1 / +11 / +15), and DRV_TRAMP's 20 B go. The unwritten
         fields are a published-table divergence today (a program reading DRVTBL sees $C9).
-      📏 **THE PUBLISHED VECTORS AND THE CF'S RAM-CODE SPANS (2026-11-28, [vectors_probe.py](../../evidence/vectors_probe.py), [AE_vectors.out](../../evidence/AE_vectors.out); the spans from [docs/ram-atlas.md](../../docs/ram-atlas.md)'s CF columns -- vector cell values and written ADDRESSES only, no code byte read):**
+      📏 **THE PUBLISHED VECTORS AND THE CF'S RAM-CODE SPANS (2026-11-28, [vectors_probe.py](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/vectors_probe.py), [AE_vectors.out](../../evidence/AE_vectors.out); the spans from [docs/ram-atlas.md](../../docs/ram-atlas.md)'s CF columns -- vector cell values and written ADDRESSES only, no code byte read):**
         CF-3300, at A> and at Ok alike: $F37D JP $F331; $F371 JP $F327; $F374 JP $F32C. The atlas has $F327-$F335 (15 B)
           written once at boot (H) and never again: THREE 5-BYTE STUBS in the fixed area -- the size of an inter-slot
           CALLF + RET (zerobas's own DRV_TRAMP shape, F7 slot lo hi C9). zerobas: $F37D JP $EFDA (F37D_STUB, 28 B, in
@@ -589,7 +589,7 @@
         in the fixed area, the page-0 test moved into the disk ROM side (D-SDSBOOT's all-RAM boot case must still pass).
         (2) P1_BLIT -- *"Keep blit, new home"*: the fast blit stays, moved out of the CF's buffer spans to RAM the CF
         leaves idle. (3) $F371 / $F374 -- *"Measure callers first"*: which software calls them, before publishing.
-      📏 **WHO CALLS $F371 / $F374 (2026-11-28, Joost "Measure callers first"; [f371_probe.py](../../evidence/f371_probe.py), [AE_f371.out](../../evidence/AE_f371.out); READS of each vector counted per step of the standard 24-step MSX-DOS session -- counts only, no PC):**
+      📏 **WHO CALLS $F371 / $F374 (2026-11-28, Joost "Measure callers first"; [f371_probe.py](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/f371_probe.py), [AE_f371.out](../../evidence/AE_f371.out); READS of each vector counted per step of the standard 24-step MSX-DOS session -- counts only, no PC):**
         $F371 / $F374: read only DURING BOOT (CF 3 / 5, zerobas 1 / 1 -- the power-on RAM check reads every address once,
           so the CF's own boot reaches them ~2-4 times); NOT ONCE by any of the 23 DOS commands nor by `BASIC`. Nothing
           in MSXDOS.SYS / COMMAND.COM's use of the session calls them -- the same software runs on both machines.
@@ -630,7 +630,7 @@
             WBUF -> $EB95 and SECTOR_BUF (main's FSECTOR_BUF, through the ABI) -> $ED95.
         2.5 DRVTBL published as the CF does on EVERY host (+1 DF93-N, +5 / +7 / +9 the three buffers, +11 0000, +15 AA),
             above set_ramad's gate; DRV_TRAMP and drv_targets go.
-      📏 **THE SNAG MEASURED AWAY (2026-11-28, Joost: *"Is there no way to figure this out correctly?"* / *"the bdos region does not have the RST 30 entry?"*; [door_probe.py](../../evidence/door_probe.py) + [door_probe.asm](../../evidence/door_probe.asm), [AE_door.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_door.out)):**
+      📏 **THE SNAG MEASURED AWAY (2026-11-28, Joost: *"Is there no way to figure this out correctly?"* / *"the bdos region does not have the RST 30 entry?"*; [door_probe.py](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/door_probe.py) + [door_probe.asm](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/door_probe.asm), [AE_door.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_door.out)):**
         our own code calls $F37D (BDOS 12) from BASIC twice -- page 0 the BIOS, then page 0 switched to RAM holding OUR
         trap at $0030 and an interrupt acknowledger at $0038 -- recording the ADDRESSES read in $0000-$003F and the VALUES
         written to $A8 (no reference byte, no PC).
@@ -790,7 +790,7 @@
         Subject suites green: 12 unit tests (test_bdosbasic, test_p1rdblk, test_rdblk_randrecord, test_wrblk_*,
         test_seqin, test_rand_*, test_getdpb, test_sides) + bdos, dossession, diskbasic, p1dta, p1multi, wcache,
         bdos-cfhost, bootkeys.
-      📏 **2.4b-2's FOUR PREDICTED BUGS, RUN (2026-11-30, [seqbugs_probe.py](../../evidence/seqbugs_probe.py), [AE_seqbugs.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_seqbugs.out); our stub calls $F37D from Disk BASIC; the design: [evidence/copyslow_fcbstate_plan.md](../../evidence/copyslow_fcbstate_plan.md), from reading the source):**
+      📏 **2.4b-2's FOUR PREDICTED BUGS, RUN (2026-11-30, [seqbugs_probe.py](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/seqbugs_probe.py), [AE_seqbugs.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_seqbugs.out); our stub calls $F37D from Disk BASIC; the design: [evidence/copyslow_fcbstate_plan.md](../../evidence/copyslow_fcbstate_plan.md), from reading the source):**
         R1 SEQREAD, FSIZE, SEQREAD: CF 66 ('B', record 1); zerobas 80 -- the stale-buffer fast path. 🔮 HIT.
         R2 4 x (SEQREAD A / SEQWRITE B): CF CR 4, size 512, ABCD; zerobas CR 5 (512, ABCD) -- the shared SEQREC. 🔮 HIT.
         R3 two FMAKE writers alternating: CF X = ac, Y = bd; zerobas X = ab, Y "Input past end" after 'a'. 🔮 HIT.
@@ -1054,7 +1054,7 @@
         deciding (M4). (Q8) *"After D-DOSDRVBX"* -- step 3 caches drive A only. (New, from M1 / M2) *"No, leave it out"*
         -- zerobas does NOT read back its DATA writes (the CF does, roughly doubling its data reads); only the FAT
         write-back gets the CF's read-back. Q7 measured (M2): a dirty image is kept at a > 2 s mount. ➡️ S0 left: M4.
-        M4 ([bpbrule_probe.py](../../evidence/bpbrule_probe.py) B3F / B4F, [AE_m4_bigfat.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_m4_bigfat.out); 720 KB disks whose FAT starts with $F0 -- no MSX media
+        M4 ([bpbrule_probe.py](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/bpbrule_probe.py) B3F / B4F, [AE_m4_bigfat.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_m4_bigfat.out); 720 KB disks whose FAT starts with $F0 -- no MSX media
         ID -- under a VALID BPB, 3 / 4 sectors per FAT, an AUTOEXEC.BAS in cluster 2): the CF-3300 boots B3F and RUNS its
         AUTOEXEC.BAS (it assumes the standard 720 KB layout there), but FILES then says "Disk I/O error"; B4F's AUTOEXEC
         is not found at all (the date question): a FAT over 3 sectors is NEVER read on the CF. zerobas reads both fully

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Host test for D-MEDIAID: fat_mount takes a disk's geometry from the MEDIA ID in
 the FAT's first byte (logical sector 1), not from the boot sector's BPB -- what
-both references do (evidence/bpbrule_probe.py, evidence/bpbrule_run.out@a5bdd1314).
+both references do (evidence/bpbrule_probe.py@3934b4f4d, evidence/bpbrule_run.out@a5bdd1314).
 
 read_sector is trapped and served from an in-memory image built here (DE = the
 logical sector, HL = the buffer), so fat_mount's own read, fat_media's BPB fields

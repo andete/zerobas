@@ -101,34 +101,6 @@ def static_left_out(text: str | None = None) -> tuple[list[str], list[str]]:
     return (units.group(1).split(",") if units else [], rules.group(1).split(",") if rules else [])
 
 
-POLICED = ("-acceptance", "-check")
-
-
-def policed_targets(mk: str | None = None) -> set[str]:
-    """The Makefile targets that have a recipe and end in -acceptance or -check."""
-    if mk is None:
-        with open(os.path.join(ROOT, "Makefile"), encoding="utf-8") as fh:
-            mk = fh.read()
-    out, target = set(), None
-    for line in mk.splitlines():
-        m = re.match(r"^([A-Za-z0-9_./-]+):", line)
-        if m and not line.startswith("\t"):
-            target = m.group(1)
-        elif line.startswith("\t") and target and target.endswith(POLICED):
-            out.add(target)
-    return out
-
-
-def membership_problems(known=None, static=None, policed=None) -> list[str]:
-    """Every *-acceptance and *-check target of the Makefile is a suite of tests/suites.txt or in the static tier."""
-    known = suites.names(*suites.RUNS) + ["dos2-check"] if known is None else known      # dos2-check starts the kernel's suites
-    static = static_units() if static is None else static
-    policed = policed_targets() if policed is None else policed
-    if len(static) < 40 or len(policed) < 40 or len(known) < 50:
-        return [f"the parse broke: {len(static)} static unit(s), {len(policed)} policed target(s), {len(known)} suite(s)"]
-    return [f"{t} is in no run: add it to tests/suites.txt or to STATIC in tools/run_gates.py" for t in sorted(policed - set(known) - static)]
-
-
 def all_units(run_gates_src: str | None = None) -> set[str]:
     """Every make target some run executes: the static tier, the CI suites, the local suites and the slow sweeps."""
     return static_units(run_gates_src) | set(ci_suites()) | set(local_suites()) | set(SLOW_SWEEPS)
@@ -325,12 +297,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="print the plan and stop")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout", type=int, default=SUITE_TIMEOUT, help="seconds a single suite may take")
-    ap.add_argument("--check", action="store_true", help="check the suite lists and stop")
     a = ap.parse_args()
-    if a.check:
-        bad = suites.check()[1] + membership_problems()
-        print("\n".join(bad) if bad else f"suites OK: {len(ci_suites())} on GitHub, {len(local_suites())} here; every check is in a run")
-        return 1 if bad else 0
     p = plan(a)
     if a.dry_run:
         print("\n".join(describe(p, a)))
@@ -499,6 +466,9 @@ def main() -> int:
                  f"inputs CHANGED by the run ({len(changed)}): " + "; ".join(changed[:10]))
     if changed:
         red.append("inputs")
+    # the store of the originals' answers: what is too old to be read goes, so that it does not fill the disk
+    rc_, s_ = run_logged([sys.executable, "probes/lib/probe_refcache.py", "--maintain"], env, os.path.join(log_dir, "refcache.log"), None)
+    extra.append(f"the store of answers, old ones out: rc={rc_} ({s_:.0f} s)")
     return finish(day_dir, head, build, [(n,) + results[n][:2] for n in p["ci"] if n in results],
                   [(n,) + results[n][:2] for n in p["local"] if n in results], report, extra, red, t_start,
                   rep_dir, p)

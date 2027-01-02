@@ -180,8 +180,7 @@ PARENN = re.compile(r"\((\d+)\)\s*$")
 
 
 # A `FREE-RAM` claim is a statement about empty space, not a cell's extent. `;
-# FREE-RAM $LO..$HI` is `tools/check_ram_claims.py`'s declared-free-window
-# syntax. One starting at a cell's own address outranked the `(2)` the cell
+# FREE-RAM $LO..$HI` declares a free window. One starting at a cell's own address outranked the `(2)` the cell
 # declares (RANGE is the first rule) and read a 2-byte pointer as 40 bytes wide.
 FREERAM = re.compile(r"FREE-RAM\s+\$[0-9A-Fa-f]{4}\s*(?:-|\.\.|\bto\b)\s*"
                      r"\$[0-9A-Fa-f]{4}")
@@ -884,8 +883,7 @@ def check(maps: dict, allow: list) -> tuple:
 
     It does not gate the runs, on purpose. An unattributed run is a candidate:
     a cell addressed only as an offset in code has no `equ` and is invisible.
-    Failing a build on "this looks free" would encode the error
-    `tools/check_ram_claims.py`'s header warns about.
+    Failing a build on "this looks free" would take it for free space.
     """
     have, lines, rc = set(), [], 0
     for comp in sorted(maps):

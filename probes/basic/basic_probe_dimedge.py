@@ -42,7 +42,7 @@ def dim_case(k):
 
 def eval_case(k, pad):
     """D-EVALSLOPE (2026-10-20): deepexpr-acceptance's own flat statement after an edge
-    DIM, `B=1` then `PRINT"[";E;A(X);"]"`, trapped -- evidence/deepctl_edge_probe.py's
+    DIM, `B=1` then `PRINT"[";E;A(X);"]"`, trapped -- evidence/deepctl_edge_probe.py@3934b4f4d's
     program, byte for byte. The room left is K + (0..7) by FRE(0)'s phase; `pad` extra `:`
     pick the phase. A 1-byte change of STK_EVAL_RESERVE moves the edge in ONE phase only:
     pad 5 (the VG-8020 fits from 134) is where a smaller R would fit at 133, pad 4 (fits

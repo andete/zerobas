@@ -40,7 +40,7 @@ MSX1 [CHGCAP](../../bios/CHGCAP.md) (the CAPS lamp, port $AA bit 6); [the input 
 
 > **Spec:** FINAL (2026-12-30)
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubkyk.asm](../../../probes/bios/spec/xsubkyk.asm), [evidence/AE_xsubkyk_msx2.out](../../../evidence/AE_xsubkyk_msx2.out); round 2 [xsubkyk2.asm](../../../probes/bios/spec/xsubkyk2.asm), [evidence/AE_xsubkyk2_msx2.out](../../../evidence/AE_xsubkyk2_msx2.out); round 3 [xsubkyk3.asm](../../../probes/bios/spec/xsubkyk3.asm), [evidence/AE_xsubkyk3_msx2.out](../../../evidence/AE_xsubkyk3_msx2.out); round 4 [xsubkyk4.asm](../../../probes/bios/spec/xsubkyk4.asm), [evidence/AE_xsubkyk4_msx2.out](../../../evidence/AE_xsubkyk4_msx2.out); decoded by [evidence/xsubkyk_decode.py](../../../evidence/xsubkyk_decode.py)).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubkyk.asm](../../../probes/bios/spec/xsubkyk.asm), [evidence/AE_xsubkyk_msx2.out](../../../evidence/AE_xsubkyk_msx2.out); round 2 [xsubkyk2.asm](../../../probes/bios/spec/xsubkyk2.asm), [evidence/AE_xsubkyk2_msx2.out](../../../evidence/AE_xsubkyk2_msx2.out); round 3 [xsubkyk3.asm](../../../probes/bios/spec/xsubkyk3.asm), [evidence/AE_xsubkyk3_msx2.out](../../../evidence/AE_xsubkyk3_msx2.out); round 4 [xsubkyk4.asm](../../../probes/bios/spec/xsubkyk4.asm), [evidence/AE_xsubkyk4_msx2.out](../../../evidence/AE_xsubkyk4_msx2.out); decoded by [evidence/xsubkyk_decode.py@3934b4f4d](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/xsubkyk_decode.py)).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 

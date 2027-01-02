@@ -115,7 +115,7 @@ def has_file(dsk, name):
 
 def run_one(tag, machine, ext, scen):
     disk, secs, keys, mark = SCENARIOS[scen]
-    # a bare " would end the Tcl string (FILEOPS holds them): escaped, as evidence/sysvarwrites_probe.py does
+    # a bare " would end the Tcl string (FILEOPS holds them): escaped, as evidence/sysvarwrites_probe.py@3934b4f4d does
     keytcl = "\n".join(f'after time {t} {{ type "{k.replace(chr(34), chr(92) + chr(34))}" }}' for t, k in keys)
     tcl = TCL.replace("@LO@", f"0x{LO:04X}").replace("@HI@", f"0x{HI:04X}").replace("@KEYS@", keytcl)
     tcl = tcl.replace("@MARK@", str(mark if mark else secs + 1)).replace("@SECS@", str(secs))

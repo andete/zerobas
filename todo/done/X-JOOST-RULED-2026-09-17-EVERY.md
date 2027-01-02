@@ -123,7 +123,7 @@
       change. 🔬 **BUT THE FIRST MEASUREMENT IS HIS OWN QUESTION** — *"unless
       bdos actually uses the same buf as disk basic, on the reference"* — which
       is BLACK-BOX observable through the debugger.
-      🟢 **MEASURED 2026-09-18 (D-FATBUF, `evidence/fatbuf_probe.py`): THE
+      🟢 **MEASURED 2026-09-18 (D-FATBUF, `evidence/fatbuf_probe.py@3934b4f4d`): THE
       REFERENCE KEEPS THEM SEPARATE.** After a chain walk on the CF-3300 FOUR
       regions are resident at once — file data at `$DD77` (256 B) and `$ED95`
       (512 B), FAT sector at `$E595` and `$EF95` (512 B each) — and the second

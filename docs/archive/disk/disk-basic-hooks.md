@@ -261,7 +261,7 @@ LOC of an input file is the bytes read into its record so far: 256 after the fir
 41 after one LINE INPUT of a 41-byte one. LOC and LOF of a file being written count whole records: 1,280 each
 after 1,293 bytes written, before CLOSE (row eofbig).
 
-Evidence: [AE_chanret_ref.out](../../../evidence/AE_chanret_ref.out) (evidence/xchanload.py `--slots`: slot
+Evidence: [AE_chanret_ref.out](../../../evidence/AE_chanret_ref.out) (evidence/xchanload.py@3934b4f4d `--slots`: slot
 indexes only, never the stack values).
 The FILO byte's slot: `--byteof`, which reports which slot holds a byte the probe's own line wrote
 ([AE_filo_ref.out](../../../evidence/AE_filo_ref.out)).

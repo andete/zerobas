@@ -62,7 +62,7 @@
           this host: D-P1NONEXP's COPY ran there byte-identical.
         ➡️ NEXT: per Disk BASIC hook, its entry state on the reference (registers, the text pointer and the cells it
           names -- NO stack word that is a ROM address: that is a reference PC), against what our handler assumes.
-      📏 **HOOK ENTRY, MS-BASIC vs zerobas (2026-12-03)** -- evidence/xfbhook.py: a cartridge of OUR OWN claims the 26
+      📏 **HOOK ENTRY, MS-BASIC vs zerobas (2026-12-03)** -- evidence/xfbhook.py@3934b4f4d: a cartridge of OUR OWN claims the 26
         hooks hook_tab claims, each entry logs the registers, VALTYP, DAC and (HL..+7) when HL is RAM, then RETURNS
         (no stack word read, no ROM byte read). The same nine lines on both hosts:
           VG-8020, no disk ([`AE_fbhook1.out`](../../evidence/AE_fbhook1.out)): STATEMENT hooks (FILE, KILL, NAME, COPY): HL = the text pointer past

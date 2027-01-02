@@ -192,7 +192,7 @@ CONTROLS = {"c.print", "c.str", "v.eof", "v.lof"}
 # `ex_field` (basic/field.asm `ex_field`) has NO disk-presence gate at all -- it goes
 # straight to `fch_check`/`fch_mode_class` -- so a diskless build answers the
 # CHANNEL's error (59, `File not open`) where the oracle answers 5 because the
-# verb is not there. Measured on four sides (evidence/nodiskgap_probe.py); the
+# verb is not there. Measured on four sides (evidence/nodiskgap_probe.py@3934b4f4d); the
 # BARE form diverges the same way (24 against 5), which is what says this is the
 # GATE and not the parse.
 # 🔭 Unlike FILES/KILL/NAME/COPY there is NO `H_FIELD` equate to gate with --

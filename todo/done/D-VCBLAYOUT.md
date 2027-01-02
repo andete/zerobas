@@ -6,5 +6,5 @@
       since the rebase C-BIOS's GICINI writes the reference's defaults, which the parser detects ($FF at 19) and
       re-seeds. Move the parser to the reference layout when sub page 1 has the room.
       ✅ **DONE 2026-12-25**: `PLAY` is now in sub/mcl.asm and keeps its state in the reference's layout: the volume byte at 18, `M` at 19, the string at 2 to 4, the packet
-        at 7 to 14, `X`'s place at 29 (evidence/vcbstate_probe.py and .out, 49 cases on the VG-8020, the NMS 8250 and our two machines). What still differs is a pointer into
+        at 7 to 14, `X`'s place at 29 (evidence/vcbstate_probe.py@3934b4f4d and .out, 49 cases on the VG-8020, the NMS 8250 and our two machines). What still differs is a pointer into
         BASIC's own memory, and the byte the player counts down, read a moment earlier or later.

@@ -270,7 +270,7 @@ Deviations: none known ([RND](keywords/RND.md)).
   (bit-identical to the reference); the FACTYP-leak rows (function over a float, a typed store, `PEEK`); `check_rnd`, a
   bit-for-bit comparison of stateful `RND` sequences including the resets; and `check_malformed`, which checks that a
   malformed call leaves no value and the `RND` seed untouched.
-- [evidence/mathulp_probe.py](../evidence/mathulp_probe.py) prints each function's error over a grid of 72 arguments, for the
+- [evidence/mathulp_probe.py@3934b4f4d](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/mathulp_probe.py) prints each function's error over a grid of 72 arguments, for the
   VG-8020 and ours; [evidence/floatspeed_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/floatspeed_probe.py) their speed.
 - [tests/test_dacmath.py](../tests/test_dacmath.py) checks `SQR` against whole-number roots on the host.
 - `make ovf-closure-check`, `make ovf-abi-check` and `make basic-reloc` hold the resident surface of §2.

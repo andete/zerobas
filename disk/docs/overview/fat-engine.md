@@ -34,8 +34,8 @@ The bodies name their buffers `FAT_DBUF` (the data sector) and `FAT_MBUF` (the F
 the write cursor `FWR_*`. Each ROM that assembles them binds those names with an `equ`:
 [disk/equates.inc](../../equates.inc) binds `FAT_DBUF` to `SECTOR_BUF` and `FAT_MBUF` to `WBUF`.
 
-A body never spells another ROM's buffer name in code: it would assemble without error and name a buffer no
-fill writes. `make shared-body-check` refuses such a reference, and a `.inc` that nothing includes.
+A body always uses these two names. Another buffer's name would assemble without an error, and name a buffer that
+nothing fills.
 
 ## When the FAT goes to the disk
 

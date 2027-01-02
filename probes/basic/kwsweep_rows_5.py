@@ -387,7 +387,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ('t8copyfiletofile64', 'open "co.txt" for output as #1:copy "co.txt" to "cp.txt"', 'OPEN "CO.TXT" FOR OUTPUT AS #1:COPY "CO.TXT" TO "CP.TXT"', "stored",
      "NEEDS-DISK: PROVES-T6:64 SUBJECT:COPY FORM:file-to-file"),
     # A text file's Ctrl-Z ends it, and a read past it says Input past end; the
-    # textbook `IF EOF(1) ... LINE INPUT` loop reads no extra line (evidence/ipe_probe.py).
+    # textbook `IF EOF(1) ... LINE INPUT` loop reads no extra line (evidence/ipe_probe.py@3934b4f4d).
     ('t8inputstringread55', 'open "sa.txt" for output as #1:close:open "sa.txt" for input as #1:input #1,a$', 'OPEN "SA.TXT" FOR OUTPUT AS #1:CLOSE:OPEN "SA.TXT" FOR INPUT AS #1:INPUT #1,A$', "stored",
      "NEEDS-DISK: PROVES-T6:55 SUBJECT:INPUT # FORM:string-read"),
     ('t8inputdolchannel55', 'open "sb.txt" for output as #1:close:open "sb.txt" for input as #1:a$=input$(1,#1)', 'OPEN "SB.TXT" FOR OUTPUT AS #1:CLOSE:OPEN "SB.TXT" FOR INPUT AS #1:A$=INPUT$(1,#1)', "stored",
@@ -772,7 +772,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # until that is measured on its own.
     # `SAVE"x",A` ends the run on the reference and continues here; this row is pinned
     # divergent to say so. Both machines print `[2s]`; only zerobas goes on to print `[2u]`.
-    # Measured with a control (evidence/saveascii_probe.py, four cases on the CF-3300):
+    # Measured with a control (evidence/saveascii_probe.py@3934b4f4d, four cases on the CF-3300):
     # the tokenised save continues normally (`< 72 >`, the control), and after an ASCII
     # one neither a readback, a bare `PRINT` nor a `FILES` is reached. `ascii_save` drives
     # the LIST walk, and `LIST` inside a program ends the run (measured on both machines);

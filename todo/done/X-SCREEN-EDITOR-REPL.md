@@ -31,7 +31,7 @@
       the only row that saw anything, and it had been written to rule out a
       different hypothesis.
       🟢 **TWO OF THE SCOUT'S UNPRICED BULLETS ARE NOW MEASURED (2026-09-07,
-      D-EDITLINE, [`evidence/editline_probe.py`](../../evidence/editline_probe.py)) —
+      D-EDITLINE, [`evidence/editline_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/editline_probe.py)) —
       AND THE BOUNDARY ONE WENT THE EXPENSIVE WAY.**
       | row | | vg8020 | cf3300 | zb |
       |---|---|---|---|---|

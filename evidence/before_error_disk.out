@@ -1,4 +1,4 @@
-# command: DISK=disk/empty720.dsk python3 evidence/before_error_files.py National_CF-3300 zerobas_MSX1_EU_DISK evidence/before_error_disk.rows
+# command: DISK=disk/empty720.dsk python3 evidence/before_error_files.py@3934b4f4d National_CF-3300 zerobas_MSX1_EU_DISK evidence/before_error_disk.rows
 == OPEN"A.DAT"AS#1:FIELD#1,5ASA$,10ASB$ | FIELD#1,5ASC$X | ?LEN(A$);LEN(C$);LEN(D$) => 2 20 < 5 0 0 >
 == OPEN"A.DAT"AS#1:FIELD#1,5ASA$,10ASB$ | FIELD#1,5ASC$,300ASD$ | ?LEN(A$);LEN(C$);LEN(D$) => 2 20 < 5 0 0 >
 == OPEN"A.DAT"AS#1:FIELD#1,5ASA$,10ASB$ | FIELD#1,5ASC$,X | ?LEN(A$);LEN(C$);LEN(D$) => 2 20 < 5 0 0 >

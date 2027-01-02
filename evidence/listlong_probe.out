@@ -1,4 +1,4 @@
-# command: python3 evidence/listlong_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 evidence/listlong_probe.py@3934b4f4d Philips_VG_8020 Philips_NMS_8250
 120 PRINTs: 255 characters, the last 'RINTPRINTPRINTPRINTPRINT'
 A and 120 PRINTs: 255 characters, the last 'PRINTPRINTPRINTPRINTPRIN'
 50 PRINTs: 250 characters, the last 'RINTPRINTPRINTPRINTPRINT'

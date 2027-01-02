@@ -339,7 +339,7 @@ alone — the converse of D-NEG8K's "a low-region edit is never sub-ROM-neutral"
 
 ## §9 Knives
 
-Runner: [`evidence/circdom_knives.py`](../../evidence/circdom_knives.py). Subject
+Runner: [`evidence/circdom_knives.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/circdom_knives.py). Subject
 is the probe invoked directly (never `make`); snapshot restore in a `finally`;
 build before the baseline; each cut site asserted to occur **exactly once**; the
 probe's footer required on every run so a crashed prefix cannot read as a cut;

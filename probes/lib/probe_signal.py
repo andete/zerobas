@@ -21,7 +21,7 @@ cannot see it. A mark never reached shows up as a fallback and is loud. A mark
 that fires before the work is done captures a half-finished machine on both
 sides and can agree wrongly. The only check with teeth is a row-by-row diff of
 the probe's whole report against a run taken before the conversion
-(evidence/sncap/rowdiff.py).
+(evidence/sncap/rowdiff.py@3934b4f4d).
 
 Three rules decide whether a site can be converted:
 

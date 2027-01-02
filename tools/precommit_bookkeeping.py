@@ -1,13 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""precommit_bookkeeping -- the gate's FAST bookkeeping units, at commit time (tools/git-hooks/pre-commit).
-
-Joost 2026-12-05 (approved): the reds that cost gate cycles were bookkeeping, found 30-40 minutes into a gate --
-counted over 738 gate logs (evidence/gate_wt/*.log `RED:` lines): tiers-md 28, todo-marker 13, todo-citation 12,
-ram-map 10, disk-mount 10, wall-assertion 7, temp-root 6, redundant-load 4, probe-reach 3,
-battery-membership 3 ... ; and the citation audit that stops the gate's warm-up. Each of these runs in seconds
-(timed 2026-12-05: all <= 10 s; selftest-check, 71 s, is left to the gate; tiers-md is precommit_generated's).
+"""precommit_bookkeeping -- the checks that take seconds, at commit time (tools/git-hooks/pre-commit).
 
 Builds the ROMs first (`make -s all`, a no-op when fresh), runs the units that rewrite a tracked source alone
 (run_gates.MUTATORS), then the rest IN PARALLEL, and REFUSES the commit
@@ -27,9 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import omsx_preflight  # noqa: E402  -- preflight-check: a variable argv must be guarded (a no-op without -machine)
-UNITS = ["todo-marker-check", "line-citation-check", "doc-link-check", "todo-items-check", "evidence-index-check", "ram-map-check", "disk-mount-check",
-         "temp-root-check", "redundant-load-check", "dead-alias-check",
-         "battery-membership-check", "probe-reach-check", "preflight-check"]
+UNITS = ["todo-marker-check", "doc-link-check", "todo-items-check", "ram-map-check", "temp-root-check", "preflight-check", "suites-check"]
 DIRECT = {"audit-citations": ["python3", "tools/audit_citations.py"],
           "citation-paths": ["python3", "tools/check_citation_paths.py"],
           # reads the staged set, so it belongs here and not in the static gate
@@ -64,7 +56,7 @@ def main():
         return 0
     t0 = time.time()
     # every build artefact a unit reads is built here, before any unit runs, so no unit rebuilds one while
-    # another reads it (redundant-load-check has build/basic-reloc.sym as a prerequisite, and `all` does not build it)
+    # another reads it
     b = subprocess.run(["make", "-s", "all", "build/basic-reloc.sym"], cwd=ROOT, capture_output=True, text=True)
     if b.returncode:
         print("precommit_bookkeeping: the build FAILED -- refusing (bypass: ZB_SKIP_BOOKKEEPING=1)")

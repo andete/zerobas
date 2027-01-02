@@ -17,7 +17,7 @@
         could write, or a read-only mount where openMSX offers one -- measure before choosing.
       ✅ STATE: step 1 is in `probes/lib/omsx_repl.py` (`_own_copy`, `private_image`; an image already under scratch space
         is mounted as it is) and `probes/disk/omsx_session.py`; step 2 is `tools/check_inputs_unchanged.py`
-        (`make inputs-unchanged-check`; wrap a run with `--run -- <command>`). Measurement and what remains (own command
+        (wrap a run with `--run -- <command>`). Measurement and what remains (own command
         lines, Tcl-prologue mounts, the `omsx_run.py` CLI): `evidence/readonlyinputs_inventory.md`.
       ✅ **2026-12-15: the check runs in every local run.** `tools/local_run.py` hashes the watched inputs (tracked images,
         disk/*.dsk, `$TAPECORPUS_DIR`, `$ZB_WATCH_DIRS`; 1098 files, 3 s) after its build and again at the end; a

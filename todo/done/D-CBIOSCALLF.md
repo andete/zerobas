@@ -3,7 +3,7 @@
       count that includes this frame, so one disk ROM cannot serve both an MS-BASIC host and zerobas on C-BIOS.
       🤖 **AUTONOMOUS** — Joost 2026-12-03 chose this route ("Fix C-BIOS's CALLF"): make C-BIOS's frame the references'
       3 words, staged as a patch in zerobas's C-BIOS repack, measured black box, then handed to the C-BIOS inbox.
-      📏 MEASURED (evidence/xfbhook.py `--frame`, D-FOREIGNBASIC): a hook cell := `jp` a RAM stub that records SP and
+      📏 MEASURED (evidence/xfbhook.py@3934b4f4d `--frame`, D-FOREIGNBASIC): a hook cell := `jp` a RAM stub that records SP and
         does RST 30h itself; the called routine's SP minus the stub's: Philips VG-8020 (Microsoft BIOS) 6 bytes, C-BIOS
         (REPACK_NODISK, pin c0c0b31) 10 bytes (evidence/AE_fbframe_vg.out@a5bdd1314, AE_fbframe_zb.out).
       📏 **CORRECTED THE SAME DAY: THE REFERENCES' FRAME DEPENDS ON THE TARGET SLOT** -- evidence/xcallf.py@75c35e018 (a target of

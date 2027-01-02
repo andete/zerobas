@@ -86,7 +86,7 @@ fdc_go:
                 ; failure: A = error code, Cy = 1
                 ; A = 0 is write-protect. `inc a / dec a` tests A = 0 and leaves Cy alone
                 ; (`cp 0` would clear the carry and report a failed write as success).
-                ; Evidence: evidence/errkeep2_run3.out, evidence/wptrace_probe.py.
+                ; Evidence: evidence/errkeep2_run3.out, evidence/wptrace_probe.py@3934b4f4d.
                 inc     a
                 dec     a               ; Z iff A = 0 (write protected); Cy KEPT
                 ret     z
@@ -157,7 +157,7 @@ FAR_PART        defl    1
 ; `""`, a name that begins with the point and a drive behind a blank stay Bad file name, `"Q:"` Bad drive name; KILL, NAME,
 ; LOAD and SAVE take fb_fname, which refuses the empty name.
 ; out: the drive and DISK_FCB_NAME, FILNAM = the name; HL = the text past the expression.
-; Evidence: evidence/copydrive_probe.py, probes/disk/disk_probe_filesbare.py, evidence/blankname_probe.out.
+; Evidence: evidence/copydrive_probe.py@3934b4f4d, probes/disk/disk_probe_filesbare.py, evidence/blankname_probe.out.
 hk_patarg:
                 call    fb_name
                 jr      nc,fb_keep          ; FILNAM too
@@ -304,7 +304,7 @@ fill:
 ; hl_cur_isdata / hl_isdata: NC iff HL (FAT_CURCLUS) can be read, 1 .. $0FF7: one unsigned add for both bounds.
 ; Cluster 1 is the two sectors in front of the first real one, the end of the directory: the CF-3300, the NMS 8250
 ; and the HB-F700P read a file that starts there, and some disks hide their start program that way
-; (evidence/cluster1_probe.py). Out: HL = cluster - $0FF8, DE = -$0FF7. For wf_walk; a read takes 0 too (frs_head, basic/fat-prim-body.inc).
+; (evidence/cluster1_probe.py@3934b4f4d). Out: HL = cluster - $0FF8, DE = -$0FF7. For wf_walk; a read takes 0 too (frs_head, basic/fat-prim-body.inc).
 hl_isdata:                                  ; HL kept, DE clobbered
                 push    hl
                 dec     hl
@@ -529,7 +529,7 @@ rs_mbuf:
 ; --- a disk's geometry comes from its media ID, not its BPB (oracle) ---
 ; Both references (the CF-3300; the VG-8020 + NMS 1200) read a disk whose boot
 ; sector BPB is damaged or ALL ZERO, and lose one whose FAT starts with another
-; media ID than the layout's (evidence/bpbrule_probe.py). The geometry is the
+; media ID than the layout's (evidence/bpbrule_probe.py@3934b4f4d). The geometry is the
 ; standard format of the media ID in the FAT's first byte -- logical sector 1,
 ; the format's single reserved sector before it -- and the BPB is not read.
 ; A first byte that is no media ID ($00 on an unformatted disk) fails the mount
@@ -542,10 +542,10 @@ bb_version:
                 ld      b, h
                 ld      a, l
                 ret
-; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---
+; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py@3934b4f4d; MSX2 TH CALLF) ---
 ; $F37D jumps to F37D_DOOR = `RST 30h / HOOK_SLOT / bdos_entry / RET`. The CF-3300's door at $F331 reads
 ; page 0's $0030-$0032 and, with page 0 = RAM holding our own trap at $0030, runs that trap: a plain CALLF
-; through whatever page 0 offers, no page-0 test (evidence/door_probe.py). The caller provides the CALLF:
+; through whatever page 0 offers, no page-0 test (evidence/door_probe.py@3934b4f4d). The caller provides the CALLF:
 ; the BIOS from BASIC, MSX-DOS's page 0 (BR_CALLF, p0_env_tab) and a boot code's page 0 (the same table).
 ; IX / IY come back as the host's CALLF leaves them (the CF-3300's door returned IX = $F195 too).
 install_f37d:

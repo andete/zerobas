@@ -1,4 +1,4 @@
-# command: python3 probes/lib/basrun.py --limit 300 evidence/name229.bas refs; the same with ours
+# command: python3 probes/lib/basrun.py --limit 300 evidence/name229.bas@3934b4f4d refs; the same with ours
 == Philips_VG_8020+Sony_HBD-F1 Philips_NMS_8250
   AUTOEXEC.BAS PROGRAM .BAS OTHER
   MIDσ         σB

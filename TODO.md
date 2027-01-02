@@ -6,15 +6,14 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (75)
+## Open (72)
 
 ### TIER 1 (1)
 
 - [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
 
-### TIER 2 (2)
+### TIER 2 (1)
 
-- [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 
 ### TIER 3 (1)
@@ -41,7 +40,7 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **D-SCREENTIME — INITXT, INIT32 and the key scan take less time than on the originals** -> [D-SCREENTIME](todo/open/D-SCREENTIME.md) <!-- item:open/D-SCREENTIME -->
 
-### TIER 6 (39)
+### TIER 6 (40)
 
 - [ ] **D-CLEARTOP1 — MSX1: after `CLEAR n,address` the originals have one byte more string memory at first** -> [D-CLEARTOP1](todo/open/D-CLEARTOP1.md) <!-- item:open/D-CLEARTOP1 -->
 - [ ] **D-RENMANY — renaming with a wildcard writes the directory sector once per file in a small directory** -> [D-RENMANY](todo/open/D-RENMANY.md) <!-- item:open/D-RENMANY -->
@@ -82,24 +81,22 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-IFACEVALID — Claims about the original in the disk ROM's comments without evidence** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/open/D-ZERODIGITS.md) <!-- item:open/D-ZERODIGITS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
+- [ ] **D-SEQREADMOVE — SEQREAD after a random move on a file that FMAKE made, and a record number set above 255** -> [D-SEQREADMOVE](todo/open/D-SEQREADMOVE.md) <!-- item:open/D-SEQREADMOVE -->
 
-### APPARATUS (7)
+### APPARATUS (6)
 
 - [ ] **D-ERRLISTS — Sixteen test scripts keep their own list of error messages** -> [D-ERRLISTS](todo/open/D-ERRLISTS.md) <!-- item:open/D-ERRLISTS -->
 - [ ] **basic_probe_kwsweep.py prints rows no runner can parse; its exit-2 path prints another table** -> [X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS](todo/open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS.md) <!-- item:open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS -->
 - [ ] **The raw-byte class beyond the dump row has no mechanical floor, by measurement** -> [X-THE-RAW-BYTE-CLASS-BEYOND-THE](todo/open/X-THE-RAW-BYTE-CLASS-BEYOND-THE.md) <!-- item:open/X-THE-RAW-BYTE-CLASS-BEYOND-THE -->
 - [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
-- [ ] **D-KNIFEROWS — A knife harness scores the rows a crashed probe never printed as unmoved** -> [D-KNIFEROWS](todo/open/D-KNIFEROWS.md) <!-- item:open/D-KNIFEROWS -->
 - [ ] **The --say surface is still un-gated outside ONLY=lnrd-** -> [X-THE-SAY-SURFACE-IS-STILL-UN](todo/open/X-THE-SAY-SURFACE-IS-STILL-UN.md) <!-- item:open/X-THE-SAY-SURFACE-IS-STILL-UN -->
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 
-### OTHER (8)
+### OTHER (6)
 
 - [ ] **D-SPACETOOL — One tool that finds bytes to save in every ROM** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-COMMENTSTYLE — Comments say what the code does and why: the Python scripts** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
-- [ ] **D-KERNELTOPIC — Regroup the disk kernel files by topic, not by address** -> [D-KERNELTOPIC](todo/open/D-KERNELTOPIC.md) <!-- item:open/D-KERNELTOPIC -->
-- [ ] **D-TIGHTEN — The tightening items, in order of how many tokens each saves** -> [D-TIGHTEN](todo/open/D-TIGHTEN.md) <!-- item:open/D-TIGHTEN -->
 - [ ] **D-VG8020-20 — Also run the differentials against the VG 8020/20** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
 - [ ] **DOS Tier-2 organic GETDPB: trap $4016 during a real DOS command to show DOS uses our GETDPB** -> [X-2-TIER2-B-ORGANIC-GETDPB](todo/open/X-2-TIER2-B-ORGANIC-GETDPB.md) <!-- item:open/X-2-TIER2-B-ORGANIC-GETDPB -->
 - [ ] **D-PINWORTH — Are the disk ROM's unofficial pins worth their placement cost?** -> [D-PINWORTH](todo/open/D-PINWORTH.md) <!-- item:open/D-PINWORTH -->
@@ -110,8 +107,12 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (598)
+## Done (602)
 
+- [x] **D-TIGHTEN — The tightening items, in order of how many tokens each saves** -> [D-TIGHTEN](todo/done/D-TIGHTEN.md) <!-- item:done/D-TIGHTEN -->
+- [x] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/done/D-TESTSTRATEGY.md) <!-- item:done/D-TESTSTRATEGY -->
+- [x] **D-KERNELTOPIC — Regroup the disk kernel files by topic, not by address** -> [D-KERNELTOPIC](todo/done/D-KERNELTOPIC.md) <!-- item:done/D-KERNELTOPIC -->
+- [x] **D-KNIFEROWS — A knife harness scores the rows a crashed probe never printed as unmoved** -> [D-KNIFEROWS](todo/done/D-KNIFEROWS.md) <!-- item:done/D-KNIFEROWS -->
 - [x] **D-MAKESLIM — The Makefile is about 5,000 lines and 430 targets; keep the ones something reaches** -> [D-MAKESLIM](todo/done/D-MAKESLIM.md) <!-- item:done/D-MAKESLIM -->
 - [x] **D-DOCCELLS — Twelve hooks and 43 work-area cells are only in the generated memory map** -> [D-DOCCELLS](todo/done/D-DOCCELLS.md) <!-- item:done/D-DOCCELLS -->
 - [x] **D-DOCBASENTRIES — No page lists BASIC's fixed addresses that disk ROMs call** -> [D-DOCBASENTRIES](todo/done/D-DOCBASENTRIES.md) <!-- item:done/D-DOCBASENTRIES -->

@@ -8,7 +8,7 @@
       (44,745 lines; top: tests/test_graphics.py, probes/basic/basic_probe_sysvarsweep.py,
       tools/check_tenant_closure.py). Recount, never quote.
       ➡️ 1. A ratchet in the pre-commit bookkeeping: no new file over 1,000 lines; the list of existing ones
-           may only shrink (a reviewed list file, like tools/redundant-load-reviewed.txt).
+           may only shrink.
       ✅ 1. done 2026-12-07: tools/check_file_sizes.py (the pre-commit hook on the staged set, `make size-check`
            on every tracked file) refuses a .asm / .inc / .py outside evidence/ over 1,000 lines unless
            tools/long-files-allow.txt names it, a named file grown past its `max=`, and a stale entry. Knifed:
@@ -20,7 +20,7 @@
       ➡️ 3. disk/kernel.asm first: its sections already fall at about 830-3,000 lines; the 3,000-line
            FSIZE/WRBLK/random-read section needs a second cut.
       ✅ disk/kernel.asm done 2026-12-07: 13 consecutive pieces (disk/kernel*.asm), comment pass on each, every ROM
-         byte-identical; a topic index in disk/disk.asm. Regrouping by topic is D-KERNELTOPIC.
+         byte-identical; a topic index in disk/disk.asm. Regrouping by topic is not done (D-KERNELTOPIC).
       ✅ probes/basic/basic_probe_kwsweep.py, step 1 of 2 (2026-12-07): the SWEEP table (1,000 literal rows) moved into
          probes/basic/kwsweep_rows_1..6.py at its own section headers; the reassembled list equals the old one row for
          row. The probe is at 1,814 lines; its code is the second cut. tools/gate_wt.py keys the knife skip on the

@@ -1,8 +1,0 @@
-# shared-body-check allowlist: a `.inc` under basic/ or disk/ that NO source
-# includes, kept deliberately, with the reason. One entry per line:
-#     <basename> <reason>
-#
-# 🔴 AN ENTRY HERE IS NOT AN EXEMPTION FROM THE FINDING, it is the finding
-# written down. A dead shared body still reads as the live routine it copies.
-
-kwtable.inc the keyword table as people read and edit it; tools/gen_kwtable.py makes basic/kwpack.inc of it, which is assembled, and `make kwpack-check` compares the two

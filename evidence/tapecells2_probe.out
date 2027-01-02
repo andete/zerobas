@@ -1,4 +1,4 @@
-# command: python3 evidence/tapecells2_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 evidence/tapecells2_probe.py@3934b4f4d Philips_VG_8020 Philips_NMS_8250
 == BSAVE, no entry -- Philips_VG_8020
   SAVEND=03C0 SAVENT=00C0 RUNBNF=00 FILNAM=414220202020 FILNM2=000000000000 VARTAB=0380 C000=41424344 C100=0000FFFF
 == BSAVE, no entry -- Philips_NMS_8250

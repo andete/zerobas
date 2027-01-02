@@ -1,4 +1,4 @@
-# command: python3 evidence/linestore_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 evidence/linestore_probe.py@3934b4f4d Philips_VG_8020 Philips_NMS_8250
 == 10 A=1
   Philips_VG_8020
     H.CRUN A=00 BC=D95A DE=000A HL=F561

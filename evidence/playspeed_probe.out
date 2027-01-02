@@ -1,4 +1,4 @@
-# command: python3 evidence/playspeed_probe.py
+# command: python3 evidence/playspeed_probe.py@3934b4f4d
 ms a PLAY              Philips_VG_8020   zerobas_MSX1_EU  Philips_NMS_8250   zerobas_MSX2_EU
 empty loop                        2.77              2.36              3.40              2.45
 one note                          8.97              5.21             10.20              5.57

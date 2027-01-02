@@ -996,7 +996,7 @@ def main() -> int:
             # row measures its predecessors. CSRSW ($FCA9): `LOCATE`'s third
             # argument is live, so a case running `LOCATE ,,1` enables the cursor
             # for every later case in the batch. All three machines boot
-            # CSRSW = 0 (measured, evidence/csrsw_probe.py).
+            # CSRSW = 0 (measured, evidence/csrsw_probe.py@3934b4f4d).
             batch=batch, reset=("NEW", "CLS", "POKE&HFCA9,0"))
         for c, r, z in zip(both, rr, zz):
             c.ref, c.zb = c.read(r), c.read(z)

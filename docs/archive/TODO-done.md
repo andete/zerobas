@@ -214,7 +214,7 @@ point into it are checked by `make todo-citation-check`.
       letting `step` stay at the side's default. ⚠️ **VERIFY THE ROWS STILL READ
       THE SAME** — the whole point of those rows is that they are slow, and
       `run_gap` is a MINIMUM that never pulls a capture earlier, so a byte-identical
-      before/after is the check (`evidence/sncap/rowdiff.py`). Filed 2026-08-25
+      before/after is the check (`evidence/sncap/rowdiff.py@3934b4f4d`). Filed 2026-08-25
       by D-SNCAP2, which measured it in passing and did not act on it.
 
 - [x] 🔴 **SAVESTATE-RESTORE-PER-CASE — BUILT, MEASURED, AND WITHDRAWN 2026-08-24
@@ -353,7 +353,7 @@ point into it are checked by `make todo-citation-check`.
       proceeds.
       ✅ **SWEPT 2026-08-23, D-MISSOP,**
       [`docs/archive/spec-basic-missop.md`](spec-basic-missop.md)
-      (`evidence/missop_probe.py`, 26 rows x 3 machines, 78 runs).
+      (`evidence/missop_probe.py@3934b4f4d`, 26 rows x 3 machines, 78 runs).
       **IT IS ONE RULE AT SIXTEEN SLOTS: 16 DIFF, 10 agree, references unanimous
       on all 26.** 13 rows SILENTLY COMPLETE (four of them WRITE — `POKE` three
       ways and `VPOKE`, each turning a byte holding 99 into 0) and 3 abort with
@@ -8490,7 +8490,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
 - [x] ✅ **~~135 MORE DEAD BYTES OF THE SAME SHAPE~~ — THE GATE THIS ITEM ASKED
       FOR EXISTS (D-LOADSWEEP, 2026-08-19), AND IT FOUND 35 B ON ITS FIRST RUN.**
       [`docs/archive/spec-basic-loadsweep.md`](spec-basic-loadsweep.md),
-      `make redundant-load-check` ([`tools/redundant_load_sweep.py`](../../tools/redundant_load_sweep.py)).
+      `make redundant-load-check` ([`tools/redundant_load_sweep.py`](https://github.com/andete/zerobas/blob/3934b4f4d/tools/redundant_load_sweep.py)).
       🎯 **THIS ITEM PREDICTED THE FIND THAT MADE IT URGENT.** It said "a
       redundant-load sweep is a two-line matcher, and there are certainly other
       idioms like it" on 2026-08-02 and was not taken. **Seventeen days later
@@ -8527,7 +8527,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       delete the point of the call. The other 17 clobber A with a value, a type
       or a flag. **That is why the sweep proves a SHAPE rather than
       pattern-matching one.** Verdicts recorded per callee in
-      [`tools/redundant-load-reviewed.txt`](../../tools/redundant-load-reviewed.txt)
+      [`tools/redundant-load-reviewed.txt`](https://github.com/andete/zerobas/blob/3934b4f4d/tools/redundant-load-reviewed.txt)
       as a **CONTROL, not a suppression list** — every candidate is still
       printed; an UNREVIEWED callee or a STALE entry FAILS the gate (K-LS2/K-LS3,
       both EXACT). ⚠️ **A verdict is one human's reading on one day and nothing
@@ -9375,7 +9375,7 @@ headings they were written beneath, byte-identical as before.
 - [x] ✅ **D-STRTM (2026-08-29): SWEPT THE STRING-ARGUMENT TYPE-MISMATCH SURFACE
       ON PURPOSE, AND IT FOUND THREE MORE**
       ([`docs/archive/spec-basic-strtm.md`](spec-basic-strtm.md),
-      [`evidence/strtm_probe.py`](../../evidence/strtm_probe.py)). 22 rows,
+      [`evidence/strtm_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/strtm_probe.py)). 22 rows,
       DIFF 3 -> 1. **+5 B of the low region** (124 -> 119 B free).
       🎯 **THREE SLICES FOUND THE SAME DEFECT IN THREE PLACES IN ONE DAY**
       (D-NGRAM9, D-LEFTTM, D-INSTRTM), every one INCIDENTALLY, by a carve that
@@ -9715,7 +9715,7 @@ headings they were written beneath, byte-identical as before.
       *"the cut never happened"*.
       🎯 **FOUR OF THE FIVE GAPS WERE RUNNERS I WROTE IN THE LAST 48 H** — the
       real defect was that NO GATE existed, so a new runner could omit it
-      unseen. `evidence/knife_guard.py` (one implementation, 9 arms), the five
+      unseen. `evidence/knife_guard.py@3934b4f4d` (one implementation, 9 arms), the five
       wired, my two inline copies folded in, and `make knife-guard-check`
       (5 arms + a live-tree falsification).
 
@@ -10455,7 +10455,7 @@ the section headings they were written beneath.
       class, a different cause).
       📏 `loadrun_probe.py` refused on zerobas: `TIME` read 3 jiffies for a 1 KB
       AND a 14 KB load. Timed outside the guest
-      ([`loadclock_probe.py`](../../evidence/loadclock_probe.py), a watchpoint on the
+      ([`loadclock_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/loadclock_probe.py), a watchpoint on the
       published `CURLIN` low byte stamping emulated time; its first cut watched
       `JIFFY`'s high byte as a "nearly unique" stamp and read 0.000 s on both
       machines — the interrupt reads and writes the 16-bit cell every tick):
@@ -10483,7 +10483,7 @@ the section headings they were written beneath.
       SAVE / KILL / COPY / NAME / DSKF / FILES RAN WITH THE CLOCK STOPPED (filed
       and fixed 2026-10-10 from D-LOADDI).**
       🎚️ TIER 3 — common errors: type-ahead during a long disk command.
-      📏 [`verbclock_probe.py`](../../evidence/verbclock_probe.py) (`1 TIME=0` / `2
+      📏 [`verbclock_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/verbclock_probe.py) (`1 TIME=0` / `2
       <verb>` / `3 PRINT TIME`, emulated time between `CURLIN` := 2 and := 3):
       the share of each command `TIME` kept, CF-3300 / zerobas — SAVE 29 / **0 %**,
       KILL 39 / **0**, BSAVE 30 / **0**, BLOAD 48 / **0**, DSKF 76 / **2**, NAME
@@ -10692,7 +10692,7 @@ the section headings they were written beneath.
       fresh process read the same rows green: probe_refcache memoises a
       machine's identity PER PROCESS, so the in-process restore was served the
       cut's own stored readings (the cut changed sub.rom only). NOT SCORED;
-      `evidence/knife_guard.py` `build()` now clears that memo after every
+      `evidence/knife_guard.py@3934b4f4d` `build()` now clears that memo after every
       rebuild.
       🔗 **THE RAM LINK (RAM order step 2):** with a name-only rule the eval can
       only look a variable up, never build a string, so DRAW's string need not
@@ -12088,7 +12088,7 @@ the section headings they were written beneath.
       🔧 The fix: `call H_READ` then `call H_MAIN` where the ready prompt is
       printed, `call H_MAIN` alone on CLOAD's return; ~6-9 B of main (page 1
       10 B, low 19 B on 2026-10-11). Check first whether the CF-3300's disk ROM
-      claims either cell (evidence/hookscan_probe.py) -- a claimed hook is
+      claims either cell (evidence/hookscan_probe.py@3934b4f4d) -- a claimed hook is
       the disk BASIC's business at the prompt and the disk build must match it.
       ✅ Proof is end-to-end: openMSX with `autoruncassettes on` and each of the
       three tape types, on the VG-8020 and both builds -- the program runs.
@@ -13769,7 +13769,7 @@ the section headings they were written beneath.
       array, a string target -- its entry, not its body), and whether `A=B` with both
       new creates A before B ([`freabs_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/freabs_probe.py) is the
       template: absolute readings, boot per row).
-      📏 **MEASURED 2026-10-19** ([`letnew_probe.py`](../../evidence/letnew_probe.py) ->
+      📏 **MEASURED 2026-10-19** ([`letnew_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/letnew_probe.py) ->
       [`letnew_run.out`](../../evidence/letnew_run.out), absolute FRE(0) inside the line,
       zerobas minus VG-8020, boot per row): a NEW scalar target is already created on
       the VG-8020 when the right side runs -- `X=` 11, `X%=` 5, `X!=` 7, `X$=` 6 (the
@@ -14083,7 +14083,7 @@ the section headings they were written beneath.
       🤖 **AUTONOMOUS** — both references settle it.
       📏 D-MEDIAID's note had it as "a driver matter": dskio mapped logical -> CHS with div9
       (always 2 sides x 9), ignoring the media byte C the DSKIO contract passes. On a single-sided
-      image the two seatings agree only for sectors 0..17. [`bpbrule_probe.py`](../../evidence/bpbrule_probe.py)
+      image the two seatings agree only for sectors 0..17. [`bpbrule_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/bpbrule_probe.py)
       P8F (a VALID 360 KB $F8 disk, program at cluster 5 = sector 18): AUTOX on the CF-3300 and
       the VG-8020 + NMS 1200, NOT on zerobas ([`bpbrule_p8f.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bpbrule_p8f.out)); P8
       (sector 12) had passed by that coincidence. 🔮 "refs run, zerobas does not" HIT.
@@ -14162,7 +14162,7 @@ the section headings they were written beneath.
       $2037, sectors per cluster $20); the rest of the BPB and the FAT ($F9) are a 720 KB
       disk's. The CF-3300 runs its AUTOEXEC.BAS (`Syntax error in 290`); zerobas listed
       nothing -- fat_mount refused a sector size other than 512.
-      [`bpbrule_probe.py`](../../evidence/bpbrule_probe.py) (new) builds disks from the
+      [`bpbrule_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/bpbrule_probe.py) (new) builds disks from the
       collection's empty.dsk plus an AUTOEXEC.BAS of our own (`10 PRINT "AUTOX"`), boots
       them, reads the screen, types FILES. [`bpbrule_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/bpbrule_run.out),
       CF-3300 and VG-8020 + NMS 1200 alike: V0 valid, V1 facdemo3's damage, V2 BPB ALL
@@ -14775,7 +14775,7 @@ the section headings they were written beneath.
       they JUMP there from the code BLOAD,R called. Harry Fox jumps to $6CF3 with
       the return already popped (stack: text pointer, $4601), and to $3297 from a
       USR-like context (stack: $F428, $4C73 ...).
-      📏 **BLACK-BOX CHARACTERISATION, 2026-10-15** ([`basicint_probe.py`](../../evidence/basicint_probe.py):
+      📏 **BLACK-BOX CHARACTERISATION, 2026-10-15** ([`basicint_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/basicint_probe.py):
       OUR OWN code on OUR OWN tape, run by `BLOAD"CAS:",R` as the games run
       theirs; outputs: the screen and PEEKs of published cells;
       [`basicint_probe.out`](../../evidence/basicint_probe.out),
@@ -14875,7 +14875,7 @@ the section headings they were written beneath.
       📏 Found by D-TAPELOAD's TRANS log, game-RAM sources only: Demonia's code
       calls $72E9 once per block and $72D4 once per byte (`Syntax error in 50` on
       zerobas, where both addresses were inside FIELD's `exf_havech`). Black-box on
-      the VG-8020 with OUR stub and OUR tape (evidence/basicint_tape_probe.py):
+      the VG-8020 with OUR stub and OUR tape (evidence/basicint_tape_probe.py@3934b4f4d):
       $72E9 starts a read (TAPION), $72D4 returns the next byte in A, HL and B
       survive (the stub loops on them), Ctrl-STOP inside $72E9 raises 19.
       🔧 basic/field.asm: `basicint_tapst` / `basicint_taprd`, 13 B each (push bc /
@@ -15417,7 +15417,7 @@ the section headings they were written beneath.
 - [x] 🖥️ **D-KEYCLS — `CLS`, `SCREEN 0` AND A `WIDTH` CHANGE ERASED THE
       FUNCTION-KEY LINE; THE VG-8020 KEEPS IT** — ✅ **FIXED 2026-09-26**
       🎚️ TIER 1 — happy path: `CLS` is in nearly every program.
-      📏 Found by `evidence/keyshift_probe.py` (zerobas's VRAM row 23 read
+      📏 Found by `evidence/keyshift_probe.py@3934b4f4d` (zerobas's VRAM row 23 read
       blank after the harness's `CLS`), then measured by
       `evidence/keycls_probe.py@75c35e018`: after `CLS`, `SCREEN 0`, `WIDTH 40`,
       `SCREEN 1:SCREEN 0` and `KEY OFF:KEY ON:CLS` the reference's row 23
@@ -16491,7 +16491,7 @@ the section headings they were written beneath.
       GATE, AND THE READOUT THAT STOOD IN FOR ONE SAW HALF OF WHAT WAS WRONG.**
       2026-09-05. The header above says *"EVERY OPEN ITEM CARRIES A PICK-UP
       MARKER"*; until today the only thing that could check it was
-      [`evidence/classify_open.py`](../../evidence/classify_open.py) `--count`,
+      [`evidence/classify_open.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/classify_open.py) `--count`,
       **which nothing ran**. It had therefore failed silently on 2026-08-27
       (three items `- [ ]`, unmarked, ending "✅ DONE" — the /loop would have
       re-picked finished work), on 2026-09-01 (three more), and again today.
@@ -16538,7 +16538,7 @@ the section headings they were written beneath.
       🔴 **AND THE LIST BEING PICKED FROM WAS NOT THE PICK-UP LIST (2026-09-05,
       later the same day, and it nearly cost a wrong pick).** This header says
       *"the MARKERS in this file are what the loop reads"*;
-      [`evidence/classify_open.py`](../../evidence/classify_open.py)'s **listing**
+      [`evidence/classify_open.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/classify_open.py)'s **listing**
       grouped by its own re-derived heuristic, and nothing compared the two.
       Measured: **34 of 107 open items bucket differently**, and in **five** the
       heuristic says 🤖 where the file says 🙋 — `T-6FE392` (whose headline
@@ -17343,7 +17343,7 @@ the section headings they were written beneath.
       never in `SUB_PARTS`, so `make sub` said "nothing to be done" after a full
       rewrite -- D-PUNUM shipped with `build/sub.rom` able to go quietly stale.
       ✅ **AND THE GATE IS NOW WRITTEN — `make rom-parts-check`**, in the
-      battery ([`tools/check_rom_parts.py`](../../tools/check_rom_parts.py)). It
+      battery ([`tools/check_rom_parts.py`](https://github.com/andete/zerobas/blob/3934b4f4d/tools/check_rom_parts.py)). It
       compares each ROM's TRANSITIVE include closure against the prerequisites
       its Makefile rule actually has. **Its first run found THREE MORE of the
       same bug**, none of them from tonight: `sub/lrsetst.asm`, `sub/deffn.asm`
@@ -20023,7 +20023,7 @@ the section headings they were written beneath.
 - [x] ✅ **SHIPPED 2026-09-15 (D-KWSAVEEND) — `SAVE"x",A` ENDS THE RUN ON THE
       REFERENCE AND USED TO CONTINUE HERE; the ASCII save drives the LIST walk,
       and `LIST` inside a program stops the program.** Measured 2026-09-15 by D-KWSAVE
-      ([`evidence/saveascii_probe.py`](../../evidence/saveascii_probe.py)), four
+      ([`evidence/saveascii_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/saveascii_probe.py)), four
       cases on the National CF-3300 with the sweep's own disk fixture.
       | case | CF-3300 |
       |---|---|
@@ -20082,7 +20082,7 @@ the section headings they were written beneath.
       🔴 **`STOP OFF` UNDER A STILL-HELD Ctrl-STOP BROKE HERE AND NOT ON THE
       REFERENCE — the break is EDGE-triggered there and was LEVEL-triggered here.**
       Measured 2026-09-15 by D-KWSTOP
-      ([`evidence/ctrlstop_probe.py`](../../evidence/ctrlstop_probe.py)), a 2 s
+      ([`evidence/ctrlstop_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/ctrlstop_probe.py)), a 2 s
       Ctrl-STOP against the Philips VG-8020, five cases separating one variable
       at a time.
       | case | VG-8020 | zerobas |
@@ -21310,7 +21310,7 @@ the section headings they were written beneath.
       is REFUTED: there is no six-event cap any more, see the closure at the
       bottom of this block.** Measured 2026-08-23,
       D-TRAPSVC, `docs/archive/spec-basic-trapsvc.md` §4/§6
-      (`evidence/trapsvc_probe.py`, 7 rows x 3 machines, 2 knives EXACT).
+      (`evidence/trapsvc_probe.py@3934b4f4d`, 7 rows x 3 machines, 2 knives EXACT).
       `RESUME <line>` **and** a plain `GOTO` out of an `ON INTERVAL` handler kill
       that trap on the VG-8020, the CF-3300 **and** zerobas alike (`1 0`), while
       `RESUME NEXT` — one keyword apart — keeps it alive on all three (`1 1`).
@@ -22105,7 +22105,7 @@ the section headings they were written beneath.
       a tracked file written from the real windowed runs it cites, and NOT expiring
       with the ROM — the precedent the NEEDS-RIG carry already set. What it stores
       beside the verdict is a digest of `gtpad`'s instructions; when that changes,
-      kwsweep WARNS (re-measure with `evidence/rigfw_window_probe.py`) and keeps
+      kwsweep WARNS (re-measure with `evidence/rigfw_window_probe.py@3934b4f4d`) and keeps
       the verdict. Row `pad_win_switch` (FORM:switch), measured 2026-09-27: -1 while
       the pen switch is held on the VG-8020 and on zerobas after D-PADTRACE. I had
       proposed any-ROM-change expiry; that was stricter than STICK/STRIG's carry.
@@ -22143,7 +22143,7 @@ the section headings they were written beneath.
       WINDOWED openMSX (a renderer, not `none`) receives the board's mouse at
       all~~ 📏 **MEASURED 2026-09-26 (Joost: *"go ahead with the windowed PAD
       test"*) — IT DOES, AND ZEROBAS DIVERGES ON TWO OF PAD's THREE FORMS.**
-      `evidence/rigfw_window_probe.py`: VG-8020 / zerobas, default renderer,
+      `evidence/rigfw_window_probe.py@3934b4f4d`: VG-8020 / zerobas, default renderer,
       `grabinput on`, throttle on, the DEFAULT `touchpad_transform_matrix`
       (Joost's saved one offsets X by +200 and saturated X at 255), `touchpad`
       in port A, a typed loop printing PAD(0) PAD(3) PAD(1) PAD(2) and a pass
@@ -22543,7 +22543,7 @@ the section headings they were written beneath.
       🔭 the measuring was DONE (three hooks named, three controls passed,
       `GET`/`PUT` excluded as needing no gate).
       Measured 2026-09-15 (D-NODISKGAP,
-      `evidence/nodiskgap_probe.py`, four
+      `evidence/nodiskgap_probe.py@3934b4f4d`, four
       sides with controls): the diskless VG-8020 answers **ERR 5** to `FIELD` and
       to `FIELD#1,2 AS A$`; this tree answers **24** and **59** — the CHANNEL's
       own errors, because `ex_field` (`basic/field.asm:257`) goes straight to
@@ -22558,7 +22558,7 @@ the section headings they were written beneath.
       the machine's: a PEEK sweep of the hook area on a booted CF-3300 (each
       claimed cell holds `F7 <slot> <lo> <hi> C9`, so `PEEK = 247` names it — the
       same black-box read `expansion-protocol.md` §2 used for three hooks —
-      `evidence/hookscan_probe.py`) shows
+      `evidence/hookscan_probe.py@3934b4f4d`) shows
       the real disk ROM claims **27 cells**, and **14 of them have no equate
       here**:
       `$FDEF $FE21 $FE26 $FE2B $FE4E $FE58 $FE5D $FE62 $FE71 $FE76 $FE80 $FE85
@@ -22571,7 +22571,7 @@ the section headings they were written beneath.
       Two of our documents disagree about `DSKO$`'s hook address and the machine
       sides with §2.
       🟢 **RUN 2026-09-15, AND IT ANSWERED ALL THREE**
-      (`evidence/hookid_probe.py`). On the CF-3300
+      (`evidence/hookid_probe.py@3934b4f4d`). On the CF-3300
       `POKE <cell>,201` un-claims a hook live (a bare `RET` is what an unclaimed
       hook IS), and the verb that then answers ERR 5 owns that cell:
       | hook | address |
@@ -22671,7 +22671,7 @@ the section headings they were written beneath.
       DOES NOT IMPLEMENT IT — THE ONE FORM BETWEEN `PLAY` AND TIER 1.**
       🎚️ TIER 1 — happy path: a documented MML command that both references run.
       Measured 2026-09-15 (D-KWPLAY,
-      `evidence/playmml_probe.py`):
+      `evidence/playmml_probe.py@3934b4f4d`):
       `A$="O7L1C":PLAY"XA$;"` sounds O7 C — channel A tone period **53** — on the
       **VG-8020 and the CF-3300**, in all three spellings tried (`XA$;`, `X A$;`,
       a two-letter name `XAB$;`). zerobas raises **ERR 5** to every one, so
@@ -22978,7 +22978,7 @@ the section headings they were written beneath.
       here"* (`A$=` and `A$=+`). One message, one ERR code, five known sites —
       price it once, at the message, not once per verb.
       ✅ **THE CODE IS MEASURED 2026-09-04 (D-MISSOPERR,
-      `evidence/missop_err_probe.py`):
+      `evidence/missop_err_probe.py@3934b4f4d`):
       `Missing operand` is ERR 24**, on both references, read through `ON ERROR`
       + `ERR` rather than off the screen — a number needs no classifier and
       cannot come back as `<NO OUTPUT>`, which is how the first attempt lost it.
@@ -23001,7 +23001,7 @@ the section headings they were written beneath.
       💰 Still not priced. Shape: a message-table entry (the D-MSGSUB sub-ROM host
       machinery exists) plus a decision about that boundary.
       🔴 **THE BOUNDARY QUESTION IS ANSWERED, AND THE ENTRY'S FRAMING OF IT IS
-      REFUTED (2026-09-05, D-UNARYPLUS, `evidence/missop_err_probe.py`).** It
+      REFUTED (2026-09-05, D-UNARYPLUS, `evidence/missop_err_probe.py@3934b4f4d`).** It
       is **not** positional. The separating cases are the operators with NO unary
       form: `A=*`, `A=/`, `A$=*` and `PRINT *` all read **2 on all three
       machines**, so `*` in the LET RHS behaves exactly as in the factor
@@ -23029,7 +23029,7 @@ the section headings they were written beneath.
       pricing anything** [[a-justification-parenthesis-is-an-unrun-claim]].
       🟢 **RUN, SAME DAY — THE WORDING HALF IS CLOSED AND THE THREE FILED ROWS
       ARE NOW SCORED** (D-MISSOPMSG,
-      `evidence/missop_msg_probe.py`, which
+      `evidence/missop_msg_probe.py@3934b4f4d`, which
       reads the PRINTED TEXT rather than `ERR`):
 
           row      vg8020            cf3300            zb
@@ -23069,7 +23069,7 @@ the section headings they were written beneath.
       later).** The next entry's prediction — *"fix that and `A=+`, `A$=+`,
       `PRINT +` and `SAVE +` all become 24 by themselves, with no message
       work"* — is **SCORED CORRECT**, by re-running
-      `evidence/missop_err_probe.py` rather
+      `evidence/missop_err_probe.py@3934b4f4d` rather
       than by inspection: **19 of 19 rows now agree on all three machines**,
       including all four `+` forms at 24 and the `*`/`/` separators still at 2.
       ⚠️ **THE CLOSURE RESTS ON A SCRATCHPAD PROBE, NOT A BATTERY ROW** — the
@@ -23224,7 +23224,7 @@ the section headings they were written beneath.
       **7 = `DISKOP_SEL_FAT_READ_FILE_SECTOR`** — the file read does reach
       `fatprim_bounce`.
       • 🔴 **And the row still HOLDS under a faithful pre-fix knife**
-      (`evidence/filesinp_knife.py`). ⚠️ Its FIRST cut was wrong and the green
+      (`evidence/filesinp_knife.py@3934b4f4d`). ⚠️ Its FIRST cut was wrong and the green
       control said so: changing only the read left `DISKOP_OP` never written at
       the head, so a stale cell reached every row and `f.filesbare` moved too —
       not the pre-fix behaviour but a third thing. With the head write restored,
@@ -23285,7 +23285,7 @@ the section headings they were written beneath.
       caller had discarded the build's `rc` as `_rc`, so the real cause existed
       only in the build log [[a-knife-can-be-inert-because-the-build-did-not-happen]].
       🟢 **FIXED IN THE SHARED GUARD, NOT IN THIS RUNNER**:
-      `evidence/knife_guard.py` `report()` now takes
+      `evidence/knife_guard.py@3934b4f4d` `report()` now takes
       the build's `rc` and log and prints **THE BUILD FAILED (rc=N)** with the
       assembler's own `ERROR:` line, and its no-rc branch now says the build
       SUCCEEDED so the two causes cannot be read as one. `rc` defaults to `None`,
@@ -23316,7 +23316,7 @@ the section headings they were written beneath.
       instructions, which is smaller than the original), and a stated answer to
       *which* pre-fix machine it claims to be.
       🟢 **THE BYTE BLOCKER IS GONE, AND IT WAS DISSOLVABLE ALL ALONG — K-FG2,
-      2026-09-09** (`evidence/filesguard2_knife.py`,
+      2026-09-09** (`evidence/filesguard2_knife.py@3934b4f4d`,
       [`.out`](https://github.com/andete/zerobas/blob/95834e5f95d8/scratchpad/filesguard2.out)). This entry named the byte-neutral
       shape and then did not take it. Done properly: `push af`(1) →
       `ld (DISKOP_OP),a`(3) = **+2**, minus the DISKSLOT abort's balancing
@@ -23364,7 +23364,7 @@ the section headings they were written beneath.
       NEED TO BE** — it only ever occurs on a build with the guard removed, i.e.
       the build this entry exists to forbid. Named here so it is not rediscovered
       as a new defect.
-      📌 Knife: `evidence/filesguard2_knife.py` (takes an optional row-prefix
+      📌 Knife: `evidence/filesguard2_knife.py@3934b4f4d` (takes an optional row-prefix
       filter as `argv[1]`, which is what made the three-step measurement cheap).
 
 - [x] ✅ **A FILESPEC OF CONTROL BYTES: CF-3300 SAYS `Bad file name`, ZEROBAS
@@ -23401,7 +23401,7 @@ the section headings they were written beneath.
       🎯 This is `build_83_name`'s domain, which D-FSPEC (2026-09-04) has just
       been through for LENGTH and DOT rules — it validates neither the character
       SET nor control bytes. The reference evidently does.
-      ✅ **DOMAIN SWEPT 2026-09-05 (D-FSPECCHAR, `evidence/fspecchar_probe.py`),
+      ✅ **DOMAIN SWEPT 2026-09-05 (D-FSPECCHAR, `evidence/fspecchar_probe.py@3934b4f4d`),
       47 byte values, `FILES CHR$(n)+"BC.TXT"` on both machines.**
       | | bytes |
       |---|---|
@@ -23628,7 +23628,7 @@ the section headings they were written beneath.
       `$2B`, i.e. **`$EB00`** — reproduced with `ZEROBAS_REFCACHE=0`, because the
       first "repeat" was served `2 hit, 0 miss` from the cache and proved nothing.
       🔴 **I READ THAT AS THE LANDING ADDRESS. IT IS NOT.**
-      `evidence/dskibytes_probe.py` reads
+      `evidence/dskibytes_probe.py@3934b4f4d` reads
       `$EB00..$EB07` after `DSKI$(0,0)` and compares with `disk/test720.dsk`'s own
       first bytes (`EB FE 90 5A …`, the FAT12 jump and OEM name): the machine holds
       **`0 0 0 0 0 0 0 0`**, and the same after `DSKI$(0,1)`.
@@ -23722,7 +23722,7 @@ the section headings they were written beneath.
       "returns an empty string", or keep hunting for the read?* The other seven
       words are unaffected and the item stays 🤖 for them.
       🟢 **`COPY` CHARACTERISED 2026-09-07 (D-COPYVERB,
-      `evidence/copyverb_probe.py`,
+      `evidence/copyverb_probe.py@3934b4f4d`,
       [`.out`](https://github.com/andete/zerobas/blob/3faaed1d7140/scratchpad/copyverb_run2.out)) — AND UNLIKE `DSKI$` IT PLAINLY DOES
       SOMETHING.** Second of the eight, taken because a file copy either happens or
       does not and the CHECK is a separate statement.
@@ -23814,7 +23814,7 @@ the section headings they were written beneath.
       AND RAISE ERR 5 — 9 B in main page 1, 18 B in sub page 0, NOTHING in the low
       region.** Three `stmt_table` rows pointing at `gb_illegal`, three
       `kwtable.inc` rows, three `*_TOKEN` equs. Measured on FOUR sides
-      (`evidence/donothing_probe.py`,
+      (`evidence/donothing_probe.py@3934b4f4d`,
       `.out`): `SET`, `SET ZZZ QQQ`, `IPL`,
       `IPL ZZZ QQQ` and `CMD` all read **ERR 5** on the VG-8020, the CF-3300, the
       disk build and the diskless build alike. Page 1 12 B → **3 B**; sub page 0
@@ -26004,7 +26004,7 @@ the section headings they were written beneath.
       rot silently (`basic/sysvars.inc` offered *"376 B spare"* where **10**
       were, for three slices). Two tools now exist and neither is a gate:
       `tools/ram_map.py` (walks the `equ` chain, calibrated) and
-      `evidence/ramfree_probe.py` (fills a window, works the machine, reads
+      `evidence/ramfree_probe.py@3934b4f4d` (fills a window, works the machine, reads
       it back). ⚠️ **A delta between two names is NOT free space** — `TOKBUF`'s
       612 B delta is 36 B free and `LINEBUF`'s 256 B delta is 0. Promoting
       either tool to a gate needs that caveat encoded, not just documented.
@@ -26017,7 +26017,7 @@ the section headings they were written beneath.
       🔴 **THE CAVEAT IS ENCODED AS A REFUSAL, NOT AS COVERAGE.** The check says
       out loud that it is NAME-LEVEL ONLY and cannot see a cell extending up into
       a claim from below (`TOKBUF`: 612 B delta, 36 B free). ⚠️ **THE EXTENT HALF
-      IS STILL OPEN**: generalise `evidence/ramfree_probe.py` (fill the window,
+      IS STILL OPEN**: generalise `evidence/ramfree_probe.py@3934b4f4d` (fill the window,
       work the machine, read it back) from its one hardcoded window to the
       declared set. That is the only thing that can settle extent.
       ✅ **AND THE EXTENT HALF LANDED 2026-09-04 TOO — `make ramfree-acceptance`**
@@ -26028,7 +26028,7 @@ the section headings they were written beneath.
       asserting: `ctl.poke` (one byte into EACH span, every counter must read 1)
       and `ctl.pool` (a deep GOSUB nest must move the pool while no declared span
       moves). ⇒ **THE ITEM IS CLOSED** — both halves gated, 108/108.
-      🔬 It also caught its ancestor going stale: `evidence/ramfree_probe.py`'s
+      🔬 It also caught its ancestor going stale: `evidence/ramfree_probe.py@3934b4f4d`'s
       `ctl.forstk` required a `FOR` workout to change `$EA3A`, and D-CTLPOOL moved
       control frames out of that array — the control reads 0 now, correctly RED.
       🔬 And the first cut of the checker PROSE-MATCHED and reported 7 violations
@@ -26059,7 +26059,7 @@ the section headings they were written beneath.
       `deffn_scout.py@75c35e018` all use `BR.search`, and are protected only because their
       fixtures enter a graphics mode and the closing `SCREEN 0` clears the
       screen. **A fixture that never leaves SCREEN 0 has no defence at all** —
-      which is exactly which rows of `evidence/ramfree_probe.py` failed.
+      which is exactly which rows of `evidence/ramfree_probe.py@3934b4f4d` failed.
       ⚠️ **THE PATH IS LOAD-BEARING, ADDED 2026-09-05.** `filed_row_sweep.py`
       finds a probe by `scratchpad/<name>_probe.py`, so while this item said only
       `ramfree_probe.py` it did not count as citing it, and the rows pinned
@@ -26542,7 +26542,7 @@ the phase narrative above still have somewhere to land.
       BAR `CLEAR` SEMANTICS.** `wait 0,0` crunches **SAME** as the reference;
       four domain rows in `intarg-acceptance` (`wait_port_ovf`, `wait_mask_ovf`,
       `wait_xor_ovf`, `wait_nocomma`) all PASS against the VG-8020; and
-      `evidence/wait_probe.py` measures the
+      `evidence/wait_probe.py@3934b4f4d` measures the
       terminating forms:
       | row | form | vg8020 | cf3300 | zb |
       |---|---|---|---|---|
@@ -29023,7 +29023,7 @@ the phase narrative above still have somewhere to land.
 
 - [x] ✅ **FIXED 2026-09-28 (D-WPROTECT + D-SAVEOPEN): A WRITE ERROR REACHES BASIC —
       A PROTECTED DISK IS `Disk write protected` (68) — AND `SAVE` WITH A FILE OPEN
-      SAVES.** 📏 `evidence/errkeep2_probe.py` →
+      SAVES.** 📏 `evidence/errkeep2_probe.py@3934b4f4d` →
       [`errkeep2_run6.out`](https://github.com/andete/zerobas/blob/6b24106a2e9b/scratchpad/errkeep2_run6.out): all 8 agree; a gate now,
       `make wprotect-acceptance` (in the battery), and its knife is measured —
       putting the old instruction back FAILS 5 of 8
@@ -29033,7 +29033,7 @@ the phase narrative above still have somewhere to land.
       `cp 0`, which always clears the carry (nothing is below 0): a protected disk
       left "successful", and every other failure was pushed with that cleared carry
       and popped back as success. Found by tracing OUR disk.rom
-      (`evidence/wptrace_probe.py`): ST_WP set after
+      (`evidence/wptrace_probe.py@3934b4f4d`): ST_WP set after
       all 5 writes ([`wptrace_run.out`](https://github.com/andete/zerobas/blob/6b24106a2e9b/scratchpad/wptrace_run.out)) and `dc_result`
       reached at Cy = 0 every time ([`wptrace_run2.out`](https://github.com/andete/zerobas/blob/6b24106a2e9b/scratchpad/wptrace_run2.out)).
       `inc a / dec a` — same 2 bytes, Z iff A = 0, carry kept.
@@ -29057,7 +29057,7 @@ the phase narrative above still have somewhere to land.
       🎚️ TIER 3 — common errors, and it loses data silently: the program believes it
       saved.
       🤖 **AUTONOMOUS** — the reference settles it; trace our own driver.
-      📏 `evidence/errkeep2_probe.py` → `errkeep2_run3.out`
+      📏 `evidence/errkeep2_probe.py@3934b4f4d` → `errkeep2_run3.out`
       (a private copy of the fixture image made read-only on the host, which the
       emulator mounts write-protected): `SAVE`, `SAVE ,A`, `BSAVE` and `OPEN … FOR
       OUTPUT` all raise 68 on the CF-3300 and answer OK on zerobas — with or without
@@ -29596,7 +29596,7 @@ the phase narrative above still have somewhere to land.
       Main: `fat_io_seqbyte` / `fat_io_eof` (IX-guarded: they cross per byte, inside
       the evaluator), INPUT$ marks itself raw, and the two 55 raises. Funded by
       D-CARVESEQ; walls after: main low 6, page 1 2, sub p1 5 (2026-09-28).
-      📏 `evidence/ipe_probe.py` → `ipe_after_run.out`:
+      📏 `evidence/ipe_probe.py@3934b4f4d` → `ipe_after_run.out`:
       all 16 cases agree. Rows `t8inputstringread55`, `t8inputdolchannel55` (55 was
       in both denominators and unproven), `seqeof_eofcr`, `seqeof_ctrlz`; kwsweep 872
       SUPPORTED; kwtime clean with the per-byte crossing.
@@ -29607,7 +29607,7 @@ the phase narrative above still have somewhere to land.
       way every program reads a file, and it gets an extra `CHR$(26)` line.
       🤖 **AUTONOMOUS** — the reference settles every rule below; the blocker is
       MAIN BYTES, and the funding route is named at the end.
-      📏 `evidence/ipe_probe.py`, 16 cases, one boot
+      📏 `evidence/ipe_probe.py@3934b4f4d`, 16 cases, one boot
       each, the CF-3300 against zerobas's DISK build, a private image each:
       `ipe_run.out` (the error),
       `ipe_run2.out` (Ctrl-Z),
@@ -31678,7 +31678,7 @@ the phase narrative above still have somewhere to land.
 
 - [x] ✅ **`GET`/`PUT`/`FIELD`/`INPUT$` on a `CAS:` channel (`FCH_MODES` 7/8) are
       INFERRED, not measured.** MEASURED 2026-09-05 (D-CASFCH,
-      `evidence/casfch_probe.py`). **15 of 16 cells confirm the inference; ONE
+      `evidence/casfch_probe.py@3934b4f4d`). **15 of 16 cells confirm the inference; ONE
       DOES NOT, and it is a real divergence.**
       🔴 **BOTH RECORDED BLOCKERS WERE STALE.** *"No harness on either side
       drives a tape and a disk at once"* was already false when written:
@@ -31739,7 +31739,7 @@ the phase narrative above still have somewhere to land.
 
 - [x] 🔴 **`INPUT$` ON A `CAS:` CHANNEL OPENED FOR INPUT READS ON THE REFERENCE
       AND RAISES ERR 55 HERE.** Found 2026-09-05 by D-CASFCH while measuring the
-      entry above; `evidence/casfch_probe.py --input-only` is the reading.
+      entry above; `evidence/casfch_probe.py@3934b4f4d --input-only` is the reading.
       `OPEN"CAS:D"FOR INPUT AS#3` then `A$=INPUT$(1,#3)`: the CF-3300 returns no
       error and `A$` is `"H"` — the first byte of the `$EA` tape's `HELLO`,
       asserted as `ASC(A$)=72`, so the row witnesses the READ and not merely the
@@ -35305,7 +35305,7 @@ the section headings they were written beneath.
       are the only denominator, and a pad entered by a DOS call no suite makes stays unseen.
       🤖 **AUTONOMOUS** — the DOS suites settle it.
       ➡️ run every DOS suite (and CALL SYSTEM, a COM program or two)
-      with `evidence/hole477_probe.py`'s watch widened to EVERY remaining `ds` pad of
+      with `evidence/hole477_probe.py@3934b4f4d`'s watch widened to EVERY remaining `ds` pad of
       disk.rom; pin each entry found; and make the move tooling refuse a pad that was entered.
       ✅ **SWEPT 2026-11-06: NO OTHER ENTRY.** `padwatch.py` lists every still-empty pad from the
       assembler's own addresses (57, 467 B), writes a TEMPORARY openMSX startup script that arms
@@ -37178,7 +37178,7 @@ the phase narrative above still have somewhere to land.
       ~~🙋 **NEEDS-JOOST** — PARKED BY RULING (Joost, 2026-10-09: "stay error 5 for now"): the
       multi-match case keeps raising 5; nothing autonomous is left.~~ (superseded 2026-11-06) Re-opens only
       when Joost revisits it. 🅿️ Re-confirmed 2026-10-17: "copy to can remain parked".
-      📏 **MEASURED 2026-09-28** (`evidence/copywild_probe.py`):
+      📏 **MEASURED 2026-09-28** (`evidence/copywild_probe.py@3934b4f4d`):
       • ONE match — `COPY "A1.*" TO "E1.*"` copies A1.TXT to E1.TXT on the CF-3300
         (`[X1|OK]`, [`copywild_run.out`](https://github.com/andete/zerobas/blob/ea50a6fe6654/scratchpad/copywild_run.out)); zerobas: 5.
       • NO match — `COPY "Z*.TXT" TO "C*.TXT"` is 53 there; zerobas: 5.

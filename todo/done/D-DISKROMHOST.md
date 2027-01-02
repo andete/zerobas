@@ -105,7 +105,7 @@
       a reference at some moment, exact matching is impossible -- ask Joost with the numbers. Settled with it: the DOS
       block below the claim at MSX-DOS start is what the CF-3300 does (closed: matches); the 1-byte CF-3300 / HBD-F1
       difference is the drivers' own work-area sizes, and the CF-3300 (the DISK build's reference) is matched.
-      ✅ STEP 4 (a), FIRST PART + (b) DONE (2026-11-25): evidence/claimuse_probe.py -- every write to the INIT claim
+      ✅ STEP 4 (a), FIRST PART + (b) DONE (2026-11-25): evidence/claimuse_probe.py@3934b4f4d -- every write to the INIT claim
       $F195-$F37F through an MSX-DOS session + BASIC at A> + a file write, and Disk BASIC from a data disk + a file
       write. zerobas's DISK machine (AE_claimuse_zb.out): its disk ROM writes 47 B there, all named cells; 293 B are
       written by nothing -- among them the whole of DRVA_DPB ($F195, 18 B: IX points there for MSXDOS.SYS, but nothing

@@ -80,7 +80,7 @@
       entries it calls (CALSLT, RDSLT, WRSLT, ENASLT, EXTBIO) on both machines, registers
       in and out; the software is never decoded.
       📏 **DONE (2026-10-22) -> D-MASTERS + D-BASENTRUN (fixed), D-HSTKE (filed).**
-      [`slotcalls_probe.py`](../../evidence/slotcalls_probe.py)
+      [`slotcalls_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/slotcalls_probe.py)
       ([`slotcalls_nowaste.out`](../../evidence/slotcalls_nowaste.out)): no-waste's installer makes
       the SAME EXTBIO / ENASLT slot scan on both machines, then CALSLTs $4022 (BASENT) in the
       slot it reads from $F348 -- $87 on the CF-3300, C-BIOS's $C9 fill here (🔮 "the first
@@ -173,7 +173,7 @@
       reference measurement of interrupts DURING a BDOS disk transfer into page 1 (our own
       test program on a DOS disk: count JIFFY across a long random-block read with EI).
       📏 **calculus and TestameB (2026-10-23): THE CF-3300 CRASHES ON BOTH -- not ours.**
-      [`screen_timeline.py`](../../evidence/screen_timeline.py) ([`calculus_timeline.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/calculus_timeline.out),
+      [`screen_timeline.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/screen_timeline.py) ([`calculus_timeline.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/calculus_timeline.out),
       [`testameb_timeline.out`](../../evidence/testameb_timeline.out)) and register samples
       ([`calculus_regs.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/calculus_regs.out), [`testameb_cf_regs.out`](../../evidence/testameb_cf_regs.out)):
       ~1-2 s after its program starts, the CF-3300's SP runs down through all of RAM, JIFFY and
@@ -365,7 +365,7 @@
             program calls WRTVDP with values it takes from $FFE7 (RG8SAV). An MSX1 writes nothing above $FFD8 at start-up: the hooks are
             filled to $FFC9 on the VG-8020, to $FFD8 on the CF-3300 and three MSX2 machines. Ours filled $C9 to $FFE7 and cleared to $FFFD.
             The fill in cbios/src/main.asm (`init_ram`) now ends at $FFD8, and an MSX1 leaves the cells above it alone. Probe:
-            [hookfill_probe.py](../../evidence/hookfill_probe.py).
+            [hookfill_probe.py](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/hookfill_probe.py).
       📏 2026-11-26 (D-CONCOL, the BDOS console column rule): **calculus.dsk ZB-ONLY -> FILES-DIFF**, reproduced alone
       ([AE_concol_calc.out](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_concol_calc.out)). It NEVER ran on zerobas: before the change zerobas was still at "Loading CALCULUS ..." at
       45 s (the CF-3300 has loaded by 20 s and waits at its program's prompt) and FILES then showed a garbage SCREEN 1;
@@ -386,7 +386,7 @@
             worse": MISS). Bisected in an isolated instance: 21df0429b FILES-SAME (twice), 6d41e1e72 (D-CTLOUTPUT) ZB-ONLY.
             NOT the new check running: guarding the call with DISKVE's high byte, then with page 0's slot (no call at all
             under BASIC), left it ZB-ONLY -- both reverted. The SCREEN is the same on both builds -- "Loading CALCULUS ..."
-            at 10 / 20 / 45 s (evidence/screen_timeline.py, zerobas only): the program never loads on either; only where
+            at 10 / 20 / 45 s (evidence/screen_timeline.py@3934b4f4d, zerobas only): the program never loads on either; only where
             zerobas sits when the corpus types FILES moved (the RAM program, not BASIC's prompt). A class change of a row
             that already fails, not a new failure; the row has flipped between these two classes before (diskcorpus_full_1101,
             _dskib, _bootctrl ZB-ONLY; _bp0 .. _cs4 FILES-SAME). Left with the loader's own item above.
@@ -418,7 +418,7 @@
             takes another branch: on c25c9cb97 it goes on (SETDTA $F400, ABSREAD sector 0 twice, SETDTA $5000), writes
             $EFEE / $EFEF and calls $4010 with garbage registers (return address $FFFF), SCRMOD 255 -- a crash; on 5d91961d4
             it sits in a loop at $D0xx in SCREEN 0. NEITHER is the CF-3300's: it is in SCREEN 1, running from RAM, at 10..45 s
-            (evidence/screen_timeline.py). So the loader measures something time-dependent (an interrupt or JIFFY count
+            (evidence/screen_timeline.py@3934b4f4d). So the loader measures something time-dependent (an interrupt or JIFFY count
             across the load?) and zerobas's disk path is far enough from the CF's speed that one side of the race is
             missed either way; the 11-28 BOTH-RUN was the classifier's, not the CF's state. Next: which RAM cells the game
             reads between 14.27 and 14.30 s (read watchpoints on $FC9E JIFFY, the VDP status reads -- RAM / I/O only), on
@@ -451,7 +451,7 @@
             the classifier reads. The corpus row's blank screen is the classifier reading SCREEN 0's table: SCRMOD is 0 on
             zerobas, 1 on the CF-3300, because hrunc_h CALSLTs the host's start-up-screen routine (INITXT on zerobas EU,
             as the VG-8020 + NMS 1200; SCREEN 1 on the Japanese machines -- D-DISKROMHOST step 2b) and the game then sets
-            its SCREEN 1 on the VDP directly. By design; nothing to fix. (evidence/screen_timeline.py with the $1800
+            its SCREEN 1 on the VDP directly. By design; nothing to fix. (evidence/screen_timeline.py@3934b4f4d with the $1800
             table forced; a zerobas-only BIOS-call watch: CALSLT IX = $006C from calbak, called by hrunc_h.)
             📏 2026-12-02, later ([`AE_b2_diskcorpus.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_b2_diskcorpus.out), the batch D-FULLWRITE (3)/(4) .. D-SETRNDR36): UNSETTLED again,
             twice alone (zb PC 9287 both times) -- the same sampling phase; every other row as the last run (🔮 "no row

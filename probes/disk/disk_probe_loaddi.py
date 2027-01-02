@@ -3,7 +3,7 @@
 """D-LOADDI + D-HOOKDI (gate: loaddi-acceptance): the clock keeps running while
 a disk command works, as on the National CF-3300.
 
-Measured 2026-10-10 (evidence/loadclock_probe.py -> loadclock_run.out, an
+Measured 2026-10-10 (evidence/loadclock_probe.py@3934b4f4d -> loadclock_run.out, an
 emulated-time stamp outside the guest): a 14 KB `LOAD"x",R` took 6.9 s here and
 `TIME` advanced 3 jiffies, against 2.7 s and 83 jiffies on the CF-3300. disk.rom's
 LOAD hook arrives through CALSLT, which returns DI, and the FDC driver keeps the
@@ -12,7 +12,7 @@ the keyboard was not scanned. One `ei` on the load path (disk/kernel.asm,
 hk_dpload) -- after it TIME ran for 43 % of the load, the CF-3300's 50 %
 (evidence/loadclock_after.out).
 
-D-HOOKDI (2026-10-10, evidence/verbclock_probe.py): every disk.rom hook is
+D-HOOKDI (2026-10-10, evidence/verbclock_probe.py@3934b4f4d): every disk.rom hook is
 entered through CALSLT, and every `calbak` back into main returned through it,
 so SAVE / KILL / COPY / NAME / DSKF / FILES ran masked too -- TIME kept 0-8 %
 of a SAVE, KILL or DSKF here, 29-76 % on the CF-3300. `calbak` now returns

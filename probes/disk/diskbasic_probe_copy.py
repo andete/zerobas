@@ -30,7 +30,7 @@ wrote nothing, or wrote the wrong clusters, cannot pass.
     c.wplain  COPY"*.BAS"TO"Z.TXT"           Z.TXT == PROG3.BAS (rewritten per match, last wins)
     c.wslot   KILL"HI.TXT":COPY"*.BAS"TO"Z.BAS"  OK, no error: Z.BAS takes the freed slot
               BEFORE the walk's cursor and is never revisited; Z.BAS == PROG3.BAS
-Faces and contents were measured on the CF-3300 first (evidence/copyverb_probe.py
+Faces and contents were measured on the CF-3300 first (evidence/copyverb_probe.py@3934b4f4d
 and the 2026-09-11 rows in the spec); --survey shows that column.
 """
 from __future__ import annotations
@@ -76,7 +76,7 @@ CASES = [
                   [("TEST    BAK", "TEST    BIN"), ("PROG    BAK", "PROG    BIN")]),
     ("c.wplain",  ['20 COPY"*.BAS"TO"Z.TXT"', '30 PRINT"[c.wplain OK]":END'],                       ("Z       TXT", "PROG3   BAS")),
     ("c.wslot",   ['20 KILL"HI.TXT":COPY"*.BAS"TO"Z.BAS"', '30 PRINT"[c.wslot OK]":END'],           ("Z       BAS", "PROG3   BAS")),
-    # a drive, or only blanks, for a name: every file (evidence/copydrive_probe.py has drive B: too)
+    # a drive, or only blanks, for a name: every file (evidence/copydrive_probe.py@3934b4f4d has drive B: too)
     ("c.drv",     ['20 COPY"PROG.BAS"TO"A:"', '30 PRINT"[c.drv OK]":END'],                          ("PROG    BAS", "PROG    BAS")),
     ("c.drvmiss", ['20 COPY"NOPE.BAS"TO"A:"', '30 PRINT"[c.drvmiss OK]":END'],                      None),
     ("c.drvsrc",  ['20 COPY"A:"TO"A:"', '30 PRINT"[c.drvsrc OK]":END'],                             ("PROG    BAS", "PROG    BAS")),

@@ -1,4 +1,4 @@
-# command: python3 evidence/before_error_files.py Philips_VG_8020 zerobas_MSX1_EU evidence/ampb_blank.rows
+# command: python3 evidence/before_error_files.py@3934b4f4d Philips_VG_8020 zerobas_MSX1_EU evidence/ampb_blank.rows
 == A=5 | PRINT&B101  | 1 => 5 <>
 << A=5 | PRINT&B101 AND 7 | 1 => 5 2 20 <> || 5 <>
 == A=5 | PRINT&B101AND7 | 1 => 5 <>

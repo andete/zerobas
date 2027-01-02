@@ -72,7 +72,7 @@ LONG = 'L1CDEFGAB'
 # zerobas answers the settled value straight away. So a no-delay row does not
 # measure "which voices are sounding", it measures a reference STARTUP TRANSIENT
 # that zerobas does not reproduce; that divergence is filed separately in TODO.md.
-# evidence/playfn_fixture_probe.py varies ONLY the delay and shows both columns.
+# evidence/playfn_fixture_probe.py@3934b4f4d varies ONLY the delay and shows both columns.
 SETTLE = "FOR I=1 TO 200:NEXT"
 FN_CASES = [
     ("fn_idle",  "",                          VOICES,                "0 0 0 0"),

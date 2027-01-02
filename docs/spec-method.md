@@ -55,8 +55,7 @@ sections the specification needs:
    the VDP's own register widths) is said once, as such, not as a rule.
 5. **Not measured** — one bullet for each open point. The index counts them.
 6. **Related pages.**
-7. **How it was measured** — the `> **Spec:** <state>` line (`DRAFT n`, `REVIEWED n` or `FINAL`; a page without it fails
-   `bios-spec-index-check`), the rules with their results, and the runs they were read from.
+7. **How it was measured** — the `> **Spec:** <state>` line (`DRAFT n`, `REVIEWED n` or `FINAL`; the index shows it), the rules with their results, and the runs they were read from.
 
 The pages of the MSX2 and turbo R calls have the same order. They have no table of rules; their specification, with evidence tags in the text (§3), stands under "How it was measured".
 

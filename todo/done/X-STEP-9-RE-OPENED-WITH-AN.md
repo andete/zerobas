@@ -2,7 +2,7 @@
       🎚️ TIER 5 — on-par speed, on `LOAD`. ⏱ **RE-TAGGED 2026-10-10 FROM TIER 2:
       REASONABLE TIME ON `LOAD` IS MEASURED MET.** A 14 KB `LOAD"x",R`, timed
       OUTSIDE the guest (emulated time between two `CURLIN` writes,
-      [`loadclock_probe.py`](../../evidence/loadclock_probe.py)): **8.3 s here
+      [`loadclock_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/loadclock_probe.py)): **8.3 s here
       against the CF-3300's 2.7 s, 3.0×** after D-LOADDI (6.9 s, 2.5× before it,
       [`loadclock_run.out`](../../evidence/loadclock_run.out) /
       [`loadclock_after.out`](../../evidence/loadclock_after.out)) — inside T2's 10×.
@@ -11,9 +11,9 @@
       📏 **RE-MEASURED 2026-11-06** ([`loadclock_1106.out`](../../evidence/loadclock_1106.out)): 14 KB
       **8.94 s here against the CF-3300's 2.94 s** (1 KB: 0.75 against 1.36 -- the fixed cost
       is LOWER here; ~310 ms an extra sector against ~60). **WHERE IT GOES** -- every FDC
-      command stamped in emulated time ([`fdccmd_probe.py`](../../evidence/fdccmd_probe.py) ->
+      command stamped in emulated time ([`fdccmd_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/fdccmd_probe.py) ->
       [`fdccmd_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/fdccmd_run.out), a 14 KB program SAVEd then LOADed,
-      [`loadspeed_prog.bas`](../../evidence/loadspeed_prog.bas); and 1 ms PC samples,
+      [`loadspeed_prog.bas`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/loadspeed_prog.bas); and 1 ms PC samples,
       [`loadspeed_pc.out`](../../evidence/loadspeed_pc.out): the time is in fdq_win /
       frdw_poll, WAITING for sectors): (1) **LOAD re-reads FAT sector 2 before every
       cluster** -- fat_next_cluster (basic/fat-prim-body.inc) reads the FAT sector into
@@ -251,7 +251,7 @@
       WAS NEVER PINNED.** The first placement put install_hook in the $476A..$477C zero pad,
       and p1dta went red with the cache forced off too; moving install_hook alone did it, and
       to another hole it passed. Logging our ROM's PC inside that pad under MSX-DOS
-      ([`hole477_probe.py`](../../evidence/hole477_probe.py) -> [`hole477_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/hole477_probe.out)): MSX-DOS calls
+      ([`hole477_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/hole477_probe.py) -> [`hole477_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/hole477_probe.out)): MSX-DOS calls
       `$4775` (return `$D88A`, its RAM kernel) and the $00 pad ran as NOPs into k_477D's `jp
       wrseq_body`. Pinned now (`k_4775: jp wrseq_body`, fat.asm -- the slide's own effect);
       after, one instruction at $4775 ([`hole477_after.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/hole477_after.out)). The pad below and between
@@ -300,7 +300,7 @@
       buffer, which is the 🙋 RAM question above. So LOAD waits on that ruling (or a disk.rom
       carve for the run-copy alone, worth measuring after).
       ~~🙋 **NEEDS-JOOST**~~ — a far better-posed question than before.
-      MEASURED 2026-09-19 (D-HOOKCOUNT, `evidence/hookcount_probe.py`,
+      MEASURED 2026-09-19 (D-HOOKCOUNT, `evidence/hookcount_probe.py@3934b4f4d`,
       §6.6r): two independent runs, every figure identical, three controls green.
       🔴 **THE METHOD WAS THE PROBLEM ALL ALONG.** Un-claiming a cell is a
       NEGATIVE probe whose witness (an error message) travels through the
@@ -413,7 +413,7 @@
       `$F380..$FFFF` band of §6.6x/§6.6y could report a RAM writer but not say
       where it lived: `$F1D9..$F1E1` (9 B, 582 fetches), `$F1F4`,
       **`$F255..$F2A3` (79 B, the largest)**, `$F365..$F36B`, `$F38C..$F399`
-      (the stub `evidence/cf_trace.py` found empirically and called CLPRIM).
+      (the stub `evidence/cf_trace.py@3934b4f4d` found empirically and called CLPRIM).
       🔑 **The DISK ROM writes the 79-byte block at BOOT** — t≈3.80 against a
       crossing at t≈164.03, so installed once and NOT rebuilt per call. The
       timing is measured, not inferred: the probe logs the crossing's own
@@ -666,7 +666,7 @@
       settling, it read the parked build at "27.1 s vs 13.4" -- a silent loop
       never moves the row, and JIFFY/TIME stop while a sector op holds DI, so
       neither is a clock here. Re-timed marker to marker
-      ([`s10b_stopwatch.py`](../../evidence/s10b_stopwatch.py)).
+      ([`s10b_stopwatch.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/s10b_stopwatch.py)).
       🎯 Predictions: loflive parity -- hit; diskfull's pin to 12 -- hit; the
       two `ei` fixes -- MISSED twice; the record writer at ~10 DSKIO calls --
       12, near; it beating the CF-3300's time -- **MISSED** (1.2×); dout 7-8/8 --

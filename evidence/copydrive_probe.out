@@ -1,4 +1,4 @@
-# command: python3 evidence/copydrive_probe.py
+# command: python3 evidence/copydrive_probe.py@3934b4f4d
 same    COPY "A.TXT" TO "A:"
     all       5 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
 same    COPY "A.TXT" TO "B:"

@@ -3,7 +3,7 @@
 """Host test for D-DOSDRVBX (2026-12-02): under MSX-DOS every BDOS FCB function the disk ROM serves takes the
 drive from its FCB (DK_FCB_DRV := FCB+0, bit 7 kept for attr_hl; dsel_bdos selects it AND $7F) before it can mount.
 
-Measured (evidence/drvb_probe.py): at A> `DIR B:MSX*.*` enters SFIRST ($4FB8) with DE = the DOS kernel's FCB
+Measured (evidence/drvb_probe.py@3934b4f4d): at A> `DIR B:MSX*.*` enters SFIRST ($4FB8) with DE = the DOS kernel's FCB
 copy whose drive byte is $82 ($80 + the named drive; $80 the default, $81 A:); DK_FCB_DRV -- mnt_keep's input to
 dsel_bdos, the swap prompt -- stayed 0, so drive A was listed with no prompt (the CF-3300 prompts for B:).
 

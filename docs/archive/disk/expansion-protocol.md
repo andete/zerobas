@@ -364,7 +364,7 @@ typed.
 from main, none inside the crossing. It is main's own bookkeeping.
 
 *Measured: §6.6v, §6.6w, `evidence/crossabi_probe.py@75c35e018` and
-`evidence/selector_probe.py`. Controls: a timing arm proving the capture
+`evidence/selector_probe.py@3934b4f4d`. Controls: a timing arm proving the capture
 happens before the crossing runs; a read watchpoint proving who consumes
 `$F41F`; a determinism arm proving two runs of one case are byte-identical.*
 
@@ -417,8 +417,8 @@ written only from main page 0 — the 60 Hz interrupt, which runs throughout.
 ⚠️ **Scope.** This is the shared work area `$F380..$FFFF` only. The disk ROM's
 private RAM below `$F380` is excluded by design — internal state, not interface.
 
-*Measured: §6.6x (`evidence/diskreads_probe.py`) and §6.6y
-(`evidence/diskwrites_probe.py`). Controls: SP lies outside the watched band,
+*Measured: §6.6x (`evidence/diskreads_probe.py@3934b4f4d`) and §6.6y
+(`evidence/diskwrites_probe.py@3934b4f4d`). Controls: SP lies outside the watched band,
 so these are work-area accesses and not push/pop traffic; the log ceiling was not
 reached, so each set is complete rather than a prefix; and **every changed cell
 has a recorded writer** — an orphan would mean the watchpoint is blind and every
@@ -438,7 +438,7 @@ say where it lived:
 | `$F365..$F36B` | 7 B | 196 |
 | `$F38C..$F399` | 14 B | 520 |
 
-The last matches the stub `evidence/cf_trace.py` located empirically and
+The last matches the stub `evidence/cf_trace.py@3934b4f4d` located empirically and
 labelled CLPRIM — and 🔑 **it is the one cluster with NO disk-side writer**
 (§6.6ac), which two independent routes agree on. ⚠️ Clusters bridge gaps of up to
 16 B — operands are fetched as data and a `jr` skips forward — so the spans are an

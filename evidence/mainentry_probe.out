@@ -1,4 +1,4 @@
-# command: python3 evidence/mainentry_probe.py
+# command: python3 evidence/mainentry_probe.py@3934b4f4d
 
 $520F integer 1+2
    Philips_VG_8020        as expected       AF 0044 BC 00FE DE 0003 HL D0C3 VALTYP 02 DAC 0000030000000000

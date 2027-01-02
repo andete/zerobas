@@ -263,7 +263,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # STOP row 7 bit $10, two keys on different matrix rows. `@0.5/2.0` is a 2-second press
     # starting after the program is already looping; the defaults blank the reference's screen
     # outright (see `_holdtime_of`, measured one variable at a time in
-    # evidence/ctrlstop_probe.py).
+    # evidence/ctrlstop_probe.py@3934b4f4d).
     # The arm row does not `STOP OFF` before it prints; that is the one shape that diverges.
     # With `STOP OFF` executed while the key is still down the reference finishes normally and
     # zerobas answers `Break in 50`: the reference's break is edge-triggered and consumed by

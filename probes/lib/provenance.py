@@ -12,8 +12,7 @@ start of each new output (a file they write, or what a probe prints on stdout):
   # machines: the openMSX machine names the run uses, comma separated; '-' when not known
   # roms:     name=first 8 hex digits of the sha256 of each build/*.rom that exists; '-' for none
 
-tools/evidence_index.py reads these lines from the first 15 lines of a file, and tools/check_new_evidence_header.py
-refuses a newly cited output without a '# command:' line. A reader of an output skips lines that start with
+tools/check_new_evidence_header.py refuses a new output without a '# command:' line in its first 15 lines. A reader of an output skips lines that start with
 '# ' at the top.
 
   header(machines=None)   the four lines as text, each ending in a newline

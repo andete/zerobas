@@ -5,11 +5,11 @@
         D-FOREIGNBASIC delivers the statement / function verbs (FILES, KILL, NAME, COPY, DSKF, DSKI$ / DSKO$, MKx$ / CVx,
         FORMAT), the error texts and MSX-DOS; disk FILE CHANNELS stay zerobas-only until this item has measured the
         MS-BASIC channel chain and priced it against the 16 KB (evidence/disk-rom-budget.md: the ROM is about full).
-      📏 WHAT IS KNOWN (D-FOREIGNBASIC's measurements, evidence/xfbhook.py): OPEN "A:X" enters H.PARD (HL = the name,
+      📏 WHAT IS KNOWN (D-FOREIGNBASIC's measurements, evidence/xfbhook.py@3934b4f4d): OPEN "A:X" enters H.PARD (HL = the name,
         A = its length); its exit is the function shape (drop 4, A := the device, HL past "A:"), then H.NOFO and H.NULO
         (A = the device, E = the mode, HL = the file block: +0 mode, +4 device); H.NULO's handler must write +0 / +4.
         PRINT # and CLOSE then enter H.GETP, and neither a RAM dispatch table nor the block in HL answers it.
-      📏 **LOAD'S CHAIN (2026-12-04, the LOAD-only piece for AUTOEXEC; evidence/xchanload.py: hook cells + registers +
+      📏 **LOAD'S CHAIN (2026-12-04, the LOAD-only piece for AUTOEXEC; evidence/xchanload.py@3934b4f4d: hook cells + registers +
         RAM >= $8000 only):** the VG-8020 + NMS 1200, `LOAD"AUTO.BAS"` (ASCII): PARD (HL = the name, A = 8) -> NODE
         (A = $FF: no device in the name) -> MERG (D = **0** = the device, E = 1) -> NULO (HL = the block $DC67, A = 0,
         E = 1 input) -> GETP (A = 0, HL = block+4, DE = 4) -> SETF (A = 1, HL = the block, PTRFIL := the block) -> INDS
@@ -64,7 +64,7 @@
         H.BINL, H.DGET), the file block's layout (MS-BASIC's FILTAB / PTRFIL, published cells), and price the handler
         set against the disk ROM's room.
       ✅ 2026-12-08 MEASURED, the whole chain on the reference (the VG-8020 + NMS 1200;
-        [`AE_chanall_ref.out`](../../evidence/AE_chanall_ref.out), evidence/xchanload.py --exits):
+        [`AE_chanall_ref.out`](../../evidence/AE_chanall_ref.out), evidence/xchanload.py@3934b4f4d --exits):
         - Every file statement: PARD, NODE, then the verb's own hook (NOFO for OPEN, SAVE, MERG for LOAD), then NULO
           with E = the mode: 1 input (OPEN and LOAD), 2 output (OPEN and SAVE ,A), 4 random, 8 append, $80 a
           tokenised SAVE. Close is GETP then NTFL.
@@ -393,7 +393,7 @@
         MS-BASIC's registers) and today's zerobas-private channel handlers and their calbak glue GO, not stay beside.
         So the disk-ROM price is a DELTA (likely a saving: the generic layer leaves), not the budget's "500-1500?" added.
       ✅ **Fixed 2026-12-09 (Joost's (A), above; evidence/AE_autoexec_ref.out).** Residual: foreignbasic-acceptance
-        still has no boot row; the four cases are evidence/autoexec_ref.py's.
+        still has no boot row; the four cases are evidence/autoexec_ref.py@3934b4f4d's.
         ✅ Boot rows added (2026-12-10): autotok, autoasc, autoempty, each on a disk built on the host holding
         AUTOEXEC.BAS alone; SAME on both (evidence/AE_fbautoexec_acc.out@a5bdd1314).
         Was: 🔴 **AUTOEXEC.BAS DOES NOT RUN AT BOOT ON A FOREIGN BASIC (found 2026-12-09, by reading):** hrunc_tail

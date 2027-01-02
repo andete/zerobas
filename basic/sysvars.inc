@@ -399,7 +399,7 @@ MAX_TOKEN       equ     $CD     ; MAX — 1st half of MAXFILES (statement: MAX F
 ; keyword token in the crunch stream, BASIC_ID a cassette file-format byte.
 NAME_TOKEN      equ     $D3     ; NAME "old" AS "new" — rename a file (statement)
 ; Statements an extension adds through H.SETS, H.IPL and H.CMD. Without one each is Illegal function call, whatever follows;
-; from the MSX2 on SET has statements of its own. Evidence: evidence/hookadd_probe.out, evidence/donothing_probe.py.
+; from the MSX2 on SET has statements of its own. Evidence: evidence/hookadd_probe.out, evidence/donothing_probe.py@3934b4f4d.
 SET_TOKEN       equ     $D2
 IPL_TOKEN       equ     $D5
 CMD_TOKEN       equ     $D7
@@ -523,10 +523,10 @@ PAINT_TOKEN     equ     $BF     ; PAINT [STEP](x,y)[,[c][,[b]]] (statement)
 ; The keyboard-click switch, SCREEN's third argument (published work-area cell, measured on both references). It
 ; is stored RAW: `SCREEN ,,0` leaves 0, `,,1` leaves 1 and `,,2` leaves 2, so the
 ; handler writes it through without normalising. (MSX2 TH work-area table)
-; Evidence: evidence/clicksw_probe.py.
+; Evidence: evidence/clicksw_probe.py@3934b4f4d.
 ; The cursor-display switch, LOCATE's third argument (published work-area cell, measured on both references). It is
 ; NORMALISED, unlike CLIKSW: `LOCATE ,,0` -> 0, `,,1` -> 1, `,,2` -> 1.
-; Evidence: evidence/csrsw_probe.py.
+; Evidence: evidence/csrsw_probe.py@3934b4f4d.
 ; BASIC's error numbers, by the name of the fault. A string body that does not fit is Out of string
 ; space when the space `CLEAR n` sized is its own. An array that does
 ; not fit ran out of VARIABLE space and stays Out of memory, also for a string array: the split is by
@@ -664,7 +664,7 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ; array region; STREND is the first free byte above it, with no end mark (as on the VG-8020 in every swept state).
 ; ARYTAB is an equate; vars_reset starts them at VARTAB (on RUN, NEW, CLEAR, MAXFILES,
 ; a program edit), ARYTAB and STREND also by whatever makes or erases a variable or an array.
-; Evidence: docs/archive/sysvar-msx1-coverage.md, evidence/ptrchain_probe.py.
+; Evidence: docs/archive/sysvar-msx1-coverage.md, evidence/ptrchain_probe.py@3934b4f4d.
 ; SAVSTK is written where a frame comes or goes (FOR, NEXT, gosub_push, RETURN) and by ctl_reset;
 ; Evidence: docs/archive/sysvar-rehoming-decisions.md §3; docs/archive/spec-basic-error-handling-s2b-packet.md §3.
 ; every reset through it abandons the running statement (unwind)
@@ -770,7 +770,7 @@ STRSCR          equ     LINEBUF             ; = BUF ($F55E): [len][bytes:STRMAX]
 ; VG-8020 takes 10 pending temporaries and raises `String formula too complex` at the 11th (nested
 ; `MID$(A$,1)+(...)`), with no limit on flat chains, LEN sums, PRINT items or comparisons; zerobas releases consumed
 ; temporaries at every consumer to match.
-; Evidence: evidence/tempst_probe.py.
+; Evidence: evidence/tempst_probe.py@3934b4f4d.
 TEMPD           equ     10                  ; temp-descriptor stack depth (TEMPST's)
 TEMPPOOL        equ     $F67A               ; TEMPST: low (deepest-push) address
 TEMPBASE        equ     TEMPPOOL + TEMPD*3  ; $F698: high boundary (the pool's exclusive top)
@@ -1162,7 +1162,7 @@ H_MKS           equ     $FE35   ; MKS$ handler
 H_MKD           equ     $FE3A   ; MKD$ handler
 ; field.asm's three verbs; addresses measured on the CF-3300 by un-claiming each
 ; cell and seeing which verb starts answering ERR 5 (consecutive, 5 apart).
-; Evidence: evidence/hookid_probe.py.
+; Evidence: evidence/hookid_probe.py@3934b4f4d.
 H_FIELD         equ     $FE2B   ; FIELD handler
 ; GET / PUT's record I/O. $FE80 is the cell the CF-3300's disk ROM claims and its
 ; main ROM enters once per GET / PUT, after its own "File not OPEN" check. Our
@@ -1261,7 +1261,7 @@ FOR_INT         equ     12
 ; `A%(X)=12345` and `PRINT"[";"OK";"]"` fit exactly where the VG-8020 fits them (never
 ; refuse what the VG-8020 completes), and a PRINT of numeric items is the residual slope.
 ; Gated to the byte by dimedge-acceptance rows eval-p4-* / eval-p5-*. (docs/archive/spec-basic-deepexpr-guard.md §4)
-; Evidence: evidence/deepctl_edge_probe.py, evidence/flatedge_probe.py, evidence/guardattr_probe.py@75c35e018,
+; Evidence: evidence/deepctl_edge_probe.py@3934b4f4d, evidence/flatedge_probe.py@3934b4f4d, evidence/guardattr_probe.py@75c35e018,
 ;   evidence/stackcorrupt_run.out.
 STK_EVAL_RESERVE equ   119    ; see stk_guard; checked by stackcorrupt's leaf rows
 ; What a FOR and a GOSUB (or a trap) want free between the variables and SAVSTK, their
@@ -1325,7 +1325,7 @@ FAC             equ     $F7F6   ; float accumulator = DAC: value bytes as tokeni
 ; float as the whole DAC with VALTYP 4/8, HL = DAC and A = VALTYP on entry; the RESULT is
 ; read back from DAC per VALTYP. zerobas's own private `VALTYP` ($E0C8) is a different
 ; variable (numeric vs string), hence the _PUB name.
-; Evidence: evidence/usrdac_probe.py.
+; Evidence: evidence/usrdac_probe.py@3934b4f4d.
 VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 double (1)
 ; MS-BASIC's second math-pack operand, where a disk ROM hands one to the math entries
 ; (basic/mathpub.asm). The float operations use it the same way:
@@ -1336,7 +1336,7 @@ VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 dou
 ; float's digits exactly where the reference's are.
 ; The math functions' scratch (MATH_T, MATH_A, MATH_X) is on it too, as the reference
 ; also uses FBUFFR as scratch during SIN. (docs/archive/spec-basic-addr29.md)
-; Evidence: evidence/fbuffr_probe.py, evidence/fbuffr_run.out.
+; Evidence: evidence/fbuffr_probe.py@3934b4f4d, evidence/fbuffr_run.out.
 FOUTBUF         equ     FBUFFR+1 ; HEX$, OCT$ and BIN$ make their digits here; the maths' three doubles (24)
 ; --- The float operations' scratch --------------------------------------------
 ; docs/mathpack.md. The operands are DAC and ARG, packed doubles with a guard digit behind
@@ -1357,7 +1357,7 @@ GRP_HDR         equ     GRPHED  ; 1 = a CHR$(1) header is pending on the GRP: ch
 ; MSD-first, as a double's digits), 7 bytes. It must survive
 ; arbitrary statements between calls, so it cannot reuse transient math scratch. It is the published RNDX+1
 ; (below). Reset to packed(S0) by clear_vars (basic/vars.asm): NEW / CLEAR / RUN and cold boot.
-; Evidence: evidence/rndx_probe.py.
+; Evidence: evidence/rndx_probe.py@3934b4f4d.
 RND_SEED        equ     RNDX+1  ; packed BCD, MSD-first, 7 bytes ($F858..$F85E)
 ; --- Math float pack, slice F3 S3b RAM ------------------
 ; docs/concepts/variables.md. The per-letter DEFTBL: a 26-byte map (index name0-'A', A..Z)
@@ -1427,7 +1427,7 @@ MATH_J          equ     FBUFFR+39       ; a polynomial's coefficients left (1)
 ; on an MSX1, H.COPY. The run loop puts Illegal function call under the hook, for a machine with no disk ROM. A real disk
 ; ROM drops that word, does the statement and leaves through the word below it (NEWSTT in MS-BASIC); ours leaves through
 ; NEWSTT itself. FILES and LFILES share H.FILE: LFILES has A = 1 and CHRGTR's flags, FILES CHRGTR's A.
-; Evidence: evidence/AE_fbfiles_entry.out, evidence/nodiskgap_probe.py.
+; Evidence: evidence/AE_fbfiles_entry.out, evidence/nodiskgap_probe.py@3934b4f4d.
 ex_files        equ     H_FILE
 ex_name         equ     H_NAME
 ex_kill         equ     H_KILL

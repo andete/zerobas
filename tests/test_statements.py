@@ -206,7 +206,7 @@ def run():
     check("a numbered line sets AUTLIN without AUTO too", typed(b"40 REM"), (0, 45, 5))
 
     # --- LET / FOR create their scalar target before the right side ----------
-    # Measured on the VG-8020 (evidence/letnew_probe.py ->
+    # Measured on the VG-8020 (evidence/letnew_probe.py@3934b4f4d ->
     # evidence/letnew_run.out): FRE(0) inside `X=...FRE(0)...` with X new
     # reads the new entry already spent -- 11 B for a double, 5 int, 7 single,
     # 6 for a string's entry, 11 for `FOR I=FRE(0)`, 0 on every `.pre` twin.

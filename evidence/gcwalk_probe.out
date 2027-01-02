@@ -1,4 +1,4 @@
-# command: python3 evidence/gcwalk_probe.py Philips_VG_8020 zerobas_MSX1_EU
+# command: python3 evidence/gcwalk_probe.py@3934b4f4d Philips_VG_8020 zerobas_MSX1_EU
 # milliseconds, a column per machine: Philips_VG_8020 zerobas_MSX1_EU
     44.0     20.9  (the first lines)
     61.2     28.0  X=FRE("")

@@ -187,7 +187,7 @@ another buffer. RAM: a 3-byte tag (sector, dirty) -- in the documented free hole
 `$EFDB..$EFF5` (D-PULONG), not new RAM.
 
 Two things to settle on the CF-3300 BEFORE code -- **both settled 2026-11-08:**
-(1) **A disk swapped while a sector is held** (`evidence/diskswap.ses`, screens
+(1) **A disk swapped while a sector is held** (`evidence/diskswap.ses@3934b4f4d`, screens
 `diskswap_cf.out` / `diskswap_zb.out`): one `PUT`, an EMPTY disk inserted, `CLOSE`.
 The CF-3300 writes the held record, the directory and the FAT onto the NEW disk --
 `FILES` there lists `R.DAT` and `GET` reads the record back. It has no protection,

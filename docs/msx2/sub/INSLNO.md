@@ -45,7 +45,7 @@ the MSX1 [screen editor](../../concepts/screen-editor.md) and [CHPUT](../../bios
 
 > **Spec:** FINAL (2026-12-30)
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubdln.asm](../../../probes/bios/spec/xsubdln.asm), [xsubdln2.asm](../../../probes/bios/spec/xsubdln2.asm), [xsubdln3.asm](../../../probes/bios/spec/xsubdln3.asm); [evidence/AE_xsubdln_msx2.out](../../../evidence/AE_xsubdln_msx2.out), [evidence/AE_xsubdln2_msx2.out](../../../evidence/AE_xsubdln2_msx2.out), [evidence/AE_xsubdln3_msx2.out](../../../evidence/AE_xsubdln3_msx2.out); round 4 [xsubdln4.asm](../../../probes/bios/spec/xsubdln4.asm), [evidence/AE_xsubdln4_msx2.out](../../../evidence/AE_xsubdln4_msx2.out); decoded by [evidence/xsubdln_decode.py](../../../evidence/xsubdln_decode.py)).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubdln.asm](../../../probes/bios/spec/xsubdln.asm), [xsubdln2.asm](../../../probes/bios/spec/xsubdln2.asm), [xsubdln3.asm](../../../probes/bios/spec/xsubdln3.asm); [evidence/AE_xsubdln_msx2.out](../../../evidence/AE_xsubdln_msx2.out), [evidence/AE_xsubdln2_msx2.out](../../../evidence/AE_xsubdln2_msx2.out), [evidence/AE_xsubdln3_msx2.out](../../../evidence/AE_xsubdln3_msx2.out); round 4 [xsubdln4.asm](../../../probes/bios/spec/xsubdln4.asm), [evidence/AE_xsubdln4_msx2.out](../../../evidence/AE_xsubdln4_msx2.out); decoded by [evidence/xsubdln_decode.py@3934b4f4d](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/xsubdln_decode.py)).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 

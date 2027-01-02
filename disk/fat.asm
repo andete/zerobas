@@ -286,7 +286,7 @@ dirio_chget:
 ; the shared exit of the console bodies: page the BIOS back out, keep A.
 dirioin_done:
 ; page 0 back from bios_in's frame, the caller's HL under it. AF, BC, DE kept.
-; Evidence: evidence/hole477_probe.py.
+; Evidence: evidence/hole477_probe.py@3934b4f4d.
                 pop     hl                  ; H = the caller's $A8
                 push    af
                 push    bc

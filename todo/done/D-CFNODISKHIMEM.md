@@ -13,4 +13,4 @@
         BIOS leaves $FF in all RAM and its disk ROM's INIT zeroes DISKVE / BREAKV ($F323-$F326) before any disk
         read; ours never wrote them, so INIT's first failed read (no disk) took DISKVE's $FF high byte for a set
         handler, called it at $FFFF, got Abort, and Abort's jump to $0000 reset the machine (4243 times in 15 s).
-        INIT now zeroes the four cells first, as the CF-3300. evidence/initslot_probe.py: all eight hosts DF93.
+        INIT now zeroes the four cells first, as the CF-3300. evidence/initslot_probe.py@3934b4f4d: all eight hosts DF93.

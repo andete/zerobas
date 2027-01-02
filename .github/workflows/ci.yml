@@ -155,8 +155,7 @@ jobs:
 
       # The static tier: every check that reads only the repository and zerobas's own builds. Left out here,
       # run by the local run instead (tools/local_run.py): the tier sheet check (it reads the keyword sweeps'
-      # pins, which only the local run measures); refcache-check (it boots a reference); and the RDPSG / WRTPSG
-      # spec pages,
+      # pins, which only the local run measures), and the RDPSG / WRTPSG spec pages,
       # whose port A reading differs on this runner's older openMSX.
       - name: static tier
         env:
@@ -164,7 +163,7 @@ jobs:
         run: |
           SPEC_LIVE_SKIP=xrdpsg_rules.py,xwrtpsg_rules.py \
           python3 -u tools/run_gates.py --jobs 4 \
-            --exclude tiers-md-check,refcache-check
+            --exclude tiers-md-check
 
   # The suites of tests/suites.txt that start an emulator, in three parts that take about the same time; what each script
   # takes is in the job's last step.

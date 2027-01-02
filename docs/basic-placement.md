@@ -120,7 +120,7 @@ Step 3 goes on after it: the parts still over target.
 
 ### Keywords, numbers and `LIST`
 
-Measured on the VG-8020 and the NMS 8250, 12 typed lines and 11 listed ones ([probe](../evidence/crunchflow_probe.py), [results](../evidence/crunchflow_probe.out)):
+Measured on the VG-8020 and the NMS 8250, 12 typed lines and 11 listed ones ([probe](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/crunchflow_probe.py), [results](../evidence/crunchflow_probe.out)):
 
 - A line is crunched in one pass into `KBUF`. `H.CRUN` is called for the line, `H.CRUS` at each word, then `H.ISRE` and `H.NTFN` for a keyword or
   `H.NOTR` for a name.
@@ -135,7 +135,7 @@ window that `LIST` went through and 27 cells of our own are gone.
 
 ### Storing lines, `DELETE`, `RENUM` and `AUTO`
 
-Measured on the VG-8020 and the NMS 8250, 26 typed lines, by their writes to the program and the work area ([probe](../evidence/linestore_probe.py), [results](../evidence/linestore_probe.out)):
+Measured on the VG-8020 and the NMS 8250, 26 typed lines, by their writes to the program and the work area ([probe](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/linestore_probe.py), [results](../evidence/linestore_probe.out)):
 
 - A stored line first takes the line of the same number out, then moves up what comes behind it and is written. The links are remade from that line on, not from the
   start. Then everything `CLEAR` does is done, `DEFINT` and its like included. `H.FINI` comes before the links and `H.FINE` at the end. `DELETE` is one
@@ -149,7 +149,7 @@ numbers removed line 0, and a stored line kept `DEFINT` and its like.
 
 ### The text of a number, and `PRINT USING`
 
-Measured on the VG-8020 and the NMS 8250 at the published entry `PUFOUT` ([probe](../evidence/pufout_probe.py), [results](../evidence/pufout_probe.out)):
+Measured on the VG-8020 and the NMS 8250 at the published entry `PUFOUT` ([probe](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/pufout_probe.py), [results](../evidence/pufout_probe.out)):
 
 - Every number that is shown passes there: `PRINT`, `STR$` and `PRINT USING`. A holds a format byte (commas, `**`, `$$`, `+`, sign behind, exponent), B the columns
   before the point, C the places. `PRINT` without `USING` is the same with A = 0. The text is made in `FBUFFR`.
@@ -180,7 +180,7 @@ not called.
 
 ### Running a program
 
-Measured on the VG-8020 and the NMS 8250, 58 short programs ([probe](../evidence/progflow_probe.py), [results](../evidence/progflow_probe.out)):
+Measured on the VG-8020 and the NMS 8250, 58 short programs ([probe](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/progflow_probe.py), [results](../evidence/progflow_probe.out)):
 
 - A statement returns: the word on the stack is `$4601`, the run loop, for every one of them. `IF` goes on with the statement behind `THEN` without passing the
   loop again.
@@ -215,7 +215,7 @@ the reference's on an MSX1; two differ on an MSX2 ([spec-basic-frelive.md](archi
 
 ### Typing a line
 
-Measured on the VG-8020 and the NMS 8250 ([probe](../evidence/linein_probe.py), [results](../evidence/linein_probe.out)):
+Measured on the VG-8020 and the NMS 8250 ([probe](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/linein_probe.py), [results](../evidence/linein_probe.out)):
 
 - The prompt reads a line with the BIOS's `PINLIN`, `INPUT` with `QINLIN`, which prints the `? ` itself, and `LINE INPUT` with `INLIN`. `AUTO` uses `PINLIN` with
   `AUTFLG` set, and that goes on as `INLIN`.
@@ -244,7 +244,7 @@ and each build has its own order.
 
 ## Step 2: how main and sub-ROM meet
 
-Measured on the NMS 8250, FS-A1WSX and FS-A1GT, 33 statements each ([probe](../evidence/subentry_probe.py), [results](../evidence/subentry_probe.out)):
+Measured on the NMS 8250, FS-A1WSX and FS-A1GT, 33 statements each ([probe](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/subentry_probe.py), [results](../evidence/subentry_probe.out)):
 
 - Main enters a statement at its published entry with `HL` as `CHRGTR` left it: on the first character behind the statement's word. It comes back with `HL` at the
   statement's end. When a number follows, `CHRGTR` has read it already and `HL` is its fixed ROM address `$46E6`.
@@ -261,7 +261,7 @@ Measured on the NMS 8250, FS-A1WSX and FS-A1GT, 33 statements each ([probe](../e
 
 Every statement measured this way also shows which fixed places of main it uses, in `IX` at the return or at an error. Joost, 2026-12-24: they can be
 used for other statements as well, but might be internal to one MSX2 ROM. So each was called from a small program of our own on nine machines, the VG-8020
-and CF-3300 (MSX1) among them ([probe](../evidence/mainentry_probe.py), [results](../evidence/mainentry_probe.out)): the six marked "nine machines" do the
+and CF-3300 (MSX1) among them ([probe](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/mainentry_probe.py), [results](../evidence/mainentry_probe.out)): the six marked "nine machines" do the
 same on all of them. They belong to MS-BASIC, not to one ROM, and ours has them at the same place on every generation once something uses them.
 
 | Address | What it does there | Seen after | The same on | In our BASIC |

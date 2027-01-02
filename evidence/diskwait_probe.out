@@ -1,4 +1,4 @@
-# command: python3 evidence/diskwait_probe.py zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK National_CF-3300 Philips_NMS_8250
+# command: python3 evidence/diskwait_probe.py@3934b4f4d zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK National_CF-3300 Philips_NMS_8250
 == zerobas_MSX1_EU_DISK
   SAVE: ms since the command before, command, sector, ms since the last data byte
     +0 80 s2 0.0 | +111 80 s2 11.3 | +189 80 s3 0.3 | +21 80 s4 0.3 | +23 80 s8 2.1 | +82 80 s8 0.1 again

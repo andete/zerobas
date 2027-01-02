@@ -1,4 +1,4 @@
-# command: python3 evidence/devtab_probe.py Philips_VG_8020 National_CF-3300 Canon_V-20_JP Sony_HB-F700P Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT zerobas_MSX1_EU zerobas_MSX2_EU
+# command: python3 evidence/devtab_probe.py@3934b4f4d Philips_VG_8020 National_CF-3300 Canon_V-20_JP Sony_HB-F700P Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT zerobas_MSX1_EU zerobas_MSX2_EU
 CRT: PRINT#1,TAB(9);"A"
     Philips_VG_8020          <9>41
     National_CF-3300         41

@@ -15,7 +15,7 @@ Every `[PIN]` below is a measured black-box fact from the Philips VG-8020, with 
 raw record in [`../evidence/i1_input_notes.md`](../../evidence/i1_input_notes.md)
 and the scripts in [`../evidence/i1_input_char1.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/i1_input_char1.py)
 (tokens / values / coercion / grammar) and
-[`../evidence/i1_input_char2.py`](../../evidence/i1_input_char2.py) (live key
+[`../evidence/i1_input_char2.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/i1_input_char2.py) (live key
 matrix). No reference-ROM disassembly. The one
 non-oracle source read is the **C-BIOS source** — our own runtime target, open
 source, not the artifact zerobas reimplements.

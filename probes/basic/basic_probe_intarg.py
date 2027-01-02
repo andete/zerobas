@@ -37,7 +37,7 @@ ASSERTED = [
     # raises and the loop is never entered. A row whose arguments were VALID would
     # spin until its mask was satisfied -- which is WAIT's documented behaviour and
     # not something a batch can host. The terminating forms are measured in
-    # evidence/wait_probe.py instead, each constructed to finish.
+    # evidence/wait_probe.py@3934b4f4d instead, each constructed to finish.
     ("wait_port_ovf", "WAIT 99999,1", "ERR6"),
     ("wait_mask_ovf", "WAIT 0,99999", "ERR6"),
     ("wait_xor_ovf",  "WAIT 0,1,99999", "ERR6"),

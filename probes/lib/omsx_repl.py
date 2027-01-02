@@ -1217,7 +1217,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
         #
         # The burden is on the probe: one adopting this for a screen capture must show
         # its own readout is prompt-independent, with a differential taken after
-        # normalisation and a teeth control (evidence/sentinel_screen_diff.py).
+        # normalisation and a teeth control (evidence/sentinel_screen_diff.py@3934b4f4d).
         # Comparing raw screens will still differ by 2 characters, by construction, and
         # that is not a defect.
     binary = find_omsx(omsx)
@@ -1853,7 +1853,7 @@ def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
     # running the suite both ways and diffing its rows. That works because `reset`
     # applies in both modes (see the `if not batch:` branch of `_run_cases_impl`);
     # otherwise forcing the other mode would produce a third behaviour. A test-harness
-    # switch, not a tunable: the runner never sets it, and `evidence/batchcheck.py` is
+    # switch, not a tunable: the runner never sets it, and `evidence/batchcheck.py@3934b4f4d` is
     # its only consumer.
     import inspect
     bound = inspect.signature(_run_cases_impl).bind(machine, cases, **kw)
@@ -1861,7 +1861,7 @@ def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
     # Record the matrix size, because forcing `batch=True` on a one-case list batches
     # nothing: probes that loop in Python and call this once per case compare two
     # identical runs and look convertible (the 1.0x "speedup" is the only tell).
-    # `evidence/batchcheck.py` reads this to refuse that verdict.
+    # `evidence/batchcheck.py@3934b4f4d` reads this to refuse that verdict.
     _stat = os.environ.get("ZB_BATCH_STAT")
     if _stat:
         try:

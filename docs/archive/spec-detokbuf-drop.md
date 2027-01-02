@@ -106,5 +106,5 @@ With no user left, `DETOKBUF` goes and `TXTMAX` becomes `$E000`. Every reader of
    states (`evidence/fremem_s3.out@a5bdd1314`, gap −6030 → −4750). Two more users
    surfaced at assembly — `PU_NUM`/`PU_DIG`, derived equates inside the buffer
    — and moved to declared FREE-RAM runs. The plan was: Delete `DETOKBUF`, `TXTMAX` = `$E000`. Re-run
-   `evidence/fremem_probe.py` and `evidence/ramlayout_probe.py@a5bdd1314`: every
+   `evidence/fremem_probe.py@3934b4f4d` and `evidence/ramlayout_probe.py@a5bdd1314`: every
    `FRE(0)` +1280, economy still identical.

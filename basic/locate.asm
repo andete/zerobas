@@ -32,7 +32,7 @@
 ; The third argument is domain-checked over 0..255 (not restricted to 0/1) and
 ; stores a normalised value in CSRSW, as the references do (measured against a
 ; POKEd sentinel):  LOCATE ,,0 -> CSRSW 0   ,,1 -> 1   ,,2 -> 1
-; Evidence: evidence/csrsw_probe.py.
+; Evidence: evidence/csrsw_probe.py@3934b4f4d.
 ex_locate:
                 ld      de,(CSRY)           ; E = the row, D = the column, from 1
                 dec     d

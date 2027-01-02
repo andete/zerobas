@@ -38,7 +38,7 @@
         basic/sysvars.inc, the GFX_POVF block) and costs nothing while PAINT is not running; `GFX_PSTK`
         holds only the three cursors.
       🔬 **THE METHOD EXISTS — IT IS D-DISKWRITES's, POINTED SOMEWHERE ELSE.**
-      `evidence/diskwrites_probe.py` already arms a `write_mem` watchpoint over
+      `evidence/diskwrites_probe.py@3934b4f4d` already arms a `write_mem` watchpoint over
       a band, brackets it between two breakpoints and reports every address
       written, with a positive control that must fire. Point it at
       `$F380..$FFFF` (and at each machine's own workspace) on the CF-3300 and on
@@ -139,7 +139,7 @@
       ~~🤖 **AUTONOMOUS — next slice: S1 `FBUFFR`** (spec §5), then the pointer
       chain.~~ ⚠️ Every ROM-growing slice needs a carve first (13 B).
       🟢 **S1 `FBUFFR` SHIPPED (2026-09-24), 0 ROM bytes — and the premise was
-      measured first and was HALF wrong.** `evidence/fbuffr_probe.py`
+      measured first and was HALF wrong.** `evidence/fbuffr_probe.py@3934b4f4d`
       (`fbuffr_run.out` before, `fbuffr_after.out` after): the VG-8020 keeps
       `00` at `FBUFFR+0` and the text from `+1`, so the equate is `FOUTBUF =
       FBUFFR+1`, not `= FBUFFR`. After it, `PRINT 3.25` leaves the reference's
@@ -151,7 +151,7 @@
       text); `FBUFFR+0` is never written.
       ~~➡️ **NEXT: S2, the pointer chain** (spec §2/§5).~~
       🟢 **S2 THE POINTER CHAIN SHIPPED (2026-09-25) — main 3 B, sub 3 B, and
-      the premise measured first** (`evidence/ptrchain_probe.py`, 9 states
+      the premise measured first** (`evidence/ptrchain_probe.py@3934b4f4d`, 9 states
       on the VG-8020 vs zerobas: `ptrchain_run.out` before, `ptrchain_after.out`
       after). zerobas already KEPT all three: `VARTAB` = `(PRGEND)+2`, `ARYTAB`
       byte-identical, `STREND` = `CTLLIM`−2 (its ARYEND) in EVERY state.
@@ -174,7 +174,7 @@
       4 vs 16 at boot, +5 for `A$="HELLO"` on both); the ceiling is exactly
       `$DB00`, so the 12 B is inside the heap (likely per-record overhead on the
       typed loop's temporaries) — measure what they are before any move.
-      📏 **S2b's 12 B, EXPLAINED (2026-09-25, `evidence/strtemp_probe.py` →
+      📏 **S2b's 12 B, EXPLAINED (2026-09-25, `evidence/strtemp_probe.py@3934b4f4d` →
       `evidence/strtemp_run.out@a5bdd1314`, a readout that builds no string): DIFF
       4/8, and every DIFF is zerobas holding MORE heap, never less.** Kept
       strings match (`A$="HELLO"` 5/5, `"AB"+"CD"` 4/4, a copy 6/6). Two
@@ -230,7 +230,7 @@
       F6..F10 while SHIFT is held (its interrupt flips `FNKSWI`); zerobas does
       not; 🎚️ TIER 3 — found by reasoning from the cell, NOT yet observed on
       screen: measure before building.~~ 📏 **(b) MEASURED 2026-09-26 —
-      REFUTED where it can be measured** (`evidence/keyshift_probe.py` →
+      REFUTED where it can be measured** (`evidence/keyshift_probe.py@3934b4f4d` →
       `evidence/keyshift_run.out`): with SHIFT held while a program runs,
       the VG-8020's row 23 still reads `color auto goto list run` and `FNKSWI`
       stays 1 — the same as with CTRL held (the control). The prompt-idle case
@@ -241,7 +241,7 @@
       ~~➡️ **NEXT (ruled order):** `RNDX` (7 vs 8 B, spec §4), `TEMPST` → 10,
       `DAC` full; S2b's temporary policy.~~
       🟢 **`RNDX` SHIPPED (2026-09-25), 0 ROM bytes — the "7 vs 8 B" was one
-      leading zero** (`evidence/rndx_probe.py`: `rndx_run.out` before,
+      leading zero** (`evidence/rndx_probe.py@3934b4f4d`: `rndx_run.out` before,
       `rndx_after.out` after). In 7 states (boot, `RND(1)` once and twice,
       `RND(0)`, `RND(-1)`, `RND(-5)`, `RND(-5)` then `RND(1)`) zerobas's 7
       packed-BCD bytes equalled the VG-8020's `RNDX`+1..+7 EVERY time, and its
@@ -259,7 +259,7 @@
       measure where the reference raises first), `DAC` full; S2b's temporary
       policy.~~
       📏 **`TEMPST` → 10: MEASURED, BUILT, AND REVERTED (2026-09-25) — the pool
-      is not the limiting quantity** (`evidence/tempst_probe.py`:
+      is not the limiting quantity** (`evidence/tempst_probe.py@3934b4f4d`:
       `tempst_run.out` at HEAD, `tempst_after.out` with the pool moved). Nested
       `MID$(A$,1)+( … )`: the VG-8020 takes depth **10** and raises `String
       formula too complex` at **11** — 10 descriptors, one per pending level.
@@ -290,7 +290,7 @@
       harmless temp" was the second descriptor per level); (b) `sh_append`
       pops the appended operand when it is the NEWEST temp (`sap_release`) —
       its bytes are in R.
-      📏 **WITH THE POOL AT 10 THEY MATCH EXACTLY:** `evidence/tempst_probe.py`
+      📏 **WITH THE POOL AT 10 THEY MATCH EXACTLY:** `evidence/tempst_probe.py@3934b4f4d`
       → `evidence/tempst_after.out@a5bdd1314` (⚠️ taken on a build with `TEMPST` = 10 at
       `$F67A` plus both fixes): nested concat, nested arguments and a FLAT
       chain of 14 function operands, **DIFF 0/25**. At the shipped 32 they
@@ -313,7 +313,7 @@
       three shapes at 10 and ship `TEMPST` → 10 as the equate move above.~~
       🟢 **D-TEMPPOL PART 2 + `TEMPST` → 10 SHIPPED (2026-09-25) — the pool IS
       the published `TEMPST` (`$F67A`, 10 × 3 B) and matches the VG-8020 at
-      every depth: `evidence/tempst_probe.py` → `tempst_after.out`, six
+      every depth: `evidence/tempst_probe.py@3934b4f4d` → `tempst_after.out`, six
       shapes × depths 6..14 (nested concat, nested arguments, flat chain,
       `LEN` sums, `PRINT` items, comparisons), DIFF 0/51.** 96 B of zerobas
       workspace (`$E381..$E3E0`) freed; page 1 −35 B, sub page 0 −11 B.
@@ -342,7 +342,7 @@
       convention, 67 B page 1.** Measured first: the ENTRY side by
       `probes/basic/basic_probe_usr.py` (the VG-8020 enters with the integer at
       `DAC+2..3`, `DAC+0..1` = 0, `VALTYP` = 2, HL = `$F7F6`, A = 2), the
-      RETURN side by `evidence/usrdac_probe.py` (the result is DAC per
+      RETURN side by `evidence/usrdac_probe.py@3934b4f4d` (the result is DAC per
       `VALTYP`; HL means nothing; a float in DAC with `VALTYP` 4 returns 1.5;
       `USR(1.5)` passes and returns the float). zerobas's own HL convention
       differed on **4/6** stubs — including one I predicted would agree by
@@ -407,7 +407,7 @@
       `[TEMPPOOL, TEMPPT)`; the statement-boundary resets load `TEMPPOOL`.
       `TEMPTOP` (`$E238`) is gone — renamed everywhere, so no stale use could
       survive with the old meaning; five unit tests re-seed an empty pool as
-      `TEMPPT = TEMPPOOL`. `evidence/tempst_probe.py` gained a `temppt`
+      `TEMPPT = TEMPPOOL`. `evidence/tempst_probe.py@3934b4f4d` gained a `temppt`
       shape: **DIFF 0/60** (`evidence/tempst_pt.out@a5bdd1314`), depth behaviour
       unchanged. It cost sub page 0 two bytes and page 1 nothing (clean
       build 2026-09-25). sysvarsweep boot BASE-DIFF
@@ -529,7 +529,7 @@
       NEEDS-JOOST: a fixed 120-span cap against the reference's STKTOP-bound
       stack, both directions) — so it is not an open measurement here.
       📏 **GOAL (a), SAME FREE MEMORY — MEASURED 2026-09-25**
-      (`evidence/fremem_probe.py` → `evidence/fremem_run.out`; VG-8020 vs
+      (`evidence/fremem_probe.py@3934b4f4d` → `evidence/fremem_run.out`; VG-8020 vs
       zerobas's DISKLESS machine, a fresh boot per state):
       | state | VG-8020 `FRE(0)` | zerobas | gap | Δ from boot (both) |
       |---|---|---|---|---|
@@ -642,7 +642,7 @@
       2026-09-26).
       🟢 **S3 SHIPPED (2026-09-26): `DETOKBUF` IS GONE, `TXTMAX` = `$E000` —
       +1280 B OF BASIC RAM ON BOTH BUILDS, MEASURED.**
-      `evidence/fremem_probe.py` → `evidence/fremem_s3.out@a5bdd1314`: the gap to
+      `evidence/fremem_probe.py@3934b4f4d` → `evidence/fremem_s3.out@a5bdd1314`: the gap to
       the VG-8020 is **−4750 in all eight states** (was −6030), and every
       economy delta still matches the reference to the byte. `HIMEM` follows
       through the boot store (now `$E000`).
@@ -677,7 +677,7 @@
       each with its ceiling proved.
       📏 **LEVER (3) MEASURED AGAINST THE REFERENCE, 2026-10-12 (Joost: *"our own
       buffers, test what buffers the reference uses, and see if we can meet the
-      same"*).** [`refwork_probe.py`](../../evidence/refwork_probe.py) ->
+      same"*).** [`refwork_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/refwork_probe.py) ->
       [`refwork_probe.out`](../../evidence/refwork_probe.out): a write watchpoint over
       the work area's DATA span ($F39A..$FD99 -- the RAM-resident code below and
       the hooks above are excluded, and only ADDRESSES are recorded), armed
@@ -1038,7 +1038,7 @@
       different number FORMAT, so priced, not assumed). Small in bytes; each
       also makes a PEEK of the official cell answer as on the reference.
       ✅ **(2), FIRST GROUP, 2026-10-13 (D-OFFICIAL): TRCFLG AND MAXFIL.**
-      [`officialcell_probe.py`](../../evidence/officialcell_probe.py) ->
+      [`officialcell_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/officialcell_probe.py) ->
       [`officialcell_before.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/officialcell_before.out): the
       VG-8020 keeps TRON in TRCFLG $F7C4 (175 under TRON in every context
       measured -- direct, program, TRON twice -- 0 under TROFF), MAXFILES in
@@ -1073,7 +1073,7 @@
       DATA` + RESUME NEXT the VG-8020's next READ starts over (C = 5, the
       handler runs ONCE; after RESTORE 60 it rereads line 60's 7); zerobas
       stayed exhausted (C = 0, the handler ran twice)
-      ([`datareset_probe.py`](../../evidence/datareset_probe.py), before values in
+      ([`datareset_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/datareset_probe.py), before values in
       its docstring; after: [`datareset_probe.out`](../../evidence/datareset_probe.out)).
       ✅ readdata-body.inc rov_none sets DATASTATE 0 ("unpositioned, from
       RESTORE_LINE") as it reports out-of-data -- the error is still raised
@@ -1267,7 +1267,7 @@
       ([`drawcompact_clear_probe.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/drawcompact_clear_probe.out);
       predicted 26000 refused: MISS).
       📏 **(3) MEASURED 2026-10-14 -- STRSCR IS MOSTLY ALREADY RETIRED.**
-      [`strscr_probe.py`](../../evidence/strscr_probe.py) ->
+      [`strscr_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/strscr_probe.py) ->
       [`strscr_probe.out`](../../evidence/strscr_probe.out) (write watch, case minus
       a numeric control): concatenation, STR$, MID$ and STRING$ build their
       results straight in the string space on BOTH machines (the VG-8020 also

@@ -45,7 +45,7 @@
 
       - [x] ISCNTC / CKCNTC ($00BA / $00BD, one body): a STOP / CTRL-STOP pending -- the row
             biosregs has only reads the idle state.
-            📏 **MEASURED 2026-11-12 ([`iscntc_probe.py`](../../evidence/iscntc_probe.py) -> [`iscntc_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/iscntc_run3.out)):** the stub
+            📏 **MEASURED 2026-11-12 ([`iscntc_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/iscntc_probe.py) -> [`iscntc_run3.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/iscntc_run3.out)):** the stub
             sets INTFLG ($FC9B) itself right before the call, records it after into $D10A and
             clears it -- so a printed row means the entry RETURNED. VG-8020, both entries
             alike: INTFLG 0 -> returns, registers kept; **3 (CTRL-STOP) -> `Break in 30`, never
@@ -63,7 +63,7 @@
             "no break in a protected ROM BASIC". Room: C-BIOS's stub body ($15D2) is ~11 B.
             ✅ **FIXED 2026-11-12 -- `make iscntc-acceptance` 17/17 SAME.** Two more inputs measured
             first: the keyboard interrupt LATCHES INTFLG on both machines (4 STOP / 3 CTRL-STOP,
-            still set ten frames after the release -- [`intflg_isr_probe.py`](../../evidence/intflg_isr_probe.py) -> [`intflg_isr_run6.out`](../../evidence/intflg_isr_run6.out); 🔮 "ours
+            still set ten frames after the release -- [`intflg_isr_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/intflg_isr_probe.py) -> [`intflg_isr_run6.out`](../../evidence/intflg_isr_run6.out); 🔮 "ours
             stays 0" MISSED: C-BIOS's ISR sets it too), and the VG-8020 does NOT end the STOP wait
             on one long press ([`iscntc_run8.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/iscntc_run8.out)); BASROM != 0 returns at once with A = BASROM
             ([`iscntc_run6.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/iscntc_run6.out)); A on return is INTFLG ([`iscntc_run5.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/iscntc_run5.out) -- the idle path diverged too,
@@ -233,7 +233,7 @@
             (lifted to a top-level item on 2026-11-23: **A PLAY zeroes the OTHER voices' amplitudes on the VG-8020, not here** -- ...)
       - [x] OUTDLP ($014D): LPTOUT with TAB expansion and device I/O error.
             ✅ **THE HAPPY PATH FIXED 2026-11-12.** Measured with openMSX's printer logger
-            ([`outdlp_probe.py`](../../evidence/outdlp_probe.py) -> [`outdlp_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/outdlp_run.out)): `A TAB B TAB C CR LF` -> `A` + 7 spaces + `B` + 7
+            ([`outdlp_probe.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/outdlp_probe.py) -> [`outdlp_run.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/outdlp_run.out)): `A TAB B TAB C CR LF` -> `A` + 7 spaces + `B` + 7
             spaces + `C\r\n`, `ABC TAB D` -> 5 spaces (to column 8), LPTPOS 0 after the CR
             (🔮 HIT). C-BIOS's stub printed nothing. Built: bios_outdlp (basic/biosfnk.asm, page
             0): TAB -> spaces to the next multiple of 8 of LPTPOS; LPTPOS kept as pch_lpt keeps it.

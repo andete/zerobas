@@ -51,7 +51,7 @@
         own ROM needs that window to boot MSX-DOS. Our REF_VG_8020_NMS_1200 copies the stock extension's page-1-only
         mapping: that, not the screen, is the "blank screen at A>" noted in probes/disk/foreignbasic_acceptance.py.
       📏 **BY THE DTA'S PAGE, BOTH REFERENCES ALIKE (2026-12-11)** ([`AE_pagecase.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/AE_pagecase.out);
-        evidence/pagecase/pagecase.com: RDBLK / WRBLK of 1024 bytes at $1000, $3F00, $5000, $7F00, $9000):
+        evidence/pagecase/pagecase.com@3934b4f4d: RDBLK / WRBLK of 1024 bytes at $1000, $3F00, $5000, $7F00, $9000):
         - a sector wholly in pages 0-1 (across $4000 too): the page-2 window from page-3 RAM (CF-3300 read $EFE0 / write
           $F095, NMS 1200 $F015 / $F013), page 1 = RAM;
         - a sector wholly in page 2: from the ROM through the page-1 registers, straight into place (HL in page 2);

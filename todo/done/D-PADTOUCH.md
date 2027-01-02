@@ -1,7 +1,7 @@
 - [x] **D-PADTOUCH — Touch pad: C-BIOS's GTPAD freezes the position at first touch; PAD(0) stays -1 after pen-up**
       🎚️ TIER 6 — every edge (filed 2026-12-21); no title known to need it.
       🤖 **AUTONOMOUS** — measured with the rig (rigfw board as the host mouse, windowed openMSX,
-        evidence/rigfw_window_probe.py touchpad), same script on both machines, 2026-12-21:
+        evidence/rigfw_window_probe.py@3934b4f4d touchpad), same script on both machines, 2026-12-21:
         - VG-8020 ([`rigfw_window_touchpad_vg_1221.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rigfw_window_touchpad_vg_1221.out)): touch -> PAD(0) -1,
           position follows the moves (8,8 -> 44,32 -> 12,10); pen up -> PAD(0) 0, position kept.
         - zerobas on C-BIOS 0.35 ([`rigfw_window_touchpad_zb_1221.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/rigfw_window_touchpad_zb_1221.out)): touch ->

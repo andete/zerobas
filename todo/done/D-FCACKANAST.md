@@ -4,7 +4,7 @@
 
       📍 **REPORTED:** the disk ROM as a cartridge on the Canon V-25: KANAST 00 before FILES, 02 after; every
         typed key then comes out as kana.
-      📏 **MEASURED (evidence/AE_sysvarwrites.out, evidence/sysvarwrites_probe.py):** every system-area cell
+      📏 **MEASURED (evidence/AE_sysvarwrites.out, evidence/sysvarwrites_probe.py@3934b4f4d):** every system-area cell
         ($F380-$FFFF) the disk interface writes during a run of Disk BASIC statements on an empty disk, ours
         against the Sony HBD-F1, on the VG-8020 and the V-25. FILES was the only statement that left a cell
         changed: $FCAC = 02 (the FILES selector, zerobas BASIC's DISKOP_OP) and $FCAE = 01 (DISKOP_STATUS);

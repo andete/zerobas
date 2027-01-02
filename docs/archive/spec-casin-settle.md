@@ -118,7 +118,7 @@ Scored both ways on the same apparatus:
 - **`bios_probe_tapread`** — ✅ **closed 2026-09-01 (D-TAPPAIR)**: paired with
   `bios_probe_tapwrite` on the VG-8020 (write cart → recorded WAV → read cart),
   all six PATTERN bytes round-trip byte-identically. The recipe is in
-  [tools/probe-reach-allow.txt](../../tools/probe-reach-allow.txt); it took five
+  [tools/probe-reach-allow.txt](https://github.com/andete/zerobas/blob/3934b4f4d/tools/probe-reach-allow.txt); it took five
   commands.
 - **`bios_probe_realtape`** — needs an external tape corpus
   (`--corpus` / `--wav-dir` / `$MSX_TAPE_CORPUS` / `$MSX_TAPE_WAVS`) that is not
@@ -128,7 +128,7 @@ Scored both ways on the same apparatus:
   run it by hand. Nothing to collect because it measures nothing.
 
 Every verdict above is written into
-[tools/probe-reach-allow.txt](../../tools/probe-reach-allow.txt), so the reason a
+[tools/probe-reach-allow.txt](https://github.com/andete/zerobas/blob/3934b4f4d/tools/probe-reach-allow.txt), so the reason a
 probe is kept now names what it re-proved and on what date.
 
 ## 7. The lesson, in one line

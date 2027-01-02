@@ -394,7 +394,7 @@ k56_put:
 ; A file open on A: is written there after a use of B: (the swap prompt asks for it), as on both references.
 ; GETALLOC (no FCB) takes its drive from E (getalloc_body).
 ;   in  DE = the FCB. out (fcb_ix) IX = DE. Clobbers AF only.
-; Evidence: evidence/AE_xd_snext_scr.out, evidence/drvb_probe.py, evidence/phydrv.out.
+; Evidence: evidence/AE_xd_snext_scr.out, evidence/drvb_probe.py@3934b4f4d, evidence/phydrv.out.
 fcb_ix:
                 push    de
                 pop     ix

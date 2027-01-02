@@ -1,6 +1,6 @@
 # D-KNIFEROM — a knife that did not reach the ROM must say so
 
-*2026-08-28. `evidence/knife_guard.py`, `tools/check_knife_guard.py`, gate
+*2026-08-28. `evidence/knife_guard.py@3934b4f4d`, `tools/check_knife_guard.py`, gate
 `make knife-guard-check`.*
 
 ## 1. 🔴 THE FILING THIS SLICE STARTED FROM WAS WRONG
@@ -27,7 +27,7 @@ was no gate, so a new runner could omit it and nobody would see.**
 
 ## 2. What shipped
 
-- **`evidence/knife_guard.py`** — one implementation: `hashes()` over the four
+- **`evidence/knife_guard.py@3934b4f4d`** — one implementation: `hashes()` over the four
   built images, `build(log, before)` returning `(moved, after, rc)`, and
   `report()` whose inert wording names the risk. 9 falsification arms.
   ⚠️ `moved(None, x)` is **False**: a caller that forgets a baseline gets no free

@@ -1,4 +1,4 @@
-# command: python3 -u evidence/buftmpl_probe.py ; python3 -u evidence/buftmpl_probe.py --garbage down right2 plain
+# command: python3 -u evidence/buftmpl_probe.py@3934b4f4d ; python3 -u evidence/buftmpl_probe.py@3934b4f4d --garbage down right2 plain
 ROW plain    'xy'                               SAME
    CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'xy'
    CF |  COMMAND version 1.08
@@ -245,7 +245,7 @@ ROW plain    'xy'                               SAME
    ZB |  A>BUFINX
    ZB |  <FF>yCDEF
 
-# ^J (0Ah) inside a line, after the fix (rows ctlj*: python3 -u evidence/buftmpl_probe.py ctlj ctljR ctljbs ctljj).
+# ^J (0Ah) inside a line, after the fix (rows ctlj*: python3 -u evidence/buftmpl_probe.py@3934b4f4d ctlj ctljR ctljbs ctljj).
 # Before it, ours stored the ^J (ctlj: buf2 5 'xy\nzw') and echoed ^J. ctljbs differs only in where the BS after the
 # CR LF lands on the line above: the BIOS wraps it to the last column, LINLEN 29 on the CF-3300, 37 here.
    (CF_ctljbs: LINLEN 29)

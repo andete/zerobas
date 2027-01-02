@@ -674,7 +674,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         "two are a display behaviour and not a pair of flags. Their rows read the text "
         "window, not the line itself: the key line's LAYOUT differs between the "
         "machines -- LINLEN reads 37 on the VG-8020 and 39 on zerobas "
-        "(evidence/keyline_probe.py) -- so a fixed VRAM offset reads the "
+        "(evidence/keyline_probe.py@3934b4f4d) -- so a fixed VRAM offset reads the "
         "reference's text and the other side's blank, while the row where "
         "`LOCATE 0,23` lands (CSRLIN) is machine-independent.",
     ),

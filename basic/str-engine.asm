@@ -470,7 +470,7 @@ flt_neg:
 ; MS-BASIC's three moves by VALTYP, which a disk ROM calls directly in page 0 (the NMS 1200's CVI / CVS /
 ; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for
 ; VALTYP 2 or 3 and DAC for 4 or 8. Measured on the reference: out HL and DE past the bytes, B = 0,
-; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
+; C kept, A the last byte (evidence/mathpack_bb.py@3934b4f4d, evidence/AE_nmscalbas_ref.out).
 ; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
 ; caller's return address, THEN the sentinel, then the loop, which returns at it)
 evnf_rel:

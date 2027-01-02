@@ -137,8 +137,8 @@ which Joost directed and which supersedes this document's relocation plan.
   the opposite; Joost asked *"aren't those supposed to work via hooks?"* and the
   claim was withdrawn.)
   📌 The hook-cell census is black-box and repeatable
-  ([`evidence/hookscan_probe.py`](../../../evidence/hookscan_probe.py),
-  [`evidence/hookid_probe.py`](../../../evidence/hookid_probe.py)): the CF-3300
+  ([`evidence/hookscan_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/hookscan_probe.py),
+  [`evidence/hookid_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/hookid_probe.py)): the CF-3300
   claims **27 cells**, and un-claiming one with `POKE <cell>,201` names its owner
   by which verb starts refusing.
 - ~~**Dispatch — `STATEMENT` expansion (`$4004`).**~~ **SUPERSEDED, see above.** The

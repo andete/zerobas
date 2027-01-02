@@ -6,7 +6,7 @@
       not by a measurement. The device-driven harnesses exist
       (`basic_probe_key_trap.py`, T2/T4 probes) if the argument is ever attacked.
       ✅ **THE CODE ARGUMENT IS NOW A MEASUREMENT — ON `SPRITE`, 2026-08-26**
-      ([`evidence/clrtrapstk_sprite_probe.py`](../../evidence/clrtrapstk_sprite_probe.py),
+      ([`evidence/clrtrapstk_sprite_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/clrtrapstk_sprite_probe.py),
       [`evidence/clrtrapstk_sprite.out`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/clrtrapstk_sprite.out)).
       🎯 **THE `CLEAR`/`TRAPSTK` DEFECT MEASURED THE SAME DAY IS A DISCRIMINATOR
       FOR EXACTLY THIS CLAIM**: it lives in `trap_return_check`, the routine the
@@ -120,7 +120,7 @@
       event source cannot show. A discriminating instrument for that would have
       to observe the trap STATE, not the fire count.
       ✅ **BUILT AND RUN 2026-09-06 (D-TRAPSTATE) —
-      [`evidence/trapstate_probe.py`](../../evidence/trapstate_probe.py). THE
+      [`evidence/trapstate_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/trapstate_probe.py). THE
       ANSWER IS THAT `KEY` AND `STRIG` ARE CLEAN AT THE STATE LEVEL, NOT MERELY
       QUIET AT THE COUNT LEVEL.** Reading `ZTRAP`'s per-entry state byte plus
       `TRAPENA`/`TRAPSVC` right after the `CLEAR`, against a no-`CLEAR` control
@@ -173,7 +173,7 @@
       original, 0 bytes.
       ✅ **THE SPRITE STATE IS READ AT LAST — D-SPRSTATE, 2026-09-10 — AND IT
       REFUTES THIS ENTRY'S OWN INFERENCE**
-      ([`evidence/spritestate_probe.py`](../../evidence/spritestate_probe.py),
+      ([`evidence/spritestate_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/spritestate_probe.py),
       [`.out`](../../evidence/spritestate.out)).
       🎯 **STOP ASKING THE GUEST.** D-TRAPSTATE read `ZTRAP` with BASIC `PEEK`s,
       which needs the program to reach a reporting line — exactly what the

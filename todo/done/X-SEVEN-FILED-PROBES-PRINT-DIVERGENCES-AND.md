@@ -142,7 +142,7 @@
       [[a-ranked-candidate-rots-like-a-wall]]. Re-run before acting on any list
       in this block.
       🟢 **AND THE ENTRY'S OWN NAMED DEBT IS PAID — D-PINGATE, `make
-      filed-pin-check`** ([`tools/check_filed_pins.py`](../../tools/check_filed_pins.py)).
+      filed-pin-check`** ([`tools/check_filed_pins.py`](https://github.com/andete/zerobas/blob/3934b4f4d/tools/check_filed_pins.py)).
       This block's verdict was *"the rule is not carried by anything that runs:
       closing an item does not touch `tools/filed-row-known.txt`, and only
       `--check-orphans` notices, and only when someone runs it."* There is now a
@@ -337,8 +337,8 @@
       checked. **`playnote_probe` likewise** (`evidence/playnote_run.out`,
       `DIFF: 0/10`; `n00` unscored — its own header says a rest's register
       reading is not a pitch verdict). **`playmml_probe` and `playpsg_probe`
-      ([`evidence/playmml_probe.py`](../../evidence/playmml_probe.py),
-      [`evidence/playpsg_probe.py`](../../evidence/playpsg_probe.py)) are
+      ([`evidence/playmml_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/playmml_probe.py),
+      [`evidence/playpsg_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/playpsg_probe.py)) are
       DECLARED NO-VERDICT** (`tools/filed-row-known.txt`): both are
       D-KWPLAY scouts whose questions are answered, and the verdicts they
       scouted for are kwsweep's TIME-synced `playkw_*` rows — `playpsg`'s own
@@ -346,7 +346,7 @@
       racy instrument. **Then four more DECLARED** (2026-09-25):
       [`evidence/cf3300_files_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/cf3300_files_probe.py)
       (a refresh tool for a frozen constant),
-      [`evidence/loadrun_probe.py`](../../evidence/loadrun_probe.py) (a timing
+      [`evidence/loadrun_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/loadrun_probe.py) (a timing
       instrument),
       [`evidence/mergeshape_probe.py`](https://github.com/andete/zerobas/blob/a5bdd13140ed5c45b33102430ac6f1ed3698c512/evidence/mergeshape_probe.py)
       (characterises the reference's MERGE), and

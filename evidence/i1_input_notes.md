@@ -2,7 +2,7 @@
 
 Raw black-box measurements behind [`../docs/archive/spec-basic-input-devices.md`](../docs/archive/spec-basic-input-devices.md).
 Scripts: [`i1_input_char1.py`](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/i1_input_char1.py) (tokens / values / coercion +
-grammar), [`i1_input_char2.py`](i1_input_char2.py) (live key-matrix).
+grammar), [`i1_input_char2.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/i1_input_char2.py) (live key-matrix).
 No ROM disassembly — every line here is an observed input→output pair.
 
 Machine: `Philips_VG_8020` under openMSX, `-command "set renderer none"`,

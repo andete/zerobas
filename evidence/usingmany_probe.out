@@ -1,4 +1,4 @@
-# command: python3 evidence/usingmany_probe.py Philips_VG_8020 zerobas_MSX1_EU
+# command: python3 evidence/usingmany_probe.py@3934b4f4d Philips_VG_8020 zerobas_MSX1_EU
 # format, number: PRINT and STR$ of the double | PRINT of the single | PRINT USING of the double / the single / PRINT, STR$ and PRINT USING of the integer
 #, 9.9999999999999E15: [ 9.9999999999999E+15  9.9999999999999E+15| 1E+16 |% 9.9999999999999E+15/% 1E+16]
 #, 9.995: [ 9.995  9.995| 9.995 |%10/%10/ 9  99]

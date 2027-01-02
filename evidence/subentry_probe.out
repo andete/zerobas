@@ -1,4 +1,4 @@
-# command: python3 evidence/subentry_probe.py
+# command: python3 evidence/subentry_probe.py@3934b4f4d
 # per statement and machine: where, the registers (text at HL), VALTYP and DAC, the words on the stack
 # Philips_NMS_8250 sub 83 main 0
 # Panasonic_FS-A1WSX sub 87 main 128

@@ -1,6 +1,6 @@
 # command: openMSX, no disk: National_CF-3300 and National_CF-3300_ZEROBASDISK; Tcl reads $F323-$F326 (DISKVE, BREAKV), HIMEM,
 #          DRVTBL and the text screen at fixed times, a write watchpoint on $F323-$F326 (address, value, time, writer page@slot),
-#          and on ours (our own ROM) breakpoints at bdd_hand and after its handler call. Then python3 -u evidence/initslot_probe.py.
+#          and on ours (our own ROM) breakpoints at bdd_hand and after its handler call. Then python3 -u evidence/initslot_probe.py@3934b4f4d.
 # D-CFNODISKHIMEM: the CF-3300's BIOS leaves $FF in all RAM; its disk ROM's INIT zeroes $F323-$F326 at 3.80 s, before
 # any disk read. Ours did not write them, so its INIT's first read (set_ramad's GETDPB, no disk: not ready) found
 # DISKVE's high byte $FF -- "a handler is set" -- and called a handler at $FFFF, which answered Abort; Abort jumps to
@@ -20,7 +20,7 @@
    National_CF-3300_ZEROBASDISK t=10/20/30  HIMEM DF93 DISKVE 0000 BREAKV 0000 DRVTBL 87 00  "Enter date (M-D-Y):"
    (DISKVE 0 under BASIC is ours by design: no disk-error handler there; the prompt's wording is the ruled locale split.)
 
-== evidence/initslot_probe.py after the fix, part 1: no disk, 20 s
+== evidence/initslot_probe.py@3934b4f4d after the fix, part 1: no disk, 20 s
 Canon_V-25                         INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93
 Panasonic_FS-A1                    INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93
 Philips_NMS_8220                   INIT A=3F C=01 IYH=01 | DRVTBL 02 01 HIMEM DF93

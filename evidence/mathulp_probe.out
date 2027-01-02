@@ -1,8 +1,8 @@
-# command: python3 evidence/mathulp_probe.py
+# command: python3 evidence/mathulp_probe.py@3934b4f4d
 # describe: cbios-disk-rom-9-124-g558abe091-dirty
 # machines: Philips_VG_8020
 # roms: basic-reloc.rom=d5d123bd cbios_logo_msx1_basic.rom=0ef89046 cbios_with_basic.rom=c591f0e1 cbios_with_basic_br.rom=48c4ff6f cbios_with_basic_eu.rom=f6e1c326 cbios_with_basic_jp.rom=1f01c684 disk.rom=6869f890 loader-c-bios.rom=4ea2c123 loader.rom=cbd07beb overflow.rom=be13c18a prompt-c-bios.rom=8d5fba83 prompt-c-bios_br.rom=a250c5a8 prompt-c-bios_eu.rom=3c86a5ee prompt-c-bios_jp.rom=43a41cb5 prompt.rom=0f3b3a13 sub.rom=892c5d76 zerobas-main-eu.rom=a8291ad3
-# command: python3 evidence/mathulp_probe.py Philips_VG_8020 zerobas_MSX1_EU
+# command: python3 evidence/mathulp_probe.py@3934b4f4d Philips_VG_8020 zerobas_MSX1_EU
 # the error in units of the 14th digit: average size, the size nine in ten stay under, the largest and where
 EXP(X)
   Philips_VG_8020     72 results   1516.61  2476.66 35638.30 at X=-4.587: .010183362717713

@@ -1,4 +1,4 @@
-# command: python3 evidence/before_error_files.py Philips_VG_8020 zerobas_MSX1_EU evidence/narrow_exp_fields.rows
+# command: python3 evidence/before_error_files.py@3934b4f4d Philips_VG_8020 zerobas_MSX1_EU evidence/narrow_exp_fields.rows@3934b4f4d
 == A=5 | PRINT USING"**#^^^^";0;7;-7 | 1 => **0E+00*70E-01-70E-01 <>
 == A=5 | PRINT USING"####^^^^";0;7;-7 | 1 => 0E+00 700E-02-700E-02 <>
 == A=5 | PRINT USING"**##^^^^";0;7;-7 | 1 => ***0E+00*700E-02-700E-02 <>

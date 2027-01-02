@@ -16,7 +16,7 @@
       absent is a machine that never booted, not a banner that stopped printing;
       that case is **rc 2, an instrument fault, never a verdict**
       [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
-      🔬 **K-BANNER** ([`evidence/banner_knife.py`](../../evidence/banner_knife.py)):
+      🔬 **K-BANNER** ([`evidence/banner_knife.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/banner_knife.py)):
       marker `' 7  0 '` printed, **both header lines GONE**, gate RED. Restored
       byte-identically, mtime deliberately NOT preserved (D-KNIFEGUARD).
       🔴 **THE FIRST KNIFE WAS THE WRONG CUT AND THE GATE'S OWN CONTROL CAUGHT

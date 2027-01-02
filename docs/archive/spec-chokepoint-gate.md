@@ -68,7 +68,7 @@ cannot say what it looked at is the shape this tree keeps paying for.
 ### 3.1 🔴 And the ROOT fix itself broke a DIFFERENT gate
 
 `make injector-check` went RED on the very battery that first ran this gate.
-`evidence/i1_input_char2.py` is one of three **FROZEN characterization
+`evidence/i1_input_char2.py@3934b4f4d` is one of three **FROZEN characterization
 RECORDS** pinned by digest in `tools/injector-record-allow.txt` — *"a RECORD's
 whole claim is that it is FROZEN"*. It composes the pre-D-LATCH injector body
 that `make latch-check` row A requires to MANGLE, and `basic/PROVENANCE.md`

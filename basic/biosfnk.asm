@@ -31,7 +31,7 @@ calbas:
 ; the same way. F is LPTOUT's on the byte sent, as on entry after a TAB.
 ; With $F418 (RAWPRT) set every byte goes as it is, a TAB too, and only a CR changes LPTPOS. Evidence: probes/basic/answers/rawprt.out.
 ; On a Japanese machine such a printer gets katakana for hiragana, and a space for $80-$85 (outdlp_kana).
-; Evidence: evidence/OUTDLPHOLD_run1.out, evidence/outdlp_probe.py, probes/basic/answers/printerheader.out.
+; Evidence: evidence/OUTDLPHOLD_run1.out, evidence/outdlp_probe.py@3934b4f4d, probes/basic/answers/printerheader.out.
 bios_outdlp:
                 push    hl
                 push    af                  ; A / F as on entry (a TAB returns them)
@@ -107,7 +107,7 @@ odl_tlp:
 ; ISCNTC ($00BA) and CKCNTC ($00BD). BASROM not 0, a program from a cartridge: A = BASROM, INTFLG as it is. INTFLG 0: A = 0. Otherwise
 ; the pause and the break, isc_slow in page 1 (basic/input.asm). BC, DE, HL kept. After a break CONT goes on at ISCNTC's HL;
 ; CKCNTC (ckcntc, basic/str-engine.asm) gives 0 there: Can't CONTINUE.
-; Evidence: evidence/BL_lptintflg.out, evidence/iscntc_probe.py, evidence/brkcont_probe.out.
+; Evidence: evidence/BL_lptintflg.out, evidence/iscntc_probe.py@3934b4f4d, evidence/brkcont_probe.out.
 iscntc:
                 ld      a,(BASROM)
                 or      a

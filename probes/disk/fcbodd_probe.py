@@ -10,7 +10,7 @@
 
 The disk already has a file for each of the names (msxrun.disk's image, with its root directory filled in here), so a call that fails refuses the
 name. The rows `no FAT` ask one name with code 1 on a disk whose first FAT sector cannot be read: a question about a disk error means that the call
-read the disk. Place 2 stands behind code $83, the first half of a kanji on a machine that knows kanji names. FMAKE: evidence/fcbchars_probe.py.
+read the disk. Place 2 stands behind code $83, the first half of a kanji on a machine that knows kanji names. FMAKE: evidence/fcbchars_probe.py@3934b4f4d.
 """
 import os
 import re

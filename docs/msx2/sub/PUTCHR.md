@@ -73,7 +73,7 @@ reader side).
 
 > **Spec:** FINAL (2026-12-30)
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpch.asm](../../../probes/bios/spec/xsubpch.asm), [xsubpch2.asm](../../../probes/bios/spec/xsubpch2.asm); [evidence/AE_xsubpch_msx2.out](../../../evidence/AE_xsubpch_msx2.out), [evidence/AE_xsubpch2_msx2.out](../../../evidence/AE_xsubpch2_msx2.out); round 3 [xsubpch3.asm](../../../probes/bios/spec/xsubpch3.asm), [evidence/AE_xsubpch3_msx2.out](../../../evidence/AE_xsubpch3_msx2.out); decoded by [evidence/xsubpch_decode.py](../../../evidence/xsubpch_decode.py)). **The references disagree:** the NMS 8250 does nothing.
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpch.asm](../../../probes/bios/spec/xsubpch.asm), [xsubpch2.asm](../../../probes/bios/spec/xsubpch2.asm); [evidence/AE_xsubpch_msx2.out](../../../evidence/AE_xsubpch_msx2.out), [evidence/AE_xsubpch2_msx2.out](../../../evidence/AE_xsubpch2_msx2.out); round 3 [xsubpch3.asm](../../../probes/bios/spec/xsubpch3.asm), [evidence/AE_xsubpch3_msx2.out](../../../evidence/AE_xsubpch3_msx2.out); decoded by [evidence/xsubpch_decode.py@3934b4f4d](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/xsubpch_decode.py)). **The references disagree:** the NMS 8250 does nothing.
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 

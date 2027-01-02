@@ -181,7 +181,7 @@ gp_raise:
 ; tap_in ($72D4), tap_read ($72E9), tap_out, tap_write -- a byte from the tape in A, the start of a block to read; the byte in A to the tape,
 ; the start of a block to write (A = 0 the short tone, else the long one). BC, DE and HL are kept; a failure and Ctrl-STOP are Device
 ; I/O error. The first two stand where the references have them: Demonia calls both, with its own pointer in HL.
-; Evidence: evidence/basicint_tape_probe.py and .out.
+; Evidence: evidence/basicint_tape_probe.py@3934b4f4d and .out.
                 ds      $72D4 - $, $00
 tap_in:
                 push    bc

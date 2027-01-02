@@ -54,8 +54,7 @@ SRC_DSK = os.environ.get("DISK_DSK", os.path.join(ZEROBAS, "disk", "test720.dsk"
 # on a committed image"). TS.DAT, attr $00 where every generated file is $20, is
 # a PROBE WRITING INTO THE LOCAL COPY. A freshly generated image has FIVE files.
 # 🔴 AND `make test-dsk` DOES NOT NOTICE: it is timestamp-driven, so a polluted
-# image is never rebuilt. `make fixture-integrity-check` now compares the working
-# fixture's directory against a hermetic regeneration.
+# image is never rebuilt. (A test works on a copy of the image now.)
 # ⚠️ RE-MEASURING IS NOT ENOUGH IF THE THING MEASURED IS CONTAMINATED. The rule
 # "re-measure, never edit the constant into agreement" is right and was followed;
 # it just cannot see a bad input.

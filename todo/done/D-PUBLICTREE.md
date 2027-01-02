@@ -60,7 +60,7 @@
         `scratchpad/` is `evidence/` (62bf6fe9a): 4845 files moved, every reference outside follows except commit
         permalinks and `@sha` pins. The evidence files keep their exact bytes (paths inside them still say
         `scratchpad/`, which [`evidence/README.md`](../../evidence/README.md) explains); the gate's three live
-        scripts there and one sweep pin were updated. (a) is done: [`evidence/INDEX.tsv`](../../evidence/INDEX.tsv)
+        scripts there and one sweep pin were updated. (a) is done: [`evidence/INDEX.tsv@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/INDEX.tsv)
         from tools/evidence_index.py, `evidence-index-check` in precommit and the static gate. Of 3482 .out files:
         259 stated, 153 inferred by name, 485 by a citing line, 2585 unknown.
         ➡️ Left: (b) the header stamped by the shared writers; (c) the commit check for a newly cited output;

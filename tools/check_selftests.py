@@ -208,7 +208,7 @@ def selftest():
         all(v.strip() and os.path.exists(os.path.join(ROOT, k)) for k, v in PLANTERS.items()))
     old = os.environ.get("ZEROBAS_BATTERY_UNITS")
     try:
-        os.environ["ZEROBAS_BATTERY_UNITS"] = "dead-alias-check"
+        os.environ["ZEROBAS_BATTERY_UNITS"] = "build-assert-check"
         got = collected_elsewhere()
         os.environ["ZEROBAS_BATTERY_UNITS"] = ""
         alone = collected_elsewhere()
@@ -218,7 +218,7 @@ def selftest():
         else:
             os.environ["ZEROBAS_BATTERY_UNITS"] = old
     arm("S6 inside a battery, a selftest its own unit runs is skipped here (and ONLY that unit's)",
-        got == {"tools/check_dead_aliases.py": "dead-alias-check"}, f"got {got}")
+        got == {"tools/check_build_asserts.py": "build-assert-check"}, f"got {got}")
     arm("S7 NEGATIVE: standalone (no battery), nothing is skipped", alone == {})
     shutil.rmtree(d, ignore_errors=True)
     print()

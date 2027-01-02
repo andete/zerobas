@@ -188,7 +188,7 @@ def run():
 
         # entry: HL = DAC, A = VALTYP = 2, the argument at DAC+2..3;
         # return: a routine that leaves DAC alone returns the argument (the
-        # reference's bare-RET answer, evidence/usrdac_probe.py)
+        # reference's bare-RET answer, evidence/usrdac_probe.py@3934b4f4d)
         want = (s["DAC"], 2, arg, 2)
         ok = len(captured) == 1 and captured[0] == want and cpu.de == arg
         fails += not ok

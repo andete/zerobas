@@ -7,7 +7,7 @@ The BIOS's pixel calls are played by Python, with junk in every register they do
 probes/basic/paintorder_probe.py's subject.
 
 A stretch that goes back the other way starts one pixel too far to the left when its run ended at the screen's right edge, so a dot
-in the last column can stay as it was: as on the VG-8020 (evidence/paint_random.py). A wall in that column takes that away.
+in the last column can stay as it was: as on the VG-8020 (evidence/paint_random.py@3934b4f4d). A wall in that column takes that away.
 
 CLEAN-ROOM: our own code, run on a Z80 in Python. No disassembly."""
 import os

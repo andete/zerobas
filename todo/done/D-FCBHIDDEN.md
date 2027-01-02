@@ -9,7 +9,7 @@
         found" and the files stay. Ours types, copies and deletes them. With bit 7 set (DIR's search) every entry is
         returned, as on ours.
       📏 **MEASURED (2026-12-18, [AE_fcbhid.out](../../evidence/AE_fcbhid.out), [fcbhid_probe.py](https://github.com/andete/zerobas/blob/75c35e01842a6180e22e2458fbcb398c03a6f7dc/evidence/fcbhid_probe.py),
-        [fcbhid.asm](../../evidence/fcbhid.asm)):** on the CF-3300, with the FCB's drive byte bit 7 CLEAR, an entry with
+        [fcbhid.asm](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/fcbhid.asm)):** on the CF-3300, with the FCB's drive byte bit 7 CLEAR, an entry with
         attribute 02h (hidden) or 04h (system) is not there for FOPEN (FFh), SFIRST / SNEXT (skipped) or FDEL (FFh,
         the file stays); with bit 7 SET (80h, the default drive) all three find it. Read-only (01h) is no barrier: FOPEN
         finds it, DEL deletes it. COMMAND.COM: TYPE and COPY "File not found", a wildcard COPY skips them, REN "Rename

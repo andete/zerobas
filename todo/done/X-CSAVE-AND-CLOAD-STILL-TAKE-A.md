@@ -94,7 +94,7 @@
       tape that actually contains the right bytes.
       🔧 One stale review entry retired with the site it described:
       `tape_parse_name` in
-      [`tools/redundant-load-reviewed.txt`](../../tools/redundant-load-reviewed.txt),
+      [`tools/redundant-load-reviewed.txt`](https://github.com/andete/zerobas/blob/3934b4f4d/tools/redundant-load-reviewed.txt),
       caught by `redundant-load-check` going red — an entry that asserts nothing
       is how that control goes blind, and the gate says so itself.
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).

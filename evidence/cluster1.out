@@ -1,4 +1,4 @@
-# command: python3 -u evidence/cluster1_probe.py
+# command: python3 -u evidence/cluster1_probe.py@3934b4f4d
 National_CF-3300
 ONE.TXT LOF 14  <cluster two 11 > EOF 2
 CL0.TXT LOF 13  EOF 1

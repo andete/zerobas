@@ -125,7 +125,7 @@ reframed-unresolvable.**
 ## 2c. Findings — tranche 4: the rows that could not share a batch
 
 Probe: `evidence/sweep_tranche4.py@75c35e018`, plus the item's **own** probe re-run
-(`evidence/trapsvc_probe.py --only int.six,gos.leak`).
+(`evidence/trapsvc_probe.py@3934b4f4d --only int.six,gos.leak`).
 
 ### The `TRAPSVC` six-event cap — LIVE, exact
 

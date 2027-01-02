@@ -1,4 +1,4 @@
-# command: python3 evidence/hookfill_probe.py
+# command: python3 evidence/hookfill_probe.py@3934b4f4d
 == Philips_VG_8020
    nothing written
 == National_CF-3300

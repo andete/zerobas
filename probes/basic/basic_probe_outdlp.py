@@ -13,7 +13,7 @@ accumulates). Black-box: registers, work-area RAM, the printer port's byte strea
 
     python3 -u probes/basic/basic_probe_outdlp.py [--gate]
 
-`make outdlp-acceptance` runs it (D-BIOSRUNG, 2026-11-12); evidence/outdlp_probe.py is
+`make outdlp-acceptance` runs it (D-BIOSRUNG, 2026-11-12); evidence/outdlp_probe.py@3934b4f4d is
 the development copy. A side with no `[P` row or no capture is an instrument fault (2).
 """
 import os

@@ -5,8 +5,8 @@
 
 The shared writers stamp every new output with a provenance header (probes/lib/provenance.py). This check
 runs at commit time on the files the staged commit ADDS to evidence/ and refuses an output whose first lines
-carry no '# command:' line. An output is any file that tools/evidence_index.py would index as one: not a
-script, note, program or patch (.py .tcl .sh .md .bas .patch .asm .com), not INDEX.tsv. Files that are only
+carry no '# command:' line. An output is any file but a
+script, note, program or patch (.py .tcl .sh .md .bas .patch .asm .com). Files that are only
 modified or moved stay as they are: the cited bytes are never rewritten.
 
   check_new_evidence_header.py [--dir DIR]   exit 1 listing the offenders, else 0
@@ -24,7 +24,7 @@ import omsx_preflight  # noqa: E402  -- preflight-check: a variable argv must be
 import probe_tmp  # noqa: E402
 
 NOT_OUTPUT_EXT = (".py", ".tcl", ".sh", ".md", ".bas", ".patch", ".asm", ".com")
-SKIP_NAMES = ("INDEX.tsv", "README.md")
+SKIP_NAMES = ("README.md",)
 HEAD_LINES = 15
 
 
@@ -92,7 +92,6 @@ def selftest():
     put("good.out", good)
     put("late.out", "\n" * 3 + good)                       # inside the first 15 lines
     put("tool.py", "print(1)\n")                           # a script is not an output
-    put("INDEX.tsv", "path\n")
     put("notes.md", "words\n")
     put("bare.out", "just output\n")
     put("deep.log", "\n" * 20 + good)                      # header too far down

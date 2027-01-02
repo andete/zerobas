@@ -195,7 +195,7 @@ hook_call:
 ; is written), so a caller that reads STRPTR right after (LEN's length, ASC's first
 ; byte) still reads the right value as long as nothing allocates in between.
 ; Preserves HL, DE, BC, IX. Clobbers A, F.
-; Evidence: evidence/tempst_probe.py.
+; Evidence: evidence/tempst_probe.py@3934b4f4d.
 str_release_top:
                 push    hl
                 push    de
@@ -203,7 +203,7 @@ str_release_top:
                 call    str_drop
                 jr      nz,srt_keep         ; not the newest: it stays
                 ; A body at the heap's edge is given back at once, as the reference's FRETOP does. A temporary's body is its own.
-                ; Evidence: evidence/strtemp_probe.py.
+                ; Evidence: evidence/strtemp_probe.py@3934b4f4d.
                 ld      a,(hl)              ; A = len
                 inc     hl
                 ld      e,(hl)

@@ -1,4 +1,4 @@
-# command: python3 evidence/spritecalls_probe.py
+# command: python3 evidence/spritecalls_probe.py@3934b4f4d
 # ms of emulated time for the statement, and the published calls it made, in order
 
 SCREEN 1: all

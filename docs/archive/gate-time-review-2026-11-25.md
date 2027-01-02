@@ -215,7 +215,7 @@ calls them one after another *outside* the thread pool
 threads in the contended log; the unit took 795 s, so roughly two thirds of spec-live's wall is this
 tail. It is also why the unit grew 189 → 441 s as the screen-case pages landed.
 Fix: submit the `own_live` files to the same executor. Second step: try `batch=True` with a `NEW:CLS`
-reset; `evidence/batchcheck.py` exists to judge that.
+reset; `evidence/batchcheck.py@3934b4f4d` exists to judge that.
 Saving: about 225 s off spec-live's wall (300 s tail on 4 threads). That is the critical path of every
 STATIC and SCOPED run that includes it. FULL: none from pooling; batching would remove about 250
 unit-s (30 s FULL).

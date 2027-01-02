@@ -1,4 +1,4 @@
-# command: python3 evidence/fncall_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 evidence/fncall_probe.py@3934b4f4d Philips_VG_8020 Philips_NMS_8250
 # writes in their order, neighbours together; in [ ] how many bytes are on the stack above SAVSTK's place
 
 DEFFNA(X)=X+1:POKE&HE000,1:Y=FNA(3)

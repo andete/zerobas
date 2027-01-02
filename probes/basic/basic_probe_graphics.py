@@ -691,7 +691,7 @@ BOX = "LINE(20,20)-(60,60),15,B"       # a realistic (non-byte-aligned) 1px box
 #
 # This is allowed for a screen capture: a raw screen taken at the signal lacks the `Ok`/`ZB`
 # prompt (2 characters, on all three machines), but `_answer()` strips exactly that text and
-# `_points` is built on `_answer`. evidence/sentinel_screen_diff.py shows it over 6 rows x 2
+# `_points` is built on `_answer`. evidence/sentinel_screen_diff.py@3934b4f4d shows it over 6 rows x 2
 # machines: RAW differs on every one (which also proves the sentinel fired) while the answer is
 # identical on every one, with a teeth control showing the readout can tell the cases apart.
 #

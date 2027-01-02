@@ -1,5 +1,5 @@
 # command: python3 -u evidence/fcbhid_probe.py > evidence/AE_fcbhid.out   (the boot disk's own DIR / COPY rows, SDR.TXT and README.TXT, left out)
-# FCBHID, its table in evidence/fcbhid.asm; a line holds the results since the last SFIRST, then that SFIRST's names.
+# FCBHID, its table in evidence/fcbhid.asm@3934b4f4d; a line holds the results since the last SFIRST, then that SFIRST's names.
 ROW dir0      'DIR *.TXT'              SAME
    CF |A>DIR *.TXT
    CF |HELLO    TXT      38 90-05-05

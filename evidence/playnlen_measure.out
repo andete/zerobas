@@ -1,4 +1,4 @@
-# command: the program evidence/playnlen_measure.bas from disk, its printer output
+# command: the program evidence/playnlen_measure.bas@3934b4f4d from disk, its printer output
 # T255: the ticks a string takes; Philips NMS 8250 (50 Hz) and Panasonic FS-A1WSX (60 Hz)
 == Philips_NMS_8250
 N40;64 : ticks 7

@@ -83,7 +83,7 @@ keeps `nx_miss`'s walk (`add hl,FOR_FRAME`) unchanged. The ruled frame economy
   bytes it frees fund NEXT.
 * **`FOR_CUR`** (the frame's working copy, `$E045`, 11 B, abutting `CSP` at
   `$E050`) must become 25 B. `tools/ram_map.py` lists unattributed runs
-  (`$E41E..$E4F2`, `$F195..$F200`) — candidates only; `evidence/ramfree_probe.py`
+  (`$E41E..$E4F2`, `$F195..$F200`) — candidates only; `evidence/ramfree_probe.py@3934b4f4d`
   must confirm one before it is claimed ([[deffn-ramhunt-slice]]).
 
 ### 3.4 The price, stated before it is paid

@@ -76,7 +76,7 @@ click, the **id** is what [`make todo-citation-check`](../../Makefile) trusts, w
 > obsolete: generated index recounts; rule self-enforcing
 
 ⚠️ **THE `n` COLUMN ROTS — RECOUNT IT, DO NOT QUOTE IT:**
-**`make todo-marker-check`** (D-MARKGATE, 2026-09-05; `evidence/classify_open.py --count` is now a
+**`make todo-marker-check`** (D-MARKGATE, 2026-09-05; `evidence/classify_open.py@3934b4f4d --count` is now a
 wrapper over the same rule, because it used to carry a DIFFERENT and wrong one).
 It reads the markers actually in this file and FAILS if an open item carries none,
 or carries two buckets, or if its block splitter and `todo_inventory.py` disagree. The figures below are **as
@@ -620,7 +620,7 @@ coordinate or mode dimension, so its whole surface is
 sweep `DIVERGENT=2 SUPPORTED=220`.
 
 <!-- TODO.md@12f23e9d:690-729 -->
-🔬 **`clear_c` WAS MEASURED IN ISOLATION FIRST** (`evidence/clearhimem_probe.py`),
+🔬 **`clear_c` WAS MEASURED IN ISOLATION FIRST** (`evidence/clearhimem_probe.py@3934b4f4d`),
 because it carries TWO hazards at once: it lowers a GLOBAL ceiling, so every later
 row would run with less memory unless the original is restored (the `AUTO` hazard),
 and **`CLEAR` WIPES VARIABLES, so the original cannot be held in one** (the
@@ -799,7 +799,7 @@ it would be a write nobody reads".~~
 sentence is a claim about THIS TREE, and the question a form has to answer is what
 the REFERENCE leaves readable. It writes **`CSRSW $FCA9`**. Measured on both
 references against a POKEd sentinel of 99
-([`evidence/csrsw_probe.py`](../../evidence/csrsw_probe.py)):
+([`evidence/csrsw_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/csrsw_probe.py)):
 `LOCATE ,,0` → 0, `,,1` → 1, `,,2` → **1**; zerobas left the sentinel standing on
 all three. "Nobody reads it" described a gap on OUR side — never a reason not to
 write what the reference writes. **10 B**, STATEMENT 148 → 149.
@@ -823,7 +823,7 @@ fact about the machine: **`CLIKSW $F3DB`** is a published MSX work-area cell and
 BOTH references move it. Against a POKEd sentinel of 99 — which is what makes a
 reading of 0 a WATCHED write rather than a cell that was always 0 —
 `SCREEN ,,0` → 0, `SCREEN ,,1` → 1, `SCREEN ,,2` → **2**
-([`evidence/clicksw_probe.py`](../../evidence/clicksw_probe.py)). zerobas left the
+([`evidence/clicksw_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/clicksw_probe.py)). zerobas left the
 sentinel standing on every one: `spr_extra_arg` dispatched slot 1 and slot 3 and
 let slot 2 fall through to `ret nz`. **9 B** fixes it.
 
@@ -2703,7 +2703,7 @@ layout is **not the same on the two machines**: `PEEK(&HF3B0)` (LINLEN) reads **
 on the VG-8020 and 39 on zerobas**, and the reference's assigned string lands at
 name-table offset 922 where a fixed offset reads a space on the other side. The
 first cut of those rows scored **SUPPORTED on `32` from BOTH machines — an
-agreement about a blank cell**. `evidence/keyline_probe.py` is the scan that said
+agreement about a blank cell**. `evidence/keyline_probe.py@3934b4f4d` is the scan that said
 why; the display forms stay UNCOVERED rather than measured wrongly, and `KEY` is
 1/4 with the gap NAMED.
 ⚡ **D-KWMOTOR — `MOTOR` AND `NAME` REACH TIER 1, AND THE SCOUT THAT GOT THEM
@@ -2785,7 +2785,7 @@ SHAPE, not by a flag.
 
 <!-- TODO.md@12f23e9d:3746-3788 -->
 🔴 **AND THE DEFAULT TIMING BLANKS THE REFERENCE'S SCREEN — BOTH HALVES OF IT.**
-Measured one variable at a time (`evidence/ctrlstop_probe.py`): a **2 s**
+Measured one variable at a time (`evidence/ctrlstop_probe.py@3934b4f4d`): a **2 s**
 Ctrl-STOP reads a clean `Break in 20`, while **5 s and the 12 s default leave the
 VG-8020's screen COMPLETELY BLANK** — no program, no `RUN`, nothing; and pressing
 at the default RUN+0.3 blanks it too, where RUN+step+0.5 (the program already
@@ -3426,7 +3426,7 @@ LEFT THE FOURTH ENTRY POINT OF THE SAME FILE BEHIND.** Nobody decided against
 `ex_lfiles` sat AFTER that jump — it set its selector and fell into the shared
 tail having touched nothing. A diskless build RAN it.
 🔬 **MEASURED ON FOUR SIDES, CONTROLS FIRST**
-([`evidence/nodiskgap_probe.py`](../../evidence/nodiskgap_probe.py)) — and four is
+([`evidence/nodiskgap_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/nodiskgap_probe.py)) — and four is
 the point: without the CF-3300 there is no way to tell *"wrong on the diskless
 target"* from *"wrong everywhere"*.
 | case | VG-8020 | CF-3300 | zb NODISK | zb DISK |
@@ -3472,11 +3472,11 @@ all invisible to it, and that is why a keyword with a whole MML language behind 
 had **no kwsweep row at all**. **The PSG reads BACK**: `OUT&HA0,<reg>` selects and
 `INP(&HA2)` returns, LIVE, while the interrupt drain is sounding the note — the
 same trick `sound_b` already uses one row above. Control first
-([`evidence/playpsg_probe.py`](../../evidence/playpsg_probe.py)): `SOUND 0,200` then
+([`evidence/playpsg_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/playpsg_probe.py)): `SOUND 0,200` then
 read R0 → **200 on both machines**, so everything below is a verdict.
 🔴 **DEFECT 1 — `N n` WAS A SEMITONE FLAT, FOR EVERY n FROM 1 TO 96.** The
 reference indexes its period table AT n; `pt_cmd_n` did `dec a` first.
-[`evidence/playnote_probe.py`](../../evidence/playnote_probe.py) walked n = 0, 1, 2,
+[`evidence/playnote_probe.py@3934b4f4d`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/playnote_probe.py) walked n = 0, 1, 2,
 38…42, 96, 97 on both references: **zerobas(N n) == reference(N n−1)** on every
 one, including both ends (ref `N1` = 3228 = `pt_period[1]`, ref `N96` = **13** =
 an entry the table did not have). Fixed by deleting the `dec a` and appending the

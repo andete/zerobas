@@ -1,4 +1,4 @@
-# command: python3 evidence/grpheader_probe.py Philips_VG_8020:2 zerobas_MSX1_EU:2 Philips_VG_8020:3 zerobas_MSX1_EU:3 Philips_NMS_8250:2 zerobas_MSX2_EU:2 Philips_NMS_8250:5 zerobas_MSX2_EU:5
+# command: python3 evidence/grpheader_probe.py@3934b4f4d Philips_VG_8020:2 zerobas_MSX1_EU:2 Philips_VG_8020:3 zerobas_MSX1_EU:3 Philips_NMS_8250:2 zerobas_MSX2_EU:2 Philips_NMS_8250:5 zerobas_MSX2_EU:5
 == Philips_VG_8020, SCREEN 2
 -- PRINT#1,CHR$(1);"A";
 GRPPRT A=01 GRPHED=00 GRPACX=8 GRPACY=8

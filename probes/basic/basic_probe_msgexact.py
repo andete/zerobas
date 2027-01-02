@@ -487,7 +487,7 @@ def measure_extra(side: str, *, omsx: str | None = None
     try:
         cases = [(mode, list(reset) + lines) for _, mode, lines, _ in EXTRA]
         raws = omsx_repl.run_cases(machine, cases, batch=True, reset=(),
-                # Batched: evidence/batchcheck.py ran the suite both ways and
+                # Batched: evidence/batchcheck.py@3934b4f4d ran the suite both ways and
                 # every row was identical, the only evidence that makes batching
                 # safe (a wrongly batched suite silently corrupts later rows).
                 # `reset=()` stays as that control tested it: the cases are
@@ -531,7 +531,7 @@ def measure_subx(side: str, *, omsx: str | None = None
     try:
         cases = [("direct", list(reset) + lines) for _, lines, _, _ in rows]
         raws = omsx_repl.run_cases(machine, cases, batch=True, reset=(),
-                # Batched: evidence/batchcheck.py ran the suite both ways and
+                # Batched: evidence/batchcheck.py@3934b4f4d ran the suite both ways and
                 # every row was identical, the only evidence that makes batching
                 # safe (a wrongly batched suite silently corrupts later rows).
                 # `reset=()` stays as that control tested it: the cases are

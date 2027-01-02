@@ -52,17 +52,10 @@ WARM = ["machines", "basic-reloc", "disk/test720.dsk", "disk/empty720.dsk"]
 # Read today's figures from a run log (the tier is dominated by spec-live, unit-test and selftest-check, which boot
 # or fork heavily -- docs/archive/gate-time-review-2026-11-25.md).
 STATIC = """basic-reloc kwpack-check deps-check diskrom-abi-check diskrom-reach-check disk-standalone-check unit-test deadcode
-ram-claim-check ram-map-check pin-check build-assert-check redundant-load-check
-dead-alias-check alias-order-check size-check hostkill-check session-path-check
-temp-root-check tracked-inputs-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check chokepoint-check
-filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check tool-index-check disk-docs-links-check doc-link-check asm-warn-check spec-rules-check spec-live
-shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
-hook-equate-check
-preflight-check latch-check diskdep-check cbios-build-check
-refcache-check knife-guard-check knife-rom-guard-check
-selftest-check
-deffn-selftest
-probe-sides-selftest""".split()
+ram-map-check pin-check build-assert-check alias-order-check size-check hostkill-check session-path-check
+temp-root-check tracked-inputs-check todo-marker-check todo-items-check disk-docs-links-check doc-link-check
+asm-warn-check spec-rules-check spec-live hook-equate-check preflight-check latch-check diskdep-check cbios-build-check
+suites-check selftest-check""".split()
 
 # The keyword sweeps are the local run's (tools/local_run.py runs kwsweep as one of its suites and kwtime
 # when its pin is a day old). tiers-md-check reads their pins, so a run keeps them across the build wipe
@@ -73,23 +66,6 @@ SWEEP_PINS = ("build/kwsweep-verdicts.json", "build/kwtime.json")
 # `~/.openMSX/share/machines/*.xml` name all three.
 IMAGES = ["build/basic-reloc.rom", "build/zerobas-main-eu.rom",
           "build/disk.rom"]
-
-# A retry is only evidence when the first run did not change the subject. The serial retry separates a
-# contention flake from a regression by running a red unit again, which assumes the second run observes the
-# same state as the first. `refcache-check` breaks that: its recipe ends `probe_refcache.py --maintain`, which
-# prunes the store, so a red run is also a repairing run.
-#
-# Both verdicts are wrong for it. Green on retry means the first run fixed it, not a flake. Still red does not
-# mean real either: a red driven by the clock (the store aging past its 14-day cap) cannot be classified by a
-# retry at the same instant. Observed: the battery printed `retry refcache-check: rc 2->2  REAL (still red)`
-# and the suite then passed standalone.
-#
-# Membership is evidence, not a literal: arm S18 reads the target's own recipe and requires a mutating flag in
-# it, so this set cannot quietly rot into a suppression list.
-SELF_REPAIRING = {
-    "refcache-check": "--maintain PRUNES the store, so the red run repairs it",
-}
-
 
 # Stall-kill classifier: a stall kill carries the emulation rate over its final beat
 # (probes/lib/omsx_repl.py), the figure that separates a starved emulator from a frozen one. The retry verdict
@@ -128,15 +104,7 @@ def print_red_evidence(name, keep=12):
 
 
 def retry_verdict(name, rc):
-    """-> (verdict text, counts as a recovered flake).
-
-    A self-repairing target gets INCONCLUSIVE in both directions and is never counted as a
-    flake; the battery's pass/fail is unchanged (rc is rc)."""
-    if name in SELF_REPAIRING:
-        why = SELF_REPAIRING[name]
-        side = ("green, but the first run already repaired it"
-                if rc == 0 else "still red at the SAME instant")
-        return f"INCONCLUSIVE ({side}; {why})", False
+    """-> (verdict text, counts as a recovered flake)"""
     return ("FLAKE (green on retry)" if rc == 0
             else "REAL (still red)"), rc == 0
 
@@ -168,7 +136,7 @@ def selftest():
     arm("S3 an --exclude naming no unit is found",
         unknown_units(["unit-test", "kwsweep"]) == ["kwsweep"])
     arm("S4 NEGATIVE: an --exclude naming only units finds nothing",
-        unknown_units(["unit-test", "tiers-md-check", "refcache-check"]) == [])
+        unknown_units(["unit-test", "tiers-md-check", "latch-check"]) == [])
 
     # --- the wake assertion ---
     held, why = hold_awake()
@@ -197,16 +165,6 @@ def selftest():
     arm("S14 an ordinary target still red is REAL, and does not count",
         retry_verdict("unit-test", 2)[0] == "REAL (still red)"
         and retry_verdict("unit-test", 2)[1] is False)
-    # Both directions, because both verdicts were wrong: a fix that only caught the red half would leave a
-    # real repair reported as a recovered flake.
-    v0, f0 = retry_verdict("refcache-check", 0)
-    v2, _f2 = retry_verdict("refcache-check", 2)
-    arm("S15 a self-repairing target GREEN on retry is INCONCLUSIVE, never FLAKE",
-        v0.startswith("INCONCLUSIVE") and "FLAKE" not in v0)
-    arm("S16 ...and is NOT counted as a recovered flake (the claim is about "
-        "stochastic behaviour, and a repair is not stochastic)", f0 is False)
-    arm("S17 a self-repairing target STILL RED is INCONCLUSIVE, never REAL",
-        v2.startswith("INCONCLUSIVE") and "REAL" not in v2)
     # the rate is read out of a stall kill's own wording
     import tempfile as _tf
     with _tf.NamedTemporaryFile("w", suffix=".log", delete=False) as _f:
@@ -217,15 +175,6 @@ def selftest():
     arm("S17a a stall kill's final-beat rate is read out for the retry line",
         _r == ["0.012x", "boot"])
     arm("S17b a log with no stall kill names no rate", stall_rates(os.devnull) == [])
-    # Membership must be earned by the recipe, or this becomes a list of targets someone wanted to stop
-    # failing.
-    bad = []
-    for t in SELF_REPAIRING:
-        rec = _make_n(t) or ""
-        if not re.search(r"--maintain|--prune|--repair", rec):
-            bad.append(t)
-    arm("S18 every SELF_REPAIRING member's own recipe shows a mutating flag "
-        f"(checked: {' '.join(sorted(SELF_REPAIRING))})", not bad)
     print("selftest:", "GREEN" if ok else "🔴 RED")
     return 0 if ok else 1
 

@@ -1,4 +1,4 @@
-# command: python3 evidence/inputbuf_probe.py Philips_VG_8020 Philips_NMS_8250 zerobas_MSX1_EU
+# command: python3 evidence/inputbuf_probe.py@3934b4f4d Philips_VG_8020 Philips_NMS_8250 zerobas_MSX1_EU
 # behind each statement: BUFMIN ($F55D) .. BUF+14 | FLGINP ($F6A6)
 (rewind)                     Philips_VG_8020    2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | 00
                              Philips_NMS_8250   2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | 00

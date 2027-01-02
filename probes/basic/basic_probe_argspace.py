@@ -9,7 +9,7 @@ And which numbers DRAW's and PLAY's letters take: C and A go by the number's low
 And which negative arguments EXP answers with 0 and which with Overflow (probes/basic/expneg_measure.bas).
 
 Found 2026-10-31 by a D-REREAD batch 7 reviewer and measured the same day
-(evidence/argspace_run.out, evidence/argspace_sprite_probe.py): zerobas raised
+(evidence/argspace_run.out, evidence/argspace_sprite_probe.py@3934b4f4d): zerobas raised
 Type mismatch for `STRING$(2, "AB")`, `LEFT$( "ABCDE",2)` and relatives, because
 three sites stepped past the delimiter with `inc hl`, which skips nothing. The
 program prints each answer and ends; both zerobas targets against the VG-8020,

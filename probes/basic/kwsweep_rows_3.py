@@ -88,7 +88,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "WEAK: absent => variable CSRLIN reads 0; real => the (non-zero) cursor "
      "row -- but the VALUE is ambient scroll state, so only the non-zero-ness "
      "is a reading. Scored WEAK for the reason the block above gives, and "
-     "measured 2026-09-07 (D-WAITGAP, evidence/csrlin_probe.py): on THIS row "
+     "measured 2026-09-07 (D-WAITGAP, evidence/csrlin_probe.py@3934b4f4d): on THIS row "
      "the two REFERENCES disagree with EACH OTHER -- vg8020 11, cf3300 8, zb 10 "
      "-- in one batch, so it cannot score anything by construction. Anchored "
      "with CLS all three agree everywhere (CLS 0/0/0, CLS:PRINT 1/1/1, "
@@ -557,7 +557,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # and the reference's assigned string lands at name-table offset 922 while a
     # fixed offset reads a space on the other side. A row on it scored SUPPORTED on
     # `32` from both machines, an agreement about a blank cell
-    # (evidence/keyline_probe.py found the real offset).
+    # (evidence/keyline_probe.py@3934b4f4d found the real offset).
     # The instrument used instead is the text window: `KEY ON` reserves the bottom
     # line for the function-key display, so the window is one row shorter, and a row
     # index is machine-independent where a name-table offset is not. `LOCATE 0,23`

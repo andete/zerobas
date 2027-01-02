@@ -43,7 +43,7 @@ MSX1 [WRTVRM](../../bios/WRTVRM.md), [CHPUT](../../bios/CHPUT.md).
 
 > **Spec:** FINAL (2026-12-30)
 
-Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpvr.asm](../../../probes/bios/spec/xsubpvr.asm), [evidence/AE_xsubpvr_msx2.out](../../../evidence/AE_xsubpvr_msx2.out); round 2 [xsubpvr2.asm](../../../probes/bios/spec/xsubpvr2.asm), [evidence/AE_xsubpvr2_msx2.out](../../../evidence/AE_xsubpvr2_msx2.out); round 3 [xsubpvr3.asm](../../../probes/bios/spec/xsubpvr3.asm), [evidence/AE_xsubpvr3_msx2.out](../../../evidence/AE_xsubpvr3_msx2.out); decoded by [evidence/xsubpvr_decode.py](../../../evidence/xsubpvr_decode.py)).
+Measured on the HB-F900, NMS 8250 and FS-A1WSX ([xsubpvr.asm](../../../probes/bios/spec/xsubpvr.asm), [evidence/AE_xsubpvr_msx2.out](../../../evidence/AE_xsubpvr_msx2.out); round 2 [xsubpvr2.asm](../../../probes/bios/spec/xsubpvr2.asm), [evidence/AE_xsubpvr2_msx2.out](../../../evidence/AE_xsubpvr2_msx2.out); round 3 [xsubpvr3.asm](../../../probes/bios/spec/xsubpvr3.asm), [evidence/AE_xsubpvr3_msx2.out](../../../evidence/AE_xsubpvr3_msx2.out); decoded by [evidence/xsubpvr_decode.py@3934b4f4d](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/xsubpvr_decode.py)).
 
 `[M …]` is a measured case, `[P …]` a statement of the published documents ([which ones](../main/README.md#citation-tags)) and `[A]` an assumption.
 

@@ -17,7 +17,7 @@ addresses only.
   REPORTED (not moved yet; printed, never scored):
     datptr / -ctl   READ -> DATPTR $F6C8
 
-Measurement history: evidence/officialcell_probe.py (before:
+Measurement history: evidence/officialcell_probe.py@3934b4f4d (before:
 evidence/officialcell_before.out@a5bdd1314 -- zerobas 0 in every row).
 """
 import os, sys

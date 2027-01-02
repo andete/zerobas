@@ -1,4 +1,4 @@
-# command: python3 -u evidence/buftmpl_probe.py --watch ins > evidence/AE_buftmpl_watch.out
+# command: python3 -u evidence/buftmpl_probe.py@3934b4f4d --watch ins > evidence/AE_buftmpl_watch.out
 ROW ins      '{RIGHT}{INS}xy{DOWN}'             DIVERGES
    CF phase 2 buf1 6 'ZZZZZZ' buf2 5 'QxyRS'
    CF watch 32.0423 w F459=51 AF=5102 BC=0014 DE=0003 HL=DA43 SP=DBFA stack=0102

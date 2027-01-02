@@ -290,7 +290,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "to 0; a CLEAR that did nothing leaves 6"),
     # CLEAR's third form, `CLEAR n,himem`, sets the top of memory BASIC may use
     # (`HIMEM`, $FC4A, declared in basic/sysvars.inc). Measured in
-    # evidence/clearhimem_probe.py on all three machines first, because it carries two
+    # evidence/clearhimem_probe.py@3934b4f4d on all three machines first, because it carries two
     # hazards:
     #   * it lowers a global ceiling, so every later row would run with less memory unless the
     #     original is put back;
@@ -386,7 +386,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # envelope and duration are invisible to it. These rows read the PSG back instead,
     # as `sound_b` above does (`OUT&HA0,<reg>` selects, `INP(&HA2)` reads), which works
     # live while the drain is sounding the note. Measured on the VG-8020 and the CF-3300
-    # (evidence/playpsg_probe.py, playmml_probe.py, playnote_probe.py):
+    # (evidence/playpsg_probe.py@3934b4f4d, playmml_probe.py, playnote_probe.py):
     #   * `N n`: the reference indexes its period table at n, with no decrement first. A host
     #     test generated from the same source as the tenant agrees with it even when wrong.
     #   * `>` and `<` are not MSX1 MML: both references answer Illegal function call to all

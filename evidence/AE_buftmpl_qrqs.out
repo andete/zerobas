@@ -1,4 +1,4 @@
-# command: python3 -u evidence/buftmpl_probe.py --tpl QRQS ctlxQ ctllQ rctlxQ up insbs delall insoffbs rrinsbs delbs > evidence/AE_buftmpl_qrqs.out
+# command: python3 -u evidence/buftmpl_probe.py@3934b4f4d --tpl QRQS ctlxQ ctllQ rctlxQ up insbs delall insoffbs rrinsbs delbs > evidence/AE_buftmpl_qrqs.out
 # The CF-3300's rows with the template QRQS (the search starts after the current character; UP; BS after INS / DEL). ZB rows: the current ROM, before the template editor.
 ROW ctlxQ    '{^X}Q'                            DIVERGES
    CF phase 2 buf1 6 'ZZZZZZ' buf2 2 'QR'

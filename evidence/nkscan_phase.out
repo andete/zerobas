@@ -2,7 +2,7 @@
 # SCNCNT: its value after each frame's interrupt, frames 0..63
 
 ## A: SPACE pressed and released
-# command: python3 evidence/nkscan_phase.py
+# command: python3 evidence/nkscan_phase.py@3934b4f4d
 # describe: cbios-disk-rom-4-65-gee39681d4
 # machines: Philips_VG_8020
 # roms: basic-reloc.rom=e6987f4e cbios_logo_msx1-repacked.rom=136c3565 cbios_main_msx1_eu-pristine.rom=149d6848 cbios_main_msx1_eu-repacked.rom=dee8aa9a disk.rom=d2e8bec9 sub.rom=e3f066ea zerobas-main-eu.rom=c3ea06f4

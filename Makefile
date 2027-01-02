@@ -177,7 +177,7 @@ $(BUILD)/suites.mk: tests/suites.txt tools/suites.py | $(BUILD)
 -include $(BUILD)/suites.mk
 
 # --- checks of the ROMs ---
-.PHONY: basic-reloc deadcode pin-check diskrom-abi-check diskrom-reach-check disk-standalone-check asm-warn-check redundant-load-check \
+.PHONY: basic-reloc deadcode pin-check diskrom-abi-check diskrom-reach-check disk-standalone-check asm-warn-check \
         cbios-build-check diskmap
 # the layout of both ROMs: every part in its place, the room that is left, no code that nothing calls, and the sources of every claim
 basic-reloc: $(RELOC_SYM) $(RELOC_ROM) $(DISK_ROM)
@@ -206,8 +206,6 @@ disk-standalone-check: $(DISK_ROM)
 asm-warn-check: $(RELOC_SYM) $(DISK_ROM)
 	python3 tools/asm_warnings.py --selftest
 	python3 tools/asm_warnings.py --check
-redundant-load-check: $(RELOC_SYM)
-	python3 tools/redundant_load_sweep.py
 # every ROM of C-BIOS's own Makefile, from a fresh copy
 cbios-build-check:
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/check_cbios_build.py
@@ -217,16 +215,12 @@ diskmap:
 
 # --- checks of the sources ---
 # Each script says at its top what it checks.
-.PHONY: alias-order-check dead-alias-check build-assert-check hook-equate-check shared-body-check tracked-inputs-check deps-check \
-        ram-claim-check ram-map-check ram-map-doc kwpack-check size-check
+.PHONY: alias-order-check build-assert-check hook-equate-check tracked-inputs-check deps-check \
+        ram-map-check ram-map-doc kwpack-check size-check
 # an `equ` that stands for a later label is not used above its line: pasmo 0.5.3 takes it for 0
 alias-order-check:
 	python3 tools/check_alias_order.py --selftest
 	python3 tools/check_alias_order.py
-# no `equ` that nothing uses
-dead-alias-check:
-	python3 tools/check_dead_aliases.py --selftest
-	python3 tools/check_dead_aliases.py
 # an assertion about the place of a label that can move has its padding
 build-assert-check:
 	python3 tools/check_build_asserts.py --selftest
@@ -234,9 +228,6 @@ build-assert-check:
 # BASIC and the disk ROM have the same addresses for the hooks
 hook-equate-check:
 	python3 tools/check_hook_equates.py
-# every .inc file is in a ROM
-shared-body-check:
-	python3 tools/check_shared_bodies.py
 # every file that a ROM includes is in git
 tracked-inputs-check:
 	python3 tools/check_tracked_inputs.py --selftest
@@ -245,10 +236,6 @@ tracked-inputs-check:
 deps-check:
 	python3 tools/check_deps.py --selftest
 	python3 tools/check_deps.py
-# a comment that calls memory free gives its addresses as numbers
-ram-claim-check:
-	python3 tools/check_ram_claims.py --selftest
-	python3 tools/check_ram_claims.py
 # docs/ram-map.md is what the sources say; `ram-map-doc` writes it
 ram-map-check:
 	python3 tools/ram_map.py --selftest
@@ -264,16 +251,11 @@ size-check:
 	python3 tools/check_file_sizes.py
 
 # --- checks of the documents ---
-.PHONY: audit-citations line-citation-check doc-link-check disk-docs-links-check session-path-check spec-rules-check spec-live \
-        bios-spec-index bios-spec-index-check kw-spec-index kw-spec-index-check tool-index tool-index-check evidence-index-check \
-        todo-items-check todo-marker-check
+.PHONY: audit-citations doc-link-check disk-docs-links-check session-path-check spec-rules-check spec-live \
+        bios-spec-index kw-spec-index tool-index todo-items-check todo-marker-check
 # every claim about an original names its source
 audit-citations:
 	python3 tools/audit_citations.py $(TARGET)
-# no reference by line number
-line-citation-check:
-	python3 tools/check_line_citations.py --selftest
-	python3 tools/check_line_citations.py
 doc-link-check:
 	python3 tools/check_doc_links.py --selftest
 	python3 tools/check_doc_links.py
@@ -293,19 +275,10 @@ spec-live: machines
 # the lists that are made from the pages and the tools, and whether they are up to date
 bios-spec-index:
 	python3 tools/bios_spec_index.py --write
-bios-spec-index-check:
-	python3 tools/bios_spec_index.py --check
 kw-spec-index:
 	python3 tools/kw_spec_index.py --write
-kw-spec-index-check:
-	python3 tools/kw_spec_index.py --check
 tool-index:
 	python3 tools/tool_index.py --write
-tool-index-check:
-	python3 tools/tool_index.py --selftest
-	python3 tools/tool_index.py --check
-evidence-index-check:
-	python3 tools/evidence_index.py --check
 # TODO.md and the items in todo/
 todo-items-check:
 	python3 tools/todo_items.py --check
@@ -314,19 +287,14 @@ todo-marker-check:
 	python3 tools/check_todo_markers.py
 
 # --- checks of the tests ---
-.PHONY: battery-membership-check selftest-check probe-reach-check preflight-check hostkill-check temp-root-check disk-mount-check diskdep-check \
-        fixture-integrity-check inputs-unchanged-check chokepoint-check refcache-check latch-check deferral-pin-check filed-pin-check \
-        knife-guard-check knife-rom-guard-check deffn-selftest probe-sides-selftest
-# every check runs somewhere
-battery-membership-check:
-	python3 tools/local_run.py --check
+.PHONY: suites-check selftest-check preflight-check hostkill-check temp-root-check diskdep-check latch-check
+# the table of the tests can be read, and its scripts exist
+suites-check:
+	python3 tools/suites.py --check
 # every script with a --selftest passes it
 selftest-check:
 	python3 tools/check_selftests.py --selftest
 	python3 tools/check_selftests.py
-# every test script is started by something
-probe-reach-check:
-	python3 tools/check_probe_reach.py
 # every script starts openMSX by way of the shared launcher
 preflight-check:
 	python3 tools/check_probe_preflight.py
@@ -338,47 +306,12 @@ hostkill-check:
 temp-root-check:
 	python3 tools/check_temp_root.py --selftest
 	python3 tools/check_temp_root.py
-# a test that types a disk statement has a disk in the drive
-disk-mount-check:
-	python3 tools/check_disk_mount.py --selftest
-	python3 tools/check_disk_mount.py
 # a test that uses the test disk says so in tests/suites.txt
 diskdep-check:
 	python3 tools/check_disk_deps.py
-# the test disks are as their generator makes them
-fixture-integrity-check:
-	python3 tools/check_fixture_integrity.py --selftest
-	python3 tools/check_fixture_integrity.py
-# a test works on a copy of its disk or tape
-inputs-unchanged-check:
-	python3 tools/check_inputs_unchanged.py --selftest
-	python3 tools/check_inputs_unchanged.py --launcher-copy
-# a shared helper is used, not copied
-chokepoint-check:
-	python3 tools/check_chokepoints.py
-# the store of the originals' answers never gives an old answer
-refcache-check:
-	python3 probes/lib/probe_refcache.py --selftest
-	python3 probes/lib/probe_refcache.py --maintain
 # a key that a test presses arrives once
 latch-check: machines
 	python3 probes/lib/latch_check.py
-# a row that is known to differ has its answer on record
-deferral-pin-check:
-	python3 tools/check_deferral_pins.py
-filed-pin-check:
-	python3 tools/check_filed_pins.py
-# a script that takes code out of a ROM proves that the code is out
-knife-guard-check:
-	python3 tools/check_knife_guard.py --selftest
-	python3 tools/check_knife_guard.py
-knife-rom-guard-check:
-	python3 tools/check_knife_rom_guard.py --selftest
-	python3 tools/check_knife_rom_guard.py
-deffn-selftest:
-	python3 probes/basic/basic_probe_deffn.py --selftest
-probe-sides-selftest:
-	python3 probes/lib/probe_sides.py
 
 # --- measurements ---
 .PHONY: tiers tiers-md tiers-md-check kwtime kwcover

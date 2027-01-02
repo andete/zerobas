@@ -19,7 +19,7 @@
       ALSO: docs/concepts/memory-map.md's status line is stale (FRE "14 bytes more", "the disk build 531 bytes
       ahead"; since D-BOOTCELLS FRE equals the references) -- fix it with this unit, and link both concept pages
       (memory-map.md, disk-rom-host.md) to the atlas.
-      STARTED FROM: evidence/claimuse_probe.py (D-DISKROMHOST step 4 (a): $F195-$F37F, two scenarios, three
+      STARTED FROM: evidence/claimuse_probe.py@3934b4f4d (D-DISKROMHOST step 4 (a): $F195-$F37F, two scenarios, three
       machines).
       ✅ V1 (2026-11-25): tools/ram_atlas.py (`--run`, `--check`) + tools/ram_atlas_render.py -> docs/ram-atlas.md
       (711 rows over 8 runs: VG plain, VG + HBD-F1 dos / basic, CF-3300 dos / basic, zerobas NODISK plain, DISK dos /

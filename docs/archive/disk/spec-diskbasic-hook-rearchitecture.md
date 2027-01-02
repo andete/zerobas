@@ -56,8 +56,8 @@ addresses are the reference's internal detail, noted and never called.
   code reads `KBUF` and the variable entry **at the same PCs the control
   `PRINT A$+".BAS"` uses**. `FILES 5` raises its Type mismatch inside the
   call-back; bare `FILES` skips the call-back entirely
-  ([`cf_trace.py`](../../../evidence/cf_trace.py),
-  [`cf_whoreads.py`](../../../evidence/cf_whoreads.py)).
+  ([`cf_trace.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/cf_trace.py),
+  [`cf_whoreads.py`](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/cf_whoreads.py)).
 * **Not carry.** Neither `SCF;RET` nor `XOR A;RET` signals "handled"; the
   reference's convention is something else and is **left unclaimed**.
 
@@ -398,7 +398,7 @@ point, it does not apply, and the remaining 975 B cannot start.
 **This is a KNOWN open item arriving from the other side**: the CF-3300's census
 is **35 claimed cells** (D-CFARCH) against our fourteen. Some of the other
 twenty-one are very likely these verbs. Identifying them is an ORACLE
-measurement — `evidence/hookid_probe.py`'s POKE method, with its two controls
+measurement — `evidence/hookid_probe.py@3934b4f4d`'s POKE method, with its two controls
 (poke nothing must not move; poke a NAMED cell must flip its verb) — not a code
 move, and it is the prerequisite for the rest of phase 3.
 

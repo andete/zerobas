@@ -56,7 +56,7 @@ A SCOPE CLAIM AND NOT A COVERAGE ONE** ([[a-hand-listed-denominator-is-a-scope-c
 
 ## 3. The instrument
 
-`evidence/missop_probe.py` — D-TRAPSVC's shape: whole programs,
+`evidence/missop_probe.py@3934b4f4d` — D-TRAPSVC's shape: whole programs,
 **boot-per-case**, on **both references and zerobas**, one fenced value per row,
 a non-numeric fence rejected as the source echo ([[trapsvc-echo-fence]]).
 
@@ -258,13 +258,13 @@ here the cited row was not even green for the wrong reason, it was green for a
 
 ## 9. What was run
 
-`evidence/missop_probe.py` (26 rows × 3 machines, boot-per-case, 78 runs) →
+`evidence/missop_probe.py@3934b4f4d` (26 rows × 3 machines, boot-per-case, 78 runs) →
 `evidence/missop_probe.out`; the four design discriminators first run alone →
-`evidence/missop_disc.out`; `evidence/missop_blast.py` (11 rows × 3) against
+`evidence/missop_disc.out`; `evidence/missop_blast.py@3934b4f4d` (11 rows × 3) against
 both the wide and the narrowed build → `evidence/missop_blast_wide.out` and
 `evidence/missop_blast.out`; the narrowed build's verb matrix →
 `evidence/missop_after2_zb.out`. Predictions were written before each round:
-`evidence/missop_fix_predictions.md`. Knives: `evidence/missop_knives.py` →
+`evidence/missop_fix_predictions.md`. Knives: `evidence/missop_knives.py@3934b4f4d` →
 `evidence/missop_knives.out`. Gates in §15.
 
 ## 10. ✅ AS BUILT — 5 B at its own label, funded by a 7 B promotion
@@ -383,7 +383,7 @@ jumps *over* `ev_f_empty` to `ev_f_defer`, so the two codes never meet.
 
 ## 12. 🔬 Knives — 3 of 3 EXACT, and one of them re-creates the bug
 
-`evidence/missop_knives.py`. Each knife is size-neutral, is preceded by
+`evidence/missop_knives.py@3934b4f4d`. Each knife is size-neutral, is preceded by
 `rm -rf build`, restores by WRITING THE BYTES, and asserts that
 `basic-reloc.rom` + the merged image moved and **`overflow.rom` did not**. All three
 score the **union of both probes — 37 rows** (26 verb matrix + 11 blast
@@ -493,7 +493,7 @@ was required and what is here cannot start one*.
 ---
 
 
-## 14. The blast radius, measured — `evidence/missop_blast.py`
+## 14. The blast radius, measured — `evidence/missop_blast.py@3934b4f4d`
 
 11 rows × 3 machines, run against the **wide** build
 (`evidence/missop_blast_wide.out`) and again against the **narrowed** one

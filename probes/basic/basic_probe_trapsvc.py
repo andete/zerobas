@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""D-TRAPSVC -- does leaving a trap handler WITHOUT its `RETURN` kill that trap?
 
-Promoted from `evidence/trapsvc_probe.py` on 2026-09-09, when the last two
+Promoted from `evidence/trapsvc_probe.py@3934b4f4d` on 2026-09-09, when the last two
 divergent rows of the set CLOSED. `docs/control-stack.md` §4 is the detail;
 this file is the gate that keeps the answer from rotting back.
 
@@ -49,7 +49,7 @@ nothing and it is what makes a future regression legible instead of blank.
 ON INTERVAL is the instrument because it is the ONLY self-firing MSX1 trap --
 KEY/STRIG/SPRITE/STOP need a human -- and all five share `check_traps` and
 `trap_return_check` verbatim (the index is a parameter). `SPRITE` was measured
-against the same 2x2 on 2026-08-26 (`evidence/clrtrapstk_sprite_probe.py`), which is
+against the same 2x2 on 2026-08-26 (`evidence/clrtrapstk_sprite_probe.py@3934b4f4d`), which is
 what turned that code argument into a measurement.
 """
 from __future__ import annotations

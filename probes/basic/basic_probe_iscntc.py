@@ -14,7 +14,7 @@ program). Black-box: registers, work-area RAM and the text screen only.
     python3 -u probes/basic/basic_probe_iscntc.py [--gate] [ROW ...]
 
 `make iscntc-acceptance` runs every row (D-BIOSRUNG, 2026-11-12); the development copy
-with its cuts' history is evidence/iscntc_probe.py. A `<NO OUTPUT>` reading is a
+with its cuts' history is evidence/iscntc_probe.py@3934b4f4d. A `<NO OUTPUT>` reading is a
 reading -- the VG-8020's STOP wait prints nothing -- and `iscntc_f4_stop` is the row
 that separates that wait from a hang (both machines return A = 4 after the press). An
 empty capture is an instrument fault (exit 2).

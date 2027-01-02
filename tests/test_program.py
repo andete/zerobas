@@ -426,7 +426,7 @@ def test_delete_line(m, fails):
 
     # 4f. Delete a non-existent line: the chain is unchanged AND it is ERR 8
     #     (D-EDITCLR, 2026-11-06: `Undefined line number` on the VG-8020, measured
-    #     by the typed session evidence/editclear_a.ses -- no relink, no reset)
+    #     by the typed session evidence/editclear_a.ses@3934b4f4d -- no relink, no reset)
     entries_before = walk_chain(m)
     raised = []
     m.trap("raise_error", lambda mm: raised.append(mm.cpu.a))

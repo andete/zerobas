@@ -1,4 +1,4 @@
-# command: python3 evidence/drawspeed2_probe.py
+# command: python3 evidence/drawspeed2_probe.py@3934b4f4d
 
 SCREEN 2          Philips_VG_8020   zerobas_MSX1_EU   ours / the reference
 empty loop                    311               209   0.67

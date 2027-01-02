@@ -49,8 +49,6 @@ GENERATORS = [
      "docs/ram-map.md", ("write", ["tools/ram_map.py", "--doc"])),
     ("tool-index", re.compile(r"^(Makefile|docs/tools\.md|tools/[^/]+\.py|tools/git-hooks/.+|(probes|tests)/.+\.py)$"),
      "docs/tools.md", ("write", ["tools/tool_index.py", "--write"])),
-    # last: it lists every tracked file that cites an evidence file, the pages above too
-    ("evidence-index", re.compile(r"."), "evidence/INDEX.tsv", ("write", ["tools/evidence_index.py", "--write"])),
 ]
 
 
@@ -131,8 +129,13 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(root, argv[0]), *argv[1:]], cwd=root,
                            capture_output=True, text=True)
         if r.returncode != 0 or (how == "stdout" and not r.stdout.strip()):
-            print(f"⚠️ precommit_generated: {name} refused (rc={r.returncode}); {page} NOT refreshed -- the gate's "
-                  f"check will say why:\n{(r.stderr or r.stdout)[-600:]}", file=sys.stderr)
+            # no check looks at the pages that a script writes itself, so a failure stops the commit; the sheet of BASIC's
+            # words is checked by the local run (tiers-md-check), and its script refuses when the ROMs changed since the sweep
+            stop = how == "write"
+            print(f"{'🔴' if stop else '⚠️'} precommit_generated: {page} is not written, {argv[0]} ended with {r.returncode}"
+                  f"{' -- COMMIT REFUSED' if stop else ''}:\n{(r.stderr or r.stdout)[-600:]}", file=sys.stderr)
+            if stop:
+                return 1
             continue
         if how == "stdout":
             with open(os.path.join(root, page), "w", encoding="utf-8") as fh:

@@ -1,4 +1,4 @@
-# command: python3 evidence/linein_probe.py Philips_VG_8020 Philips_NMS_8250
+# command: python3 evidence/linein_probe.py@3934b4f4d Philips_VG_8020 Philips_NMS_8250
 == a typed line: ['PRINT 1']
   Philips_VG_8020
     H.DIRD AUTFLG=0 row 3 col 1 FSTPOS=F400 CURLIN=65535 HL=F41E

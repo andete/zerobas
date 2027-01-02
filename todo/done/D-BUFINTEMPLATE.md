@@ -8,8 +8,8 @@
         skips one, ^L / CLS skips up to the next key typed, ^X / SELECT copies up to it, INS / ^R toggles insert,
         HOME / ^K makes a new template. Our [BUFIN page](../../disk/docs/bdos/BUFIN.md)'s Ctrl-X ("dropped, and the
         next key is dropped too") and Ctrl-R ("nothing") look like these keys' effects with an empty template.
-      📏 **MEASURED (2026-12-18, [AE_buftmpl.out](../../evidence/AE_buftmpl.out), [buftmpl_probe.py](../../evidence/buftmpl_probe.py),
-        [buftmpl.asm](../../evidence/buftmpl.asm)):** our program calls BUFIN into buf1 (ABCDEF), overwrites buf1,
+      📏 **MEASURED (2026-12-18, [AE_buftmpl.out](../../evidence/AE_buftmpl.out), [buftmpl_probe.py](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/buftmpl_probe.py),
+        [buftmpl.asm](https://github.com/andete/zerobas/blob/3934b4f4d/evidence/buftmpl.asm)):** our program calls BUFIN into buf1 (ABCDEF), overwrites buf1,
         then calls BUFIN into buf2, which arrives holding count 3 "QRS". On the CF-3300:
         - The template is the CALLER'S BUFFER as it arrives (DOWN gives QRS, not ABCDEF): no system copy of the
           last line. A count above the buffer's length ($EE in a 20-byte buffer) is no template (DOWN gives "").

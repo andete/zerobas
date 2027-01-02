@@ -448,7 +448,7 @@ es_noword:
 ; ARYTAB and keeps its own offset correction.)
 ; Nothing undoes the early create: an error raised by the right side leaves the
 ; target standing with its zero value, as on the reference.
-; Evidence: evidence/letnew_probe.py, evidence/letnew_run.out.
+; Evidence: evidence/letnew_probe.py@3934b4f4d, evidence/letnew_run.out.
 ex_let:                                     ; LET, or no word at all
                 call    ptr_named           ; `LET TIME=5` and `LET VDP(0)=2` are Syntax errors, as on the references
 ; let_val: `=` and the value into the target at DE, of type A. HL = the cursor, in and out. FOR's start value too.

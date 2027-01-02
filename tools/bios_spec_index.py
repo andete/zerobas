@@ -168,10 +168,10 @@ def main():
     elif "--check" in sys.argv:
         cur = open(INDEX, encoding="utf-8").read() if os.path.exists(INDEX) else ""
         if cur != text:
-            print("🔴 bios-spec-index-check: docs/bios/index.md DIFFERS from its generator -- run "
+            print("🔴 bios-spec-index: docs/bios/index.md DIFFERS from its generator -- run "
                   "`make bios-spec-index`")
             return 1
-        print("bios-spec-index-check: docs/bios/index.md matches its generator")
+        print("bios-spec-index: docs/bios/index.md matches its generator")
     else:
         sys.stdout.write(text)
     return 0

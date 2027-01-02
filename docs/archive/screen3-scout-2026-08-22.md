@@ -2,7 +2,7 @@
 
 Status: **SCOUT ONLY — nothing implemented.** Baseline `98c0d14`, clean build,
 low **46 B** / main page 1 **8 B** / sub page 0 **3299 B** / sub page 1 **1624 B**.
-Instrument: `evidence/s3_scout_probe.py`, boot-per-case on **both** references.
+Instrument: `evidence/s3_scout_probe.py@3934b4f4d`, boot-per-case on **both** references.
 
 `TODO.md` has carried SCREEN 3 as *"unpriced and never scouted — the largest
 unknown on the list"* since the 2026-08-21 gap sweep. This prices it, and three of

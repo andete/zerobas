@@ -129,7 +129,7 @@ the stub without passing `$0030`/`$001C`; and who writes the staged name. None
 changes the answer.
 🔴 **AND THE INVESTIGATION VOIDED ONE OF ITS OWN PROBES, WHICH LANDS ON AN EARLIER
 READING OF MINE TOO: AT t=22 s THE CF-3300 IS STILL AT THE DISK ROM'S "Enter date"
-PROMPT.** `evidence/cf_stubfind.py` typed into that prompt and saw page 1
+PROMPT.** `evidence/cf_stubfind.py@3934b4f4d` typed into that prompt and saw page 1
 permanently in slot 3-1; it is kept as the recorded blind instrument. **That is
 also why my own slot trace read `A8 = $FC` with page 1 in slot 3** — it was
 sampling the disk ROM's prompt, not BASIC. ✅ The 35-cell census was RE-RUN at
