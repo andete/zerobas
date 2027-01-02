@@ -1197,10 +1197,8 @@ evidence/XVDPREG_run5.out	34b48db894f7	probes/bios/biosl_run.py	probes/bios/spec
 evidence/XVRAM_run4.out	f267b63c7aed				unknown	
 evidence/accentkey_probe.out	3be9f7a9f019	probes/bios/accentkey_probe.py	--record		stated	file
 evidence/ampb_blank.out	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/ampb_blank.rows		stated	file
-evidence/arabicmsx_probe.out	db3820199567	evidence/arabicmsx_probe.py		Al_Alamiah_AX170+Sony_HBD-F1,Bawareth_Perfect_MSX1+Sony_HBD-F1,Al_Alamiah_AX370	stated	file
-evidence/arabicmsx_probe.py	db3820199567				n/a	
-evidence/arabictext_probe.out	77a20a95b294	evidence/arabictext_probe.py		Al_Alamiah_AX170+Sony_HBD-F1,Yamaha_AX500,Bawareth_Perfect_MSX1+Sony_HBD-F1	stated	file
-evidence/arabictext_probe.py	77a20a95b294				n/a	
+evidence/arabicmsx_probe.out	db3820199567	probes/bios/arabicmsx_probe.py		Al_Alamiah_AX170+Sony_HBD-F1,Bawareth_Perfect_MSX1+Sony_HBD-F1,Al_Alamiah_AX370	stated	file
+evidence/arabictext_probe.out	77a20a95b294	probes/bios/arabictext_probe.py		Al_Alamiah_AX170+Sony_HBD-F1,Yamaha_AX500,Bawareth_Perfect_MSX1+Sony_HBD-F1	stated	file
 evidence/argspace_after.out	5f10c9f239b8				unknown	
 evidence/argspace_run.out	5f10c9f239b8	evidence/argspace_sprite_probe.py			inferred	cite:probes/basic/basic_probe_argspace.py
 evidence/argspace_sprite_probe.py	5f10c9f239b8				n/a	
@@ -1219,11 +1217,9 @@ evidence/basent_autoexec.out	f067c19c4b61				unknown
 evidence/basent_boothook.out	daf15c8de46e	evidence/basent_boothook_probe.py			stated	file
 evidence/basent_return.out	daf15c8de46e	evidence/basent_return_probe.py	National_CF-3300 Sony_HB-F700P Philips_NMS_8250 zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK		stated	file
 evidence/basic20vs21.out	b0274c85910e	the four commands below, each with a real MSX2 with BASIC 2.0 (Sony HB-F700P) beside one with 2.1 (Philips NMS 8250); 2026-12-26		Sony_HB-F700P,Philips_NMS_8250	stated	file
-evidence/basic_sizes.out	870c0f5c74fc	evidence/basic_sizes.py			inferred	name
-evidence/basic_sizes.py	870c0f5c74fc				n/a	
-evidence/basic_where_probe.out	870c0f5c74fc	evidence/basic_where_probe.py	Philips_VG_8020 Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1ST zerobas_MSX1_EU		stated	file
-evidence/basic_where_probe.py	870c0f5c74fc				n/a	
-evidence/basic_where_turbor.out	6a141488736b	evidence/basic_where_probe.py	--turbor Panasonic_FS-A1GT Panasonic_FS-A1ST		stated	file
+evidence/basic_sizes.out	870c0f5c74fc	probes/basic/basic_sizes.py			inferred	name
+evidence/basic_where_probe.out	870c0f5c74fc	probes/basic/basic_where_probe.py	Philips_VG_8020 Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1ST zerobas_MSX1_EU		stated	file
+evidence/basic_where_turbor.out	6a141488736b	probes/basic/basic_where_probe.py	--turbor Panasonic_FS-A1GT Panasonic_FS-A1ST		stated	file
 evidence/basicint_73e5.out	62b0459dea3f				unknown	
 evidence/basicint_pins.out	967cd255238a				unknown	
 evidence/basicint_pop.out	00e251e8b7cd	tools/pin_plan.py			inferred	cite:basic/float-arith.asm
@@ -2023,7 +2019,6 @@ evidence/m1on2-triage-disk.md	d6472ae1c8c8				n/a
 evidence/m1on2-triage-gfx.md	d6472ae1c8c8				n/a	
 evidence/m1on2-triage-slots.md	d6472ae1c8c8				n/a	
 evidence/m1on2-triage-vdp.md	d6472ae1c8c8				n/a	
-evidence/m1on2_run.py	4fbe9268798b				n/a	
 evidence/mainentry_probe.out	b7379d3fa0f1	evidence/mainentry_probe.py			stated	file
 evidence/mainentry_probe.py	b7379d3fa0f1				n/a	
 evidence/masters_cells.out	f067c19c4b61	scratchpad/disklook.py			stated	file
@@ -2453,7 +2448,6 @@ evidence/trailblank_probe.py	2174ade9987a				n/a
 evidence/trall-triage-disk.md	23f4e97d2359				n/a	
 evidence/trall-triage-msx1.md	23f4e97d2359				n/a	
 evidence/trall-triage-msx2.md	23f4e97d2359				n/a	
-evidence/trall_run.py	23f4e97d2359				n/a	
 evidence/trapcells_probe.out	b10ef086ea56				unknown	
 evidence/trapcost3_playqueue.out	5366794b066c	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/trapcost_prof.out	cd4002895443				unknown	
@@ -2520,7 +2514,6 @@ evidence/xsubkyk_decode.py	9fa725e10924				n/a
 evidence/xsubmv2_decode.py	c23305408f37				n/a	
 evidence/xsubpch_decode.py	674b2363f572				n/a	
 evidence/xsubpvr_decode.py	4599b062f048				n/a	
-evidence/xva13_run.py	6f475cd1df00				n/a	
 evidence/y192_knife.py	66ddb705295a				n/a	
 evidence/yjkstmt2_probe.out	6a141488736b	probes/basic/yjkstmt2_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1WX Panasonic_FS-A1GT		stated	file
 evidence/zerolink_probe.out	ccf197a8e681	probes/disk/zerolink_probe.py	--record		stated	file

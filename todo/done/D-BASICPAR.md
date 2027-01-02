@@ -3,8 +3,8 @@
       🤖 **AUTONOMOUS** — in the order of docs/basic-placement.md, agreed 2026-12-24.
       🧭 **JOOST 2026-12-24**: "bring BASIC up to par with the reference, also size wise", with the four generations "together now so we can make proper
         choices for placement and size". A lead in speed over the reference may go for room; never slower than the reference.
-      ✅ **MEASURED 2026-12-24**: where the references run each statement and how long it takes (evidence/basic_where_probe.py and .out, eight machines),
-        and what each part of ours takes (evidence/basic_sizes.py and .out). About 46,600 bytes today, 21,300 is the room on MSX1.
+      ✅ **MEASURED 2026-12-24**: where the references run each statement and how long it takes (probes/basic/basic_where_probe.py and .out, eight machines),
+        and what each part of ours takes (probes/basic/basic_sizes.py and .out). About 46,600 bytes today, 21,300 is the room on MSX1.
       ✅ **STEP 1, PREPARED 2026-12-24**: cbios/ follows C-BIOS 0.36; the BASIC assembles into its MSX2 and MSX2+ main ROMs, every fixed address in
         place (BASIC_ORG per generation).
       ✅ **STEP 1, THE MSX2 MACHINE 2026-12-24**: `zerobas_MSX2_EU` and `zerobas_MSX2_EU_DISK` run this BASIC on C-BIOS's MSX2 BIOS (not shipped);

@@ -41,8 +41,8 @@ A and B are the same but for three small things: what `PRINT` shows for the code
 `CHR$(1)` in text from right to left. **zerobas follows A.** The AX200 and the AX230 start in a menu of their own.
 
 The measurements are in two records: the statements, the character codes, the keys and the printer on the AX170, the Bawareth and the AX370
-([program](../../evidence/arabicmsx_probe.py), [answers](../../evidence/arabicmsx_probe.out)), and `PRINT` and the editor on the AX170 and the AX500
-([program](../../evidence/arabictext_probe.py), [answers](../../evidence/arabictext_probe.out)).
+([program](../../probes/bios/arabicmsx_probe.py), [answers](../../evidence/arabicmsx_probe.out)), and `PRINT` and the editor on the AX170 and the AX500
+([program](../../probes/bios/arabictext_probe.py), [answers](../../evidence/arabictext_probe.out)).
 
 ## Measured
 

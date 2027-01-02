@@ -87,7 +87,7 @@ The rule: nothing is assumed unchanged from an earlier generation. Every existin
 BIOS probe — `probes/bios/spec/*.asm` (MSX1, MSX2 and MSX2+) and `probes/bios/biosl/*.asm`, 206 in all — was run on
 both turbo R references with [`biosl_run.py --row turbor`](../../probes/bios/biosl_run.py) ("ref" = FS-A1GT,
 "ours" = FS-A1ST), one file per probe in [evidence/AE_trall/](../../evidence/AE_trall/), by
-[evidence/trall_run.py](../../evidence/trall_run.py) (each run in an isolated instance with empty clock-chip state).
+[probes/bios/trall_run.py](../../probes/bios/trall_run.py) (each run in an isolated instance with empty clock-chip state).
 [evidence/trall_cmp.py](https://github.com/andete/zerobas/blob/56ad77fd15cd2169401858547e981c1c18011524/evidence/trall_cmp.py) sets the A1GT's capture against the reading the page is based
 on — the VG-8020's committed run for an MSX1 probe (the `disk` row, VG-8020 + NMS 1200, for a `; @disk` probe), the
 FS-A1WSX's committed run for an MSX2 / MSX2+ probe — and, for an MSX1 probe, also against the FS-A1WSX's reading of
@@ -110,7 +110,7 @@ Clean room: only captures (RAM the probes write, VRAM, I/O through the probes' o
 | TIMING / CLOCK | 21 | VDP S#2 read at a random moment, JIFFY / INTCNT / SCNCNT, a key scan inside the case or not, PSG-log timestamps, the RTC's time of day, a calibrated loop |
 | POWER-ON | 16 | only cells no case writes (the capture's last byte, unused log slots): the turbo R's power-on RAM pattern |
 | **NEW-TR** | 21 | the turbo R's BIOS / I/O behaves differently — listed below (18 in the first pass; xtap1, xtap5 and b7tape since `@tape` runs without a cassette port, below) |
-| APPARATUS | 1 | xva13 needs a 64 KB-VRAM machine config ([evidence/xva13_run.py](../../evidence/xva13_run.py)); run on the stock 128 KB turbo Rs it says nothing |
+| APPARATUS | 1 | xva13 needs a 64 KB-VRAM machine config ([probes/bios/xva13_run.py](../../probes/bios/xva13_run.py)); run on the stock 128 KB turbo Rs it says nothing |
 | turbo R probe | 3 | xchgcpu / xgetcpu / xtrboot are this generation's own ([CHGCPU](main/CHGCPU.md), [GETCPU](main/GETCPU.md)) |
 
 **`@tape` without a cassette port**: in the first pass xtap1 / xtap5 / b7tape gave no reading — the

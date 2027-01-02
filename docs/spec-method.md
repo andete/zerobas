@@ -197,7 +197,7 @@ that was measured (the wraps, the scroll, the edges).
   machines -- Sony HB-F900 (MSX2, JP), Philips NMS 8250 (MSX2, EU), Panasonic FS-A1WSX (MSX2+, JP);
   the turbo R's is the Panasonic FS-A1GT. Every generation's calls are re-measured on EVERY later
   one, each machine its own reading: an MSX1 page's cases run there through
-  `probes/bios/biosl_run.py --row msx2all` (evidence/m1on2_run.py runs them all,
+  `probes/bios/biosl_run.py --row msx2all` (probes/bios/m1on2_run.py runs them all,
   evidence/m1on2_cmp.py@75c35e018 sets them against the VG-8020). zerobas is an MSX1; these readings shape
   the page and C-BIOS's MSX2 builds, not zerobas's Differences.
 

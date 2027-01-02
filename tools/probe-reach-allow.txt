@@ -25,6 +25,13 @@ colon_probe measures rows of the table in tools/kwerrset.py; run by hand
 killopen_probe measures rows of the table in tools/kwerrset.py; run by hand
 varptrch_probe measures rows of the table in tools/kwerrset.py; run by hand
 kwdoc_examples runs the example of every keyword page on zerobas and an original; run by hand
+arabictext_probe compares the text of an Arabic MSX with the record; run by hand (todo/open/D-ARABICMSX.md)
+arabicmsx_probe asks an Arabic machine what it has; run by hand
+xva13_run runs the rule page xva13 on a machine with 64 KB of video memory; run by hand
+m1on2_run runs the MSX1 rule pages on the MSX2s; run by hand
+trall_run runs the rule pages on the turbo Rs; run by hand
+basic_where_probe measures which ROM a statement runs in, for docs/basic-placement.md; run by hand
+basic_sizes measures the size of BASIC's parts, for docs/basic-placement.md; run by hand
 basic_probe_lvsites lists where each statement accepts a variable, on the originals and ours; run by hand
 diskbasic_probe_chancost measures what a file channel costs; run by hand
 basic_probe_bload  ✅ ARCHIVED AND STILL RE-PROVABLE -- RUN GREEN 2026-08-31 (D-PROBEREACH4), serially on a fresh build. Its finding is written up in a spec; keeping it means the fact can be RE-PROVEN when the code changes, which is the point of an archive. No `make` target by choice; the slot is the NEEDS-JOOST runtime call.

@@ -4,7 +4,7 @@
       separate reading (the FS-A1WSX), never inherited from the NMS 8250 / HB-F900 rows.
       🎚️ TIER 1 — Joost 2026-11-23: "we cannot assume that e.g. msx1 bios calls behave exactly the same on an msx2";
       part of D-MSX2SPEC.
-      🤖 **AUTONOMOUS** — evidence/m1on2_run.py runs every MSX1 spec probe and biosl rung with biosl_run.py
+      🤖 **AUTONOMOUS** — probes/bios/m1on2_run.py runs every MSX1 spec probe and biosl rung with biosl_run.py
       `--row msx2all` (NMS 8250 / HB-F900 / FS-A1WSX vs C-BIOS's MSX2 builds), one file per probe in
       evidence/AE_m1on2/. Then: set each MSX2 `CAP ref` against the VG-8020's committed one; where they differ, the
       MSX1 page grows a per-generation row (a rule that names its generation), and where C-BIOS MSX2 differs from its

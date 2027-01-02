@@ -5,7 +5,7 @@
       Joost approved on 2026-12-31: steps 1 and 2 for MSX1 and MSX2; the Arabic ROM in slot 0-1; the published flags for its state, and only cells the originals use themselves; the four sources in
         [allowed-sources.md](../../docs/allowed-sources.md).
       Built: [arabic.asm](../../cbios/src/arabic.asm), about 10 of its 16 KB used, and the machines `zerobas_MSX1_AR` and `zerobas_MSX2_AR`, each also with `_DISK`.
-        `python3 evidence/arabictext_probe.py --check` compares them with the originals; no CI target runs it yet.
+        `python3 probes/bios/arabictext_probe.py --check` compares them with the originals; no CI target runs it yet.
       Not built:
       - Step 3: `CALL GPRINT`, Arabic on the printer, `ASTR`, `ESTR`, `PRESORT`, `PRESEND`, `COMPRESS`, and `HCOPY`, `CHCOPY`, `SPAINT`.
       - Step 4: the entries `$4010` to `$401F`, for the few cartridges that call them. `$4010`, `$4016` and `$4019` are clear enough, and `$401F` as the Bawareth has it; `$4013` and `$401C` are not.

@@ -42,7 +42,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 |---|---|---|---|
 | `zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK` | the product: MSX1 EU + zerobas BASIC, without / with disk | yes ([make_dist.py](../tools/make_dist.py)) | every BASIC and Disk BASIC gate |
 | `zerobas_<GEN>[_<REGION>]`, `..._DISK`, with `MSX1`, `MSX2`, `MSX2P` (the MSX2+) or `MSXTR` (the turbo R); no region is the international one (30) | the same BASIC on each of C-BIOS's other machines, with the statements of its generation and the characters, colours and first screen of [its country](concepts/generations.md) | yes | `make country-acceptance`, `programs-*-acceptance`, D-BASICPAR |
-| `zerobas_MSX1_AR`, `zerobas_MSX2_AR`, `..._DISK` | the EU machine with the Arabic ROM: [Arabic letters, text from right to left, a second alphabet on the keyboard](concepts/arabic-msx.md) | yes | `evidence/arabictext_probe.py --check` |
+| `zerobas_MSX1_AR`, `zerobas_MSX2_AR`, `..._DISK` | the EU machine with the Arabic ROM: [Arabic letters, text from right to left, a second alphabet on the keyboard](concepts/arabic-msx.md) | yes | `probes/bios/arabictext_probe.py --check` |
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
 | extensions `zerobas-disk`, `zerobas-disk-2drives` | zerobas's disk ROM as a cartridge, with one drive or two | yes | any machine |
 | extension `zerobas-dos2` | zerobas's [MSX-DOS 2 kernel](../disk2/docs/README.md) as a cartridge (`-ext zerobas-dos2`) for an MSX2 or later with a disk drive and 128 KB; the turbo R machines have it built in | yes | `make dos2-check` |

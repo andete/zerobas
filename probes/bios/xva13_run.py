@@ -16,7 +16,7 @@ it and points its msx2eu / msx2jp / msx2p rows at the variants in-process (the f
 import os
 import sys
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 sys.path.insert(0, os.path.join(REPO, "probes", "bios"))
 import openmsx_paths  # noqa: E402

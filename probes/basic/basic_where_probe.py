@@ -11,7 +11,7 @@ usage: basic_where_probe.py [--only TEXT] [MACHINE ...]
        basic_where_probe.py --turbor [MACHINE ...]      the turbo R's own CALL statements instead (basic_where_turbor.out)
 """
 import concurrent.futures as cf, os, re, subprocess, sys, tempfile
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib", "probes")]
 import probe_tmp, omsx_preflight  # noqa: E401,F401
 REFS = ["Philips_VG_8020", "Philips_NMS_8250", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"]
@@ -109,7 +109,7 @@ def main():
     a = [x for x in sys.argv[1:] if x != "--turbor"]; only = None
     if a[:1] == ["--only"]: only, a = a[1], a[2:]
     ms = a or REFS
-    print("# command: python3 evidence/basic_where_probe.py", " ".join(sys.argv[1:]))
+    print("# command: python3 probes/basic/basic_where_probe.py", " ".join(sys.argv[1:]))
     print("# per machine: cycles from OUT to OUT (- = does not come back), ERR n = BASIC error n, slots of page 0/page 1 = cycles, [sub-ROM entries]")
     with cf.ThreadPoolExecutor(7) as p: P = list(p.map(lambda x: run(x[0], only, x[1]), [(m, k) for m in ms for k in range(PARTS)]))
     R = [(P[i * PARTS][0], {k: v for _, r in P[i * PARTS:(i + 1) * PARTS] for k, v in r.items()}) for i in range(len(ms))]

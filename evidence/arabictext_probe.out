@@ -1,4 +1,4 @@
-# command: python3 evidence/arabictext_probe.py
+# command: python3 probes/bios/arabictext_probe.py
 # describe: cbios-handover-3-45-gd7ae891ae-dirty
 # machines: Al_Alamiah_AX170+Sony_HBD-F1,Yamaha_AX500,Bawareth_Perfect_MSX1+Sony_HBD-F1
 # roms: basic-reloc.rom=10892410 cbios_logo_msx1.rom=b5a81b4f disk.rom=4088eaac dos2.rom=c36927d2 zerobas-main-eu.rom=b75f7586

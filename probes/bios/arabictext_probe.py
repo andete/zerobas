@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """arabictext_probe -- text on an Arabic MSX: PRINT from right to left, how letters join, INPUT and the line editor.
 
-    python3 evidence/arabictext_probe.py > evidence/arabictext_probe.out    record the original machines
-    python3 evidence/arabictext_probe.py --check [MACHINE ...]              compare ours with the record (exit 1 on a difference)
+    python3 probes/bios/arabictext_probe.py > evidence/arabictext_probe.out    record the original machines
+    python3 probes/bios/arabictext_probe.py --check [MACHINE ...]              compare ours with the record (exit 1 on a difference)
 
 A state is what is on the screen, as codes, and where the cursor is. The editor gets keys chosen at random from a fixed seed.
 
@@ -17,12 +17,12 @@ import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "probes", "lib"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
 import basrun  # noqa: E402
 import msxrun  # noqa: E402
 import provenance  # noqa: E402
 
-RECORD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arabictext_probe.out")
+RECORD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "evidence", "arabictext_probe.out")
 ORIGINALS = ["Al_Alamiah_AX170+Sony_HBD-F1", "Yamaha_AX500"]
 LTR_TOO = "Bawareth_Perfect_MSX1+Sony_HBD-F1"      # for PRINT from left to right only: from right to left it has rules of its own
 NOT_FOLLOWED = "LOCATE, not followed"              # recorded, and left out of the comparison

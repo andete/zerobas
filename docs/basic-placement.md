@@ -17,7 +17,7 @@ overflow ROM of our own, which no real MSX1 has.
 
 ## Where the references run each statement
 
-[basic_where_probe.py](../evidence/basic_where_probe.py) runs 189 statements, in several screen modes, on a VG-8020 and on six machines
+[basic_where_probe.py](../probes/basic/basic_where_probe.py) runs 189 statements, in several screen modes, on a VG-8020 and on six machines
 from MSX2 to turbo R: NMS 8250, HB-F900, FS-A1WX, FS-A1WSX, FS-A1GT, FS-A1ST. It notes which ROM is selected and which published sub-ROM entry is
 reached ([results](../evidence/basic_where_probe.out)). The six agree, but for `KEY 1,"A"` and `MOTOR`, which are about the machine
 and not about the place.
@@ -50,7 +50,7 @@ What follows from it:
 
 ## The size of each part
 
-The bytes are label spans, every file counted; when the shrinking began they were 46,596 ([basic_sizes.py](../evidence/basic_sizes.py), [output](../evidence/basic_sizes.out)). How the targets are divided
+The bytes are label spans, every file counted; when the shrinking began they were 46,596 ([basic_sizes.py](../probes/basic/basic_sizes.py), [output](../evidence/basic_sizes.out)). How the targets are divided
 is an estimate, as no reference ROM was read. The room on MSX1 was 21,300 bytes when this began; C-BIOS's start-up and mode code have become smaller since. Files and tape had 1,500 at first; the published
 addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes are still to be found in the other parts.
 

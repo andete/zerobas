@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """arabicmsx_probe -- what an Arabic MSX adds to BASIC: the CALL statements, the codes of the keys, text from right to left, the printer.
 
-    python3 evidence/arabicmsx_probe.py [MACHINE[+EXTENSION] ...]      (writes to the screen; the record is arabicmsx_probe.out)
+    python3 probes/bios/arabicmsx_probe.py [MACHINE[+EXTENSION] ...]      (writes to the screen; the record is arabicmsx_probe.out)
 
 The statements are those of the Sakhr AX-170 User Manual (1987), pages 40-42. A machine needs a drive (+Sony_HBD-F1).
 
@@ -19,7 +19,7 @@ import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "probes", "lib"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
 import basrun  # noqa: E402
 import msxrun  # noqa: E402
 import provenance  # noqa: E402

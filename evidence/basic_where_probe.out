@@ -1,4 +1,4 @@
-# command: python3 evidence/basic_where_probe.py Philips_VG_8020 Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1ST zerobas_MSX1_EU
+# command: python3 probes/basic/basic_where_probe.py Philips_VG_8020 Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1ST zerobas_MSX1_EU
 # per machine: cycles from OUT to OUT (- = does not come back), ERR n = BASIC error n, slots of page 0/page 1 = cycles, [sub-ROM entries]
 # Philips_VG_8020 sub 00 main 0
 # Philips_NMS_8250 sub 83 main 0

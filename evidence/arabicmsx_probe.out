@@ -1,4 +1,4 @@
-# command: python3 evidence/arabicmsx_probe.py
+# command: python3 probes/bios/arabicmsx_probe.py
 # describe: cbios-handover-3-44-g1cd7726d3-dirty
 # machines: Al_Alamiah_AX170+Sony_HBD-F1,Bawareth_Perfect_MSX1+Sony_HBD-F1,Al_Alamiah_AX370
 # roms: basic-reloc.rom=10892410 cbios_logo_msx1.rom=b5a81b4f disk.rom=4088eaac zerobas-main-eu.rom=b4a4955d

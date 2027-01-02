@@ -36,3 +36,4 @@ probes/cartridge/cartentry_probe.py  b251d194a9a7  Our own machine code, written
 probes/cartridge/dbldiv_probe.py  4ca7ee4a9b9f  Our own machine code, written for this test: it copies two numbers of ours to DAC and ARG, calls a division entry and stores the registers
 probes/dos2/mtoff4029_probe.py  408779019618  Our own machine code, written for this test: it loads the registers, calls a disk ROM entry through CALSLT and stores the registers
 probes/start/getspa_probe.py  99f526828d58  Our own machine code, written for this test: it loads the registers, calls BASIC's string-space entry and stores the registers
+probes/bios/arabicmsx_probe.py  e4b08b2331e2  Our own machine code, written for this test: it loads the registers, calls an entry through CALSLT and stores the registers

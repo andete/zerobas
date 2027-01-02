@@ -1,4 +1,4 @@
-# command: python3 evidence/basic_where_probe.py --turbor Panasonic_FS-A1GT Panasonic_FS-A1ST
+# command: python3 probes/basic/basic_where_probe.py --turbor Panasonic_FS-A1GT Panasonic_FS-A1ST
 # per machine: cycles from OUT to OUT (- = does not come back), ERR n = BASIC error n, slots of page 0/page 1 = cycles, [sub-ROM entries]
 # Panasonic_FS-A1GT sub 87 main 128
 # Panasonic_FS-A1ST sub 87 main 128

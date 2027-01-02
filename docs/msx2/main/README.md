@@ -250,7 +250,7 @@ pointer's 14 bits), not from marked VRAM.
   $08 or 0 alike. Main CHGMOD does not enter SCREEN 10-12 (A = 12 left the previous case's SCRMOD 8 and R#25 0; the
   sub-ROM's [CHGMOD](../sub/CHGMOD.md): 10-12 change nothing), so the probe sets R#25 (and $FFFA) and SCRMOD by hand
   after CHGMOD 8. BASIC's SCREEN 10, 11 and 12 leave SCRMOD at 8 ([screen modes](../concepts/screen-modes.md)), so a BASIC program gets SCREEN 8's pages.
-- **64 KB of VRAM (VA-13; [xva13.asm](../../../probes/bios/spec/xva13.asm), run by [xva13_run.py](../../../evidence/xva13_run.py),
+- **64 KB of VRAM (VA-13; [xva13.asm](../../../probes/bios/spec/xva13.asm), run by [xva13_run.py](../../../probes/bios/xva13_run.py),
   [evidence/AE_xva13_msx2.out](../../../evidence/AE_xva13_msx2.out)).** DIFFERENT MACHINES: each reference's
   openMSX config (and C-BIOS's) with the VDP's `<vram>` set to 64 -- none of the three was sold so; the variants
   answer what these BIOSes do on a VDP without A16. **Every case VA-1 - VA-15 gives the same address as with
