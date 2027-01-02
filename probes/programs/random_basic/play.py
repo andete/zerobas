@@ -4,7 +4,8 @@
 """play -- random PLAY strings: gen(seed, n) -> a BASIC program's text.
 
 A test plays one to three strings and prints the error, or T and how long the music took (in 1/60 or 1/50 s, compared with some room), and what the sound chip's tone,
-noise, volume and envelope registers hold when it has ended, read with INP(&HA2). The first test in each line starts with BEEP, which sets PLAY back. The strings in two and three voices are constants, and
+noise, volume and envelope registers hold when it has ended, read with INP(&HA2). The timer interrupt can select another register in between, so a value counts when it
+comes five times in a row, with a random pause after a wrong one: without it the loop can run in step with the interrupt for ever. The first test in each line starts with BEEP, which sets PLAY back. The strings in two and three voices are constants, and
 a wrong one is only given in the first voice: the rest is in docs/known-differences.md.
 """
 import random
@@ -62,7 +63,7 @@ def gen(seed, n=LINES):
             voices = [c('""', '"T255"', '"T255",', '"T255",""', ',"T255"', 'A$', 'A$+"C"', '"T255C","","C64"', '"T255R64","T255R64","T255C64","C"', "5")]
         main.append(f'{100 + i} LPRINT"{100 + i}:";:GOSUB {at}:LPRINT')
         subs += [f'{at} BEEP:SOUND 8,0:TIME=0:PLAY {",".join(voices)}', f"{at + 1} GOSUB 800", f"{at + 2} RETURN"]
-    tail = ['800 IF PLAY(0) THEN 800', '810 LPRINT"T";TIME;:RESTORE:FOR K=1 TO 12:READ R:V=-1:W=0', '820 OUT &HA0,R:Q=INP(&HA2):IF Q=V THEN W=W+1 ELSE V=Q:W=0', '830 IF W<4 THEN 820', '840 LPRINT V;:NEXT:RETURN',
+    tail = ['800 IF PLAY(0) THEN 800', '810 LPRINT"T";TIME;:RESTORE:FOR K=1 TO 12:READ R:V=-1:W=0', '820 OUT &HA0,R:Q=INP(&HA2):IF Q=V THEN W=W+1 ELSE V=Q:W=0:FOR J=0 TO 9*RND(1):NEXT', '830 IF W<4 THEN 820', '840 LPRINT V;:NEXT:RETURN',
             "850 DATA 0,1,2,3,4,5,6,8,9,10,11,12", '9000 LPRINT"E";ERR;:RESUME NEXT']
     head = ['10 CLEAR 500:ON ERROR GOTO 9000:DIM B(3)', '20 A=12:A%=48:A$="C32E32":B(1)=6:B$="H":C=500:Z=5:Z$="5"']
     return "\r\n".join([*head, *main, f"{100 + n} END", *tail, *subs]) + "\r\n"
