@@ -34,13 +34,10 @@ that a program could see are listed first.
   read it, the file is open after the error, as on the originals; a read then gives `Disk I/O error` again on ours, and what the buffer held on the originals.
 - **Ignore after a sector that cannot be read, under MSX-DOS:** the originals leave out the rest of a big read but count it as read, and hand the disk-error
   handler the number of sectors left in B. Ours reads the rest, and B is always 1.
-- **Accented letters in a file name:** a European disk ROM makes a capital of them, sometimes without the accent (é becomes E); ours keeps the letter, as the Japanese disk ROMs do. A file saved
-  under such a name on a European machine is found on ours when you type the name as `FILES` shows it.
 
 ## Per entry
 
-- **[BUFIN](../bdos/BUFIN.md):** BS over a TAB wipes one place on the screen; the originals wipe
-  all it took (D-BUFINCTLBS). SELECT that stops inside a graphic character at the last free place stores its first byte.
+- **[BUFIN](../bdos/BUFIN.md):** SELECT that stops inside a graphic character at the last free place stores its first byte.
 - **[$535D](../fixed/535D.md):** after a TAB, A = $09; 0 on the originals.
 - **[DSKCHG](../bios/DSKCHG.md):** 
   - The window follows the CF-3300 (60 interrupts), not the NMS 1200 (49–56): one count cannot be both, and the

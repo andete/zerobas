@@ -87,7 +87,7 @@ dwr_fail:
                 call    derr
                 push    af                  ; [the code]
                 call    row_is0
-                jr      nz,dwf_err          ; FCB #0 only, not a numbered file
+                jp      nz,msf_err          ; FCB #0 only, not a numbered file
                 call    bin_wr              ; Z = no Ctrl-Z
                 res     1,(hl)              ; once: a write that fails below lands here again
                 ld      a,$1A
@@ -100,10 +100,7 @@ dwr_fail:
                 push    af
                 call    ix_close            ; the sector is given up by now
 dwf_shut:
-                call    ms_close
-dwf_err:
-                pop     af
-                jp      hk_err_exit
+                jp      msf_shut
 ; ms_nulo -- H.NULO, an open. Contract: disk/docs/hooks/H.NULO.md. Mode 4 keeps the file, or makes it when
 ; missing, with H.NOFO's LEN= as its record length; the record (+9) is not touched, as the CF-3300 leaves it.
 ; A device that is no drive (the tape, the printer, a screen, a cartridge's), and a mode other than 1, 2, 4, 8 and $80,
@@ -217,7 +214,7 @@ dop_z:
                 inc     hl                  ; +5 .. +8 := 0, the position (+6) among them: BASIC reads +8 for
                 ld      b, 4                ; the file's column (PRINT #'s commas and TAB), and the reference's
 dlk_z:                                      ; open clears all four in every mode
-                ld      (hl), 0
+                ld      (hl), c             ; (0)
                 inc     hl
                 djnz    dlk_z
                 call    fat_mount
@@ -313,7 +310,9 @@ msn_nf:
                 ld      a,53                ; File not found
 msn_fail:
                 push    af
+msf_shut:
                 call    ms_close            ; mode := 0, PTRFIL := 0
+msf_err:
                 pop     af
 mnf_err:
                 jp      hk_err_exit
@@ -418,8 +417,7 @@ ms_inds:
 
 
 msi_z:
-                ld      a,$1A
-                scf
+                ld      a,$1A               ; (Cy = 1)
 msi_out:
                 ld      iy,8
                 jr      ch_dropall
@@ -471,6 +469,15 @@ ms_ntfl:
                 call    dout_part           ; the partial last record; a failure raises
                 call    msc_ent
                 jr      mnt_cls
+; ed_at -- HL := ED_LINE + B.
+ed_at:
+                ld      a, b
+                add     a, low ED_LINE
+                ld      l, a
+                adc     a, high ED_LINE
+                sub     l
+                ld      h, a
+                ret
 mnt_rnd:
                 cp      4                   ; a random file, and SAVE's in tokens ($80): the entry
                 call    nc,msc_rnd

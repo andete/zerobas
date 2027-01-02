@@ -42,10 +42,11 @@ ff_slot:
 hk_dski:
                 call    hkd_chr             ; HL -> `(`
                 cp      '('
-                jp      nz, hsy_syn
+                jr      nz, to_hsy_syn
                 call    hkd_chr             ; HL -> the drive
                 call    hkd_ds              ; DE = the sector, C = the drive; HL at the byte after it
                 cp      ')'
+to_hsy_syn:
                 jp      nz, hsy_syn
                 call    hkd_chr             ; past `)`
                 push    hl
@@ -85,11 +86,23 @@ bb_setrnd:
                 pop     ix                  ; the FCB
                 ld      a, (ix+14)
                 rrca
-                and     $80
-                ld      h, a                ; H = RS's low bit, at bit 7 (RS 1: HL = $8012)
+                rr      h                   ; H's bit 7 = RS's low bit
                 ; Evidence: evidence/setrnd_run2.out.
                 ld      a, $12              ; A = L = $12
                 ld      l, a
+                ret
+mls_end:
+                call    mls_bl              ; LSET: the blanks after the bytes
+stmt_pop:
+                pop     hl                  ; the text past the statement
+                jr      stmt_ret
+; ed_second -- the key behind a $01 -> A. Cy = 1: $40..$5F, the two are a graphic character.
+ed_second:
+                call    innoe_hold
+                cp      $60
+                ret     nc
+                cp      $40
+                ccf
                 ret
 ; cc_chk -- INNOE ($08) and CONIN ($01) take a Ctrl-C as BUFIN does, on the CF-3300 under MSX-DOS and through
 ; $F37D from BASIC alike: `^C` and the warm boot, or BASIC's prompt without an echo (cc_break's two arms below).

@@ -6,15 +6,14 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; dos_top -- HL = the end of the memory MSX-DOS may take: the reserved top, $DF93 (- N) or what a program left there. Where CTRL
-; held at power-on has it higher, from $E000 on, less what CTRL added (evidence/ctrltop_ref.out): the block of install_bridges, just
-; under it, may not lie on BASIC's stack, which CALL SYSTEM still uses. Clobbers A.
+; held at power-on has it higher, from $E000 on, $DF93 all the same, as on the references (evidence/ctrltop_ref.out): then Cy = 0, else 1.
+; Clobbers A.
 dos_top:
                 ld      hl, (RESV_TOP)
                 ld      a, h
                 cp      $E0
                 ret     c
-                sub     high (CTRL_TOP - DOS_RESV_TOP)
-                ld      h, a
+                ld      hl, DOS_RESV_TOP
                 ret
 ; --- lr_abs: HIMEM := HL, and MS-BASIC's layout under it ---
 ; Cells: MSX2 TH work-area map. Own code; the values are measured (oracle: evidence/AE_diskhost2_ref.out;
@@ -142,13 +141,11 @@ install_basic_hooks:
                 ld      ($FB21), a          ; ours; set_ramad counts all disk ROMs' drives into DRVCNT
                 call    $00C0               ; BEEP: CTRL has been seen, as on the references. Evidence: probes/start/startbeep_probe.py
                 call    set_ramad
-                ld      a, (DRVCNT)         ; for a later disk ROM's INIT, as on the references: 0 says that one drive
-                dec     a                   ; has one letter (CTRL held). init_p2's set_ramad selects A: again
+                call    drv_last            ; for a later disk ROM's INIT, as on the references: 0 says that one drive
+                                            ; has one letter (CTRL held). init_p2's set_ramad selects A: again
                 ld      (DSK_CURDRV), a
-                ld      hl, INIT_HIMEM - GETWRK_AREA
-                ld      de, (CLAIM_D)
-                add     hl, de
-                call    lr_stk              ; the boot's stack goes down with HIMEM, as the references move it
+                ld      de, INIT_HIMEM - $F380 ; (HIMEM is $F380 - N)
+                call    lr_take             ; the boot's stack goes down with HIMEM, as the references move it
                 ld      hl, FWBUF           ; publish the DSKI$/DSKO$ buffer at the
                 ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (disk/docs/hooks/H.DSKI.md)
                 ; H.TIMI as found: ms_timi ends by running it. A second ROM of this kind finds the first one's claim there, and DRVINT
@@ -219,7 +216,7 @@ mtoff:
 ; drv_sw -- drive A (0 or 1) gets the controller when there are two: its track to the track register, the other one's
 ; kept. Out: Z with one drive, A as it was. Clobbers AF, DE, HL.
 drv_sw:
-                ld      hl, DRV_NUM
+                ld      l, low DRV_NUM      ; (H = its high byte in all callers)
                 bit     1, (hl)
                 ret     z
                 ld      (DRV_SEL), a
@@ -272,7 +269,7 @@ ms_binl:
                 jp      c,hdl_oom
                 sbc     hl,sp               ; (CF = 0: the add's)
                 jp      nc,hdl_oom          ; no room below the stack: out of memory, nothing read
-                ld      a,1
+                rla                         ; 1 (A = 0, Cy = 1)
                 call    rr_set              ; past the marker
                 ld      h,b
                 ld      l,c
@@ -317,7 +314,7 @@ hd_line:
 ; caller's slots back. RUN and CLEAR set the stack anew. Evidence: evidence/AE_fb_gt2_newstt.out, evidence/subslot_ref.out.
 fb_stmt_end:
                 ei
-                ld      l,1
+                inc     l                   ; 1
                 call    cf_at               ; the CALLF's return word, its high byte
                 ld      (hl),high $4601
                 dec     hl
@@ -330,7 +327,7 @@ rd_blk:
                 call    setdta_cache_body
                 push    ix
                 pop     de
-                push    ix
+                push    de
                 call    k47b2_body
                 pop     ix
                 ret
@@ -401,7 +398,7 @@ hk_name:
                 ld      c,(hl)
                 call    same_drv
                 ld      a,71                ; Rename across disk
-                jp      nz,hnd_raise
+                jr      nz,to_hnd_raise4
 hkn_same:
                 ex      de,hl               ; DE = the FCB
                 call    fren_wild           ; A 0 renamed; 2 an I/O error; $FF refused. The old file is there, so
@@ -439,6 +436,7 @@ hkn_open:
                 db      $01                 ; ld bc,nn: skips the next load (BC is dead to hk_err_exit)
 hkn_exists:
                 ld      a,65                ; `File already exists`
+to_hnd_raise4:
                 jr      hnd_raise           ; not through DISKOP_ERR: that cell holds a disk's own failure
 
 

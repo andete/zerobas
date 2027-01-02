@@ -42,7 +42,6 @@ dskio_head:
                 dec     e                   ; 8 sectors a track
 lc_div:
                 ld      b, $FF
-                or      a
 fdc_div_loop:
                 inc     b
                 sbc     hl, de
@@ -51,7 +50,7 @@ fdc_div_loop:
 fdc_div_done:                               ; B = q, L = sector - 1
                 inc     l
                 ld      c, l                ; C = sector
-                ld      e, 0
+                ld      e, d                ; (0)
                 rra                         ; bit 0: two sides? (A = the media ID still: nothing above writes A)
                 jr      nc, lc_one
                 srl     b                   ; track = q / 2 ...
@@ -182,6 +181,21 @@ rr_at_size:
                 ld      a, (ix+35)
                 cp      (ix+18)
                 ret
+rrnd_eof:
+                ld      hl, 1               ; past the end of the file: A = HL = 1, as the CF-3300
+                ld      a, l
+                jp      rrnd_finish
+; hl_x128 / hl_x32 -- HL := HL x 128 / x 32.
+hl_x128:
+                add     hl, hl
+                add     hl, hl
+hl_x32:
+                add     hl, hl
+                add     hl, hl
+                add     hl, hl
+                add     hl, hl
+                add     hl, hl
+                ret
 
 FAR_PART        defl    11
                 include "far.asm"
@@ -203,12 +217,7 @@ fdel_body:
                 call    mnt_find            ; the first match: HL = it; none: A $FF, carry set, HL $00FF, as the CF-3300
                 call    img_fl2
                 jp      nc, fdx_find        ; the first match again: a later disk ROM may have used the buffer to write the FAT
-                jr      fdx_err
-fdx_end:
-                call    img_fl2             ; the FAT, every copy, once; then A = HL = 0, or the I/O error
-fdx_err:
-                jp      c, fren_ioerr       ; clr_f306, CF, A = 2
-                jp      fw_hl0              ; $F306 := 0, A = HL = 0
+                jp      fdx_err
 ; ms_strvar -- PTRGET from the name's first letter (blanks skipped): DE = the variable. ms_strfrm -- FRMEVL.
 ; Both: anything but a string is Type mismatch. HL past the text read.
 ms_strvar:
@@ -216,6 +225,12 @@ ms_strvar:
                 ld      ix,$5EA4            ; PTRGET
                 call    hkd_calbas
                 jp      ms_strchk
+fd_ab2:         pop     af
+fd_ab1:         pop     af
+fd_ab0:         pop     bc
+                pop     hl
+                ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
+                jp      fmt_pr
 FAR_PART        defl    10
                 include "far.asm"
                 ds      $4392 - $, $00      ; pad remainder up to the next canonical entry
@@ -258,20 +273,6 @@ k56_chk:
                 push    hl
                 ld      hl, k56_sep
                 jp      f83_tab
-; mls_bl -- B blanks at DE (DE advances; B := 0).
-mls_bl:
-                inc     b
-mbl_lp:
-                dec     b
-                ret     z
-                ld      a,' '
-                ld      (de),a
-                inc     de
-                jr      mbl_lp
-rrnd_eof:
-                ld      hl, 1               ; past the end of the file: A = HL = 1, as the CF-3300
-                ld      a, l
-                jp      rrnd_finish
 ; wrseq_flush -- WRSEQ's fat_flush_data_sector (HL = where its zero fill starts). Cy = 1 comes only from before the
 ; sector is held (no cluster: disk full / the FAT entry): then nothing is held and the tag is stale. Cy kept; A is
 ; bsw_full's to set.
@@ -292,7 +293,7 @@ fcb_clear_tail:
                 add     hl, de
                 ld      b, 18
 fct_lp:
-                ld      (hl), 0
+                ld      (hl), d             ; (0)
                 inc     hl
                 djnz    fct_lp
                 pop     hl
@@ -308,7 +309,7 @@ dbt_clr:
                 ld      a, (DBUF_HELD)
                 or      a
                 ret     nz
-                ld      a, $FF
+                dec     a                   ; $FF
                 ld      (DBUF_TAG + 1), a
                 ret
 ; --- MSX-DOS-1 kernel SETDTA-time entry: $5058 (M19) --------------------------
@@ -368,6 +369,23 @@ ms_strchk:
 udb_sng:
                 ld      ix,$46FF
                 jr      hkd_calbas
+; fmd_ent -- DE = the entry of format A, 0 to 7, C = A. A clobbered.
+fmd_ent:
+                ld      c, a
+                add     a, a
+                add     a, a
+                add     a, c                ; A = 5 * index
+                add     a, low fmd_tab
+                ld      e, a
+                ld      d, high fmd_tab
+                ret
+; at_end -- Z: the statement ends at HL (blanks skipped), A = 0 or `:`. Keeps BC and DE.
+at_end:
+                call    skip_sp
+                or      a
+                ret     z
+                cp      ':'
+                ret
 
 
 
@@ -473,10 +491,12 @@ hkd_calbas:
 ; no date when the file is there, whatever its size.
 auto_find:
                 ld      hl,af_name          ; (not through DISK_FCB_NAME: the hand-over's line is there)
-; hk_srcfind -- mount, then look the 8.3 name at HL up. NAME's no-AS and COPY's no-TO paths need it:
+                db      $DD                 ; the next line becomes `ld ix,nn`: HL stays
+; hk_srcfind -- mount, then look the name DISK_FCB_NAME up, auto_find the one at HL. NAME's no-AS and COPY's no-TO paths need it:
 ; the CF-3300 looks the source up before refusing the missing connective.
 ;   out: CF=0 found; CF=1 with A = 2 (mount failed -> I/O) or 0 (missing -> 53)
 hk_srcfind:
+                ld      hl,DISK_FCB_NAME
                 ei                          ; as hk_ochk (disk/driver.asm): the mount's reads are
                                             ; masked otherwise
                 push    hl
@@ -491,12 +511,6 @@ hk_srcfind:
 ff_none:
                 inc     d                   ; NZ (a disk has not that many clusters)
                 pop     de
-                ret
-; ed_ins -- INS, a key of the line input (conin_line_body, disk/kernel-dirsearch.asm): insert on / off.
-ed_ins:
-                ld      a, d
-                xor     1
-                ld      d, a
                 ret
 ; ===== k47b2_body: BDOS RDBLK ($27), disk/docs/bdos/RDBLK.md =====
 ; Reached only via the k_47B2 veneer's `jp`.
@@ -614,10 +628,6 @@ FAR_PART        defl    9
 ; page-1 canonical worker entries for it. This one, the FCLOSE finaliser, runs our own
 ; bdos_close (nothing to do for a file only read, else the held sector, the entry and the FAT); only the call-target address was pinned black-box (ret = $D88A dispatcher
 ; class, DE = IY = $DA40 kernel FCB pointer), no stock algorithm decoded.
-k47b2_eof:
-                pop     de
-                ld      a, 1                ; A = $01: EOF first
-                ret
 ; dta_rec / dta_chunk -- SECTOR_BUF + HL := RECSIZE (dta_rec) or BC (dta_chunk) bytes from the DTA
 ; (BDOS_DTA). Out: HL / DE past the source / the destination, BC = 0.
 ; The copy goes through p1_copy (page 1 = RAM): a plain LDIR would read a DTA in $4000-$7FFF from
@@ -638,6 +648,9 @@ p1_copy:
                 jp      p, P1_BLIT
                 ldir
                 ret
+dxw_bad:                                    ; disk/runtime.asm's: A = 2, Cy
+                pop     af
+                jp      fsr_no
                 ds      $456F - $, $00      ; pad up to the pinned $456F FCLOSE-finaliser entry
 k_456F:                                     ; $456F: BDOS $10 FCLOSE canonical entry
 ; bdos_close: FCLOSE's body.
@@ -811,9 +824,10 @@ dout_row:
                 ld      a, 52               ; Bad file number
                 jp      nc, msn_fail
                 call    dout_slot0          ; HL = slot 0 (37 below slot 1); Z: one drive -- CTRL held at power-on
-                jp      nz, drb_n
+                jr      nz, to_drb_n
                 ld      a, b
                 cp      6
+to_drb_n:
                 jp      nz, drb_n
                 ld      hl, SLOT6_CTRL
                 ret
@@ -860,7 +874,13 @@ fdc_seek:
                 ld      a, d            ; track number via the Data register
                 ld      (FDC_DATA), a
                 ld      a, CMD_SEEK
-                jp      fdc_cmd         ; fdc_restore's store
+                jr      fdc_cmd         ; fdc_restore's store
+wf_count:
+                call    fcf_count           ; DE = the free clusters, counted up to BC (kept), in the FAT image as
+                ex      de, hl              ; FOPEN / FMAKE left it: no mount, as the CF-3300 (no FAT read at a growing WRBLK,
+                                            ; evidence/AE_blkseccache_grow.out); a disk taken out fails at the first sector read
+                sbc     hl, bc              ; instead (fcf_count's Cy = 0). CF iff free < needed
+                ret
 
 
 

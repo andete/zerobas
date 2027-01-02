@@ -1,5 +1,5 @@
 # command: python3 probes/disk/conkeys_probe.py Philips_NMS_8250 National_CF-3300 Philips_VG_8020+Sony_HBD-F1 Sony_HB-F700P Panasonic_FS-A1WSX Panasonic_FS-A1GT
-# The six answer alike. Not in the rows: BUFIN with a count equal to the maximum is a template on four of them, none on the CF-3300 and the HB-F700P.
+# The six answer alike. A row "tab": what the line input sent, BS as <, a space as _. Not in the rows: BUFIN with a count equal to the maximum is a template on four of them, none on the CF-3300 and the HB-F700P.
 x
 CONIN ^N x y: 78 | 79 00 00 00
 CONIN ^P x y: 78 | 79 00 00 00
@@ -274,6 +274,29 @@ BUFIN max 5 b'X\x01BY\r' 12 a DOWN CR: 050561580142592E2E2E2E2E | 00 00 00 00
 BUFIN max 5 b'X\x01BY\r' 12 a b c DOWN CR: 0504616263580D2E2E2E2E2E | 00 00 00 00
 aBb  c090261630D2E2E2E2E2E2E2E | 00 00 00 00
 A>
+tab a_______<_<<_<<_<<_<<_<<_<<_<c
+tab ________________<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<c
+tab a_______^E______<_<<_<<_<<_<<_<<_<c
+tab a_______^E______<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<c
+tab B_______<_<<_<<_<<_<<_<<_<<_<c
+tab a_______b<_<<_<<_<<_<<_<<_<<_<<_<<_<c
+tab a_______b<_<<_<<_<<_<<_<<_<<_<<_<<_<c
+tab AAAa____<_<<_<<_<<_<c
+tab AAA_____b_______<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<c
+tab AAAAAAA_<_<c
+tab AAAAAA^E________<_<<_<<_<<_<<_<<_<<_<<_<c
+tab AAAAAX__YZ<_<<_<<_<<_<c
+tab AAa_____@
+tab __b_____<_<<_<<_<<_<<_<c
+tab AAa_____________<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<<_<c
+tab AAa
+tab ________<_<<_<<_<<_<<_<c
+tab AAAa
+tab ________b@
+tab ________<_<<_<<_<<_<<_<c
+tab abcde@
+tab x
+tab 090261630D5A0D2E2E2E2E2E_0901630D595A0D2E2E2E2E2E_0904610905630D2E2E2E2E2E_090261630D5A0D2E2E2E2E2E_09030142630D0D2E2E2E2E2E_0901630D595A0D2E2E2E2E2E_0901630D595A0D2E2E2E2E2E_41_41_41_090261630D5A0D2E2E2E2E2E_41_41_41_0901630D595A0D2E2E2E2E2E_41_41_41_41_41_41_41_0901630D595A0D2E2E2E2E2E_41_41_41_41_41_41_090205630D5A0D2E2E2E2E2E_41_41_41_41_41_090258630D5A0D2E2E2E2E2E_41_41_090262630D5A0D2E2E2E2E2E_41_41_090261630D5A0D2E2E2E2E2E_41_41_090261630D5A0D2E2E2E2E2E_41_41_41_0901630D620D0D2E2E2E2E2E_0501780D6364652E2E2E2E2E_|_00_00_00_00_
 BASIC 1 0E7879: 78 79 0 0 0
 BASIC 1 137879: 13 78 79 0 0
 BASIC 1 780E79: 78 79 0 0 0

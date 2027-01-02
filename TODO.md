@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (24)
+## Open (20)
 
 ### TIER 1 (1)
 
@@ -25,14 +25,10 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-ARABICMSX — Arabic MSX machines: the rest of the statements, the printer and the cartridge entries** -> [D-ARABICMSX](todo/open/D-ARABICMSX.md) <!-- item:open/D-ARABICMSX -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (8)
+### TIER 5 (4)
 
 - [ ] **D-BIGCLAIM — MSX2 and MSX2+: a cartridge that takes 512 bytes before the disk ROM starts has no drives on ours** -> [D-BIGCLAIM](todo/open/D-BIGCLAIM.md) <!-- item:open/D-BIGCLAIM -->
-- [ ] **D-CTRLKANJITOP — CTRL at power-on, `CALL KANJI`, `CALL SYSTEM`: 768 bytes less for a program** -> [D-CTRLKANJITOP](todo/open/D-CTRLKANJITOP.md) <!-- item:open/D-CTRLKANJITOP -->
 - [ ] **D-SLOT0MSX1 — MSX1: RDSLT and WRSLT into page 0 of another subslot of slot 0 hang** -> [D-SLOT0MSX1](todo/open/D-SLOT0MSX1.md) <!-- item:open/D-SLOT0MSX1 -->
-- [ ] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen** -> [D-BUFINCTLBS](todo/open/D-BUFINCTLBS.md) <!-- item:open/D-BUFINCTLBS -->
-- [ ] **D-DOS2CTRLRAM — With MSX-DOS 2, CTRL held at the start gives 21 bytes more on the originals, none on ours** -> [D-DOS2CTRLRAM](todo/open/D-DOS2CTRLRAM.md) <!-- item:open/D-DOS2CTRLRAM -->
-- [ ] **D-NAMECAPS — European disk ROMs make capitals of accented letters in file names; ours keeps them** -> [D-NAMECAPS](todo/open/D-NAMECAPS.md) <!-- item:open/D-NAMECAPS -->
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
@@ -56,8 +52,12 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 
-## Done (651)
+## Done (655)
 
+- [x] **D-DOS2CTRLRAM — With MSX-DOS 2, CTRL held at the start gives 21 bytes more on the originals, none on ours** -> [D-DOS2CTRLRAM](todo/done/D-DOS2CTRLRAM.md) <!-- item:done/D-DOS2CTRLRAM -->
+- [x] **D-CTRLKANJITOP — CTRL at power-on, `CALL KANJI`, `CALL SYSTEM`: 768 bytes less for a program** -> [D-CTRLKANJITOP](todo/done/D-CTRLKANJITOP.md) <!-- item:done/D-CTRLKANJITOP -->
+- [x] **D-NAMECAPS — European disk ROMs make capitals of accented letters in file names; ours keeps them** -> [D-NAMECAPS](todo/done/D-NAMECAPS.md) <!-- item:done/D-NAMECAPS -->
+- [x] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen** -> [D-BUFINCTLBS](todo/done/D-BUFINCTLBS.md) <!-- item:done/D-BUFINCTLBS -->
 - [x] **OUTDLP on a non-MSX printer (NTMSXP $F417 != 0): the hiragana to katakana transform is unmeasured** -> [X-OUTDLP-ON-A-NON-MSX-PRINTER](todo/done/X-OUTDLP-ON-A-NON-MSX-PRINTER.md) <!-- item:done/X-OUTDLP-ON-A-NON-MSX-PRINTER -->
 - [x] **D-SEQREADMOVE — SEQREAD after a random move on a file that FMAKE made, and a record number set above 255** -> [D-SEQREADMOVE](todo/done/D-SEQREADMOVE.md) <!-- item:done/D-SEQREADMOVE -->
 - [x] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/done/D-TAPINBLK.md) <!-- item:done/D-TAPINBLK -->

@@ -73,11 +73,11 @@ bsv_rng:
                 pop     bc                  ; the letter
                 ld      a,c
                 call    bin_len             ; HL = the bytes, DE = the start
-                jp      nz,bld_vram         ; ,S: through the free RAM, as BLOAD ,S
+                jr      nz,to_bld_vram         ; ,S: through the free RAM, as BLOAD ,S
                 xor     a
                 ld      (FLBMEM),a
                 call    wr_blk              ; the RAM, one WRBLK straight from the start (the CF-3300's last)
-                jp      bin_end
+                jr      to_bin_end
 ; bsv_arg -- Z: a `,` was there, HL on the argument's first character, in A. NZ: no `,`. BC, DE kept.
 bsv_arg:
                 call    skip_sp
@@ -126,7 +126,7 @@ bld_ofs:
                 xor     a
                 ld      (FLBMEM),a
                 push    bc                  ; [the letter]
-                ld      a,1
+                inc     a                   ; 1
                 call    bin_open            ; IX = the row; the first byte is held
                 call    din_held
                 ld      a,(hl)
@@ -154,15 +154,8 @@ bld_ofs:
                 pop     bc                  ; [the letter]
                 ld      a,c
                 call    bin_len             ; HL = the length, DE = the start
+to_bld_vram:
                 jp      nz,bld_vram
                 call    rd_blkc
+to_bin_end:
                 jp      bin_end
-; ed_at -- HL := ED_LINE + B.
-ed_at:
-                ld      a, b
-                add     a, low ED_LINE
-                ld      l, a
-                adc     a, high ED_LINE
-                sub     l
-                ld      h, a
-                ret

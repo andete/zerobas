@@ -95,10 +95,10 @@ def run():
     # --- the question: keys in, the screen bytes and the date out -----------
     def ask(keys, start_mark=MARK_BT, autoexec=False):
         m.poke_w(days_at, BOOT_DAYS)
-        # AUTOEXEC.BAS's lookup (auto_find -> hk_srcfind): CF = 1 not found, 0 found
+        # AUTOEXEC.BAS's lookup (auto_find): CF = 1 not found, 0 found
         def srcfind(mach):
             mach.cpu.f = (mach.cpu.f & ~1) | (0 if autoexec else 1)
-        m.trap("hk_srcfind", srcfind)
+        m.trap("auto_find", srcfind)
         queue = list(keys)
         out = m.capture_chput()
         initxt = m.record("BIOS_INITXT")

@@ -100,9 +100,18 @@ high byte of the extent, so it must be 0 for them: a program that used the block
 own clears it first. The random
 record number at +33 counts across the whole file instead, so most programs leave +12 at 0 and use that.
 
+## Capitals in a name
+
+The calls make capitals of the small letters `a` to `z` in a name; the FCB itself keeps what the program put there. On a European machine the accented letters change too: `ü` becomes `Ü` and
+`ñ` becomes `Ñ`, and a letter whose capital is not in the character set loses its accent (`é` becomes `E`, `á` becomes `A`). On a Japanese machine the same codes are kana and signs, so they
+stay. So a file that a European machine saves as `müller` stands on the disk as `MÜLLER`, and a Japanese machine finds it only under the codes that are on the disk. The codes that change are
+`$81` to `$A4` and `$B0` to `$B9` ([the European machines](../../../probes/basic/answers/namecaps.eu.out), [the Japanese ones](../../../probes/basic/answers/namecaps.jp.out)).
+
+Our disk ROM takes the machine for a Japanese one when the BIOS writes the year first in a date ([`$F30E`](work-area.md) is 0).
+
 ## Kanji in a name
 
-The calls make capitals of the small letters `a` to `z` in a name. The second half of a kanji can look like such a letter, so it stays as it is. Which bytes are first halves is in a small
+The second half of a kanji can look like such a letter, so it stays as it is. Which bytes are first halves is in a small
 table at [$F30F](work-area.md); it is empty but in the kanji mode of `CALL KANJI`. When a first half stands in the last place of the name or of the extension, no call finds such a file, FMAKE
 does not make it and FREN does not give a file that name: A is $FF ([measured on six machines](https://github.com/andete/zerobas/blob/b9d4f6f9c8ab/probes/basic/answers/kanjifcb.out), with the table filled in by hand; [from BASIC](https://github.com/andete/zerobas/blob/b9d4f6f9c8ab/probes/basic/answers/kanjitable.out)).
 

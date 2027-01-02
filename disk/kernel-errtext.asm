@@ -200,8 +200,7 @@ dac_int:
                 sub     h
                 ld      h, a
                 ret     p
-                ld      a,6                 ; 32768: Overflow
-                jp      hkd_raise
+                jp      rnp_ovf             ; 32768: Overflow
 ; --- the MSX-DOS devices in FCB calls: CON, AUX, NUL, LST, PRN ---
 ; The CF-3300 (the oracle, read as a black box) opens a device name in FOPEN / FMAKE whatever the extension and drive (CON.TXT, B:CON): A 0, FCB
 ; +20..21 the date, +24 $F8 + the device (CON $FF, AUX $FE, NUL $FD, LST $FC, PRN $FB), +25 the carried
@@ -318,9 +317,8 @@ dwb_mul:
                 ld      a, b
                 or      c
                 jr      nz, dwb_mul         ; HL := (count x size) & $FFFF; a count of 0 makes 0 too
-                ld      b, h
-                ld      c, l
-                pop     hl
+                ex      (sp), hl
+                pop     bc
 dw_out:                                     ; BC = the bytes to send, HL = the answer
                 push    hl
                 call    dw_dev
@@ -469,8 +467,8 @@ ed_erase1:
                 call    ed_at
                 dec     hl
                 ld      a, (hl)
-                cp      9                   ; a TAB: one place only (the originals go back to the column before it)
-                jr      z, ee_char
+                cp      9
+                jr      z, ee_tab
                 cp      32
                 call    c, ee_wipe          ; a control key: the `^` has a place too
 ee_char:
@@ -486,6 +484,43 @@ ee_one:
 ee_wipe:
                 call    ed_msg
                 db      8, " ", 8, "$"
+                ret
+; ee_tab -- ed_erase1 for a TAB: all the places it took. The column before it is counted again from the line's start (D / 2); only its
+; place between two TAB stops matters. Evidence: evidence/conkeys_probe.out.
+ee_tab:
+                push    bc
+                push    de
+                ld      a, d
+                rra                         ; (Cy = 0)
+                ld      e, a                ; E = the column
+                ld      hl, ED_LINE
+et_lp:
+                ld      a, (hl)
+                inc     hl
+                cp      9
+                jr      nz, et_char
+                ld      d, e                ; D = the column before this TAB
+                ld      e, -2               ; 0 behind it: 2 more below, as for a control key
+et_char:
+                dec     a
+                jr      z, et_next          ; $01, in front of a graphic character: no place
+                cp      32 - 1
+                jr      nc, et_one
+                inc     e                   ; the `^`
+et_one:
+                inc     e
+et_next:
+                djnz    et_lp
+et_wipe:
+                call    ee_wipe
+                inc     d
+                ld      a, d
+                and     7                   ; (Cy = 0)
+                jr      nz, et_wipe
+                pop     de
+                pop     bc
+                dec     b
+                pop     hl
                 ret
 ; g_sel -- unit A in the mechanism, with the prompt when the other one was. The cells of the first disk ROM are
 ; exchanged for ours, interrupts off, and the caller returns through g_sel's second half, which undoes both. Every register kept, IY
@@ -522,9 +557,8 @@ gsl_go:
                 ld      hl, 8 + 4           ; past the four registers, the flags and IY
                 add     hl, sp
                 call    hl_at
-                push    hl
+                ex      (sp), hl
                 pop     iy                  ; IY = the return address
-                pop     hl
                 pop     de
                 pop     bc
                 pop     af
@@ -599,12 +633,11 @@ hkd_drv:
                 ld      a, d
                 or      a
                 ld      a, 5                ; (flags kept) not a byte: Illegal function call
-                jp      nz, hkd_raise
+                jr      nz, fbp_raise
 hkd_drvb:                                   ; E is a byte
                 ld      a, (DRVCNT)
                 cp      e                   ; (2 is B:, the swap prompt; 1 drive with CTRL held at power-on)
-                ld      a, 62               ; Bad drive name
-                jp      c, hkd_raise
+                jr      c, fbp_baddrv        ; Bad drive name
 hdb_set:
                 ld      a, e
                 ld      (DK_FCB_DRV), a
@@ -637,6 +670,25 @@ fmd_copy:
                 ld      (hl), a
                 inc     de
                 inc     hl
+                ret
+
+; rd_blkc -- rd_blk, and an error as rd_chk treats it.
+rd_blkc:
+                call    rd_blk
+; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
+rd_chk:
+                call    derr
+                ret     z
+msn_fail_x:
+                jp      msn_fail
+fbp_baddrv:
+                ld      a, 62               ; Bad drive name
+fbp_raise:
+                jp      fbf_raise
+nmf_star:
+                ld      (hl), '?'
+                inc     hl
+                djnz    nmf_star
                 ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
@@ -709,9 +761,8 @@ ws_mul:
                 djnz    ws_mul
                 ld      a, (WRBLK_RECSEC)
                 inc     a
-                ld      e, a
-                ld      d, 0
-                add     hl, de
+                ld      c, a                ; (B = 0)
+                add     hl, bc
                 jp      ws_tail
 
 
@@ -780,9 +831,7 @@ gate:
                 ld      hl, HOOK_SLOT
                 sub     (hl)
                 ld      c, a
-                pop     hl
-                ld      a, h
-                rr      l                   ; Cy as it was
+                pop     af                  ; Cy as it was
                 inc     c
                 dec     c
                 pop     bc
@@ -848,6 +897,12 @@ k47b2_at:
                 call    set_c28
                 ex      de, hl
                 jr      set_c30
+bde_go:
+                ld      a, (DISKOP_ERR)
+                jp      hk_err_exit         ; ERROR, as a statement's
+dwc_end:
+                pop     bc
+                ret
 ; srd_pos -- SEQREAD's first act (wrseq_rd, IX = the FCB). The CF-3300 reads the record the FCB names,
 ; EX * 128 + CR: after RDRND RR 6 (CR 6) it reads record 6 and leaves CR 7.
 ; Positioned per call from the FCB, as RDBLK: O = R x 128; O at or past the size is end of file with nothing
@@ -1047,15 +1102,16 @@ rnp_flt:
                 cp      8
                 call    nz, $3042           ; to a double
                 jp      rnp_big             ; (disk/kernel-date.asm)
-; at_end -- Z: the statement ends at HL (blanks skipped), A = 0 or `:`. Keeps BC and DE.
-at_end:
-                call    skip_sp
-                or      a
+; mls_bl -- B blanks at DE (DE advances; B := 0).
+mls_bl:
+                inc     b
+mbl_lp:
+                dec     b
                 ret     z
-                cp      ':'
-                ret
-mfl_syn:
-                jp      hsy_syn             ; Syntax error
+                ld      a,' '
+                ld      (de),a
+                inc     de
+                jr      mbl_lp
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---
@@ -1149,6 +1205,7 @@ hr_claim2:
                 ld      de, GETWRK_AREA - DOS_RESV_TOP
 dso_add:
                 add     hl, de
+drv_last:                                   ; A = the last drive, from 0; F by it
                 ld      a, (DRVCNT)
                 dec     a
                 ret

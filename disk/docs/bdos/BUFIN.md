@@ -48,10 +48,10 @@ Under MSX-DOS the editing keys are:
 | INS, Ctrl-R | insert on / off: inserted keys use no template position; at the template's end they append |
 | SELECT, Ctrl-X, then a key | copies up to that key's next place in the template, not including it (from the character after the current one); not there: nothing |
 | CLS, Ctrl-L, then a key | skips up to it, the same way |
-| HOME, Ctrl-K | echoes `@` and a new line; the line typed so far becomes the template |
+| HOME, Ctrl-K | echoes `@` and a new line, which starts below the old one; the line typed so far becomes the template, in the buffer already, with its $0D |
 | BS (Ctrl-H), LEFT | erases the last character (BS, space, BS on the screen; twice for a control key, shown as `^E`) and backs the template up one, unless insert is on |
 | Ctrl-U, ESC, UP | start the line over, at the template's start |
-| Ctrl-J | a new screen line (CR LF); nothing stored, the template position unchanged |
+| Ctrl-J | a new screen line (CR LF), which starts below the old one; nothing stored, the template position unchanged |
 | GRAPH and a key, for a graphic character of two bytes ($01, then $40 to $5F) | both bytes are stored and the character is shown; see below |
 | Ctrl-F | nothing |
 | a typed key | stored and echoed; it uses up one template position |
@@ -77,8 +77,6 @@ None.
 
 ## Differences
 
-- BS, ESC and Ctrl-U over a TAB wipe one place on the screen; the originals wipe all the places it took.
-  The line itself is right.
 - SELECT with room for one more character, where that is the first half of a graphic character: ours stores the $01 alone, the
   originals store nothing.
 
@@ -86,7 +84,7 @@ None.
 
 `conin_line_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm), the reference's design: the line at $F459 (in KBUF,
 idle under MSX-DOS), the template left in the caller's buffer until Return, and the edit's state in registers
-(B the line's length, C the maximum, D the insert flag, E the template characters left, HL the template
+(B the line's length, C the maximum, D the insert flag in bit 0 and above it the column where the line starts, E the template characters left, HL the template
 position), with only the template's length in a cell. A table, `ed_keys`, names the keys with a routine of their own;
 every other key is stored and echoed by `ed_put`, [disk/kernel-basent.asm](../../kernel-basent.asm).
 

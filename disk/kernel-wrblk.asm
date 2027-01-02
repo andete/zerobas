@@ -63,13 +63,13 @@ wrblk_body:
                 ; everything is taken from there (a mount and a root-directory walk per call made
                 ; a 32 KB write in 256 B blocks take 8.8x the CF-3300's time, measured).
                 call    mnt_if
-                jp      c, wrblk_ioerr
+                jr      c, to_wrblk_ioerr
                 ; the kernel's SETDTA touches only DOS_DTAPTR, never BDOS_DTA: reseed ours
                 call    dta_from_dos
                 ; resolve RS := copy+14..15, 0 -> 128 (RECSIZE)
                 call    fcb_rs              ; DE = RS
                 call    wrblk_off24         ; WRBLK_REC := the start, RR x RS
-                jp      c, wrblk_full       ; 16 MB or more: disk full
+                jr      c, to_wrblk_full       ; 16 MB or more: disk full
                 ld      d, b
                 ld      e, c                ; DE = RS
                 ; clear the cursor before the zero-count branch: the zero path must not inherit the previous
@@ -88,7 +88,7 @@ wrblk_body:
                 ; HL := (HL * DE) & $FFFF, MSB-first shift-and-add. Trashes A, BC, DE.
                 ld      b, h
                 ld      c, l                ; BC = the multiplicand
-                ld      hl, 0
+                sbc     hl, bc              ; 0 (Cy = 0)
                 ld      a, 16
 wm16_lp:
                 add     hl, hl
@@ -102,6 +102,7 @@ wm16_no:
                 jr      nz, wm16_lp
                 ld      (WRBLK_CNT), hl
                 call    wrblk_fits          ; the whole request is checked before a byte is written
+to_wrblk_full:
                 jp      c, wrblk_full       ; A 1, HL 0, nothing written, as the CF-3300
 wrblk_loop:
                 ld      hl, (WRBLK_CNT)
@@ -113,7 +114,8 @@ wrblk_loop:
                 ld      b, h
                 ld      c, l                ; BC = offset >> 9 = sector-in-file
                 call    wrblk_position_sec  ; Cy = 0: SECTOR_BUF holds the target sector, unless this pass writes the whole sector
-                jp      c, wrblk_ioerr      ; a failed read: wrblk_fits has already found room for every cluster the loop adds
+to_wrblk_ioerr:
+                jr      c, to_wrblk_ioerr2      ; a failed read: wrblk_fits has already found room for every cluster the loop adds
                 ld      de, (WRBLK_REC)
                 ld      a, d                ; `and 1` leaves CF = 0 for the sbc
                 and     1
@@ -128,12 +130,12 @@ wrblk_loop:
                 jr      c, wrblk_room       ; room < remaining -> chunk = room
                 ex      de, hl              ; else chunk = remaining
 wrblk_room:
-                ld      b, h
-                ld      c, l                ; BC = chunk
-                pop     hl                  ; HL = within
+                ex      (sp), hl            ; HL = within
+                pop     bc                  ; BC = chunk
                 bit     1, b                ; B = 2: whole sectors, straight from the DTA
                 jr      z, wl_part
                 call    wr_run              ; BC = the bytes it wrote
+to_wrblk_ioerr2:
                 jp      c, wrblk_ioerr
                 jr      wl_adv
 wl_part:
@@ -173,7 +175,7 @@ wrblk_zero_path:
 wzp_decided:
                 jr      c, wzp_shrink       ; below the old size -> shrink path
                 call    nz, wzp_grow        ; past it: the size, and the chain to ceil(size / cluster) clusters (Z, equal: Cy = 0)
-                jp      c, wrblk_full       ; disk full mid-grow: A = 1, as the record path
+                jr      c, to_wrblk_full       ; disk full mid-grow: A = 1, as the record path
                 jr      wzp_keep
 fmt_t_paren:    db      ") ",0              ; (disk/kernel-dskfmt.asm)
 ; hke_cp -- the string at HL goes behind what is at DE, without its 0; A = 0, HL past the 0, DE behind the copy.
@@ -187,7 +189,6 @@ hke_cp:
                 jr      hke_cp
 wzp_shrink:
                 call    wrblk_shrink        ; frees the tail chain + EOF-marks; sets the size too
-                jp      c, wrblk_ioerr2
 wzp_keep:
                 call    wzp_seed            ; +28..+31 := first cluster / 0
 wzp_dirupdate:
@@ -279,10 +280,10 @@ whp_fl:
                 ret     c
                 call    dbuf_drop           ; the target itself: dropped
                 ld      a, (WRBLK_CNT + 1)
-                srl     a
+                rra                         ; (Cy = 0)
                 ld      c, a                ; C = the whole sectors owed (1..127)
                 call    rrnd_sector         ; DE = the first sector
-                ld      b, 1
+                inc     b                   ; 1
 wr_ext:
                 ld      a, b
                 cp      c
@@ -314,8 +315,8 @@ wr_nc:
 wr_go:
                 push    bc
                 ld      hl, (BDOS_DTA)
-                ld      c, 0                ; media 0: the mounted disk's
                 xor     a                   ; drive 0
+                ld      c, a                ; media 0: the mounted disk's
                 scf                         ; write
                 call    dskio_calslt        ; B sectors from the DTA
                 pop     bc
@@ -409,7 +410,7 @@ wroe_read:
                 cp      2
                 jr      nc, frs_inc         ; a whole sector: nothing to read
 wroe_part:
-                ld      a, (WRBLK_REC + 1)
+                ld      a, h                ; (HL = WRBLK_REC)
                 and     $FE
                 ld      b, a                ; the sector's start, bits 8..15
                 xor     a
@@ -503,7 +504,7 @@ wrzer_body:
                 push    bc
                 ld      hl, FAT_MBUF        ; the zeros are written from the directory's buffer: the caller's record stays, and
                 ld      (DOS_DTAPTR), hl    ; may lie in page 1, under this ROM
-                ld      bc, RECSIZE - 1
+                ld      c, RECSIZE - 1
                 call    fill                ; (A = 0)
                 pop     bc
                 call    dtag_clr
@@ -560,7 +561,7 @@ fren_wild:
                 pop     de
                 call    nc, fcb_mount       ; IX = the FCB, its drive selected
                 jp      c, ds_none
-                ld      hl, 0
+                sbc     hl, hl              ; 0 (Cy = 0)
                 push    hl                  ; [cnt]
                 push    hl                  ; [idx][cnt]
                 ; HL = the idx on top on both entries (0 here, fw_next's `pop / inc / push`)
@@ -605,7 +606,7 @@ fw_q1:
                 pop     hl
                 push    hl
                 call    fr_entry            ; the entry again (fat_find read others)
-                jp      c, fw_io
+                jr      c, to_fw_io
                 ex      de, hl
                 ld      hl, SRCH_NAME
                 call    ldir_11             ; in capitals, as FMAKE. Evidence: probes/basic/answers/fcbnames.out
@@ -613,6 +614,7 @@ fw_q1:
                 push    hl
                 ld      a, l
                 call    fws_ent             ; (a failed write leaves FAT_MBUF untagged)
+to_fw_io:
                 jp      c, fw_io
                 pop     hl
                 pop     de
@@ -628,7 +630,7 @@ fw_next:
 ; wrblk_shrink: HL requested = 0 and the target size (WRBLK_MULACC, already RR*RS) is before the file's current end:
 ; frees the tail chain and EOF-marks the new last cluster so FCLOSE keeps succeeding (stock corrupts the FAT here; a
 ; deliberate divergence, disk/docs/bdos/WRBLK.md, Differences). The FCB's size becomes the target size.
-;   out: Cy = 0 ok, Cy = 1 I/O error
+;   out: Cy = 0
 wrblk_shrink:
                 call    wrblk_size_set      ; HL = WRBLK_MULACC + 4
                 dec     hl
@@ -649,7 +651,7 @@ wrblk_shrink:
                 ; keep_clusters = ceil(keep_sectors / SECPERCLUS), repeated subtraction
                 call    spc_a
                 ld      c, a
-                ld      b, 0                ; BC = SECPERCLUS
+                ; BC = SECPERCLUS (B = 0 from wrblk_size_set)
                 add     hl, bc
                 dec     hl                  ; HL = keep_sectors + SECPERCLUS - 1
                 call    spc_div             ; HL = that / SECPERCLUS (a power of two)
@@ -671,17 +673,14 @@ wshrink_atlast:
                 ex      (sp), hl            ; [the old tail]; HL = the keep-cluster
                 ld      de, EOC
                 call    fat_write_fat_entry ; keep-cluster := EOC in every FAT copy
-                pop     hl                  ; the old tail (flags kept)
-                ret     c                   ; I/O error, CF = 1
-free_chain_x:
-                jp      fat_free_chain      ; free it; CF = 1 on an I/O error
+free_chain_pop:
+                jp      fdl_pop             ; free it; CF = 1 on an I/O error
 wshrink_empty:
                 call    fcb_first           ; HL = old first cluster (the whole chain to free)
-                push    hl
-                ld      hl, 0               ; the file becomes clusterless
+                push    bc                  ; 0: the file becomes clusterless
+                ex      (sp), hl
                 call    set_hl_first
-                pop     hl
-                jr      free_chain_x      ; (0: nothing to free, CF = 0)
+                jr      free_chain_pop      ; (0: nothing to free, CF = 0)
 ; bsr_have -- the record to the DTA: SEQREAD's and RDRND's, after srd_hl loaded its sector and set RDBLK_BUFPOS: one
 ; record of 128 bytes through the loop below. Out: A = 0, Cy = 0.
 bsr_have:

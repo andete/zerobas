@@ -59,6 +59,13 @@ name_e5:
                 xor     $E0
                 ld      (hl), a
                 ret
+; bde_ret -- the end of a call through $F37D, its answer kept. A disk error: bde_err.
+bde_ret:
+                push    af
+                call    derr
+                jp      nz, bde_err
+                pop     af
+                ret
 ; rsm_rd -- rs_mbuf's read; the tag (A, and the drive) is set after it: a later disk ROM's transfer clears it (fio_regs).
 rsm_rd:
                 push    af
@@ -85,6 +92,15 @@ rdrnd_body:
                 jp      c, rrnd_eof
                 call    bsr_have            ; A = $00 record delivered
                 jp      wrrnd_ok            ; CR, EX and the cluster fields, as WRRND / WRZER
+
+
+fw_io:
+                pop     hl
+                pop     hl                  ; [idx][cnt]
+fren_ioerr:
+                call    fren_miss           ; clr_f306, Cy = 1 (A $FF, overwritten)
+                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
+                ret
 
 ; (The record writes' failure, disk/kernel-chanout.asm.)
 ; ft_blk -- HL = file A's block, from BASIC's FILTAB list (dbk_have, ms_blk, hkk_open_check). Clobbers A, DE.
@@ -138,7 +154,7 @@ bb_mark:
                 ld      hl, $0080
                 ld      de, SECTOR_BUF
                 ld      c, (hl)
-                ld      b, 0
+                ld      b, h                ; (0)
                 inc     bc                  ; not `inc c`: from a boot loader $0080 can be anything, $FF too
                 ldir
                 ex      de, hl
@@ -281,6 +297,10 @@ ss_yes:
                 jr      nz,hsy_syn
                 ; The boot sector it just read is entered once, with Cy = 1, on BASIC's stack, as on the references
                 ; (evidence/bootsp_ref.out).
+                call    dos_top
+                ld      hl, (STKTOP)
+                ld      de, GETWRK_AREA
+                call    nc, stk_move        ; CTRL held at power-on: the stack is where MSX-DOS's block goes (install_bridges)
                 call    dos_go
                 call    boot_back
                 ei
@@ -405,18 +425,20 @@ ms_nofo:
                 jr      z,mnf_ret
                 cp      9                   ; not a drive: `LEN=` stays, and BASIC finds a Syntax error
                 jr      nc,mnf_ret
-                ld      de,256
+                ld      d,b                 ; 256
+                ld      e,c
                 call    skip_sp
                 inc     a                   ; $FF: LEN's two-byte token
                 jr      nz,mnf_set
                 inc     hl
                 ld      a,(hl)
                 cp      $92
-                jp      nz,hsy_syn          ; Syntax error
+to_hsy_syn2:
+                jr      nz,hsy_syn          ; Syntax error
                 inc     hl
                 call    skip_sp
                 cp      $EF                 ; `=`
-                jp      nz,hsy_syn
+                jr      nz,to_hsy_syn2
                 inc     hl
                 ld      ix,$4756            ; BASIC's 0..32767: DE = it
                 call    hkd_calbas
@@ -468,33 +490,29 @@ mc_lp:
 dsk_con:
                 call    dtag_clr            ; CON's line lives in FAT_MBUF
                 ld      (FAT_MBUF + 1), a   ; no line held
-                ld      hl, 512
+                inc     h                   ; 512 (HL was 0)
+                inc     h
                 ld      (RDBLK_BUFPOS), hl
-                ld      h, a
-                ld      l, a
+                ld      h, a                ; 0
                 ld      (WRBLK_REC), hl
                 or      a                   ; Cy = 0
                 ret
-; bin_len -- HL := HL - DE + 1, the length of DE..HL. A = the letter, `R`, `S` or 0. Out: Cy = the end is below
-; the start, NZ = `S` (video memory), its bit 0.
-bin_len:
-                and     1
-                sbc     hl,de               ; (Cy = 0 from the and)
-                inc     hl
-                bit     0,a
+; init_dev -- INIT: our drives counted (drv_find), DRVTBL and DRVINT emptied behind our entry, and DEVICE = 1, as the
+; references: a later disk ROM adds its drives, puts the H.TIMI it finds at DRVINT + 3 * DEVICE and counts DEVICE up.
+; Each one takes bytes below HIMEM, 50 on the references (8 of its own and a DPB per drive) and 62 for this ROM as the
+; later one (guest.asm): $F119-$F194 has room for two.
+; Evidence: evidence/fardrive_calls.out. Out: HL = 0.
+init_dev:
+                call    drv_find
+                ld      hl, DRVTBL_S + 2
+                xor     a
+                ld      c, 17
+                call    fill
+                inc     a
+                ld      (DEVICE), a
+hl_zero:
+                ld      hl, 0
                 ret
-wpe_fresh:
-                call    fcb_first
-                call    fat_open_at         ; iterator -> the first cluster, clussec 0
-                ; A file that already has a cluster seeks by clusters from the FCB's running cluster (wrblk_seek, no data reads),
-                ; as the CF-3300; an empty one keeps the head walk, which allocates its first cluster.
-                ld      a, l                ; (HL = the first cluster still: fat_open_at)
-                and     $FE
-                or      h
-                jp      z, wpe_head         ; cluster 0 / 1: empty
-wpe_seek:
-                call    wrblk_seek          ; BC = the wrblk_read_or_extend_sector steps left
-                jp      wpe_walk
 ; dsk_aged -- DSKCHG's rule: Cy = 1 when the last sector command (fdc_prep) is 60 timer interrupts old or more, Cy = 0
 ; within them: DSKCHG_CNT counted down to 0 (ms_timi). The CF-3300 answers B 1 at 56 and reads at 64 (black-box probes
 ; on the CF-3300). (The VG-8020's NMS 1200 reads at 56 already: 49 .. 56; one count cannot be both, and the disk ROM
@@ -515,8 +533,8 @@ ed_put:
                 push    de
                 ld      e, a
                 push    af
-                ld      a, b
-                adc     a, 0                ; (a line has 255 characters at most)
+                adc     a, b                ; (E = A; a line has 255 characters at most)
+                sub     e
                 cp      c
                 jp      nc, ep_full
                 pop     af
@@ -556,9 +574,7 @@ fdx_next:
                 jr      z, fdx_put          ; the directory's
                 cp      $E5
                 jr      z, fdx_next
-                push    hl
-                call    nc_ptr
-                pop     hl
+                call    nc_at
                 jr      z, fdx_hit
                 jr      fdx_next
 fdx_put:
@@ -579,14 +595,22 @@ fdx_find:
                 call    ff_index            ; the next match, in another sector
                 jr      nc, fdx_hit
                 jp      fdx_end
+; --- MSX-DOS-1 kernel LOGIN entry: $504E (disk/docs/bdos/LOGIN.md, Kernel entry) ---
+; The relocated kernel CALLs this page-1 entry while processing BDOS LOGIN ($18), for the
+; online-drive bitmap. Body = login_body.
+; CLEAN-ROOM: published LOGIN online-drive-bitmap contract (map.grauw.nl) +
+; our own DRVCNT cell; no stock routine internals decoded.
+hdl_oom:                                    ; the file does not fit
+                ld      a,7                 ; Out of memory
+to_hnd_raise:
+                jp      hk_err_exit
 ; abs_drv -- RDABS / WRABS: the drive L selected, with the swap prompt when the other diskette is in, as the references.
 ; A drive the machine does not have ends the call with code 12 (own choice: a CF-3300 hangs). A WRABS may write the FAT
 ; behind the engine's back, so the image is dropped. AF (the direction), BC, DE kept; clobbers HL.
 ; Evidence: evidence/fardrive_ref.out.
 abs_drv:
                 push    af
-                ld      a, (DRVCNT)
-                dec     a
+                call    drv_last
                 cp      l
                 jr      c, abd_bad
                 ld      a, l

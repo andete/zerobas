@@ -7,10 +7,9 @@
 ; CLEAN-ROOM: MSX2 TH and MSX-DOS 2 published cells; what a disk ROM claims beside another one, black box
 ; (evidence/dos2k_slave_hbf700p_220.out, evidence/dos2k_slave_nms8250_220.out).
 
-; The RAM of a later disk ROM, taken below HIMEM: a parameter block for each of two drives, and at the top, where SLTWRK
+; The RAM of a later disk ROM, taken below HIMEM: a parameter block for each drive letter (one with CTRL held at power-on), and at the top, where SLTWRK
 ; points, the cells $F1BF - $F1C8. The first disk ROM has cells of its own at these addresses, so g_x exchanges them for
 ; the time this ROM works. Behind a kernel of MSX-DOS 2, HIMEM is $F1C9 and they are $F1BF - $F1C8 themselves; so they are
 ; when a kernel in a later slot took over from this ROM. A transfer's own state is on the stack.
-G_DPBS          equ     2 * 21              ; NOT-A-CELL
+G_DPB           equ     21                  ; NOT-A-CELL
 G_CELLS         equ     DRV_NUM + 1 - MOTOR_CNT ; NOT-A-CELL
-G_SIZE          equ     G_DPBS + G_CELLS    ; NOT-A-CELL

@@ -108,15 +108,16 @@ says so: it is 0 for the first disk ROM and counts the ones that started. A late
 | DRVTBL ($FB21), the first free pair | its number of drives, its slot | the same; two letters with two drives, or with one drive unless $F33F is 0 |
 | DEVICE | + 1 | + 1 |
 | HIMEM, from $F1C9 under MSX-DOS 2 | $F196 (HB-F700P), $F197 (NMS 8250) | $F195 |
-| DPBLIST ($F355), behind the earlier drives | the addresses of two drive parameter blocks | the same |
-| Those two blocks | a 720 KB disk's | the same |
+| HIMEM with CTRL held: one drive letter | 21 bytes higher | the same |
+| DPBLIST ($F355), behind the earlier drives | the address of a drive parameter block for each letter | the same |
+| Those blocks | a 720 KB disk's | the same |
 | The stack | moved down with HIMEM | the same |
 
-- **The two blocks matter.** Kernel 2.20 sizes its sector buffer by them. **The stack matters too**: a stack left above the new STKTOP makes 2.20 start over without end.
+- **The blocks matter.** Kernel 2.20 sizes its sector buffer by them. **The stack matters too**: a stack left above the new STKTOP makes 2.20 start over without end.
 - The kernel then calls DSKIO ($4010) and DSKCHG ($4013) through the slot in DRVTBL. When the drive letter is not the last one used, the driver first calls the
   prompt at $F24F with the letter in A. That call must sit in a routine of its own: 2.20 drops its return address and goes back one level up. It finds the driver's slot through [$402D](../fixed/402D.md).
 - **During that prompt IX and IY have to be the ones the kernel called with.** With another value in IY the read after 2.20's prompt finds no file; with another one in IX the prompt comes back.
-- **Ours keeps its cells where they are, for the time of a call.** Its memory below HIMEM is two drive parameter blocks and, at the top, ten bytes: the drives' cells, which
+- **Ours keeps its cells where they are, for the time of a call.** Its memory below HIMEM is a drive parameter block for each letter and, at the top, ten bytes: the drives' cells, which
   change places with $F1BF-$F1C8 while the driver works. SLTWRK's word for the ROM's slot points to them. A transfer's own state is on the
   stack. The timer routine counts in the ten bytes themselves.
 - A transfer to or from page 1 goes through the kernel's sector buffer (the word at $F34D) with its block copy at $F36E. Under Disk BASIC 2.20 leaves a RET there, so such a

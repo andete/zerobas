@@ -35,8 +35,8 @@ fdl_free:
                 call    fat_next_cluster    ; HL = next cluster (uses FSECTOR_BUF)
                 ex      (sp), hl            ; [next]; HL = current cluster
                 call    fwfe_zero ; FAT[current] = 0 in every FAT copy  ; free marker
+fdl_pop:
                 pop     hl                  ; HL = next cluster
-                ret     c                   ; I/O error, CF = 1 (stack balanced)
                 jr      fdl_free
 fdl_done:
                 or      a                   ; Cy = 0: the chain is free

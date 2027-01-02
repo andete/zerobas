@@ -53,15 +53,7 @@ hkd_chk:                                    ; after the sector I/O: CF = failed
                 ld      a, (DISKOP_ERR)     ; the mapped code (70 offline, 69 I/O, ...)
                 ret     nc
 hkd_raise:
-                jp      hk_err_exit
-; --- MSX-DOS-1 kernel LOGIN entry: $504E (disk/docs/bdos/LOGIN.md, Kernel entry) ---
-; The relocated kernel CALLs this page-1 entry while processing BDOS LOGIN ($18), for the
-; online-drive bitmap. Body = login_body.
-; CLEAN-ROOM: published LOGIN online-drive-bitmap contract (map.grauw.nl) +
-; our own DRVCNT cell; no stock routine internals decoded.
-hdl_oom:                                    ; the file does not fit
-                ld      a,7                 ; Out of memory
-                jp      hk_err_exit
+                jp      to_hnd_raise
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
 ; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published
@@ -124,7 +116,7 @@ fcb_next:
                 ret
 rnp_ovf:
                 ld      a, 6
-                jp      hdg_raise
+                jp      to_hnd_raise
 wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 ; IX = this FCB: the body positions itself from it on every call.
                 call    dta_from_dos
@@ -693,22 +685,6 @@ bd_num:
 bn_add:
                 add     hl, bc
                 ret
-; init_dev -- INIT: our drives counted (drv_find), DRVTBL and DRVINT emptied behind our entry, and DEVICE = 1, as the
-; references: a later disk ROM adds its drives, puts the H.TIMI it finds at DRVINT + 3 * DEVICE and counts DEVICE up.
-; Each one takes bytes below HIMEM, 50 on the references (8 of its own and a DPB per drive) and 62 for this ROM as the
-; later one (guest.asm): $F119-$F194 has room for two.
-; Evidence: evidence/fardrive_calls.out. Out: HL = 0.
-init_dev:
-                call    drv_find
-                ld      hl, DRVTBL_S + 2
-                xor     a
-                ld      bc, 17
-                call    fill
-                inc     a
-                ld      (DEVICE), a
-hl_zero:
-                ld      hl, 0
-                ret
 ; dsel_img -- the drive this operation named, selected (the swap prompt when it is the other one, MSX-DOS too);
 ; Cy = the FAT image is loaded and valid (IMG_ST bit 0).
 dsel_img:
@@ -838,7 +814,7 @@ is_blank:
                 sub     1
                 ret
 ; cpy_up11 -- copy the 11-byte 8.3 name (HL) to DE, upper-cased: what reaches the
-; disk is upper case on the CF-3300 (measured as a black box). The second half of a kanji stays as it is: a byte in one of
+; disk is upper case on the originals, on the European machines the accented letters too. The second half of a kanji stays as it is: a byte in one of
 ; KANJ_TAB's two ranges is a first half. Leaves HL / DE past the 11 bytes, as `ld bc,11 / ldir` would.
 ; Cy: a field ends in a first half; no file has such a name. Clobbers A, BC.
 ; Evidence: probes/basic/answers/kanjinames.msx2p.out.
@@ -849,16 +825,44 @@ cu11_lp:
                 call    k56_chk             ; a control character or a separator
                 ret     c
                 call    toupper
-                ld      (de), a
                 inc     hl
-                inc     de
                 ; Cy: A is the first half of a kanji. Clobbers F.
                 push    hl
                 ld      hl, KANJ_TAB
                 call    k1_range
                 call    nc, k1_range
+                jr      c, cu11_k
+                ld      hl, $F30E           ; the order of a date: 0 = a Japanese machine, whose accented letters stay small
+                inc     (hl)
+                dec     (hl)
+                jr      z, cu11_s
+                cp      $A5
+                jr      nc, cu11_hi
+                cp      $81
+                jr      c, cu11_s
+                ld      hl, 256 * (high cap_tab) + (low (cap_tab - $81))
+                add     a, l
+                ld      l, a
+                ld      a, (hl)
+                jr      cu11_s
+cu11_hi:
+                cp      $B0
+                jr      c, cu11_s
+                cp      $BA
+                jr      nc, cu11_s
+                and     $FE                 ; $B0..$B9: the capital is the even one
+cu11_s:
                 pop     hl
-                jr      nc, cu11_n
+                ld      (de), a
+                inc     de
+cu11_n:
+                djnz    cu11_lp
+                or      a
+                ret
+cu11_k:
+                pop     hl
+                ld      (de), a
+                inc     de
                 dec     b
                 ret     z                   ; no place for the second half: no name (Cy is still set)
                 ld      a, b
@@ -866,16 +870,21 @@ cu11_lp:
                 scf
                 ret     z                   ; the same before the extension
                 ldi                         ; (C stays above 0, so B is kept)
-cu11_n:
-                djnz    cu11_lp
-                or      a
-                ret
+                jr      cu11_n
+; cap_tab -- the capitals of $81..$A4 on the European machines; the accent goes where the character set has no such capital.
+; Evidence: probes/basic/answers/namecaps.eu.out, probes/basic/answers/namecaps.jp.out.
+cap_tab:
+                db      $9A, $45, $41, $8E, $41, $8F, $80, $45, $45, $45, $49, $49, $49, $8E, $8F, $90, $92, $92
+                db      $4F, $99, $4F, $55, $55, $59, $99, $9A, $9B, $9C, $9D, $9E, $9F, $41, $49, $4F, $55, $A5
+                IF (high cap_tab) - (high ($ - 1))
+CAP_TAB_CROSSES_A_PAGE: equ cpy_up11_adds_to_its_low_byte_only
+                ENDIF
 ; rh_init: INIT (disk/init.asm's init_p2), A = 0: no WRSEQ sector held, no MSX-DOS 2 kernel, no kanji. Keeps A (the 0 is still
 ; needed after the call); clobbers BC, DE, HL.
 rh_init:
                 ld      (DBUF_HELD), a
                 ld      hl, KANJ_TAB
-                ld      bc, 4               ; KANJ_TAB and DOSVER
+                ld      c, 4                ; KANJ_TAB and DOSVER
                 jp      fill
 ; get_rr: HL := the FCB copy's random record r0 / r1 (+33 / +34). Flags kept.
 get_rr:
@@ -911,33 +920,11 @@ nmf_lp:
 f83_char_x:
                 jp      c, fbf_bad
                 cp      '*'
-                jr      z, nmf_star
+                jp      z, nmf_star
                 ld      c, a
                 inc     hl
                 djnz    nmf_lp
                 ret
-nmf_star:
-                ld      (hl), '?'
-                inc     hl
-                djnz    nmf_star
-                ret
-; hkd_dse -- hkd_ds, and the statement has to end behind it: DSKO$ writes nothing otherwise.
-hkd_dse:
-                call    hkd_ds              ; (falls through)
-; hkd_end -- the statement has to end at HL (blanks skipped), else Syntax error: GET, PUT and DSKO$ look before
-; they do anything, as on the CF-3300 (evidence/before_error_disk.out). out A = 0 or `:`, Z. Keeps BC and DE.
-hkd_end:
-                call    at_end
-                ret     z
-                jp      hsy_syn
-boot_back:
-                ld      hl, 0
-                ld      (BASENT_REQ), hl
-; page0_ram_out -- the BIOS back in page 0. Where the RAM has a primary slot of its own, page 0's subslot there stays the RAM's, as on
-; the references after a disk's boot code: a program that puts that slot in page 0 by itself finds the RAM. Clobbers A..L.
-; Evidence: evidence/subslot_ref.out.
-page0_ram_out:
-                jp      br_mainin_tmpl
 ; drv_pfx -- HL at "X:": Z, A = the drive (1 on, or 0 for `@:`, the default drive), HL past it; "::" raises 56, one past the last
 ; drive 62. Else NZ, A = (HL+1), cp ':'.
 drv_pfx:
@@ -961,13 +948,6 @@ drv_pfx:
                 inc     hl
                 inc     hl
                 cp      a
-                ret
-; has_q -- Z: there is a `?` in the eleven characters behind HL. Clobbers AF, BC, HL.
-has_q:
-                inc     hl
-                ld      bc, 11
-                ld      a, '?'
-                cpir
                 ret
 ; ms_dget -- H.DGET, GET / PUT. Contract: disk/docs/hooks/H.DGET.md. The verb, bit 7 of slot 2 (set for PUT), is
 ; kept on the stack until the transfer. `,n` is read with FRMEVL, then rnd_parse's domain; none is the next record, LOC + 1; record 0
@@ -1218,10 +1198,10 @@ fopen_fill_body:
 fxc_n:
                 add     a, a
                 adc     hl, hl              ; HL = N
-                ld      a, l
-                and     $7F
-                ld      e, a
                 add     hl, hl
+                ld      a, l
+                rrca
+                ld      e, a
                 ld      a, h                ; A = N >> 7, E = N AND 127
                 pop     hl
                 cp      (ix+12)
@@ -1236,9 +1216,8 @@ fxc_rc:
                 ; -- a word swap vs. the dirent's time-then-date order, not a 4-byte copy.
                 ld      de, 22
                 add     hl, de              ; HL -> dirent+22 (time word)
-                push    hl
                 push    ix
-                pop     hl
+                ex      (sp), hl
                 add     hl, de
                 ex      de, hl              ; DE -> FCB+22
                 pop     hl
@@ -1316,13 +1295,6 @@ eof_lp:
                 cp      low DRVINT
                 jr      nz, eof_lp
                 ld      de, $400A           ; the ROM header's zeroes
-                ret
-; bde_ret -- the end of a call through $F37D, its answer kept. A disk error: bde_err.
-bde_ret:
-                push    af
-                call    derr
-                jp      nz, bde_err
-                pop     af
                 ret
 
 ; --- fren_body: MSX-DOS-1 kernel FREN ($17), canonical entry $4392 (disk/docs/bdos/FREN.md) ---

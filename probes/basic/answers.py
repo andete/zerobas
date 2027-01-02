@@ -9,7 +9,7 @@
     python3 probes/basic/answers.py --dos2 [--record] [NAME...]    the same with the MSX-DOS 2 kernel: its own answers are in answers/dos2, where it has others
 
 A program is probes/basic/answers/NAME.bas and prints with LPRINT. It is recorded only when all six originals print the same.
-NAME ending in .jp: what only the Japanese machines do, with the three Japanese originals and our three. Ending in .nodisk: an MSX1 without a disk ROM, the program from tape; in .msx1: the two MSX1 originals; in .msx2: MSX2 and up; in .msx2p: MSX2+ and turbo R; in .tr: the turbo R alone."""
+NAME ending in .jp: what only the Japanese machines do, with the three Japanese originals and our three; in .eu: the European ones. Ending in .nodisk: an MSX1 without a disk ROM, the program from tape; in .msx1: the two MSX1 originals; in .msx2: MSX2 and up; in .msx2p: MSX2+ and turbo R; in .tr: the turbo R alone."""
 import concurrent.futures
 import glob
 import os
@@ -24,6 +24,7 @@ DIR = os.path.join(HERE, "answers")
 OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK", "zerobas_MSXTR_JP_DISK"]     # the turbo R in its MSX-DOS 1 mode, as the originals
 
 JAPAN = [["National_CF-3300", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"], ["zerobas_MSX1_JP_DISK", "zerobas_MSX2_JP_DISK", "zerobas_MSXTR_JP_DISK"]]
+EUROPE = [["Philips_VG_8020+Sony_HBD-F1", "Philips_NMS_8250", "Sony_HB-F700P"], ["zerobas_MSX1_EU_DISK", "zerobas_MSX2_EU_DISK"]]
 MSX2 = [["Philips_NMS_8250", "Sony_HB-F700P", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"], ["zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]]
 
 MSX2P = [["Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"], ["zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK"]]
@@ -68,6 +69,8 @@ def dos2(record, names):
 def machines_for(name, record):
     if name.endswith(".jp"):
         return JAPAN[0] if record else JAPAN[1]
+    if name.endswith(".eu"):
+        return EUROPE[0] if record else EUROPE[1]
     if name.endswith(".nodisk"):
         return ["Philips_VG_8020"] if record else ["zerobas_MSX1_EU"]
     if name.endswith(".msx1"):

@@ -83,11 +83,6 @@ def answers(machine, com):
     return [x for r in rows for x in r]
 
 
-def known(machine, row):
-    """Code $83 is a small letter on a European original, whose capital then stands in the name; ours keeps it (todo item D-NAMECAPS)."""
-    return "_EU" in machine and "place 2" in row and row[0] in "SOZRD"
-
-
 def main():
     mode = sys.argv[1] if sys.argv[1].startswith("--") else ""
     machines = (sys.argv[2:] if mode else sys.argv[1:]) or list(PAIRS)
@@ -112,7 +107,7 @@ def main():
     bad = 0
     for m in machines:
         wanted = recorded[PAIRS[m]].split("\n")[:-1]
-        wrong = [(p, q) for p, q in zip(wanted, got[m]) if p != q and not known(m, p)]
+        wrong = [(p, q) for p, q in zip(wanted, got[m]) if p != q]
         for p, q in wrong:
             print(f"WRONG {m}\n  original {p}\n  ours     {q}")
         bad += len(wrong)

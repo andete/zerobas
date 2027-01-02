@@ -103,7 +103,7 @@ def run(name):
 
 
 # The free memory on ours for what 2.31 shows. 23430 is the CF-3300's; the FS-A1GT's own floppy driver takes other amounts.
-FREE = {"25271": "25333", "25292": "25333", "23409": "23430"}
+FREE = {"25271": "25333", "25292": "25354", "23409": "23430"}
 
 
 def start(lines, ref=False):

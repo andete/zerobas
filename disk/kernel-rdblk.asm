@@ -82,18 +82,19 @@ k47b2_xfer_file:
                 jr      z, k47b2_xfer_eofcheck
                 call    fat_read_file_sector
                 jr      c, k47b2_xfer_eofcheck ; the chain ended
-                ld      hl, 0
+                sbc     hl, hl              ; 0 (Cy = 0)
                 ld      (RDBLK_BUFPOS), hl
                 jr      k47b2_xfer_byteloop
 k47b2_xfer_eofcheck:
                 ; EOF or chain end, treated alike. A partial record (CNT < RECSIZE: a byte already copied) is zero-padded and counted
                 ; as any record; a clean boundary (CNT == RECSIZE, no bytes copied) is EOF, uncounted.
                 ld      hl, (RDBLK_CNT)
-                pop     de
-                push    de                  ; the record size
+                pop     de                  ; the record size
                 or      a
                 sbc     hl, de
-                jp      z, k47b2_eof        ; clean boundary -> EOF, uncounted
+                ld      a, 1
+                ret     z                   ; clean boundary -> EOF, uncounted
+                push    de
 k47b2_xfer_padloop:
                 ld      hl, (RDBLK_CNT)
                 ld      a, h
@@ -116,6 +117,7 @@ k47b2_ok:
                 ret
 err_pend:                                   ; raise the disk's pending error, or come back with A = 0
                 call    derr
+err_pend_z:
                 ret     z
 err_pend_x:
                 jp      hk_err_exit
@@ -258,7 +260,7 @@ kr_whole:
                 ret     c                   ; CON
                 jr      nz, kw_left         ; 64 KB or more left: more than the 127 sectors owed at most
                 ld      a, h
-                srl     a                   ; A = the whole sectors left in the file
+                rra                         ; (Cy = 0) A = the whole sectors left in the file
                 cp      c
                 jr      nc, kw_left
                 ld      c, a                ; C = n, at most
@@ -395,8 +397,8 @@ mk_sng:
                 or      h                   ; (A = 2)
                 jp      p,udb_sng           ; (an unsigned word)
                 ex      de,hl
-                ld      hl,0
-                sbc     hl,de               ; CF = 0 from the or
+                sbc     hl,hl               ; 0: CF = 0 from the or
+                sbc     hl,de
                 call    udb_sng
                 ld      hl,FAC
                 set     7,(hl)              ; the sign
@@ -526,7 +528,7 @@ bdd_hand:
                 ld      a, c                ; the answer
                 pop     bc                  ; B = 1, C = the code | write: what Ignore returns
                 dec     a
-                jp      z, bdd_retry        ; 1 Retry
+                jr      z, to_bdd_retry        ; 1 Retry
                 jp      p, $0000            ; 2 Abort: the warm boot
                 ; Ignore on a NOT-READY read into the directory buffer is a
 ; bdd_nr -- Z when an Ignore must go round again -- the code in C is not ready on a READ
@@ -544,6 +546,7 @@ bdd_hand:
                 cp      high FAT_MBUF
 bnr_out:
                 ld      a, $FF
+to_bdd_retry:
                 jp      z, bdd_retry        ; Retry, as the CF-3300 (it asks again, for ever); A = $FF either way
                 pop     hl                  ; 0 Ignore: A = $FF already
                 pop     hl

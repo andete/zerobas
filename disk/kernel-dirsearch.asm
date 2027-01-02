@@ -49,7 +49,7 @@ sf_dev:
                 push    hl
                 call    dtag_clr            ; the entry is built over FAT_MBUF
                 ld      hl, FAT_MBUF
-                ld      bc, 31
+                ld      c, 31
                 xor     a
                 ld      (BDOS_SRCHIDX), a
                 call    fill                ; the entry := 32 zeros
@@ -229,10 +229,9 @@ dskio_route:
                 ret     nc                  ; pages 2-3
                 call    gate
                 jp      nz, drt_g           ; (disk/driver.asm) behind another disk ROM XFER is not ours
-                ld      a, l
-                add     a, $FF              ; Cy: L <> 0
-                ld      a, h
-                adc     a, 0                ; the buffer's last byte is below $8000 iff this is below $7F
+                sub     a
+                cp      l                   ; Cy: L <> 0
+                adc     a, h                ; the buffer's last byte is below $8000 iff this is below $7F
                 cp      $7F
                 ccf                         ; Cy: across $8000
                 call    c, dtag_clr         ; the bounce overwrites FAT_MBUF
@@ -350,7 +349,8 @@ ms_bins:
                 pop     hl
                 jp      ms_iy2              ; BASIC's return word: past its own code for a device it lacks
 bsw_first:
-                ld      hl, 0               ; a new file: from cluster 2
+                ld      h, a                ; (A = 0)
+                ld      l, a                ; a new file: from cluster 2
                 call    alloc_link          ; marked end-of-chain, the FCB's first and the iterator's
                 jr      c, bsw_full
                 ; The writer keeps nothing in the shared buffer between calls: a record buffered here would be
@@ -397,45 +397,20 @@ bsw_hold:                                   ; HL = where the rest of the sector 
 bsw_ok:
                 xor     a                   ; A = $00 success
                 ret
-ep_byte:                                    ; the byte E
-                push    hl
-                call    ed_at
-                ld      (hl), e
-                pop     hl
-                inc     b
-; cinl_echo -- conin_line_body's echo of a STORED key (E): a control key shows as caret + letter (^E, ^S),
-; under MSX-DOS and under Disk BASIC alike as on the CF-3300; TAB and printable keys as they are.
-cinl_echo:
-                ld      a, e
-                cp      $20
-                jr      nc, ce_out          ; to the `jp` below
-                cp      $09
-                jr      z, ce_out
-                dec     a                   ; $01, the first byte of a graphic character, as it is
-                jr      z, ce_out
-                push    de
-                ld      e, '^'
-                call    conout_body
-                pop     de
-                ld      a, e
-                add     a, $40
-                ld      e, a
-ce_out:
-                jp      conout_body
-; hke_pr -- print the 0-ended string at HL through CHPUT; A = 0, HL past the 0.
-hke_pr:
-                ld      a, (hl)
+; bin_len -- HL := HL - DE + 1, the length of DE..HL. A = the letter, `R`, `S` or 0. Out: Cy = the end is below
+; the start, NZ = `S` (video memory), its bit 0.
+bin_len:
+                and     1
+                sbc     hl,de               ; (Cy = 0 from the and)
                 inc     hl
-                or      a
-                ret     z
-                call    CHPUT
-                jr      hke_pr
+                bit     0,a
+                ret
 ; --- conin_line_body - the $50E0 CONIN line routine (disk/docs/bdos/BUFIN.md) ---
 ; BDOS $0A's line read, with the template keys, as the CF-3300 does it (evidence/AE_buftmpl.out, AE_buftmpl_watch.out):
 ; the template is the buffer as it arrives ([DE+1] the count, [DE+2..] the characters; a count above the length [DE+0]
 ; is none), left untouched while keys are typed; the line is built at ED_LINE ($F459, the CF-3300's own address) and
 ; written into the buffer at Enter -- count, characters, CR. The state is in registers, as the CF-3300's:
-; B the line's length, C the maximum, D the insert flag, E the template characters left, HL the template pointer.
+; B the line's length, C the maximum, D the insert flag in bit 0 and above it the column where the line starts, E the template characters left, HL the template pointer.
 ; A graphic character is two bytes, $01 and $40..$5F, in the line and in the template alike: typed, copied, skipped and
 ; erased as one, and dropped when only one place is left. The searches of SELECT and CLS count bytes: they can stop
 ; between the two. Evidence: probes/disk/conkeys_probe.py.
@@ -470,7 +445,9 @@ ed_top:                                     ; (ESC / ^U / HOME start over here)
                 ld      e, (hl)             ; E = the template's length
                 inc     hl                  ; HL = its first character
                 ld      b, 0                ; an empty line
-                ld      d, b                ; insert off
+                ld      a, ($F237)
+                add     a, a
+                ld      d, a                ; insert off; and the column where the line starts, for a TAB that is wiped (ee_tab)
 ed_key:
                 call    ed_one
                 jr      ed_key

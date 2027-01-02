@@ -1,3 +1,4 @@
-- [ ] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen**
+- [x] **D-BUFINCTLBS — BS over a TAB in the line input wipes only one place on the screen**
       🎚️ TIER 5 — reason: in the MSX-DOS line input everything typed after BS over a TAB stands too far to the right; the line itself is right.
       🤖 **AUTONOMOUS** — The six originals go back to the column before the TAB; ESC and Ctrl-U too. They work the columns out again from the line's start. Costs about 55 bytes in the disk ROM, which has none left. A control key, shown as `^E`, is wiped as on the originals ([conkeys_probe.out](../../evidence/conkeys_probe.out)).
+      ✅ **CLOSED 2027-01-02**: BS, ESC and Ctrl-U wipe every place a TAB took, and a new line after HOME or Ctrl-J starts below the old one, in seventeen cases as on the six originals ([conkeys_probe.out](../../evidence/conkeys_probe.out), the rows "tab"). The column where the line starts stands in the seven free bits of the register with the insert flag.

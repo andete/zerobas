@@ -37,12 +37,6 @@ nmc_lp:
                 inc     de
                 djnz    nmc_lp
                 ret
-fd_ab2:         pop     af
-fd_ab1:         pop     af
-fd_ab0:         pop     bc
-                pop     hl
-                ld      hl,fmt_t_abort      ; A = 0, Cy = 0 (fmt_pr's end)
-                jp      fmt_pr
 ; rr_add_bc -- the FCB's random record (IX +33..35, 24 bits) += BC. Out HL = its low word, A = +35. BC, DE kept.
 rr_add_bc:
                 call    get_rr
@@ -52,12 +46,6 @@ rr_add_bc:
                 adc     a, 0
                 ld      (ix+35), a
                 ret
-; Ctrl-J: a new screen line (CR LF), nothing stored, the template position unchanged, as all four references
-; (evidence/AE_buftmpl.out, rows ctlj*).
-ed_lf:
-                call    ed_msg
-                db      13, 10, "$"
-                ret
 ; din_held -- HL = &block+3, the read-ahead byte. Clobbers A.
 din_held:
                 call    dout_blk
@@ -66,6 +54,11 @@ hl_3:                                       ; HL += 3
                 inc     hl
                 inc     hl
                 ret
+fdx_end:
+                call    img_fl2             ; the FAT, every copy, once; then A = HL = 0, or the I/O error
+fdx_err:
+                jp      c, fren_ioerr       ; clr_f306, CF, A = 2
+                jp      fw_hl0              ; $F306 := 0, A = HL = 0
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
 ; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;
@@ -151,12 +144,12 @@ fat_total_clusters:
 ; ent_ix -- Z: the directory entry at HL has the name of the FCB at IX, and an attribute the call sees (attr_hl). HL and IX kept.
 ; Clobbers AF, BC, DE.
 ent_ix:
-                push    hl
                 push    ix
-                pop     hl
+                ex      (sp), hl
                 inc     hl
                 call    name_set
                 pop     hl
+nc_at:                                      ; nc_ptr with HL kept
                 push    hl
                 call    nc_ptr
                 pop     hl
@@ -216,8 +209,7 @@ hk_dsko:
                 push    hl
                 scf                         ; a write
                 call    dsk_phyd
-                pop     hl
-                jp      stmt_ret
+                jp      stmt_pop
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
                                         ; BDOS $2C GTIME entry
@@ -536,7 +528,7 @@ hoc_lp:
                 ld      a,(de)
                 or      a
                 jr      z,hoc_nx            ; closed
-                ld      hl,4
+                ld      l,4                 ; (H = 0: the block number's)
                 add     hl,de
                 bit     7,(hl)
                 jr      nz,hoc_nx           ; not a disk file

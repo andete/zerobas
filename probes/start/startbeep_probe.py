@@ -21,8 +21,6 @@ import msxrun  # noqa: E402
 REFS = ["National_CF-3300", "Philips_VG_8020+Sony_HBD-F1", "National_CF-3300+Sony_HBD-F1", "Philips_NMS_8250", "Philips_NMS_8250+Philips_NMS_1200", "Sony_HB-F700P",
         "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT", "Philips_VG_8020"]
 OURS = ["zerobas_MSX1_EU_DISK", "zerobas_MSX1_EU+zerobas-disk", "zerobas_MSX2_EU_DISK", "zerobas_MSX2P_JP_DISK", "zerobas_MSXTR_JP_DISK", "zerobas_MSX1_EU"]
-# Beside MSX-DOS 2 the originals give 21 bytes more with CTRL; ours do not yet (D-DOS2CTRLRAM).
-KNOWN = {"zerobas_MSXTR_JP_DISK": "beeps: 1; tone: 85; CTRL: same same same same; SHIFT: same more more same;"}
 OUT = os.path.join(R, "evidence/startbeep_probe.out")
 SCRIPT = r"""
 set throttle off
@@ -77,7 +75,7 @@ def main():
     disk, none = want["National_CF-3300"], want["Philips_VG_8020"]
     bad = 0
     for m, a in got.items():
-        right = a == KNOWN.get(m) or a == (none if m.split("+")[0].count("_DISK") == 0 and "+" not in m and m not in REFS[:8] else disk)
+        right = a == (none if m.split("+")[0].count("_DISK") == 0 and "+" not in m and m not in REFS[:8] else disk)
         bad += not right
         print(f"{'ok   ' if right else 'WRONG'} {m}: {a}")
     return bad > 0

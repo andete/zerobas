@@ -48,7 +48,10 @@ def run(job):
 
 def main():
     check = "--check" in sys.argv
-    jobs = [(m, c) for m in ([a for a in sys.argv[1:] if a != "--check"] or REFS) for c in CASES]
+    names = [a for a in sys.argv[1:] if a != "--check"]
+    if check and not (names and all(m.startswith("zerobas_") and "+" not in m for m in names)):
+        sys.exit("--check reads the word at $F349: name machines of ours")
+    jobs = [(m, c) for m in (names or REFS) for c in CASES]
     bad = 0
     with ThreadPoolExecutor(5) as ex:
         for (machine, case), got in zip(jobs, ex.map(run, jobs)):

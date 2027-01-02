@@ -106,8 +106,11 @@ ed_down:
                 call    ed_right
                 jr      nc, ed_down
                 ret
-ed_ins_go:
-                jp      ed_ins              ; (disk/driver.asm)
+ed_ins:                                         ; insert on / off
+                ld      a, d
+                xor     1
+                ld      d, a
+                ret
 ed_graph:                                   ; $01
                 call    ed_second
                 jr      c, ed_typed
@@ -160,10 +163,26 @@ ed_again:
                 jp      ed_top
 ed_home:
                 call    ed_msg
-                db      "@", 13, 10, "$"
-                pop     hl                  ; (ed_key)
+                db      "@$"
+                call    ed_lf
                 call    ed_save             ; the line is the new template
                 jr      ed_again
+; Ctrl-J: a new screen line, nothing stored, the template position unchanged. The new line starts below the old one.
+; Evidence: evidence/AE_buftmpl.out, evidence/conkeys_probe.out.
+ed_lf:
+                push    de
+                call    ed_msg
+                db      13, 10, "$"
+                srl     d                   ; the column where the line starts
+                ld      e, ' '
+el_lp:
+                jr      z, el_done
+                call    conout_echo
+                dec     d
+                jr      el_lp
+el_done:
+                pop     de
+                ret
 ; Ctrl-C. DISKVE's high byte tells MSX-DOS from BASIC, as bdos_dskio's (0 under BASIC). Under MSX-DOS its break handler
 ; (brk_go, disk/pageenv.asm) echoes the `^C` itself through $535D and ends the program. Under Disk BASIC the program is
 ; left to BASIC's prompt (`Ok`, no `^C` echo) through READYR, the main ROM's published warm start at $409B (cc_basic).
@@ -174,19 +193,10 @@ cc_break:
                 ld      a, $03
                 jp      z, cc_basic
                 jp      brk_go
-ed_lf_go:
-                jp      ed_lf               ; (disk/kernel-chanrand.asm)
 ed_cr:
                 ld      e, a
                 call    conout_body         ; CR: the CF-3300 leaves the cursor at column 0 of the line
-                pop     hl                  ; (ed_key)
                 call    ed_save
-                ld      a, b                ; (ed_save keeps BC, HL = after the last character)
-                cp      c
-                ld      a, $0D              ; A = $0D, as both references answer BUFIN from $F37D
-                jr      z, ecr_full         ; the line fills the buffer: its CR is not stored
-                ld      (hl), a
-ecr_full:
                 pop     hl                  ; the buffer
                 pop     hl
                 pop     bc
@@ -236,12 +246,12 @@ ed_jumps:
                 db      ed_bs - ed_del, ed_bs - ed_del
                 db      ed_right - ed_del, ed_down - ed_del
                 db      ed_del - ed_del
-                db      ed_ins_go - ed_del
+                db      ed_ins - ed_del
                 db      ed_sel - ed_del, ed_cls - ed_del
                 db      ed_home - ed_del
                 db      ed_esc - ed_del, ed_esc - ed_del, ed_esc - ed_del
                 db      ed_graph - ed_del
-                db      cc_break - ed_del, ed_lf_go - ed_del
+                db      cc_break - ed_del, ed_lf - ed_del
                 db      con_sw - ed_del, con_sw - ed_del
                 db      ed_drop - ed_del
 ; dta_push -- the DTA's address pushed, then dta_fnd: the DTA := FND_FCB. Clobbers HL.
@@ -526,11 +536,10 @@ br_low_end:
 bpn_sub:
                 ld      b, h                ; B = S in every field
                 ld      a, ($FFFF)
-                cpl                         ; reads inverted
-                ld      l, a
+                xor     b                   ; reads inverted
+                or      d
+                cpl
                 xor     b
-                and     d
-                xor     l
 ; A into the secondary-slot register of page 3's primary slot (C's bits 1-0) and into its mirror SLTTBL[P]: a
 ; BIOS that pages its sub ROM (C-BIOS MSX2: 3-0, page 0) restores the subslot from the mirror, so the mirror
 ; follows every $FFFF write that outlives the routine. Evidence: evidence/AE_msx2host_boottrace.out.
@@ -627,7 +636,6 @@ bc_slot_tmpl:
                 ld      l, a
                 bit     7, (hl)
                 ret     z                   ; not expanded: the primary is the slot
-                ld      a, l
                 add     a, SLTTBL - EXPTBL  ; SLTTBL[primary]
                 ld      l, a
                 ld      a, (hl)
@@ -706,14 +714,8 @@ int_h_hiram_end:                            ; BC_TMP lies behind the block's cop
 ; Evidence: evidence/fardrive_calls.out, evidence/dos2k_slave_which.out.
 ;   in: the INIT's AF on the stack (A = our slot byte)
 g_init:
-                ld      hl, (HIMEM)
                 ld      de, -G_CELLS
-                add     hl, de
-                push    hl
-                ld      de, G_CELLS - G_SIZE
-                add     hl, de
-                call    lr_stk              ; HIMEM, the stack and MS-BASIC's layout below it
-                pop     de
+                call    lr_take
                 pop     af                  ; our slot
                 push    af
                 call    sw_put
@@ -737,19 +739,39 @@ g_init:
                 call    ent_of              ; the first free entry: HL; C = the drives before
                 pop     de
                 call    st_de               ; the drives, our slot
-                ld      b, 0
-                ld      hl, DPBLIST
+                ld      a, c                ; (B = 0)
+                add     a, e
+                ld      c, a                ; the last letter's drive + 1
+                ld      hl, DPBLIST - 2
                 add     hl, bc
                 add     hl, bc
-                ld      de, (HIMEM)
-                call    gin_dpb
-                call    gin_dpb
+                ld      b, e                ; the letters: 1 or 2
+gi_dpb:                                     ; from the last letter on, each a DPB of a 720 KB disk below HIMEM, as on the references: a
+                                            ; kernel sizes its buffer by them, and the first one's is the lowest
+                push    hl
+                push    bc
+                ld      de, -G_DPB
+                call    lr_take
+                pop     bc
+                pop     hl
+                dec     c
+                push    hl
+                push    bc
+                call    st_de               ; its word in DPBLIST
+                ex      de, hl
+                ld      (hl), c             ; the drive
+                ld      b, $F9
+                call    gdp_ext
+                pop     bc
+                pop     hl
+                dec     hl
+                dec     hl
+                djnz    gi_dpb
                 ld      hl, DEVICE
                 ld      a, (hl)
-                inc     (hl)
-                ld      e, a
                 add     a, a
-                add     a, e
+                add     a, (hl)
+                inc     (hl)
                 add     a, low DRVINT
                 ld      e, a
                 ld      d, high DRVINT      ; DRVINT's entry DEVICE: what was in H.TIMI. A DOS 2 kernel moves the entries
@@ -785,9 +807,8 @@ dskio_ext:
 ; refused before any sector: A 2 (not ready), Cy, B as asked, as the reference (disk/docs/bios/DSKIO.md, Errors).
 ; Evidence: evidence/XDSK6_run1.out.
                 push    hl
-                ld      a, b
-                dec     a
-                ld      l, a
+                ld      l, b
+                dec     hl
                 ld      h, 0                ; HL = B - 1
                 add     hl, de              ; Cy: the last sector is past $FFFF
                 pop     hl
@@ -799,7 +820,7 @@ dskio_ext:
 ; Evidence: evidence/XDSK1_cf3300.out (case 04), docs/bios/PHYDIO.md R-PD-PAST.
                 inc     b
                 dec     b                   ; (the carry, the direction, kept)
-                jp      nz, dskio
+                jr      nz, to_dskio
                 push    af
                 push    bc
                 push    hl
@@ -816,10 +837,50 @@ dskio_ext:
                 ld      b, 128
 db_go:
                 pop     af
+to_dskio:
                 jp      dskio               ; its B left is the whole count's
-dxw_bad:                                    ; disk/runtime.asm's: A = 2, Cy
+bdd_retry:
                 pop     af
-                jp      fsr_no
+                pop     bc
+                pop     de
+                pop     hl
+; bdos_dskio: dskio for the BDOS's own transfers (write_sector, dskio_calslt -> read_sector, RDABS / WRABS; never the
+; published $4010, whose raw codes PHYDIO and Disk BASIC expect). Same interface as dskio. On an error, when a
+; disk-error handler is installed (DISKVE ($F323) names a cell holding its address; init zeroes the high byte under
+; BASIC (install_basic_hooks), MSX-DOS's own leaves $D609) the handler is entered as on the CF-3300 (black box):
+; A = the drive, B = 1, C = DSKIO's code | 1 for a write. Its answer in C: 1 Retry (the same transfer again), 2 Abort (a
+; warm boot: the CF-3300 lands at COMMAND.COM's prompt), 0 Ignore: Cy = 0 with A = $FF (dskio's own success leaves
+; A = 0), so FMAKE carries on and RDABS / WRABS tell the two apart. With no handler: dskio's result, every register
+; as it left it (BASIC's route).
+; Evidence: evidence/AE_fbdrvtbl.out, evidence/AE_fberrp.out, evidence/XE2_ign_stock.out,
+;   evidence/XE3_stock.out, evidence/XE4_scr_stock.out.
+bdos_dskio:
+                push    hl
+                push    de
+                push    bc
+                push    af
+                call    dskio_any
+                jr      nc, bdd_drop
+                push    af
+                ; A failed transfer of a disk that may be another one now (taken out, write-protected): the next mount loads in full,
+                ; not the 2-second skip. After a sector that cannot be read the disk is the same, and the sector buffer stays: a program
+                ; that reads such a sector in small records gets one question, not one for each record (evidence/ignore_probe.out).
+                ; The image's state only: the geometry stays, since an Ignore lets the operation carry on with its geometry. A dirty image (bit 7)
+                ; stays dirty (a failed data or directory write leaves the FAT changes pending, as the CF-3300's $50A9 writes them),
+                ; and the full mount keeps it rather than read the disk's older FAT over it. A failed FAT write itself has cleared
+                ; bit 7 first (img_flush).
+                cp      4                   ; 0 write-protected, 2 not ready
+                call    c, mk_full
+                ld      a, (DISKVE + 1)     ; the key: a handler cell outside page 0
+                or      a
+                jp      nz, bdd_hand
+                pop     af
+bdd_drop:                                   ; drop the saved inputs; DE is dskio's scratch
+                pop     de
+                pop     de
+                pop     de
+                pop     de
+                ret
                 include "guest.asm"
                 IF (FDC_WIN_HI - $7FC0)
 FDC_WIN_PIN_IS_LITERAL: equ the_pin_below_is_FDC_WIN_HI_spelled_out_for_the_placer_and_the_wall_check

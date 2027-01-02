@@ -163,7 +163,7 @@ fm_keep:
                 ret                         ; A = 0, Cy = 0 (the `xor a`)
 fat_mount_bad:
                 push    af
-                ld      a, $FF              ; the carried directory index: $FF after a failed mount, as the CF-3300
+                sbc     a, a                ; the carried directory index: $FF after a failed mount, as the CF-3300
                 ld      (DIR_LAST), a       ; (evidence/MSTATE_cf.out); drive B's mount test reads it (mnt_if)
                 jr      dc_pop
 
@@ -195,9 +195,7 @@ ff_sector:
                 jp      z, ff_endslot       ; $00 = end of directory (a free slot too: disk/fat.asm)
                 cp      $E5
                 jr      z, ff_deleted
-                push    hl
-                call    nc_ptr              ; the name, then the attribute (attr_hl: the label, and a hidden,
-                pop     hl                  ; system or directory entry unasked for, are skipped)
+                call    nc_at               ; the name, then the attribute (attr_hl: the label, and a hidden,
                 pop     de                  ; its index
                 jr      nz, ff_next
                 ld      a, e
@@ -207,7 +205,6 @@ ff_sector:
 ff_deleted:
                 pop     de
                 call    ff_slot             ; a deleted entry: a free slot
-                jr      ff_next
 ff_next:
                 ex      de, hl
                 inc     hl

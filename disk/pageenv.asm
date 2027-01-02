@@ -70,14 +70,6 @@ ram_ours:
                 ret     c
                 ld      a, 70
                 jp      hk_err_exit
-; bdos_seqread ($14) — read the next 128-byte record into the DTA (BDOS_DTA).
-; The stream is bounded by the true file size: the final partial record is delivered whole,
-; n real bytes followed by zeros, with code $00; EOF ($01) comes on the NEXT read.
-;   out: A = $00 record delivered / $01 end-of-file (MSX2 TH, BDOS conventions)
-; Partial-record zero-fill: observed on real MSX-DOS 1.03 as a black box, on a 1500-byte
-; file: the last record is 92 real bytes + 36 bytes of $00 (with the DTA pre-filled with $FF
-; the tail still returns $00, so MSX-DOS zero-fills), code $00; the following read returns
-; $01. The CP/M FCB sequential-I/O record model (MSX2 TH) supplies the record framing.
 lr_stk:
                 ld      de, (STKTOP)
                 push    de
@@ -95,23 +87,15 @@ stk_move:
                 ex      de, hl
                 sbc     hl, bc
                 ex      de, hl
-                ld      hl, 0
+                ld      l, h                ; (H = 0: the length is below 256)
                 add     hl, sp
                 ex      de, hl
                 ld      sp, hl
                 ex      de, hl
                 ldir
                 ret
-; fmd_ent -- DE = the entry of format A, 0 to 7, C = A. A clobbered.
-fmd_ent:
-                ld      c, a
-                add     a, a
-                add     a, a
-                add     a, c                ; A = 5 * index
-                add     a, low fmd_tab
-                ld      e, a
-                ld      d, high fmd_tab
-                ret
+mfl_syn:
+                jp      hsy_syn             ; Syntax error
 ; dos_go writes a JP-vector table into those cells pointing at our own
 ; handlers. None may live in page 1: MSX-DOS runs programs with RAM there, and
 ; $0038 fires asynchronously, including after COMMAND.COM reclaims page 1 as the
@@ -174,16 +158,6 @@ med_c:
                 ld      c, e
                 pop     de
                 ret
-
-; rd_blkc -- rd_blk, and an error as rd_chk treats it.
-rd_blkc:
-                call    rd_blk
-; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
-rd_chk:
-                call    derr
-                ret     z
-msn_fail_x:
-                jp      msn_fail
 ; dskio_phy -- the $4010 DSKIO entry, and H.PHYD's through it: dskio_ext, then the registers the CF-3300's DSKIO
 ; leaves (the VG-8020's NMS 1200 the same but C $32 on a good transfer). DE = the entry A / F; a good transfer A 0,
 ; F $42, B 0, C $3C; a failure C 0, B the sectors not transferred, and F (and for a write past the disk B) by the
@@ -213,13 +187,23 @@ dp_out:
                 dec     a
 dp_hl:
                 add     a, a                ; 512 x (attempted - 1), its high byte
-                push    de
-                pop     hl                  ; HL = the A / F to return
+                ex      de, hl              ; HL = the A / F to return
                 pop     de                  ; DE = the entry A / F
                 ex      (sp), hl            ; HL = the entry HL
                 add     a, h
                 ld      h, a
                 pop     af
+                ret
+; same_drv -- Z: the drive codes A and C name the same drive (0, the default, is A: under Disk BASIC). Clobbers A, B.
+same_drv:
+                cp      1
+                adc     a, 0
+                ld      b, a
+                xor     a
+                cp      c
+                ccf
+                adc     a, c                ; C the same way
+                cp      b
                 ret
 
                 ds      $41EF - $, $00      ; pad
@@ -279,8 +263,6 @@ RAM_TST         equ     BR_BASE + (ram_tst_tmpl - int_h_hiram_tmpl)
 BC_JPIX         equ     BR_BASE + (bc_jpix_tmpl - int_h_hiram_tmpl)
 BC_TMP          equ     BR_BASE + (int_h_hiram_end - int_h_hiram_tmpl) ; behind the copy: written before it is read
 ; --- dos_go — the DOS-only cells + the step-7 "load the system" call ---
-; The date-format cell $F30E := the BIOS's order of a date, 0 year first, 1 month first, 2 day first: COMMAND.COM prints and
-; reads dates by it (DATE, DIR). Evidence: evidence/dosdateorder_probe.out.
 ; Also zeroes the printer-echo cell $F23B: the main-BIOS RAM scan leaves it $FF, and
 ; COMMAND.COM's DIR line-end code then treats it as "a list device is attached" and echoes
 ; each line's CR/LF through BDOS $05 LSTOUT (2 extra calls per file). Stock zeroes it once in
@@ -296,12 +278,6 @@ BC_TMP          equ     BR_BASE + (int_h_hiram_end - int_h_hiram_tmpl) ; behind 
 ; Evidence: evidence/bootdate_run.out, evidence/callsystem_warm.out.
 dos_go:
                 di
-                call    bd_ord
-                rrca
-                rrca
-                rrca
-                rrca
-                ld      ($F30E), a
 
 ; page0_ram_in -- page 0's RAM (RAMAD0) into page 0 with the bridges' own switch (br_p0in_tmpl, disk/runtime.asm),
 ; so the boot code/MSXDOS see RAM where the BIOS ROM was. Caller must DI (while page 0 is RAM the $0038 int vector
@@ -315,10 +291,10 @@ dos_go:
                 call    br_p0in_tmpl
                 ; page 0 for MSX-DOS and the block of p0_env_tab and int_h_hiram_tmpl in high RAM, before page 1 can be the program's.
                 ; Interrupts are off, page 1 is this ROM, page 3 RAM.
-                ld      bc, $003F           ; page 0 zeroed first
-                ld      h, b
-                ld      l, b
                 xor     a
+                ld      h, a
+                ld      l, a
+                ld      c, $3F              ; page 0 zeroed first
                 call    fill
                 call    dos_top             ; what $4030 answers MSX-DOS: under the reserved top, which a program may have lowered,
                 ld      de, GETWRK_AREA - DOS_RESV_TOP  ; as on the references. Evidence: evidence/ctrltop_ref.out.
@@ -378,7 +354,7 @@ dskio:
                 call    gate
                 call    z, dio_own
                 bit     0, (ix+DF_DIR)      ; the entry's Cy: the direction
-                jp      nz, dskio_write
+                jr      nz, dskio_write
                 ; --- read path ---
 dskio_next:
                 call    dskio_head      ; count 0: leaves DSKIO; else C/D/E = CHS, HL = dest

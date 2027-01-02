@@ -88,6 +88,10 @@ RUNS["graphic 2"] = b"".join(row(f"BUFIN max {m} {t!r}", k + (13,), bufin(m, 4, 
     + [(9, U, k) for k in ((28, 28, 28), (28, 28, 8), (SEL, 1, 98))] + [(9, b"ABCD" + CR, k) for k in ((*G, 31), (*G, 8, 31), (INS, *G, 8, 31), (SEL, 1, 67))]
     + [(5, T, k) for k in ((97, INS, 31), (INS, 97, 31), (INS, 97, 98, 99, 31))]))
 RUNS["graphic 3"] = keys(P, 97, *G, 98, 8, 8, 99, 13) + bufin(9, 0) + REST
+RUNS["tab"] = b"".join(call(2, 65) * n + keys(P, *k, 13) + bufin(9, 4, b"X\tYZ" + CR) for n, k in (     # a TAB is wiped up to the column before it
+    (0, (97, 9, 8, 99)), (0, (9, 9, 8, 8, 99)), (0, (97, 9, 5, 9, 8, 99)), (0, (97, 9, 5, 9, 8, 8, 8, 99)), (0, (*G, 9, 8, 99)), (0, (97, 9, 98, 27, 99)),
+    (0, (97, 9, 98, 21, 99)), (3, (97, 9, 8, 99)), (3, (9, 98, 9, 27, 99)), (7, (9, 8, 99)), (6, (5, 9, 8, 99)), (5, (0x1F, 8, 8, 8, 99)), (2, (97, 9, 11, 98, 9, 8, 99)),
+    (2, (97, 9, INS, 9, 8, 8, 99)), (2, (97, 10, 9, 8, 99)), (3, (97, 10, 9, 98, 11, 9, 8, 99)))) + keys(P, 97, 98, 99, 100, 101, 11, 120, 13) + bufin(5, 4, b"X\tYZ" + CR) + REST
 BASIC = """10 CLEAR 300,&HBFFF:DEFINT A-Z:FOR I=0 TO 60:READ A$:POKE &HC000+I,VAL("&H"+A$):NEXT:DEFUSR=&HC000
 20 DATA F3,21,F0,FB,22,FA,F3,11,F0,FB,21,00,C1,01,08,00,ED,B0,2A,FC,C0,22,F8,F3,FB
 21 DATA 21,20,C1,11,30,C1,7E,B7,C8,4F,23,46,23,E5,D5,58,CD,7D,F3,D1,E1,12,13,18,ED,C9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -111,6 +115,8 @@ def run(job):
     out = [" ".join(x.split()) for x in s.printer.decode("latin-1").replace("\r", "").split("\n") if x.strip()]
     if part == "echo":                                                  # what the printer echo printed: from ^P on, the prompt behind it left out
         out = [x for x in out if "A>" not in x]
+    if part == "tab":                                                   # what the line input sent: BS as <, a space as _
+        out = ["tab " + x.replace(" ", "_").replace("\b", "<") for x in s.printer.decode("latin-1").replace("\n", "").split("\r") if x.strip() and "A>" not in x]
     return out or [f"NOTHING: {[x.strip() for x in s.screens[-1] if x.strip()][-3:] if s.screens else ''}"]
 
 
@@ -136,7 +142,7 @@ def main(argv):
         diff = [f"{i}: {b}   on the originals: {a}" for i, (a, b) in enumerate(zip(want, g)) if a != b]
         bad += len(diff) + (len(g) != len(want))
         if diff or len(g) != len(want) or "--check" in argv:
-            print(f"{m}: {len(want) - len(diff)} of {len(want)} the same", *[d[:200] for d in diff[:8]], sep="\n  ")
+            print(f"{m}: {len(want) - len(diff)} of {len(want)} the same", *[d for d in diff[:8]], sep="\n  ")
     return 1 if bad else 0
 
 

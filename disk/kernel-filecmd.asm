@@ -10,7 +10,6 @@ hkn_noas:
                 ; With no `AS` the CF-3300 looks the old name up first: missing is 53, present is 2.
 ; hk_srcfind is that lookup, shared with COPY's no-TO path.
 ; Evidence: evidence/noasto_run.out.
-                ld      hl,DISK_FCB_NAME
                 call    hk_srcfind
                 jr      c,hkn_done          ; A = 2 (I/O) or 0 (missing -> 53)
                 jp      hsy_syn             ; no `AS` -> Syntax error
@@ -57,7 +56,6 @@ hkc_noto:
                 ; Syntax error, the source not looked up (the CF-3300 and the NMS 1200,
                 ; evidence/AE_copynoto.out).
                 call    hkd_end
-                ld      hl,DISK_FCB_NAME
                 call    hk_srcfind          ; shared with NAME's no-AS
                 jr      c,hkc_done          ; A = 2 (I/O) or 0 (missing -> 53)
 hkc_ref:
@@ -86,6 +84,10 @@ hk_err_exit:
                 ld      e, a
                 ld      ix, $406F
                 jp      $0159               ; CALBAS
+; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
+hkd_chr:
+                ld      ix, $4666
+                jp      hkd_calbas
 af_name:        db      "AUTOEXECBAS"
 
 
@@ -111,16 +113,6 @@ hk_files:
                 jr      z,hkf_all           ; `FILES:...` -> ditto
                 call    hk_patarg           ; HL = the text past the pattern
                 jr      hkf_run
-ga_fail:
-                call     clr_f306   ; as the success path (A = 0 already forces free_bytes = 0)
-                ld      d, a                     ; DE = HL = 0 from clr_f306's A = 0
-                ld      e, a
-                ld      h, a
-                ld      l, a
-ga_bc:
-                ld      bc, $0200                ; BC := bytes/sector
-                or      a                        ; Cy = 0 (A = 0 on the failure path)
-                ret
 
 hkf_all:
                 call    fcb_all
@@ -169,9 +161,10 @@ hfb_end:
                 pop     hl
                 ld      (DOS_DTAPTR),hl     ; the DTA as it was
                 ld      a,2                 ; hkn_done raises the pending disk code
-                jp      nz,hkc_done
+                jr      nz,to_hkc_done
                 xor     a                   ; File not found
                 cp      b
+to_hkc_done:
                 jp      nz,hkc_done
                 pop     hl
 ; The end: stmt_ret by way of BASIC's $4AFF (H.FINP), as FILES ends on the references.
@@ -309,7 +302,7 @@ clk_find:
                 ld      a, b
                 out     (CLK_DATA), a
                 ld      a, c
-                add     a, $F1
+                add     a, h                ; + $F1 (H = the hook's high byte, from init_p2)
                 sbc     a, a
                 ld      (CLK_FOUND), a
                 jr      clk_run
@@ -348,7 +341,7 @@ dskfmt_body:
                 push    hl
                 ld      a, b                ; B = 0
                 ld      bc, FMT_SYS - 1
-                call    fill
+                call    fill_bc
                 pop     de
                 push    de                  ; DE = the sector (fmt_buf's HL = IX + FMT_BUF)
                 ld      hl, fmt_boot

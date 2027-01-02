@@ -310,6 +310,14 @@ res_print_tmpl:
                 jp      rp_rom
 res_print_end:
                                             ; which needs HOOK_SLOT and the count set first
+                ; $F30E := the BIOS's order of a date, 0 year first, 1 month first, 2 day first: COMMAND.COM prints and reads dates by it
+                ; (DATE, DIR), and cpy_up11 tells a Japanese machine by it. Evidence: evidence/dosdateorder_probe.out.
+                call    bd_ord
+                rrca
+                rrca
+                rrca
+                rrca
+                ld      ($F30E), a
                 xor     a                   ; the drive holds A: at power-on,
                 ld      (CURDRV_CELL), a    ; $F247 current drive = A: ($00)
                 ld      h, a
@@ -392,7 +400,7 @@ f365_iord_end:
                 ; $F36E, the block copy with page 1 the RAM, which init_p2 points at P1_BLIT.
                 ld      hl, WA_JMPTAB
                 ld      a, $C9              ; RET
-                ld      bc, 20
+                ld      c, 20
                 call    fill
 WA_JMPTAB       equ     $F368   ; disk-work-area resident jump table ($F368-$F37C, 7 slots)
 ; build_resident -- install the disk system's resident RAM routines the kernel CALLs from fixed
@@ -414,7 +422,7 @@ build_resident:
                 ; $F2B8+ is a kernel data structure (the "MSXDOS  SYS" name + a DPB/param block the
                 ; disk ROM builds via $4354/$5667), so the fill stops at RES_STUBS_END ($F2B8).
                 ld      hl, RES_STUBS
-                ld      c, RES_STUBS_END - RES_STUBS - 1 ; A = RET still, B = 0 (put_block)
+                ld      c, RES_STUBS_END - RES_STUBS - 1 ; A = RET still
                 call    fill
                 ld      hl, HOKVLD
                 call    ext_bio

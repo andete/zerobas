@@ -245,10 +245,11 @@ dnb_z:
                 ld      a, $1A
 dnb_ok_x:
                 jp      dnb_ok
-; ed_save -- the line into the buffer: [+1] := B, [+2..] := ED_LINE's B characters. Out: HL past the last.
-; Keeps BC; trashes A, DE.
+; ed_save -- the line into the buffer: [+1] := B, [+2..] := ED_LINE's B characters and a CR. Drops ed_key from under
+; the return address. Out: A = $0D. Keeps BC; trashes DE, HL. Evidence: evidence/conkeys_probe.out.
 ed_save:
-                pop     de                  ; [return], [the buffer]
+                pop     de                  ; [return], [ed_key], [the buffer]
+                pop     hl
                 pop     hl
                 push    hl
                 push    de
@@ -265,7 +266,12 @@ ed_save:
                 ld      b, 0
                 ldir
                 pop     bc
-esv_0:          ex      de, hl
+esv_0:
+                ld      a, b
+                cp      c
+                ld      a, $0D              ; A = $0D, as both references answer BUFIN from $F37D
+                ret     z                   ; the line fills the buffer: its CR is not stored
+                ld      (de), a
                 ret
 dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-dskfmt.asm)
 ; wrblk_off24 -- WRBLK_REC (24 bits) := RR x RS, BC = RS. Cy: 16 MB or more. RR has a fourth byte when RS is under 64, as on
@@ -316,14 +322,6 @@ month_len:
                 adc     a, 0                ; bit 0 set for those
                 or      30                  ; 30 or 31
                 ret
-fbp_baddrv:
-                ld      a, 62               ; Bad drive name
-                jp      fbf_raise
-; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
-hl_plus_dbuf:
-                ld      de,FAT_DBUF
-                add     hl,de
-                ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls
@@ -332,7 +330,7 @@ hl_plus_dbuf:
 ; Evidence: evidence/k5c11_run2.out, disk/docs/fixed/5C11.md.
 k_5C11:         ret
 mdg_ok:
-                ld      hl,0
+                sbc     hl,hl               ; 0 (Cy = 0)
                 ld      (PTRFIL),hl         ; PTRFIL := 0, A = 0, as the reference leaves them
                 pop     hl                  ; the text past the record
                 pop     de                  ; slot 4
@@ -441,6 +439,22 @@ sd_store:
                 ld      (DATE_DAYS), hl
                 xor     a
                 ret
+; bdos_seqread ($14) — read the next 128-byte record into the DTA (BDOS_DTA).
+; The stream is bounded by the true file size: the final partial record is delivered whole,
+; n real bytes followed by zeros, with code $00; EOF ($01) comes on the NEXT read.
+;   out: A = $00 record delivered / $01 end-of-file (MSX2 TH, BDOS conventions)
+; Partial-record zero-fill: observed on real MSX-DOS 1.03 as a black box, on a 1500-byte
+; file: the last record is 92 real bytes + 36 bytes of $00 (with the DTA pre-filled with $FF
+; the tail still returns $00, so MSX-DOS zero-fills), code $00; the following read returns
+; $01. The CP/M FCB sequential-I/O record model (MSX2 TH) supplies the record framing.
+; lr_take -- lr_stk with HIMEM -DE bytes lower. Out: DE = the new HIMEM.
+lr_take:
+                ld      hl, (HIMEM)
+                add     hl, de
+                push    hl
+                call    lr_stk
+                pop     de
+                ret
 ; snx_full: a search goes on after a full mount (an image is there but old). Its index is reset before the mount, so a SFIRST whose
 ; mount fails leaves it reset; fat_mount and the DTA copy do not read it.
 snx_full:
@@ -503,19 +517,16 @@ gdate_core:
                 ld      e, l
                 ld      l, h
                 ld      h, 0
+                ld      d, h                ; 0
                 add     hl, hl
                 add     hl, hl              ; high byte x 4 (256 = 4 mod 7)
-                ld      d, 0
                 add     hl, de              ; + low byte: the same remainder mod 7
                 ld      de, -7
 gc_mod7:
                 add     hl, de
                 jr      c, gc_mod7
-                ld      de, 7
-                add     hl, de              ; L = (days + 2) mod 7
-                pop     de                  ; DE = days
-                push    hl                  ; [day of week]
-                ex      de, hl              ; HL = days
+                sbc     hl, de              ; + 7: L = (days + 2) mod 7
+                ex      (sp), hl            ; [day of week]; HL = days
                 ld      c, 0                ; C = year - 1980
 gc_yr:
                 call    yr_len
@@ -529,7 +540,7 @@ gc_yr:
 ; CF-3300 does after writing the sectors before the end (the VG-8020's NMS 1200 leaves the sectors not written).
 ; The other codes were not measured: the carry alone. Out: E = F.
 dp_err:
-                ld      e, $41
+                dec     e                   ; $41
                 cp      2
                 ret     z
                 ld      e, $11
@@ -574,11 +585,10 @@ spc_a:
 gc_mond:
                 add     hl, de              ; L = the day of the month, from 0
                 inc     l                   ; through L, not A (L is overwritten next)
-                ld      e, l                ; E = day
-                ld      d, b
-                inc     d                   ; D = month
-                ld      l, c
-                ld      h, 0
+                inc     b                   ; B = month
+                ld      e, c
+                ld      h, b
+                ex      de, hl              ; E = day, D = month, L = the year (H = 0: D was)
                 ld      bc, 1980
                 add     hl, bc              ; HL = year
                 pop     bc                  ; C = day of week
@@ -610,22 +620,6 @@ spd_lp:
                 ret     c
                 call    hl_shr1
                 jr      spd_lp
-; gin_dpb -- DPBLIST's word at HL := DE, a DPB there for drive C, a 720 KB disk's as on the references: a kernel sizes
-; its sector buffer by them. HL, DE and C past it.
-gin_dpb:
-                call    st_de_inc
-                push    hl
-                ex      de, hl
-                ld      (hl), c
-                push    bc
-                ld      b, $F9
-                call    gdp_ext             ; DE = the byte behind the DPB
-                pop     bc
-                inc     de
-                inc     de
-                inc     c
-                pop     hl
-                ret
 ; dskio_any -- dskio for the selected drive: our own, or a later ROM's.
 dskio_any:
                 push    af

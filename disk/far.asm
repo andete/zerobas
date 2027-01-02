@@ -141,9 +141,8 @@ fun_hit:
                 inc     hl
                 ld      (WA_SEG_ROM + 2), hl ; $F36E gives page 1 back to that ROM for the call (P1_BLIT's `ld a, (HOOK_SLOT)`)
                 ld      h, (hl)
-                push    hl
+                ex      (sp), hl
                 pop     iy
-                pop     hl
                 ret
 ; phyd_ent -- H.PHYD: DSKIO for a drive of the whole machine; C: and D: are a later ROM's.
 phyd_ent:
@@ -160,9 +159,8 @@ phd_far:
                 jp      fio_regs
 ; bv_wr -- bld_vram's pass for BSAVE ,S: HL bytes of VRAM into the buffer at DE, then to the file.
 bv_wr:
-                ld      b,h
-                ld      c,l
-                pop     hl                  ; the VRAM address
+                ex      (sp),hl             ; the VRAM address
+                pop     bc
                 push    hl
                 push    bc
                 call    $0059               ; LDIRMV: BC bytes VRAM HL -> DE

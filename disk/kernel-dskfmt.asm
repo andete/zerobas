@@ -21,13 +21,12 @@ FMT_NEED        equ     FMT_BUF + FMT_SYS   ; exceeds the track image's 6782 B
 ; fmt_track -- Write Track, track D / side E, from the image with each ID field set
 ; first. Out Cy = 1, A = a DSKIO code (0 write protected, 2 not ready, 10 a fault).
 fmt_track:
-                push    de
                 call    fdc_prep            ; DI, drive A, side E, motor, settle
                 call    fdc_seekrdy         ; to track D; not ready: Cy
                 jr      c, ftk_done
                 call    fmt_buf
                 push    hl                  ; the image again for Write Track
-                ld      bc, 146 + 16
+                ld      c, 146 + 16         ; (B = 0 from fmt_buf)
                 add     hl, bc              ; sector 1's ID field
                 ld      bc, 652 - 2
                 ld      a, 1
@@ -58,13 +57,12 @@ ftk_loop:
                 jr      c, ftk_loop         ; still BUSY
                 and     (ST_WP | ST_LOST) >> 1
                 jr      z, ftk_done         ; Cy = 0
-                and     ST_LOST >> 1
+                and     b                   ; ST_LOST >> 1 (B = high 650, from above)
                 jr      z, ftk_wp           ; write protected: A = 0
                 ld      a, 10               ; write fault
 ftk_wp:
                 scf
 ftk_done:
-                pop     de
                 ld      h, (ix+DF_IFF)
                 jp      fdc_io_done
 ; the track: the index gap (80 x $4E), sync, the index mark ($F6 writes C2, then
@@ -276,6 +274,15 @@ conout_dirio_out:
                 pop     af
                 ld      a, e
                 ret
+; hkd_dse -- hkd_ds, and the statement has to end behind it: DSKO$ writes nothing otherwise.
+hkd_dse:
+                call    hkd_ds              ; (falls through)
+; hkd_end -- the statement has to end at HL (blanks skipped), else Syntax error: GET, PUT and DSKO$ look before
+; they do anything, as on the CF-3300 (evidence/before_error_disk.out). out A = 0 or `:`, Z. Keeps BC and DE.
+hkd_end:
+                call    at_end
+                ret     z
+                jp      hsy_syn
 ; dpb_w -- DE := the word at offset E of the selected drive's DPB: the disk's layout, which a mount fills in there (dpb_mnt).
 ; BC and HL are kept. Out: Cy = 0. Trashes A.
 dpb_w:
@@ -298,8 +305,7 @@ img_both:
                 ld      a, l
                 call    z, dsel_a
                 call    img_flush
-                ld      a, (DRVCNT)
-                dec     a
+                call    drv_last
                 ret     z                   ; one drive: IMG_STB's place is the program's
                 ld      a, (IMG_ST)
                 ld      hl, IMG_STB
@@ -449,7 +455,7 @@ hk_errp:
                 inc     de
                 ld      a, b
                 ld      hl, dke_bad
-                cp      5
+                cp      e                   ; 5 (E = low (BUF + $A6) + 1)
                 jr      c, hke_pre          ; 60..63 "Bad "
                 ld      hl, dke_file
                 cp      7

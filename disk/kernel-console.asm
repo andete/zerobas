@@ -61,7 +61,7 @@ mfl_item:
                 call    hkd_byt             ; E = the width
                 push    de
                 call    skip_as
-                jp      nz,mfl_syn
+                jr      nz,to_mfl_syn
                 call    ms_strvar           ; DE = the variable
                 pop     bc                  ; C = the width
                 push    hl
@@ -100,6 +100,7 @@ ms_lset:
                 push    de                  ; [the target's descriptor]
                 call    skip_sp
                 cp      $EF                 ; `=`
+to_mfl_syn:
                 jp      nz,mfl_syn
                 inc     hl
                 call    ms_strfrm
@@ -161,22 +162,12 @@ mls_short:
                 inc     c
 mls_copy:
                 dec     c
-                jr      z,mls_end
+                jp      z,mls_end
                 ld      a,(hl)
                 ld      (de),a
                 inc     hl
                 inc     de
                 jr      mls_copy
-wf_count:
-                call    fcf_count           ; DE = the free clusters, counted up to BC (kept), in the FAT image as
-                ex      de, hl              ; FOPEN / FMAKE left it: no mount, as the CF-3300 (no FAT read at a growing WRBLK,
-                                            ; evidence/AE_blkseccache_grow.out); a disk taken out fails at the first sector read
-                sbc     hl, bc              ; instead (fcf_count's Cy = 0). CF iff free < needed
-                ret
-mls_end:
-                call    mls_bl              ; LSET: the blanks after the bytes
-                pop     hl                  ; the text past the statement
-                jp      stmt_ret
 mna_end:
                 jp      nz,msn_rdf          ; a failed read (Cy)
 mna_back:
@@ -446,9 +437,9 @@ bdos_tab:
 bdos_more2:                                 ; A = C = the function
 ; The handler sees B = the function and the flags of an equal compare, as a row scan left them.
 BDOS_TAB_N      equ     (bdos_more2 - bdos_tab) / 2
-                push    hl                  ; the caller's HL rides through
-                cp      BDOS_TAB_N          ; to the handler (RDABS / WRABS take the sector count in H)
-                jr      nc, bm_none
+                cp      BDOS_TAB_N
+                jr      nc, bm_zero
+                push    hl                  ; the caller's HL rides through to the handler (RDABS / WRABS take the sector count in H)
                 ld      b, a
                 ld      hl, bdos_tab
                 add     a, a
@@ -463,8 +454,6 @@ BDOS_TAB_N      equ     (bdos_more2 - bdos_tab) / 2
                 ex      (sp), hl            ; restores HL, leaves the handler's address
                 ret                         ; -> the handler
                                             ; Evidence: evidence/f1sp3d_rdabs.out.
-bm_none:
-                pop     hl                  ; the caller's HL back
 bm_zero:
                 xor     a                   ; a function with no body answers A = 0 and B = 0
                 ld      b, a
@@ -582,6 +571,14 @@ dw_char:
                 call    dw_dev
                 jp      z, conout_body
                 jr      lstout_body
+; dsl_bcheck -- E = the drive about to be selected, 0 / 1: `Bad drive name` when there are not that many logical
+; drives; one drive after a CTRL boot, as on the CF-3300. Clobbers A.
+; Evidence: evidence/bootctrl_run.out.
+dsl_bcheck:
+                call    drv_last
+                cp      e
+                ret     nc
+                jp      fbp_baddrv          ; raises; never returns
 ; dpb_mnt: fat_mount's success tail: the drive number at +0, the encoding from +1 (dpb_fill), then
 ; A = the root's first sector and Cy = 0, which img_load takes. Trashes BC, DE, HL.
 dpb_mnt:
