@@ -104,7 +104,7 @@ The tests are `make str-domain-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -134,14 +134,12 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
 first and last byte, the sum of its bytes and the sum of (position x byte); a numeric result as its variable's own
 8 bytes (a double), decoded exactly. The source strings `S$` and `T$` are built byte by byte in string space and
-read back after every case the same way as a string result: length, first and last byte, both sums (until goldfish
-pass 1 the length and the sum only, which a keyword that reordered a source's bytes would have passed).
+read back after every case the same way as a string result: length, first and last byte, both sums.
 - **[KST NUM CHR$ N*n*]**: `R$=CHR$(N)`, `N` a double variable holding *n*: -1E10, -70000, -32769, -32768.5, -32768, -32767, -1, -.9, -.1, 0, .1, .9, 1, 1.5, 2, 3, 4, 5, 6, 254, 255, 255.9, 256, 32767, 32767.9, 32768, 70000, 1E10.
 - **[KST FR *i*]**: a fixed statement after `CLEAR 200` with exactly *k* bytes of string space left free: a filler `X$` of `FRE("")`-*k* spaces is made first, `R` records `FRE("")` just before the statement (the check requires it to be *k*), `R$` holds its one-character `CHR$(250)`, `S$` = `"ABCDE"`; the list is `FR` in the probe.
 - **[KST FX *i*]**: a fixed statement, `S$` = `"ABCDE"`, `T$` = `"CD"` (both in string space); the list, with what

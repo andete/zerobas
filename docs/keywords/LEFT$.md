@@ -111,7 +111,7 @@ The tests are `make str-domain-acceptance string-acceptance kwsweep statesweep-a
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -143,8 +143,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 ### The runs
 
 One probe, [`probes/basic/spec/kslice.py`](../../probes/basic/spec/kslice.py), typed on both
-machines; run file [`evidence/KSL_run1.out`](../../evidence/KSL_run1.out) (2026-11-23; zerobas's side on that
-day's build). Each case's result is read through `VARPTR` and `PEEK`, never through a string function: its length,
+machines; run file [`evidence/KSL_run1.out`](../../evidence/KSL_run1.out). Each case's result is read through `VARPTR` and `PEEK`, never through a string function: its length,
 first and last byte, the sum of its bytes and the sum of (position x byte), plus the source string after the call.
 Before every case the result variable holds `CHR$(250)`, so an error, which assigns nothing, cannot read as a
 result.
@@ -154,7 +153,7 @@ result.
   4, 5, 6, 254, 255, 255.9, 256, 32767, 32767.9, 32768, 70000, 1E10.
 - **[KS FX *i*]**: a fixed expression, `S$` = `CHR$(1)` ... `CHR$(5)`; the list, with what each one separates, is
   `FX` in the probe.
-- **[KS FY *i*]** (goldfish pass 1, 2026-11-24): a fixed statement, `S$` rebuilt as `CHR$(1)` ... `CHR$(5)` before
+- **[KS FY *i*]**: a fixed statement, `S$` rebuilt as `CHR$(1)` ... `CHR$(5)` before
   each, the list `FY` in the probe: empty operands, the count's range before the closing parenthesis, `2!`,
   nesting that separates "the inner result" from "the original source", `LEFT$(5,1/0)`, a literal source, the result
   as a temporary, in an array element and assigned to its own source. Its record also holds `S$`'s

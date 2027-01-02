@@ -77,7 +77,7 @@ The tests are `make float-acceptance readvar-acceptance kwsweep statesweep-accep
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -111,14 +111,13 @@ first column of results is the Philips VG-8020, the second zerobas.
 ### The runs
 
 One probe, [`probes/basic/spec/kdeftype.py`](../../probes/basic/spec/kdeftype.py), on the shared
-RAM-record harness, typed as two programs: FX (the first run's cases) and FY (goldfish pass 1's). Each case is a line
+RAM-record harness, typed as two programs: FX (the first run's cases) and FY (cases that separate rival rules). Each case is a line
 run from a fresh `CLEAR`, with `ON ERROR` and `RESUME NEXT` so a statement after an error still runs; the record keeps
 the first and the last error, the type byte before each named variable (`PEEK(VARPTR(v)-3)`; VARPTR refuses a variable
 that does not exist, recorded as "none"), a number the case leaves in `WV#` -- which starts at -77, so a value the case
 never wrote shows -- and the case's own index, set at the end of its line, so a line the machine refused when it was
 typed (the first run lost one that way) cannot pass for its predecessor. Every probe variable carries a suffix, so a
-case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](../../evidence/KDT_run1.out)
-(2026-11-25).
+case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](../../evidence/KDT_run1.out).
 - **[KDT FX *i*]** (DEFSTR), the case's statements:
   40: `DEFSTR A:A="XY":WV#=LEN(A)`, reads A
   41: `DEFSTR A:A=1`, reads A
@@ -130,5 +129,5 @@ case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](
   47: `DEFSTR S:S=STR$(5):WV#=LEN(S)`, reads S
   48: `DEFSTR A:DIM A(2):A(1)="KL":WV#=LEN(A(1))`
   49: `DEFSTR 1`
-- **[KDT FY *i*]** (DEFSTR, goldfish pass 1), the case's statements:
+- **[KDT FY *i*]** (DEFSTR), the case's statements:
   18: `DEFSTR A,5:A="X":WV#=LEN(A)`, reads A

@@ -3,7 +3,7 @@
       🎚️ TIER 1 — the entry surface; the disk ROM's first user is C-BIOS WITHOUT BASIC (Joost 2026-11-14).
       🤖 **AUTONOMOUS** — black box: registers, RAM, the disk image, the FDC's port traffic; the CF-3300 the reference.
       ~~⏸️ DEFERRED (Joost 2026-11-27): "It may make sense to first port to c-bios as is and then start on that, so skip
-      that one temporary for now." Resume after the C-BIOS port has landed (docs/disk/cbios-integration.md).~~
+      that one temporary for now." Resume after the C-BIOS port has landed (docs/archive/disk/cbios-integration.md).~~
       ▶️ **RESUMED (Joost 2026-12-02): "at the handoff point I suggest we tag the code instead and continue with
       D-DISKCONTRACT as we're mid-week"** -- the C-BIOS hand-off is a git TAG on the ready commit (after the
       D-DISKFORCBIOS (e) recipe and the readiness pages), and this item goes on from there, not after the port lands.

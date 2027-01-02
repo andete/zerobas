@@ -92,7 +92,7 @@ The tests are `make string-acceptance str-domain-acceptance binfre-acceptance kw
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -123,8 +123,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/knum.py`](../../probes/basic/spec/knum.py) (the strings region's
 third, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
 its first 24 bytes and the sum of all its bytes; a numeric result as its variable's own 8 bytes (a double), compared
@@ -133,5 +132,5 @@ variable's own bytes are recorded before the call: the rules work from the exact
 from the `DATA` text.
 - **[KNM RX *fn* *t* *n*]**: `R$=fn(N%)`, `fn(N!)` or `fn(N#)` for *t* = I, S, D, with *n* the `DATA` text. Integers: -32768, -32767, -1, 0, 1, 255, 256, 32767, 2, 5, 511. Singles: -32769, -32768.5, -.9, 1.5, -1.5, 32767.9, 65535.9, 65536, -32768.9, 32768.5, 65534.5, 65535.5. Doubles: -1E10, -70000, -65536, -32769, -32768.5, -32768, -32767.9, -32767, -5.7, -1.5, -1, -.9, -.5, -.1, 0, .1, .5, .9, 1, 1.5, 2.5, 5.7, 7, 8, 15, 16, 255, 256, 4095, 4096, 32767, 32767.5, 32767.9, 32768, 32768.5, 40000, 65534.5, 65535, 65535.5, 65535.9, 65536, 70000, 1E10, -32768.9. The values sit on both sides of every boundary a rival rule would put elsewhere: truncation vs rounding vs `INT` (-.9, -.5, .5, 2.5), the range test before vs after truncation (-32768.5, -32768.9), and the fractions above 32767 (32767.5, 32768.5, 65534.5, 65535.5, 65535.9).
 - **[KNM FX *i*]**: a fixed statement, `S$` = `"12345"`, `T$` = `"6.5"` (both in string space); the list, with what
-  each one separates, is `FX` in the probe. Added by goldfish pass 1: `OCT$(&HFFFF)`, and `OCT$(255)` after line
+  each one separates, is `FX` in the probe. Also: `OCT$(&HFFFF)`, and `OCT$(255)` after line
   400 has filled string space with `W$()` until `FRE("")` is 0.

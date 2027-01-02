@@ -80,7 +80,7 @@ The tests are `make float-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -114,14 +114,13 @@ first column of results is the Philips VG-8020, the second zerobas.
 ### The runs
 
 One probe, [`probes/basic/spec/kdeftype.py`](../../probes/basic/spec/kdeftype.py), on the shared
-RAM-record harness, typed as two programs: FX (the first run's cases) and FY (goldfish pass 1's). Each case is a line
+RAM-record harness, typed as two programs: FX (the first run's cases) and FY (cases that separate rival rules). Each case is a line
 run from a fresh `CLEAR`, with `ON ERROR` and `RESUME NEXT` so a statement after an error still runs; the record keeps
 the first and the last error, the type byte before each named variable (`PEEK(VARPTR(v)-3)`; VARPTR refuses a variable
 that does not exist, recorded as "none"), a number the case leaves in `WV#` -- which starts at -77, so a value the case
 never wrote shows -- and the case's own index, set at the end of its line, so a line the machine refused when it was
 typed (the first run lost one that way) cannot pass for its predecessor. Every probe variable carries a suffix, so a
-case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](../../evidence/KDT_run1.out)
-(2026-11-25).
+case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](../../evidence/KDT_run1.out).
 - **[KDT FX *i*]** (DEFSNG), the case's statements:
   35: `DEFSNG A:A=1/3:WV#=A`, reads A
   36: `DEFSNG A:A=1.23456789:WV#=A`, reads A
@@ -129,7 +128,7 @@ case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](
   38: `DEFSNG A:A=9.99999E62:WV#=A`, reads A
   39: `DEFSNG A-Z:B=1/3:WV#=B#`, reads B
   50: `DEFSNG Z-A`
-- **[KDT FY *i*]** (DEFSNG, goldfish pass 1), the case's statements:
+- **[KDT FY *i*]** (DEFSNG), the case's statements:
   9: `DEFSNG A:A!=2.5:WV#=A`, reads A
   19: `DEFSNG AB:A=1/3:WV#=A`, reads A
   23: `DEFSNG A:A="X"`, reads A

@@ -45,7 +45,7 @@ The entries `MSXDOS.SYS` hard-codes are **not** one vendor's private internals.
 A PROVENANCE byte-comparison (file **identity only**, never disassembly) of seven
 vendors' disk ROMs — National CF-3300, Spectravideo SVI-738, Daewoo DPF-550,
 Philips VG-8235 + NMS-8245, Sony HB-F500P, Panasonic FS-4600 — found
-(`disk_probe_diskrom_crossvendor.py`; see [`oracle-artifacts.md`](../../disk/oracle-artifacts.md) →
+(`disk_probe_diskrom_crossvendor.py`; see [`oracle-artifacts.md`](oracle-artifacts.md) →
 "Cross-vendor disk-ROM set"):
 
 - the ROMs differ **17–36 %** overall — independent implementations, not copies;
@@ -276,7 +276,7 @@ behaviours are what the DOS boot path requires and were oracle-confirmed here:
   FAT bytes cross a *sector* edge (clusters 170/341/682 → byte index 255/511 on a
   720 KB disk) — invisible to a small-disk happy-path probe. Verified byte-exact
   against a corpus of real stock disks (`disk_fat_straddle_oracle.py`; the
-  read-only-artifact oracle, [oracle-artifacts.md](../../disk/oracle-artifacts.md)).
+  read-only-artifact oracle, [oracle-artifacts.md](oracle-artifacts.md)).
 
 ---
 
@@ -416,7 +416,7 @@ disk-ROM handler at a **fixed canonical entry address**. Those entry addresses a
 the surface this section documents: they are the in-ROM BDOS the MSX2 Technical
 Handbook omits entirely, and — like §1 — they fall inside the cross-vendor
 shared-kernel region (byte-identical across the seven vendors surveyed in
-[oracle-artifacts.md](../../disk/oracle-artifacts.md)), so they are genuine de-facto-standard
+[oracle-artifacts.md](oracle-artifacts.md)), so they are genuine de-facto-standard
 entries, not one vendor's private internals.
 
 **Clean-room basis.** Each contract below is the published function contract
@@ -700,4 +700,4 @@ Every contract above is reproducible from the named probe under
 The probe corpus is part of this deliverable: the contracts are *measurements*, and
 the probes are how anyone re-takes them. See
 [`../../docs/openmsx-harness.md`](../../openmsx-harness.md) for running them
-and [`oracle-artifacts.md`](../../disk/oracle-artifacts.md) for the validated oracle set.
+and [`oracle-artifacts.md`](oracle-artifacts.md) for the validated oracle set.

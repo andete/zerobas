@@ -33,6 +33,6 @@ None known.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-11-17)
+> **Spec:** FINAL
 
 Together with CLS: the rules and the runs are on [its page](CLS.md#how-it-was-measured).

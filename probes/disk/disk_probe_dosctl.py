@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-DISKCONTRACT gap 5: THE CONSOLE'S CONTROL KEYS AT A> -- Ctrl-C and Ctrl-P, against the CF-3300.
 
-docs/disk/cbios-integration.md. Under MSX-DOS 1 the console's line input (BUFIN) and its output belong to the disk
+docs/archive/disk/cbios-integration.md. Under MSX-DOS 1 the console's line input (BUFIN) and its output belong to the disk
 ROM's BDOS, so what Ctrl-C and Ctrl-P do at the prompt is its contract. Both machines boot the reference DOS disk
 (dossession's harness, HELLO.TXT added) with the printer plugged (openMSX's printer logger), and at A>:
 

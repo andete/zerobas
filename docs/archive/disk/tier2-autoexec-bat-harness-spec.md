@@ -12,7 +12,7 @@ every `BDOSX*` exerciser by **typing** into the emulator (`disk_probe_diff.py ca
 '\rBDOSX\r' --keys-at 20`, across all 8 `build_bdosx*_disk.py` scripts). The leading `\r`
 answers the MSX-DOS date prompt; `BDOSX\r` types the run command. This is the same openMSX
 key-injection flakiness class (first-keypress doubling in narrow emutime windows,
-[openmsx-probing-toolbox.md](../../disk/openmsx-probing-toolbox.md) §8) that caused the SAVE/BSAVE
+[openmsx-probing-toolbox.md](openmsx-probing-toolbox.md) §8) that caused the SAVE/BSAVE
 false-positive on the Disk-BASIC gate. Parked idea (user, 2026-07-05,
 [tier2-review-queue.md](tier2-review-queue.md)): drop an `AUTOEXEC.BAT` on the throwaway DOS
 disk next to each `.COM` and drop the typed keys entirely — zero typed input into the gate

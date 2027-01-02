@@ -131,7 +131,7 @@ The tests are `make kwsweep string-acceptance statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -167,14 +167,13 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/knum.py`](../../probes/basic/spec/knum.py) (the strings region's
 third, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
 its first 24 bytes and the sum of all its bytes; a numeric result as its variable's own 8 bytes (a double), compared
 byte for byte. A numeric argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that
 variable's own bytes are recorded before the call: the rules work from the exact value the function was given, not
 from the `DATA` text.
-- **[KNM VL *i*]**: `R=VAL(S$)` with `S$` the *i*-th string of `VL_SRC` in the probe (205 of them; 183-204 added by goldfish pass 1), built byte by byte in string space: empty and blank strings, signs, points, exponents in `E` `D` `e` `d`, junk after the number, spaces / TAB / LF / other control characters before and inside it, every `&` form (either case, no digit, a wrong letter, a gap, 16 bits and one more), the type marks `%` `!` `#`, 6 / 7 / 14 / 15 / 16 digits with rounding at the half, the ends of the exponent range and digit counts of 63 to 255 (130, 191, 192 and 193 among them), three-digit `E` exponents, `%` at ±32768. The byte that follows `S$` in memory is recorded too: building a string leaves its own shorter prefix behind it (`"12"` is followed by `"1"`), so a `VAL` that read past its end would be seen.
+- **[KNM VL *i*]**: `R=VAL(S$)` with `S$` the *i*-th string of `VL_SRC` in the probe (205 of them), built byte by byte in string space: empty and blank strings, signs, points, exponents in `E` `D` `e` `d`, junk after the number, spaces / TAB / LF / other control characters before and inside it, every `&` form (either case, no digit, a wrong letter, a gap, 16 bits and one more), the type marks `%` `!` `#`, 6 / 7 / 14 / 15 / 16 digits with rounding at the half, the ends of the exponent range and digit counts of 63 to 255 (130, 191, 192 and 193 among them), three-digit `E` exponents, `%` at ±32768. The byte that follows `S$` in memory is recorded too: building a string leaves its own shorter prefix behind it (`"12"` is followed by `"1"`), so a `VAL` that read past its end would be seen.
 - **[KNM FX *i*]**: a fixed statement, `S$` = `"12345"`, `T$` = `"6.5"` (both in string space); the list, with what
-  each one separates, is `FX` in the probe (KNM FX 94, `VAL(MID$(S$,0))`, added by goldfish pass 1).
+  each one separates, is `FX` in the probe (KNM FX 94, `VAL(MID$(S$,0))`).

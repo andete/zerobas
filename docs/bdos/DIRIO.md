@@ -5,13 +5,13 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DIRIO` (BDOS $06) — direct console output (and input)
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 > Input (E = $FF) has no page section yet.
 
 ## Summary
 
 With E ≠ $FF, `DIRIO` writes E to the screen directly: no TAB expansion and no column count.
-zerobas does the same since 2026-11-26 (D-CONCOL, fixed: it counted the column there too and expanded a TAB itself).
+zerobas does the same.
 
 ## The specification — output
 
@@ -39,10 +39,4 @@ In: C = $06, E = the byte (any value but $FF; $FF is DIRIO's INPUT, a separate s
   - **[A]** The other registers and the flags.
   - **[A]** Whether DIRIO-out skips the console checks (Ctrl-S / Ctrl-C / Ctrl-P / STOP) that CONOUT makes (CONOUT §3). zerobas skips them.
 
-zerobas (part of D-CONCOL) -- ✅ all three FIXED 2026-11-26 (`conout_dirio_out`, disk/runtime.asm: E straight to CHPUT,
-the count left, A = E; BDOSXL SAME). As they were:
-- **The count:** DIRIO-out updates it as zerobas's CONOUT does; the reference leaves it
-  [XM 256–510; L 70–75, 85, 150, 152].
-- **TAB on screen:** zerobas expands a DIRIO TAB from the count. From count 36 / CSRX 8, zerobas
-  reaches CSRX 12 and the CF-3300 9 [L 152]. From the matrix's start both land on 25 [XM 265].
-- **A after a TAB:** zerobas 0, the CF-3300 9 [XM 265, 1283].
+zerobas does the same in all of these (`conout_dirio_out` in disk/runtime.asm).

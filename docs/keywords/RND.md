@@ -116,7 +116,7 @@ The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -171,7 +171,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 One probe, [`probes/basic/spec/krnd.py`](../../probes/basic/spec/krnd.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR readout of
 [`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines, each group on a fresh boot; run file
-[`evidence/KRN_run1.out`](../../evidence/KRN_run1.out) (the reference's side 2026-11-24, zerobas's 2026-12-23). A step
+[`evidence/KRN_run1.out`](../../evidence/KRN_run1.out). A step
 either assigns `R=RND(N)` -- R a double whose 8 bytes are recorded -- or evaluates `Q=USR(RND(N))`, where `USR` is
 the probe's own 18-byte routine that copies `VALTYP` and `DAC` (the result unconverted, by the convention
 [USR.md](USR.md) documents) into the probe's memory, so the result's TYPE is seen. Before every step R holds -12345

@@ -92,7 +92,7 @@ R-PD-FIRSTE reproduces on the NMS 8250 (xdsk3 case 20 reads the boot sector agai
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-11-22)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
 all of them. The results are the reference's first, then zerobas's.
@@ -134,11 +134,8 @@ zerobas is not judged there.
 ([`evidence/XDSK5_run2.out`](../../evidence/XDSK5_run2.out); run 1,
 [`XDSK5_run1.out`](../../evidence/XDSK5_run1.out), lacked case 68), cases 69-73 from XDSK6, run 1
 ([`evidence/XDSK6_run1.out`](../../evidence/XDSK6_run1.out)). `probes/bios/spec/xdsk1.asm` to
-`xdsk6.asm` document the frame, the case tables and the 14-byte record. **Re-run 2026-12-03** on the then current
-build, both rows (`XDSK1_run1203.out` .. `XDSK6_run1203.out` in `evidence/`): the tables below are rendered from
-those (round 6 from `XDSK6_wrap.out`, re-run after D-PHYDIOWRAP16's fix); the reference's readings are the same as the
-runs above, zerobas's moved (D-PHYDIOPAST, D-PHYDIOWRAP16 fixed). **Re-run 2026-12-21** after D-PHYDIOREGS,
-D-PHYDIOB0 and D-PHYDIOGEOM: rows N and D in `XDSK1_run1221.out` .. `XDSK6_run1221.out`, row C in
+`xdsk6.asm` document the frame, the case tables and the 14-byte record. **The newest run**, in which the reference's readings are the same as in
+the runs above: rows N and D in `XDSK1_run1221.out` .. `XDSK6_run1221.out`, row C in
 `XDSK1_cf3300.out` .. `XDSK6_cf3300.out` (`biosl_run.py --row cf3300`, all six ALL SAME); the tables below are
 rendered from those:
 - The probe is a 16 KB "AB" cartridge whose INIT only hooks H.STKE: a disk interface in a later slot is

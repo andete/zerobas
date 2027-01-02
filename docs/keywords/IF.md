@@ -102,7 +102,7 @@ The tests are `make ifsem-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -139,8 +139,8 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/kif.py`](../../probes/basic/spec/kif.py) (kgosub.py's frame on the shared
 RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines as two programs, groups FX
-(the first run's cases) and FY (goldfish pass 1's separating cases); run file
-[`evidence/KIF_run1.out`](../../evidence/KIF_run1.out) (2026-11-25). Each case is a block of 30 lines: line n sets
+(the first run's cases) and FY (cases that separate rival rules); run file
+[`evidence/KIF_run1.out`](../../evidence/KIF_run1.out). Each case is a block of 30 lines: line n sets
 WP% to 1 and runs the IF under test, each part a case wants to see marks a bit (`(mark) k` below is `WP%=WP% OR k`),
 and line n+1 -- reached only by FALLING THROUGH line n -- goes straight to the record, so a false IF that skipped the
 rest of its line cannot run the case's target lines (n+5 ..). Line n ends `:GOTO n+25` except in the few cases that
@@ -181,7 +181,7 @@ INTERPRETER of the laws the rules state; it holds no per-case answer.
   29: `WP%=1:FOR I=1 TO 3:WN%=WN%+1:IF I=9 THEN (mark) 2:NEXT`
   30: `WP%=1:IF 1 THEN (mark) 2 ELSE 65000`
   31: `WP%=1:IF 1 THEN:(mark) 2`
-- **[KIF FY *i*]** (goldfish pass 1):
+- **[KIF FY *i*]**:
   0: `WP%=1:IF 1 THEN IF 0 THEN (mark) 2 ELSE (mark) 4 ELSE (mark) 8`
   1: `WP%=1:IF 0 THEN (mark) 2:IF 1 THEN (mark) 4 ELSE (mark) 8`
   2: `WP%=1:IF 0 THEN (mark) 2 ELSE IF 0 THEN (mark) 4 ELSE (mark) 8`

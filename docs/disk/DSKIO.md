@@ -5,10 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DSKIO` ($4010, disk ROM) — called directly
 
-> **Spec:** FINAL (2026-11-22), two measured rounds on two references, review passes 1 and 2 answered
-> ([`evidence/BDIO_review1.md`](../../evidence/BDIO_review1.md),
-> [`evidence/BDIO_review2.md`](../../evidence/BDIO_review2.md)): pass 2 found no new behaviour, only
-> combinations, now [A] (docs/spec-method.md §7, the small-call stop).
+> **Spec:** FINAL; combinations that were not measured are marked [A]. Measured on two original machines.
 > The disk interface's own sector entry. Programs normally reach it through the main BIOS's
 > [PHYDIO](../bios/PHYDIO.md) ($0144), which goes through H.PHYD to it; this page measures the DIRECT call
 > (CALSLT into the interface's slot) against PHYDIO's answers, so everything PHYDIO's page pins about the
@@ -42,7 +39,7 @@ References: the Philips VG-8020 with an NMS 1200 disk interface (row `D`) AND th
 (row `C`). Ours: zerobas's disk build, judged on row `C`; rows `D` and `N` are reference-only (each rule is checked
 on them, zerobas is not judged there).
 
-**Re-run 2026-12-21** after D-PHYDIOREGS (the reference's readings are the same as the runs below; the tables are
+**The newest run** (the reference's readings are the same as in the runs below; the tables are
 rendered from these): XDSKIO1 [`evidence/XDSKIO1_run1221.out`](../../evidence/XDSKIO1_run1221.out) (`--row both`)
 and [`evidence/XDSKIO1_cf1221.out`](../../evidence/XDSKIO1_cf1221.out) (`--row cf3300`), XDSKIO2
 [`evidence/XDSKIO2_run1221.out`](../../evidence/XDSKIO2_run1221.out),
@@ -67,10 +64,9 @@ skipped); ours is all zeros with one malformed record -- no rule reads that row.
 **[XT r]**: row `r` (N, D) of the XDRVTBL probe
 ([`evidence/XDRVTBL_run1.out`](../../evidence/XDRVTBL_run1.out), `--row both`):
 `probes/bios/spec/xdrvtbl.asm` copies DRVTBL ($FB21 .. $FB2C) and H.PHYD ($FFA7 .. $FFAB) from H.STKE, calling
-nothing. (The zerobas side was re-run after D-DRVTBLNODISK's fix: before it, the diskless target read 1 / 1
--- the probe's own cartridge recorded as a disk interface.)
+nothing.
 
-**[XI2 rNN]**: case `NN` of the XDSKIO2 probe (round 2, answering review pass 1) -- run 1
+**[XI2 rNN]**: case `NN` of the XDSKIO2 probe (round 2) -- run 1
 ([`evidence/XDSKIO2_run1.out`](../../evidence/XDSKIO2_run1.out), the disk section), run 2
 ([`evidence/XDSKIO2_run2.out`](../../evidence/XDSKIO2_run2.out), `--row cf3300`);
 `probes/bios/spec/xdskio2.asm`: six cases for HL -- B 2 from past the end, B 3 from the boot, B 2 into
@@ -109,7 +105,7 @@ values.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xdskio1.out](../../evidence/AE_m1on2/xdskio1.out), [evidence/AE_m1on2/xdskio2.out](../../evidence/AE_m1on2/xdskio2.out), [evidence/AE_m1on2/xdskio2p.out](../../evidence/AE_m1on2/xdskio2p.out), [evidence/AE_m1on2/xdsk1.out](../../evidence/AE_m1on2/xdsk1.out), [evidence/AE_m1on2/xdrvtbl.out](../../evidence/AE_m1on2/xdrvtbl.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row N (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
+Measured on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xdskio1.out](../../evidence/AE_m1on2/xdskio1.out), [evidence/AE_m1on2/xdskio2.out](../../evidence/AE_m1on2/xdskio2.out), [evidence/AE_m1on2/xdskio2p.out](../../evidence/AE_m1on2/xdskio2p.out), [evidence/AE_m1on2/xdsk1.out](../../evidence/AE_m1on2/xdsk1.out), [evidence/AE_m1on2/xdrvtbl.out](../../evidence/AE_m1on2/xdrvtbl.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row N (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -118,7 +114,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 
 The slot map, not the call: DRVTBL's slot byte and H.PHYD's are $8B on the HB-F900 and FS-A1WSX, $8F on the NMS 8250; 2 drives on all three [M].
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds (DRVTBL / H.PHYD slot $8B, 2 drives) [M] ([AE_trall/xdsk1.out](../../evidence/AE_trall/xdsk1.out), [AE_trall/xdskio1.out](../../evidence/AE_trall/xdskio1.out), [AE_trall/xdskio2.out](../../evidence/AE_trall/xdskio2.out), [AE_trall/xdskio2p.out](../../evidence/AE_trall/xdskio2p.out), [AE_trall/xdrvtbl.out](../../evidence/AE_trall/xdrvtbl.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds (DRVTBL / H.PHYD slot $8B, 2 drives) [M] ([AE_trall/xdsk1.out](../../evidence/AE_trall/xdsk1.out), [AE_trall/xdskio1.out](../../evidence/AE_trall/xdskio1.out), [AE_trall/xdskio2.out](../../evidence/AE_trall/xdskio2.out), [AE_trall/xdskio2p.out](../../evidence/AE_trall/xdskio2p.out), [AE_trall/xdrvtbl.out](../../evidence/AE_trall/xdrvtbl.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

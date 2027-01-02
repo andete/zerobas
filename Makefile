@@ -434,7 +434,7 @@ ram-claim-check:
 # time to figure out ram usage. Don't you have a single RAM map?"* -- no, and
 # this is the start of one. It also prints the CROSS-ROM OVERLAY table, which is
 # the question a per-component map cannot answer: which of main's cells does
-# disk.rom's sector buffer sit on top of (docs/disk/disk-code-home.md §5).
+# disk.rom's sector buffer sit on top of (docs/archive/disk/disk-code-home.md §5).
 ram-map-check:
 	python3 tools/ram_map.py --selftest
 	python3 tools/ram_map.py --check
@@ -3678,7 +3678,7 @@ copy-acceptance: machines $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 probes/disk/diskbasic_probe_copy.py
 
 # --- diskascii-acceptance: MERGE + ASCII LOAD + ASCII SAVE, the three verbs the
-# --- battery could not see (docs/disk/disk-code-home.md §6) -----
+# --- battery could not see (docs/archive/disk/disk-code-home.md §6) -----
 # 🔴 WHY THIS EXISTS. `diskbasic-acceptance` says 34/34 and has NO `MERGE` row --
 # nor one for ASCII `LOAD` or `SAVE",A"`. The three probes that do cover them sat
 # in NO make target at all, excused in tools/probe-reach-allow.txt as "archived

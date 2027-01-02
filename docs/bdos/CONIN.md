@@ -5,13 +5,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The BDOS's console input functions through `$F37D`
 
-> **Spec:** FINAL (2026-11-22), three measured rounds on two references, review passes 1 and 2 answered
-> ([`evidence/BCON_review1.md`](../../evidence/BCON_review1.md),
-> [`evidence/BCON_review2.md`](../../evidence/BCON_review2.md)): pass 2's one new-behaviour candidate
-> (where BUFIN leaves the cursor) measured as the rule already stated, the rest combinations now measured
-> or [A] (docs/spec-method.md §7, the small-call stop).
+> **Spec:** FINAL
 > One page for CONIN ($01), DIRIO's input (E $FF, $06), $07, $08, BUFIN ($0A) and CONST ($0B), sharing
-> one probe. Their OUTPUT side -- the echo -- goes through the console as [CONOUT](CONOUT.md) does.
+> one probe. Their OUTPUT side -- the echo -- goes through the console as [CONOUT](CONOUT.md) does. Measured on two original machines.
 
 ## Summary
 
@@ -30,9 +26,8 @@ Through the disk ROM's BDOS entry at $F37D (C the function), with the keys alrea
 - **BUFIN** fills the buffer at DE (+0 the maximum, +1 the count, +2 the text, then the $0D STORED after
   it), echoes the text and ends with a carriage return alone -- no line feed.
 
-zerobas answers CONIN, $07, $08 and BUFIN through $F37D as the references do (since D-F37DCONIN,
-2026-11-22: they answered A $FF and took no key) and keeps the one-key hold as they do, in the CF-3300's
-own cells ($F336 = $FF while a key is held, $F337 the key; since D-F37DCONHOLD, 2026-12-18,
+zerobas answers CONIN, $07, $08 and BUFIN through $F37D as the references do and keeps the one-key hold as they do, in the CF-3300's
+own cells ($F336 = $FF while a key is held, $F337 the key;
 [HOLDCELL_run.out](../../evidence/HOLDCELL_run.out)); only its working F and HL differ (D-F37DREGS).
 
 ## The specification
@@ -52,7 +47,7 @@ each case the probe empties the BIOS key buffer and puts that case's keys in it;
 once, before case 0. The two references agree on every byte of every record. Name-table cell 2 is
 column 1 on both (WIDTH 37 of 40, and 29 of 32 on the CF-3300: the same margin).
 
-**[XN2 rNN]**: case `NN` of the XBCON2 probe (round 2, answering review pass 1) -- run 1
+**[XN2 rNN]**: case `NN` of the XBCON2 probe (round 2) -- run 1
 ([`evidence/XBCON2_run1.out`](../../evidence/XBCON2_run1.out), `--row disk`), run 2
 ([`evidence/XBCON2_run2.out`](../../evidence/XBCON2_run2.out), `--row cf3300`);
 `probes/bios/spec/xbcon2.asm`: 20 cases on XBCON1's frame and record -- the hold empty and full, CONST
@@ -60,7 +55,7 @@ twice and with two keys, $07 / BUFIN with a key held ($08 ran with the hold empt
 CONOUT with a key waiting. The hold carries over from case to case (only the BIOS buffer is reset). The
 references agree on every byte of every record.
 
-**[XN3 rNN]**: case `NN` of the XBCON3 probe (round 3, answering review pass 2) -- run 1
+**[XN3 rNN]**: case `NN` of the XBCON3 probe (round 3) -- run 1
 ([`evidence/XBCON3_run1.out`](../../evidence/XBCON3_run1.out), `--row disk`), run 2
 ([`evidence/XBCON3_run2.out`](../../evidence/XBCON3_run2.out), `--row cf3300`);
 `probes/bios/spec/xbcon3.asm`: 13 cases -- CONST with a key held and none waiting, $08 and DIRIO with a
@@ -96,13 +91,13 @@ every byte of every record.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbcon1.out](../../evidence/AE_m1on2/xbcon1.out), [evidence/AE_m1on2/xbcon2.out](../../evidence/AE_m1on2/xbcon2.out), [evidence/AE_m1on2/xbcon3.out](../../evidence/AE_m1on2/xbcon3.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
+Measured on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbcon1.out](../../evidence/AE_m1on2/xbcon1.out), [evidence/AE_m1on2/xbcon2.out](../../evidence/AE_m1on2/xbcon2.out), [evidence/AE_m1on2/xbcon3.out](../../evidence/AE_m1on2/xbcon3.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
 | every rule | holds [M] | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds; the one byte that differs is the capture's last, which no case writes (power-on RAM) [M] ([AE_trall/xbcon1.out](../../evidence/AE_trall/xbcon1.out), [AE_trall/xbcon2.out](../../evidence/AE_trall/xbcon2.out), [AE_trall/xbcon3.out](../../evidence/AE_trall/xbcon3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds; the one byte that differs is the capture's last, which no case writes (power-on RAM) [M] ([AE_trall/xbcon1.out](../../evidence/AE_trall/xbcon1.out), [AE_trall/xbcon2.out](../../evidence/AE_trall/xbcon2.out), [AE_trall/xbcon3.out](../../evidence/AE_trall/xbcon3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

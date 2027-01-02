@@ -76,7 +76,7 @@ The tests are `make missing-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -101,11 +101,11 @@ screen, so the probe reads the SCREEN, as [`kstop.py`](../../probes/basic/spec/k
 `NEW` and `CLS`, types a short program and the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
 probe: it types each case and predicts the WHOLE screen. Run file
-[`evidence/KTN_run1.out`](../../evidence/KTN_run1.out) (JSON, 2026-11-25).
+[`evidence/KTN_run1.out`](../../evidence/KTN_run1.out) (JSON).
 - **[KTN FX *i*]** (TROFF), the lines typed after NEW / CLS:
   13: `10 PRINT "A"` / `20 TROFF:PRINT "B"` / `30 PRINT "C"` / `TRON` / `RUN`
   14: `TROFF` / `10 PRINT "A"` / `RUN`
   15: `10 TROFF 1` / `RUN`
   16: `10 PRINT "A"` / `TRON` / `RUN` / `TROFF` / `RUN`
-- **[KTN FY *i*]** (TROFF, goldfish pass 1), the lines typed after NEW / CLS:
+- **[KTN FY *i*]** (TROFF), the lines typed after NEW / CLS:
   10: `10 TROFF` / `20 PRINT "A"` / `TRON` / `RUN` / `RUN`

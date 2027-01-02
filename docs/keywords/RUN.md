@@ -80,7 +80,7 @@ The tests are `make kwsweep runline-acceptance runtail-acceptance loadtail-accep
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -104,8 +104,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 One probe, [`probes/basic/spec/kstop.py`](../../probes/basic/spec/kstop.py): these statements stop or
 restart the program, so a program cannot record them -- the probe reads the SCREEN. Each case starts with `NEW` and
 `CLS`, types a short program and the commands it names (RUN, CONT, ...), and keeps the screen NORMALISED: lines
-stripped, the prompt read as one token, the function-key line dropped. Two groups, FX (the first run's cases) and FY (goldfish pass 1's separating
-cases); run file [`evidence/KSP_run1.out`](../../evidence/KSP_run1.out) (JSON, 2026-11-25). The model,
+stripped, the prompt read as one token, the function-key line dropped. Two groups, FX (the first run's cases) and FY (cases that separate rival rules); run file [`evidence/KSP_run1.out`](../../evidence/KSP_run1.out) (JSON). The model,
 [`kstop_model.py`](../../probes/basic/spec/kstop_model.py), is an INTERPRETER: it types each case into a small BASIC
 and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does nothing"), the echo of every typed line
 (wrapped at 37), the output and the messages; it holds no per-case answer.
@@ -115,7 +114,7 @@ and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does no
   16: `10 PRINT "[";A;"]":A=5` / `RUN` / `RUN`
   17: `10 PRINT "[A]":RUN 20` / `20 PRINT "[B]"` / `RUN`
   18: `RUN`
-- **[KST FY *i*]** (RUN, goldfish pass 1), the lines typed after NEW / CLS:
+- **[KST FY *i*]** (RUN), the lines typed after NEW / CLS:
   22: `10 PRINT "[";A$;"]":A$="X"` / `RUN` / `RUN`
   23: `10 DIM A(5):PRINT "[D]"` / `RUN` / `RUN`
   24: `10 READ A:PRINT "[";A;"]"` / `20 DATA 1,2` / `RUN` / `RUN`

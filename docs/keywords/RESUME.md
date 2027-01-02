@@ -125,7 +125,7 @@ The tests are `make error-trap-acceptance onerr0-acceptance resnext-acceptance r
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -163,7 +163,7 @@ catches every error with ON ERROR / RESUME NEXT -- the keywords under test -- so
 [`kstop.py`](../../probes/basic/spec/kstop.py) does: each case starts with `NEW` and `CLS`, types a short program and
 the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 ONE interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen, every prompt
-included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON, 2026-11-25).
+included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON).
 - **[KER FX *i*]** (RESUME), the lines typed after NEW / CLS:
   19: `10 ON ERROR GOTO 100` / `20 D=0` / `30 X=1/D:PRINT "[";X;"]":END` / `100 D=1:RESUME` / `RUN`
   20: `10 ON ERROR GOTO 100` / `20 D=0` / `30 X=1/D:PRINT "[";X;"]":END` / `100 D=1:RESUME 0` / `RUN`
@@ -186,7 +186,7 @@ included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON,
   37: `10 ON ERROR GOTO 100` / `20 X=1/0` / `30 PRINT "[C]":END` / `100 PRINT "[H]":RUN 30` / `RUN` / `RESUME`
   38: `10 ON ERROR GOTO 100` / `20 X=1/0` / `100 PRINT "[H]":END` / `RUN` / `PRINT 1/0:PRINT "[T]"`
   39: `10 ON ERROR GOTO 100` / `20 END` / `100 PRINT "[H]":END` / `RUN` / `RESUME`
-- **[KER FY *i*]** (RESUME, goldfish pass 1), the lines typed after NEW / CLS:
+- **[KER FY *i*]** (RESUME), the lines typed after NEW / CLS:
   0: `10 ON ERROR GOTO 100` / `20 X=1/0` / `100 PRINT "[H]"` / `110 PRINT "[I]"` / `RUN` / `PRINT ERR;ERL`
   1: `10 ON ERROR GOTO 100` / `20 X=1/0:Y=1/0:PRINT "[B]":END` / `100 PRINT "[H]":ON ERROR GOTO 200:RESUME NEXT` / `200 PRINT "[I]":RESUME NEXT` / `RUN`
   2: `10 ON ERROR GOTO 100` / `20 X=1/D:PRINT "[B]":END` / `100 D=1:ON ERROR GOTO 0` / `RUN`

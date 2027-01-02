@@ -61,7 +61,7 @@
           disk-basic-hooks.md), the fixed addresses, then the overview pages; the archive move and the link
           tools alongside; then the comment pointers.
       🧭 **JOOST 2026-12-10, on the pointers that still leave disk/** (asked one by one):
-        - docs/disk/disk-code-home.md is **split**: §4 (the shared FAT bodies) and §5 (RAM) move to
+        - docs/archive/disk/disk-code-home.md is **split**: §4 (the shared FAT bodies) and §5 (RAM) move to
           disk/docs/overview/, since a port builds those bodies into the disk ROM; §2 folds into
           overview/basic-hooks.md; §1, §3 and §6 (zerobas's main / disk split) stay in docs/disk/, and a comment
           citing them says so in words, with no path.

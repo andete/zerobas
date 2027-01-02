@@ -80,7 +80,7 @@ The tests are `make kwsweep ifsem-acceptance statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -105,7 +105,7 @@ screen, so the probe reads the SCREEN, as [`kstop.py`](../../probes/basic/spec/k
 `NEW` and `CLS`, types a short program and the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
 probe: it types each case and predicts the WHOLE screen. Run file
-[`evidence/KTN_run1.out`](../../evidence/KTN_run1.out) (JSON, 2026-11-25).
+[`evidence/KTN_run1.out`](../../evidence/KTN_run1.out) (JSON).
 - **[KTN FX *i*]** (REM), the lines typed after NEW / CLS:
   17: `10 PRINT "A":REM PRINT "B"` / `RUN`
   18: `10 PRINT "C" 'X` / `RUN`
@@ -115,7 +115,7 @@ probe: it types each case and predicts the WHOLE screen. Run file
   22: `10 PRINT "A" REM X` / `RUN`
   23: `REM typed` / `PRINT 1`
   24: `10 PRINT "A":'B:PRINT "C"` / `RUN`
-- **[KTN FY *i*]** (REM, goldfish pass 1), the lines typed after NEW / CLS:
+- **[KTN FY *i*]** (REM), the lines typed after NEW / CLS:
   11: `10 READ A$:PRINT A$` / `20 DATA X REM Y` / `RUN`
   12: `10 PRINT "A'B"` / `RUN`
   13: `10 IF 1 THEN 'X` / `20 PRINT "B"` / `RUN`

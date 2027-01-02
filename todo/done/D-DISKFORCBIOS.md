@@ -30,5 +30,5 @@
       ✅ **(e) DONE (2026-12-02): tools/make_dos_boot_disk.py** -- the boot disk from user-supplied MSXDOS.SYS + COMMAND.COM
         (or a DOS disk image to take them from) around the disk ROM's own boot loader (fmt_boot, as FORMAT writes it);
         built from test.dsk's files it boots zerobas and the CF-3300 to COMMAND.COM's date prompt (the date's format
-        differs: the main ROM's country setting). Documented in docs/disk/cbios-integration.md "A boot disk to test
+        differs: the main ROM's country setting). Documented in docs/archive/disk/cbios-integration.md "A boot disk to test
         with". Every part (a)-(e) done.

@@ -92,7 +92,7 @@ The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -136,7 +136,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 One probe, [`probes/basic/spec/kconv.py`](../../probes/basic/spec/kconv.py) (the conversion region's
 first, on kmath's frame and record, [`kmath.py`](../../probes/basic/spec/kmath.py), and the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
-[`evidence/KCV_run1.out`](../../evidence/KCV_run1.out) (2026-11-24; zerobas's side on that day's build). The
+[`evidence/KCV_run1.out`](../../evidence/KCV_run1.out). The
 argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
 recorded before the call, so the rules work from the exact value given. Each case is evaluated twice: `R=CSNG(N)`,
 with `R` a double whose 8 bytes are recorded, and `Q=USR(CSNG(N))`, where `USR` is the probe's own 18-byte routine:
@@ -153,4 +153,4 @@ loader refuses the run.
   `CSNG("A",2)`; the literals `2.5`, `-2.5`, `7`, `7%`, `2.5!`, `2.5#`, `&H8000`, `-32768`, `-0`, `1/3`; spaces;
   `CSNG(CSNG(2.5))`; a single `N!` assigned 1 whose exponent byte is then POKEd to 0 or `&H80` (digit bytes
   `10 00 00`); `CSNG(1/3)*3`.
-- **[KCV FY *i*]** (goldfish pass 1, 2026-11-24): a double POKEd to exponent byte 0 or `&H80` with digit bytes left in it; `F(1/0` and `F(1/0,2)`; `CINT(32768` and `CSNG(9.999995D62` (no `)`); the result stored in `Z%` and `Z!`; `CINT(40000.5)`; `CSNG(-9.9999999999999D62)`; `CSNG(1/3)` alone and times `3!`; five doubles stored in `Z!` beside CSNG; `CDBL` of a single holding 1/3; the type of `1!/3` (a double).
+- **[KCV FY *i*]**: a double POKEd to exponent byte 0 or `&H80` with digit bytes left in it; `F(1/0` and `F(1/0,2)`; `CINT(32768` and `CSNG(9.999995D62` (no `)`); the result stored in `Z%` and `Z!`; `CINT(40000.5)`; `CSNG(-9.9999999999999D62)`; `CSNG(1/3)` alone and times `3!`; five doubles stored in `Z!` beside CSNG; `CDBL` of a single holding 1/3; the type of `1!/3` (a double).

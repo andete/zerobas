@@ -117,7 +117,7 @@ The tests are `make kwsweep loadtail-acceptance loaddi-acceptance unit-test disk
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the National CF-3300, the second zerobas.

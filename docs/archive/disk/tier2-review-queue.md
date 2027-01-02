@@ -482,7 +482,7 @@ for context:
 pass `--keys '\rBDOSX\r' --keys-at 20` to `disk_probe_diff.py` (the leading `\r` answers the
 MSX-DOS date prompt; `BDOSX\r` runs the COM). That is the SAME openMSX key-injection class that
 caused the SAVE/BSAVE false-positive (first-keypress doubling in narrow emutime windows,
-[openmsx-probing-toolbox.md](../../disk/openmsx-probing-toolbox.md) §8) — a latent flakiness sitting in our
+[openmsx-probing-toolbox.md](openmsx-probing-toolbox.md) §8) — a latent flakiness sitting in our
 most important gate. **Improvement (idea from the user):** inject an `AUTOEXEC.BAT` (contents
 `BDOSX`) onto the throwaway DOS disk next to `BDOSX.COM` and drop the typed keys. **No ROM change**
 — `AUTOEXEC.BAT` is `COMMAND.COM`'s job, and `COMMAND.COM` is stock MSX-DOS 1.03 loaded from the
@@ -521,7 +521,7 @@ COM now runs at boot, not t=20). Spec + sign-off before touching all 8 (primary 
   SAVE/BSAVE with a **`.bas`-on-disk / boot-auto-run** test (zero keyboard typing) — the robust
   methodology that eliminates this whole failure class; pilot signed off (RAM-sentinel + on-disk
   artifact capture). Gotcha recorded in
-  [openmsx-probing-toolbox.md](../../disk/openmsx-probing-toolbox.md).
+  [openmsx-probing-toolbox.md](openmsx-probing-toolbox.md).
 
 **RESOLUTION 2026-07-05 — M33+M32 DONE (signed-off spec
 [tier2-m33-m32-fcb-position-spec.md](tier2-m33-m32-fcb-position-spec.md); user chose "full

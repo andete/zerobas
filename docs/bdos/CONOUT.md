@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CONOUT` (BDOS $02) — write one character to the console
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 > (docs/spec-method.md).
 
 ## Summary
@@ -80,7 +80,7 @@ zerobas: A matches on all 256 [XM 0–255], and the [X9] record matches on both 
 
 ## 3. Console checks during output
 
-**[M]** (D-CTLOUTPUT, 2026-12-02: `TYPE` of a 200-line file at A>, a key typed while the lines print --
+**[M]** (`TYPE` of a 200-line file at A>, a key typed while the lines print --
 [`probes/disk/disk_probe_ctlout.py`](../../probes/disk/disk_probe_ctlout.py), `make ctlout-acceptance`;
 [`evidence/AE_ctlout_fix2.out`](../../evidence/AE_ctlout_fix2.out)). The output side looks at the keyboard, as CP/M's
 console output: a PENDING key is examined before a character goes out.
@@ -90,9 +90,9 @@ console output: a PENDING key is examined before a character goes out.
 - **Any other key** stays in the buffer: it is the next line's first character (`A>x` after the file).
 - **Ctrl-P** (printer echo on, set at the line input) sends the output to the printer too (dosctl's `dirp` row).
 
-zerobas does the same since D-CTLOUTPUT (disk/kernel.asm `co_ctl`): the check runs for output from OUTSIDE the disk
-ROM under MSX-DOS -- not for the line input's own echo, where Ctrl-S is stored and shown as `^S` (D-BUFINCTL) -- and not on DIRIO's raw output, which was not measured on an original. A key typed while zerobas reads the disk (before TYPE prints) can still be lost: its reads
-mask interrupts (D-FDCDI), where the CF-3300 keeps it.
+zerobas does the same (disk/kernel.asm `co_ctl`): the check runs for output from OUTSIDE the disk
+ROM under MSX-DOS -- not for the line input's own echo, where Ctrl-S is stored and shown as `^S` -- and not on DIRIO's raw output, which was not measured on an original. A key typed while zerobas reads the disk (before TYPE prints) can still be lost: its reads
+mask interrupts, where the CF-3300 keeps it.
 
 **[A]** The STOP key / Ctrl-STOP during output; whether STROUT ($09) checks per character (STROUT.md); a Ctrl-S
 pause measured once on the CF-3300 as shorter than the 3 s between the keys when the keys came during the file's
@@ -174,7 +174,7 @@ BDOSXL and all 5151 bytes of the matrix BDOSXM are the CF-3300's ([rows](../../e
     COMMAND.COM. Only "0 at program entry" is measured, which cannot tell "reset on load" from
     "already 0".
   - **[A]** Whether the BDOS's own prompts move it, e.g. "Insert diskette for drive B:"
-    (D-DOSDRVB) and the disk-error prompts.
+    and the disk-error prompts.
   - **[A]** Whether non-console BDOS calls (file I/O, SELDSK) touch it.
 - **The count in other screen states:**
   - **[A]** Bottom-line scrolling (an LF on the last row, a wrap on the last row).

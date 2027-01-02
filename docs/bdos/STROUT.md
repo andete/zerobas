@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `STROUT` (BDOS $09) — write a `$`-terminated string to the console
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 ## Summary
 

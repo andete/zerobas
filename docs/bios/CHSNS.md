@@ -28,6 +28,6 @@ None: every rule holds on zerobas.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-11-18)
+> **Spec:** FINAL
 
 Together with CHGET: the rules and the runs are on [its page](CHGET.md#how-it-was-measured).

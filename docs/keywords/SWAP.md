@@ -114,7 +114,7 @@ The tests are `make missing-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -146,7 +146,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/klet.py`](../../probes/basic/spec/klet.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
-[`evidence/KLT_run1.out`](../../evidence/KLT_run1.out) (2026-11-24; zerobas's side on that day's build). Every case
+[`evidence/KLT_run1.out`](../../evidence/KLT_run1.out). Every case
 starts from nothing -- its line begins with `CLEAR` -- runs its statement(s), the one under test last, and the next
 line records ERR and the variables it names, read through VARPTR: a number's own bytes, a string's length and first 7
 bytes. A variable the case did not create reads 0 or "" (reading it creates it). The probe's own variables (all

@@ -95,7 +95,7 @@ The tests are `make kwsweep lnblank-acceptance stop-trap-acceptance statesweep-a
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -124,8 +124,8 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/kgosub.py`](../../probes/basic/spec/kgosub.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines as two programs, groups FX (the first
-run's cases) and FY (goldfish pass 1's separating cases); run file
-[`evidence/KGS_run1.out`](../../evidence/KGS_run1.out) (2026-11-25). Each case is a block of 30 lines from its base
+run's cases) and FY (cases that separate rival rules); run file
+[`evidence/KGS_run1.out`](../../evidence/KGS_run1.out). Each case is a block of 30 lines from its base
 n: line n starts from nothing (`CLEAR`, `ON ERROR` set again), runs the statement(s) under test and ends `GOTO n+25`;
 the case's own target lines sit at n+5 .. n+20 (an FY case may add an ABSOLUTE line, 6553 or 7000, far past every
 case); n+25 records the first and the last error (RESUME NEXT carries on after one), a counter WN% and WP%, the bits
@@ -146,7 +146,7 @@ per-case answer.
   22: `GOSUB {L5}:WP%=WP% OR 2:NEXT` (line n+5: `FOR I=1 TO 3:WN%=WN%+1:RETURN`) -- RETURN from inside a FOR in the subroutine, then NEXT
   23: `GOSUB {L5}:WP%=WP% OR 2` (line n+5: `FOR I=1 TO 3:WN%=WN%+1:<guard>:NEXT:RETURN`) -- a whole FOR inside the subroutine
   24: `FOR I=1 TO 2:GOSUB {L5}:WP%=WP% OR 2` (line n+5: `WN%=WN%+1:<guard>:NEXT`) -- NEXT inside the subroutine for a FOR outside it
-- **[KGS FY *i*]** (RETURN, goldfish pass 1):
+- **[KGS FY *i*]** (RETURN):
   0: `GOSUB {L5}:WP%=WP% OR 2` (line n+10: `WP%=WP% OR 8:RETURN`; line n+5: `WP%=WP% OR 4:RETURN {L10}`) -- RETURN n closes the subroutine
   1: `GOSUB {L5}:WP%=WP% OR 2` (line n+5: `WP%=WP% OR 4:RETURN 65000:WN%=WN%+1:RETURN`) -- RETURN n to a missing line closes the subroutine first
   2: `RETURN 65000` -- RETURN n with nothing open

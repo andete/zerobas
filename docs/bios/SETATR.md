@@ -46,7 +46,7 @@ the other graphics position calls ([FETCHC](FETCHC.md), [STOREC](STOREC.md), [SE
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-11-18)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
 all of them. The results are the reference's first, then zerobas's.

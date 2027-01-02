@@ -6,7 +6,7 @@
 
 The disk ROM includes that file, so a cell that moves in basic/sysvars.inc moves for both. No code address is in it: the disk
 ROM calls BASIC at MS-BASIC's published addresses and through the hooks, so one disk ROM serves every generation and every
-BASIC (docs/disk/disk-code-home.md); tools/check_dead_code.py refuses a code label here.
+BASIC (docs/archive/disk/disk-code-home.md); tools/check_dead_code.py refuses a code label here.
 
     python3 tools/gen_resident_abi.py build/basic-reloc.sym disk/basic-resident-abi.inc            write it
     python3 tools/gen_resident_abi.py --check build/basic-reloc.sym disk/basic-resident-abi.inc    does it agree with the build?

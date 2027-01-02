@@ -152,7 +152,7 @@ OPEN "dev:name" [FOR INPUT|OUTPUT|APPEND] AS [#]n [LEN=reclen]
 **Verification.** `LEN=`: a random round-trip with `LEN=128` records asserts record
 positioning at 128-byte stride (host unit test `test_open_len` + a gate cell). Device
 channels: `PRINT#` to a `CRT:` channel renders on screen; `LPT:` prints via the openMSX
-printer logger ([openmsx-printer-pluggable](../../disk/openmsx-probing-toolbox.md)).
+printer logger ([openmsx-printer-pluggable](openmsx-probing-toolbox.md)).
 
 **Open questions.**
 - **Q3.0** Home this item in disk-BASIC or the plain-BASIC axis? (Recommend: split — do
@@ -243,7 +243,7 @@ emulator-free `unit-test` — except the host position twin).
 ## Cross-item verification & provenance
 
 - All new option behaviour is **black-box** vs the CF-3300 oracle and/or the read-only
-  FAT12 artifact oracle ([oracle-artifacts.md](../../disk/oracle-artifacts.md)); no reference ROM is
+  FAT12 artifact oracle ([oracle-artifacts.md](oracle-artifacts.md)); no reference ROM is
   read ([no-reference-rom-disasm](../../../README.md)).
 - Prefer the keyboard-free `.bas`-on-disk / AUTOEXEC harness over `type`-injection for
   every new cell (the SAVE/BSAVE flaky-probe lesson,

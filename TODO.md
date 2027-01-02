@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (77)
+## Open (76)
 
 ### TIER 1 (1)
 
@@ -93,9 +93,8 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **The --say surface is still un-gated outside ONLY=lnrd-** -> [X-THE-SAY-SURFACE-IS-STILL-UN](todo/open/X-THE-SAY-SURFACE-IS-STILL-UN.md) <!-- item:open/X-THE-SAY-SURFACE-IS-STILL-UN -->
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 
-### OTHER (10)
+### OTHER (9)
 
-- [ ] **D-SPECHISTORY — The specification pages still tell their own history** -> [D-SPECHISTORY](todo/open/D-SPECHISTORY.md) <!-- item:open/D-SPECHISTORY -->
 - [ ] **D-SPACETOOL — One tool that finds bytes to save in every ROM** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-COMMENTSTYLE — Comments say what the code does and why: the Python scripts** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
@@ -112,8 +111,9 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (593)
+## Done (594)
 
+- [x] **D-SPECHISTORY — The specification pages still tell their own history** -> [D-SPECHISTORY](todo/done/D-SPECHISTORY.md) <!-- item:done/D-SPECHISTORY -->
 - [x] **D-DOCSREF — The working notes still lie between the live pages in docs/** -> [D-DOCSREF](todo/done/D-DOCSREF.md) <!-- item:done/D-DOCSREF -->
 - [x] **D-DOCSCLAIMS — Check what the live pages say about differences against what the originals do now** -> [D-DOCSCLAIMS](todo/done/D-DOCSCLAIMS.md) <!-- item:done/D-DOCSCLAIMS -->
 - [x] **D-SYSTEMNEWDISK — `CALL SYSTEM` does not notice that another disk was put in the drive** -> [D-SYSTEMNEWDISK](todo/done/D-SYSTEMNEWDISK.md) <!-- item:done/D-SYSTEMNEWDISK -->

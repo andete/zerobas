@@ -106,7 +106,7 @@ The tests are `make float-acceptance logicops-acceptance kwsweep statesweep-acce
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -144,7 +144,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 One probe, [`probes/basic/spec/kops.py`](../../probes/basic/spec/kops.py) (the operators region's first,
 on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR type readout of
 [`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines; run file
-[`evidence/KOP_run1.out`](../../evidence/KOP_run1.out) (2026-11-24; zerobas's side on that day's build). Both
+[`evidence/KOP_run1.out`](../../evidence/KOP_run1.out). Both
 operands are `READ` into variables of the group's type and their own bytes recorded first; each case is evaluated as
 `R=x MOD y` (R a double, its 8 bytes) and as `Q=USR(x MOD y)`, whose routine copies the result's TYPE and own bytes;
 before every case R holds -12345 and the type cell 255.
@@ -155,4 +155,4 @@ before every case R holds -12345 and the type cell 255.
   three-operand chains (some of them give the same value under both groupings; FY adds rows that separate); NOT before each; each operator twice in a row; NOT against `=`,
   `<` and `+`; `-NOT 0`; MOD against `*`, `+`, unary minus and `\`; literal types (`&HFFFF`, `65535`, `7.9`, `2.5!`,
   `1#`); a string on either side and nothing after the operator, for each operator.
-- **[KOP FY *i*]** (goldfish pass 1, 2026-11-24): expressions that SEPARATE the groupings FX could not -- `1<2 AND 1`, `1+2 AND 0`, `1=2 OR 3`, `1+2 XOR 3`, `1 EQV 2+3`, `1=1 IMP 1=0`, `6 OR 1 IMP 0`; MOD's own grouping (`100 MOD 7 MOD 3`) and its place against `/` and `^`; `-32768 MOD 5`; Overflow against Division by zero (`32768 MOD 0` ...); two bad operands (`70000 AND "A"`, `"A" AND 70000`, `"A" MOD 0`); NOT after `-`, `*` and `+`; twenty NOTs; `5 AND * 3`, `1 AND )`; and for each two-operand operator a right operand of -32769, 32768# and 1D20.
+- **[KOP FY *i*]**: expressions that SEPARATE the groupings FX could not -- `1<2 AND 1`, `1+2 AND 0`, `1=2 OR 3`, `1+2 XOR 3`, `1 EQV 2+3`, `1=1 IMP 1=0`, `6 OR 1 IMP 0`; MOD's own grouping (`100 MOD 7 MOD 3`) and its place against `/` and `^`; `-32768 MOD 5`; Overflow against Division by zero (`32768 MOD 0` ...); two bad operands (`70000 AND "A"`, `"A" AND 70000`, `"A" MOD 0`); NOT after `-`, `*` and `+`; twenty NOTs; `5 AND * 3`, `1 AND )`; and for each two-operand operator a right operand of -32769, 32768# and 1D20.

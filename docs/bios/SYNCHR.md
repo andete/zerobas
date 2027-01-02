@@ -42,8 +42,7 @@ The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic
   A / F change together with the text after the byte in the two passes).
 - E and the other registers going into a mismatch: XSYNCHR2 leaves them as the loop left them.
 - What the error does past the hook: the message, the line, ON ERROR (the hook stops it).
-- A TAB or an LF after the matched byte (CHRGTR skips them on the VG-8020, not on zerobas:
-  D-CHRGTRSKIP), and a numeric-constant token after it.
+- A TAB or an LF after the matched byte (CHRGTR skips them), and a numeric-constant token after it.
 - The registers kept on the mismatch path; the registers on the match path with a third
   set of values.
 - The hook H.CHRG ($FF48) on the way through CHRGTR.
@@ -58,7 +57,7 @@ $0028) in [the index](index.md).
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-11-18)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
 all of them. The results are the reference's first, then zerobas's.

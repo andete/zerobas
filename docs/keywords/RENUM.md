@@ -112,7 +112,7 @@ The tests are `make editverb-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -149,7 +149,7 @@ One probe, [`probes/basic/spec/klist.py`](../../probes/basic/spec/klist.py): it 
 [`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
 and the commands it names, and keeps the normalised screen (the prompt read as one token; a listed line longer than 37 characters wraps). The model is kstop's small BASIC
 ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`evidence/KNL_run1.out`](../../evidence/KNL_run1.out) (JSON, 2026-11-25).
+probe. Run file [`evidence/KNL_run1.out`](../../evidence/KNL_run1.out) (JSON).
 - **[KNL FX *i*]** (RENUM), the lines typed after NEW / CLS:
   30: `5 GOTO 9` / `7 PRINT "X"` / `9 PRINT "Y"` / `RENUM` / `LIST`
   31: `5 GOTO 9` / `7 PRINT "X"` / `9 PRINT "Y"` / `RENUM 100` / `LIST`

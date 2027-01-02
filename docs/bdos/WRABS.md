@@ -5,10 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `WRABS` (BDOS $30) through `$F37D` — write absolute sectors
 
-> **Spec:** FINAL (2026-11-22), two measured rounds on two references, review pass 1 answered
-> ([`evidence/BABS_review1.md`](../../evidence/BABS_review1.md)): its new-behaviour candidates (a
-> cache, a shared mapping, neighbours written) measured as the rule already stated; the rest combinations,
-> [A] (docs/spec-method.md §7, the small-call stop).
+> **Spec:** FINAL; combinations that were not measured are marked [A]. Measured on two original machines.
 > Its reading side, RDABS ($2F), is on [the block functions' page](BLOCKS.md); here it reads WRABS's
 > sectors back.
 
@@ -21,8 +18,8 @@ byte, and the neighbouring sectors keep theirs. It answers A 0, HL 0, F $42 and 
 the same bytes back, up to the disk's last sector (1439 on a 720 KB disk). Past the end, the VG-8020 + NMS
 1200 does not answer (below: Open).
 
-zerobas writes and reads the same bytes and answers the same; only working registers differ -- SETDTA's
-(D-F37DREGS) and PHYDIO's (D-PHYDIOREGS).
+zerobas writes and reads the same bytes and answers the same; only SETDTA's working registers differ
+(D-F37DREGS).
 
 ## The specification
 
@@ -42,7 +39,7 @@ the end -- never came back on the VG-8020 + NMS 1200 within 60 s
 ([`evidence/XBABS1_run0_past.out`](../../evidence/XBABS1_run0_past.out), row D only; from the probe
 before the case was dropped, so its line numbers differ by one); zerobas answered A $08, F $4D, HL $A800.
 
-**[XA2 rNN]**: case `NN` of the XBABS2 probe (round 2, answering review pass 1) -- run 1
+**[XA2 rNN]**: case `NN` of the XBABS2 probe (round 2) -- run 1
 ([`evidence/XBABS2_run1.out`](../../evidence/XBABS2_run1.out), `--row disk`), run 2
 ([`evidence/XBABS2_run2.out`](../../evidence/XBABS2_run2.out), `--row cf3300`);
 `probes/bios/spec/xbabs2.asm`: WRABS at 20, 21 .. 22 and 1439, each read back through PHYDIO ($0144 --
@@ -76,11 +73,10 @@ Declared UNSTABLE on the reference itself (40 cases: XA D00, XA D01, XA D02, XA 
 | TODO item | rules zerobas fails |
 |---|---|
 | **D-F37DREGS** (other working F and HL; here SETDTA's) | R-BA-WORK |
-| **D-PHYDIOREGS** (PHYDIO's working F and HL: the references F $42, HL the buffer) | R-BA-WORK |
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbabs1.out](../../evidence/AE_m1on2/xbabs1.out), [evidence/AE_m1on2/xbabs2.out](../../evidence/AE_m1on2/xbabs2.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
+Measured on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbabs1.out](../../evidence/AE_m1on2/xbabs1.out), [evidence/AE_m1on2/xbabs2.out](../../evidence/AE_m1on2/xbabs2.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -89,9 +85,9 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 | R-BA-ONLY | holds [M] | sector 20 reads zeros again (XA2 08); sectors 21-22 and 1439 hold their writes [M] | holds [M] |
 | every other rule | holds [M] | holds [M] | holds [M] |
 
-**It is the FIRST DISK ACCESS, when it is a write [M]** (2026-12-02, [xbabs3.asm](../../probes/bios/spec/xbabs3.asm)): with WRABS 21 as the first access after start-up the NMS 8250 answers A 0 and sector 21 reads zeros; sector 20, written after that, holds its bytes -- twice ([AE_xbabs3_msx2all.out](../../evidence/AE_xbabs3_msx2all.out); a re-run of xbabs1: [AE_xbabs1_8250_rerun.out](../../evidence/AE_xbabs1_8250_rerun.out)). With an RDABS FIRST, every write lands on all three ([AE_xbabs3_readfirst.out](../../evidence/AE_xbabs3_readfirst.out)). The HB-F900, the FS-A1WSX, the VG-8020 + NMS 1200 and zerobas keep the first write ([AE_xbabs3_disk.out](../../evidence/AE_xbabs3_disk.out)). As PHYDIO.md's R-PD-FIRSTE (the NMS 8250's first call after start-up, a read of track 1, got track 0), the 8250's FIRST access after start-up goes wrong -- a write is lost.
+**It is the FIRST DISK ACCESS, when it is a write [M]** ([xbabs3.asm](../../probes/bios/spec/xbabs3.asm)): with WRABS 21 as the first access after start-up the NMS 8250 answers A 0 and sector 21 reads zeros; sector 20, written after that, holds its bytes -- twice ([AE_xbabs3_msx2all.out](../../evidence/AE_xbabs3_msx2all.out); a re-run of xbabs1: [AE_xbabs1_8250_rerun.out](../../evidence/AE_xbabs1_8250_rerun.out)). With an RDABS FIRST, every write lands on all three ([AE_xbabs3_readfirst.out](../../evidence/AE_xbabs3_readfirst.out)). The HB-F900, the FS-A1WSX, the VG-8020 + NMS 1200 and zerobas keep the first write ([AE_xbabs3_disk.out](../../evidence/AE_xbabs3_disk.out)). As PHYDIO.md's R-PD-FIRSTE (the NMS 8250's first call after start-up, a read of track 1, got track 0), the 8250's FIRST access after start-up goes wrong -- a write is lost.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds; RDABS reads sector 20 back as written (the NMS 8250's lost first WRABS does not occur). The bytes that differ are the case FCBs' unused bytes, which no case writes (power-on RAM) [M] ([AE_trall/xbabs1.out](../../evidence/AE_trall/xbabs1.out), [AE_trall/xbabs2.out](../../evidence/AE_trall/xbabs2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds; RDABS reads sector 20 back as written (the NMS 8250's lost first WRABS does not occur). The bytes that differ are the case FCBs' unused bytes, which no case writes (power-on RAM) [M] ([AE_trall/xbabs1.out](../../evidence/AE_trall/xbabs1.out), [AE_trall/xbabs2.out](../../evidence/AE_trall/xbabs2.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

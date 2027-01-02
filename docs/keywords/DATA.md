@@ -95,7 +95,7 @@ Nothing that is known to be missing.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -125,7 +125,7 @@ One probe, [`probes/basic/spec/kdata.py`](../../probes/basic/spec/kdata.py): it 
 [`kstop.py`](../../probes/basic/spec/kstop.py) does -- each case starts with `NEW` and `CLS`, types a short program
 and the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 the one interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen. Run file
-[`evidence/KDA_run1.out`](../../evidence/KDA_run1.out) (JSON, 2026-11-25).
+[`evidence/KDA_run1.out`](../../evidence/KDA_run1.out) (JSON).
 - **[KDA FX *i*]** (DATA), the lines typed after NEW / CLS:
   0: `10 READ A,B:PRINT A;B` / `20 DATA 1,2` / `RUN`
   1: `10 READ A$:PRINT "[";A$;"]"` / `20 DATA PAD  ,X` / `RUN`

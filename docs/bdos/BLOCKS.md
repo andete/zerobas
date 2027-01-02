@@ -5,19 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The BDOS's block functions through `$F37D`
 
-> **Spec:** FINAL (2026-11-22), eleven measured rounds on two references, review passes 1 .. 9 answered;
-> pass 9's one new-behaviour item measured as a split between the references (UNSTABLE), so the review
-> stops under the small-call rule (docs/spec-method.md §7)
-> ([`evidence/BBLK_review1.md`](../../evidence/BBLK_review1.md),
-> [`evidence/BBLK_review2.md`](../../evidence/BBLK_review2.md),
-> [`evidence/BBLK_review3.md`](../../evidence/BBLK_review3.md),
-> [`evidence/BBLK_review4.md`](../../evidence/BBLK_review4.md),
-> [`evidence/BBLK_review5.md`](../../evidence/BBLK_review5.md),
-> [`evidence/BBLK_review6.md`](../../evidence/BBLK_review6.md),
-> [`evidence/BBLK_review7.md`](../../evidence/BBLK_review7.md),
-> [`evidence/BBLK_review8.md`](../../evidence/BBLK_review8.md),
-> [`evidence/BBLK_review9.md`](../../evidence/BBLK_review9.md)).
-> One page for WRBLK ($26), RDBLK ($27), WRZER ($28) and RDABS ($2F), sharing one probe.
+> **Spec:** FINAL
+> One page for WRBLK ($26), RDBLK ($27), WRZER ($28) and RDABS ($2F), sharing one probe. Measured on two original machines.
 
 ## Summary
 
@@ -58,8 +47,7 @@ Through the disk ROM's BDOS entry at $F37D (C the function, DE the FCB, HL the r
   the cluster last reached and its index in the file (2 / 0 inside the first cluster, 3 / 1 in the
   second).
 
-zerobas transfers the same bytes and records and answers the same A (a partial last record counts as read
-since D-RDBLKPART, 2026-11-22),
+zerobas transfers the same bytes and records and answers the same A (a partial last record counts as read)
 and leaves the same FCB (evidence/seqpos_probe.out); its flags and working HL differ (D-F37DREGS).
 
 ## The specification
@@ -77,7 +65,7 @@ size 128, RDABS sector 0) and the 54-byte record (A, F, the FCB, the DTA's first
 fill, so bytes 128 .. 199 are each machine's own RAM (UNSTABLE below). Case 0's FCB is left out (start-up
 RAM). The disk is the project's generated image, whose boot sector is our own tool's.
 
-**[XK2 rNN]**: case `NN` on row `r` of the XBBLK2 probe (round 2, answering review pass 1) -- run 1
+**[XK2 rNN]**: case `NN` on row `r` of the XBBLK2 probe (round 2) -- run 1
 ([`evidence/XBBLK2_run1.out`](../../evidence/XBBLK2_run1.out), `--row disk`), run 2
 ([`evidence/XBBLK2_run2.out`](../../evidence/XBBLK2_run2.out), `--row cf3300`).
 `probes/bios/spec/xbblk2.asm` documents the cases (WRBLK 200 x 1 again, FOPEN then RDBLK HL 1 with the
@@ -94,7 +82,7 @@ FOPEN, and FSIZE of a missing file; a 1040-byte DTA fill and a 62-byte record (t
 +1024). A first run with one more case -- RDABS with H 0 -- never came back on the VG-8020 + NMS 1200
 ([`evidence/XBBLK3_run0_rdabsh0.out`](../../evidence/XBBLK3_run0_rdabsh0.out)); that case was dropped.
 
-**[XK4 rNN]** (round 4, answering review pass 2) -- run 1
+**[XK4 rNN]** (round 4) -- run 1
 ([`evidence/XBBLK4_run1.out`](../../evidence/XBBLK4_run1.out), `--row disk`), run 2
 ([`evidence/XBBLK4_run2.out`](../../evidence/XBBLK4_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk4.asm`: E.TXT written to 512 bytes, shrunk to 50 with WRBLK HL 0, overwritten,
@@ -102,7 +90,7 @@ extended, WRZER with HL 2 and below the end, a partial read asking for 3 records
 FCLOSE through a SECOND FCB (record size $0180 going in), which is the FCB recorded for those cases; a
 64-byte record (the DTA sampled at +49 .. +1024).
 
-**[XK5 rNN]** (round 5, answering review pass 3) -- run 1
+**[XK5 rNN]** (round 5) -- run 1
 ([`evidence/XBBLK5_run1.out`](../../evidence/XBBLK5_run1.out), `--row disk`), run 2
 ([`evidence/XBBLK5_run2.out`](../../evidence/XBBLK5_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk5.asm`: F.TXT written to 1024 bytes, FOPEN with +14 / +15 $80 / $FF going in,
@@ -110,7 +98,7 @@ RDBLK with record size $0180, a shrink to 384, a 1024-byte record read over it, 
 older sector bytes, WRBLK 2 x 128 at RR 2, WRBLK at RR 2000 (past the end), FSIZE with +15 $FF going in,
 and the whole file read back; a 66-byte record (the DTA sampled at +127 .. +1024).
 
-**[XK6 rNN]** (round 6, answering review pass 4) -- run 1
+**[XK6 rNN]** (round 6) -- run 1
 ([`evidence/XBBLK6_run1.out`](../../evidence/XBBLK6_run1.out), `--row disk`), run 2
 ([`evidence/XBBLK6_run2.out`](../../evidence/XBBLK6_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk6.asm`: H.TXT written to 2048 bytes and deleted (its clusters free, their bytes
@@ -118,43 +106,42 @@ left), then G.TXT: 1024 bytes, WRBLK and WRBLK HL 0 with record size $0180, WRBL
 WRBLK at RR 1800 into a new cluster, and the file read back. The DTA fill differs in every sector: byte i
 is `($40 + the case + (i AND $FF) + (i >> 8) x 16) AND $FF`; a 66-byte record (+383 .. +1024).
 
-**[XK7 rNN]** (round 7, answering review pass 5) -- run 1
+**[XK7 rNN]** (round 7) -- run 1
 ([`evidence/XBBLK7_run1.out`](../../evidence/XBBLK7_run1.out), `--row disk`), run 2
 ([`evidence/XBBLK7_run2.out`](../../evidence/XBBLK7_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk7.asm`: J.TXT (20096 bytes) and K.TXT (38528) grown with WRZER, FOPEN and FSIZE of
 each, and FCLOSE after WRZER below the end with HL 0 and HL 1; XBBLK6's record. The files are never read
 back. A first try with a 60-second limit stopped mid-WRZER; the runs cited used 300.
 
-**[XK8 rNN]** (round 8, answering review pass 6) -- run 1
+**[XK8 rNN]** (round 8) -- run 1
 ([`evidence/XBBLK8_run1.out`](../../evidence/XBBLK8_run1.out), `--row disk`), run 2
 ([`evidence/XBBLK8_run2.out`](../../evidence/XBBLK8_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk8.asm`: L.TXT in directory entry 2 grown to 301 records, then WRZER below the end,
 WRBLK and RDBLK with +12 / +32 nonzero going in, the records read back after FOPEN, FOPEN with +12 1
 going in, and FSIZE; XBBLK7's record.
 
-**[XK9 rNN]** (round 9, answering review pass 7) -- run 1
+**[XK9 rNN]** (round 9) -- run 1
 ([`evidence/XBBLK9_run1.out`](../../evidence/XBBLK9_run1.out), `--row disk`), run 2
 ([`evidence/XBBLK9_run2.out`](../../evidence/XBBLK9_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk9.asm`: WRZER below the end in a later cluster, FOPEN / WRBLK / FCLOSE, and N.TXT
 grown to 256 and to 601 records (76928 bytes, past 64 KB) with FSIZE after; XBBLK8's record.
 
-**[XKA rNN]** (round 10, answering review pass 8) -- run 1
+**[XKA rNN]** (round 10) -- run 1
 ([`evidence/XBBLK10_run1.out`](../../evidence/XBBLK10_run1.out), `--row disk`), run 2
 ([`evidence/XBBLK10_run2.out`](../../evidence/XBBLK10_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk10.asm`: Q.TXT written to 4096 bytes and deleted, R.TXT grown over its clusters
 with WRZER and read back, and WRZER at a cluster boundary with and without a gap; XBBLK9's record.
 
-**[XKB rNN]** (round 11, answering review pass 9) -- run 1
+**[XKB rNN]** (round 11) -- run 1
 ([`evidence/XBBLK11_run1.out`](../../evidence/XBBLK11_run1.out), `--row disk`), run 2
 ([`evidence/XBBLK11_run2.out`](../../evidence/XBBLK11_run2.out), `--row cf3300`);
 `probes/bios/spec/xbblk11.asm`: U.TXT (two full clusters) deleted, V.TXT grown over them with WRZER RR 8,
 then to 2048 bytes with WRBLK HL 0 and read back; FCLOSE after an RDBLK answering A 1; XBBLK10's record.
-**[XRR rNN]** (D-RRND256, 2026-11-22) -- run 1
+**[XRR rNN]** -- run 1
 ([`evidence/XRRND1_run1.out`](../../evidence/XRRND1_run1.out), `--row disk`), run 2
 ([`evidence/XRRND1_run2.out`](../../evidence/XRRND1_run2.out), `--row cf3300`);
 `probes/bios/spec/xrrnd1.asm`: P.TXT grown to 301 records, WRRND records 44 and 300 with different
-bytes, read back by RDRND and RDBLK; XBBLK7's record. The zerobas side is the run after D-RRND256's fix
-(before it, record 300's write landed on record 44). In every round, case 0's FCB is left out (start-up RAM).
+bytes, read back by RDRND and RDBLK; XBBLK7's record. In every round, case 0's FCB is left out (start-up RAM).
 
 <!-- RULES BEGIN -->
 <!-- GENERATED by tools/spec_rules.py from probes/bios/spec/xbblk_rules.py -- do not edit; `python3 tools/spec_rules.py probes/bios/spec/xbblk_rules.py --write` -->
@@ -169,7 +156,7 @@ bytes, read back by RDRND and RDBLK; XBBLK7's record. The zerobas side is the ru
 | **R-BK-RDBLK** RDBLK ($27) reads HL records of the record size into the DTA from RR, advances RR, and answers HL = the records read: 13 x 1 byte from 0 (the bytes WRBLK wrote, in order; A 0, RR 13); 20 x 1 from 190 runs into the end at 200 -- A 1, HL 10, RR 200; with record size 128, record 0 (A 0, HL 1, RR 1), then the PARTIAL last record 1 (bytes 128 .. 199) counts as read: A 0, HL 1, RR 2. | 8 | ✓ | ✓ |
 | **R-BK-FSIZE** FSIZE ignores the record size: with +14 1 or 128 it answers the records of 128 (2 for 200 bytes, rounded up) and CLEARS +14 (+15 was 0 here; round 4 shows it kept). It reads the DIRECTORY: the 512 bytes WRZER wrote (no FCLOSE) are not counted yet. | 4 | ✓ | ✓ |
 | **R-BK-WRZER** WRZER ($28) with RR 3 on that FCB (not opened: FSIZE's) answers A 0 and writes record 3 (size 512, CR 3, RR 3, clusters 3), +14 then 0; HL 0 (round 8: H 1 when it grows a file to 301 records -- a working value). | 2 | ✓ | ✓ |
-| **R-BK-RDABS** RDABS ($2F) with DE 0, H 1, L 0 reads sector 0 of drive A into the DTA (the generated image's boot sector) and answers A 0, HL 0. DE is the sector, so it takes no FCB: the FCB in RAM is checked as FSIZE left it (+14 0), which is why this case also fails on D-FSIZERS. | 2 | ✓ | ✓ |
+| **R-BK-RDABS** RDABS ($2F) with DE 0, H 1, L 0 reads sector 0 of drive A into the DTA (the generated image's boot sector) and answers A 0, HL 0. DE is the sector, so it takes no FCB: the FCB in RAM is checked as FSIZE left it (+14 0). | 2 | ✓ | ✓ |
 | **R-BK-ROUND2** Round 2 (the DTA filled for 512 bytes): FOPEN leaves +14 0 and +15 the records of 128 (2 for 200 bytes), so the record-size word is $0200 -- 512 -- and RDBLK HL 1 straight after it reads one 512-byte record: B.TXT's 200 bytes, then ZEROS (+511 0; A 0, HL 1, RR 1). RDBLK at the end (RS 1, RR 200, HL 5) reads nothing: A 1, HL 0, RR and the DTA left. The partial record (RS 128, RR 1) puts bytes 128 .. 199 in the DTA and zeros after them (+72: byte 200). WRBLK with HL 0 sets the file's size to RR x the record size (128) and writes nothing. WRZER ignores the record size (RS 1 at RR 3 writes 128-byte record 3: the size 512), zero-fills the records it skips (record 1 reads 0) and clears +14 (+15 was 0). RDABS reads all 512 bytes of the sector (+511: the boot signature's $AA) and not one more. Nothing writes past what it transfers (DTA+512 keeps its byte). | 30 | ✓ | ✓ |
 | **R-BK-FOPENRS** Round 3: FOPEN sets +14 0 and +15 the file's records of 128, rounded up (4 for 512 bytes, 3 for 300), and the block functions read +14 / +15 as ONE record-size word -- so RDBLK HL 1 straight after FOPEN reads a record of +15 x 256 bytes: 1024 from the 512-byte file (its bytes, then zeros to +1023), 768 from the 300-byte one (zeros to +767), nothing past it; A 0, HL 1, RR 1. Not "the record size is $0200" (round 2's file could not tell). WRZER (RS 128, RR 3) on a freshly made FCB writes record 3 and zero-fills records 0 .. 2 (size 512, CR 3, RR 3, +14 cleared; +15 was 0 going in); WRBLK 300 x 1 keeps RS 1; FSIZE of a missing file answers A $FF and leaves the FCB and the DTA. | 22 | ✓ | ✓ |
 | **R-BK-ROUND4** Round 4. WRBLK sets the size to the larger of the old size and where it stopped (10 x 1 at RR 0 over 50 bytes: 50). WRBLK HL 0 sets the size to RR x the record size whichever way that moves it (RS 1, RR 50: 512 -> 50; RS 128, RR 3: 50 -> 384) and writes nothing: the bytes it takes in are whatever the sectors held (case 2's, read back at +50 .. +383). WRZER writes the DTA's record at RR, zero-fills the records between the old end and RR (+511 reads 0), ignores HL (HL 2: one record, size 768) and never shrinks the file (RR 1 under 768: the size stays). FSIZE and WRZER clear +14 and KEEP +15 (RS $0180 in: $0100 out). FSIZE reads the directory: 0 records before the first FCLOSE, then 1 for 50 bytes and 6 for exactly 768 (rounded up, not + 1). RDBLK 3 x 128 over the 50-byte file reads its one partial record: A 1, HL 1, RR 1, the 50 bytes then zeros -- not the older bytes still in the sector. RDBLK 8 x 128 over 768 bytes: A 1, HL 6, RR 6, nothing past +767. | 34 | ✓ | ✓ |
@@ -214,7 +201,7 @@ Declared UNSTABLE on the reference itself (2 cases: XKB D14, XKB C14): fcb, dta 
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbblk1.out](../../evidence/AE_m1on2/xbblk1.out), [evidence/AE_m1on2/xbblk2.out](../../evidence/AE_m1on2/xbblk2.out), [evidence/AE_m1on2/xbblk3.out](../../evidence/AE_m1on2/xbblk3.out), [evidence/AE_m1on2/xbblk4.out](../../evidence/AE_m1on2/xbblk4.out), [evidence/AE_m1on2/xbblk5.out](../../evidence/AE_m1on2/xbblk5.out), [evidence/AE_m1on2/xbblk6.out](../../evidence/AE_m1on2/xbblk6.out), [evidence/AE_m1on2/xbblk7.out](../../evidence/AE_m1on2/xbblk7.out), [evidence/AE_m1on2/xbblk8.out](../../evidence/AE_m1on2/xbblk8.out), [evidence/AE_m1on2/xbblk9.out](../../evidence/AE_m1on2/xbblk9.out), [evidence/AE_m1on2/xbblk10.out](../../evidence/AE_m1on2/xbblk10.out), [evidence/AE_m1on2/xbblk11.out](../../evidence/AE_m1on2/xbblk11.out), [evidence/AE_m1on2/xrrnd1.out](../../evidence/AE_m1on2/xrrnd1.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
+Measured on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbblk1.out](../../evidence/AE_m1on2/xbblk1.out), [evidence/AE_m1on2/xbblk2.out](../../evidence/AE_m1on2/xbblk2.out), [evidence/AE_m1on2/xbblk3.out](../../evidence/AE_m1on2/xbblk3.out), [evidence/AE_m1on2/xbblk4.out](../../evidence/AE_m1on2/xbblk4.out), [evidence/AE_m1on2/xbblk5.out](../../evidence/AE_m1on2/xbblk5.out), [evidence/AE_m1on2/xbblk6.out](../../evidence/AE_m1on2/xbblk6.out), [evidence/AE_m1on2/xbblk7.out](../../evidence/AE_m1on2/xbblk7.out), [evidence/AE_m1on2/xbblk8.out](../../evidence/AE_m1on2/xbblk8.out), [evidence/AE_m1on2/xbblk9.out](../../evidence/AE_m1on2/xbblk9.out), [evidence/AE_m1on2/xbblk10.out](../../evidence/AE_m1on2/xbblk10.out), [evidence/AE_m1on2/xbblk11.out](../../evidence/AE_m1on2/xbblk11.out), [evidence/AE_m1on2/xrrnd1.out](../../evidence/AE_m1on2/xrrnd1.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -222,7 +209,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 
 With a clock chip: every FCB's date and time words are the clock's (that day, $5D77, and the time of day), not $0821 (1984-01-01) and 0, on all three [M]; with the stamps set aside these rules hold, and as written they do not: R-BK-WRBLK, R-BK-RDBLK, R-BK-WRZER, R-BK-ROUND2, R-BK-FOPENRS, R-BK-ROUND4, R-BK-ROUND5, R-BK-ROUND6, R-BK-ROUND7, R-BK-ROUND8, R-BK-ROUND9, R-BK-ROUND10, R-BK-ROUND11, R-BK-PAST255FCB.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds. The bytes that differ are not the calls': each FCB's time word (the clock chip's time of day, which follows the host clock), power-on RAM in fields no case writes, and the kernel-buffer bytes already declared UNSTABLE above (xbblk1, xbblk11) [M] ([AE_trall/xbblk1.out](../../evidence/AE_trall/xbblk1.out), [AE_trall/xbblk2.out](../../evidence/AE_trall/xbblk2.out), [AE_trall/xbblk3.out](../../evidence/AE_trall/xbblk3.out), [AE_trall/xbblk4.out](../../evidence/AE_trall/xbblk4.out), [AE_trall/xbblk5.out](../../evidence/AE_trall/xbblk5.out), [AE_trall/xbblk6.out](../../evidence/AE_trall/xbblk6.out), [AE_trall/xbblk7.out](../../evidence/AE_trall/xbblk7.out), [AE_trall/xbblk8.out](../../evidence/AE_trall/xbblk8.out), [AE_trall/xbblk9.out](../../evidence/AE_trall/xbblk9.out), [AE_trall/xbblk10.out](../../evidence/AE_trall/xbblk10.out), [AE_trall/xbblk11.out](../../evidence/AE_trall/xbblk11.out), [AE_trall/xrrnd1.out](../../evidence/AE_trall/xrrnd1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds. The bytes that differ are not the calls': each FCB's time word (the clock chip's time of day, which follows the host clock), power-on RAM in fields no case writes, and the kernel-buffer bytes already declared UNSTABLE above (xbblk1, xbblk11) [M] ([AE_trall/xbblk1.out](../../evidence/AE_trall/xbblk1.out), [AE_trall/xbblk2.out](../../evidence/AE_trall/xbblk2.out), [AE_trall/xbblk3.out](../../evidence/AE_trall/xbblk3.out), [AE_trall/xbblk4.out](../../evidence/AE_trall/xbblk4.out), [AE_trall/xbblk5.out](../../evidence/AE_trall/xbblk5.out), [AE_trall/xbblk6.out](../../evidence/AE_trall/xbblk6.out), [AE_trall/xbblk7.out](../../evidence/AE_trall/xbblk7.out), [AE_trall/xbblk8.out](../../evidence/AE_trall/xbblk8.out), [AE_trall/xbblk9.out](../../evidence/AE_trall/xbblk9.out), [AE_trall/xbblk10.out](../../evidence/AE_trall/xbblk10.out), [AE_trall/xbblk11.out](../../evidence/AE_trall/xbblk11.out), [AE_trall/xrrnd1.out](../../evidence/AE_trall/xrrnd1.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 
@@ -241,11 +228,10 @@ With a clock chip: every FCB's date and time words are the clock's (that day, $5
   WRBLK HL 0 / WRZER, $0200 / $0300 / $0400 for RDBLK only ($8000 -- +15 $80 -- was NOT run); WRBLK past
   the first extent; a single transfer crossing a cluster boundary; RDBLK / WRBLK on an FCB never opened; RDBLK with HL 0 or RR past the end; RDABS of several sectors, other drives,
   other sectors; RDABS with H 0 (the VG-8020 + NMS 1200 did not come back); WRABS ($30); a write-protected
-  disk. (A FULL disk is measured since 2026-12-02 -- BDOSXG, D-FULLWRITE: a WRBLK / WRRND that cannot fit
+  disk. (A FULL disk is measured -- BDOSXG: a WRBLK / WRRND that cannot fit
   writes NOTHING on the CF-3300, not even into the file's existing clusters, and answers A 1, HL 0 / L 1;
-  zerobas checks the same way (wrblk_fits). The rows are in [D-FULLWRITE](../../todo/done/D-FULLWRITE.md).)
-- **[A]** WRZER: which of HL 2 and +15 nonzero makes zerobas zero the DTA (D-WRZERHL; growing past 64 KB,
-  XK9 10, zeroed it too until D-RRND256 fixed the seek); the FAT after it (+28 3 for the FCB never opened, XK r10).
+  zerobas checks the same way (wrblk_fits).)
+- **[A]** WRZER: the FAT after it (+28 3 for the FCB never opened, XK r10).
 - **[A]** FCLOSE after WRZER on an FCB that was never opened (the directory entry, the FAT, cluster 2).
 - **[A]** +24's bit 6 going in set with other bits (only $40 was measured); +36 written by FSIZE.
 - **[A]** WRBLK past the end into an ALLOCATED sector when the DOS's buffer holds ANOTHER sector (XK6 10's

@@ -87,7 +87,7 @@ The tests are `make array-acceptance kwsweep statesweep-acceptance gcdi-acceptan
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -120,7 +120,7 @@ any free memory a 32 K VG-8020 has -- `CLEAR 30000` by a few hundred bytes only)
 one memory figure (29000 bytes, which the string space and the arrays share) sits between the reference's
 accepted CLEAR 28000 and refused CLEAR 30000. The model is kstop's small
 BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 2026-11-25).
+probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON).
 - **[KDM FX *i*]** (ERASE), the lines typed after NEW / CLS:
   18: `10 DIM A(2):A(1)=5:ERASE A:PRINT A(1)` / `RUN`
   19: `10 ERASE A` / `RUN`

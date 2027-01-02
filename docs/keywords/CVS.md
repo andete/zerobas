@@ -96,7 +96,7 @@ The tests are `make kwsweep nodisk-acceptance statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the National CF-3300, the second zerobas.
@@ -140,8 +140,8 @@ first column of results is the National CF-3300, the second zerobas.
 One probe, [`probes/basic/spec/kmkcv.py`](../../probes/basic/spec/kmkcv.py) (the conversion region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py) and the USR type readout of
 [`kmath.py`](../../probes/basic/spec/kmath.py)), typed on both machines of each pair -- the disk pair each booted
-with a copy of `disk/test720.dsk` in drive A; run file [`evidence/KMC_run1.out`](../../evidence/KMC_run1.out)
-(2026-11-24; zerobas's side on that day's builds). Before every case `S$` is `""`, `R` -12345 and the USR type cell
+with a copy of `disk/test720.dsk` in drive A; run file [`evidence/KMC_run1.out`](../../evidence/KMC_run1.out).
+Before every case `S$` is `""`, `R` -12345 and the USR type cell
 255, so an error, which assigns nothing, cannot read as a result; the record holds the error, R's 8 bytes, `S$`'s
 length and first 8 bytes, and (for the `USR` forms) the result's type and own bytes.
 - **[KMC DMK *i*]** / **[KMC MK *i*]**: `S$=MKI$(N)`-style calls of MKI$, MKS$ and MKD$ over the numbers
@@ -153,4 +153,4 @@ length and first 8 bytes, and (for the `USR` forms) the result's type and own by
 - **[KMC DFX *i*]** / **[KMC FX *i*]**: fixed statements (`FX` in the probe): a wrong-type argument, the result
   assigned to the wrong type, `1/0`, no argument, an extra one, no `)`, no parenthesis; the forms `F (5)`, `7`,
   `2.5`, `1/3`, `&H8000`, `40000`; an 8-byte string expression, `MID$`, and each round trip `CVx(MKx$(...))`.
-- **[KMC DFY *i*]** / **[KMC FY *i*]** (goldfish pass 1, 2026-11-24): `MKI$(-32769)`, `MKI$(-1E10)`, `MKI$(-32768.9999#)`; `MKS$` of the exact ties `1.234565#` / `-1.234565#` and of `9.9999949999999D62`; `MID$` into CVS and CVD; `CVx(CHR$(1/0))`; `S$` holding "XY" before a failing `S$=...`; `CVI(MKI$(-12346))`; CVD of three non-canonical doubles.
+- **[KMC DFY *i*]** / **[KMC FY *i*]**: `MKI$(-32769)`, `MKI$(-1E10)`, `MKI$(-32768.9999#)`; `MKS$` of the exact ties `1.234565#` / `-1.234565#` and of `9.9999949999999D62`; `MID$` into CVS and CVD; `CVx(CHR$(1/0))`; `S$` holding "XY" before a failing `S$=...`; `CVI(MKI$(-12346))`; CVD of three non-canonical doubles.

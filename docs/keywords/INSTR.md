@@ -107,7 +107,7 @@ The tests are `make catcopy-acceptance string-acceptance str-domain-acceptance k
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -137,14 +137,12 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
 first and last byte, the sum of its bytes and the sum of (position x byte); a numeric result as its variable's own
 8 bytes (a double), decoded exactly. The source strings `S$` and `T$` are built byte by byte in string space and
-read back after every case the same way as a string result: length, first and last byte, both sums (until goldfish
-pass 1 the length and the sum only, which a keyword that reordered a source's bytes would have passed).
+read back after every case the same way as a string result: length, first and last byte, both sums.
 - **[KST INS*k* H*h* T*t* P*p*]**: `R=INSTR(N,S$,T$)`, or `R=INSTR(S$,T$)` when *p* is `-`; the start *p* in -32769, -1, 0, .9, 1, 1.9, 2, 3, 4, 5, 6, 7, 129, 130, 131, 254, 255, 255.9, 256, 32768. The haystack `S$` (*h*): `ABCABC` (INS1), `""` (INS2, E), `AAAAA` (INS3, A5), and 254 x `A` + `B` (A254B) or 128 x `A` + `BC` (A128BC) (INS4). The needle `T$` (*t*): `""` (E), `A`, `B`, `C`, `AB`, `BC`, `CA`, `ABC`, `AA`, `AAB`, `Z`, `ABCABC`, `ABCABCA` (INS1-3); `""`, `A`, `B`, `AB`, `BC`, `AAB`, `Z`, `ABC` (INS4). Repeated bytes make the first match, a later match and the match at or after the start different positions.
 - **[KST FX *i*]**: a fixed statement, `S$` = `"ABCDE"`, `T$` = `"CD"` (both in string space); the list, with what
   each one separates, is `FX` in the probe.

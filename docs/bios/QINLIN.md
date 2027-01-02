@@ -18,6 +18,6 @@ As [PINLIN's page](PINLIN.md#on-later-generations-msx2-msx2) states for QINLIN: 
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-11-18)
+> **Spec:** FINAL
 
 Together with PINLIN: the rules and the runs are on [its page](PINLIN.md#how-it-was-measured).

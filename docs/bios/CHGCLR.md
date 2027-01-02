@@ -33,7 +33,7 @@ The colours are not checked: a value above 15 changes the neighbouring colour to
 
 ## Differences from the reference
 
-The screen is the same. F, A outside SCREEN 0 and 1, and HL in SCREEN 0 return other values (rule R-CC-REGS, D-CLRREGS). They are not documented.
+The screen is the same. F, A outside SCREEN 0 and 1, and HL in SCREEN 0 return other values (rule R-CC-REGS). They are not documented.
 
 ## On later generations (MSX2, MSX2+)
 
@@ -71,7 +71,7 @@ Machine differences, not the call's: the V9938 holds other register bits than th
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-11-18)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
 all of them. The results are the reference's first, then zerobas's.

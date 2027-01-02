@@ -13,6 +13,6 @@ The values left in A and F, as on [DSPFNK's page](DSPFNK.md#differences-from-the
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-11-18)
+> **Spec:** FINAL
 
 Together with DSPFNK: the rules and the runs are on [its page](DSPFNK.md#how-it-was-measured).

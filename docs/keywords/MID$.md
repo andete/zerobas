@@ -147,7 +147,7 @@ The tests are `make str-domain-acceptance string-acceptance readref-acceptance k
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -181,8 +181,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 ### The runs
 
 One probe, [`probes/basic/spec/kslice.py`](../../probes/basic/spec/kslice.py), typed on both
-machines; run file [`evidence/KSL_run1.out`](../../evidence/KSL_run1.out) (2026-11-23; zerobas's side on that
-day's build). Each case's result is read through `VARPTR` and `PEEK`, never through a string function: its length,
+machines; run file [`evidence/KSL_run1.out`](../../evidence/KSL_run1.out). Each case's result is read through `VARPTR` and `PEEK`, never through a string function: its length,
 first and last byte, the sum of its bytes and the sum of (position x byte), plus the source string after the call.
 Before every case the result variable holds `CHR$(250)`, so an error, which assigns nothing, cannot read as a
 result.
@@ -192,10 +191,10 @@ result.
   255.9, 256, 32768.
 - **[KS FX *i*]**: a fixed expression, `S$` = `CHR$(1)` ... `CHR$(5)`; the list, with what each one separates, is
   `FX` in the probe.
-- **[KS MX L5 P*p* M*m*]** (goldfish pass 1, 2026-11-24): as KS MID at *l* = 5, at the 16-bit edges: *p* in
+- **[KS MX L5 P*p* M*m*]**: as KS MID at *l* = 5, at the 16-bit edges: *p* in
   -70000, -32769, -32768.5, -32768, -32767, 32767, 32767.9, 2 and *m* in `-`, 2, -1E10, -70000, -32769, -32768.5,
   -32768, -32767, 32767, 32767.9, 70000 (the position's edges with every count, the count's edges with P = 2).
-- **[KS FY *i*]** (goldfish pass 1): a fixed statement, `S$` rebuilt as `CHR$(1)` ... `CHR$(5)` before each, the
+- **[KS FY *i*]**: a fixed statement, `S$` rebuilt as `CHR$(1)` ... `CHR$(5)` before each, the
   list `FY` in the probe: a space after each comma, empty operands, a bad number before an extra argument,
   `MID$(5,1/0)`, `MID$(S$,-32769,"A")` and `MID$(S$,-32769,1/0)`, nesting, a literal source, the result as a
   temporary, in an array element and assigned to its own source.

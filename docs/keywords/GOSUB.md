@@ -101,7 +101,7 @@ The tests are `make kwsweep ctllim-acceptance statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -129,8 +129,8 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/kgosub.py`](../../probes/basic/spec/kgosub.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines as two programs, groups FX (the first
-run's cases) and FY (goldfish pass 1's separating cases); run file
-[`evidence/KGS_run1.out`](../../evidence/KGS_run1.out) (2026-11-25). Each case is a block of 30 lines from its base
+run's cases) and FY (cases that separate rival rules); run file
+[`evidence/KGS_run1.out`](../../evidence/KGS_run1.out). Each case is a block of 30 lines from its base
 n: line n starts from nothing (`CLEAR`, `ON ERROR` set again), runs the statement(s) under test and ends `GOTO n+25`;
 the case's own target lines sit at n+5 .. n+20 (an FY case may add an ABSOLUTE line, 6553 or 7000, far past every
 case); n+25 records the first and the last error (RESUME NEXT carries on after one), a counter WN% and WP%, the bits
@@ -150,7 +150,7 @@ per-case answer.
   14: `GOSUB {L5}:WP%=WP% OR 2` (line n+5: `WP%=WP% OR 4`) -- a subroutine without RETURN (runs on into the record)
   15: `WN%=0:GOSUB {L5}` (line n+5: `WN%=WN%+1:<guard>:GOSUB {L5}`) -- unbounded recursion (the guard ends it)
   26: `GO SUB {L5}:WP%=WP% OR 2` (line n+5: `WP%=WP% OR 4:RETURN`) -- GO SUB with a space
-- **[KGS FY *i*]** (GOSUB, goldfish pass 1):
+- **[KGS FY *i*]** (GOSUB):
   7: `WN%=0:GOSUB {L5}:WP%=WP% OR 2` (line n+10: `WN%=WN%+10:RETURN`; line n+5: `WN%=WN%+1:IF WN%<3 THEN GOSUB {L5}`) -- recursion three deep, the returns counted
   8: `GOSUB 65000:WN%=WN%+1:RETURN` -- GOSUB to a missing line pushes no frame
   9: `IF 1 THEN GOSUB {L5}:WP%=WP% OR 2` (line n+5: `RETURN`) -- GOSUB in a THEN clause comes back to it

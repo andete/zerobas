@@ -48,7 +48,7 @@ the other sound calls measured by the same probe ([GICINI](GICINI.md), [WRTPSG](
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-11-19)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
 all of them. The results are the reference's first, then zerobas's.

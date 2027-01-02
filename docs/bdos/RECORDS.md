@@ -5,10 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The BDOS's record functions through `$F37D`
 
-> **Spec:** FINAL (2026-11-22), the core rules: review pass 2's rule pairs were answered by round 3 with no new
-> reference behaviour (SETRND's 1 on an empty and a 6-record file, RR and CR kept, FSIZE's fields); the rest are
-> combinations, now [A] (docs/spec-method.md §7, the small-call stop). Three measured rounds on two references
-> (evidence/BREC_review1.md, BREC_review2.md).
+> **Spec:** FINAL for the core rules; combinations that were not measured are marked [A]. Measured on two original machines.
 > One page for the record functions sharing one probe: WRSEQ ($15), RDSEQ ($14), SETRND ($24), RDRND ($21),
 > WRRND ($22). RDBLK / WRBLK / WRZER are not on it.
 
@@ -27,16 +24,16 @@ Through the disk ROM's BDOS entry at $F37D, on a file made on the empty disk:
 - **FOPEN** sets +15 to the records in the extent; **FSIZE** writes +33 .. +35 and nothing else of the
   FCB (+36 left). WRSEQ and WRRND leave +15.
 - WRSEQ after FMAKE clears bit 6 of +24 and sets the cluster words (+26 / +28).
-- **WRSEQ holds its sector** (D-WPFILE, measured on the CF-3300 2026-12-02 with BDOSXW on a write-protected disk:
+- **WRSEQ holds its sector** (measured on the CF-3300 with BDOSXW on a write-protected disk:
   [AE_wpfile_wrseqn.out](../../evidence/AE_wpfile_wrseqn.out), [AE_wpfile_flushpts.out](../../evidence/AE_wpfile_flushpts.out), [AE_wpfile_twofiles.out](../../evidence/AE_wpfile_twofiles.out)). The 128 bytes go into the
   data buffer ($ED95); the sector reaches the disk only when a WRSEQ moves on to another sector (of any file), or
   at FCLOSE, DSKRST or a WRBLK of it. FOPEN, SFIRST and RDSEQ leave it held; RDABS reads the disk, not the
   buffer. There is one data buffer for all files. A program that never closes its file loses the last sector.
-  zerobas does the same since 2026-12-02 (its directory work moved to $EB95, as the CF-3300's):
+  zerobas does the same, with its directory work at $EB95 as the CF-3300's:
   every handler call matches in all 13 variants ([AE_wps4v_steps.out](../../evidence/AE_wps4v_steps.out)).
 
 zerobas reads and writes the same records and fills the FCB the same -- SETRND leaves +36 as the
-references do since D-SETRNDR36 (2026-12-02) -- and its flags and SETDTA's A differ (D-F37DREGS).
+references do -- and its flags and SETDTA's A differ (D-F37DREGS).
 Where the sequential and random calls go when the FCB names a record at or past the end:
 [evidence/seqpos_probe.out](../../evidence/seqpos_probe.out), five original machines, zerobas the same.
 
@@ -95,7 +92,7 @@ Declared UNSTABLE on the reference itself (2 cases: XR2 D11, XR2 C11): dta — R
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbrec1.out](../../evidence/AE_m1on2/xbrec1.out), [evidence/AE_m1on2/xbrec2.out](../../evidence/AE_m1on2/xbrec2.out), [evidence/AE_m1on2/xbrec3.out](../../evidence/AE_m1on2/xbrec3.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
+Measured on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xbrec1.out](../../evidence/AE_m1on2/xbrec1.out), [evidence/AE_m1on2/xbrec2.out](../../evidence/AE_m1on2/xbrec2.out), [evidence/AE_m1on2/xbrec3.out](../../evidence/AE_m1on2/xbrec3.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture in the reference's place.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -103,7 +100,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 
 With a clock chip: every FCB's date and time words are the clock's (that day, $5D77, and the time of day), not $0821 (1984-01-01) and 0, on all three [M]; with the stamps set aside these rules hold, and as written they do not: R-BR-WSEQ, R-BR-RSEQ, R-BR-SETRND, R-BR-RND, R-BR-SETRND2, R-BR-SEQ2, R-BR-RND2, R-BR-SETRND3.
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds. The bytes that differ are not the calls': each FCB's time word (the clock chip's time of day, which follows the host clock), power-on RAM in fields no case writes, and the never-written record's bytes already declared UNSTABLE above (XR 13, XR2 11) [M] ([AE_trall/xbrec1.out](../../evidence/AE_trall/xbrec1.out), [AE_trall/xbrec2.out](../../evidence/AE_trall/xbrec2.out), [AE_trall/xbrec3.out](../../evidence/AE_trall/xbrec3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST): every call result (A, F, HL, the FCB fields, the DTA bytes a call reads or writes) is the FS-A1WSX's, on both models: the FS-A1WSX column above holds. The bytes that differ are not the calls': each FCB's time word (the clock chip's time of day, which follows the host clock), power-on RAM in fields no case writes, and the never-written record's bytes already declared UNSTABLE above (XR 13, XR2 11) [M] ([AE_trall/xbrec1.out](../../evidence/AE_trall/xbrec1.out), [AE_trall/xbrec2.out](../../evidence/AE_trall/xbrec2.out), [AE_trall/xbrec3.out](../../evidence/AE_trall/xbrec3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

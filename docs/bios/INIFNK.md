@@ -44,7 +44,7 @@ Machine differences, not the call's: key 6 is 'color 15,4,7' on the Japanese mac
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-11-18)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in
 all of them. The results are the reference's first, then zerobas's.
@@ -76,7 +76,7 @@ all of them. The results are the reference's first, then zerobas's.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-F-BOOT** When a cartridge's INIT runs, FNKSTR already holds the ten defaults (XFNK, zerobas's side re-run on the 2026-11-18 build). | 1 | ✓ | ✓ |
+| **R-F-BOOT** When a cartridge's INIT runs, FNKSTR already holds the ten defaults (XFNK). | 1 | ✓ | ✓ |
 
 <!-- RULES END -->
 

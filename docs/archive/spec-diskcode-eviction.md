@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Spec — evicting the disk code from the main ROM
 
-> Archived: the history of the move. The current design is [docs/disk/disk-code-home.md](../disk/disk-code-home.md).
+> Archived: the history of the move. The current design is [docs/archive/disk/disk-code-home.md](disk/disk-code-home.md).
 
 **Status: written 2026-09-17; five verbs moved under it (D-MKINT, D-CVMOVE,
 D-DSKFMOVE, D-LRSETMOVE, D-FIELDMOVE). RE-FRAMED 2026-09-18 by the ruling in

@@ -7,9 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 The investigation notebooks and specs from building the disk ROM: how each piece was measured, specified and
 signed off. They are kept as evidence, and source comments cite their sections, but they do not describe the
-disk ROM as it is now. For that read [the disk ROM's documentation](../../../disk/docs/README.md). Three pages
-that still describe the code now live in [docs/disk/](../../disk/): disk-code-home, openmsx-probing-toolbox
-and oracle-artifacts.
+disk ROM as it is now. For that read [the disk ROM's documentation](../../../disk/docs/README.md).
 
 The index below is the old one, kept as it was.
 
@@ -17,16 +15,16 @@ The docs sort into genres ([cadence](../documentation-deliverable.md)):
 investigation **notebooks** distil settled contracts into **product specs**. Every
 file in this directory is linked once below.
 
-## Start here — how the disk ROM works now
+## How the disk ROM was built up
 - [disk-basic-hooks.md](disk-basic-hooks.md) — how a disk ROM plugs into MS-BASIC through the RAM hooks: entry, exits, the file block, the order of the hooks per statement, measured on the reference. The contract this ROM answers.
-- [disk-code-home.md](../../disk/disk-code-home.md) — where each statement's work runs, the 35 hook cells this ROM claims, the shared FAT engine and the RAM it uses.
+- [disk-code-home.md](disk-code-home.md) — where each statement's work runs, the 35 hook cells this ROM claims, the shared FAT engine and the RAM it uses.
 - [spec-diskrom-kernel.md](spec-diskrom-kernel.md) — the MSX-DOS-1 disk-ROM kernel ABI ($4030/$50A9/$5454 entries + the $F100–$F3FF resident work area).
 - [expansion-protocol.md](expansion-protocol.md) — the expansion-ROM header, slot and DSKIO transport (Phase 1.5) and the reference's control flow (§8).
 - zerobas BASIC's side of the hooks (in progress): [spec-main-mschain.md](../spec-main-mschain.md).
 
 ## Reference — how things work / status
-- [openmsx-probing-toolbox.md](../../disk/openmsx-probing-toolbox.md) — the emulator probing catalogue (reverse-replay, watchpoints, slot/VRAM reads, symbol load).
-- [oracle-artifacts.md](../../disk/oracle-artifacts.md) — Tier-2 oracle artifact identity & provenance (hashes).
+- [openmsx-probing-toolbox.md](openmsx-probing-toolbox.md) — the emulator probing catalogue (reverse-replay, watchpoints, slot/VRAM reads, symbol load).
+- [oracle-artifacts.md](oracle-artifacts.md) — Tier-2 oracle artifact identity & provenance (hashes).
 - [cbios-diskrom-status.md](cbios-diskrom-status.md) — C-BIOS disk-ROM status; what a `cbios-disk` effort faces.
 - [tier2-workarea-map.md](tier2-workarea-map.md) — the $F100–$F3FF DOS work area the disk ROM builds at boot.
 - [tier2-alloc-order-findings.md](tier2-alloc-order-findings.md) — the CF-3300's cluster allocation order.

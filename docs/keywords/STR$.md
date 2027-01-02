@@ -113,7 +113,7 @@ The tests are `make string-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -145,8 +145,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/knum.py`](../../probes/basic/spec/knum.py) (the strings region's
 third, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+machines; run file [`evidence/KNM_run1.out`](../../evidence/KNM_run1.out). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
 its first 24 bytes and the sum of all its bytes; a numeric result as its variable's own 8 bytes (a double), compared
@@ -155,6 +154,6 @@ variable's own bytes are recorded before the call: the rules work from the exact
 from the `DATA` text.
 - **[KNM SN *t* *n*]**: `R$=STR$(N%)`, `STR$(N!)` or `STR$(N#)` for *t* = I, S, D, with *n* the `DATA` text. Integers: 0, 1, -1, 5, -34, 9, 10, 99, 100, 255, 32767, -32767, -32768. Singles: 0, 1, -1, .5, -.5, 1.5, -1.5, 10, 100, 1000, 10000, 32767, 32768, 65535, 99999, 100000, 999999, 1000000, 1100000, 1200000, 1234567, 123456, 12345.6, 1234.56, .123456, .0123456, .00123456, .1, .01, .02, .012, .001, .0012, .0001, 1E-5, 1.5E-5, -1E-5, -.01, -.001, 1E-10, 1E5, 1E6, 1E7, -1E6, -999999, 1E10, 1.5E10, 1E37, 1E62, 9.99999E62, 1E-62, 1E-63, 1E-64, 1E-65, 1E13, 1E14, 1.5E13, 1.23456E13, 1.23456E14, -1E13, -1E14, .0099, .00999999, 99999.9, 1E9. Doubles: 0, 1, -1, .5, 1.5, -1.5, 32768, -32769, 1234567, 1234567.8, 1E6, 1E7, 12345678901234, 99999999999999, 100000000000000, 123456789012345, 1E13, 1E14, 1E15, 1E16, -12345678901234, .1, .01, .001, .0012345678901234, .012345678901234, .12345678901234, .33333333333333, 1.2345678901234, 1D-5, -1D-5, 1D-10, 1D62, 1D-64, 9.9999999999999D62, 123456.7, 1234567890.12, 1.5D13, 1.2345678901234D13, .0099, 1D-2, 9.9999999999999D-3, 12345678901.234, -1D14. Both sides of the full / exponent boundary at .01 and 10^14 in both types, 6 and 14 significant digits, a stored digit count below the type's, and the ends of the exponent range.
 - **[KNM FX *i*]**: a fixed statement, `S$` = `"12345"`, `T$` = `"6.5"` (both in string space); the list, with what
-  each one separates, is `FX` in the probe. Added by goldfish pass 1: KNM FX 90 / 91, an assigned `N!` whose
+  each one separates, is `FX` in the probe. Also: KNM FX 90 / 91, an assigned `N!` whose
   exponent byte is then POKEd to 0 / `&H80` (digit bytes `10 00 00`); KNM FX 92, `STR$(1#/3)`; KNM FX 93, `STR$(5)`
   after line 400 has filled string space with `W$()` until `FRE("")` is 0.

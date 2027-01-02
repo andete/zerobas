@@ -5,11 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `GETDPB` ($4016, disk ROM) — the drive parameter block for a media byte
 
-> **Spec:** FINAL (2026-11-22), the core rule: review pass 3 (one reviewer for this page and its twin)
-> found no unpinned behaviour that rounds 6-7 left open -- a failed read does not restart DSKCHG's count, B $FF
-> means "differs" (C above or below) -- only combinations, now [A] below, and citations, fixed
-> (docs/spec-method.md §7, the small-call stop). Seven measured rounds; rounds 3-7 answer passes 1-3
-> (evidence/DENT_review1.md to DENT_review3.md). Measured on the VG-8020 with an
+> **Spec:** FINAL for the core rule; combinations that were not measured are marked [A]. Measured on the VG-8020 with an
 > NMS 1200 disk interface.
 
 ## Summary
@@ -65,7 +61,7 @@ $A400, interrupts off; B and C as the probe lists.
 
 ## On later generations (MSX2, MSX2+)
 
-Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xdent1.out](../../evidence/AE_m1on2/xdent1.out), [evidence/AE_m1on2/xdent2.out](../../evidence/AE_m1on2/xdent2.out), [evidence/AE_m1on2/xdent3.out](../../evidence/AE_m1on2/xdent3.out), [evidence/AE_m1on2/xdent5.out](../../evidence/AE_m1on2/xdent5.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row N (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
+Measured on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+), each with its own built-in drive and disk ROM: the page's probes through `probes/bios/biosl_run.py --row msx2all` ([evidence/AE_m1on2/xdent1.out](../../evidence/AE_m1on2/xdent1.out), [evidence/AE_m1on2/xdent2.out](../../evidence/AE_m1on2/xdent2.out), [evidence/AE_m1on2/xdent3.out](../../evidence/AE_m1on2/xdent3.out), [evidence/AE_m1on2/xdent5.out](../../evidence/AE_m1on2/xdent5.out)); triage [evidence/m1on2-triage-disk.md](../../evidence/m1on2-triage-disk.md). Each rule's check was run on each machine's capture: the NMS 8250's in row N (its own interface's row, which it reproduces), the others' in the VG-8020 + NMS 1200's.
 
 | rule | HB-F900 | NMS 8250 | FS-A1WSX |
 |---|---|---|---|
@@ -73,7 +69,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
 | R-GD-REGS | A = B - $F8 (row N's index); HL $74CA + 18 x (B - $F7) [M] | holds (row N) [M] | A = B - $F8; interrupts ON; HL the NMS 1200's [M] |
 | every other rule | holds [M] | holds [M] | holds [M] |
 
-**On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds; xdent5's one other byte is DSKCHG's HL (a disk work-area pointer, [DSKCHG](DSKCHG.md)), not GETDPB's [M] ([AE_trall/xdent1.out](../../evidence/AE_trall/xdent1.out), [AE_trall/xdent2.out](../../evidence/AE_trall/xdent2.out), [AE_trall/xdent3.out](../../evidence/AE_trall/xdent3.out), [AE_trall/xdent5.out](../../evidence/AE_trall/xdent5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
+**On the turbo R** (FS-A1GT / FS-A1ST): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds; xdent5's one other byte is DSKCHG's HL (a disk work-area pointer, [DSKCHG](DSKCHG.md)), not GETDPB's [M] ([AE_trall/xdent1.out](../../evidence/AE_trall/xdent1.out), [AE_trall/xdent2.out](../../evidence/AE_trall/xdent2.out), [AE_trall/xdent3.out](../../evidence/AE_trall/xdent3.out), [AE_trall/xdent5.out](../../evidence/AE_trall/xdent5.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
 ## Open (not measured)
 

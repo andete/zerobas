@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Behavioural spec: the zerobas Disk-BASIC verb surface
 
-> **History (2026-12-09).** This page describes the verb surface as built in 2026-07, when zerobas BASIC's statement handlers called the FAT engine directly. Since 2026-12-08 the disk ROM answers MS-BASIC's hooks and nothing else; the labels named here for the channel verbs (`fat_io_open`, `fat_io_putbyte`, ...) are gone. The current design is [disk-basic-hooks.md](disk-basic-hooks.md) (the hooks this ROM answers, measured on the reference) and [disk-code-home.md](../../disk/disk-code-home.md) (where each statement's work runs).
+> **History (2026-12-09).** This page describes the verb surface as built in 2026-07, when zerobas BASIC's statement handlers called the FAT engine directly. Since 2026-12-08 the disk ROM answers MS-BASIC's hooks and nothing else; the labels named here for the channel verbs (`fat_io_open`, `fat_io_putbyte`, ...) are gone. The current design is [disk-basic-hooks.md](disk-basic-hooks.md) (the hooks this ROM answers, measured on the reference) and [disk-code-home.md](disk-code-home.md) (where each statement's work runs).
 
 The BASIC-visible disk verbs zerobas implements — how they move bytes to and from a
 FAT12 disk, the file-channel and record structures they use, and the state each is
@@ -229,7 +229,7 @@ bytes are asserted against the public FAT12 spec for both 720 KB and 360 KB
 - **Two legitimate oracle styles**, both gated: **live** CF-3300 differentials
   (directory / channel / record verbs) and the **read-only FAT12 artifact** oracle
   (the program loaders — compared to real stock images read per the public spec,
-  [`oracle-artifacts.md`](../../disk/oracle-artifacts.md)). `CALL FORMAT` uses a **structural**
+  [`oracle-artifacts.md`](oracle-artifacts.md)). `CALL FORMAT` uses a **structural**
   self-check against the FAT12 spec.
 - **Host unit tests** (`make unit-test`) lock in the record paths emulator-free.
 - **Clean-room.** Every disk-ROM behaviour above was obtained by black-box

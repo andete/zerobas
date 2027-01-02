@@ -91,7 +91,7 @@ The tests are `make math-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -122,7 +122,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/kmath.py`](../../probes/basic/spec/kmath.py) (the maths region's first,
 on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines; run file
-[`evidence/KMA_run1.out`](../../evidence/KMA_run1.out) (2026-11-24; zerobas's side on that day's build). The
+[`evidence/KMA_run1.out`](../../evidence/KMA_run1.out). The
 argument is `READ` into a variable of the case's own type (`N%`, `N!` or `N#`) and that variable's own bytes are
 recorded before the call, so the rules work from the exact value given. Each case is evaluated twice: `R=SGN(N)`,
 with `R` a double whose 8 bytes are recorded, and `Q=USR(SGN(N))`, where `USR` is the probe's own 18-byte routine
@@ -140,7 +140,7 @@ loader refuses the run.
   `)`, no parenthesis; the literals `2.5`, `-2.5`, `7`, `7%`, `2.5!`, `2.5#`, `&H8000`, `-32768`, `-0`, `1/4`;
   spaces; `SGN(SGN(2.25))`; and a single `N!` assigned 1 whose exponent byte is then POKEd to 0 or `&H80`
   (digit bytes `10 00 00`).
-- **[KMA FY *i*]**, **[KMA FZ *i*]** (goldfish pass 1, 2026-11-24): more fixed statements, on a two-line frame
+- **[KMA FY *i*]**, **[KMA FZ *i*]**: more fixed statements, on a two-line frame
   (`FY` and `FZ` in the probe): the order of the checks (`SGN(1/0`, `SGN("A"`, `SGN(1/0,2)`, `SGN("A",2)`); the
   forms this page quotes (`PRINT SGN`, `SGN(1,2)`, `SGN(-1E38)`); the result stored in an integer `T%` or a single
   `T!` (holding -7 before) and read back through `USR(T%)` / `USR(T!)`; and (FZ) `SGN` nested 16

@@ -130,7 +130,7 @@ The tests are `make forvar-acceptance kwsweep statesweep-acceptance`.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -170,8 +170,8 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/kfor.py`](../../probes/basic/spec/kfor.py) (on the shared RAM-record
 harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both machines as two programs, groups FX (the first
-run's cases) and FY (goldfish pass 1's separating cases); run file
-[`evidence/KFR_run1.out`](../../evidence/KFR_run1.out) (2026-11-25). Every case is its own line and starts from
+run's cases) and FY (cases that separate rival rules); run file
+[`evidence/KFR_run1.out`](../../evidence/KFR_run1.out). Every case is its own line and starts from
 nothing (`CLEAR`, `ON ERROR` set again); the body counts its runs in WN%; the next line records the FIRST error, the
 LAST error and how many there were (RESUME NEXT carries on along the line, so after a failed FOR its body and NEXT
 still run), the runs and the loop variable's bytes (VARPTR; a variable that does not exist reads "none" -- VARPTR
@@ -220,7 +220,7 @@ two groups).
   33: `FOR I=1/0 TO 3:WN%=WN%+1:<guard>:NEXT`, reads I
   34: `FOR I=1 TO 1/0:WN%=WN%+1:<guard>:NEXT`, reads I
   42: `FOR I=1 TO 2 STEP "A":WN%=WN%+1:<guard>:NEXT`, reads I
-- **[KFR FY *i*]** (FOR, goldfish pass 1):
+- **[KFR FY *i*]** (FOR):
   0: `FOR I=1:WN%=WN%+1:<guard>:NEXT`, reads I
   1: `FOR I TO 3:WN%=WN%+1:<guard>:NEXT`, reads I
   2: `FOR I=1 TO:WN%=WN%+1:<guard>:NEXT`, reads I

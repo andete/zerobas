@@ -83,7 +83,7 @@ The tests are `make error-trap-acceptance onerr0-acceptance kwsweep statesweep-a
 
 
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -115,14 +115,14 @@ catches every error with ON ERROR / RESUME NEXT -- the keywords under test -- so
 [`kstop.py`](../../probes/basic/spec/kstop.py) does: each case starts with `NEW` and `CLS`, types a short program and
 the commands it names, and keeps the normalised screen (the prompt read as one token). The model is kstop's small BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)),
 ONE interpreter for every screen-reading keyword probe: it types each case and predicts the WHOLE screen, every prompt
-included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON, 2026-11-25).
+included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON).
 - **[KER FX *i*]** (ERR), the lines typed after NEW / CLS:
   12: `10 ON ERROR GOTO 100` / `20 X=1/0` / `30 END` / `100 PRINT "[";ERR;ERL;"]":RESUME NEXT` / `RUN`
   13: `10 X=1/0` / `RUN` / `PRINT ERR;ERL`
   14: `PRINT ERR;ERL`
   15: `10 ON ERROR GOTO 100` / `20 X=1/0` / `30 PRINT "[";ERR;ERL;"]":END` / `100 RESUME NEXT` / `RUN`
   18: `10 A=ERR 1` / `RUN`
-- **[KER FY *i*]** (ERR, goldfish pass 1), the lines typed after NEW / CLS:
+- **[KER FY *i*]** (ERR), the lines typed after NEW / CLS:
   3: `10 ON ERROR GOTO 100` / `20 D=0` / `30 X=1/D:PRINT "[";ERR;ERL;"]":END` / `100 D=1:RESUME` / `RUN`
   4: `10 ON ERROR GOTO 100` / `20 X=1/0` / `30 PRINT "[C]"` / `40 PRINT "[";ERR;ERL;"]":END` / `100 RESUME 40` / `RUN`
   5: `10 PRINT ERR;ERL` / `20 X=1/0` / `RUN` / `RUN`

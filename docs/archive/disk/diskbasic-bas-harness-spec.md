@@ -16,7 +16,7 @@ to other verbs. Kept as the design record + follow-on tracker.
 **Why:** the `type`-injection probes drive the REPL by emulated keystrokes at fixed
 emutimes; openMSX doubles the first keypress in narrow machine-specific windows, which cost
 a full false-positive bug hunt (SAVE/BSAVE — [diskbasic-verb-coverage.md](diskbasic-verb-coverage.md)
-§0, [openmsx-probing-toolbox.md](../../disk/openmsx-probing-toolbox.md) §8 GOTCHA). This harness removes
+§0, [openmsx-probing-toolbox.md](openmsx-probing-toolbox.md) §8 GOTCHA). This harness removes
 the failure class: the test logic runs from a **`.bas` program on a disk image**, not from
 keystrokes. Pilot scope = SAVE/BSAVE (signed off); prove the pattern, then generalize.
 

@@ -27,6 +27,6 @@ As on [INITXT's page](INITXT.md#differences-from-the-reference): the font, and t
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-11-18)
+> **Spec:** FINAL
 
 Together with INITXT: the rules and the runs are on [its page](INITXT.md#how-it-was-measured).

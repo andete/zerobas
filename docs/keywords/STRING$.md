@@ -115,7 +115,7 @@ The tests are `make str-domain-acceptance string-acceptance kwsweep statesweep-a
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -149,14 +149,12 @@ first column of results is the Philips VG-8020, the second zerobas.
 
 One probe, [`probes/basic/spec/kstr.py`](../../probes/basic/spec/kstr.py) (the strings region's
 second, on the shared RAM-record harness [`ramrec.py`](../../probes/basic/spec/ramrec.py)), typed on both
-machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out) (2026-11-24; zerobas's side on that
-day's build). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
+machines; run file [`evidence/KST_run1.out`](../../evidence/KST_run1.out). Before every case the string result variable `R$` holds `CHR$(250)` and the numeric one `R` holds
 -12345, so an error, which assigns nothing, cannot read as a result, and a result written to the wrong kind of
 variable is seen. A string result is read through `VARPTR` and `PEEK`, never through a string function: its length,
 first and last byte, the sum of its bytes and the sum of (position x byte); a numeric result as its variable's own
 8 bytes (a double), decoded exactly. The source strings `S$` and `T$` are built byte by byte in string space and
-read back after every case the same way as a string result: length, first and last byte, both sums (until goldfish
-pass 1 the length and the sum only, which a keyword that reordered a source's bytes would have passed).
+read back after every case the same way as a string result: length, first and last byte, both sums.
 - **[KST STRN N*n* C*c*]**: `R$=STRING$(N,C)`, *n* in the 28 counts -1E10, -70000, -32769, -32768.5, -32768, -32767, -1, -.9, -.1, 0, .1, .9, 1, 1.5, 2, 3, 4, 5, 6, 254, 255, 255.9, 256, 32767, 32767.9, 32768, 70000, 1E10, and *c* in the 17 codes -1E10, -32769, -32768.5, -32768, -1, -.9, 0, .9, 1, 65, 65.9, 255, 255.9, 256, 32767.9, 32768, 70000: every pair, so which of the two is checked first is seen (run as two groups, STRN and STRN2, the codes split 9 / 8, so the records fit below the work area; the case ids are the same).
 - **[KST STRS N*n* F*f*]**: `R$=STRING$(N,S$)`, the same 28 counts, `S$` one of five fill strings: "" (E), `CHR$(0)` (Z0), `CHR$(7)+CHR$(8)+CHR$(9)` (P789), `CHR$(255)+CHR$(1)+CHR$(2)` (P255) and a 255-character string `CHR$(1)` ... `CHR$(255)` (L255).
 - **[KST OS STRING$ N*n*]**: `R$=STRING$(N,65)` after `CLEAR 200`, *n* 150, 190, 195 to 201, 255.

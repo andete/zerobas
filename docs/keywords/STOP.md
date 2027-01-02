@@ -89,7 +89,7 @@ The tests are `make kwsweep missing-acceptance abort-acceptance direct-ctrl-acce
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -118,8 +118,7 @@ first column of results is the Philips VG-8020, the second zerobas.
 One probe, [`probes/basic/spec/kstop.py`](../../probes/basic/spec/kstop.py): these statements stop or
 restart the program, so a program cannot record them -- the probe reads the SCREEN. Each case starts with `NEW` and
 `CLS`, types a short program and the commands it names (RUN, CONT, ...), and keeps the screen NORMALISED: lines
-stripped, the prompt read as one token, the function-key line dropped. Two groups, FX (the first run's cases) and FY (goldfish pass 1's separating
-cases); run file [`evidence/KSP_run1.out`](../../evidence/KSP_run1.out) (JSON, 2026-11-25). The model,
+stripped, the prompt read as one token, the function-key line dropped. Two groups, FX (the first run's cases) and FY (cases that separate rival rules); run file [`evidence/KSP_run1.out`](../../evidence/KSP_run1.out) (JSON). The model,
 [`kstop_model.py`](../../probes/basic/spec/kstop_model.py), is an INTERPRETER: it types each case into a small BASIC
 and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does nothing"), the echo of every typed line
 (wrapped at 37), the output and the messages; it holds no per-case answer.
@@ -130,7 +129,7 @@ and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does no
   7: `10 FOR I=1 TO 3:PRINT "[";I;"]";:STOP:NEXT` / `RUN` / `CONT` / `CONT`
   8: `STOP`
   9: `10 A=5:STOP:PRINT "[";A;"]"` / `RUN` / `A=7` / `CONT`
-- **[KST FY *i*]** (STOP, goldfish pass 1), the lines typed after NEW / CLS:
+- **[KST FY *i*]** (STOP), the lines typed after NEW / CLS:
   4: `10 PRINT "[A]"` / `20 STOP` / `RUN`
   5: `10 ON ERROR GOTO 100` / `20 X=1/0:PRINT "[B]":END` / `100 PRINT "[H]":STOP:RESUME NEXT` / `RUN` / `CONT`
   6: `10 FOR I=1 TO 3:PRINT "[";I;"]";:STOP:NEXT:PRINT "[E]"` / `RUN` / `CONT` / `CONT` / `CONT`

@@ -105,7 +105,7 @@ Nothing that is known to be missing.
 
 ## How it was measured
 
-> **Spec:** FINAL (2026-12-30)
+> **Spec:** FINAL
 
 Every rule below is a sentence and a check, run over the measured cases it names ([how that works](../spec-method.md)). ✓ means that it holds in all of them. The
 first column of results is the Philips VG-8020, the second zerobas.
@@ -140,7 +140,7 @@ any free memory a 32 K VG-8020 has -- `CLEAR 30000` by a few hundred bytes only)
 one memory figure (29000 bytes, which the string space and the arrays share) sits between the reference's
 accepted CLEAR 28000 and refused CLEAR 30000. The model is kstop's small
 BASIC ([`kstop_model.py`](../../probes/basic/spec/kstop_model.py)), the one interpreter for every screen-reading keyword
-probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 2026-11-25).
+probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON).
 - **[KDM FX *i*]** (DIM), the lines typed after NEW / CLS:
   0: `10 DIM A(3):A(3)=7:PRINT A(3);A(0)` / `RUN`
   1: `10 DIM A(3):A(4)=1` / `RUN`
@@ -160,7 +160,7 @@ probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 20
   15: `10 ON ERROR GOTO 90:DIM P(3),Q(-1)` / `20 END` / `90 DIM P(5):PRINT "[N]":END` / `RUN`
   16: `10 DIM A:PRINT "[";A;"]"` / `RUN`
   17: `10 DIM A%(2),A(2):A%(1)=1.7:A(1)=1.7:PRINT A%(1);A(1)` / `RUN`
-- **[KDM FY *i*]** (DIM, goldfish pass 1), the lines typed after NEW / CLS:
+- **[KDM FY *i*]** (DIM), the lines typed after NEW / CLS:
   8: `10 DIM A%(10000),B%(10000)` / `RUN`
   9: `10 DIM A#(2):ERASE A:PRINT "[E]"` / `RUN`
   10: `10 A#(3)=1:PRINT A(3)` / `RUN`

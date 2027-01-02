@@ -222,5 +222,5 @@
       ("Of course it can happen we find some other issues which means we need to do tweaks").
       ✅ CLOSED 2026-11-27: steps 1-4 done; 4(d) by scheme D (Joost: fixed location); 2b's placement ruled "Keep" the
       same day; the 439 B limit kept as measured (Joost 11-26: "dunno"), a documented known difference
-      (docs/disk/cbios-integration.md). The host-contract follow-ups live on as D-DISKMSX2HOST (done), D-P1WRITE (done),
+      (docs/archive/disk/cbios-integration.md). The host-contract follow-ups live on as D-DISKMSX2HOST (done), D-P1WRITE (done),
       D-COPYSLOW, D-BOTTOMIGN, D-NODISKHIMEM.

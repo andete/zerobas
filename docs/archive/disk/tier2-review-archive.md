@@ -1294,7 +1294,7 @@ dead for this bug; the derail is control running forward through **real, valid-o
 code at the wrong place**. · **Why this is progress, not a detour:** it cost one cheap
 experiment (not a reframe spiral) and forced a systematic sweep of openMSX's debug
 surface, which surfaced three capabilities we were not using — now validated and
-documented in `docs/disk/openmsx-probing-toolbox.md`: (1) **`z80.acceptIRQ` hardware
+documented in `docs/archive/disk/openmsx-probing-toolbox.md`: (1) **`z80.acceptIRQ` hardware
 probe** = direct interrupt-acceptance catcher, no per-instruction cost; (2) **`reverse`
 rewind/replay** = `reverse goto <T>` before a caught failure then single-step forward
 to recover the **faulty transfer** (this is the engine the derail hunt was missing);
