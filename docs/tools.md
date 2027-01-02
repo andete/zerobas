@@ -122,12 +122,12 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 
 - [basrun.py](../probes/lib/basrun.py) -- Run one BASIC program on several machines and show where their answers differ. *imported by 48 files: probes/cartridge 9, probes/basic/spec 8, probes/bios 8, probes/disk 8 +7 more directories*
 - [cas_decode.py](../probes/lib/cas_decode.py) -- Decode an MSX cassette FSK recording (WAV) back to bytes. *imported by 10 files: probes/basic 7, probes/tape 2, probes/basic/spec 1*
-- [cas_encode.py](../probes/lib/cas_encode.py) -- Encode a logical .cas file containing a BSAVE-format binary block. *imported by 36 files: probes/basic 30, probes/programs 2, probes/tape 2, probes/basic/spec 1 +1 more directories*
+- [cas_encode.py](../probes/lib/cas_encode.py) -- Encode a logical .cas file containing a BSAVE-format binary block. *imported by 37 files: probes/basic 30, probes/tape 3, probes/programs 2, probes/basic/spec 1 +1 more directories*
 - [emu_slot.py](../probes/lib/emu_slot.py) -- Hold one of N host-wide emulator slots for as long as one openMSX runs. *imported by 1 file: probes/lib 1*
 - [errmsg_alphabet.py](../probes/lib/errmsg_alphabet.py) -- The messages this ROM can print, read from its source. *imported by 1 file: probes/basic 1*
 - [knife_guard.py](../probes/lib/knife_guard.py) -- Guard for knife runners: a knife that did not reach the ROM must say so, not report "0 rows". *imported by 3 files: tools 2, probes/basic 1*
 - [latch_check.py](../probes/lib/latch_check.py) -- Force the delivery race onto its own trigger and score it. *make `latch-check`; imported by 1 file: tests 1*
-- [msxrun.py](../probes/lib/msxrun.py) -- Start openMSX for a test: with a script, or with lines that are typed one after the other. *imported by 122 files: probes/disk 39, probes/bios 23, probes/cartridge 15, probes/start 10 +7 more directories*
+- [msxrun.py](../probes/lib/msxrun.py) -- Start openMSX for a test: with a script, or with lines that are typed one after the other. *imported by 123 files: probes/disk 39, probes/bios 23, probes/cartridge 15, probes/start 10 +7 more directories*
 - [msxrun_check.py](../probes/lib/msxrun_check.py) -- Does probes/lib/msxrun.py type what it is given, wait as long as it should, and say what went wrong? *make `msxrun-check`; imported by nothing*
 - [omsx_missing_teeth.py](../probes/lib/omsx_missing_teeth.py) -- The falsification for `omsx_repl._why_missing`. *make `omsx-diag-teeth`; imported by nothing*
 - [omsx_preflight.py](../probes/lib/omsx_preflight.py) -- Refuse to measure a machine whose ROMs are missing or stale. *imported by 182 files: probes/disk 71, probes/basic 48, probes/bios 9, probes/cartridge 9 +8 more directories*

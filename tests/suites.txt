@@ -395,6 +395,8 @@ tapegap-acceptance  a  # TAPIN over a silence or a long leader in the middle of 
     probes/tape/tapegap_probe.py --check
 tapestart-acceptance  a  # The registers of BLOAD ,R from tape, the prompt after CLOAD, and RUN "CAS:" with a file open
     probes/tape/tapestart_probe.py --check
+tapeend-acceptance  a  # BASIC's own tape calls read past the end of a block
+    probes/tape/tapeend_probe.py --check
 tapestop-acceptance  a  # CTRL+STOP at thirteen moments of a tape
     probes/tape/tapestop_probe.py --check
 tapewave-acceptance  a  # The silences and tones that CSAVE puts on a tape

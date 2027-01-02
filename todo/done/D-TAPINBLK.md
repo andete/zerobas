@@ -1,4 +1,4 @@
-- [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape**
+- [x] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape**
       (Filed 2026-10-16.)
       🎚️ TIER 6 — no title known to need it.
       🤖 **AUTONOMOUS** — measure first.
@@ -12,3 +12,4 @@
       lists the silence case as not compared).
       📍 **2026-12-21 (tape layer retired, Joost):** tape/tape.asm is gone; the cassette BIOS is C-BIOS's
         (cbios/src/tape.asm, the routines C-BIOS took over from zerobas). A fix lands there, in zerobas's C-BIOS copy.
+      ✅ **CLOSED 2027-01-02**: measured again with the cassette calls of C-BIOS, and no difference is left: `$72D4` goes on into the next block with the same 40 bytes as the VG-8020, and without a tape `$72E9` waits on both ([tapeend_probe.out](../../evidence/tapeend_probe.out)).

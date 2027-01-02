@@ -21,6 +21,9 @@ chip, the length of an envelope and the joystick ports.
 
 None: every rule holds on zerobas.
 
+When an interrupt is waiting and `PLAY` has a note due, that note's pitch is left in registers 0 and 1, with the volume at 0. This is so on the six originals measured and on zerobas
+([the program](../../probes/basic/answers/initionote.bas), [the answers](../../probes/basic/answers/initionote.out)).
+
 ## On later generations (MSX2, MSX2+)
 
 The same cases on the Sony HB-F900 and Philips NMS 8250 (MSX2) and the Panasonic FS-A1WSX (MSX2+): [evidence/AE_m1on2/xinitio.out](../../evidence/AE_m1on2/xinitio.out), [evidence/AE_m1on2/xinitio2.out](../../evidence/AE_m1on2/xinitio2.out), [evidence/AE_m1on2/xinitio3.out](../../evidence/AE_m1on2/xinitio3.out), [evidence/AE_m1on2/xinitio4.out](../../evidence/AE_m1on2/xinitio4.out), [evidence/AE_m1on2/xinitio5.out](../../evidence/AE_m1on2/xinitio5.out), [evidence/AE_m1on2/xinitio6.out](../../evidence/AE_m1on2/xinitio6.out), [evidence/AE_m1on2/xinitio7.out](../../evidence/AE_m1on2/xinitio7.out); triage: [evidence/m1on2-triage-vdp.md](../../evidence/m1on2-triage-vdp.md).

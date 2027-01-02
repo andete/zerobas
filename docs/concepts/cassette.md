@@ -159,9 +159,6 @@ neither is tokenised.
 - **`TAPION` called deep inside a file's data.** The VG-8020 can take the next file's first byte then; zerobas waits for a real leader. Calling it near the end of a block, as
   known loaders do, works on both.
 - **`LOWLIM` and `WINWID`** (`&HFCA4`, `&HFCA5`) hold other values after `TAPION`. A loader that times the bits itself with them would notice; none is known.
-- **Reading past the end of a block through the internal address `&H72D4`.** The VG-8020 goes
-  on into the next block; zerobas raises
-  `Device I/O error`. With no tape in the deck, `&H72E9` waits there, and is an error at once here.
 - **Ctrl-STOP held after it broke a write.** The VG-8020 runs the
   `ON ERROR` handler at once, and breaks that too when the key is still down 0.7 s later. zerobas waits until the key is up.
 - **The wave** starts high where the VG-8020's starts low. Each machine reads the other's tapes.
@@ -177,7 +174,7 @@ that is not the type asked for, find the next leader. So a file of another type 
 A text file goes through its file's own buffer of 256 bytes, and the motor stops between the blocks while BASIC works on the lines. After `CLOAD` the lines are linked again, because the
 links on the tape are those of the machine that saved it. `BLOAD` puts the start address in `SAVENT`.
 
-Some games call two addresses inside BASIC to read a tape, and zerobas has them too: `&H72E9` starts reading as `TAPION` does, and `&H72D4` reads a byte. Both keep `BC`, `DE` and `HL`.
+Some games call two addresses inside BASIC to read a tape, and zerobas has them too: `&H72E9` starts reading as `TAPION` does, and `&H72D4` reads a byte. Both keep `BC`, `DE` and `HL`. Past the end of a block `&H72D4` goes on into the next one, and without a tape `&H72E9` waits, as on the VG-8020 ([measured](../../evidence/tapeend_probe.out)).
 
 The tests are `make castail-acceptance cassave-acceptance castype-acceptance casbin-acceptance casbrk-acceptance caswbrk-acceptance casrbrk-acceptance cas-ascii-acceptance
 eofcas-acceptance tapeload-acceptance tapionlead-acceptance tapebios-acceptance autorun-acceptance`.
