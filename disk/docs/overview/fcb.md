@@ -45,7 +45,7 @@ there it is the same drive with another diskette. MSX-DOS programs get the same 
 A name with a control character or one of `" + , . / : ; = [ ]` in it, or with a blank as its first letter, is refused before the
 disk is touched: no question for another diskette, no error when the disk cannot be read. FOPEN, FCLOSE, SFIRST, FDEL, FMAKE, FREN
 (either name) and FSIZE then answer A = $FF. FMAKE refuses a `?` too.
-([The characters, on six machines](https://github.com/andete/zerobas/blob/02db6c303428/evidence/fcbodd_probe.out); [for FMAKE](https://github.com/andete/zerobas/blob/e175437ff840/evidence/fcbchars_probe.out).)
+([The characters, on six machines](https://github.com/andete/zerobas/blob/02db6c303428/evidence/fcbodd_probe.out); [for FMAKE](https://github.com/andete/zerobas/blob/e27c5098a126/evidence/fcbchars_probe.out).)
 
 `TYPE` without a name in MSX-DOS is such a call: it says `File not found`.
 
@@ -88,7 +88,7 @@ COMMAND.COM searches with $80 and leaves hidden and system files out of DIR itse
 report them as not found. Disk BASIC never sets bit 7: FILES does not list them, and OPEN, KILL and NAME
 give "File not found".
 
-Measured on the CF-3300, the same on ours: [FCB functions and commands](https://github.com/andete/zerobas/blob/ea33ef396a2b/evidence/AE_fcbhid.out) ·
+Measured on the CF-3300, the same on ours: [FCB functions and commands](https://github.com/andete/zerobas/blob/e27c5098a126/evidence/AE_fcbhid.out) ·
 [Disk BASIC](https://github.com/andete/zerobas/blob/ea33ef396a2b/evidence/AE_basfcbhid.out) · [probe](https://github.com/andete/zerobas/blob/ea33ef396a2b/evidence/fcbhid_probe.py) ·
 [its program](https://github.com/andete/zerobas/blob/d92ead8f1781/evidence/fcbhid.asm).
 

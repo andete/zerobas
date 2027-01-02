@@ -56,7 +56,7 @@ WRBLK does not use or change the extent (+12) or the current record (+32). It cl
 - A block over a whole sector, when a part of that sector was read or written shortly before without a FCLOSE: the originals keep the old
   part in their buffer, and at the close it goes over the new block, so the new bytes are lost. On ours the file has what was written last.
   With a FCLOSE between them the originals are right too. A deliberate difference
-  ([blockoverpart.out](https://github.com/andete/zerobas/blob/37f9c38e2e7c/evidence/blockoverpart.out)).
+  ([blockoverpart.out](https://github.com/andete/zerobas/blob/e27c5098a126/evidence/blockoverpart.out)).
 
 ## Evidence
 
