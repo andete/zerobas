@@ -56,9 +56,13 @@ When a program does not work with MSX-DOS 2, start the turbo R with an MSX-DOS 1
 
 ## Formatting a disk
 
-Type `CALL FORMAT` in BASIC or `FORMAT` in MSX-DOS, and answer the questions. Everything on the disk is lost.
+Type `CALL FORMAT` in BASIC or `FORMAT` in MSX-DOS. Everything on the disk is lost.
+
+1. Give the letter of the drive.
+2. Choose the kind of disk. MSX-DOS 1 asks with a list: 4 is the usual disk of 720 KB, 3 is one of 360 KB with one side.
+3. Press a key. `Format complete` tells you that it is done.
 
 ## More detail
 
 Drive letters, keys at the start, and MSX-DOS 2 together with Nextor: [Disks and drive letters](disks.md).
-For programmers: [the calls of MSX-DOS 1](https://github.com/andete/zerobas/blob/cbios-handover-4/disk/docs/README.md) and [MSX-DOS 2](https://github.com/andete/zerobas/blob/cbios-handover-4/disk2/docs/README.md).
+For programmers: [the calls of MSX-DOS 1](https://github.com/andete/zerobas/blob/cbios-handover-5/disk/docs/README.md) and [MSX-DOS 2](https://github.com/andete/zerobas/blob/cbios-handover-5/disk2/docs/README.md).

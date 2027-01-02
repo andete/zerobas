@@ -94,5 +94,5 @@ Only one system can be in charge. The others lend it their drives.
 ## More detail
 
 How all this works inside is described in zerobas, where C-BIOS's disk ROMs are made:
-[starting and sharing drives](https://github.com/andete/zerobas/blob/cbios-handover-4/disk/docs/overview/boot-and-init.md) and
-[MSX-DOS 2 beside other disk ROMs](https://github.com/andete/zerobas/blob/cbios-handover-4/disk2/docs/start.md#beside-other-disk-roms).
+[starting and sharing drives](https://github.com/andete/zerobas/blob/cbios-handover-5/disk/docs/overview/boot-and-init.md) and
+[MSX-DOS 2 beside other disk ROMs](https://github.com/andete/zerobas/blob/cbios-handover-5/disk2/docs/start.md#beside-other-disk-roms).

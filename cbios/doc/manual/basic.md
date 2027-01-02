@@ -47,5 +47,5 @@ hold SHIFT at the start and the disk drive stays off ([keys at the start](disks.
 
 ## More detail
 
-Every word has a page with examples and errors in zerobas, where C-BIOS's BASIC is made: [all BASIC words](https://github.com/andete/zerobas/blob/cbios-handover-4/docs/keywords/README.md).
-What the same program does on different generations and in different countries is under [Generations and countries](https://github.com/andete/zerobas/blob/cbios-handover-4/docs/concepts/generations.md).
+Every word has a page with examples and errors in zerobas, where C-BIOS's BASIC is made: [all BASIC words](https://github.com/andete/zerobas/blob/cbios-handover-5/docs/keywords/README.md).
+What the same program does on different generations and in different countries is under [Generations and countries](https://github.com/andete/zerobas/blob/cbios-handover-5/docs/concepts/generations.md).

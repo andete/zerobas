@@ -14,7 +14,7 @@ Put the tape image in and type the command that came with the game. Usually it i
 | `BLOAD "CAS:",R` | a program in machine code |
 | `CLOAD`, then `RUN` | a BASIC program saved with `CSAVE` |
 
-openMSX can type it for you: that is its setting `autoruncassettes`.
+In openMSX you put the tape in like this:
 
     openmsx -machine C-BIOS_MSX1_EU -cassetteplayer game.cas
 
@@ -53,4 +53,4 @@ And load it again:
 
 ## More detail
 
-[Files on tape](https://github.com/andete/zerobas/blob/cbios-handover-4/docs/concepts/cassette.md) describes the signal and the file types.
+[Files on tape](https://github.com/andete/zerobas/blob/cbios-handover-5/docs/concepts/cassette.md) describes the signal and the file types.

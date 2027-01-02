@@ -61,4 +61,4 @@ Not there yet: the built-in programs of these machines (`CALL MENU`), Arabic let
 
 ## More detail
 
-[Kanji](https://github.com/andete/zerobas/blob/cbios-handover-4/docs/concepts/kanji.md), with the statements for strings and graphics screens, and [Arabic MSX machines](https://github.com/andete/zerobas/blob/cbios-handover-4/docs/concepts/arabic-msx.md).
+[Kanji](https://github.com/andete/zerobas/blob/cbios-handover-5/docs/concepts/kanji.md), with the statements for strings and graphics screens, and [Arabic MSX machines](https://github.com/andete/zerobas/blob/cbios-handover-5/docs/concepts/arabic-msx.md).
