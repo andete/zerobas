@@ -30,12 +30,10 @@ You get the prompt `A>`. Type `DIR` to see the files, and the name of a program 
 
 If the machine was not started from a system disk, `CALL SYSTEM` is an `Illegal function call`. A `POKE` gets you there without starting again. Put the system disk in and type:
 
-    FILES
     POKE &HF346,1
     CALL SYSTEM
 
-At `&HF346` the disk ROM keeps whether MSX-DOS has been started, and the 1 says yes. Don't leave out `FILES`: it makes C-BIOS notice that there is another disk in the drive. Without it
-`CALL SYSTEM` can end in a `Syntax error`.
+At `&HF346` the disk ROM keeps whether MSX-DOS has been started, and the 1 says yes.
 
 If the title says `Disk BASIC version 2.01`, you don't need the `POKE`: put an MSX-DOS 2 disk in and type `CALL SYSTEM`.
 

@@ -114,8 +114,8 @@ another slot (`&H000C`, `&H0014`), call into one (`&H001C`, and `RST &H30`), or 
 
 - **`CALL SYSTEM` with `MSXDOS.SYS` deleted**: the CF-3300 repeats `Boot
   error` / `Press any key for retry`; zerobas restarts Disk BASIC.
-- **`CALL SYSTEM` after a data-disk start with the DOS disk put in later**: the
-  CF-3300 restarts Disk BASIC; zerobas answers `Illegal function call`.
+- **`CALL SYSTEM` with no disk in the drive**: the originals start Disk BASIC again, and the program in memory is gone;
+  zerobas answers `Syntax error` and keeps the program.
 - **A block write of zero records before the end of a file** (`&H26` with
   HL=0, which shrinks it): zerobas frees the rest of
   the file and closes it; on the CF-3300 closing it fails.

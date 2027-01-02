@@ -13,8 +13,8 @@ that a program could see are listed first.
 
 - **CALL SYSTEM with MSXDOS.SYS deleted:** the CF-3300 repeats "Boot error"; ours restarts Disk BASIC with its
   banner (D-SYSBOOTERR).
-- **CALL SYSTEM after a data-disk start, the DOS disk put in later:** the CF-3300 restarts Disk BASIC; ours
-  answers Illegal function call (D-SYSLATE).
+- **CALL SYSTEM with no disk in the drive:** the originals start Disk BASIC again, without the program that was in memory; ours
+  answers Syntax error and keeps it (D-SYSTEMNODISK).
 - **A cartridge that claims RAM before the disk ROM:** the CF-3300 moves its drive-A DPB down; ours keeps it
   at $F195 (D-DPBMOVE).
 

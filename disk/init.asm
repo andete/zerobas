@@ -210,7 +210,7 @@ boot_disk_go:
                 jp      c, bd_ask_date  ; no disk / read error -> the date, then BASIC
                                         ; (the CF-3300 and the VG-8020 + NMS 1200 both ask it then)
                 jp      nz, boot_date    ; not a boot disk -> the date, then BASIC
-                                        ; (Z: falls into boot_sig_ok, A / F as before)
+                                        ; (Z: falls into boot_sig_ok)
 boot_sig_ok:
                 ; The boot sector is entered on a stack right behind it, as on every reference: SP = $C1FC with
                 ; Cy = 0, $C1FE with Cy = 1. They keep only its first 256 bytes; the stack has the other 256.

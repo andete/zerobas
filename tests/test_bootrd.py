@@ -3,7 +3,8 @@
 """Unit test: the DOS-boot bridge's sector-0 read (boot_rd) and the step-7 handoff (dos_handoff_keep), no emulator.
 
 boot_rd reads drive A's logical sector 0 into $C000 through DSKIO and classifies its first byte: $EB or $E9 is a
-boot sector (Z, NC, A = the byte), anything else is not (NZ, NC), a failed read is CF. DSKIO is trapped: the trap
+boot sector (Z, NC), anything else is not (NZ, NC), a failed read is CF. What was kept of the disk used before (its FAT, a
+directory sector, a data sector) no longer counts afterwards, as the disk may be another one. DSKIO is trapped: the trap
 checks the request (read, drive A, one sector, sector 0, to $C000) and serves a sector, or fails.
 
 dos_handoff_keep enters the boot sector's $C01E with CY set, DE = $F368 and HL = $F323 (the CF-3300's entry
@@ -53,7 +54,12 @@ def boot_rd(sector, fail=False):
         c.f &= ~1
 
     m.trap("dskio", dskio)
+    m.poke(m.addr("FAT_IMG"), 0xF9)                     # A:'s FAT kept and valid, a directory and a data sector held
+    for cell, value in (("IMG_ST", 1), ("DIR_TAG", 7), ("DBUF_TAG", 9)):
+        m.poke(m.addr(cell), value)
+    m.poke(m.addr("DBUF_TAG") + 1, 0)
     cpu = m.call("boot_rd", bc=0x5555, de=0x5555, hl=0x5555, a=0x55)
+    seen["kept"] = (m.mem[m.addr("IMG_ST")] & 1, m.mem[m.addr("DIR_TAG")] != 0xFF, not m.mem[m.addr("DBUF_TAG") + 1] & 0x80)
     return cpu, seen, bytes(m.mem[BOOT_LOAD:BOOT_LOAD + 512])
 
 
@@ -70,12 +76,14 @@ def run():
     for first, is_boot in ((0xEB, True), (0xE9, True), (0x00, False), (0xF9, False), (0xC9, False)):
         sec = bytes([first]) + bytes(range(1, 256)) + bytes(256)
         cpu, seen, mem = boot_rd(sec)
+        kept = seen.pop("kept")
+        check(not any(kept), f"boot_rd ${first:02X}: the last disk's FAT, directory and data are forgotten ({kept})")
         check(seen == want_req, f"boot_rd ${first:02X}: DSKIO asked for read, drive A, 1 sector, sector 0, to $C000 "
                                 f"({seen})")
         check(mem == sec, f"boot_rd ${first:02X}: the sector is at $C000")
         if is_boot:
-            check(zero(cpu) and not carry(cpu) and cpu.a == first,
-                  f"boot_rd ${first:02X}: a boot sector -> Z, NC, A = ${first:02X} (A=${cpu.a:02X} F=${cpu.f:02X})")
+            check(zero(cpu) and not carry(cpu),
+                  f"boot_rd ${first:02X}: a boot sector -> Z, NC (F=${cpu.f:02X})")
         else:
             check(not zero(cpu) and not carry(cpu),
                   f"boot_rd ${first:02X}: not a boot sector -> NZ, NC (F=${cpu.f:02X})")

@@ -19,11 +19,12 @@ mnt_find:
                 ret     nc
                 pop     af                  ; (A and the flags are fren_miss's)
                 jp      ds_none
-; boot_rd -- read drive A's boot sector (sector 0) to BOOT_LOAD ($C000) and test its
-; signature. Out: CF = the read failed; else Z = $EB or $E9 (A = that byte, NC), NZ / NC = not
-; a boot sector. Clobbers BC, DE, HL as DSKIO does.
+; boot_rd -- read the boot sector (sector 0) of the drive that is selected, A:, to BOOT_LOAD ($C000) and test its signature. The disk may
+; be another one than BASIC used last: img_off forgets the old one's FAT, directory and data first, since after this read the disk
+; counts as just used and a mount would keep them. Evidence: evidence/systemswap_probe.out.
+; Out: CF = the read failed; else NC, Z = $EB or $E9, NZ = not a boot sector. Clobbers A, BC, DE, HL as DSKIO does.
 boot_rd:
-                xor     a               ; drive A, Cy = 0 -> read
+                call    img_off         ; A = 0: drive A, Cy = 0 -> read
                 ld      b, 1            ; one sector
                 ld      c, a            ; media byte (ignored, single-drive)
                 ld      d, a
@@ -32,11 +33,8 @@ boot_rd:
                 call    dskio
                 ret     c
                 ld      a, (BOOT_LOAD)  ; first byte = boot signature?
-                cp      $EB
-                ret     z
-                cp      $E9
-                ret     z
-                or      $FF             ; neither: NZ, NC
+                or      $EB XOR $E9     ; the two differ in one bit
+                xor     $EB             ; Z: one of them; Cy = 0
                 ret
 ; dw_con -- a device write: the DTA's first BC bytes (0: 65536), up to a ^Z, each to dw_char (the screen, or
 ; the printer for PRN / LST). Each byte comes through p1_copy, so a DTA in page 1 is the RAM's. Trashes AF,

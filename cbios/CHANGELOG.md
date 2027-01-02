@@ -14,6 +14,9 @@ date.
 ### Changed
 - doc/cbios.txt has the full notice of Pubdic+, the source of the kanji dictionary's words
 
+### Fixed
+- CALL SYSTEM starts MSX-DOS from the disk that is in the drive now. After a disk swap it was a Syntax error
+
 ## [0.40] - 2027-01-01
 
 ### Added

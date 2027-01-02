@@ -7,3 +7,6 @@ a data disk with MSX-DOS's start-up code, then an MSX-DOS disk: Illegal function
 no disk, then an MSX-DOS disk: Illegal function call / Ok / LIST / 10 PRINT "KEEP" / Ok
 MSX-DOS and BASIC, the disk stays in: A> / A>LIST / Bad command or file name / A>
 MSX-DOS and BASIC, then a data disk: Syntax error / Ok / LIST / 10 PRINT "KEEP" / Ok
+a data disk, then an MSX-DOS disk and the POKE: A> / A> / A>LIST / Bad command or file name / A> | A> / A>LIST / Bad command or file name / A> | COMMAND version 1.11 / A> / A> / A>LIST / Bad command or file name / A> | COMMAND version 1.11 / Current date is Sun  1-01-1984 / Enter new date: / A> / A>LIST / Bad command or file name / A>
+a data disk, the POKE, then an MSX-DOS disk right after FILES: A> / A> / A>LIST / Bad command or file name / A> | A> / A>LIST / Bad command or file name / A> | COMMAND version 1.11 / A> / A> / A>LIST / Bad command or file name / A> | COMMAND version 1.11 / Current date is Sun  1-01-1984 / Enter new date: / A> / A>LIST / Bad command or file name / A>
+MSX-DOS and BASIC, then another MSX-DOS disk: A> / A>LIST / Bad command or file name / A>
