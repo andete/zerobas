@@ -48,6 +48,8 @@ MSX-DOS 2 has directories, and its Disk BASIC can use them too:
     SAVE "TEST.BAS"
     FILES
 
+At the MSX-DOS 2 prompt, `SET PROMPT ON` shows the directory you are in: `A:\GAMES>` in place of `A>`. On a Japanese machine the `\` is a `¥`.
+
 `CALL RAMDISK(100)` makes a RAM disk of about 100 KB, as drive H:. It is empty again after the machine was off.
 
 When a program does not work with MSX-DOS 2, start the turbo R with an MSX-DOS 1 disk, or hold the 1 key at the start. On an MSX2 or MSX2+, leave the extension out.
