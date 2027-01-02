@@ -556,7 +556,7 @@ diskdep-selftest:
 # --- The merged main ROM ---------------------------------------------------------
 # The 32 KB slot-0 main ROM: one assembly of C-BIOS's source (cbios/) with BASIC included
 # (cbios/src/main_msx1_eu.asm, tools/build_main.py).
-CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
+CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile cbios/version.txt 2>/dev/null)
 # Real file rule so `machines` (and every *-acceptance gate that depends on
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
 $(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) tools/build_main.py | $(BUILD)
