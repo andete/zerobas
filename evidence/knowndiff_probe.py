@@ -34,7 +34,12 @@ CASES = {
     "one more byte after CLEAR": ("MSX1", ['CLEAR 20,&HC000:A$=STRING$(21,"X")']),
     "CONT after LOAD in a program": ("disk", ['10 PRINT "NEW":END', 'SAVE "N"', "NEW", '10 LOAD "N"', "RUN", "CONT"]),
     "PUT of a record just before 4 GB": ("disk", ['OPEN "R" AS 1 LEN=8', "PUT #1,536870911"]),
+    "LPRINT of a number up to column 255": ("MSX1", ["CLEAR 600", "LPRINT STRING$(249,88);1234;:PRINT LPOS(0)"]),
+    "REM that ends in the character 255": ("disk", ['LOAD "R.BAS"', "RUN"]),
+    "DATA that ends in the character 255": ("disk", ['LOAD "D.BAS"', "RUN"]),
 }
+
+FILES = {"R.BAS": b'10 REM a\xff\r\n20 PRINT "L20"\r\n\x1a', "D.BAS": b'10 READ A$:PRINT A$\r\n20 DATA a\xff\r\n30 PRINT "L30"\r\n\x1a'}
 
 
 def answer(screen, line):
@@ -49,7 +54,7 @@ def run(job):
     """All the cases of one pair on one machine, with one openMSX."""
     machine, pair = job
     names = [n for n, (p, _) in CASES.items() if p == pair]
-    disks = {"a": msxrun.disk({"A.TXT": "x"})} if pair == "disk" else {}
+    disks = {"a": msxrun.disk(FILES)} if pair == "disk" else {}
     got = msxrun.sessions(machine, [CASES[n][1] for n in names], silent=5, limit=90, disks=disks, timeout=170)
     return {(n, machine): answer(s.screens[-1], CASES[n][1][-1]) if len(s.screens) == len(CASES[n][1]) else "? " + s.messages[-200:] for n, s in zip(names, got)}
 

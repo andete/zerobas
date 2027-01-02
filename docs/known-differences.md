@@ -32,7 +32,6 @@ A difference that is not here and not on the page of its statement is a fault. P
 | [`PUT`](keywords/PUT.md) of a record that ends just before 4 GB: `PUT #1,536870911` with `LEN=8` | no error, and the directory says that the file is 4294967288 bytes long | `Disk full` | the original damages the file |
 | A `,` or `TAB` in [`PRINT #`](keywords/PRINT.md) to a file on disk, `CRT:`, `GRP:` or `LPT:`: `PRINT #1,"A","B"` | 3 to 15 blanks, or `TAB` writes none: the column to count from is what the file's block in memory happened to hold: 0 on one machine, 2, 3 or 6 on others | always counts from column 0: `,` is 14 blanks | |
 | [`CLOAD`](keywords/CLOAD.md) on an MSX1, of a program that ends in a number with zeros, such as `10 A=1#` | the program's end is set inside its last line, and the first variable damages it. After any other program `FRE(0)` is one less than after typing it | the end is where it belongs | MSX2 machines do it as zerobas |
-| [`PLAY`](keywords/PLAY.md) after a `PLAY` that failed in its second or third string | fails once more, or plays only voice A | plays what it says | rare; not repaired |
 | [`RENUM`](keywords/RENUM.md) of a line with two numbers and only a space between them, `10 GOTO 57000 30` | leaves the first number and renumbers the second | renumbers both | on the originals the jump then goes to the wrong line |
 | A line that ends in the character 255 (`ÿ` on a European MSX), in a [`REM`](keywords/REM.md), in [`DATA`](keywords/DATA.md) or in a string without its closing quote, when BASIC passes over it | runs on into the next line: `Syntax error` in a line that does not exist | goes on with the next line | inside a line, 255 takes the character behind it along on both, also a closing quote |
 | [`RESUME NEXT`](keywords/RESUME.md) after a line with a number too many, `20 X=(1)10` | `RESUME without error` | goes on in the next line | rare; not repaired |
@@ -70,5 +69,5 @@ A difference that is not here and not on the page of its statement is a fault. P
 - **[The disk ROM](../disk/docs/overview/differences.md)** has its own page, entry by entry.
 - **[Tape routines](concepts/cassette.md#differences-from-the-reference)** called in the middle of a block.
 
-Fourteen of the cases that a few typed lines can show are run regularly, and the answers of both sides are recorded
+Seventeen of the cases that a few typed lines can show are run regularly, and the answers of both sides are recorded
 ([`knowndiff_probe.out`](../evidence/knowndiff_probe.out)); the rest is measured on the pages it links to.

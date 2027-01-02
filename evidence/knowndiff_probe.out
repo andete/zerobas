@@ -27,3 +27,9 @@ CONT after LOAD in a program: National_CF-3300: Syntax error in 10
 CONT after LOAD in a program: zerobas_MSX1_EU_DISK: Can't CONTINUE
 PUT of a record just before 4 GB: National_CF-3300: Ok
 PUT of a record just before 4 GB: zerobas_MSX1_EU_DISK: Disk full
+LPRINT of a number up to column 255: Philips_VG_8020: OS(0) / 6
+LPRINT of a number up to column 255: zerobas_MSX1_EU: OS(0) / 255
+REM that ends in the character 255: National_CF-3300: Syntax error in 19490
+REM that ends in the character 255: zerobas_MSX1_EU_DISK: L20
+DATA that ends in the character 255: National_CF-3300: a / Syntax error in 20
+DATA that ends in the character 255: zerobas_MSX1_EU_DISK: a / L30
