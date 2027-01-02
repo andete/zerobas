@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (26)
+## Open (24)
 
 ### TIER 1 (1)
 
@@ -36,15 +36,13 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 
-### TIER 6 (7)
+### TIER 6 (5)
 
 - [ ] **D-TRTWOBASIC — Turbo R with a drive: a cartridge with a maker's Disk BASIC of its own stops with a blue screen** -> [D-TRTWOBASIC](todo/open/D-TRTWOBASIC.md) <!-- item:open/D-TRTWOBASIC -->
 - [ ] **D-F371VEC — Vectors $F371 / $F374 read $C9 on zerobas; the CF-3300 holds JP $F327 / JP $F32C** -> [D-F371VEC](todo/open/D-F371VEC.md) <!-- item:open/D-F371VEC -->
 - [ ] **D-CHRGTRTOK — CHRGTR at $0010 treats numeric tokens as plain characters; the VG-8020's decodes them** -> [D-CHRGTRTOK](todo/open/D-CHRGTRTOK.md) <!-- item:open/D-CHRGTRTOK -->
-- [ ] **OUTDLP on a non-MSX printer (NTMSXP $F417 != 0): the hiragana to katakana transform is unmeasured** -> [X-OUTDLP-ON-A-NON-MSX-PRINTER](todo/open/X-OUTDLP-ON-A-NON-MSX-PRINTER.md) <!-- item:open/X-OUTDLP-ON-A-NON-MSX-PRINTER -->
 - [ ] **D-IFACEVALID — Claims about the original in the disk ROM's comments without evidence** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
-- [ ] **D-SEQREADMOVE — SEQREAD after a random move on a file that FMAKE made, and a record number set above 255** -> [D-SEQREADMOVE](todo/open/D-SEQREADMOVE.md) <!-- item:open/D-SEQREADMOVE -->
 
 ### OTHER (5)
 
@@ -58,8 +56,10 @@ archive in [docs/archive/TODO-done.md](docs/archive/TODO-done.md). File / close 
 
 - [ ] **D-STMTREVIEW — Read the code of each statement in full, and test what looks wrong** -> [D-STMTREVIEW](todo/open/D-STMTREVIEW.md) <!-- item:open/D-STMTREVIEW -->
 
-## Done (649)
+## Done (651)
 
+- [x] **OUTDLP on a non-MSX printer (NTMSXP $F417 != 0): the hiragana to katakana transform is unmeasured** -> [X-OUTDLP-ON-A-NON-MSX-PRINTER](todo/done/X-OUTDLP-ON-A-NON-MSX-PRINTER.md) <!-- item:done/X-OUTDLP-ON-A-NON-MSX-PRINTER -->
+- [x] **D-SEQREADMOVE — SEQREAD after a random move on a file that FMAKE made, and a record number set above 255** -> [D-SEQREADMOVE](todo/done/D-SEQREADMOVE.md) <!-- item:done/D-SEQREADMOVE -->
 - [x] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/done/D-TAPINBLK.md) <!-- item:done/D-TAPINBLK -->
 - [x] **D-INITIORACE — A frame interrupt pending at INITIO's entry plays a stale queued note on references** -> [D-INITIORACE](todo/done/D-INITIORACE.md) <!-- item:done/D-INITIORACE -->
 - [x] **D-ZERODIGITS — a zero's digit bytes through `/`, `-` and an exponent-$80 single: kept on the VG-8020, not here** -> [D-ZERODIGITS](todo/done/D-ZERODIGITS.md) <!-- item:done/D-ZERODIGITS -->
