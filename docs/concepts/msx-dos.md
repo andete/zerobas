@@ -77,7 +77,7 @@ Some details a program can see:
   under DOS is stamped with it, and `&H10` re-dates a file that was written
   while open.
 - **The time** is always zero on a machine without a clock chip, and `&H2D` does not change it there.
-- **The verify flag** makes the disk ROM read back what it has written, and report an error when that fails. Writing then takes about twice as long. `VERIFY ON` and `VERIFY OFF` in MSX-DOS set it.
+- **The verify flag** makes the disk ROM read back what it has written, and report an error when that fails. Writing then takes about twice as long. `VERIFY ON` and `VERIFY OFF` in MSX-DOS set it. It is on from the start on the MSX2+ and turbo R, off on the MSX1 and MSX2.
 - **The free space** of `&H1B` is what `DIR` prints at the end of a listing.
 
 ### MSX-DOS from BASIC: `&HF37D`

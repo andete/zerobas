@@ -120,7 +120,7 @@ Nothing in the tree runs these; the usage is in each tool's docstring.
 
 The shared modules in `probes/lib/`. A new probe or knife imports these instead of repeating their setup; each line says how many files in tools/, probes/ and tests/ import it.
 
-- [basrun.py](../probes/lib/basrun.py) -- Run one BASIC program on several machines and show where their answers differ. *imported by 47 files: probes/cartridge 9, probes/basic/spec 8, probes/bios 8, probes/disk 7 +7 more directories*
+- [basrun.py](../probes/lib/basrun.py) -- Run one BASIC program on several machines and show where their answers differ. *imported by 48 files: probes/cartridge 9, probes/basic/spec 8, probes/bios 8, probes/disk 8 +7 more directories*
 - [cas_decode.py](../probes/lib/cas_decode.py) -- Decode an MSX cassette FSK recording (WAV) back to bytes. *imported by 10 files: probes/basic 7, probes/tape 2, probes/basic/spec 1*
 - [cas_encode.py](../probes/lib/cas_encode.py) -- Encode a logical .cas file containing a BSAVE-format binary block. *imported by 36 files: probes/basic 30, probes/programs 2, probes/tape 2, probes/basic/spec 1 +1 more directories*
 - [emu_slot.py](../probes/lib/emu_slot.py) -- Hold one of N host-wide emulator slots for as long as one openMSX runs. *imported by 1 file: probes/lib 1*
@@ -139,7 +139,7 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [probe_report.py](../probes/lib/probe_report.py) -- The ONE report-row grammar this tree prints, and its parser. *imported by 31 files: probes/basic 29, probes/disk 1, tests 1*
 - [probe_sides.py](../probes/lib/probe_sides.py) -- The machine facts, in one place, so a probe stops re-deriving them. *imported by 11 files: probes/basic 7, probes/disk 4*
 - [probe_signal.py](../probes/lib/probe_signal.py) -- Capture-on-signal, the plumbing every probe shares. *imported by 7 files: probes/basic 7*
-- [probe_tmp.py](../probes/lib/probe_tmp.py) -- A scratch path THIS PROCESS owns, and gives back when it exits. *imported by 352 files: probes/disk 138, probes/basic 82, probes/bios 23, probes/dos2 23 +10 more directories*
+- [probe_tmp.py](../probes/lib/probe_tmp.py) -- A scratch path THIS PROCESS owns, and gives back when it exits. *imported by 353 files: probes/disk 139, probes/basic 82, probes/bios 23, probes/dos2 23 +10 more directories*
 - [provenance.py](../probes/lib/provenance.py) -- The header a run output starts with, so the file says how it was made. *imported by 5 files: probes/bios 3, probes/basic/spec 1, probes/lib 1*
 - [psgtrace.py](../probes/lib/psgtrace.py) -- Per-frame PSG register trace: the 14 PSG registers sampled at every VBLANK while a PLAY drains. *imported by 3 files: probes/basic 3*
 - [recorded.py](../probes/lib/recorded.py) -- Reference answers recorded into the repository and replayed from there. *imported by 5 files: probes/disk 2, probes/lib 2, probes/basic 1*

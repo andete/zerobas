@@ -35,11 +35,13 @@ A sector that does not read back is reported as that write's disk error.
 
 ## Differences from the reference
 
-- The CF-3300 starts with VERIFY on, ours with VERIFY off, as the VG-8020 with a Philips NMS 1200 ([measured](https://github.com/andete/zerobas/blob/844cf6fda/evidence/AE_verifydefault.out)).
+- Whether VERIFY is on at the start differs between the originals. The CF-3300 starts with it on, the VG-8020 with a Philips NMS 1200 with it off
+  ([measured](https://github.com/andete/zerobas/blob/844cf6fda/evidence/AE_verifydefault.out)). The FS-A1WSX and the FS-A1GT read everything back, also with VERIFY off.
+  Ours starts with it off on the MSX1 and MSX2, and with it on on the MSX2+ and turbo R.
 
 ## Evidence
 
-Measured on the CF-3300 by watching the disk controller's commands during a COPY under VERIFY OFF and ON. Gated: `make verifyread-acceptance` ([the run](https://github.com/andete/zerobas/blob/90a00b6aa5cc/scratchpad/AE_verify4.out)).
+Measured on the CF-3300 by watching the disk controller's commands during a COPY under VERIFY OFF and ON. How a machine starts: `make verifystart-acceptance`. Gated: `make verifyread-acceptance` ([the run](https://github.com/andete/zerobas/blob/90a00b6aa5cc/scratchpad/AE_verify4.out)).
 
 ## Not yet measured
 

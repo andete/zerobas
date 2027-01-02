@@ -413,6 +413,8 @@ twodrivefiles-acceptance  a  # Files open on A: and B: at the same time
     probes/disk/twodrivefiles_probe.py --check zerobas_MSX1_EU+zerobas-disk-2drives zerobas_MSX2_EU+zerobas-disk-2drives
 usrdef-acceptance  a  # USR without DEF USR is Illegal function call
     probes/basic/basic_probe_usrdef.py --gate
+verifystart-acceptance  a  # Whether a machine reads back what it writes, as it starts
+    probes/disk/verifystart_probe.py
 verifyread-acceptance  a dos  # What VERIFY ON adds to a write
     probes/disk/disk_probe_verify.py
 width-acceptance  a disk  # WIDTH with every number, and which error comes first

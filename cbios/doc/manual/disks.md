@@ -74,7 +74,7 @@ The line below BASIC's title tells you which one you have: `Disk BASIC version 1
 - **To start from a disk,** use the system files that belong to your version of Nextor. With other files you end up in BASIC, as on other MSX machines.
 - **With an MSX-DOS 1 disk in the drive** Nextor starts in its own MSX-DOS 1 mode.
 
-On the turbo R, Nextor starts with VERIFY off, where it is on with a Panasonic FS-A1GT. Type `VERIFY ON` at the `A:\>` prompt if you want everything that is written to be checked.
+On the MSX2+ and turbo R, VERIFY is on from the start, as on Panasonic's machines: everything that is written is read back. Type `VERIFY OFF` at the `A:\>` prompt if you want writing to be faster.
 
 ## When two systems meet
 

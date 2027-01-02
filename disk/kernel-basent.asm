@@ -315,21 +315,27 @@ init_gate:
                 push    af
                 ld      hl, DEVICE
                 ld      a, (hl)             ; 1 .. $7F: another disk ROM, a DOS 2 kernel, came first
-                or      a
-                jp      m, fdc_iod_x        ; $80 up: it wants no others
-                jp      nz, g_init
+                add     a, a
+                jr      c, ig_out           ; $80 up: it wants no others
+                jr      nz, ig_go           ; Cy = 0: behind another one
                 ld      a, 6
                 call    $0141               ; SNSMAT: A = row 6, a 0 bit = held; keeps HL
                 rrca                        ; SHIFT -> Cy
-                jr      c, ig_init          ; not held: the normal INIT
+                jr      c, ig_go            ; not held: Cy = 1, the first one
                 dec     (hl)                ; 0 -> $FF
                 call    $00C0               ; BEEP: the key has been seen, as on the references
 ig_out:
                 pop     af
                 ret
+; VERIFY starts on on the MSX2+ and turbo R, as on the FS-A1WSX and the FS-A1GT, and off on the MSX1 and MSX2, as on the VG-8020 + NMS 1200
+; and the NMS 8250 (the CF-3300 starts with it on). Behind another disk ROM too: Nextor takes the setting over from here.
+; The Cy of above is kept.
+ig_go:
+                ld      a, ($002D)          ; the generation: 2 is the MSX2+, 3 the turbo R
+                res     0, a
+                ld      (VERIFY_F), a
+                jp      nc, g_init
 
-
-ig_init:
                 ; A cartridge scanned before us that claimed N bytes leaves HIMEM = $F380 - N. Measured on
                 ; both references as a black box: they install anyway, keep every cell of $F1C9-$F37F at its
                 ; address (written over the claim) and move every number they publish -- HIMEM at each claim
@@ -344,23 +350,21 @@ ig_init:
                 ld      de, CLAIM_NMAX - $F380
                 add     hl, de              ; HL = NMAX - N; Cy: N <= NMAX
                 jr      nc, ig_out          ; a claim we do not follow: decline
+                ld      a, h
+                or      l                   ; Z: N = NMAX, for DPBLIST below
                 ld      de, GETWRK_AREA - CLAIM_NMAX
                 add     hl, de
                 ld      (CLAIM_D), hl       ; GETWRK_AREA - N (disk/equates.inc)
                 ; DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
                 ; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (measured); ours stays put
                 ; and $F355 says where it is.
-                ;   in: HL = GETWRK_AREA - N.   out: HL kept; A, DE clobbered
+                ;   in: HL = GETWRK_AREA - N, Z = N is NMAX.   out: HL kept; A, DE clobbered
                 ; A claim past NMAX declines as SHIFT held does (init_gate's ig_out), as the CF-3300 ends up at 474: at its
                 ; BASIC prompt HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive (measured). Its
                 ; HIMEM = SLTWRK = $F1BF - N at 25 s is a transient on the way there, not the end state.
                 ; CLEAN-ROOM: HIMEM, SLTWRK, $F355, DRVINF -- published cells read as RAM on the CF-3300; own code.
                 ; Evidence: evidence/AE_claim473_guard1.out, evidence/AE_claim_dpb.out.
                 push    hl
-                ld      de, -(GETWRK_AREA - CLAIM_NMAX)
-                add     hl, de              ; 0 iff N = NMAX
-                ld      a, h
-                or      l
                 ld      hl, DRVA_DPB
                 jr      nz, igd_put
                 dec     hl
@@ -380,8 +384,6 @@ igd_put:
                 inc     hl
                 ld      (hl), high FAT_IMG_B
                 pop     hl
-                xor     a
-                ld      (VERIFY_F), a       ; VERIFY starts OFF, as on the VG-8020 + NMS 1200 (the CF-3300 starts with it on)
                 jp      sltwrk_pub          ; publish SLTWRK, then init
 
 
