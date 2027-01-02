@@ -92,7 +92,7 @@ MSX-DOS uses memory that is BASIC's otherwise. The two never run together (see [
 Programs `PEEK` and `POKE` the system work area by its documented addresses, and zerobas has the cells there: the
 pointers above, `CURLIN` (`$F41C`), `ERRLIN`, `ERRFLG`, `ONELIN`,
 `DEFTBL`, `USRTAB`, `VALTYP`, and the BIOS's own (cursor, colours,
-`JIFFY`, the key buffer). [This list](../ram-map.md) has every cell zerobas uses, and
+`JIFFY`, the key buffer). [This list](../ram-map.md) has every cell and hook that has a name, with what it is for, and
 [the high RAM atlas](../ram-atlas.md) shows who writes what, and when, on each machine.
 
 Some cells that BASIC only uses while it works on a statement, such as `TEMP` and `DECCNT`, can hold something else than on the originals.

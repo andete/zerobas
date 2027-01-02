@@ -83,6 +83,18 @@ plain `RET` BASIC goes on.
 | H.FINP | `$FF5C` | when `PRINT` is done, and when the files are closed |
 | H.CLEA, H.LOPD | `$FED0`, `$FED5` | when the variables are cleared; before every letter's type goes back to double |
 | H.DIRD | `$FF11` | when a typed line has been turned into tokens |
+| H.MAIN | `$FF0C` | at the prompt, before each line is read |
+| H.TRMN | `$FF61` | in `INPUT` and `READ`, at an item that is no number where one is wanted |
+| H.SETF | `$FE53` | when a statement begins to use an open file: `HL` = its block, `A` = its mode |
+| H.SAVE, H.MERG | `$FE6C`, `$FE67` | behind the name in `SAVE`; behind it in `MERGE`, `LOAD` and `RUN` |
+| H.DSKC | `$FEEE` | before each line that `LOAD` or `MERGE` reads from a program saved as text |
+| H.RSLF | `$FE8F` | when `INPUT$` has read its characters |
+| H.SAVD | `$FE94` | in `LOC`, `LOF`, `EOF` and `FPOS`, before their argument |
+| H.DOGR | `$FEF3` | before each line that `DRAW` draws |
+| H.ISMI | `$FF7F` | at a statement that begins with a function's name and is none of BASIC's, before the `Syntax error` |
+
+H.DEVN (`$FEC1`) and H.SNGF (`$FF39`) have a name and a place, but zerobas never calls them, and no statement tried on the originals did either
+([the statements](../../evidence/hooksweep.out)).
 
 On a turbo R `$FF75` and `$FF93` are the hooks of MSX-MIDI, H.MDIN and H.MDTM. The
 FS-A1GT, which has it, does not call them from BASIC, and zerobas's turbo R does not

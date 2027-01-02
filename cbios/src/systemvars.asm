@@ -250,17 +250,17 @@ CS120:          equ     $F3FC
 ; F405: length of synchronization block (ini:31)
 CS240:          equ     $F401
 
-; F406-F407: lenghts of signal for 0 for the current speed of the tape system
+; F406-F407: lengths of signal for 0 for the current speed of the tape system
 ; either equal to the content of F3FC-F3FD or the content of F401-F402
 ; (ini: 83, 92)
 LOW_:           equ     $F406 ; real name: LOW, but doesn't compile?
 
-; F408-F409: lenghts of signal for 1 for the current speed of the tape system
+; F408-F409: lengths of signal for 1 for the current speed of the tape system
 ; either equal to the content of F3FE-F3FF or the content of F403-F404
 ; (ini: 38, 45)
 HIGH_:          equ     $F408 ; real name: HIGH, but doesn't compile?
 
-; F40A: lenghts of synchronization block for the current speed of the tape system
+; F40A: lengths of synchronization block for the current speed of the tape system
 ; either equal to the content of F400 or the content of F405 (ini: 15)
 HEADER:         equ     $F40A
 
@@ -312,7 +312,7 @@ RAWPRT:         equ     $F418
 ; ---------------------------
 
 ; F419-F41A: work area for the BASIC command VAL: contains address of character that
-; has temporarely been replaced by O by VAL
+; has temporarily been replaced by 0 by VAL
 VLZADR:         equ     $F419
 
 ; F41B: work area for the BASIC command VAL: contains the character originally at
@@ -427,7 +427,7 @@ TXTTAB:         equ     $F676
 TEMPPT:         equ     $F678
 
 ; F67A-F697: work area for evaluation of string expressions; this area has space
-; for 10 string descriptors of 3 bytes; these can be used for temporarely results
+; for 10 string descriptors of 3 bytes; these can be used for temporarily results
 ; of string arythmetics
 TEMPST:         equ     $F67A
 
@@ -440,10 +440,10 @@ DSCTMP:         equ     $F698
 ; remains (ini: value of MEMSIZ)
 FRETOP:         equ     $F69B
 
-; F69D-F69E: temporarely storage for adminstration of the basic interpreter
+; F69D-F69E: temporary storage for administration of the basic interpreter
 TEMP3:          equ     $F69D
 
-; F69F-F6A0: temporarely storage for garbage collection
+; F69F-F6A0: temporary storage for garbage collection
 TEMP8:          equ     $F69F
 
 ; F6A1-F6A2: address of first byte in BASIC-code after last FOR statement
@@ -460,7 +460,7 @@ SUBFLG:         equ     $F6A5
 ; F6A6: switch indicating if currently a READ or INPUT statement is being executed
 FLKINP:         equ     $F6A6
 
-; F6A7-F6A8: temporarely storage for adminstration of the basic interpreter
+; F6A7-F6A8: temporary storage for administration of the basic interpreter
 TEMP:           equ     $F6A7
 
 ; F6A9: switch indicating if there are still linenumber constants in the BASIC code
@@ -491,7 +491,7 @@ ERRLIN:         equ     $F6B3
 ; F6B5-F6B6: line number of last used (changed, listed, added) line
 DOT:            equ     $F6B5
 
-; F6B7-F5B8: work area of the error system; contains the address of the first
+; F6B7-F6B8: work area of the error system; contains the address of the first
 ; byte of the statement that last failed; on failure it is stored with the
 ; content of SAVTXT
 ERRTXT:         equ     $F6B7
@@ -500,12 +500,12 @@ ERRTXT:         equ     $F6B7
 ; execution should go to on error (as in basic: ON ERROR GOTO x)
 ONELIN:         equ     $F6B9
 
-; F6BB-F6BC: work area of the error system; indication if the interpreter is
+; F6BB: work area of the error system; indication if the interpreter is
 ; currently executing an error catch routine
 ; 0 = no, FF = yes
 ONEFLG:         equ     $F6BB
 
-; F6BC-F6BD: temporarely storage for the interpreter
+; F6BC-F6BD: temporary storage for the interpreter
 TEMP2:          equ     $F6BC
 
 ; F6BE-F6BF: line number of last program break, reset at 0 at any program change
@@ -565,15 +565,15 @@ PRMFLG:         equ     $F7B4
 ; is searched, and equal to PARM1+PRMLEN when PARM1 is searched
 ARYTA2:         equ     $F7B5
 
-; F7B7-F7B8: switch indicating iif PARM1 contains a valid parameter block
+; F7B7-F7B8: switch indicating if PARM1 contains a valid parameter block
 ; 0 = no, 1 = yes
 NOFUNS:         equ     $F7B7
 
-; F7B8-F7B9: temporarely memory used while searching parameter blocks on
+; F7B8-F7B9: temporary memory used while searching parameter blocks on
 ; the stack
 TEMP9:          equ     $F7B8
 
-; F7BA-F7BB: counter of the nesting-dept of the function being evaluated
+; F7BA-F7BB: counter of the nesting depth of the function being evaluated
 FUNACT:         equ     $F7BA
 
 ; F7BC-F7C3: work area when executing the SWAP statement; the first variable
@@ -870,7 +870,7 @@ MCLLEN:         equ     $FB3B
 ; FB3C-FB3D: address of string being parsed (also used by DRAW)
 MCLPTR:         equ     $FB3C
 
-; FB3E: temporarely storage of active queue # (0-2)
+; FB3E: temporary storage of active queue # (0-2)
 QUEUEN:         equ     $FB3E
 
 ; FB3F: flag indicating which queues are active

@@ -719,6 +719,67 @@ def doc_rows(maps: dict, flat: dict | None = None) -> list:
     return out
 
 
+def bios_rows(have: set) -> dict:
+    """{address: (size, names, purpose)} for the standard cells and hooks that C-BIOS defines and neither BASIC nor the disk ROM has a
+    note on. The purpose is the comment above the definition; its `F6BC-F6BD:` gives the size. A cell that no source line of ours
+    names, outside its definition, is "Not used by name"."""
+    used = set()
+    for g in ("basic/*.asm", "basic/*.inc", "cbios/src/*.asm", "disk/*.asm", "disk/*.inc", "disk2/*.asm"):
+        for f in glob.glob(g):
+            for ln in open(f, errors="replace"):
+                if not re.match(r"^\w+:?\s+equ\s", ln, re.IGNORECASE):
+                    used.update(re.findall(r"[A-Za-z_]\w+", ln.split(";", 1)[0]))
+    out = {}
+    for p in CBIOS_DEFS[1:]:
+        block = []
+        for ln in open(p, errors="replace"):
+            m = re.match(r"^([A-Za-z_]\w*):?\s+equ\s+\$([0-9A-Fa-f]{4})\b", ln, re.IGNORECASE)
+            if not m:
+                if ln.startswith(";"):
+                    block.append(ln[1:].strip("; \n"))
+                elif not ln.strip():
+                    block = []
+                continue
+            a, why, size = int(m.group(2), 16), " ".join(x for x in block if x.strip("- ")), ""
+            block = []
+            h = re.match(r"^([0-9A-F]{4})(?:-([0-9A-F]{4}))?:\s*", why)
+            if h:
+                if int(h.group(1), 16) == a:
+                    size = f"{int(h.group(2) or h.group(1), 16) - a + 1} B"
+                why = why[h.end():]
+            if "hooks" in p:
+                size = "5 B"
+            if a < STD_LO or a in have:
+                continue
+            if len(why) > PURPOSE_MAX:
+                why = why[:PURPOSE_MAX - 1].rstrip() + "…"
+            if a in out:
+                size, names, why = out[a][0] or size, out[a][1] + "/" + m.group(1), out[a][2] or why
+            else:
+                names = m.group(1)
+            out[a] = (size, names, why)
+    return {a: (z, n, (w + ("" if used & set(n.split("/")) else (". " if w else "") + "Not used by name")).replace("|", "\\|"))
+            for a, (z, n, w) in out.items()}
+
+
+INTRO = """# The RAM map: what each address is for
+
+Every cell that the source of zerobas and C-BIOS gives a name: the work area of the MSX standard from `$F380` up, and zerobas's own cells below it.
+
+This page is generated: `make ram-map-doc` writes it from `basic/sysvars.inc`, `disk/equates.inc`, `disk/*.asm` and C-BIOS's `systemvars.asm` and `hooks.asm`, and
+`make ram-map-check` fails when it is out of date. To change a row, change the comment at the cell.
+
+How to read it:
+
+* **component** is whose note it is: `basic`, `disk`, or `bios` for a cell that only C-BIOS's definitions describe.
+* **purpose** is the comment at the cell, cut off when it is long. It says what zerobas uses the cell for; the published meaning is in the MSX2 Technical Handbook.
+* **Not used by name**: no routine of zerobas names the cell. It can still be read or written as one of a row of cells, as the copies of the VDP's registers are.
+* **size** is empty when the source does not give it. That does not mean one byte.
+* **inside** names a buffer of the other component that covers the address. Parts of the disk ROM's memory and BASIC's overlap on purpose: they are never in use together.
+* An address that is not here can still be in use, as part of a longer cell in front of it.
+"""
+
+
 def write_doc(maps: dict, path: str | None = None) -> str:
     """Render the document; write it only when `path` is given.
 
@@ -737,36 +798,7 @@ def write_doc(maps: dict, path: str | None = None) -> str:
     L.append("SPDX-License-Identifier: BSD-2-Clause")
     L.append("-->")
     L.append("")
-    L.append("# The RAM map — every declared address, and what it is for")
-    L.append("")
-    L.append("🔴 **GENERATED. Do not edit.** `make ram-map-doc` rewrites it from")
-    L.append("`basic/sysvars.inc`, `disk/equates.inc` and `disk/*.asm`;")
-    L.append("`make ram-map-check` fails if it has drifted. Change a cell's")
-    L.append("comment, not this file.")
-    L.append("")
-    L.append("Each row is ONE address. **Purpose is the author's own comment**,")
-    L.append("quoted and truncated, never a paraphrase — a generated map that")
-    L.append("summarises is a second place for the truth to drift.")
-    L.append("")
-    L.append("🔴 **THREE THINGS THIS TABLE CANNOT TELL YOU**, and they are the")
-    L.append("three that have cost this project days:")
-    L.append("")
-    L.append("* **A cell addressed only as an offset in code has no `equ` and is")
-    L.append("  not here at all.** Absence from this table is not emptiness.")
-    L.append("* **A blank SIZE means the extent is not machine-readable** — it is")
-    L.append("  pinned in `tools/ram-width-allow.txt` with the reason. It does")
-    L.append("  NOT mean one byte.")
-    L.append("* **A width can be present and WRONG.** `; 32 B … (word)` read as 2")
-    L.append("  and `; (4 B each)` read as 4 for a 32-byte array, both on")
-    L.append("  2026-09-21. No gate catches that; only reading does.")
-    L.append("")
-    L.append("⚠️ **OVERLAP IS DESIGNED HERE.** The standalone disk ROM's buffers")
-    L.append("sit on top of BASIC's cells on purpose, and the cassette buffers")
-    L.append("sit inside both of main's disk buffers. The `also` column names the")
-    L.append("other component's cell at the same address; the `inside` column")
-    L.append("names the other component's BUFFER this address falls within. That")
-    L.append("second one is the question a per-component map cannot answer.")
-    L.append("")
+    L += INTRO.split("\n")
     for comp in sorted(maps):
         m, w = maps[comp], wide[comp]
         std = sum(1 for a in w.addrs if a >= STD_LO)
@@ -781,27 +813,18 @@ def write_doc(maps: dict, path: str | None = None) -> str:
     L.append("| address | size | component | name(s) | purpose | inside |")
     L.append("|---|---|---|---|---|---|")
     split_done = False
-    for a, cells, cover in rows:
+    bios = bios_rows({a for a, _c, _v in rows})
+    for a, cells, cover in sorted(rows + [(a, None, []) for a in bios], key=lambda r: r[0]):
         if a >= STD_LO and not split_done:
             split_done = True
             L.append("")
             L.append(f"## The MSX standard work area (`${STD_LO:04X}` and above)")
             L.append("")
-            L.append("🔴 **THIS PROJECT USES THESE CELLS; IT DOES NOT OWN THEM.**")
-            L.append("Their addresses and meanings are the MSX standard's (and")
-            L.append("C-BIOS's), not this tree's, so the *purpose* column quotes")
-            L.append("our comment about why WE touch the cell — which is not the")
-            L.append("same thing as the standard's definition of it. Look the cell")
-            L.append("up in the MSX2 Technical Handbook before relying on a row.")
-            L.append("")
-            L.append("⚠️ **AND THEY ARE DELIBERATELY OUTSIDE THE ARITHMETIC.** The")
-            L.append("unattributed-run walk and the width ratchet both stop at")
-            L.append(f"`${STD_LO:04X}`: a gap here would be bytes the BIOS owns and")
-            L.append("we merely never named, and demanding our comments re-declare")
-            L.append("extents the standard already fixes would be noise, not rigour.")
-            L.append("")
             L.append("| address | size | component | name(s) | purpose | inside |")
             L.append("|---|---|---|---|---|---|")
+        if cells is None:
+            L.append(f"| `${a:04X}` | {bios[a][0]} | `bios` | `{bios[a][1]}` | {bios[a][2]} |  |")
+            continue
         ins = "; ".join(f"`{c}` {n}" for c, n, _o in cover) or ""
         for i, (comp, names, w, rule, why, site) in enumerate(cells):
             size = f"{w} B" if w else ""
@@ -1340,8 +1363,8 @@ def selftest(lo, hi) -> int:
         "## This project's own workspace" in doc15 and \
         "## The MSX standard work area" in doc15
     ok["A15 a standard-area cell has a row"] = "`$F3B0`" in doc15
-    ok["A15 NEGATIVE: the standard section says the cells are NOT ours"] = \
-        "IT DOES NOT OWN THEM" in doc15
+    ok["A15 the page says where the standard's own meaning of a cell is"] = \
+        "the published meaning is in the MSX2 Technical Handbook" in doc15
 
     # ---- A7 sym seeding, with --no-sym as the control ---------------------
     d_nosym = Map("disk", lo, hi, use_sym=False)
